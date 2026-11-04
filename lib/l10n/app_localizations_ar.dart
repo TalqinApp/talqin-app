@@ -10,7 +10,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'تلقين';
+  String get appName => 'Talqin - تلقين';
 
   @override
   String get appSubtitle => 'مختبر التلاوة';
@@ -51,7 +51,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeFollowHelp => 'اتلُ من أي موضع وسيتبعك النص كلمةً كلمة.';
 
   @override
-  String get modeFollowNote => 'تتبّع فقط، دون كشف الأخطاء، لذا هو أسرع.';
+  String get modeFollowNote => 'تتبّع فقط، دون كشف الأخطاء.';
 
   @override
   String get modeFindTitle => 'ابحث عن آية';
@@ -328,10 +328,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get aiMayErr =>
-      'الكشف بالذكاء الاصطناعي وقد يخطئ: استمع إلى تلاوتك، فإن كنت مصيبًا فلا تعتدّ بهذا التنبيه.';
-
-  @override
   String get playWord => 'تلاوتك لهذه الكلمة';
 
   @override
@@ -421,12 +417,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String deviceSwitchHelp(String size) {
-    return 'نموذج صغير ($size م.ب) يتابع تلاوتك على هاتفك، فلا يُرسَل صوتك في التتبّع والبحث.';
+    return 'نموذج صغير ($size م.ب) يتابع تلاوتك على هاتفك.';
   }
 
   @override
   String deviceSpeed(String speed) {
-    return 'أسرع من التلاوة $speed مرة';
+    return 'سرعة التتبّع على هذا الجهاز تصل إلى $speed×';
   }
 
   @override
@@ -475,6 +471,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get credits => 'شكر وتقدير';
+
+  @override
+  String get aboutSubtitle => 'الإصدار، الرواية، شكر وتقدير';
 
   @override
   String get creditMushafFont =>

@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Talqin';
+  String get appName => 'Talqin - تلقين';
 
   @override
   String get appSubtitle => 'Recitation lab';
@@ -52,8 +52,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recite from anywhere and the text follows you word by word.';
 
   @override
-  String get modeFollowNote =>
-      'Following only, without checking mistakes, so it is faster.';
+  String get modeFollowNote => 'Following only, without checking mistakes.';
 
   @override
   String get modeFindTitle => 'Find an ayah';
@@ -331,10 +330,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aiMayErr =>
-      'AI detection can be wrong: listen to your recitation, and if you were right, ignore this.';
-
-  @override
   String get playWord => 'Your recitation of this word';
 
   @override
@@ -427,12 +422,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deviceSwitchHelp(String size) {
-    return 'A small model ($size MB) follows you on your phone, so following and finding send no audio.';
+    return 'A small model ($size MB) follows your recitation on your phone.';
   }
 
   @override
   String deviceSpeed(String speed) {
-    return '$speed× faster than reciting';
+    return 'Following speed on this device: up to $speed×';
   }
 
   @override
@@ -481,6 +476,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get credits => 'Credits';
+
+  @override
+  String get aboutSubtitle => 'Version, riwayah, credits';
 
   @override
   String get creditMushafFont =>

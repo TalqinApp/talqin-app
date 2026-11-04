@@ -127,7 +127,7 @@ class _WordSheet extends StatelessWidget {
         ],
         if (!ok) ...[
           const SizedBox(height: 14),
-          Note(kind: NoteKind.warn, child: Text(t.aiMayErr)),
+          Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
         ],
         const SizedBox(height: 16),
         if (t1 > t0) _PlayButton(r: r, id: 'sheet-word', label: t.playWord, main: true, clip: () => r.clip(t0 - 0.15, t1 + 0.1)),

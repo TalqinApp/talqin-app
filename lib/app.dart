@@ -8,6 +8,7 @@ import 'data/library.dart';
 import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
+import 'ui/screens/about_screen.dart';
 import 'ui/screens/find_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/recite_screen.dart';
@@ -55,7 +56,9 @@ final router = GoRouter(routes: [
       ),
     ),
     GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
-    GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen())),
+    GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
+      GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),
+    ]),
   ]),
 ]);
 

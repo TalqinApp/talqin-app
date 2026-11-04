@@ -1,5 +1,6 @@
 // The settings: language, look and text size, vibration, following on this phone, the server, and the credits.
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/api.dart';
 import '../../l10n/app_localizations.dart';
@@ -8,7 +9,6 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-const appVersion = '0.1.0'; // as pubspec.yaml
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -31,6 +31,8 @@ class SettingsScreen extends StatelessWidget {
               _Device(),
               _Server(),
               _About(),
+              SizedBox(height: 18),
+              _Disclaimer(),
             ],
           ),
         ),
@@ -296,33 +298,23 @@ class _About extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final info = context.talqin.library.info;
-    Widget credit(String s) => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text('• $s', style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6)),
-        );
     return _Group(t.sectionAbout, [
-      _Row(
-        icon: Icons.menu_book_rounded,
-        title: t.riwayah,
-        subtitle: info?.name ?? '—',
-      ),
-      Divider(indent: 62, color: c.line),
-      _Row(
-        icon: Icons.favorite_rounded,
-        title: t.credits,
-        subtitle: t.versionN(appVersion),
-        below: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          credit(t.creditMushafFont),
-          credit(t.creditAlmarai),
-          credit(t.creditBasmala),
-          credit(t.creditSherpa),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        child: Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
+      InkWell(
+        onTap: () => context.push('/settings/about'),
+        child: _Row(
+          icon: Icons.info_outline_rounded,
+          title: t.sectionAbout,
+          subtitle: t.aboutSubtitle,
+          trailing: Icon(Icons.chevron_right_rounded, color: c.faint),
+        ),
       ),
     ]);
   }
+}
+
+class _Disclaimer extends StatelessWidget {
+  const _Disclaimer();
+
+  @override
+  Widget build(BuildContext context) => Note(kind: NoteKind.warn, child: Text(AppLocalizations.of(context).disclaimer));
 }

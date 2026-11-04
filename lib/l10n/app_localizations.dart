@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ar, this message translates to:
-  /// **'تلقين'**
+  /// **'Talqin - تلقين'**
   String get appName;
 
   /// No description provided for @appSubtitle.
@@ -179,7 +179,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFollowNote.
   ///
   /// In ar, this message translates to:
-  /// **'تتبّع فقط، دون كشف الأخطاء، لذا هو أسرع.'**
+  /// **'تتبّع فقط، دون كشف الأخطاء.'**
   String get modeFollowNote;
 
   /// No description provided for @modeFindTitle.
@@ -644,12 +644,6 @@ abstract class AppLocalizations {
   /// **'ثقة النموذج: {percent}%'**
   String confidence(String percent);
 
-  /// No description provided for @aiMayErr.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكشف بالذكاء الاصطناعي وقد يخطئ: استمع إلى تلاوتك، فإن كنت مصيبًا فلا تعتدّ بهذا التنبيه.'**
-  String get aiMayErr;
-
   /// No description provided for @playWord.
   ///
   /// In ar, this message translates to:
@@ -821,13 +815,13 @@ abstract class AppLocalizations {
   /// No description provided for @deviceSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نموذج صغير ({size} م.ب) يتابع تلاوتك على هاتفك، فلا يُرسَل صوتك في التتبّع والبحث.'**
+  /// **'نموذج صغير ({size} م.ب) يتابع تلاوتك على هاتفك.'**
   String deviceSwitchHelp(String size);
 
   /// No description provided for @deviceSpeed.
   ///
   /// In ar, this message translates to:
-  /// **'أسرع من التلاوة {speed} مرة'**
+  /// **'سرعة التتبّع على هذا الجهاز تصل إلى {speed}×'**
   String deviceSpeed(String speed);
 
   /// No description provided for @deleteModel.
@@ -913,6 +907,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شكر وتقدير'**
   String get credits;
+
+  /// No description provided for @aboutSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار، الرواية، شكر وتقدير'**
+  String get aboutSubtitle;
 
   /// No description provided for @creditMushafFont.
   ///

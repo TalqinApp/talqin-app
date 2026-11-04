@@ -162,6 +162,12 @@ void main() {
       router.go('/settings');
       await tester.pump(const Duration(seconds: 1));
       await take('08_settings_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await take('08b_settings_end_$tag');
+
+      router.go('/settings/about');
+      await tester.pump(const Duration(seconds: 1));
+      await take('09_about_$tag');
     }
     router.go('/');
     await tester.pump(const Duration(seconds: 1));
