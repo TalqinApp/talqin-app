@@ -36,8 +36,17 @@ flutter run --profile               # --profile: full speed (debug builds are mu
 Over Wi-Fi instead: start the API with `./run.sh --network`, then in the app's settings set the server address to
 this computer's address (like `http://192.168.1.10:8000`).
 
-Building the app to install it: `flutter build apk --release` (or `flutter build appbundle` for Google Play). A release
-build talks plain http only to `localhost`; elsewhere the API needs https (`--dart-define=TALQIN_API=https://...`).
+Building the app to install it: `flutter build apk --release --target-platform android-arm,android-arm64 --split-per-abi`
+(one APK per kind of phone, in `build/app/outputs/flutter-apk/`), or `flutter build appbundle` for Google Play. Releases
+are on GitHub (Releases), one APK per kind of phone.
+
+Release builds are signed with Talqin's release key: `android/key.properties` (never in git) points to the keystore.
+Android installs an update only over an app signed with the same key, so keep a backup of the keystore and its
+passwords: without them, no update can be installed over the released app. Without `key.properties`, release builds
+use this computer's debug key.
+
+For now every build allows plain http, so phones reach an API on a computer of the local network. Once the API is
+online with https, set `cleartextTrafficPermitted` to false in `android/app/src/main/res/xml/network_security_config.xml`.
 
 iPhone builds need a Mac with Xcode, or a cloud build service (Codemagic, GitHub Actions).
 

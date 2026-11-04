@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Builds for trying the app: plain http is allowed, for an API on a computer of the local network
-     (talqin-api started with its network option). -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
-</network-security-config>
