@@ -1,1 +1,94 @@
-# talqin-mobile
+# Talqin Mobile
+
+The phone app of Talqin: AI Quran recitation recognition and mistake detection, in Flutter. It talks to the Talqin API
+(talqin-api).
+
+التعرّف على تلاوة القرآن الكريم على الهاتف: تتبّع التلاوة مباشرةً، ومعرفة الآية من التلاوة، وكشف الأخطاء في الكلمات
+والحروف والتشكيل.
+
+## What it does
+
+- **Recite from memory** (التسميع): the text can be hidden, and each word appears as you recite it. Missed words,
+  wrong letters and wrong tashkeel are marked. Tap a word to see the correct form and hear your own recitation of it.
+  At the end, a result: how many words were right, and every word to look at again.
+- **Follow a recitation** (تتبّع): the Mushaf page follows you word by word, the yellow marker gliding from word to
+  word and the pages turning by themselves. Tap a word to continue from it.
+- **Find an ayah** (ابحث): recite a few words; the likely places come up, and once the place is clear the text follows
+  you from there.
+- The phone follows you itself with the API's streaming model (downloaded once, 26 MB): following and finding send
+  no audio. Reciting from memory sends the audio to the server only for the verdicts. A phone that is too slow (or an
+  API without a streaming model) gets followed by the server instead.
+- Arabic and English (and room for more languages), light and dark, the phone's text size.
+
+## Running it
+
+You need Flutter (3.47 or newer) and the API running (talqin-api: `./run.sh`). Put this repo next to talqin-api: the
+on-device tracker (`talqin_tracker`) comes from its `packages/tracker_dart`.
+
+On an Android phone connected by USB:
+
+```
+flutter pub get
+adb reverse tcp:8000 tcp:8000      # the phone reaches the API on this computer as localhost:8000
+flutter run --profile               # --profile: full speed (debug builds are much slower)
+```
+
+Over Wi-Fi instead: start the API with `./run.sh --network`, then in the app's settings set the server address to
+this computer's address (like `http://192.168.1.10:8000`).
+
+Building the app to install it: `flutter build apk --release` (or `flutter build appbundle` for Google Play). A release
+build talks plain http only to `localhost`; elsewhere the API needs https (`--dart-define=TALQIN_API=https://...`).
+
+iPhone builds need a Mac with Xcode, or a cloud build service (Codemagic, GitHub Actions).
+
+## Settings
+
+When building, with `--dart-define=NAME=value`:
+
+| Setting          | What it does                                                                     |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `TALQIN_API`     | The API's address (default `http://localhost:8000`); the reader can change it in the app |
+| `TALQIN_RIWAYAH` | The riwayah to recite (`warsh`, the default)                                     |
+
+For testing on a phone:
+
+| Setting                             | What it does                                                               |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `TALQIN_FAKE_MIC=name.f32`          | The app hears this file (16 kHz float32, pushed to `/sdcard/Android/data/com.talqincore.talqin/files/`) instead of the microphone, at real speed |
+| `TALQIN_AUTOSTART=follow`           | Goes straight to that recitation (`follow` or `memorize`) and starts it once the phone's model is ready |
+| `TALQIN_AUTOSTOP=200`               | Stops it after that many seconds                                           |
+| `TALQIN_DEBUG=true`                 | Writes every message to the log (`adb logcat -s flutter`)                  |
+| `TALQIN_LAG=0.01`                   | Hands over to the server at once (to try the hand-over)                    |
+
+## How it is made
+
+- `lib/app.dart`: the screens and their addresses (go_router), the languages, the themes, the basmala loader.
+- `lib/ui/screens/`: one file per screen: home, where to start, reciting, finding, settings, the result.
+- `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
+  once with its own colour, and the marker box gliding behind the text.
+- `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
+  what came back. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
+  isolate. `audio.dart`: the microphone, the recording, playback.
+- `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`).
+- `lib/l10n/`: every text, in `app_ar.arb` (the template) and `app_en.arb`. A new language: one more `app_xx.arb`
+  (and, for surah names, a list in `lib/data/surah_names.dart`).
+- `tool/`: the app icon (`icons_test.dart`, `make_icons.sh`) and the data for the screen tests (`make_test_data.py`).
+
+The on-device tracker (`talqin_tracker`) is the Dart copy of the API's search and the web page's `@talqin/tracker`,
+checked to give exactly the same answers (see AGENTS.md).
+
+## Tests
+
+- `flutter analyze`.
+- The screens, as pictures (Arabic and English, light and dark, with real recitations' messages):
+  `python tool/make_test_data.py <talqin-api> <folder> <vocab.json>` with talqin-api's Python environment, then
+  `TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<pictures folder> flutter test test/screens_test.dart`.
+
+## Credits
+
+- King Fahd Glorious Quran Printing Complex, for the Uthmanic Warsh font: https://qurancomplex.gov.sa
+- Almarai font from Google Fonts
+- The basmala of the loading screen: "Bismillah.svg" by Frater5, Wikimedia Commons, CC BY-SA 3.0:
+  https://commons.wikimedia.org/wiki/File:Bismillah.svg
+- sherpa-onnx by k2-fsa (Apache License 2.0), with ONNX Runtime (MIT License), to run the streaming model on the phone
+- Flutter, go_router, record, audioplayers, shared_preferences, path_provider, wakelock_plus, path_drawing

@@ -1,0 +1,328 @@
+// The settings: language, look and text size, vibration, following on this phone, the server, and the credits.
+import 'package:flutter/material.dart';
+
+import '../../data/api.dart';
+import '../../l10n/app_localizations.dart';
+import '../../recite/ear.dart';
+import '../../services.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+
+const appVersion = '0.1.0'; // as pubspec.yaml
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(t.settingsTitle)),
+        body: ListenableBuilder(
+          listenable: Listenable.merge([s.settings, s.ear, s.library]),
+          builder: (context, _) => ListView(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
+            children: const [
+              _Appearance(),
+              _Reciting(),
+              _Device(),
+              _Server(),
+              _About(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Group extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  const _Group(this.title, this.children);
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SectionLabel(title),
+        SoftCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        ),
+      ]);
+}
+
+class _Row extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final Widget? below;
+  const _Row({required this.icon, required this.title, this.subtitle, this.trailing, this.below});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(11)),
+            child: Icon(icon, size: 19, color: c.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.text)),
+              if (subtitle != null) Text(subtitle!, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+            ]),
+          ),
+          ?trailing,
+        ]),
+        if (below != null) ...[const SizedBox(height: 10), below!],
+      ]),
+    );
+  }
+}
+
+class _Appearance extends StatelessWidget {
+  const _Appearance();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin.settings;
+    final c = context.colors;
+    return _Group(t.sectionAppearance, [
+      _Row(
+        icon: Icons.translate_rounded,
+        title: t.language,
+        below: SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: '', label: Text(t.languageSystem)),
+            const ButtonSegment(value: 'ar', label: Text('العربية')),
+            const ButtonSegment(value: 'en', label: Text('English')),
+          ],
+          selected: {s.locale?.languageCode ?? ''},
+          onSelectionChanged: (v) => s.locale = v.first.isEmpty ? null : Locale(v.first),
+        ),
+      ),
+      Divider(indent: 62, color: c.line),
+      _Row(
+        icon: Icons.dark_mode_rounded,
+        title: t.theme,
+        below: SegmentedButton<ThemeMode>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
+            ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+            ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
+          ],
+          selected: {s.themeMode},
+          onSelectionChanged: (v) => s.themeMode = v.first,
+        ),
+      ),
+      Divider(indent: 62, color: c.line),
+      _Row(
+        icon: Icons.format_size_rounded,
+        title: t.quranTextSize,
+        below: Column(children: [
+          Text('بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: quranFont, fontSize: s.quranSize, height: 2, color: c.quranText)),
+          Slider(
+            value: s.quranSize,
+            min: 18,
+            max: 44,
+            divisions: 13,
+            onChanged: (v) => s.quranSize = v,
+          ),
+        ]),
+      ),
+    ]);
+  }
+}
+
+class _Reciting extends StatelessWidget {
+  const _Reciting();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin.settings;
+    return _Group(t.sectionReciting, [
+      _Row(
+        icon: Icons.vibration_rounded,
+        title: t.haptics,
+        subtitle: t.hapticsHelp,
+        trailing: Switch(value: s.haptics, onChanged: (v) => s.haptics = v),
+      ),
+    ]);
+  }
+}
+
+class _Device extends StatelessWidget {
+  const _Device();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final svc = context.talqin;
+    final s = svc.settings;
+    final c = context.colors;
+    final stream = svc.library.info?.stream;
+    if (stream == null) return const SizedBox.shrink();
+    final e = svc.ear.status;
+    final mb = (stream.size / 1e6).toStringAsFixed(0);
+    final status = switch (e.kind) {
+      EarKind.ready => '${t.deviceReady} · ${t.deviceSpeed(e.speed.toStringAsFixed(1))}',
+      EarKind.loading => e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,
+      EarKind.slow => '${t.deviceSlow} (${t.deviceSpeed(e.speed.toStringAsFixed(1))})',
+      EarKind.error => t.deviceError,
+      EarKind.off => s.deviceTracking ? t.deviceServer : t.deviceOff,
+    };
+    return _Group(t.sectionDevice, [
+      _Row(
+        icon: Icons.smartphone_rounded,
+        title: t.deviceSwitch,
+        subtitle: t.deviceSwitchHelp(mb),
+        trailing: Switch(value: s.deviceTracking, onChanged: (v) => s.deviceTracking = v),
+        below: Text(status,
+            style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: e.kind == EarKind.ready ? c.primaryText : (e.kind == EarKind.loading ? c.soft : c.warnText))),
+      ),
+    ]);
+  }
+}
+
+class _Server extends StatefulWidget {
+  const _Server();
+
+  @override
+  State<_Server> createState() => _ServerState();
+}
+
+class _ServerState extends State<_Server> {
+  late final TextEditingController _text = TextEditingController(text: context.talqin.settings.api);
+  String? _result;
+  bool _ok = false;
+  bool _testing = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _test() async {
+    final t = AppLocalizations.of(context);
+    setState(() => _testing = true);
+    final api = Api(_text.text.trim().replaceAll(RegExp(r'/+$'), ''));
+    try {
+      final list = await api.getJson('/v1/riwayat') as List;
+      _ok = true;
+      _result = t.connectionOk(list.map((r) => (r as Map)['short']).join('، '));
+    } on Object {
+      _ok = false;
+      _result = t.connectionFailed;
+    } finally {
+      api.close();
+    }
+    if (mounted) setState(() => _testing = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin.settings;
+    final changed = _text.text.trim().replaceAll(RegExp(r'/+$'), '') != s.api;
+    return _Group(t.sectionServer, [
+      _Row(
+        icon: Icons.dns_rounded,
+        title: t.serverAddress,
+        subtitle: t.serverAddressHelp,
+        below: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          TextField(
+            controller: _text,
+            textDirection: TextDirection.ltr,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            onChanged: (_) => setState(() => _result = null),
+            decoration: const InputDecoration(hintText: 'http://192.168.1.10:8000'),
+          ),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _testing ? null : _test,
+                icon: _testing
+                    ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.wifi_tethering_rounded, size: 18),
+                label: Text(t.testConnection),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                onPressed: changed ? () => setState(() => s.api = _text.text) : null,
+                child: Text(t.save),
+              ),
+            ),
+          ]),
+          if (_result != null) ...[
+            const SizedBox(height: 8),
+            Text(_result!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _ok ? c.primaryText : c.dangerText)),
+          ],
+        ]),
+      ),
+    ]);
+  }
+}
+
+class _About extends StatelessWidget {
+  const _About();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final info = context.talqin.library.info;
+    Widget credit(String s) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text('• $s', style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6)),
+        );
+    return _Group(t.sectionAbout, [
+      _Row(
+        icon: Icons.menu_book_rounded,
+        title: t.riwayah,
+        subtitle: info?.name ?? '—',
+      ),
+      Divider(indent: 62, color: c.line),
+      _Row(
+        icon: Icons.favorite_rounded,
+        title: t.credits,
+        subtitle: t.versionN(appVersion),
+        below: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          credit(t.creditMushafFont),
+          credit(t.creditAlmarai),
+          credit(t.creditBasmala),
+          credit(t.creditSherpa),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+        child: Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
+      ),
+    ]);
+  }
+}

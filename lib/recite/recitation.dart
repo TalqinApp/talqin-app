@@ -1,0 +1,415 @@
+// One recitation with the Talqin API: the microphone's audio, and what came back. When this phone can run the
+// streaming model (ear.dart), the phone itself follows the reciter: the marker, the words just said, finding the
+// ayah. Following and finding then need no server at all; reciting from memory sends the audio only for the verdicts,
+// which the server gives at each pause. Phones that cannot run the model (or fall behind) go to the server as
+// before. The Dart twin of talqin-web's src/useRecitation.ts.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../data/library.dart';
+import '../data/settings.dart';
+import 'audio.dart';
+import 'ear.dart';
+
+/// For testing on a phone: `--dart-define=TALQIN_DEBUG=true` writes every message (with the seconds heard) to the
+/// log, as `talqin: {...}` lines (`adb logcat -s flutter`).
+const debugTrace = bool.fromEnvironment('TALQIN_DEBUG');
+
+enum Status { idle, connecting, mic, finishing }
+
+enum Tracking { device, server }
+
+/// Why a recitation could not go on (shown in the reader's language).
+sealed class RecitationError {
+  const RecitationError();
+}
+
+class ConnectError extends RecitationError {
+  const ConnectError();
+}
+
+class ServerError extends RecitationError {
+  final String message;
+  const ServerError(this.message);
+}
+
+class MicError extends RecitationError {
+  final bool denied;
+  const MicError(this.denied);
+}
+
+/// The marker and the place: changes many times a second while reciting, so the screens listen to it apart.
+@immutable
+class Marker {
+  final int? current; // the last word heard
+  final int? next; // following: the word the reciter is probably starting as the voice comes back (a guess)
+  const Marker(this.current, this.next);
+
+  @override
+  bool operator ==(Object other) => other is Marker && other.current == current && other.next == next;
+  @override
+  int get hashCode => Object.hash(current, next);
+}
+
+class Recitation extends ChangeNotifier {
+  final Settings settings;
+  final Library library;
+  final Ear ear;
+  final Mic mic = Mic();
+  final Playback playback = Playback();
+
+  Status status = Status.idle;
+  Tracking? tracking; // who follows the reciter in this recitation
+  Mode mode = Mode.follow;
+  Map<int, WordVerdict> verdicts = {};
+  List<Extra> extras = [];
+  Set<int> said = {}; // words heard live, before their verdicts
+  List<Candidate> candidates = [];
+  List<Piece> pieces = [];
+  int? found; // the word where the place was recognised
+  int? startedAt; // the word the recitation started from (null: found from the recitation)
+  RecitationError? error;
+  final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
+
+  Recording _rec = Recording();
+  double _heardS = 0; // seconds of audio from the microphone in this recitation
+  WebSocket? _ws;
+  StreamSubscription<dynamic>? _wsSub;
+  bool _onDevice = false; // the phone follows this recitation (the marker is its, not the server's)
+  bool _toServer = false; // the microphone's audio goes to the server
+  bool _wordsChanged = false;
+  Timer? _notify;
+
+  Recitation(this.settings, this.library, this.ear);
+
+  bool get busy => status != Status.idle;
+  int? get current => marker.value.current;
+
+  void _haptic(Future<void> Function() f) {
+    if (settings.haptics) f();
+  }
+
+  void _moveTo(int w) => marker.value = Marker(w, marker.value.next);
+
+  /// What the words look like changed (verdicts, words said): the screen is told at most every 50 ms.
+  void _changed() {
+    _wordsChanged = true;
+    _notify ??= Timer(const Duration(milliseconds: 50), () {
+      _notify = null;
+      if (_wordsChanged) {
+        _wordsChanged = false;
+        notifyListeners();
+      }
+    });
+  }
+
+  void _take(Message msg, {required bool fromServer}) {
+    if (debugTrace) {
+      debugPrint('talqin: ${jsonEncode({'t': _heardS, 'from': fromServer ? 'server' : 'device', 'msg': msg.toJson()})}');
+    }
+    switch (msg) {
+      case Interim():
+        if (fromServer && _onDevice) return;
+        final hadPlace = found != null;
+        marker.value = Marker(msg.word ?? marker.value.current, msg.next); // a guess, or what was heard, which replaces it
+        if (msg.found == true && msg.said != null) {
+          found = msg.said!.$1;
+          candidates = [];
+          if (!hadPlace) _haptic(HapticFeedback.heavyImpact);
+          _changed();
+        }
+        if (msg.said != null) {
+          final (w0, w1) = msg.said!;
+          var added = false;
+          for (var w = w0; w <= w1; w++) {
+            added = said.add(w) || added;
+          }
+          if (added) _changed();
+        }
+        if (msg.candidates != null) {
+          candidates = msg.candidates!;
+          _changed();
+        }
+      case Piece():
+        final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
+        if (!judged && marker.value.next != null) marker.value = Marker(marker.value.current, null);
+        pieces = [...pieces, msg];
+        final w0 = msg.w0, w1 = msg.w1, words = msg.words;
+        if (w0 == null || w1 == null || words == null) {
+          if ((msg.candidates?.isNotEmpty ?? false) && !judged) candidates = msg.candidates!;
+          _changed();
+          return;
+        }
+        if (!judged) candidates = [];
+        final piece = (msg.t0, msg.t1);
+        final m = Map.of(verdicts);
+        for (final w in msg.skipped ?? const <int>[]) {
+          m.putIfAbsent(w, () => WordVerdict(w: w, v: Verdict.missing, kind: Verdict.missing, t0: msg.t0, t1: msg.t0, piece: piece));
+        }
+        var mistakes = false;
+        for (final w in words) {
+          m[w.w] = w.withPiece(piece); // a repeat replaces the earlier verdict
+          mistakes = mistakes || (w.v != Verdict.ok && mode == Mode.memorize);
+        }
+        verdicts = m;
+        if (msg.extras?.isNotEmpty ?? false) extras = [...extras, ...msg.extras!];
+        if (mistakes) _haptic(HapticFeedback.lightImpact);
+        if (msg.found == true) {
+          if (found == null) _haptic(HapticFeedback.heavyImpact);
+          found = w0;
+        }
+        _changed();
+        if (!judged) return _moveTo(w1);
+        // The server heard this phrase anyway to judge it. If the phone's marker is somewhere else entirely (no place
+        // yet, or a wrong one), it moves to the phrase, and the phone follows on from there; nothing else changes.
+        final at = marker.value.current;
+        if (at == null || at < w0 - 2 || at > w1 + 20) {
+          ear.seek(w1 + 1);
+          _moveTo(w1);
+        }
+      case Done():
+        if (marker.value.next != null) marker.value = Marker(marker.value.current, null);
+        _finished();
+      case ErrorMessage(:final message):
+        error = ServerError(message);
+        _changed();
+      case Started():
+      case PlaceMessage():
+        break;
+    }
+  }
+
+  Future<WebSocket> _connect() async {
+    if (_ws != null && _ws!.readyState == WebSocket.open) return _ws!;
+    final WebSocket sock;
+    try {
+      sock = await WebSocket.connect(library.api.socket('/v1/riwayat/${library.riwayah}/recite').toString())
+          .timeout(const Duration(seconds: 8));
+    } on Object {
+      throw const ConnectError();
+    }
+    sock.pingInterval = const Duration(seconds: 10);
+    _ws = sock;
+    _wsSub = sock.listen(
+      (data) {
+        if (data is! String) return;
+        final m = Message.fromJson(jsonDecode(data) as Map<String, dynamic>);
+        if (m != null) _take(m, fromServer: true);
+      },
+      onDone: () {
+        if (_ws == sock) _ws = null;
+        if (_toServer && busy) {
+          // the server went away: the recitation ends here
+          _stopMic();
+          _onDevice = false;
+          ear.end();
+          if (status != Status.finishing) error = const ConnectError();
+          _finished();
+        }
+      },
+      onError: (_) {},
+      cancelOnError: false,
+    );
+    return sock;
+  }
+
+  void _send(Map<String, dynamic> msg) {
+    final s = _ws;
+    if (s != null && s.readyState == WebSocket.open) s.add(jsonEncode(msg));
+  }
+
+  /// The phone fell behind (or failed): the server follows the reciter for the rest of this recitation.
+  Future<void> _handOver(bool check) async {
+    if (!_onDevice) return;
+    _onDevice = false;
+    ear.end();
+    tracking = Tracking.server;
+    notifyListeners();
+    try {
+      await _connect();
+      if (check) {
+        _send(ClientMessage.serverTracks());
+      } else {
+        final w = marker.value.current;
+        _send(ClientMessage.start(word: w != null ? w + 1 : null, check: false));
+      }
+      _toServer = true;
+    } on RecitationError catch (e) {
+      error = e;
+      notifyListeners();
+    }
+  }
+
+  /// A new recitation from [word] (null: found from the recitation).
+  Future<void> start(int? word, Mode m) async {
+    if (busy) return;
+    error = null;
+    mode = m;
+    final check = m == Mode.memorize;
+    final local = ear.ready;
+    status = Status.connecting;
+    notifyListeners();
+    try {
+      // following or finding on the phone needs no server at all; reciting from memory sends it the audio to judge
+      final sock = local && !check ? null : await _connect();
+      await playback.stop();
+      _rec = Recording();
+      verdicts = {};
+      extras = [];
+      said = {};
+      candidates = [];
+      pieces = [];
+      found = null;
+      startedAt = word;
+      marker.value = Marker(word != null ? word - 1 : null, null);
+      _onDevice = local;
+      _toServer = sock != null;
+      tracking = local ? Tracking.device : Tracking.server;
+      if (local) {
+        ear.begin(
+          word,
+          // memorize: the server judges each phrase (and is told where the phone heard the reciter);
+          // following: the phone also places the phrases and jumps to the next word after a pause
+          check ? TrackOptions.memorize : TrackOptions.alone,
+          onOut: (msgs) {
+            for (final msg in msgs) {
+              if (msg is PlaceMessage) {
+                _send(msg.toJson()); // where the phone heard the reciter
+              } else {
+                _take(msg, fromServer: false);
+              }
+            }
+          },
+          onDone: () {
+            if (!check) _take(const Done(), fromServer: false);
+          },
+          onLag: () => _handOver(check),
+        );
+      }
+      _send(ClientMessage.start(word: word, check: check, device: local));
+      _heardS = 0;
+      await mic.start((pcm) {
+        _heardS += pcm.length / sr;
+        _rec.add(pcm);
+        if (_onDevice) ear.feed(pcm);
+        final s = _ws;
+        if (_toServer && s != null && s.readyState == WebSocket.open) {
+          s.add(pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));
+        }
+      });
+      status = Status.mic;
+      WakelockPlus.enable();
+      _haptic(HapticFeedback.mediumImpact);
+    } on MicDenied {
+      error = const MicError(true);
+      _abort();
+    } on RecitationError catch (e) {
+      error = e;
+      _abort();
+    } on Object catch (e) {
+      debugPrint('recitation: $e');
+      error = const MicError(false);
+      _abort();
+    }
+    notifyListeners();
+  }
+
+  void _abort() {
+    _onDevice = false;
+    _toServer = false;
+    ear.end();
+    status = Status.idle;
+    tracking = null;
+  }
+
+  void _stopMic() {
+    mic.stop();
+    WakelockPlus.disable();
+  }
+
+  /// The recitation ended (the last phrase is placed or judged).
+  void _finished() {
+    status = Status.idle;
+    final w = marker.value.current;
+    if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastPlace(w + 1, mode);
+    notifyListeners();
+  }
+
+  Future<void> stop() async {
+    if (status != Status.mic) return;
+    _stopMic();
+    _haptic(HapticFeedback.mediumImpact);
+    if (_toServer && _ws?.readyState == WebSocket.open) {
+      if (_onDevice) ear.end(); // the server sends the last verdicts and "done"
+      _onDevice = false;
+      _send(ClientMessage.stop());
+      status = Status.finishing;
+    } else if (_onDevice) {
+      ear.finish(); // the phone places the last phrase, then "done"
+      status = Status.finishing;
+    } else {
+      _finished();
+      return;
+    }
+    notifyListeners();
+    // the last word never comes (the server went quiet): give up after a while
+    Timer(const Duration(seconds: 12), () {
+      if (status == Status.finishing) _finished();
+    });
+  }
+
+  /// The reciter is at word w now (picked from the candidates, or a word tapped).
+  void seek(int w) {
+    _send(ClientMessage.seek(w));
+    if (_onDevice) ear.seek(w);
+    marker.value = Marker(w - 1, null);
+    candidates = [];
+    _haptic(HapticFeedback.selectionClick);
+    notifyListeners();
+  }
+
+  /// Seconds t0..t1 of the recording, to play back.
+  Int16List clip(double t0, double t1) => _rec.slice(t0, t1);
+
+  /// For the screen tests: a message as if it came from the server (or the phone's ear).
+  @visibleForTesting
+  void debugTake(Message m, {bool fromServer = true}) => _take(m, fromServer: fromServer);
+
+  /// For the screen tests: the recitation's state, as if reciting.
+  @visibleForTesting
+  void debugState(Status s, [Tracking? who]) {
+    status = s;
+    tracking = who;
+    notifyListeners();
+  }
+
+  /// Clears what the last recitation left on the screen.
+  void clear() {
+    if (busy) return;
+    verdicts = {};
+    extras = [];
+    said = {};
+    candidates = [];
+    pieces = [];
+    found = null;
+    error = null;
+    marker.value = const Marker(null, null);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _wsSub?.cancel();
+    _ws?.close();
+    mic.dispose();
+    _notify?.cancel();
+    super.dispose();
+  }
+}

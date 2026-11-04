@@ -1,0 +1,46 @@
+name: talqin
+description: "Talqin: follow, find and recite the Quran from memory, with AI"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  audioplayers: ^6.8.1
+  cupertino_icons: ^2.0.0
+  ffi: ^2.2.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  go_router: ^18.1.2
+  intl: ^0.20.3
+  path_drawing: ^1.0.1
+  path_provider: ^2.1.6
+  record: ^7.1.2
+  shared_preferences: ^2.5.6
+  sherpa_onnx: ^2.0.1
+  sherpa_onnx_android_armeabi: 2.0.1
+  talqin_tracker:
+    path: ../talqin-api/packages/tracker_dart
+  wakelock_plus: ^1.8.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  uses-material-design: true
+  generate: true # the translations (lib/l10n/*.arb -> AppLocalizations)
+  fonts:
+    - family: Almarai # the app's text, as on talqin-web
+      fonts:
+        - asset: assets/fonts/Almarai-Regular.ttf
+        - asset: assets/fonts/Almarai-Bold.ttf
+          weight: 700
+    - family: UthmanicWarsh # the Mushaf text: King Fahd Complex's Uthmanic Warsh font
+      fonts:
+        - asset: assets/fonts/uthmanic_warsh.ttf

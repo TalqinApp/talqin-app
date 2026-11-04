@@ -1,0 +1,338 @@
+// Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes.
+import 'package:flutter/material.dart';
+import 'package:path_drawing/path_drawing.dart';
+
+import '../drawings.dart';
+import '../theme.dart';
+
+final _logoDots = parseSvgPathData(logoDots + logoInner);
+final _logoSwoosh = parseSvgPathData(logoSwoosh);
+
+/// The Talqin mark.
+class TalqinMark extends StatelessWidget {
+  final double size;
+  final Color? color;
+  const TalqinMark({super.key, this.size = 24, this.color});
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _MarkPainter(color ?? context.colors.primary));
+}
+
+class _MarkPainter extends CustomPainter {
+  final Color color;
+  _MarkPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 200, size.height / 200);
+    final p = Paint()..color = color;
+    canvas.drawPath(_logoDots, p);
+    canvas.drawPath(_logoSwoosh, p);
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) => old.color != color;
+}
+
+/// The mark in its emerald tile, as in the web page's header.
+class LogoTile extends StatelessWidget {
+  final double size;
+  const LogoTile({super.key, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.32),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Palette.emerald600, Palette.emerald800],
+          ),
+          boxShadow: [BoxShadow(color: Palette.emerald900.withValues(alpha: 0.22), blurRadius: 14, offset: const Offset(0, 6))],
+        ),
+        alignment: Alignment.center,
+        child: TalqinMark(size: size * 0.58, color: Colors.white),
+      );
+}
+
+/// The page background: a soft emerald glow on near-white (or deep green-black).
+class Backdrop extends StatelessWidget {
+  final Widget child;
+  const Backdrop({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.page),
+      child: Stack(children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0.9, -1.1),
+                  radius: 1.1,
+                  colors: [c.glow1, c.glow1.withValues(alpha: 0)],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-1.1, -0.45),
+                  radius: 0.9,
+                  colors: [c.glow2, c.glow2.withValues(alpha: 0)],
+                ),
+              ),
+            ),
+          ),
+        ),
+        child,
+      ]),
+    );
+  }
+}
+
+/// A white card with a soft border and shadow (.card on the web page).
+class SoftCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  final Color? color;
+  final Color? borderColor;
+  final double radius;
+
+  const SoftCard(
+      {super.key,
+      required this.child,
+      this.padding = const EdgeInsets.all(16),
+      this.onTap,
+      this.color,
+      this.borderColor,
+      this.radius = 20});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final shape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius), side: BorderSide(color: borderColor ?? c.line));
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: shape,
+        color: color ?? c.card,
+        shadows: dark
+            ? const []
+            : const [
+                BoxShadow(color: Color(0x0A101828), blurRadius: 2, offset: Offset(0, 1)),
+                BoxShadow(color: Color(0x0F101828), blurRadius: 3, offset: Offset(0, 1)),
+              ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null ? Padding(padding: padding, child: child) : InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+      ),
+    );
+  }
+}
+
+/// A small rounded label.
+class Pill extends StatelessWidget {
+  final Widget child;
+  final Color background;
+  final Color foreground;
+  final Widget? leading;
+  final EdgeInsetsGeometry padding;
+
+  const Pill(
+      {super.key,
+      required this.child,
+      required this.background,
+      required this.foreground,
+      this.leading,
+      this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6)});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: foreground, fontSize: 13, height: 1.3),
+          child: IconTheme.merge(
+            data: IconThemeData(color: foreground, size: 15),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 6)],
+              Flexible(child: child),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// A dot that breathes while something goes on.
+class StatusDot extends StatefulWidget {
+  final Color color;
+  final bool pulse;
+  const StatusDot({super.key, required this.color, this.pulse = false});
+
+  @override
+  State<StatusDot> createState() => _StatusDotState();
+}
+
+class _StatusDotState extends State<StatusDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.pulse) _c.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(StatusDot old) {
+    super.didUpdateWidget(old);
+    if (widget.pulse && !_c.isAnimating) _c.repeat(reverse: true);
+    if (!widget.pulse && _c.isAnimating) _c.stop();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: widget.pulse ? Tween(begin: 1.0, end: 0.35).animate(_c) : const AlwaysStoppedAnimation(1),
+        child: Container(width: 8, height: 8, decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle)),
+      );
+}
+
+enum NoteKind { warn, info, danger, success }
+
+/// A note with an icon: the AI warning (amber), an explanation (sky), an error (red), good news (emerald).
+class Note extends StatelessWidget {
+  final NoteKind kind;
+  final Widget child;
+  final IconData? icon;
+  final Widget? action;
+
+  const Note({super.key, required this.kind, required this.child, this.icon, this.action});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (bg, line, fg, ic) = switch (kind) {
+      NoteKind.warn => (c.warnBg, c.warnLine, c.warnText, c.warnIcon),
+      NoteKind.info => (c.infoBg, c.infoBg, c.infoText, c.infoText),
+      NoteKind.danger => (c.dangerBg, c.dangerBg, c.dangerText, c.danger),
+      NoteKind.success => (c.primarySoft, c.primarySoft, c.primaryText, c.primary),
+    };
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(
+              icon ??
+                  switch (kind) {
+                    NoteKind.warn => Icons.info_outline_rounded,
+                    NoteKind.info => Icons.lightbulb_outline_rounded,
+                    NoteKind.danger => Icons.error_outline_rounded,
+                    NoteKind.success => Icons.check_circle_outline_rounded,
+                  },
+              color: ic,
+              size: 20),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: fg, fontSize: 14, height: 1.6),
+            child: action == null
+                ? child
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [child, const SizedBox(height: 8), action!]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// A section's small heading in a list.
+class SectionLabel extends StatelessWidget {
+  final String text;
+  const SectionLabel(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 6, top: 18, bottom: 8),
+        child: Text(text,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.soft, letterSpacing: 0.2)),
+      );
+}
+
+/// A surah's number in a little eight-pointed star (as the Mushaf's ayah ornaments).
+class NumberBadge extends StatelessWidget {
+  final int n;
+  final double size;
+  const NumberBadge(this.n, {super.key, this.size = 40});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _StarPainter(c.primarySoft, c.primary.withValues(alpha: 0.35)),
+        child: Center(
+          child: Text('$n',
+              style: TextStyle(
+                  fontSize: size * (n > 99 ? 0.3 : 0.34), fontWeight: FontWeight.w700, color: c.primaryText, height: 1)),
+        ),
+      ),
+    );
+  }
+}
+
+class _StarPainter extends CustomPainter {
+  final Color fill, line;
+  _StarPainter(this.fill, this.line);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2 - 1;
+    final center = size.center(Offset.zero);
+    final square = Rect.fromCenter(center: center, width: r * 1.5, height: r * 1.5);
+    final a = Path()..addRRect(RRect.fromRectAndRadius(square, Radius.circular(r * 0.2)));
+    final b = Path()..addPath(a, Offset.zero);
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(0.785398);
+    canvas.translate(-center.dx, -center.dy);
+    canvas.drawPath(b, Paint()..color = fill);
+    canvas.drawPath(b, Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2);
+    canvas.restore();
+    canvas.drawPath(a, Paint()..color = fill);
+    canvas.drawPath(a, Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2);
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter old) => old.fill != fill || old.line != line;
+}

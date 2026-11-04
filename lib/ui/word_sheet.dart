@@ -1,0 +1,214 @@
+// Tap a word: your own recitation of it, and for a mistake what was expected and what was heard (MistakePopup on the
+// web page), in a sheet from the bottom.
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+
+import '../l10n/app_localizations.dart';
+import '../recite/recitation.dart';
+import 'theme.dart';
+import 'widgets/common.dart';
+
+sealed class WordPopup {
+  const WordPopup();
+}
+
+class WordOf extends WordPopup {
+  final WordVerdict v;
+  final String text;
+  const WordOf(this.v, this.text);
+}
+
+class ExtraOf extends WordPopup {
+  final Extra x;
+  const ExtraOf(this.x);
+}
+
+Future<void> showWordSheet(BuildContext context, Recitation r, WordPopup popup) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _WordSheet(r: r, popup: popup),
+  );
+  await r.playback.stop(); // closing the sheet stops what it was playing
+}
+
+class _WordSheet extends StatelessWidget {
+  final Recitation r;
+  final WordPopup popup;
+  const _WordSheet({required this.r, required this.popup});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final v = popup is WordOf ? (popup as WordOf).v : null;
+    final x = popup is ExtraOf ? (popup as ExtraOf).x : null;
+    final kind = v == null ? null : (v.v == Verdict.unsure ? (v.kind ?? Verdict.unsure) : v.v);
+    final (title, help) = switch (kind) {
+      null => (t.verdictExtra, t.helpExtra),
+      Verdict.ok => (t.verdictOk, ''),
+      Verdict.tashkeel => (t.verdictTashkeel, t.helpTashkeel),
+      Verdict.letter => (t.verdictLetter, t.helpLetter),
+      Verdict.missing => (t.verdictMissing, t.helpMissing),
+      Verdict.unsure => (t.verdictUnsure, ''),
+    };
+    final ok = v?.v == Verdict.ok; // nothing to compare: only your recitation
+    final t0 = v?.t0 ?? x?.t0 ?? 0, t1 = v?.t1 ?? x?.t1 ?? 0;
+    final exp = (v?.exp?.isNotEmpty ?? false) ? v!.exp! : '—';
+    final got = ((v != null ? v.got : x?.got) ?? '').isNotEmpty ? (v != null ? v.got! : x!.got) : '—';
+    final (chipBg, chipFg) = ok
+        ? (c.primarySoft, c.primaryText)
+        : kind == Verdict.unsure
+            ? (c.warnBg, c.warnText)
+            : (c.dangerBg, c.dangerText);
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (popup is WordOf)
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text((popup as WordOf).text,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: quranFont, fontSize: 52, height: 1.9, color: c.quranText)),
+          ),
+        Center(
+          child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+            Pill(
+              background: chipBg,
+              foreground: chipFg,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            ),
+            if (v?.v == Verdict.unsure && kind != Verdict.unsure)
+              Text('(${t.modelUnsure})', style: TextStyle(fontSize: 13, color: c.warnText)),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        if (v?.why != null && v!.why!.isNotEmpty)
+          Note(kind: NoteKind.info, child: Text(v.why!))
+        else if (help.isNotEmpty)
+          Text(help, textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14)),
+        if (!ok) ...[
+          const SizedBox(height: 16),
+          Row(children: [
+            if (popup is WordOf) ...[
+              Expanded(child: _Said(label: t.expected, text: exp, good: true)),
+              const SizedBox(width: 12),
+            ],
+            Expanded(child: _Said(label: t.heardFromYou, text: got, good: false)),
+          ]),
+        ],
+        if ((v?.ways?.length ?? 0) > 1) ...[
+          const SizedBox(height: 14),
+          SoftCard(
+            padding: const EdgeInsets.all(14),
+            borderColor: c.primary.withValues(alpha: 0.2),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t.correctWays, style: TextStyle(fontWeight: FontWeight.w700, color: c.primaryText)),
+              const SizedBox(height: 6),
+              for (final w in v!.ways!)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    Text(w.got, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 20, color: c.primaryText)),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(w.when, style: TextStyle(fontSize: 12.5, color: c.soft))),
+                  ]),
+                ),
+            ]),
+          ),
+        ],
+        if (v?.conf != null) ...[
+          const SizedBox(height: 10),
+          Text(t.confidence('${v!.conf}'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+        ],
+        if (!ok) ...[
+          const SizedBox(height: 14),
+          Note(kind: NoteKind.warn, child: Text(t.aiMayErr)),
+        ],
+        const SizedBox(height: 16),
+        if (t1 > t0) _PlayButton(r: r, id: 'sheet-word', label: t.playWord, main: true, clip: () => r.clip(t0 - 0.15, t1 + 0.1)),
+        if (v?.piece != null) ...[
+          const SizedBox(height: 10),
+          _PlayButton(r: r, id: 'sheet-piece', label: t.playPhrase, clip: () => r.clip(v!.piece!.$1, v.piece!.$2)),
+        ],
+      ]),
+    );
+  }
+}
+
+class _Said extends StatelessWidget {
+  final String label, text;
+  final bool good;
+  const _Said({required this.label, required this.text, required this.good});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (bg, fg) = good ? (c.primarySoft, c.primaryText) : (c.dangerBg, c.dangerText);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(18)),
+      child: Column(children: [
+        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
+        const SizedBox(height: 4),
+        Text(text, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: TextStyle(fontSize: 24, color: fg, height: 1.6)),
+      ]),
+    );
+  }
+}
+
+/// Play a stretch of the recording; while it plays: pause / go on, and stop.
+class _PlayButton extends StatelessWidget {
+  final Recitation r;
+  final String id, label;
+  final bool main;
+  final Int16List Function() clip;
+
+  const _PlayButton({required this.r, required this.id, required this.label, required this.clip, this.main = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return ListenableBuilder(
+      listenable: r.playback,
+      builder: (context, _) {
+        final p = r.playback;
+        if (p.key != id) {
+          final child = Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.play_arrow_rounded),
+            const SizedBox(width: 6),
+            Flexible(child: Text(label)),
+          ]);
+          return main
+              ? FilledButton(onPressed: () => p.play(id, clip()), child: child)
+              : OutlinedButton(onPressed: () => p.play(id, clip()), child: child);
+        }
+        return Row(children: [
+          Expanded(
+            child: FilledButton.tonal(
+              onPressed: p.paused ? p.resume : p.pause,
+              style: FilledButton.styleFrom(
+                  backgroundColor: c.warnBg, foregroundColor: c.warnText, minimumSize: const Size(48, 52)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(p.paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
+                const SizedBox(width: 6),
+                Text(p.paused ? t.resume : t.pause),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 10),
+          FilledButton.tonal(
+            onPressed: p.stop,
+            style: FilledButton.styleFrom(backgroundColor: c.dangerBg, foregroundColor: c.dangerText, minimumSize: const Size(52, 52)),
+            child: const Icon(Icons.stop_rounded),
+          ),
+        ]);
+      },
+    );
+  }
+}

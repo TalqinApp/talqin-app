@@ -1,0 +1,499 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Talqin';
+
+  @override
+  String get appSubtitle => 'Recitation lab';
+
+  @override
+  String get homeHeadline => 'Recite, and Talqin follows you word by word';
+
+  @override
+  String get homeChoose => 'What would you like to do?';
+
+  @override
+  String get continueTitle => 'Continue where you stopped';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get modeMemorizeTitle => 'Recite from memory';
+
+  @override
+  String get modeMemorizeShort => 'Memorize';
+
+  @override
+  String get modeMemorizeHelp =>
+      'Recite from memory: each word appears as you say it, coloured if it has a mistake.';
+
+  @override
+  String get modeMemorizeNote =>
+      'Finds mistakes in letters and tashkeel, and missed or extra words.';
+
+  @override
+  String get modeFollowTitle => 'Follow a recitation';
+
+  @override
+  String get modeFollowShort => 'Follow';
+
+  @override
+  String get modeFollowHelp =>
+      'Recite from anywhere and the text follows you word by word.';
+
+  @override
+  String get modeFollowNote =>
+      'Following only, without checking mistakes, so it is faster.';
+
+  @override
+  String get modeFindTitle => 'Find an ayah';
+
+  @override
+  String get modeFindShort => 'Find';
+
+  @override
+  String get modeFindHelp =>
+      'Recite an ayah or a few words: its place in the Mushaf is found, then the text follows you from there.';
+
+  @override
+  String get disclaimer =>
+      'This app uses AI and is still in its first versions, so it can be wrong. It is only a help: do not rely on it 100% or use it instead of a skilled, licensed teacher.';
+
+  @override
+  String get disclaimerTapWord =>
+      'Tap a word and listen to your recitation to check for yourself.';
+
+  @override
+  String get deviceReady => 'Following on your device';
+
+  @override
+  String deviceLoading(int percent) {
+    return 'Preparing on-device following $percent%';
+  }
+
+  @override
+  String get deviceChecking => 'Preparing on-device following…';
+
+  @override
+  String get deviceServer => 'Following on the server';
+
+  @override
+  String get deviceSlow =>
+      'Your device is slower than reciting, so the server follows you';
+
+  @override
+  String get deviceError =>
+      'On-device following could not start, so the server follows you';
+
+  @override
+  String get deviceOff => 'On-device following is off';
+
+  @override
+  String get startTitle => 'Where do you start?';
+
+  @override
+  String get startAuto => 'Found from your recitation';
+
+  @override
+  String get startAutoHelp =>
+      'Start anywhere: your place is found after a few words.';
+
+  @override
+  String get searchSurah => 'Search for a surah';
+
+  @override
+  String get noSurahFound => 'No surah with that name';
+
+  @override
+  String ayahCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ayahs',
+      one: '1 ayah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pageN(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String juzN(int juz) {
+    return 'Juz $juz';
+  }
+
+  @override
+  String get chooseAyah => 'From which ayah?';
+
+  @override
+  String get fromStart => 'From the start of the surah';
+
+  @override
+  String ayahN(int ayah) {
+    return 'Ayah $ayah';
+  }
+
+  @override
+  String ayahRange(int from, int to) {
+    return 'Ayahs $from–$to';
+  }
+
+  @override
+  String get basmala => 'Basmala';
+
+  @override
+  String get istiadha => 'Isti\'adha';
+
+  @override
+  String surahName(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String get startReciting => 'Start reciting';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get statusIdle => 'Ready';
+
+  @override
+  String get statusListening => 'Listening…';
+
+  @override
+  String get statusFinishing => 'Finishing the last phrase…';
+
+  @override
+  String get statusConnecting => 'Connecting…';
+
+  @override
+  String get trackedByDevice => 'Your device follows you';
+
+  @override
+  String get trackedByServer => 'The server follows you';
+
+  @override
+  String get placeFound => 'Place found';
+
+  @override
+  String placeGuess(int percent) {
+    return 'Likely place ($percent%), keep reciting…';
+  }
+
+  @override
+  String get notPlacedYet => 'Your place is not found yet, keep reciting…';
+
+  @override
+  String get startToShowText =>
+      'Tap the microphone and start reciting: the text shows here.';
+
+  @override
+  String get backToPlace => 'Back to where you are';
+
+  @override
+  String get hideText => 'Hide the text';
+
+  @override
+  String get hideTextHelp => 'Each word shows as you say it';
+
+  @override
+  String get textSize => 'Text size';
+
+  @override
+  String get countOk => 'Correct';
+
+  @override
+  String get countTashkeel => 'Tashkeel';
+
+  @override
+  String get countLetter => 'Letter';
+
+  @override
+  String get countMissing => 'Missed';
+
+  @override
+  String get countUnsure => 'Unsure';
+
+  @override
+  String get countExtra => 'Extra';
+
+  @override
+  String get tapWordHint =>
+      'Tap a word to hear how you said it, a coloured one to see the mistake';
+
+  @override
+  String get followTapHint => 'Tap a word to continue from it';
+
+  @override
+  String get stopTitle => 'Stop reciting?';
+
+  @override
+  String get stopBody => 'Talqin will stop following your recitation.';
+
+  @override
+  String get keepReciting => 'Keep reciting';
+
+  @override
+  String get summaryTitle => 'Your recitation';
+
+  @override
+  String summaryWords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words',
+      one: '1 word',
+      zero: 'No words heard',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get summaryMistakes => 'To review';
+
+  @override
+  String get summaryNoMistakes => 'No mistakes found. Well done!';
+
+  @override
+  String get summaryNothing => 'Nothing was heard yet.';
+
+  @override
+  String get newRecitation => 'Recite again';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get showResult => 'Result';
+
+  @override
+  String get verdictOk => 'Correct';
+
+  @override
+  String get verdictTashkeel => 'Tashkeel mistake';
+
+  @override
+  String get verdictLetter => 'Letter mistake';
+
+  @override
+  String get verdictMissing => 'Missed word';
+
+  @override
+  String get verdictUnsure => 'Not sure';
+
+  @override
+  String get verdictExtra => 'Extra word';
+
+  @override
+  String get helpTashkeel =>
+      'The letters are right, but a vowel, a shadda or a natural madd came out differently.';
+
+  @override
+  String get helpLetter =>
+      'A different letter was heard, or a letter was missing or added.';
+
+  @override
+  String get helpMissing => 'This word was not heard in your recitation.';
+
+  @override
+  String get helpExtra =>
+      'Words that are not in the ayah were heard between two words.';
+
+  @override
+  String get modelUnsure => 'the model is not sure';
+
+  @override
+  String get expected => 'Correct';
+
+  @override
+  String get heardFromYou => 'What you said';
+
+  @override
+  String get correctWays => 'Correct ways to say this word';
+
+  @override
+  String confidence(String percent) {
+    return 'Model confidence: $percent%';
+  }
+
+  @override
+  String get aiMayErr =>
+      'AI detection can be wrong: listen to your recitation, and if you were right, ignore this.';
+
+  @override
+  String get playWord => 'Your recitation of this word';
+
+  @override
+  String get playPhrase => 'The whole phrase';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get findPrompt =>
+      'Tap the microphone, then recite an ayah or a few words.';
+
+  @override
+  String get findListening => 'Recite a few words…';
+
+  @override
+  String get findCandidates =>
+      'Likely places, tap the right one to continue from it:';
+
+  @override
+  String get errorConnect =>
+      'Could not reach the server. Check your internet connection and the server address in Settings.';
+
+  @override
+  String errorServer(String message) {
+    return 'Server error: $message';
+  }
+
+  @override
+  String get errorMic =>
+      'Talqin needs the microphone to listen to your recitation.';
+
+  @override
+  String get errorMicBusy => 'The microphone could not start.';
+
+  @override
+  String get errorFirstLoad =>
+      'Could not load the Mushaf text. The app needs the server the first time it starts.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get openSettings => 'Settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get sectionAppearance => 'Appearance';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'Device language';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'Automatic';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get quranTextSize => 'Mushaf text size';
+
+  @override
+  String get sectionReciting => 'Reciting';
+
+  @override
+  String get haptics => 'Vibration';
+
+  @override
+  String get hapticsHelp => 'When starting, stopping and finding your place';
+
+  @override
+  String get sectionDevice => 'On-device following';
+
+  @override
+  String get deviceSwitch => 'Follow on this device';
+
+  @override
+  String deviceSwitchHelp(String size) {
+    return 'A small model ($size MB) follows you on your phone, so following and finding send no audio.';
+  }
+
+  @override
+  String deviceSpeed(String speed) {
+    return '$speed× faster than reciting';
+  }
+
+  @override
+  String get deleteModel => 'Delete the model from this device';
+
+  @override
+  String get sectionServer => 'Server';
+
+  @override
+  String get serverAddress => 'Server address';
+
+  @override
+  String get serverAddressHelp =>
+      'The Talqin API\'s address, like http://192.168.1.10:8000';
+
+  @override
+  String get testConnection => 'Test the connection';
+
+  @override
+  String connectionOk(String name) {
+    return 'Connected: $name';
+  }
+
+  @override
+  String get connectionFailed => 'Could not connect';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get riwayah => 'Riwayah';
+
+  @override
+  String get sectionAbout => 'About';
+
+  @override
+  String versionN(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get credits => 'Credits';
+
+  @override
+  String get creditMushafFont =>
+      'Mushaf font: King Fahd Glorious Quran Printing Complex';
+
+  @override
+  String get creditAlmarai => 'Almarai font, from Google Fonts';
+
+  @override
+  String get creditBasmala =>
+      'Basmala drawing: “Bismillah.svg” by Frater5, Wikimedia Commons, CC BY-SA 3.0';
+
+  @override
+  String get creditSherpa =>
+      'sherpa-onnx by k2-fsa (Apache 2.0) with ONNX Runtime (MIT), to run the model on the device';
+}

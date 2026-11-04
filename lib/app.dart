@@ -1,0 +1,121 @@
+// The app: its screens (each one alone, for a phone), its languages (Arabic first, English, more to come), its
+// light and dark looks, and the basmala loader over everything until the Mushaf text is ready.
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import 'data/library.dart';
+import 'data/settings.dart';
+import 'l10n/app_localizations.dart';
+import 'services.dart';
+import 'ui/screens/find_screen.dart';
+import 'ui/screens/home_screen.dart';
+import 'ui/screens/recite_screen.dart';
+import 'ui/screens/settings_screen.dart';
+import 'ui/screens/start_screen.dart';
+import 'ui/theme.dart';
+import 'ui/widgets/basmala_loader.dart';
+
+Mode _mode(String? s) => Mode.values.asNameMap()[s] ?? Mode.follow;
+
+/// A screen coming in: it slides a little and fades in (and the one below fades back).
+CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 340),
+      reverseTransitionDuration: const Duration(milliseconds: 260),
+      transitionsBuilder: (context, a, b, child) {
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        final curve = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+        return FadeTransition(
+          opacity: curve,
+          child: SlideTransition(
+            position: Tween(begin: Offset(rtl ? -0.06 : 0.06, 0), end: Offset.zero).animate(curve),
+            child: FadeTransition(opacity: Tween(begin: 1.0, end: 0.6).animate(b), child: child),
+          ),
+        );
+      },
+    );
+
+final router = GoRouter(routes: [
+  GoRoute(path: '/', pageBuilder: (_, s) => _page(s, const HomeScreen()), routes: [
+    GoRoute(
+        path: 'start/:mode',
+        pageBuilder: (_, s) => _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
+    GoRoute(
+      path: 'recite/:mode',
+      pageBuilder: (_, s) => _page(
+        s,
+        ReciteScreen(
+          key: ValueKey(s.uri.toString()), // another recitation is another screen (the page's own key is the pattern)
+          mode: _mode(s.pathParameters['mode']),
+          start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
+          live: s.uri.queryParameters['live'] == '1',
+        ),
+      ),
+    ),
+    GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
+    GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen())),
+  ]),
+]);
+
+class TalqinApp extends StatefulWidget {
+  final Services services;
+  final bool loader; // the basmala loader at the start (screen tests go without)
+  const TalqinApp({super.key, required this.services, this.loader = true});
+
+  @override
+  State<TalqinApp> createState() => _TalqinAppState();
+}
+
+class _TalqinAppState extends State<TalqinApp> {
+  late bool _loaderGone = !widget.loader;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.services;
+    return TalqinScope(
+      services: s,
+      child: ListenableBuilder(
+        listenable: s.settings,
+        builder: (context, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+          locale: s.settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          // the phone's language when the app has it, else Arabic
+          localeResolutionCallback: (device, supported) =>
+              supported.firstWhere((l) => l.languageCode == device?.languageCode, orElse: () => const Locale('ar')),
+          theme: talqinTheme(Brightness.light),
+          darkTheme: talqinTheme(Brightness.dark),
+          themeMode: s.settings.themeMode,
+          routerConfig: router,
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              // the reader's text size, within what the screens can hold
+              data: media.copyWith(textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
+              child: Stack(children: [
+                child!,
+                if (!_loaderGone)
+                  ListenableBuilder(
+                    listenable: s.library,
+                    builder: (context, _) => BasmalaLoader(
+                      done: s.library.state != LibraryState.loading,
+                      onGone: () => setState(() => _loaderGone = true),
+                    ),
+                  ),
+              ]),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

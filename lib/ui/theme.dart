@@ -1,0 +1,443 @@
+// Talqin's look: the web page's colours (Tailwind's emerald, amber, red and gray), a soft emerald glow on near-white,
+// Almarai for the app's text and the Uthmanic Warsh font for the Mushaf; and the same in the dark.
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Tailwind's colours, as talqin-web uses them.
+abstract final class Palette {
+  static const emerald50 = Color(0xFFECFDF5);
+  static const emerald100 = Color(0xFFD1FAE5);
+  static const emerald200 = Color(0xFFA7F3D0);
+  static const emerald300 = Color(0xFF6EE7B7);
+  static const emerald400 = Color(0xFF34D399);
+  static const emerald500 = Color(0xFF10B981);
+  static const emerald600 = Color(0xFF059669);
+  static const emerald700 = Color(0xFF047857); // Talqin's colour
+  static const emerald800 = Color(0xFF065F46);
+  static const emerald900 = Color(0xFF064E3B);
+  static const emerald950 = Color(0xFF022C22);
+  static const amber50 = Color(0xFFFFFBEB);
+  static const amber100 = Color(0xFFFEF3C7);
+  static const amber200 = Color(0xFFFDE68A);
+  static const amber300 = Color(0xFFFCD34D);
+  static const amber400 = Color(0xFFFBBF24);
+  static const amber500 = Color(0xFFF59E0B);
+  static const amber600 = Color(0xFFD97706);
+  static const amber700 = Color(0xFFB45309);
+  static const amber800 = Color(0xFF92400E);
+  static const amber900 = Color(0xFF78350F);
+  static const red50 = Color(0xFFFEF2F2);
+  static const red100 = Color(0xFFFEE2E2);
+  static const red200 = Color(0xFFFECACA);
+  static const red300 = Color(0xFFFCA5A5);
+  static const red400 = Color(0xFFF87171);
+  static const red500 = Color(0xFFEF4444);
+  static const red600 = Color(0xFFDC2626);
+  static const red700 = Color(0xFFB91C1C);
+  static const red900 = Color(0xFF7F1D1D);
+  static const gray50 = Color(0xFFF9FAFB);
+  static const gray100 = Color(0xFFF3F4F6);
+  static const gray200 = Color(0xFFE5E7EB);
+  static const gray300 = Color(0xFFD1D5DB);
+  static const gray400 = Color(0xFF9CA3AF);
+  static const gray500 = Color(0xFF6B7280);
+  static const gray600 = Color(0xFF4B5563);
+  static const gray700 = Color(0xFF374151);
+  static const gray800 = Color(0xFF1F2937);
+  static const gray900 = Color(0xFF111827);
+  static const orange50 = Color(0xFFFFF7ED);
+  static const orange200 = Color(0xFFFED7AA);
+  static const orange500 = Color(0xFFF97316);
+  static const orange800 = Color(0xFF9A3412);
+  static const sky50 = Color(0xFFF0F9FF);
+  static const sky900 = Color(0xFF0C4A6E);
+  static const page = Color(0xFFF8FBFA); // the page background
+  static const line = Color(0xFFE3EBE7); // card borders
+  static const darkPage = Color(0xFF07110E);
+  static const darkCard = Color(0xFF0F1B17);
+  static const darkCardHigh = Color(0xFF15241F);
+  static const darkLine = Color(0xFF1D2F28);
+}
+
+const quranFont = 'UthmanicWarsh';
+const uiFont = 'Almarai';
+
+/// The colours the app's own parts use (the Mushaf text, the marker, the verdicts, the cards), light or dark.
+@immutable
+class TalqinColors extends ThemeExtension<TalqinColors> {
+  final Color page, glow1, glow2, card, cardHigh, line, text, soft, faint;
+  final Color primary, primarySoft, primaryText, onPrimary;
+  final Color marker, markerSoft, markerLine;
+  final Color quranText, quranHeard, quranUpcoming, ayahMark, surahBg, surahText;
+  final Color tashkeelBg, tashkeelText, tashkeelRing, letterBg, letterText, letterRing;
+  final Color missingBg, missingText, missingLine, unsureBg, unsureText, unsureLine, hiddenBg, extra;
+  final Color warnBg, warnLine, warnText, warnIcon, dangerBg, dangerText, danger, infoBg, infoText;
+
+  const TalqinColors({
+    required this.page,
+    required this.glow1,
+    required this.glow2,
+    required this.card,
+    required this.cardHigh,
+    required this.line,
+    required this.text,
+    required this.soft,
+    required this.faint,
+    required this.primary,
+    required this.primarySoft,
+    required this.primaryText,
+    required this.onPrimary,
+    required this.marker,
+    required this.markerSoft,
+    required this.markerLine,
+    required this.quranText,
+    required this.quranHeard,
+    required this.quranUpcoming,
+    required this.ayahMark,
+    required this.surahBg,
+    required this.surahText,
+    required this.tashkeelBg,
+    required this.tashkeelText,
+    required this.tashkeelRing,
+    required this.letterBg,
+    required this.letterText,
+    required this.letterRing,
+    required this.missingBg,
+    required this.missingText,
+    required this.missingLine,
+    required this.unsureBg,
+    required this.unsureText,
+    required this.unsureLine,
+    required this.hiddenBg,
+    required this.extra,
+    required this.warnBg,
+    required this.warnLine,
+    required this.warnText,
+    required this.warnIcon,
+    required this.dangerBg,
+    required this.dangerText,
+    required this.danger,
+    required this.infoBg,
+    required this.infoText,
+  });
+
+  static const light = TalqinColors(
+    page: Palette.page,
+    glow1: Color(0x1A10B981),
+    glow2: Color(0x8CD1FAE5),
+    card: Colors.white,
+    cardHigh: Palette.gray100,
+    line: Palette.line,
+    text: Palette.gray800,
+    soft: Palette.gray500,
+    faint: Palette.gray400,
+    primary: Palette.emerald700,
+    primarySoft: Palette.emerald50,
+    primaryText: Palette.emerald800,
+    onPrimary: Colors.white,
+    marker: Palette.amber200,
+    markerSoft: Palette.amber100,
+    markerLine: Palette.amber400,
+    quranText: Palette.gray900,
+    quranHeard: Palette.emerald800,
+    quranUpcoming: Palette.gray400,
+    ayahMark: Palette.emerald700,
+    surahBg: Palette.emerald50,
+    surahText: Palette.emerald800,
+    tashkeelBg: Palette.red100,
+    tashkeelText: Palette.red700,
+    tashkeelRing: Palette.red300,
+    letterBg: Palette.red200,
+    letterText: Palette.red900,
+    letterRing: Palette.red400,
+    missingBg: Palette.gray200,
+    missingText: Palette.gray500,
+    missingLine: Palette.red500,
+    unsureBg: Palette.amber100,
+    unsureText: Palette.amber900,
+    unsureLine: Palette.amber500,
+    hiddenBg: Palette.gray200,
+    extra: Palette.orange500,
+    warnBg: Palette.amber50,
+    warnLine: Palette.amber200,
+    warnText: Palette.amber900,
+    warnIcon: Palette.amber600,
+    dangerBg: Palette.red50,
+    dangerText: Palette.red700,
+    danger: Palette.red600,
+    infoBg: Palette.sky50,
+    infoText: Palette.sky900,
+  );
+
+  static const dark = TalqinColors(
+    page: Palette.darkPage,
+    glow1: Color(0x2610B981),
+    glow2: Color(0x14059669),
+    card: Palette.darkCard,
+    cardHigh: Palette.darkCardHigh,
+    line: Palette.darkLine,
+    text: Color(0xFFE6EEEA),
+    soft: Color(0xFF9DB0A8),
+    faint: Color(0xFF6B7F77),
+    primary: Palette.emerald600,
+    primarySoft: Color(0xFF10261F),
+    primaryText: Palette.emerald300,
+    onPrimary: Colors.white,
+    marker: Color(0x66FBBF24),
+    markerSoft: Color(0x33FBBF24),
+    markerLine: Palette.amber400,
+    quranText: Color(0xFFF1EEE4),
+    quranHeard: Palette.emerald300,
+    quranUpcoming: Color(0xFF5E7169),
+    ayahMark: Palette.emerald400,
+    surahBg: Color(0xFF10261F),
+    surahText: Palette.emerald300,
+    tashkeelBg: Color(0x33EF4444),
+    tashkeelText: Palette.red300,
+    tashkeelRing: Color(0x80F87171),
+    letterBg: Color(0x59EF4444),
+    letterText: Palette.red200,
+    letterRing: Palette.red400,
+    missingBg: Color(0xFF26332E),
+    missingText: Color(0xFF8A9A93),
+    missingLine: Palette.red400,
+    unsureBg: Color(0x33FBBF24),
+    unsureText: Palette.amber200,
+    unsureLine: Palette.amber400,
+    hiddenBg: Color(0xFF22302B),
+    extra: Palette.orange500,
+    warnBg: Color(0xFF241D0B),
+    warnLine: Color(0xFF4A3A12),
+    warnText: Palette.amber200,
+    warnIcon: Palette.amber400,
+    dangerBg: Color(0xFF2A1212),
+    dangerText: Palette.red300,
+    danger: Palette.red500,
+    infoBg: Color(0xFF0D2130),
+    infoText: Color(0xFFBAE6FD),
+  );
+
+  @override
+  TalqinColors copyWith() => this;
+
+  @override
+  TalqinColors lerp(TalqinColors? other, double t) {
+    if (other == null) return this;
+    Color l(Color a, Color b) => Color.lerp(a, b, t)!;
+    return TalqinColors(
+      page: l(page, other.page),
+      glow1: l(glow1, other.glow1),
+      glow2: l(glow2, other.glow2),
+      card: l(card, other.card),
+      cardHigh: l(cardHigh, other.cardHigh),
+      line: l(line, other.line),
+      text: l(text, other.text),
+      soft: l(soft, other.soft),
+      faint: l(faint, other.faint),
+      primary: l(primary, other.primary),
+      primarySoft: l(primarySoft, other.primarySoft),
+      primaryText: l(primaryText, other.primaryText),
+      onPrimary: l(onPrimary, other.onPrimary),
+      marker: l(marker, other.marker),
+      markerSoft: l(markerSoft, other.markerSoft),
+      markerLine: l(markerLine, other.markerLine),
+      quranText: l(quranText, other.quranText),
+      quranHeard: l(quranHeard, other.quranHeard),
+      quranUpcoming: l(quranUpcoming, other.quranUpcoming),
+      ayahMark: l(ayahMark, other.ayahMark),
+      surahBg: l(surahBg, other.surahBg),
+      surahText: l(surahText, other.surahText),
+      tashkeelBg: l(tashkeelBg, other.tashkeelBg),
+      tashkeelText: l(tashkeelText, other.tashkeelText),
+      tashkeelRing: l(tashkeelRing, other.tashkeelRing),
+      letterBg: l(letterBg, other.letterBg),
+      letterText: l(letterText, other.letterText),
+      letterRing: l(letterRing, other.letterRing),
+      missingBg: l(missingBg, other.missingBg),
+      missingText: l(missingText, other.missingText),
+      missingLine: l(missingLine, other.missingLine),
+      unsureBg: l(unsureBg, other.unsureBg),
+      unsureText: l(unsureText, other.unsureText),
+      unsureLine: l(unsureLine, other.unsureLine),
+      hiddenBg: l(hiddenBg, other.hiddenBg),
+      extra: l(extra, other.extra),
+      warnBg: l(warnBg, other.warnBg),
+      warnLine: l(warnLine, other.warnLine),
+      warnText: l(warnText, other.warnText),
+      warnIcon: l(warnIcon, other.warnIcon),
+      dangerBg: l(dangerBg, other.dangerBg),
+      dangerText: l(dangerText, other.dangerText),
+      danger: l(danger, other.danger),
+      infoBg: l(infoBg, other.infoBg),
+      infoText: l(infoText, other.infoText),
+    );
+  }
+}
+
+extension TalqinTheme on BuildContext {
+  TalqinColors get colors => Theme.of(this).extension<TalqinColors>()!;
+}
+
+ThemeData talqinTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final c = dark ? TalqinColors.dark : TalqinColors.light;
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: c.primary,
+    onPrimary: c.onPrimary,
+    primaryContainer: dark ? Palette.emerald900 : Palette.emerald100,
+    onPrimaryContainer: dark ? Palette.emerald100 : Palette.emerald900,
+    secondary: dark ? Palette.amber400 : Palette.amber600,
+    onSecondary: Colors.black,
+    secondaryContainer: dark ? const Color(0xFF3A2E0C) : Palette.amber100,
+    onSecondaryContainer: dark ? Palette.amber100 : Palette.amber900,
+    tertiary: dark ? Palette.emerald400 : Palette.emerald600,
+    onTertiary: Colors.white,
+    error: c.danger,
+    onError: Colors.white,
+    errorContainer: c.dangerBg,
+    onErrorContainer: c.dangerText,
+    surface: c.card,
+    onSurface: c.text,
+    onSurfaceVariant: c.soft,
+    surfaceContainerLowest: c.card,
+    surfaceContainerLow: c.card,
+    surfaceContainer: c.card,
+    surfaceContainerHigh: c.cardHigh,
+    surfaceContainerHighest: c.cardHigh,
+    outline: dark ? const Color(0xFF2E443B) : Palette.gray300,
+    outlineVariant: c.line,
+    shadow: Colors.black,
+    inverseSurface: dark ? Palette.gray100 : Palette.gray800,
+    onInverseSurface: dark ? Palette.gray900 : Colors.white,
+    inversePrimary: dark ? Palette.emerald700 : Palette.emerald300,
+  );
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    fontFamily: uiFont,
+    brightness: brightness,
+  );
+  final text = base.textTheme.apply(bodyColor: c.text, displayColor: c.text, fontFamily: uiFont);
+  TextStyle? bold(TextStyle? s) => s?.copyWith(fontWeight: FontWeight.w700, height: 1.35);
+  final overlay = (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: false,
+  );
+  return base.copyWith(
+    scaffoldBackgroundColor: c.page,
+    extensions: [c],
+    textTheme: text.copyWith(
+      displaySmall: bold(text.displaySmall),
+      headlineMedium: bold(text.headlineMedium),
+      headlineSmall: bold(text.headlineSmall),
+      titleLarge: bold(text.titleLarge),
+      titleMedium: bold(text.titleMedium),
+      titleSmall: bold(text.titleSmall),
+      labelLarge: bold(text.labelLarge),
+      bodyLarge: text.bodyLarge?.copyWith(height: 1.55),
+      bodyMedium: text.bodyMedium?.copyWith(height: 1.55),
+      bodySmall: text.bodySmall?.copyWith(height: 1.5, color: c.soft),
+    ),
+    appBarTheme: AppBarThemeData(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      foregroundColor: c.text,
+      systemOverlayStyle: overlay,
+      titleTextStyle: TextStyle(fontFamily: uiFont, fontSize: 19, fontWeight: FontWeight.w700, color: c.text),
+    ),
+    cardTheme: CardThemeData(
+      color: c.card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: c.line)),
+    ),
+    dividerTheme: DividerThemeData(color: c.line, space: 1, thickness: 1),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: c.primary,
+        foregroundColor: c.onPrimary,
+        minimumSize: const Size(48, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        textStyle: const TextStyle(fontFamily: uiFont, fontSize: 16, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: c.primaryText,
+        minimumSize: const Size(48, 48),
+        side: BorderSide(color: c.line),
+        textStyle: const TextStyle(fontFamily: uiFont, fontSize: 15, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: c.primaryText,
+        textStyle: const TextStyle(fontFamily: uiFont, fontSize: 15, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: c.text)),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.card,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      dragHandleColor: c.faint.withValues(alpha: 0.5),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.card,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: dark ? Palette.gray100 : Palette.gray800,
+      contentTextStyle: TextStyle(fontFamily: uiFont, color: dark ? Palette.gray900 : Colors.white),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: c.card,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c.line)),
+      enabledBorder:
+          OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c.line)),
+      focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c.primary, width: 1.6)),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : null),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primary : null),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primary : null),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: c.primary,
+      thumbColor: c.primary,
+      inactiveTrackColor: c.line,
+      overlayColor: c.primary.withValues(alpha: 0.12),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.primary, linearTrackColor: c.line),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primarySoft : null),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primaryText : c.text),
+        side: WidgetStatePropertyAll(BorderSide(color: c.line)),
+        textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: uiFont, fontWeight: FontWeight.w700, fontSize: 13.5)),
+      ),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+    }),
+  );
+}

@@ -1,0 +1,88 @@
+// The Talqin API (talqin-api: docs/protocol.md): its addresses, JSON answers (with their ETag, so what the phone has
+// already is not sent again) and file downloads.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+class ApiError implements Exception {
+  final String message;
+  final int? status;
+  ApiError(this.message, [this.status]);
+  @override
+  String toString() => status == null ? message : '$message ($status)';
+}
+
+/// A JSON answer, as text (parsed later, off the main thread when it is big), and its tag.
+typedef Answer = ({String body, String? etag});
+
+class Api {
+  final String base; // like http://localhost:8000
+  final HttpClient _http = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 8)
+    ..idleTimeout = const Duration(seconds: 15)
+    ..autoUncompress = true;
+
+  Api(this.base);
+
+  /// The full address of an API path (/v1/...), also of one the API itself returned (the streaming model's files).
+  Uri uri(String path) => Uri.parse('$base/').resolve(path.startsWith('/') ? path.substring(1) : path);
+
+  /// The WebSocket address of an API path.
+  Uri socket(String path) {
+    final u = uri(path);
+    return u.replace(scheme: u.scheme == 'https' ? 'wss' : 'ws');
+  }
+
+  /// GET a JSON answer as text; null when [etag] is still current (304: the phone has it already).
+  Future<Answer?> get(String path, {String? etag, Duration timeout = const Duration(seconds: 20)}) async {
+    try {
+      final req = await _http.getUrl(uri(path)).timeout(timeout);
+      req.headers.set(HttpHeaders.acceptEncodingHeader, 'gzip');
+      if (etag != null) req.headers.set(HttpHeaders.ifNoneMatchHeader, etag);
+      final res = await req.close().timeout(timeout);
+      if (res.statusCode == HttpStatus.notModified) {
+        await res.drain<void>();
+        return null;
+      }
+      final body = await res.transform(utf8.decoder).join().timeout(timeout * 3);
+      if (res.statusCode != HttpStatus.ok) throw ApiError('GET $path', res.statusCode);
+      return (body: body, etag: res.headers.value(HttpHeaders.etagHeader));
+    } on ApiError {
+      rethrow;
+    } on Object catch (e) {
+      throw ApiError('GET $path: $e');
+    }
+  }
+
+  Future<Object?> getJson(String path) async => jsonDecode((await get(path))!.body);
+
+  /// Downloads [path] into [dest] (through a .part file, so a cut download never looks finished).
+  Future<void> download(String path, File dest, {void Function(int got, int total)? progress}) async {
+    final part = File('${dest.path}.part');
+    try {
+      final req = await _http.getUrl(uri(path)).timeout(const Duration(seconds: 20));
+      final res = await req.close().timeout(const Duration(seconds: 20));
+      if (res.statusCode != HttpStatus.ok) {
+        await res.drain<void>();
+        throw ApiError('GET $path', res.statusCode);
+      }
+      final total = res.contentLength;
+      final sink = part.openWrite();
+      var got = 0;
+      await for (final chunk in res.timeout(const Duration(seconds: 30))) {
+        sink.add(chunk);
+        got += chunk.length;
+        progress?.call(got, total);
+      }
+      await sink.close();
+      await part.rename(dest.path);
+    } on ApiError {
+      rethrow;
+    } on Object catch (e) {
+      if (await part.exists()) await part.delete();
+      throw ApiError('GET $path: $e');
+    }
+  }
+
+  void close() => _http.close(force: true);
+}

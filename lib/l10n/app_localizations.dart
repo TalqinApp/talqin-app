@@ -1,0 +1,974 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين'**
+  String get appName;
+
+  /// No description provided for @appSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مختبر التلاوة'**
+  String get appSubtitle;
+
+  /// The home screen's big line
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ، وتلقين يتابعك كلمةً كلمة'**
+  String get homeHeadline;
+
+  /// No description provided for @homeChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تريد أن تفعل؟'**
+  String get homeChoose;
+
+  /// No description provided for @continueTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع من حيث توقفت'**
+  String get continueTitle;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get continueAction;
+
+  /// No description provided for @modeMemorizeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع وكشف الأخطاء'**
+  String get modeMemorizeTitle;
+
+  /// No description provided for @modeMemorizeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع'**
+  String get modeMemorizeShort;
+
+  /// No description provided for @modeMemorizeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ من حفظك: تظهر كل كلمة عند تلاوتها، ملوّنةً إن كان فيها خطأ.'**
+  String get modeMemorizeHelp;
+
+  /// No description provided for @modeMemorizeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكشف الأخطاء في الحروف والتشكيل، والكلمات المتروكة والزائدة.'**
+  String get modeMemorizeNote;
+
+  /// No description provided for @modeFollowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع التلاوة'**
+  String get modeFollowTitle;
+
+  /// No description provided for @modeFollowShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع'**
+  String get modeFollowShort;
+
+  /// No description provided for @modeFollowHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ من أي موضع وسيتبعك النص كلمةً كلمة.'**
+  String get modeFollowHelp;
+
+  /// No description provided for @modeFollowNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع فقط، دون كشف الأخطاء، لذا هو أسرع.'**
+  String get modeFollowNote;
+
+  /// No description provided for @modeFindTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن آية'**
+  String get modeFindTitle;
+
+  /// No description provided for @modeFindShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث'**
+  String get modeFindShort;
+
+  /// No description provided for @modeFindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ آيةً أو بضع كلمات، ويُحدَّد موضعها من المصحف ثم يتبعك النص منه.'**
+  String get modeFindHelp;
+
+  /// No description provided for @disclaimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التطبيق يعمل بالذكاء الاصطناعي وما زال في إصداراته الأولى وقد يخطئ، وهو للإعانة فقط ولا يجب الاعتماد عليه 100% أو تقديمه بديلاً عن معلّم متقن ومجاز.'**
+  String get disclaimer;
+
+  /// No description provided for @disclaimerTapWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الكلمة واستمع إلى تلاوتك لتتأكّد بنفسك.'**
+  String get disclaimerTapWord;
+
+  /// No description provided for @deviceReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'التتبّع على جهازك'**
+  String get deviceReady;
+
+  /// No description provided for @deviceLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيز التتبّع على جهازك {percent}%'**
+  String deviceLoading(int percent);
+
+  /// No description provided for @deviceChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيز التتبّع على جهازك…'**
+  String get deviceChecking;
+
+  /// No description provided for @deviceServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'التتبّع على الخادم'**
+  String get deviceServer;
+
+  /// No description provided for @deviceSlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك أبطأ من التلاوة، فيتابعك الخادم'**
+  String get deviceSlow;
+
+  /// No description provided for @deviceError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز التتبّع على جهازك، فيتابعك الخادم'**
+  String get deviceError;
+
+  /// No description provided for @deviceOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'التتبّع على جهازك متوقف'**
+  String get deviceOff;
+
+  /// No description provided for @startTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أين تبدأ؟'**
+  String get startTitle;
+
+  /// No description provided for @startAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحدَّد تلقائيًا من تلاوتك'**
+  String get startAuto;
+
+  /// No description provided for @startAutoHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من أي موضع، وسيُعرف موضعك بعد بضع كلمات.'**
+  String get startAutoHelp;
+
+  /// No description provided for @searchSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سورة'**
+  String get searchSurah;
+
+  /// No description provided for @noSurahFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سورة بهذا الاسم'**
+  String get noSurahFound;
+
+  /// No description provided for @ayahCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} other{{count} آية}}'**
+  String ayahCount(int count);
+
+  /// No description provided for @pageN.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page}'**
+  String pageN(int page);
+
+  /// No description provided for @juzN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {juz}'**
+  String juzN(int juz);
+
+  /// No description provided for @chooseAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أي آية؟'**
+  String get chooseAyah;
+
+  /// No description provided for @fromStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أول السورة'**
+  String get fromStart;
+
+  /// No description provided for @ayahN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية {ayah}'**
+  String ayahN(int ayah);
+
+  /// No description provided for @ayahRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات {from}–{to}'**
+  String ayahRange(int from, int to);
+
+  /// No description provided for @basmala.
+  ///
+  /// In ar, this message translates to:
+  /// **'البسملة'**
+  String get basmala;
+
+  /// No description provided for @istiadha.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستعاذة'**
+  String get istiadha;
+
+  /// No description provided for @surahName.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name}'**
+  String surahName(String name);
+
+  /// No description provided for @startReciting.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التلاوة'**
+  String get startReciting;
+
+  /// No description provided for @stop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get stop;
+
+  /// No description provided for @statusIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز'**
+  String get statusIdle;
+
+  /// No description provided for @statusListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستمع…'**
+  String get statusListening;
+
+  /// No description provided for @statusFinishing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينهي آخر مقطع…'**
+  String get statusFinishing;
+
+  /// No description provided for @statusConnecting.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل…'**
+  String get statusConnecting;
+
+  /// No description provided for @trackedByDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتابعك جهازك'**
+  String get trackedByDevice;
+
+  /// No description provided for @trackedByServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتابعك الخادم'**
+  String get trackedByServer;
+
+  /// No description provided for @placeFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرّفنا على الموضع'**
+  String get placeFound;
+
+  /// No description provided for @placeGuess.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموضع المحتمل ({percent}%)، استمر في التلاوة…'**
+  String placeGuess(int percent);
+
+  /// No description provided for @notPlacedYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتحدد الموضع بعد، استمر في التلاوة…'**
+  String get notPlacedYet;
+
+  /// No description provided for @startToShowText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الميكروفون وابدأ التلاوة، وسيظهر النص هنا.'**
+  String get startToShowText;
+
+  /// No description provided for @backToPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى موضع التلاوة'**
+  String get backToPlace;
+
+  /// No description provided for @hideText.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء النص'**
+  String get hideText;
+
+  /// No description provided for @hideTextHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر كل كلمة عند تلاوتها'**
+  String get hideTextHelp;
+
+  /// No description provided for @textSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get textSize;
+
+  /// No description provided for @countOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحيحة'**
+  String get countOk;
+
+  /// No description provided for @countTashkeel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشكيل'**
+  String get countTashkeel;
+
+  /// No description provided for @countLetter.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرف'**
+  String get countLetter;
+
+  /// No description provided for @countMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'متروكة'**
+  String get countMissing;
+
+  /// No description provided for @countUnsure.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متأكد'**
+  String get countUnsure;
+
+  /// No description provided for @countExtra.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائدة'**
+  String get countExtra;
+
+  /// No description provided for @tapWordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على كلمة لتسمع تلاوتك لها، وعلى الملوّنة لترى الخطأ'**
+  String get tapWordHint;
+
+  /// No description provided for @followTapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على كلمة لتتابع منها'**
+  String get followTapHint;
+
+  /// No description provided for @stopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف التلاوة؟'**
+  String get stopTitle;
+
+  /// No description provided for @stopBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتوقف تلقين عن متابعة تلاوتك.'**
+  String get stopBody;
+
+  /// No description provided for @keepReciting.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التلاوة'**
+  String get keepReciting;
+
+  /// No description provided for @summaryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتيجة التسميع'**
+  String get summaryTitle;
+
+  /// No description provided for @summaryWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لم تُسمع كلمات} =1{كلمة واحدة} =2{كلمتان} few{{count} كلمات} other{{count} كلمة}}'**
+  String summaryWords(int count);
+
+  /// No description provided for @summaryMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يحتاج إلى مراجعة'**
+  String get summaryMistakes;
+
+  /// No description provided for @summaryNoMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُكشف أخطاء، أحسنت!'**
+  String get summaryNoMistakes;
+
+  /// No description provided for @summaryNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسمع شيء بعد.'**
+  String get summaryNothing;
+
+  /// No description provided for @newRecitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميع جديد'**
+  String get newRecitation;
+
+  /// No description provided for @done.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get done;
+
+  /// No description provided for @showResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get showResult;
+
+  /// No description provided for @verdictOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحيحة'**
+  String get verdictOk;
+
+  /// No description provided for @verdictTashkeel.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ في التشكيل'**
+  String get verdictTashkeel;
+
+  /// No description provided for @verdictLetter.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ في حرف'**
+  String get verdictLetter;
+
+  /// No description provided for @verdictMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة متروكة'**
+  String get verdictMissing;
+
+  /// No description provided for @verdictUnsure.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متأكد'**
+  String get verdictUnsure;
+
+  /// No description provided for @verdictExtra.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة زائدة'**
+  String get verdictExtra;
+
+  /// No description provided for @helpTashkeel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحروف صحيحة، لكن حركةً أو شدّةً أو مدًّا طبيعيًّا جاء مختلفًا.'**
+  String get helpTashkeel;
+
+  /// No description provided for @helpLetter.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُمع حرفٌ مختلف، أو نقص حرف، أو زاد.'**
+  String get helpLetter;
+
+  /// No description provided for @helpMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُسمع هذه الكلمة في تلاوتك.'**
+  String get helpMissing;
+
+  /// No description provided for @helpExtra.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُمع كلامٌ ليس في الآية بين كلمتين.'**
+  String get helpExtra;
+
+  /// No description provided for @modelUnsure.
+  ///
+  /// In ar, this message translates to:
+  /// **'النموذج غير متأكد'**
+  String get modelUnsure;
+
+  /// No description provided for @expected.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصحيح'**
+  String get expected;
+
+  /// No description provided for @heardFromYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سُمع منك'**
+  String get heardFromYou;
+
+  /// No description provided for @correctWays.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءات الصحيحة لهذه الكلمة'**
+  String get correctWays;
+
+  /// No description provided for @confidence.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثقة النموذج: {percent}%'**
+  String confidence(String percent);
+
+  /// No description provided for @aiMayErr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكشف بالذكاء الاصطناعي وقد يخطئ: استمع إلى تلاوتك، فإن كنت مصيبًا فلا تعتدّ بهذا التنبيه.'**
+  String get aiMayErr;
+
+  /// No description provided for @playWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوتك لهذه الكلمة'**
+  String get playWord;
+
+  /// No description provided for @playPhrase.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقطع كاملًا'**
+  String get playPhrase;
+
+  /// No description provided for @pause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get pause;
+
+  /// No description provided for @resume.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get resume;
+
+  /// No description provided for @findPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الميكروفون ثم اتلُ آيةً أو بضع كلمات.'**
+  String get findPrompt;
+
+  /// No description provided for @findListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ بضع كلمات…'**
+  String get findListening;
+
+  /// No description provided for @findCandidates.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواضع المحتملة، اضغط على الصحيح لتتابع منه:'**
+  String get findCandidates;
+
+  /// No description provided for @errorConnect.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال بالخادم. تأكّد من اتصالك بالإنترنت ومن عنوان الخادم في الإعدادات.'**
+  String get errorConnect;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ في الخادم: {message}'**
+  String errorServer(String message);
+
+  /// No description provided for @errorMic.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج تلقين إلى إذن الميكروفون ليستمع إلى تلاوتك.'**
+  String get errorMic;
+
+  /// No description provided for @errorMicBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تشغيل الميكروفون.'**
+  String get errorMicBusy;
+
+  /// No description provided for @errorFirstLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل نص المصحف. يحتاج التطبيق إلى الاتصال بالخادم في أول تشغيل.'**
+  String get errorFirstLoad;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retry;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get openSettings;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @sectionAppearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get sectionAppearance;
+
+  /// No description provided for @language.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة الجهاز'**
+  String get languageSystem;
+
+  /// No description provided for @theme.
+  ///
+  /// In ar, this message translates to:
+  /// **'السمة'**
+  String get theme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get themeDark;
+
+  /// No description provided for @quranTextSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم خط المصحف'**
+  String get quranTextSize;
+
+  /// No description provided for @sectionReciting.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة'**
+  String get sectionReciting;
+
+  /// No description provided for @haptics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز'**
+  String get haptics;
+
+  /// No description provided for @hapticsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند البدء والإيقاف ومعرفة الموضع'**
+  String get hapticsHelp;
+
+  /// No description provided for @sectionDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'التتبّع على جهازك'**
+  String get sectionDevice;
+
+  /// No description provided for @deviceSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع التلاوة على هذا الجهاز'**
+  String get deviceSwitch;
+
+  /// No description provided for @deviceSwitchHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نموذج صغير ({size} م.ب) يتابع تلاوتك على هاتفك، فلا يُرسَل صوتك في التتبّع والبحث.'**
+  String deviceSwitchHelp(String size);
+
+  /// No description provided for @deviceSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسرع من التلاوة {speed} مرة'**
+  String deviceSpeed(String speed);
+
+  /// No description provided for @deleteModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف النموذج من الجهاز'**
+  String get deleteModel;
+
+  /// No description provided for @sectionServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخادم'**
+  String get sectionServer;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الخادم'**
+  String get serverAddress;
+
+  /// No description provided for @serverAddressHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان واجهة تلقين، مثل http://192.168.1.10:8000'**
+  String get serverAddressHelp;
+
+  /// No description provided for @testConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبار الاتصال'**
+  String get testConnection;
+
+  /// No description provided for @connectionOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل: {name}'**
+  String connectionOk(String name);
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال'**
+  String get connectionFailed;
+
+  /// No description provided for @save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get close;
+
+  /// No description provided for @riwayah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرواية'**
+  String get riwayah;
+
+  /// No description provided for @sectionAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن التطبيق'**
+  String get sectionAbout;
+
+  /// No description provided for @versionN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String versionN(String version);
+
+  /// No description provided for @credits.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكر وتقدير'**
+  String get credits;
+
+  /// No description provided for @creditMushafFont.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط المصحف: مجمع الملك فهد لطباعة المصحف الشريف'**
+  String get creditMushafFont;
+
+  /// No description provided for @creditAlmarai.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط المرعي، من خطوط Google'**
+  String get creditAlmarai;
+
+  /// No description provided for @creditBasmala.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسم البسملة: «Bismillah.svg» لـ Frater5، ويكيميديا كومنز، CC BY-SA 3.0'**
+  String get creditBasmala;
+
+  /// No description provided for @creditSherpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز'**
+  String get creditSherpa;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

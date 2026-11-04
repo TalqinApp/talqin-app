@@ -1,0 +1,169 @@
+// Pictures of every screen, in Arabic and English, light and dark, with the real Mushaf text and the messages of
+// real recitations (talqin-web's tests in a browser kept them), to look at the design without a phone. Not a check of
+// the pixels: it fails only when a screen cannot be drawn.
+//
+// Run:  TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<folder for the pictures> flutter test test/screens_test.dart
+//   (the data folder: tool/make_test_data.py's info.json, quran.json, sounds.json; and optionally
+//   memorize_events.json and follow_events.json: [{from: "server" | "device", msg: <a message>}])
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:talqin/app.dart';
+import 'package:talqin/data/api.dart';
+import 'package:talqin/data/library.dart';
+import 'package:talqin/data/settings.dart';
+import 'package:talqin/recite/ear.dart';
+import 'package:talqin/recite/recitation.dart';
+import 'package:talqin/services.dart';
+import 'package:talqin/ui/word_sheet.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+
+final data = Platform.environment['TALQIN_TEST_DATA'];
+final shots = Platform.environment['TALQIN_SHOTS'] ?? 'build/shots';
+
+Future<void> _font(String family, List<String> files) async {
+  final loader = FontLoader(family);
+  for (final f in files) {
+    loader.addFont(Future.value(ByteData.sublistView(File(f).readAsBytesSync())));
+  }
+  await loader.load();
+}
+
+List<(bool, Message)> _events(String name) {
+  final f = File('$data/$name');
+  if (!f.existsSync()) return const [];
+  return [
+    for (final e in jsonDecode(f.readAsStringSync()) as List)
+      if (Message.fromJson((e as Map)['msg'] as Map<String, dynamic>) case final m?) (e['from'] == 'server', m)
+  ];
+}
+
+void main() {
+  testWidgets('every screen draws', (tester) async {
+    final flutter = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
+    await tester.runAsync(() async {
+      await _font('Almarai', ['assets/fonts/Almarai-Regular.ttf', 'assets/fonts/Almarai-Bold.ttf']);
+      await _font('UthmanicWarsh', ['assets/fonts/uthmanic_warsh.ttf']);
+      await _font('MaterialIcons', ['$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+    });
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    tester.view.physicalSize = const Size(1080, 2340); // 360 x 780, a common Android phone
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
+    addTearDown(tester.view.reset);
+
+    final dir = Directory.systemTemp.createTempSync('talqin_test');
+    for (final f in ['info.json', 'quran.json', 'sounds.json']) {
+      if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
+    }
+    late Services s;
+    await tester.runAsync(() async {
+      final settings = await Settings.load();
+      final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
+      final ear = Ear();
+      s = Services(settings, library, ear, Recitation(settings, library, ear));
+      await library.open();
+    });
+    expect(s.library.state, LibraryState.ready);
+    s.ear.debugSet(const EarStatus(EarKind.ready, speed: 2.3));
+    final shot = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(key: shot, child: TalqinApp(services: s)));
+    Directory(shots).createSync(recursive: true);
+
+    Future<void> take(String name) async {
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // sheets and pages slide in over a few frames
+      }
+      await tester.runAsync(() async {
+        final ro = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await ro.toImage(pixelRatio: 3);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    }
+
+    await tester.pump(const Duration(milliseconds: 1100));
+    await take('00_loader');
+    await tester.pump(const Duration(seconds: 3));
+
+    final index = s.library.index!;
+    for (final (lang, theme) in [('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark)]) {
+      s.settings.locale = Locale(lang);
+      s.settings.themeMode = theme;
+      final tag = '${lang}_${theme.name}';
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      await take('01_home_$tag');
+
+      router.go('/start/memorize');
+      await tester.pump(const Duration(seconds: 1));
+      await take('02_start_$tag');
+
+      // following Al-Baqara on the phone, as in the browser test: the real messages, then still listening
+      router.go('/recite/follow?word=${index.startWord(2, 1)}');
+      await tester.pump(const Duration(seconds: 1));
+      for (final (fromServer, m) in _events('follow_events.json')) {
+        s.recitation.debugTake(m, fromServer: fromServer);
+      }
+      s.recitation.mic.level.value = 0.6;
+      s.recitation.debugState(Status.mic, Tracking.device);
+      await tester.pump(const Duration(seconds: 1));
+      await take('03_follow_$tag');
+      s.recitation.mic.level.value = 0;
+      s.recitation.debugState(Status.idle);
+
+      // reciting from memory, the text hidden: the real verdicts of a recitation of Al-Baqara 1-5
+      router.go('/recite/memorize?word=${index.startWord(2, 1)}');
+      await tester.pump(const Duration(seconds: 1));
+      final ms = _events('memorize_events.json');
+      for (final (fromServer, m) in ms.take(ms.length - 1)) {
+        s.recitation.debugTake(m, fromServer: fromServer);
+      }
+      s.recitation.debugState(Status.mic, Tracking.device);
+      await tester.pump(const Duration(seconds: 1));
+      await take('04_memorize_$tag');
+      // it ends: the result comes up
+      s.recitation.debugState(Status.idle);
+      await tester.pump(const Duration(seconds: 1));
+      await take('05_summary_$tag');
+      // a word's details (over the result)
+      final flagged = s.recitation.verdicts.values.where((v) => v.v != Verdict.ok).firstOrNull;
+      final nav = router.routerDelegate.navigatorKey;
+      if (flagged != null) {
+        showWordSheet(nav.currentContext!, s.recitation, WordOf(flagged, index.q.text[flagged.w]));
+        await take('06_word_$tag');
+        nav.currentState!.pop();
+      }
+      await tester.pump(const Duration(milliseconds: 500));
+      nav.currentState!.pop(); // the result
+      await tester.pump(const Duration(milliseconds: 500));
+
+      router.go('/find');
+      await tester.pump(const Duration(seconds: 1));
+      final q = index.q;
+      int first(int sura) => index.firstWord(sura, 1)!;
+      s.recitation.debugState(Status.mic, Tracking.device);
+      s.recitation.debugTake(Interim(candidates: [
+        Candidate(w0: first(67), w1: first(67) + 6, sura: 67, ayah: 1, ayahEnd: 1, score: 0.78),
+        Candidate(w0: first(25), w1: first(25) + 5, sura: 25, ayah: q.ayah[first(25)], ayahEnd: 1, score: 0.61),
+      ]), fromServer: false);
+      await tester.pump(const Duration(seconds: 1));
+      await take('07_find_$tag');
+      s.recitation.debugState(Status.idle);
+      s.recitation.clear();
+
+      router.go('/settings');
+      await tester.pump(const Duration(seconds: 1));
+      await take('08_settings_$tag');
+    }
+    router.go('/');
+    await tester.pump(const Duration(seconds: 1));
+  }, skip: data == null);
+}

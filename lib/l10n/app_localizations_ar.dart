@@ -1,0 +1,493 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'تلقين';
+
+  @override
+  String get appSubtitle => 'مختبر التلاوة';
+
+  @override
+  String get homeHeadline => 'اتلُ، وتلقين يتابعك كلمةً كلمة';
+
+  @override
+  String get homeChoose => 'ماذا تريد أن تفعل؟';
+
+  @override
+  String get continueTitle => 'تابع من حيث توقفت';
+
+  @override
+  String get continueAction => 'متابعة';
+
+  @override
+  String get modeMemorizeTitle => 'التسميع وكشف الأخطاء';
+
+  @override
+  String get modeMemorizeShort => 'التسميع';
+
+  @override
+  String get modeMemorizeHelp =>
+      'اتلُ من حفظك: تظهر كل كلمة عند تلاوتها، ملوّنةً إن كان فيها خطأ.';
+
+  @override
+  String get modeMemorizeNote =>
+      'يكشف الأخطاء في الحروف والتشكيل، والكلمات المتروكة والزائدة.';
+
+  @override
+  String get modeFollowTitle => 'تتبّع التلاوة';
+
+  @override
+  String get modeFollowShort => 'تتبّع';
+
+  @override
+  String get modeFollowHelp => 'اتلُ من أي موضع وسيتبعك النص كلمةً كلمة.';
+
+  @override
+  String get modeFollowNote => 'تتبّع فقط، دون كشف الأخطاء، لذا هو أسرع.';
+
+  @override
+  String get modeFindTitle => 'ابحث عن آية';
+
+  @override
+  String get modeFindShort => 'ابحث';
+
+  @override
+  String get modeFindHelp =>
+      'اتلُ آيةً أو بضع كلمات، ويُحدَّد موضعها من المصحف ثم يتبعك النص منه.';
+
+  @override
+  String get disclaimer =>
+      'هذا التطبيق يعمل بالذكاء الاصطناعي وما زال في إصداراته الأولى وقد يخطئ، وهو للإعانة فقط ولا يجب الاعتماد عليه 100% أو تقديمه بديلاً عن معلّم متقن ومجاز.';
+
+  @override
+  String get disclaimerTapWord =>
+      'اضغط على الكلمة واستمع إلى تلاوتك لتتأكّد بنفسك.';
+
+  @override
+  String get deviceReady => 'التتبّع على جهازك';
+
+  @override
+  String deviceLoading(int percent) {
+    return 'تجهيز التتبّع على جهازك $percent%';
+  }
+
+  @override
+  String get deviceChecking => 'تجهيز التتبّع على جهازك…';
+
+  @override
+  String get deviceServer => 'التتبّع على الخادم';
+
+  @override
+  String get deviceSlow => 'جهازك أبطأ من التلاوة، فيتابعك الخادم';
+
+  @override
+  String get deviceError => 'تعذّر تجهيز التتبّع على جهازك، فيتابعك الخادم';
+
+  @override
+  String get deviceOff => 'التتبّع على جهازك متوقف';
+
+  @override
+  String get startTitle => 'من أين تبدأ؟';
+
+  @override
+  String get startAuto => 'تُحدَّد تلقائيًا من تلاوتك';
+
+  @override
+  String get startAutoHelp => 'ابدأ من أي موضع، وسيُعرف موضعك بعد بضع كلمات.';
+
+  @override
+  String get searchSurah => 'ابحث عن سورة';
+
+  @override
+  String get noSurahFound => 'لا توجد سورة بهذا الاسم';
+
+  @override
+  String ayahCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count آية',
+      few: '$count آيات',
+      two: 'آيتان',
+      one: 'آية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pageN(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String juzN(int juz) {
+    return 'الجزء $juz';
+  }
+
+  @override
+  String get chooseAyah => 'من أي آية؟';
+
+  @override
+  String get fromStart => 'من أول السورة';
+
+  @override
+  String ayahN(int ayah) {
+    return 'الآية $ayah';
+  }
+
+  @override
+  String ayahRange(int from, int to) {
+    return 'الآيات $from–$to';
+  }
+
+  @override
+  String get basmala => 'البسملة';
+
+  @override
+  String get istiadha => 'الاستعاذة';
+
+  @override
+  String surahName(String name) {
+    return 'سورة $name';
+  }
+
+  @override
+  String get startReciting => 'ابدأ التلاوة';
+
+  @override
+  String get stop => 'إيقاف';
+
+  @override
+  String get statusIdle => 'جاهز';
+
+  @override
+  String get statusListening => 'يستمع…';
+
+  @override
+  String get statusFinishing => 'ينهي آخر مقطع…';
+
+  @override
+  String get statusConnecting => 'يتصل…';
+
+  @override
+  String get trackedByDevice => 'يتابعك جهازك';
+
+  @override
+  String get trackedByServer => 'يتابعك الخادم';
+
+  @override
+  String get placeFound => 'تعرّفنا على الموضع';
+
+  @override
+  String placeGuess(int percent) {
+    return 'الموضع المحتمل ($percent%)، استمر في التلاوة…';
+  }
+
+  @override
+  String get notPlacedYet => 'لم يتحدد الموضع بعد، استمر في التلاوة…';
+
+  @override
+  String get startToShowText =>
+      'اضغط على الميكروفون وابدأ التلاوة، وسيظهر النص هنا.';
+
+  @override
+  String get backToPlace => 'العودة إلى موضع التلاوة';
+
+  @override
+  String get hideText => 'إخفاء النص';
+
+  @override
+  String get hideTextHelp => 'تظهر كل كلمة عند تلاوتها';
+
+  @override
+  String get textSize => 'حجم الخط';
+
+  @override
+  String get countOk => 'صحيحة';
+
+  @override
+  String get countTashkeel => 'تشكيل';
+
+  @override
+  String get countLetter => 'حرف';
+
+  @override
+  String get countMissing => 'متروكة';
+
+  @override
+  String get countUnsure => 'غير متأكد';
+
+  @override
+  String get countExtra => 'زائدة';
+
+  @override
+  String get tapWordHint =>
+      'اضغط على كلمة لتسمع تلاوتك لها، وعلى الملوّنة لترى الخطأ';
+
+  @override
+  String get followTapHint => 'اضغط على كلمة لتتابع منها';
+
+  @override
+  String get stopTitle => 'إيقاف التلاوة؟';
+
+  @override
+  String get stopBody => 'سيتوقف تلقين عن متابعة تلاوتك.';
+
+  @override
+  String get keepReciting => 'متابعة التلاوة';
+
+  @override
+  String get summaryTitle => 'نتيجة التسميع';
+
+  @override
+  String summaryWords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كلمة',
+      few: '$count كلمات',
+      two: 'كلمتان',
+      one: 'كلمة واحدة',
+      zero: 'لم تُسمع كلمات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get summaryMistakes => 'ما يحتاج إلى مراجعة';
+
+  @override
+  String get summaryNoMistakes => 'لم تُكشف أخطاء، أحسنت!';
+
+  @override
+  String get summaryNothing => 'لم يُسمع شيء بعد.';
+
+  @override
+  String get newRecitation => 'تسميع جديد';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get showResult => 'النتيجة';
+
+  @override
+  String get verdictOk => 'صحيحة';
+
+  @override
+  String get verdictTashkeel => 'خطأ في التشكيل';
+
+  @override
+  String get verdictLetter => 'خطأ في حرف';
+
+  @override
+  String get verdictMissing => 'كلمة متروكة';
+
+  @override
+  String get verdictUnsure => 'غير متأكد';
+
+  @override
+  String get verdictExtra => 'كلمة زائدة';
+
+  @override
+  String get helpTashkeel =>
+      'الحروف صحيحة، لكن حركةً أو شدّةً أو مدًّا طبيعيًّا جاء مختلفًا.';
+
+  @override
+  String get helpLetter => 'سُمع حرفٌ مختلف، أو نقص حرف، أو زاد.';
+
+  @override
+  String get helpMissing => 'لم تُسمع هذه الكلمة في تلاوتك.';
+
+  @override
+  String get helpExtra => 'سُمع كلامٌ ليس في الآية بين كلمتين.';
+
+  @override
+  String get modelUnsure => 'النموذج غير متأكد';
+
+  @override
+  String get expected => 'الصحيح';
+
+  @override
+  String get heardFromYou => 'ما سُمع منك';
+
+  @override
+  String get correctWays => 'القراءات الصحيحة لهذه الكلمة';
+
+  @override
+  String confidence(String percent) {
+    return 'ثقة النموذج: $percent%';
+  }
+
+  @override
+  String get aiMayErr =>
+      'الكشف بالذكاء الاصطناعي وقد يخطئ: استمع إلى تلاوتك، فإن كنت مصيبًا فلا تعتدّ بهذا التنبيه.';
+
+  @override
+  String get playWord => 'تلاوتك لهذه الكلمة';
+
+  @override
+  String get playPhrase => 'المقطع كاملًا';
+
+  @override
+  String get pause => 'إيقاف مؤقت';
+
+  @override
+  String get resume => 'متابعة';
+
+  @override
+  String get findPrompt => 'اضغط على الميكروفون ثم اتلُ آيةً أو بضع كلمات.';
+
+  @override
+  String get findListening => 'اتلُ بضع كلمات…';
+
+  @override
+  String get findCandidates => 'المواضع المحتملة، اضغط على الصحيح لتتابع منه:';
+
+  @override
+  String get errorConnect =>
+      'تعذّر الاتصال بالخادم. تأكّد من اتصالك بالإنترنت ومن عنوان الخادم في الإعدادات.';
+
+  @override
+  String errorServer(String message) {
+    return 'خطأ في الخادم: $message';
+  }
+
+  @override
+  String get errorMic => 'يحتاج تلقين إلى إذن الميكروفون ليستمع إلى تلاوتك.';
+
+  @override
+  String get errorMicBusy => 'تعذّر تشغيل الميكروفون.';
+
+  @override
+  String get errorFirstLoad =>
+      'تعذّر تحميل نص المصحف. يحتاج التطبيق إلى الاتصال بالخادم في أول تشغيل.';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get openSettings => 'الإعدادات';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get sectionAppearance => 'المظهر';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get languageSystem => 'لغة الجهاز';
+
+  @override
+  String get theme => 'السمة';
+
+  @override
+  String get themeSystem => 'تلقائي';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get quranTextSize => 'حجم خط المصحف';
+
+  @override
+  String get sectionReciting => 'التلاوة';
+
+  @override
+  String get haptics => 'الاهتزاز';
+
+  @override
+  String get hapticsHelp => 'عند البدء والإيقاف ومعرفة الموضع';
+
+  @override
+  String get sectionDevice => 'التتبّع على جهازك';
+
+  @override
+  String get deviceSwitch => 'تتبّع التلاوة على هذا الجهاز';
+
+  @override
+  String deviceSwitchHelp(String size) {
+    return 'نموذج صغير ($size م.ب) يتابع تلاوتك على هاتفك، فلا يُرسَل صوتك في التتبّع والبحث.';
+  }
+
+  @override
+  String deviceSpeed(String speed) {
+    return 'أسرع من التلاوة $speed مرة';
+  }
+
+  @override
+  String get deleteModel => 'حذف النموذج من الجهاز';
+
+  @override
+  String get sectionServer => 'الخادم';
+
+  @override
+  String get serverAddress => 'عنوان الخادم';
+
+  @override
+  String get serverAddressHelp =>
+      'عنوان واجهة تلقين، مثل http://192.168.1.10:8000';
+
+  @override
+  String get testConnection => 'اختبار الاتصال';
+
+  @override
+  String connectionOk(String name) {
+    return 'متصل: $name';
+  }
+
+  @override
+  String get connectionFailed => 'تعذّر الاتصال';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get riwayah => 'الرواية';
+
+  @override
+  String get sectionAbout => 'عن التطبيق';
+
+  @override
+  String versionN(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get credits => 'شكر وتقدير';
+
+  @override
+  String get creditMushafFont =>
+      'خط المصحف: مجمع الملك فهد لطباعة المصحف الشريف';
+
+  @override
+  String get creditAlmarai => 'خط المرعي، من خطوط Google';
+
+  @override
+  String get creditBasmala =>
+      'رسم البسملة: «Bismillah.svg» لـ Frater5، ويكيميديا كومنز، CC BY-SA 3.0';
+
+  @override
+  String get creditSherpa =>
+      'sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز';
+}
