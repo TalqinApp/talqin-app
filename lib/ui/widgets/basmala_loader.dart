@@ -136,33 +136,5 @@ class _BasmalaPainter extends CustomPainter {
   bool shouldRepaint(_BasmalaPainter old) => old.color != color;
 }
 
-/// The basmala, drawn whole (for a heading).
-class BasmalaInk extends StatelessWidget {
-  final double width;
-  final Color? color;
-  const BasmalaInk({super.key, this.width = 120, this.color});
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-        size: Size(width, width * basmalaBox.height / basmalaBox.width),
-        painter: _InkPainter(color ?? context.colors.primary),
-      );
-}
-
-class _InkPainter extends CustomPainter {
-  final Color color;
-  _InkPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / basmalaBox.width, size.height / basmalaBox.height);
-    canvas.translate(-basmalaBox.left, -basmalaBox.top);
-    canvas.drawPath(_Basmala.ink, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_InkPainter old) => old.color != color;
-}
-
 /// Parses the drawing's paths ahead (the first frame of the loader then has nothing to wait for).
 int warmUpDrawings() => _Basmala.metrics.length + _Basmala.ink.getBounds().width.round();

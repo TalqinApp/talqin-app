@@ -14,7 +14,6 @@ import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../mushaf/mushaf_page.dart';
 import '../theme.dart';
-import '../widgets/basmala_loader.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
 import '../word_sheet.dart';
@@ -480,7 +479,7 @@ class _Empty extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          BasmalaInk(width: 170, color: c.primary.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.35 : 0.18)),
+          TalqinMark(size: 130, color: c.primary.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.35 : 0.18)),
           const SizedBox(height: 28),
           Text(waiting || guessing ? t.notPlacedYet : t.startToShowText,
               textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, color: c.soft, height: 1.7)),

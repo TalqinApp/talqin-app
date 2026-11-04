@@ -9,7 +9,6 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../services.dart';
 import '../theme.dart';
-import '../widgets/basmala_loader.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'recite_screen.dart' show autoStart;
@@ -299,7 +298,7 @@ class _SetupFailed extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          BasmalaInk(width: 150, color: c.primary.withValues(alpha: 0.25)),
+          TalqinMark(size: 120, color: c.primary.withValues(alpha: 0.25)),
           const SizedBox(height: 26),
           Icon(Icons.cloud_off_rounded, size: 34, color: c.soft),
           const SizedBox(height: 12),

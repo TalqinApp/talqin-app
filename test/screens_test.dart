@@ -106,6 +106,11 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('02_start_$tag');
 
+      // before the place is known: the empty page
+      router.go('/recite/follow');
+      await tester.pump(const Duration(seconds: 1));
+      await take('03a_empty_$tag');
+
       // following Al-Baqara on the phone, as in the browser test: the real messages, then still listening
       router.go('/recite/follow?word=${index.startWord(2, 1)}');
       await tester.pump(const Duration(seconds: 1));
