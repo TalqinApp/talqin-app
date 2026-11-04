@@ -54,7 +54,7 @@ For testing on a phone:
 
 | Setting                             | What it does                                                               |
 | ----------------------------------- | -------------------------------------------------------------------------- |
-| `TALQIN_FAKE_MIC=name.f32`          | The app hears this file (16 kHz float32, pushed to `/sdcard/Android/data/com.talqincore.talqin/files/`) instead of the microphone, at real speed |
+| `TALQIN_FAKE_MIC=name.f32`          | The app hears this file (16 kHz float32, pushed to `/sdcard/Android/data/app.talqin.mobile/files/`) instead of the microphone, at real speed |
 | `TALQIN_AUTOSTART=follow`           | Goes straight to that recitation (`follow` or `memorize`) and starts it once the phone's model is ready |
 | `TALQIN_AUTOSTOP=200`               | Stops it after that many seconds                                           |
 | `TALQIN_DEBUG=true`                 | Writes every message to the log (`adb logcat -s flutter`)                  |

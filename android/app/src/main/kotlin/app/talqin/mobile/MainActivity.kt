@@ -1,4 +1,4 @@
-package com.talqincore.talqin
+package app.talqin.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 
