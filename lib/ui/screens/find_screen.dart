@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../theme.dart';
+import '../errors.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import '../widgets/mic_button.dart';
@@ -90,11 +91,7 @@ class _FindScreenState extends State<FindScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(
                   kind: NoteKind.danger,
-                  child: Text(switch (e) {
-                    ConnectError() => t.errorConnect,
-                    ServerError(:final message) => t.errorServer(message),
-                    MicError(:final denied) => denied ? t.errorMic : t.errorMicBusy,
-                  }),
+                  child: Text(errorText(context, e, Mode.find)),
                 ),
               ),
             Expanded(

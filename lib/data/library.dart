@@ -1,12 +1,14 @@
-// The riwayah's texts, kept on the phone: its description (with the streaming model), the Mushaf text and the Quran
-// as sounds. They come from the API once, then from the phone at every start (so the app opens at once, also
-// offline), and are checked again in the background (only what changed is sent).
+// The riwayah's texts, kept on the phone: its description, the Mushaf text and the Quran as sounds. They come inside
+// the app (assets/riwayat/<id>, made by tool/bundle_data.py), so it works with no server at all; a server, when it
+// answers, is asked in the background whether they changed (only what changed is sent). The streaming model is
+// downloaded once from Hugging Face (model.json there), or from the server.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -61,6 +63,34 @@ class QuranIndex {
 
 enum LibraryState { loading, ready, failed }
 
+/// Where the streaming model's two files can be downloaded from, and what they must be.
+@immutable
+class ModelSource {
+  final String name;
+  final String version; // the folder it is kept in on the phone (the server's own name for this model)
+  final int size; // bytes of the model file
+  final String model; // the model file's address: a full URL, or a path on the API
+  final String tokens;
+  final Map<String, String> sha256; // file name -> SHA-256 (empty: checked by size only)
+
+  const ModelSource(
+      {required this.name,
+      required this.version,
+      required this.size,
+      required this.model,
+      required this.tokens,
+      this.sha256 = const {}});
+
+  factory ModelSource.fromJson(Map<String, dynamic> j) => ModelSource(
+        name: j['name'] as String,
+        version: j['version'] as String,
+        size: j['size'] as int,
+        model: j['model'] as String,
+        tokens: j['tokens'] as String,
+        sha256: (j['sha256'] as Map? ?? const {}).cast<String, String>(),
+      );
+}
+
 class Library extends ChangeNotifier {
   Api api;
   final String riwayah;
@@ -71,6 +101,9 @@ class Library extends ChangeNotifier {
 
   /// The Quran as sounds (/v1/riwayat/{id}/sounds), as text for the device's tracker; null without a streaming model.
   String? sounds;
+
+  /// The streaming model as the app knows it (Hugging Face, a fixed version); null for a riwayah without one inside.
+  ModelSource? model;
   Directory? _dir;
 
   /// [dir]: where the texts are kept (tests give their own; else the app's support folder).
@@ -82,12 +115,56 @@ class Library extends ChangeNotifier {
 
   File _file(Directory d, String name) => File('${d.path}/$name');
 
-  /// From the phone if it has the texts, else from the API; then checked again in the background.
+  /// Where the streaming model can come from, in order: the app's own source (Hugging Face), then the server's copy
+  /// of the same model.
+  List<ModelSource> get modelSources {
+    final hub = model, server = info?.stream;
+    return [
+      ?hub,
+      if (server != null && (hub == null || (server.version == hub.version && server.model != hub.model)))
+        ModelSource(
+            name: server.name,
+            version: server.version,
+            size: server.size,
+            model: server.model,
+            tokens: server.tokens,
+            sha256: hub?.sha256 ?? const {}),
+    ];
+  }
+
+  /// The texts that come inside the app, put where the phone keeps them (again after an app update brought new ones).
+  /// False when the app has none for this riwayah.
+  Future<bool> _unpack(Directory d) async {
+    final base = 'assets/riwayat/$riwayah';
+    final String stamp;
+    try {
+      stamp = await rootBundle.loadString('$base/quran.etag');
+      model = ModelSource.fromJson(jsonDecode(await rootBundle.loadString('$base/model.json')) as Map<String, dynamic>);
+    } on Object {
+      return false;
+    }
+    final mark = _file(d, 'bundle.stamp');
+    if (await mark.exists() && await mark.readAsString() == stamp && await _file(d, 'quran.json').exists()) return true;
+    for (final f in ['info.json', 'quran.json', 'quran.etag', 'sounds.json', 'sounds.etag']) {
+      final data = await rootBundle.load('$base/$f');
+      await _file(d, f).writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+    }
+    await mark.writeAsString(stamp);
+    return true;
+  }
+
+  /// From the phone (the texts inside the app the first time), else from the API; then checked again in the
+  /// background.
   Future<void> open() async {
     state = LibraryState.loading;
     error = null;
     notifyListeners();
     final d = await dir;
+    try {
+      await _unpack(d);
+    } on Object catch (e) {
+      debugPrint('library: the texts inside the app could not be unpacked ($e)');
+    }
     try {
       if (await _file(d, 'quran.json').exists() && await _file(d, 'info.json').exists()) {
         info = RiwayahInfo.fromJson(jsonDecode(await _file(d, 'info.json').readAsString()) as Map<String, dynamic>);
@@ -123,9 +200,7 @@ class Library extends ChangeNotifier {
       if (newInfo.stream != null) {
         await _getSaved(d, 'sounds');
         sounds = await _file(d, 'sounds.json').readAsString();
-      } else {
-        sounds = null;
-      }
+      } // (else the app's own copy stays: the phone can follow without the server)
       await _file(d, 'info.json').writeAsString(infoAnswer.body);
       final changed = jsonEncode(info?.toJson()) != jsonEncode(newInfo.toJson());
       info = newInfo;

@@ -17,15 +17,17 @@ The phone app of Talqin: AI Quran recitation recognition and mistake detection, 
   word and the pages turning by themselves. Tap a word to continue from it.
 - **Find an ayah** (ابحث): recite a few words; the likely places come up, and once the place is clear the text follows
   you from there.
-- The phone follows you itself with the API's streaming model (downloaded once, 26 MB): following and finding send
-  no audio. Reciting from memory sends the audio to the server only for the verdicts. A phone that is too slow (or an
-  API without a streaming model) gets followed by the server instead.
+- **No server needed to follow and find.** The Mushaf text comes inside the app, and the phone follows you itself
+  with the streaming model, downloaded once (26 MB) from Hugging Face
+  ([talqin/talqin-stream-warsh](https://huggingface.co/talqin/talqin-stream-warsh), version v1.0, checked by SHA-256),
+  or from the server if Hugging Face cannot be reached. Only reciting from memory needs the server: it sends the
+  audio for the verdicts. A phone that is too slow gets followed by the server instead, when there is one.
 - Arabic and English (and room for more languages), light and dark, the phone's text size.
 
 ## Running it
 
-You need Flutter (3.47 or newer) and the API running (talqin-api: `./run.sh`). Put this repo next to talqin-api: the
-on-device tracker (`talqin_tracker`) comes from its `packages/tracker_dart`.
+You need Flutter (3.47 or newer). Put this repo next to talqin-api: the on-device tracker (`talqin_tracker`) comes from
+its `packages/tracker_dart`. The API (talqin-api: `./run.sh`) is needed only for reciting from memory.
 
 On an Android phone connected by USB:
 
@@ -81,6 +83,10 @@ For testing on a phone:
   what came back. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
   isolate. `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`).
+- `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
+  sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
+  model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload the model
+  to Hugging Face with a new tag, then run it with that tag's address).
 - `lib/l10n/`: every text, in `app_ar.arb` (the template) and `app_en.arb`. A new language: one more `app_xx.arb`
   (and, for surah names, a list in `lib/data/surah_names.dart`).
 - `tool/`: the app icon (`icons_test.dart`, `make_icons.sh`) and the data for the screen tests (`make_test_data.py`,

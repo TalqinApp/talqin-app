@@ -2,12 +2,10 @@
   "@@locale": "en",
   "appName": "Talqin - تلقين",
   "appSubtitle": "Recitation lab",
-
   "homeHeadline": "Recite, and Talqin follows you word by word",
   "homeChoose": "What would you like to do?",
   "continueTitle": "Continue where you stopped",
   "continueAction": "Continue",
-
   "modeMemorizeTitle": "Recite from memory",
   "modeMemorizeShort": "Memorize",
   "modeMemorizeHelp": "Recite from memory: each word appears as you say it, coloured if it has a mistake.",
@@ -19,18 +17,15 @@
   "modeFindTitle": "Find an ayah",
   "modeFindShort": "Find",
   "modeFindHelp": "Recite an ayah or a few words: its place in the Mushaf is found, then the text follows you from there.",
-
   "disclaimer": "This app uses AI and is still in its first versions, so it can be wrong. It is only a help: do not rely on it 100% or use it instead of a skilled, licensed teacher.",
   "disclaimerTapWord": "Tap a word and listen to your recitation to check for yourself.",
-
   "deviceReady": "Following on your device",
   "deviceLoading": "Preparing on-device following {percent}%",
   "deviceChecking": "Preparing on-device following…",
   "deviceServer": "Following on the server",
   "deviceSlow": "Your device is slower than reciting, so the server follows you",
-  "deviceError": "On-device following could not start, so the server follows you",
+  "deviceError": "On-device following could not start",
   "deviceOff": "On-device following is off",
-
   "startTitle": "Where do you start?",
   "startAuto": "Found from your recitation",
   "startAutoHelp": "Start anywhere: your place is found after a few words.",
@@ -46,7 +41,6 @@
   "basmala": "Basmala",
   "istiadha": "Isti'adha",
   "surahName": "Surah {name}",
-
   "startReciting": "Start reciting",
   "stop": "Stop",
   "statusIdle": "Ready",
@@ -82,7 +76,6 @@
   "newRecitation": "Recite again",
   "done": "Done",
   "showResult": "Result",
-
   "verdictOk": "Correct",
   "verdictTashkeel": "Tashkeel mistake",
   "verdictLetter": "Letter mistake",
@@ -102,11 +95,9 @@
   "playPhrase": "The whole phrase",
   "pause": "Pause",
   "resume": "Resume",
-
   "findPrompt": "Tap the microphone, then recite an ayah or a few words.",
   "findListening": "Recite a few words…",
   "findCandidates": "Likely places, tap the right one to continue from it:",
-
   "errorConnect": "Could not reach the server. Check your internet connection and the server address in Settings.",
   "errorServer": "Server error: {message}",
   "errorMic": "Talqin needs the microphone to listen to your recitation.",
@@ -114,7 +105,6 @@
   "errorFirstLoad": "Could not load the Mushaf text. The app needs the server the first time it starts.",
   "retry": "Try again",
   "openSettings": "Settings",
-
   "settingsTitle": "Settings",
   "sectionAppearance": "Appearance",
   "language": "Language",
@@ -154,9 +144,13 @@
   "welcomeTitle": "Welcome to Talqin",
   "setupChecking": "Connecting to the server…",
   "setupServerOk": "Connected to the server",
-  "setupServerFailed": "The server cannot be reached. Enter its address, test the connection and save it.",
+  "setupServerFailed": "No server is available, so following and finding work on your phone. Reciting from memory with mistakes checked needs the server: enter its address if you have one.",
   "setupStart": "Start",
   "setupStartsMemorize": "You start with Al-Fatihah, reciting from memory with mistakes checked.",
   "setupStartsFollow": "You start with Al-Fatihah, following your recitation: checking mistakes needs the server.",
-  "setupNeedsText": "The first time, the app needs the server to download the Mushaf text."
+  "errorNeedsServer": "Reciting from memory with mistakes checked needs the server, which cannot be reached. Following works on your phone without it.",
+  "followInstead": "Follow instead",
+  "errorEarLoading": "On-device following is getting ready ({percent}%): the model downloads once. Start again in a moment.",
+  "errorEarFailed": "The following model could not be downloaded. Check your internet connection, then press the microphone again.",
+  "errorEarSlow": "Your phone is too slow to follow on its own, so it needs the server, which cannot be reached."
 }

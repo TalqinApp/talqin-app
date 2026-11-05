@@ -45,6 +45,12 @@ class MicError extends RecitationError {
   const MicError(this.denied);
 }
 
+/// No server, and the phone's own model is not ready yet (still downloading, or the download failed).
+class EarNotReady extends RecitationError {
+  final EarStatus ear;
+  const EarNotReady(this.ear);
+}
+
 /// The marker and the place: changes many times a second while reciting, so the screens listen to it apart.
 @immutable
 class Marker {
@@ -254,6 +260,7 @@ class Recitation extends ChangeNotifier {
     mode = m;
     final check = m == Mode.memorize;
     final local = ear.ready;
+    if (!local) ear.retry(); // the model's download failed before (no internet): try again
     status = Status.connecting;
     notifyListeners();
     try {
@@ -311,7 +318,8 @@ class Recitation extends ChangeNotifier {
       error = const MicError(true);
       _abort();
     } on RecitationError catch (e) {
-      error = e;
+      // following without a server needs the phone's model: say how it is going rather than "no server"
+      error = e is ConnectError && !check && !local && ear.status.kind != EarKind.off ? EarNotReady(ear.status) : e;
       _abort();
     } on Object catch (e) {
       debugPrint('recitation: $e');

@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   audioplayers: ^6.8.1
+  crypto: ^3.0.8
   cupertino_icons: ^2.0.0
   ffi: ^2.2.0
   flutter:
@@ -35,6 +36,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true # the translations (lib/l10n/*.arb -> AppLocalizations)
+  assets:
+    - assets/riwayat/warsh/ # the Mushaf text, the Quran as sounds, the model's source: the app works with no server
   fonts:
     - family: Almarai # the app's text, as on talqin-web
       fonts:

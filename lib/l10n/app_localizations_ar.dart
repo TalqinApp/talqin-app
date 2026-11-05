@@ -89,7 +89,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceSlow => 'جهازك أبطأ من التلاوة، فيتابعك الخادم';
 
   @override
-  String get deviceError => 'تعذّر تجهيز التتبّع على جهازك، فيتابعك الخادم';
+  String get deviceError => 'تعذّر تجهيز التتبّع على جهازك';
 
   @override
   String get deviceOff => 'التتبّع على جهازك متوقف';
@@ -504,7 +504,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get setupServerFailed =>
-      'تعذّر الوصول إلى الخادم. أدخل عنوانه ثم اختبر الاتصال واحفظه.';
+      'الخادم غير متاح، فيعمل التتبّع والبحث على جهازك. أما التسميع وكشف الأخطاء فيحتاج إلى الخادم: أدخل عنوانه إن كان لديك.';
 
   @override
   String get setupStart => 'ابدأ';
@@ -518,6 +518,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'ستبدأ بسورة الفاتحة في تتبّع التلاوة، فكشف الأخطاء يحتاج إلى الخادم.';
 
   @override
-  String get setupNeedsText =>
-      'يحتاج التطبيق إلى الخادم في أول تشغيل لتنزيل نص المصحف.';
+  String get errorNeedsServer =>
+      'التسميع وكشف الأخطاء يحتاج إلى الخادم، وتعذّر الوصول إليه. أما تتبّع التلاوة فيعمل على جهازك دونه.';
+
+  @override
+  String get followInstead => 'تتبّع التلاوة';
+
+  @override
+  String errorEarLoading(int percent) {
+    return 'يُجهَّز التتبّع على جهازك ($percent%): يُنزَّل النموذج مرة واحدة. ابدأ بعد قليل.';
+  }
+
+  @override
+  String get errorEarFailed =>
+      'تعذّر تنزيل نموذج التتبّع. تأكّد من اتصالك بالإنترنت ثم اضغط على الميكروفون مرة أخرى.';
+
+  @override
+  String get errorEarSlow =>
+      'جهازك أبطأ من أن يتابع التلاوة بنفسه، فيحتاج إلى الخادم، وتعذّر الوصول إليه.';
 }

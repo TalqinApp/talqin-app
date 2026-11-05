@@ -1,11 +1,13 @@
-// The streaming model on this phone (ear_isolate.dart): getting it ready once (the model is downloaded once, then
-// kept), whether this phone is fast enough, and following one recitation at a time. When it cannot run here, or
+// The streaming model on this phone (ear_isolate.dart): getting it ready once (the model is downloaded once from
+// Hugging Face, or the server, checked, then kept), whether this phone is fast enough, and following one recitation at
+// a time. When it cannot run here, or
 // falls behind, the server follows the reciter instead. The Dart twin of talqin-web's src/device/device.ts.
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -55,9 +57,12 @@ class Ear extends ChangeNotifier {
   _Session? _session;
   int _sessions = 0;
   String? _version; // the model this ear runs, or is getting ready
-  StreamInfo? _stream;
+  ModelSource? _source;
+  Library? _lib; // as last prepared, for retry()
+  Settings? _settings;
 
-  StreamInfo? get stream => _stream;
+  /// The model this ear runs (or gets ready).
+  ModelSource? get source => _source;
   bool get ready => status.kind == EarKind.ready;
 
   /// For the screen tests: how the ear is, without a model.
@@ -71,16 +76,19 @@ class Ear extends ChangeNotifier {
 
   /// Gets the model ready in the background, for the library's riwayah (again when its model changes).
   Future<void> prepare(Library lib, Settings settings) async {
-    final stream = lib.info?.stream, sounds = lib.sounds, index = lib.index;
-    if (!settings.deviceTracking || stream == null || sounds == null || index == null) {
+    _lib = lib;
+    _settings = settings;
+    final sources = lib.modelSources, sounds = lib.sounds, index = lib.index;
+    if (!settings.deviceTracking || sources.isEmpty || sounds == null || index == null) {
       await close();
       _set(EarStatus.off);
       return;
     }
+    final stream = sources.first;
     if (_version == stream.version && status.kind != EarKind.error) return; // ready, or on its way
     // claimed before anything is awaited: a second call meanwhile returns just above
     final version = _version = stream.version;
-    _stream = stream;
+    _source = stream;
     await close(keepVersion: true);
     _set(EarStatus(EarKind.loading, total: stream.size));
     try {
@@ -88,11 +96,12 @@ class Ear extends ChangeNotifier {
       final dir = await Directory('${root.path}/$version').create(recursive: true);
       final model = File('${dir.path}/model.int8.onnx'), tokens = File('${dir.path}/tokens.txt');
       if (!await model.exists() || await model.length() != stream.size) {
-        await lib.api.download(stream.model, model, progress: (got, total) {
+        await _fetch(lib, sources, (s) => s.model, model, stream.sha256['model.int8.onnx'], size: stream.size,
+            progress: (got, total) {
           if (_version == version) _set(EarStatus(EarKind.loading, loaded: got, total: total > 0 ? total : stream.size));
         });
       }
-      if (!await tokens.exists()) await lib.api.download(stream.tokens, tokens);
+      if (!await tokens.exists()) await _fetch(lib, sources, (s) => s.tokens, tokens, stream.sha256['tokens.txt']);
       await for (final old in root.list()) {
         if (old is Directory && !old.path.endsWith('/$version')) await old.delete(recursive: true); // older models
       }
@@ -137,6 +146,34 @@ class Ear extends ChangeNotifier {
         _set(EarStatus(EarKind.error, why: '$e'));
       }
     }
+  }
+
+  /// One of the model's files, from the first source that gives it whole and right (its size, its SHA-256).
+  Future<void> _fetch(Library lib, List<ModelSource> sources, String Function(ModelSource) url, File dest, String? sha,
+      {int? size, void Function(int got, int total)? progress}) async {
+    Object? last;
+    for (final src in sources) {
+      try {
+        await lib.api.download(url(src), dest, progress: progress);
+        if (size != null && await dest.length() != size) throw ApiError('${url(src)}: ${await dest.length()} bytes, not $size');
+        if (sha != null) {
+          final path = dest.path;
+          final got = await Isolate.run(() async => (await crypto.sha256.bind(File(path).openRead()).first).toString());
+          if (got != sha) throw ApiError('${url(src)}: not the expected file (SHA-256 $got)');
+        }
+        return;
+      } on Object catch (e) {
+        debugPrint('ear: $e');
+        last = e;
+        if (await dest.exists()) await dest.delete();
+      }
+    }
+    throw last ?? ApiError('no source for ${dest.path}');
+  }
+
+  /// Tries again after a failure (no internet the first time, for example).
+  void retry() {
+    if (status.kind == EarKind.error && _lib != null) prepare(_lib!, _settings!);
   }
 
   void _take(FromEar m) {

@@ -16,6 +16,7 @@ import '../mushaf/mushaf_page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
+import '../errors.dart';
 import '../word_sheet.dart';
 import 'summary_sheet.dart';
 
@@ -316,6 +317,8 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
               r: r,
               guess: _guess,
               showFound: _showFound,
+              // no server to check the words: follow the recitation from the same place instead
+              onFollowInstead: () => context.pushReplacement('/recite/${Mode.follow.name}?word=${_at() ?? widget.start ?? index.startWord(1, 1)}'),
             ),
             Expanded(
               child: Stack(children: [
@@ -411,7 +414,8 @@ class _Banners extends StatelessWidget {
   final Recitation r;
   final Candidate? guess;
   final bool showFound;
-  const _Banners({required this.r, required this.guess, required this.showFound});
+  final VoidCallback onFollowInstead;
+  const _Banners({required this.r, required this.guess, required this.showFound, required this.onFollowInstead});
 
   @override
   Widget build(BuildContext context) {
@@ -424,20 +428,21 @@ class _Banners extends StatelessWidget {
         key: const ValueKey('error'),
         kind: NoteKind.danger,
         action: e is ConnectError
-            ? Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
+            ? Wrap(spacing: 4, children: [
+                if (r.mode == Mode.memorize)
+                  TextButton.icon(
+                    onPressed: onFollowInstead,
+                    icon: const Icon(Icons.menu_book_rounded, size: 18),
+                    label: Text(t.followInstead),
+                  ),
+                TextButton.icon(
                   onPressed: () => context.push('/settings'),
                   icon: const Icon(Icons.tune_rounded, size: 18),
                   label: Text(t.openSettings),
                 ),
-              )
+              ])
             : null,
-        child: Text(switch (e) {
-          ConnectError() => t.errorConnect,
-          ServerError(:final message) => t.errorServer(message),
-          MicError(:final denied) => denied ? t.errorMic : t.errorMicBusy,
-        }),
+        child: Text(errorText(context, e, r.mode)),
       ));
     }
     final found = r.found;

@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceError.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر تجهيز التتبّع على جهازك، فيتابعك الخادم'**
+  /// **'تعذّر تجهيز التتبّع على جهازك'**
   String get deviceError;
 
   /// No description provided for @deviceOff.
@@ -965,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupServerFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر الوصول إلى الخادم. أدخل عنوانه ثم اختبر الاتصال واحفظه.'**
+  /// **'الخادم غير متاح، فيعمل التتبّع والبحث على جهازك. أما التسميع وكشف الأخطاء فيحتاج إلى الخادم: أدخل عنوانه إن كان لديك.'**
   String get setupServerFailed;
 
   /// No description provided for @setupStart.
@@ -986,11 +986,35 @@ abstract class AppLocalizations {
   /// **'ستبدأ بسورة الفاتحة في تتبّع التلاوة، فكشف الأخطاء يحتاج إلى الخادم.'**
   String get setupStartsFollow;
 
-  /// No description provided for @setupNeedsText.
+  /// No description provided for @errorNeedsServer.
   ///
   /// In ar, this message translates to:
-  /// **'يحتاج التطبيق إلى الخادم في أول تشغيل لتنزيل نص المصحف.'**
-  String get setupNeedsText;
+  /// **'التسميع وكشف الأخطاء يحتاج إلى الخادم، وتعذّر الوصول إليه. أما تتبّع التلاوة فيعمل على جهازك دونه.'**
+  String get errorNeedsServer;
+
+  /// No description provided for @followInstead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع التلاوة'**
+  String get followInstead;
+
+  /// No description provided for @errorEarLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُجهَّز التتبّع على جهازك ({percent}%): يُنزَّل النموذج مرة واحدة. ابدأ بعد قليل.'**
+  String errorEarLoading(int percent);
+
+  /// No description provided for @errorEarFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تنزيل نموذج التتبّع. تأكّد من اتصالك بالإنترنت ثم اضغط على الميكروفون مرة أخرى.'**
+  String get errorEarFailed;
+
+  /// No description provided for @errorEarSlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك أبطأ من أن يتابع التلاوة بنفسه، فيحتاج إلى الخادم، وتعذّر الوصول إليه.'**
+  String get errorEarSlow;
 }
 
 class _AppLocalizationsDelegate

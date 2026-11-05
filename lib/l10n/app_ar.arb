@@ -2,13 +2,13 @@
   "@@locale": "ar",
   "appName": "Talqin - تلقين",
   "appSubtitle": "مختبر التلاوة",
-
   "homeHeadline": "اتلُ، وتلقين يتابعك كلمةً كلمة",
-  "@homeHeadline": {"description": "The home screen's big line"},
+  "@homeHeadline": {
+    "description": "The home screen's big line"
+  },
   "homeChoose": "ماذا تريد أن تفعل؟",
   "continueTitle": "تابع من حيث توقفت",
   "continueAction": "متابعة",
-
   "modeMemorizeTitle": "التسميع وكشف الأخطاء",
   "modeMemorizeShort": "التسميع",
   "modeMemorizeHelp": "اتلُ من حفظك: تظهر كل كلمة عند تلاوتها، ملوّنةً إن كان فيها خطأ.",
@@ -20,41 +20,82 @@
   "modeFindTitle": "ابحث عن آية",
   "modeFindShort": "ابحث",
   "modeFindHelp": "اتلُ آيةً أو بضع كلمات، ويُحدَّد موضعها من المصحف ثم يتبعك النص منه.",
-
   "disclaimer": "هذا التطبيق يعمل بالذكاء الاصطناعي وما زال في إصداراته الأولى وقد يخطئ، وهو للإعانة فقط ولا يجب الاعتماد عليه 100% أو تقديمه بديلاً عن معلّم متقن ومجاز.",
   "disclaimerTapWord": "اضغط على الكلمة واستمع إلى تلاوتك لتتأكّد بنفسك.",
-
   "deviceReady": "التتبّع على جهازك",
   "deviceLoading": "تجهيز التتبّع على جهازك {percent}%",
-  "@deviceLoading": {"placeholders": {"percent": {"type": "int"}}},
+  "@deviceLoading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "deviceChecking": "تجهيز التتبّع على جهازك…",
   "deviceServer": "التتبّع على الخادم",
   "deviceSlow": "جهازك أبطأ من التلاوة، فيتابعك الخادم",
-  "deviceError": "تعذّر تجهيز التتبّع على جهازك، فيتابعك الخادم",
+  "deviceError": "تعذّر تجهيز التتبّع على جهازك",
   "deviceOff": "التتبّع على جهازك متوقف",
-
   "startTitle": "من أين تبدأ؟",
   "startAuto": "تُحدَّد تلقائيًا من تلاوتك",
   "startAutoHelp": "ابدأ من أي موضع، وسيُعرف موضعك بعد بضع كلمات.",
   "searchSurah": "ابحث عن سورة",
   "noSurahFound": "لا توجد سورة بهذا الاسم",
   "ayahCount": "{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} other{{count} آية}}",
-  "@ayahCount": {"placeholders": {"count": {"type": "int"}}},
+  "@ayahCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pageN": "صفحة {page}",
-  "@pageN": {"placeholders": {"page": {"type": "int"}}},
+  "@pageN": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "juzN": "الجزء {juz}",
-  "@juzN": {"placeholders": {"juz": {"type": "int"}}},
+  "@juzN": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      }
+    }
+  },
   "chooseAyah": "من أي آية؟",
   "fromStart": "من أول السورة",
   "ayahN": "الآية {ayah}",
-  "@ayahN": {"placeholders": {"ayah": {"type": "int"}}},
+  "@ayahN": {
+    "placeholders": {
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
   "ayahRange": "الآيات {from}–{to}",
-  "@ayahRange": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}},
+  "@ayahRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
   "basmala": "البسملة",
   "istiadha": "الاستعاذة",
   "surahName": "سورة {name}",
-  "@surahName": {"placeholders": {"name": {"type": "String"}}},
-
+  "@surahName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "startReciting": "ابدأ التلاوة",
   "stop": "إيقاف",
   "statusIdle": "جاهز",
@@ -65,7 +106,13 @@
   "trackedByServer": "يتابعك الخادم",
   "placeFound": "تعرّفنا على الموضع",
   "placeGuess": "الموضع المحتمل ({percent}%)، استمر في التلاوة…",
-  "@placeGuess": {"placeholders": {"percent": {"type": "int"}}},
+  "@placeGuess": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "notPlacedYet": "لم يتحدد الموضع بعد، استمر في التلاوة…",
   "startToShowText": "اضغط على الميكروفون وابدأ التلاوة، وسيظهر النص هنا.",
   "backToPlace": "العودة إلى موضع التلاوة",
@@ -85,14 +132,19 @@
   "keepReciting": "متابعة التلاوة",
   "summaryTitle": "نتيجة التسميع",
   "summaryWords": "{count, plural, =0{لم تُسمع كلمات} =1{كلمة واحدة} =2{كلمتان} few{{count} كلمات} other{{count} كلمة}}",
-  "@summaryWords": {"placeholders": {"count": {"type": "int"}}},
+  "@summaryWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "summaryMistakes": "ما يحتاج إلى مراجعة",
   "summaryNoMistakes": "لم تُكشف أخطاء، أحسنت!",
   "summaryNothing": "لم يُسمع شيء بعد.",
   "newRecitation": "تسميع جديد",
   "done": "تم",
   "showResult": "النتيجة",
-
   "verdictOk": "صحيحة",
   "verdictTashkeel": "خطأ في التشكيل",
   "verdictLetter": "خطأ في حرف",
@@ -108,25 +160,34 @@
   "heardFromYou": "ما سُمع منك",
   "correctWays": "القراءات الصحيحة لهذه الكلمة",
   "confidence": "ثقة النموذج: {percent}%",
-  "@confidence": {"placeholders": {"percent": {"type": "String"}}},
+  "@confidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "playWord": "تلاوتك لهذه الكلمة",
   "playPhrase": "المقطع كاملًا",
   "pause": "إيقاف مؤقت",
   "resume": "متابعة",
-
   "findPrompt": "اضغط على الميكروفون ثم اتلُ آيةً أو بضع كلمات.",
   "findListening": "اتلُ بضع كلمات…",
   "findCandidates": "المواضع المحتملة، اضغط على الصحيح لتتابع منه:",
-
   "errorConnect": "تعذّر الاتصال بالخادم. تأكّد من اتصالك بالإنترنت ومن عنوان الخادم في الإعدادات.",
   "errorServer": "خطأ في الخادم: {message}",
-  "@errorServer": {"placeholders": {"message": {"type": "String"}}},
+  "@errorServer": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "errorMic": "يحتاج تلقين إلى إذن الميكروفون ليستمع إلى تلاوتك.",
   "errorMicBusy": "تعذّر تشغيل الميكروفون.",
   "errorFirstLoad": "تعذّر تحميل نص المصحف. يحتاج التطبيق إلى الاتصال بالخادم في أول تشغيل.",
   "retry": "إعادة المحاولة",
   "openSettings": "الإعدادات",
-
   "settingsTitle": "الإعدادات",
   "sectionAppearance": "المظهر",
   "language": "اللغة",
@@ -142,16 +203,34 @@
   "sectionDevice": "التتبّع على جهازك",
   "deviceSwitch": "تتبّع التلاوة على هذا الجهاز",
   "deviceSwitchHelp": "نموذج صغير ({size} م.ب) يتابع تلاوتك على هاتفك.",
-  "@deviceSwitchHelp": {"placeholders": {"size": {"type": "String"}}},
+  "@deviceSwitchHelp": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "deviceSpeed": "سرعة التتبّع على هذا الجهاز تصل إلى {speed}×",
-  "@deviceSpeed": {"placeholders": {"speed": {"type": "String"}}},
+  "@deviceSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
   "deleteModel": "حذف النموذج من الجهاز",
   "sectionServer": "الخادم",
   "serverAddress": "عنوان الخادم",
   "serverAddressHelp": "عنوان واجهة تلقين، مثل http://192.168.1.10:8000",
   "testConnection": "اختبار الاتصال",
   "connectionOk": "متصل: {name}",
-  "@connectionOk": {"placeholders": {"name": {"type": "String"}}},
+  "@connectionOk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connectionFailed": "تعذّر الاتصال",
   "save": "حفظ",
   "cancel": "إلغاء",
@@ -159,7 +238,13 @@
   "riwayah": "الرواية",
   "sectionAbout": "عن التطبيق",
   "versionN": "الإصدار {version}",
-  "@versionN": {"placeholders": {"version": {"type": "String"}}},
+  "@versionN": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "credits": "شكر وتقدير",
   "aboutSubtitle": "الإصدار، الرواية، شكر وتقدير",
   "creditMushafFont": "خط المصحف: مجمع الملك فهد لطباعة المصحف الشريف",
@@ -170,9 +255,20 @@
   "welcomeTitle": "أهلًا بك في تلقين",
   "setupChecking": "يتصل بالخادم…",
   "setupServerOk": "متصل بالخادم",
-  "setupServerFailed": "تعذّر الوصول إلى الخادم. أدخل عنوانه ثم اختبر الاتصال واحفظه.",
+  "setupServerFailed": "الخادم غير متاح، فيعمل التتبّع والبحث على جهازك. أما التسميع وكشف الأخطاء فيحتاج إلى الخادم: أدخل عنوانه إن كان لديك.",
   "setupStart": "ابدأ",
   "setupStartsMemorize": "ستبدأ بسورة الفاتحة في التسميع وكشف الأخطاء.",
   "setupStartsFollow": "ستبدأ بسورة الفاتحة في تتبّع التلاوة، فكشف الأخطاء يحتاج إلى الخادم.",
-  "setupNeedsText": "يحتاج التطبيق إلى الخادم في أول تشغيل لتنزيل نص المصحف."
+  "errorNeedsServer": "التسميع وكشف الأخطاء يحتاج إلى الخادم، وتعذّر الوصول إليه. أما تتبّع التلاوة فيعمل على جهازك دونه.",
+  "followInstead": "تتبّع التلاوة",
+  "errorEarLoading": "يُجهَّز التتبّع على جهازك ({percent}%): يُنزَّل النموذج مرة واحدة. ابدأ بعد قليل.",
+  "errorEarFailed": "تعذّر تنزيل نموذج التتبّع. تأكّد من اتصالك بالإنترنت ثم اضغط على الميكروفون مرة أخرى.",
+  "errorEarSlow": "جهازك أبطأ من أن يتابع التلاوة بنفسه، فيحتاج إلى الخادم، وتعذّر الوصول إليه.",
+  "@errorEarLoading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

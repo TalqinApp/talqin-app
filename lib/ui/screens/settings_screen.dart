@@ -179,7 +179,7 @@ class _Device extends StatelessWidget {
     final svc = context.talqin;
     final s = svc.settings;
     final c = context.colors;
-    final stream = svc.library.info?.stream;
+    final stream = svc.library.modelSources.firstOrNull;
     if (stream == null) return const SizedBox.shrink();
     final e = svc.ear.status;
     final mb = (stream.size / 1e6).toStringAsFixed(0);

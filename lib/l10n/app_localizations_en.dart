@@ -91,8 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your device is slower than reciting, so the server follows you';
 
   @override
-  String get deviceError =>
-      'On-device following could not start, so the server follows you';
+  String get deviceError => 'On-device following could not start';
 
   @override
   String get deviceOff => 'On-device following is off';
@@ -509,7 +508,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupServerFailed =>
-      'The server cannot be reached. Enter its address, test the connection and save it.';
+      'No server is available, so following and finding work on your phone. Reciting from memory with mistakes checked needs the server: enter its address if you have one.';
 
   @override
   String get setupStart => 'Start';
@@ -523,6 +522,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'You start with Al-Fatihah, following your recitation: checking mistakes needs the server.';
 
   @override
-  String get setupNeedsText =>
-      'The first time, the app needs the server to download the Mushaf text.';
+  String get errorNeedsServer =>
+      'Reciting from memory with mistakes checked needs the server, which cannot be reached. Following works on your phone without it.';
+
+  @override
+  String get followInstead => 'Follow instead';
+
+  @override
+  String errorEarLoading(int percent) {
+    return 'On-device following is getting ready ($percent%): the model downloads once. Start again in a moment.';
+  }
+
+  @override
+  String get errorEarFailed =>
+      'The following model could not be downloaded. Check your internet connection, then press the microphone again.';
+
+  @override
+  String get errorEarSlow =>
+      'Your phone is too slow to follow on its own, so it needs the server, which cannot be reached.';
 }

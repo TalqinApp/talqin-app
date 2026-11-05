@@ -159,7 +159,7 @@ class DeviceBadge extends StatelessWidget {
       listenable: s.ear,
       builder: (context, _) {
         final e = s.ear.status;
-        final hasModel = s.library.info?.stream != null;
+        final hasModel = s.library.modelSources.isNotEmpty;
         final (icon, text, bg, fg) = switch (e.kind) {
           EarKind.ready => (Icons.smartphone_rounded, t.deviceReady, c.primarySoft, c.primaryText),
           EarKind.loading => (

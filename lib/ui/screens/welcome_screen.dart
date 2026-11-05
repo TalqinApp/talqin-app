@@ -222,7 +222,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           SectionLabel(t.serverAddress),
           SoftCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Note(kind: NoteKind.danger, child: Text(ready ? t.setupServerFailed : '${t.setupServerFailed} ${t.setupNeedsText}')),
+              Note(kind: NoteKind.warn, child: Text(t.setupServerFailed)),
               const SizedBox(height: 12),
               TextField(
                 controller: _address,

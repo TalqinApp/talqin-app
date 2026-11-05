@@ -1,0 +1,11 @@
+{
+  "name": "talqin_stream_v1_0",
+  "version": "05db37685c71558e",
+  "size": 26484369,
+  "model": "https://huggingface.co/talqin/talqin-stream-warsh/resolve/v1.0/model.int8.onnx",
+  "tokens": "https://huggingface.co/talqin/talqin-stream-warsh/resolve/v1.0/tokens.txt",
+  "sha256": {
+    "model.int8.onnx": "8aeb0712cb64b515b13698d83353a548273ce6ceee3bb836d61bc2dec0d2fcb9",
+    "tokens.txt": "b8944ba102447d7feba5400ba59983ecddb329b239106e5900535be940050808"
+  }
+}
