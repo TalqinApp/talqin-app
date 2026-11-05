@@ -69,7 +69,7 @@ class _HomeState extends State<_Home> {
         FadeIn(
           delay: d(),
           child: _ModeCard(
-            icon: Icons.visibility_off_rounded,
+            icon: Icons.spellcheck_rounded, // the same as the Quran page's mistakes option
             title: t.modeMemorizeTitle,
             help: t.modeMemorizeHelp,
             note: t.modeMemorizeNote,

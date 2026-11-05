@@ -28,14 +28,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueAction => 'متابعة';
 
   @override
-  String get modeMemorizeTitle => 'التسميع وكشف الأخطاء';
+  String get modeMemorizeTitle => 'كشف الأخطاء';
 
   @override
   String get modeMemorizeShort => 'التسميع';
 
   @override
   String get modeMemorizeHelp =>
-      'اتلُ من حفظك: تظهر كل كلمة عند تلاوتها، ملوّنةً إن كان فيها خطأ.';
+      'اتلُ من حفظك أو من المصحف: يتبعك النص كلمةً كلمة، وتُلوَّن كل كلمة فيها خطأ.';
 
   @override
   String get modeMemorizeNote =>
@@ -48,7 +48,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeFollowShort => 'تتبّع';
 
   @override
-  String get modeFollowHelp => 'اتلُ من أي موضع وسيتبعك النص كلمةً كلمة.';
+  String get modeFollowHelp =>
+      'اتلُ من حفظك أو من المصحف: يتبعك النص كلمةً كلمة.';
 
   @override
   String get modeFollowNote => 'تتبّع فقط، دون كشف الأخطاء.';

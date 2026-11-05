@@ -137,7 +137,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeMemorizeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'التسميع وكشف الأخطاء'**
+  /// **'كشف الأخطاء'**
   String get modeMemorizeTitle;
 
   /// No description provided for @modeMemorizeShort.
@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeMemorizeHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ من حفظك: تظهر كل كلمة عند تلاوتها، ملوّنةً إن كان فيها خطأ.'**
+  /// **'اتلُ من حفظك أو من المصحف: يتبعك النص كلمةً كلمة، وتُلوَّن كل كلمة فيها خطأ.'**
   String get modeMemorizeHelp;
 
   /// No description provided for @modeMemorizeNote.
@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFollowHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ من أي موضع وسيتبعك النص كلمةً كلمة.'**
+  /// **'اتلُ من حفظك أو من المصحف: يتبعك النص كلمةً كلمة.'**
   String get modeFollowHelp;
 
   /// No description provided for @modeFollowNote.

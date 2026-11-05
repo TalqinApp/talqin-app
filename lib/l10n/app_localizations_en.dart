@@ -28,14 +28,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAction => 'Continue';
 
   @override
-  String get modeMemorizeTitle => 'Recite from memory';
+  String get modeMemorizeTitle => 'Mistake detection';
 
   @override
   String get modeMemorizeShort => 'Memorize';
 
   @override
   String get modeMemorizeHelp =>
-      'Recite from memory: each word appears as you say it, coloured if it has a mistake.';
+      'Recite from memory or from the page: the text follows you word by word, and each word with a mistake is coloured.';
 
   @override
   String get modeMemorizeNote =>
@@ -49,7 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeFollowHelp =>
-      'Recite from anywhere and the text follows you word by word.';
+      'Recite from memory or from the page: the text follows you word by word.';
 
   @override
   String get modeFollowNote => 'Following only, without checking mistakes.';
