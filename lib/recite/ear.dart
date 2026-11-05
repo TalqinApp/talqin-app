@@ -80,7 +80,8 @@ class Ear extends ChangeNotifier {
     _lib = lib;
     _settings = settings;
     final sources = lib.modelSources, sounds = lib.sounds, index = lib.index;
-    if (!settings.deviceTracking || sources.isEmpty || sounds == null || index == null) {
+    // always when it can: the phone follows the reciter itself whenever it is fast enough (else the server does)
+    if (sources.isEmpty || sounds == null || index == null) {
       await close();
       _set(EarStatus.off);
       return;
@@ -247,14 +248,6 @@ class Ear extends ChangeNotifier {
 
   /// Stops listening to this recitation at once.
   void end() => _session = null;
-
-  /// Deletes the downloaded model (the settings' switch turned off).
-  Future<void> forget() async {
-    await close();
-    final root = Directory('${(await getApplicationSupportDirectory()).path}/stream');
-    if (await root.exists()) await root.delete(recursive: true);
-    _set(EarStatus.off);
-  }
 
   Future<void> close({bool keepVersion = false}) async {
     _session = null;

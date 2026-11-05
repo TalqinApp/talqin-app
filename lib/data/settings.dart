@@ -48,10 +48,6 @@ class Settings extends ChangeNotifier {
   bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);
 
-  /// May the phone follow the reciter itself (the streaming model, downloaded once)?
-  bool get deviceTracking => _p.getBool('deviceTracking') ?? true;
-  set deviceTracking(bool v) => _set('deviceTracking', v);
-
   String get api => _p.getString('api') ?? defaultApi;
   set api(String v) => _set('api', v.trim().replaceAll(RegExp(r'/+$'), ''));
 

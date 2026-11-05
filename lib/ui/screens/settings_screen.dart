@@ -184,7 +184,6 @@ class _Device extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final svc = context.talqin;
-    final s = svc.settings;
     final c = context.colors;
     final stream = svc.library.modelSources.firstOrNull;
     if (stream == null) return const SizedBox.shrink();
@@ -196,14 +195,13 @@ class _Device extends StatelessWidget {
       EarKind.loading => e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,
       EarKind.slow => '${t.deviceSlow} (${t.deviceSpeed(e.speed.toStringAsFixed(1))})',
       EarKind.error => t.deviceError,
-      EarKind.off => s.deviceTracking ? t.deviceServer : t.deviceOff,
+      EarKind.off => t.deviceServer,
     };
     return _Group(t.sectionDevice, [
       _Row(
         icon: Icons.smartphone_rounded,
         title: t.deviceSwitch,
         subtitle: t.deviceSwitchHelp(mb),
-        trailing: Switch(value: s.deviceTracking, onChanged: (v) => s.deviceTracking = v),
         below: Text(status,
             style: TextStyle(
                 fontSize: 12.5,

@@ -248,12 +248,6 @@ abstract class AppLocalizations {
   /// **'تعذّر تجهيز التتبّع على جهازك'**
   String get deviceError;
 
-  /// No description provided for @deviceOff.
-  ///
-  /// In ar, this message translates to:
-  /// **'التتبّع على جهازك متوقف'**
-  String get deviceOff;
-
   /// No description provided for @startTitle.
   ///
   /// In ar, this message translates to:
@@ -823,12 +817,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سرعة التتبّع على هذا الجهاز تصل إلى {speed}×'**
   String deviceSpeed(String speed);
-
-  /// No description provided for @deleteModel.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف النموذج من الجهاز'**
-  String get deleteModel;
 
   /// No description provided for @sectionServer.
   ///

@@ -94,9 +94,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceError => 'On-device following could not start';
 
   @override
-  String get deviceOff => 'On-device following is off';
-
-  @override
   String get startTitle => 'Where do you start?';
 
   @override
@@ -428,9 +425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String deviceSpeed(String speed) {
     return 'Following speed on this device: up to $speed×';
   }
-
-  @override
-  String get deleteModel => 'Delete the model from this device';
 
   @override
   String get sectionServer => 'Server';

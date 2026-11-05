@@ -153,7 +153,6 @@ class DeviceBadge extends StatelessWidget {
       listenable: s.ear,
       builder: (context, _) {
         final e = s.ear.status;
-        final hasModel = s.library.modelSources.isNotEmpty;
         final (icon, text, bg, fg) = switch (e.kind) {
           // starting: the model is on the phone and loads in a few seconds; nothing to wait for or download
           EarKind.ready || EarKind.starting => (Icons.smartphone_rounded, t.deviceReady, c.primarySoft, c.primaryText),
@@ -167,7 +166,7 @@ class DeviceBadge extends StatelessWidget {
           EarKind.error => (Icons.cloud_outlined, t.deviceError, c.warnBg, c.warnText),
           EarKind.off => (
               Icons.cloud_outlined,
-              hasModel && !s.settings.deviceTracking ? t.deviceOff : t.deviceServer,
+              t.deviceServer,
               c.cardHigh,
               c.soft
             ),

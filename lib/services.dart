@@ -27,7 +27,6 @@ class Services {
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
     _api = settings.api;
-    _device = settings.deviceTracking;
     library.addListener(_prepareEar);
     settings.addListener(_onSettings);
     await library.open();
@@ -39,17 +38,12 @@ class Services {
   }
 
   String _api = '';
-  bool _device = true;
 
   void _onSettings() {
     if (settings.api != _api) {
       _api = settings.api;
       library.useApi(Api(_api));
       library.state == LibraryState.ready ? library.refresh() : library.open();
-    }
-    if (settings.deviceTracking != _device) {
-      _device = settings.deviceTracking;
-      _device ? _prepareEar() : ear.forget();
     }
   }
 }

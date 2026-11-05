@@ -93,9 +93,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceError => 'تعذّر تجهيز التتبّع على جهازك';
 
   @override
-  String get deviceOff => 'التتبّع على جهازك متوقف';
-
-  @override
   String get startTitle => 'من أين تبدأ؟';
 
   @override
@@ -425,9 +422,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String deviceSpeed(String speed) {
     return 'سرعة التتبّع على هذا الجهاز تصل إلى $speed×';
   }
-
-  @override
-  String get deleteModel => 'حذف النموذج من الجهاز';
 
   @override
   String get sectionServer => 'الخادم';
