@@ -137,6 +137,11 @@ void main() {
       await take('03_follow_$tag');
       s.recitation.mic.level.value = 0;
       s.recitation.debugState(Status.idle);
+      // a recitation only followed has no result, even once mistake checking is turned on afterwards
+      s.settings.checkMistakes = true;
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byIcon(Icons.insights_rounded), findsNothing);
+      s.settings.checkMistakes = false;
 
       // reciting from memory, the text hidden: the real verdicts of a recitation of Al-Baqara 1-5
       s.settings.checkMistakes = true;

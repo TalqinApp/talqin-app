@@ -77,7 +77,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (!widget.live) {
       r.clear();
       if (autoStart.isNotEmpty) s.settings.checkMistakes = autoStart == Mode.memorize.name;
-      r.mode = _mode;
+      r.mode = _wanted;
       if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     }
     r.addListener(_onChange);
@@ -106,7 +106,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _onSettings() {
     if (!mounted) return;
     if (!s.settings.hideText) _revealed.clear();
-    if (!r.busy) r.mode = _mode;
     setState(() {});
   }
 
@@ -118,7 +117,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   }
 
   /// Checking mistakes (the setting; during a recitation, how it was started).
-  Mode get _mode => r.busy ? r.mode : (s.settings.checkMistakes ? Mode.memorize : Mode.follow);
+  /// How the next recitation starts: checking mistakes or only following (the option).
+  Mode get _wanted => s.settings.checkMistakes ? Mode.memorize : Mode.follow;
+
+  /// How the page shows what was heard: as the recitation on it was started (its results are its own: a recitation
+  /// only followed has no verdicts to show, whatever the option says now), else as the next one will start.
+  Mode get _mode => r.busy || r.pieces.isNotEmpty ? r.mode : _wanted;
 
   /// Where the reciter is (App.tsx's `at`): the word being started (a guess after a pause), the word just heard, or
   /// before anything is heard the word they are about to say.
@@ -191,7 +195,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     if (r.status == Status.mic) _summaryShown = false;
     if (_lastStatus != Status.idle && r.status == Status.idle) {
-      r.mode = _mode; // the options may have changed meanwhile
       _savePlace();
     }
     _lastStatus = r.status;
@@ -236,7 +239,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     _tapped = null;
     _revealed.clear(); // peeked words hide again for a new recitation
-    await r.start(from, _mode);
+    await r.start(from, _wanted);
   }
 
   void _onWord(int w) {
@@ -650,7 +653,7 @@ class _Dock extends StatelessWidget {
         label: Text(t.showResult, maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
       );
     } else {
-      end = Text(peek ? t.peekHint : (memorize ? t.memorizeTapHint : t.followTapHint),
+      end = Text(peek ? t.peekHint : (mistakes ? t.memorizeTapHint : t.followTapHint),
           textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4));
     }
     return Container(
