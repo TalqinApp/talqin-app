@@ -6,7 +6,7 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-const appVersion = '0.1.0'; // as pubspec.yaml
+const appVersion = '0.2.0'; // as pubspec.yaml
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
