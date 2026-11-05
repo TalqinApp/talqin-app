@@ -9,13 +9,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/library.dart';
 import '../data/settings.dart';
 import 'audio.dart';
+import 'haptics.dart';
 import 'ear.dart';
 
 /// For testing on a phone: `--dart-define=TALQIN_DEBUG=true` writes every message (with the seconds heard) to the
@@ -82,6 +82,7 @@ class Recitation extends ChangeNotifier {
   int? found; // the word where the place was recognised
   int? startedAt; // the word the recitation started from (null: found from the recitation)
   RecitationError? error;
+  bool loadingModel = false; // starting: waiting while the phone's model loads into memory
   final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
 
   Recording _rec = Recording();
@@ -98,8 +99,8 @@ class Recitation extends ChangeNotifier {
   bool get busy => status != Status.idle;
   int? get current => marker.value.current;
 
-  void _haptic(Future<void> Function() f) {
-    if (settings.haptics) f();
+  void _haptic(Buzz b) {
+    if (settings.haptics) buzz(b);
   }
 
   void _moveTo(int w) => marker.value = Marker(w, marker.value.next);
@@ -128,7 +129,7 @@ class Recitation extends ChangeNotifier {
         if (msg.found == true && msg.said != null) {
           found = msg.said!.$1;
           candidates = [];
-          if (!hadPlace) _haptic(HapticFeedback.heavyImpact);
+          if (!hadPlace) _haptic(Buzz.heavy);
           _changed();
         }
         if (msg.said != null) {
@@ -166,9 +167,9 @@ class Recitation extends ChangeNotifier {
         }
         verdicts = m;
         if (msg.extras?.isNotEmpty ?? false) extras = [...extras, ...msg.extras!];
-        if (mistakes) _haptic(HapticFeedback.lightImpact);
+        if (mistakes) _haptic(Buzz.light);
         if (msg.found == true) {
-          if (found == null) _haptic(HapticFeedback.heavyImpact);
+          if (found == null) _haptic(Buzz.heavy);
           found = w0;
         }
         _changed();
@@ -259,10 +260,17 @@ class Recitation extends ChangeNotifier {
     error = null;
     mode = m;
     final check = m == Mode.memorize;
-    final local = ear.ready;
-    if (!local) ear.retry(); // the model's download failed before (no internet): try again
     status = Status.connecting;
     notifyListeners();
+    // the model is on the phone and loads now: a few seconds, then the phone follows (the screen says so)
+    if (ear.status.kind == EarKind.starting) {
+      loadingModel = true;
+      notifyListeners();
+      await ear.loaded();
+      loadingModel = false;
+    }
+    final local = ear.ready;
+    if (!local) ear.retry(); // the model's download failed before (no internet): try again
     try {
       // following or finding on the phone needs no server at all; reciting from memory sends it the audio to judge
       final sock = local && !check ? null : await _connect();
@@ -313,7 +321,7 @@ class Recitation extends ChangeNotifier {
       });
       status = Status.mic;
       WakelockPlus.enable();
-      _haptic(HapticFeedback.mediumImpact);
+      _haptic(Buzz.medium);
     } on MicDenied {
       error = const MicError(true);
       _abort();
@@ -353,7 +361,7 @@ class Recitation extends ChangeNotifier {
   Future<void> stop() async {
     if (status != Status.mic) return;
     _stopMic();
-    _haptic(HapticFeedback.mediumImpact);
+    _haptic(Buzz.medium);
     if (_toServer && _ws?.readyState == WebSocket.open) {
       if (_onDevice) ear.end(); // the server sends the last verdicts and "done"
       _onDevice = false;
@@ -379,7 +387,7 @@ class Recitation extends ChangeNotifier {
     if (_onDevice) ear.seek(w);
     marker.value = Marker(w - 1, null);
     candidates = [];
-    _haptic(HapticFeedback.selectionClick);
+    _haptic(Buzz.tick);
     notifyListeners();
   }
 

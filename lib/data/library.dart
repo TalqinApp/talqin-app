@@ -167,8 +167,10 @@ class Library extends ChangeNotifier {
     }
     try {
       if (await _file(d, 'quran.json').exists() && await _file(d, 'info.json').exists()) {
+        final watch = Stopwatch()..start();
         info = RiwayahInfo.fromJson(jsonDecode(await _file(d, 'info.json').readAsString()) as Map<String, dynamic>);
         index = await _parse(_file(d, 'quran.json').path);
+        debugPrint('library: the Mushaf text read in ${watch.elapsedMilliseconds} ms');
         final s = _file(d, 'sounds.json');
         sounds = await s.exists() ? await s.readAsString() : null;
         state = LibraryState.ready;

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
+import '../../recite/haptics.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -25,14 +26,15 @@ class SettingsScreen extends StatelessWidget {
           listenable: Listenable.merge([s.settings, s.ear, s.library]),
           builder: (context, _) => ListView(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
-            children: const [
-              _Appearance(),
-              _Reciting(),
-              _Device(),
-              _Server(),
-              _About(),
-              SizedBox(height: 18),
-              _Disclaimer(),
+            // not const: each section reads the settings, so it must be built again when one changes
+            children: [
+              _Appearance(), // ignore: prefer_const_constructors
+              _Reciting(), // ignore: prefer_const_constructors
+              _Device(), // ignore: prefer_const_constructors
+              const _Server(),
+              const _About(),
+              const SizedBox(height: 18),
+              const _Disclaimer(),
             ],
           ),
         ),
@@ -164,7 +166,12 @@ class _Reciting extends StatelessWidget {
         icon: Icons.vibration_rounded,
         title: t.haptics,
         subtitle: t.hapticsHelp,
-        trailing: Switch(value: s.haptics, onChanged: (v) => s.haptics = v),
+        trailing: Switch(
+            value: s.haptics,
+            onChanged: (v) {
+              s.haptics = v;
+              if (v) buzz(Buzz.medium); // to feel it is on
+            }),
       ),
     ]);
   }
@@ -185,6 +192,7 @@ class _Device extends StatelessWidget {
     final mb = (stream.size / 1e6).toStringAsFixed(0);
     final status = switch (e.kind) {
       EarKind.ready => '${t.deviceReady} · ${t.deviceSpeed(e.speed.toStringAsFixed(1))}',
+      EarKind.starting => t.deviceReady,
       EarKind.loading => e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,
       EarKind.slow => '${t.deviceSlow} (${t.deviceSpeed(e.speed.toStringAsFixed(1))})',
       EarKind.error => t.deviceError,
@@ -200,7 +208,7 @@ class _Device extends StatelessWidget {
             style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: e.kind == EarKind.ready ? c.primaryText : (e.kind == EarKind.loading ? c.soft : c.warnText))),
+                color: e.kind == EarKind.ready || e.kind == EarKind.starting ? c.primaryText : (e.kind == EarKind.loading ? c.soft : c.warnText))),
       ),
     ]);
   }

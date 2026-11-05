@@ -29,7 +29,7 @@ class HomeScreen extends StatelessWidget {
             builder: (context, _) => switch (s.library.state) {
               LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
               LibraryState.failed => const _SetupFailed(),
-              LibraryState.ready => const _Home(),
+              LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
             },
           ),
         ),
@@ -161,7 +161,8 @@ class DeviceBadge extends StatelessWidget {
         final e = s.ear.status;
         final hasModel = s.library.modelSources.isNotEmpty;
         final (icon, text, bg, fg) = switch (e.kind) {
-          EarKind.ready => (Icons.smartphone_rounded, t.deviceReady, c.primarySoft, c.primaryText),
+          // starting: the model is on the phone and loads in a few seconds; nothing to wait for or download
+          EarKind.ready || EarKind.starting => (Icons.smartphone_rounded, t.deviceReady, c.primarySoft, c.primaryText),
           EarKind.loading => (
               null,
               e.loaded >= e.total && e.total > 0 ? t.deviceChecking : t.deviceLoading((100 * e.loaded / (e.total == 0 ? 1 : e.total)).round()),

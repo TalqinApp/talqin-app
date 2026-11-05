@@ -155,7 +155,7 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
   }
 
   Future<void> _autoStart() async {
-    while (mounted && s.ear.status.kind == EarKind.loading) {
+    while (mounted && (s.ear.status.kind == EarKind.loading || s.ear.status.kind == EarKind.starting)) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     }
     if (!mounted) return;
@@ -422,6 +422,9 @@ class _Banners extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final notes = <Widget>[];
+    if (r.loadingModel) {
+      notes.add(Note(key: const ValueKey('loading'), kind: NoteKind.info, icon: Icons.memory_rounded, child: Text(t.loadingModelHint)));
+    }
     final e = r.error;
     if (e != null) {
       notes.add(Note(
@@ -524,7 +527,7 @@ class _Dock extends StatelessWidget {
     final memorize = mode == Mode.memorize;
     final (statusText, dot, pulse) = switch (r.status) {
       Status.idle => (t.statusIdle, c.faint, false),
-      Status.connecting => (t.statusConnecting, Palette.amber500, true),
+      Status.connecting => (r.loadingModel ? t.statusLoadingModel : t.statusConnecting, Palette.amber500, true),
       Status.mic => (t.statusListening, Palette.red500, true),
       Status.finishing => (t.statusFinishing, Palette.amber500, true),
     };

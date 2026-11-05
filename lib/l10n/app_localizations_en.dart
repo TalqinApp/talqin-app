@@ -540,4 +540,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorEarSlow =>
       'Your phone is too slow to follow on its own, so it needs the server, which cannot be reached.';
+
+  @override
+  String get statusLoadingModel => 'Loading the model into memory…';
+
+  @override
+  String get loadingModelHint =>
+      'The following model loads into the phone\'s memory when the app opens: a few seconds, then listening starts.';
 }

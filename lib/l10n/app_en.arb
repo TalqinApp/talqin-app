@@ -152,5 +152,7 @@
   "followInstead": "Follow instead",
   "errorEarLoading": "On-device following is getting ready ({percent}%): the model downloads once. Start again in a moment.",
   "errorEarFailed": "The following model could not be downloaded. Check your internet connection, then press the microphone again.",
-  "errorEarSlow": "Your phone is too slow to follow on its own, so it needs the server, which cannot be reached."
+  "errorEarSlow": "Your phone is too slow to follow on its own, so it needs the server, which cannot be reached.",
+  "statusLoadingModel": "Loading the model into memory…",
+  "loadingModelHint": "The following model loads into the phone's memory when the app opens: a few seconds, then listening starts."
 }

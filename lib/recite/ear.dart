@@ -19,7 +19,8 @@ import 'ear_isolate.dart';
 
 enum EarKind {
   off, // no streaming model on the server, or turned off in the settings
-  loading, // downloading the model, or starting it
+  loading, // downloading the model (the first time), then starting it
+  starting, // the model is on the phone: it loads in a few seconds (every time the app opens)
   ready,
   slow, // too slow on this phone: the server follows
   error,
@@ -95,6 +96,8 @@ class Ear extends ChangeNotifier {
       final root = Directory('${(await getApplicationSupportDirectory()).path}/stream');
       final dir = await Directory('${root.path}/$version').create(recursive: true);
       final model = File('${dir.path}/model.int8.onnx'), tokens = File('${dir.path}/tokens.txt');
+      final have = await model.exists() && await model.length() == stream.size && await tokens.exists();
+      if (have) _set(const EarStatus(EarKind.starting)); // not "preparing": it only loads
       if (!await model.exists() || await model.length() != stream.size) {
         await _fetch(lib, sources, (s) => s.model, model, stream.sha256['model.int8.onnx'], size: stream.size,
             progress: (got, total) {
@@ -106,9 +109,10 @@ class Ear extends ChangeNotifier {
         if (old is Directory && !old.path.endsWith('/$version')) await old.delete(recursive: true); // older models
       }
       if (_version != version) return;
-      _set(EarStatus(EarKind.loading, loaded: stream.size, total: stream.size));
+      if (!have) _set(EarStatus(EarKind.loading, loaded: stream.size, total: stream.size));
       final known = settings.speedOf(version);
       final q = index.q;
+      final watch = Stopwatch()..start();
       final inbox = _inbox = ReceivePort();
       final first = Completer<FromEar>();
       inbox.listen((m) => first.isCompleted ? _take(m as FromEar) : first.complete(m as FromEar));
@@ -132,7 +136,7 @@ class Ear extends ChangeNotifier {
           final s = speed > 0 ? speed : known;
           settings.setSpeed(version, s);
           debugPrint('ear: the streaming model runs ${s.toStringAsFixed(1)}x faster than real time here'
-              '${speed > 0 ? ' (measured now)' : ''}');
+              '${speed > 0 ? ' (measured now)' : ''}, loaded in ${watch.elapsedMilliseconds} ms');
           _set(EarStatus(s >= _minSpeed ? EarKind.ready : EarKind.slow, speed: s));
         case EarFailed(:final why):
           throw ApiError(why);
@@ -169,6 +173,23 @@ class Ear extends ChangeNotifier {
       }
     }
     throw last ?? ApiError('no source for ${dest.path}');
+  }
+
+  /// Waits while the model only loads (it is on the phone), at most [limit]: a recitation started meanwhile is then
+  /// followed on the phone, not handed to the server.
+  Future<void> loaded({Duration limit = const Duration(seconds: 20)}) async {
+    if (status.kind != EarKind.starting) return;
+    final done = Completer<void>();
+    void check() {
+      if (status.kind != EarKind.starting && !done.isCompleted) done.complete();
+    }
+
+    addListener(check);
+    try {
+      await done.future.timeout(limit, onTimeout: () {});
+    } finally {
+      removeListener(check);
+    }
   }
 
   /// Tries again after a failure (no internet the first time, for example).

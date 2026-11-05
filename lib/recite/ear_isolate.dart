@@ -185,7 +185,7 @@ void earMain(EarSetup setup) {
   try {
     sherpa.initBindings();
     final sounds = Sounds(jsonDecode(setup.sounds) as Map<String, dynamic>);
-    hearing = Hearing(SherpaRecognizer(setup.model, setup.tokens, setup.threads), sounds);
+    hearing = Hearing(SherpaRecognizer(setup.model, setup.tokens, setup.threads), sounds); // ~8 s on a slow phone
     tracker = Tracker(sounds, Locator(sounds), setup.sura, setup.ayah);
     setup.reply.send(EarReady(setup.speedTest ? speedTest(hearing) : 0, inbox.sendPort));
   } on Object catch (e) {

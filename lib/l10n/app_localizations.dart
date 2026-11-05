@@ -1015,6 +1015,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جهازك أبطأ من أن يتابع التلاوة بنفسه، فيحتاج إلى الخادم، وتعذّر الوصول إليه.'**
   String get errorEarSlow;
+
+  /// No description provided for @statusLoadingModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحمَّل النموذج في الذاكرة…'**
+  String get statusLoadingModel;
+
+  /// No description provided for @loadingModelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحمَّل نموذج التتبّع في ذاكرة الهاتف عند فتح التطبيق: ثوانٍ قليلة، ثم يبدأ الاستماع.'**
+  String get loadingModelHint;
 }
 
 class _AppLocalizationsDelegate

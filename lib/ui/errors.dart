@@ -14,6 +14,7 @@ String errorText(BuildContext context, RecitationError e, Mode mode) {
     MicError(:final denied) => denied ? t.errorMic : t.errorMicBusy,
     EarNotReady(:final ear) => switch (ear.kind) {
         EarKind.loading => t.errorEarLoading(ear.total > 0 ? (100 * ear.loaded / ear.total).round() : 0),
+        EarKind.starting => t.errorEarLoading(100),
         EarKind.slow => t.errorEarSlow,
         _ => t.errorEarFailed,
       },

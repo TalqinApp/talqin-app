@@ -536,4 +536,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorEarSlow =>
       'جهازك أبطأ من أن يتابع التلاوة بنفسه، فيحتاج إلى الخادم، وتعذّر الوصول إليه.';
+
+  @override
+  String get statusLoadingModel => 'يُحمَّل النموذج في الذاكرة…';
+
+  @override
+  String get loadingModelHint =>
+      'يُحمَّل نموذج التتبّع في ذاكرة الهاتف عند فتح التطبيق: ثوانٍ قليلة، ثم يبدأ الاستماع.';
 }

@@ -77,6 +77,7 @@ class _FindScreenState extends State<FindScreen> {
       Status.finishing => MicState.finishing,
     };
     final e = r.error;
+    final loading = r.loadingModel;
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && r.busy) r.stop();
@@ -86,6 +87,11 @@ class _FindScreenState extends State<FindScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(title: Text(t.modeFindTitle)),
           body: Column(children: [
+            if (loading)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Note(kind: NoteKind.info, icon: Icons.memory_rounded, child: Text(t.loadingModelHint)),
+              ),
             if (e != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
