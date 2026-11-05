@@ -17,6 +17,7 @@ import '../data/settings.dart';
 import 'audio.dart';
 import 'haptics.dart';
 import 'ear.dart';
+import 'steady.dart';
 
 /// For testing on a phone: `--dart-define=TALQIN_DEBUG=true` writes every message (with the seconds heard) to the
 /// log, as `talqin: {...}` lines (`adb logcat -s flutter`).
@@ -86,6 +87,7 @@ class Recitation extends ChangeNotifier {
   RecitationError? error;
   bool loadingModel = false; // starting: waiting while the phone's model loads into memory
   final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
+  final Steady _steady = Steady(); // where the marker goes, from what the tracker says
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
@@ -96,7 +98,11 @@ class Recitation extends ChangeNotifier {
   bool _wordsChanged = false;
   Timer? _notify;
 
-  Recitation(this.settings, this.library, this.ear);
+  Recitation(this.settings, this.library, this.ear) {
+    if (debugTrace) {
+      marker.addListener(() => debugPrint('talqin: ${jsonEncode({'t': _heardS, 'marker': _on})}'));
+    }
+  }
 
   bool get busy => status != Status.idle;
   int? get current => marker.value.current;
@@ -106,6 +112,15 @@ class Recitation extends ChangeNotifier {
   }
 
   void _moveTo(int w) => marker.value = Marker(w, marker.value.next);
+
+  /// The word the marker is on without a guess: the last word heard, or the next one before any.
+  int? get _last {
+    final m = marker.value;
+    return m.current == null ? null : (m.before ? m.current! + 1 : m.current);
+  }
+
+  /// The word the marker is on (following).
+  int? get _on => marker.value.next ?? _last;
 
   /// What the words look like changed (verdicts, words said): the screen is told at most every 50 ms.
   void _changed() {
@@ -127,21 +142,27 @@ class Recitation extends ChangeNotifier {
       case Interim():
         if (fromServer && _onDevice) return;
         final hadPlace = found != null;
-        final m = marker.value; // a guess, or what was heard, which replaces it
-        marker.value = Marker(msg.word ?? m.current, msg.next, before: msg.word == null && m.before);
+        final m = marker.value;
+        final word = msg.word;
+        if (word != null) {
+          // what was heard: the marker goes there if it holds (steady.dart), and the words said show with it
+          final (to, heard) = _steady.live(_on, word, msg.said, found: msg.found == true);
+          if (to != null) marker.value = Marker(to, null);
+          var added = false;
+          for (final (w0, w1) in heard) {
+            for (var w = w0; w <= w1; w++) {
+              added = said.add(w) || added;
+            }
+          }
+          if (added) _changed();
+        } else if (msg.next != null && _steady.guess(_last, msg.next!)) {
+          marker.value = Marker(m.current, msg.next, before: m.before); // a guess, until the word is heard
+        }
         if (msg.found == true && msg.said != null) {
           found = msg.said!.$1;
           candidates = [];
           if (!hadPlace) _haptic(Buzz.heavy);
           _changed();
-        }
-        if (msg.said != null) {
-          final (w0, w1) = msg.said!;
-          var added = false;
-          for (var w = w0; w <= w1; w++) {
-            added = said.add(w) || added;
-          }
-          if (added) _changed();
         }
         if (msg.candidates != null) {
           candidates = msg.candidates!;
@@ -149,10 +170,10 @@ class Recitation extends ChangeNotifier {
         }
       case Piece():
         final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
-        if (!judged && marker.value.next != null) marker.value = Marker(marker.value.current, null, before: marker.value.before);
         pieces = [...pieces, msg];
         final w0 = msg.w0, w1 = msg.w1, words = msg.words;
         if (w0 == null || w1 == null || words == null) {
+          _steady.ended();
           if ((msg.candidates?.isNotEmpty ?? false) && !judged) candidates = msg.candidates!;
           _changed();
           return;
@@ -176,13 +197,19 @@ class Recitation extends ChangeNotifier {
           found = w0;
         }
         _changed();
-        if (!judged) return _moveTo(w1);
+        if (!judged) {
+          final to = _steady.placed(_on, w1, found: msg.found == true);
+          if (to != null) marker.value = Marker(to, null);
+          return;
+        }
         // The server heard this phrase anyway to judge it. If the phone's marker is somewhere else entirely (no place
         // yet, or a wrong one), it moves to the phrase, and the phone follows on from there; nothing else changes.
+        _steady.ended();
         final at = marker.value.current;
         if (at == null || at < w0 - 2 || at > w1 + 20) {
           ear.seek(w1 + 1);
           _moveTo(w1);
+          _steady.moved(w1);
         }
       case Done():
         if (marker.value.next != null) marker.value = Marker(marker.value.current, null, before: marker.value.before);
@@ -287,6 +314,7 @@ class Recitation extends ChangeNotifier {
       found = null;
       startedAt = word;
       marker.value = Marker(word != null ? word - 1 : null, null, before: true);
+      _steady.reset();
       _onDevice = local;
       _toServer = sock != null;
       tracking = local ? Tracking.device : Tracking.server;
@@ -389,6 +417,7 @@ class Recitation extends ChangeNotifier {
     _send(ClientMessage.seek(w));
     if (_onDevice) ear.seek(w);
     marker.value = Marker(w - 1, null, before: true);
+    _steady.reset();
     candidates = [];
     _haptic(Buzz.tick);
     notifyListeners();
@@ -426,6 +455,7 @@ class Recitation extends ChangeNotifier {
     found = null;
     error = null;
     marker.value = const Marker(null, null);
+    _steady.reset();
     notifyListeners();
   }
 

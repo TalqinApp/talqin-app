@@ -70,7 +70,7 @@ For testing on a phone:
 | `TALQIN_FAKE_MIC=name.f32`          | The app hears this file (16 kHz float32, pushed to `/sdcard/Android/data/app.talqin.mobile/files/`) instead of the microphone, at real speed |
 | `TALQIN_AUTOSTART=follow`           | Goes straight to that recitation (`follow` or `memorize`) and starts it once the phone's model is ready |
 | `TALQIN_AUTOSTOP=200`               | Stops it after that many seconds                                           |
-| `TALQIN_DEBUG=true`                 | Writes every message to the log (`adb logcat -s flutter`)                  |
+| `TALQIN_DEBUG=true`                 | Writes every message and every marker move to the log (`adb logcat -s flutter`) |
 | `TALQIN_LAG=0.01`                   | Hands over to the server at once (to try the hand-over)                    |
 
 ## How it is made
@@ -83,7 +83,8 @@ For testing on a phone:
   once with its own colour, and the marker box gliding behind the text.
 - `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
   what came back. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
-  isolate. `audio.dart`: the microphone, the recording, playback.
+  isolate. `steady.dart`: where the marker goes from what the tracker says (it waits before going back or jumping, so
+  it does not jump to an alike ayah and back). `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`).
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
@@ -100,6 +101,8 @@ checked to give exactly the same answers (see AGENTS.md).
 ## Tests
 
 - `flutter analyze`.
+- The marker on short pieces of real recitations (`marker_cases.json`, cut from talqin-api's `record_trace.ts` on
+  recorded reciters): `flutter test test/marker_test.dart`.
 - The screens, as pictures (Arabic and English, light and dark, with real recitations' messages):
   `python tool/make_test_data.py <talqin-api> <folder> <vocab.json>` with talqin-api's Python environment, then
   `TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<pictures folder> flutter test test/screens_test.dart`.
