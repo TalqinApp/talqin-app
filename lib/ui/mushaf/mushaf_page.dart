@@ -21,8 +21,9 @@ class PageLook {
   final Map<int, WordVerdict> verdicts;
   final Set<int> said; // heard live, not judged yet (memorize: shown at once)
   final List<Extra> extras;
-  final bool hidden; // memorize with the text hidden
+  final bool hidden; // the text hidden: each word shows as it is said
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
+  final Set<int> revealed; // hidden words the reader tapped to peek at
 
   const PageLook(
       {required this.mode,
@@ -30,7 +31,8 @@ class PageLook {
       required this.said,
       required this.extras,
       required this.hidden,
-      required this.basmalaHeard});
+      required this.basmalaHeard,
+      this.revealed = const {}});
 }
 
 /// The marker's word: the word being said (following) or the next word to say (memorize). Following, as the voice
@@ -368,13 +370,18 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     );
   }
 
+  /// A hidden word: a grey box, or, once the reader tapped it to peek, the word itself in a soft colour (seen, not said).
+  Run _hiddenRun(int w, String text, bool here, PageLook look, TalqinColors c) => look.revealed.contains(w)
+      ? Run(text, TextStyle(color: c.soft), word: w, ring: here ? null : c.line)
+      : Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
+
   /// A word's own look (classOf on the web page).
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {
     if (look.mode != Mode.memorize) {
       // green as soon as it is heard (the words just said come with every move of the marker), not only once the
       // phrase is placed at the pause; hidden until then when the text is hidden
       final heard = v != null || look.said.contains(w);
-      if (hide && !heard) return Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
+      if (hide && !heard) return _hiddenRun(w, text, here, look, c);
       return Run(text, TextStyle(color: here ? c.quranText : (heard ? c.quranHeard : c.quranText)), word: w);
     }
     if (v != null) {
@@ -403,7 +410,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
       };
     }
     if (look.said.contains(w)) return Run(text, TextStyle(color: c.quranText), word: w); // its verdict comes at the pause
-    if (hide) return Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
+    if (hide) return _hiddenRun(w, text, here, look, c);
     return Run(text, TextStyle(color: c.quranText), word: w);
   }
 }

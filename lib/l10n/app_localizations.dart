@@ -1069,6 +1069,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط على الميكروفون وتسمّع من حفظك'**
   String get memorizeTapHint;
+
+  /// No description provided for @peekHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على كلمة مخفية لتراها'**
+  String get peekHint;
 }
 
 class _AppLocalizationsDelegate

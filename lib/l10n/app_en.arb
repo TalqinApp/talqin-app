@@ -161,5 +161,6 @@
   "optionHide": "Hide",
   "mistakesOnHint": "Mistake checking on: it needs the server",
   "mistakesOffHint": "Mistake checking off: following only, no server needed",
-  "memorizeTapHint": "Press the mic and recite from memory"
+  "memorizeTapHint": "Press the mic and recite from memory",
+  "peekHint": "Tap a hidden word to see it"
 }

@@ -12,6 +12,7 @@ import '../../data/library.dart';
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
+import '../../recite/haptics.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../errors.dart';
@@ -49,6 +50,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _manualPage; // a page turned by hand
   bool _turning = false; // the page view moving by itself
   int? _tapped; // following, not reciting: a word tapped to start from
+  final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
   int? _foundShown;
   bool _showFound = false;
   Timer? _foundTimer;
@@ -103,6 +105,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _onSettings() {
     if (!mounted) return;
+    if (!s.settings.hideText) _revealed.clear();
     if (!r.busy) r.mode = _mode;
     setState(() {});
   }
@@ -207,6 +210,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _again() {
     r.clear();
+    _revealed.clear();
     _tapped = null;
     if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     _followPage = null;
@@ -231,10 +235,18 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       from = _at() ?? _start;
     }
     _tapped = null;
+    _revealed.clear(); // peeked words hide again for a new recitation
     await r.start(from, _mode);
   }
 
   void _onWord(int w) {
+    // the text hidden: a tap on a word not said yet shows just that word (when the reciter is stuck)
+    final heard = r.verdicts.containsKey(w) || r.said.contains(w);
+    if (s.settings.hideText && index.q.ayah[w] != 0 && !heard && !_revealed.contains(w)) {
+      setState(() => _revealed.add(w));
+      if (s.settings.haptics) buzz(Buzz.tick);
+      return;
+    }
     if (_mode != Mode.memorize) {
       // "I am here": follow on from this word
       if (!r.busy) _tapped = w;
@@ -387,6 +399,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               mode: _mode,
               mistakes: s.settings.checkMistakes,
               hide: s.settings.hideText,
+              peek: s.settings.hideText,
               onMistakes: () => _setMistakes(!s.settings.checkMistakes),
               onHide: () => s.settings.hideText = !s.settings.hideText,
               onMic: _toggle,
@@ -425,6 +438,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       extras: r.extras,
       hidden: s.settings.hideText,
       basmalaHeard: r.pieces.any((p) => p.special == 'basmala'),
+      revealed: _revealed,
     );
     return Directionality(
       textDirection: TextDirection.rtl, // a Mushaf's pages turn right to left, whatever the app's language
@@ -565,12 +579,14 @@ class _Dock extends StatelessWidget {
   final Recitation r;
   final Mode mode;
   final bool mistakes, hide;
+  final bool peek; // the text is hidden: say that a tap shows a word
   final VoidCallback onMistakes, onHide, onMic, onResult;
   const _Dock(
       {required this.r,
       required this.mode,
       required this.mistakes,
       required this.hide,
+      required this.peek,
       required this.onMistakes,
       required this.onHide,
       required this.onMic,
@@ -631,7 +647,7 @@ class _Dock extends StatelessWidget {
         label: Text(t.showResult, maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
       );
     } else {
-      end = Text(memorize ? t.memorizeTapHint : t.followTapHint,
+      end = Text(peek ? t.peekHint : (memorize ? t.memorizeTapHint : t.followTapHint),
           textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4));
     }
     return Container(

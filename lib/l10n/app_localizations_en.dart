@@ -569,4 +569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memorizeTapHint => 'Press the mic and recite from memory';
+
+  @override
+  String get peekHint => 'Tap a hidden word to see it';
 }

@@ -565,4 +565,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get memorizeTapHint => 'اضغط على الميكروفون وتسمّع من حفظك';
+
+  @override
+  String get peekHint => 'اضغط على كلمة مخفية لتراها';
 }
