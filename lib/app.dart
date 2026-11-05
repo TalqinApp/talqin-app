@@ -14,6 +14,7 @@ import 'ui/screens/home_screen.dart';
 import 'ui/screens/recite_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
+import 'ui/screens/welcome_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets/basmala_loader.dart';
 
@@ -38,7 +39,12 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTra
       },
     );
 
-final router = GoRouter(routes: [
+final router = GoRouter(
+    // the first time: the welcome page (language, theme, server) before anything else
+    redirect: (context, state) =>
+        state.matchedLocation == '/' && autoStart.isEmpty && !TalqinScope.of(context).settings.setupDone ? '/welcome' : null,
+    routes: [
+  GoRoute(path: '/welcome', pageBuilder: (_, s) => _page(s, const WelcomeScreen())),
   GoRoute(path: '/', pageBuilder: (_, s) => _page(s, const HomeScreen()), routes: [
     GoRoute(
         path: 'start/:mode',

@@ -8,6 +8,8 @@ The phone app of Talqin: AI Quran recitation recognition and mistake detection, 
 
 ## What it does
 
+- **The first time**: one page to choose the language and the look, and the server's address if it cannot be
+  reached; then straight into Al-Fatihah (reciting from memory, or following when the server does not answer).
 - **Recite from memory** (التسميع): the text can be hidden, and each word appears as you recite it. Missed words,
   wrong letters and wrong tashkeel are marked. Tap a word to see the correct form and hear your own recitation of it.
   At the end, a result: how many words were right, and every word to look at again.
@@ -81,7 +83,8 @@ For testing on a phone:
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`).
 - `lib/l10n/`: every text, in `app_ar.arb` (the template) and `app_en.arb`. A new language: one more `app_xx.arb`
   (and, for surah names, a list in `lib/data/surah_names.dart`).
-- `tool/`: the app icon (`icons_test.dart`, `make_icons.sh`) and the data for the screen tests (`make_test_data.py`).
+- `tool/`: the app icon (`icons_test.dart`, `make_icons.sh`) and the data for the screen tests (`make_test_data.py`,
+  and `make_test_events.py` for real recitation messages from a running API).
 
 The on-device tracker (`talqin_tracker`) is the Dart copy of the API's search and the web page's `@talqin/tracker`,
 checked to give exactly the same answers (see AGENTS.md).

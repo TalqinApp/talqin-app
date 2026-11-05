@@ -937,6 +937,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز'**
   String get creditSherpa;
+
+  /// No description provided for @countsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سُمع حتى الآن'**
+  String get countsTitle;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا بك في تلقين'**
+  String get welcomeTitle;
+
+  /// No description provided for @setupChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتصل بالخادم…'**
+  String get setupChecking;
+
+  /// No description provided for @setupServerOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل بالخادم'**
+  String get setupServerOk;
+
+  /// No description provided for @setupServerFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الوصول إلى الخادم. أدخل عنوانه ثم اختبر الاتصال واحفظه.'**
+  String get setupServerFailed;
+
+  /// No description provided for @setupStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get setupStart;
+
+  /// No description provided for @setupStartsMemorize.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستبدأ بسورة الفاتحة في التسميع وكشف الأخطاء.'**
+  String get setupStartsMemorize;
+
+  /// No description provided for @setupStartsFollow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستبدأ بسورة الفاتحة في تتبّع التلاوة، فكشف الأخطاء يحتاج إلى الخادم.'**
+  String get setupStartsFollow;
+
+  /// No description provided for @setupNeedsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إلى الخادم في أول تشغيل لتنزيل نص المصحف.'**
+  String get setupNeedsText;
 }
 
 class _AppLocalizationsDelegate

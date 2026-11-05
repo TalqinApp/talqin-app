@@ -399,7 +399,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     }
     if (look.said.contains(w)) return Run(text, TextStyle(color: c.quranText), word: w); // its verdict comes at the pause
     if (hide) return Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
-    return Run(text, TextStyle(color: here ? c.soft : c.quranUpcoming), word: w);
+    return Run(text, TextStyle(color: c.quranText), word: w);
   }
 }
 

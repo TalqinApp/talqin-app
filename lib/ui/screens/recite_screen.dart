@@ -267,7 +267,20 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
       child: Backdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(
+          body: Column(children: [
+            SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
+            // while reciting, the top bar slides up out of the way: more room for the page
+            ClipRect(
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.bottomCenter,
+                heightFactor: r.busy ? 0 : 1,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 220),
+                  opacity: r.busy ? 0 : 1,
+                  child: AppBar(
+            primary: false,
             titleSpacing: 0,
             title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(memorize ? t.modeMemorizeShort : t.modeFollowTitle),
@@ -295,8 +308,10 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
               IconButton(tooltip: t.textSize, onPressed: _textSize, icon: const Icon(Icons.format_size_rounded)),
               const SizedBox(width: 4),
             ],
-          ),
-          body: Column(children: [
+                  ),
+                ),
+              ),
+            ),
             _Banners(
               r: r,
               guess: _guess,
@@ -517,13 +532,12 @@ class _Dock extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(top: BorderSide(color: c.line)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, -4))],
       ),
-      padding: EdgeInsets.only(top: 10, bottom: MediaQuery.paddingOf(context).bottom + 4),
+      padding: EdgeInsets.only(top: 2, bottom: MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (memorize) _Counts(r: r),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(children: [
@@ -550,7 +564,7 @@ class _Dock extends StatelessWidget {
             MicButton(
               state: mic,
               level: r.mic.level,
-              size: 70,
+              size: 58,
               tooltip: r.status == Status.mic ? t.stop : t.startReciting,
               onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
             ),
@@ -570,13 +584,43 @@ class _Dock extends StatelessWidget {
                         icon: const Icon(Icons.insights_rounded, size: 18),
                         label: Text(t.showResult, maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
                       )
-                    : Text(memorize ? '' : t.followTapHint,
-                        textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
+                    : memorize
+                        ? _CountsButton(r: r)
+                        : Text(t.followTapHint,
+                            textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
               ),
             ),
           ]),
         ),
       ]),
+    );
+  }
+}
+
+/// Reciting from memory: how many words were right or flagged so far, behind a small button (a dot on it counts the
+/// flagged ones).
+class _CountsButton extends StatelessWidget {
+  final Recitation r;
+  const _CountsButton({required this.r});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final flagged = r.verdicts.values.where((v) => v.v != Verdict.ok).length + r.extras.length;
+    return IconButton.filledTonal(
+      tooltip: t.countsTitle,
+      style: IconButton.styleFrom(backgroundColor: c.cardHigh, foregroundColor: c.text),
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        builder: (context) => ListenableBuilder(listenable: r, builder: (context, _) => _Counts(r: r)),
+      ),
+      icon: Badge(
+        isLabelVisible: flagged > 0,
+        backgroundColor: c.danger,
+        label: Text('$flagged'),
+        child: const Icon(Icons.info_outline_rounded),
+      ),
     );
   }
 }
@@ -593,32 +637,32 @@ class _Counts extends StatelessWidget {
     for (final v in r.verdicts.values) {
       n[v.v] = (n[v.v] ?? 0) + 1;
     }
-    Widget chip(String label, int count, Color bg, Color fg) => Padding(
-          padding: const EdgeInsetsDirectional.only(end: 6),
-          child: Pill(
-            background: bg,
-            foreground: fg,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            child: Text.rich(TextSpan(children: [
-              TextSpan(text: '$label '),
-              TextSpan(text: '$count', style: const TextStyle(fontWeight: FontWeight.w700)),
-            ])),
-          ),
+    Widget tile(String label, int count, Color bg, Color fg) => Container(
+          width: 98,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+          child: Column(children: [
+            Text('$count', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: fg)),
+            Text(label, style: TextStyle(fontSize: 12, color: fg)),
+          ]),
         );
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        children: [
-          chip(t.countOk, n[Verdict.ok] ?? 0, c.primarySoft, c.primaryText),
-          chip(t.countTashkeel, n[Verdict.tashkeel] ?? 0, c.tashkeelBg, c.tashkeelText),
-          chip(t.countLetter, n[Verdict.letter] ?? 0, c.letterBg, c.letterText),
-          chip(t.countMissing, n[Verdict.missing] ?? 0, c.missingBg, c.missingText),
-          chip(t.countUnsure, n[Verdict.unsure] ?? 0, c.unsureBg, c.unsureText),
-          chip(t.countExtra, r.extras.length, Palette.orange50.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.12 : 1), Palette.orange800),
-        ],
-      ),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.paddingOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(t.countsTitle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
+        const SizedBox(height: 16),
+        Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+          tile(t.countOk, n[Verdict.ok] ?? 0, c.primarySoft, c.primaryText),
+          tile(t.countTashkeel, n[Verdict.tashkeel] ?? 0, c.tashkeelBg, c.tashkeelText),
+          tile(t.countLetter, n[Verdict.letter] ?? 0, c.letterBg, c.letterText),
+          tile(t.countMissing, n[Verdict.missing] ?? 0, c.missingBg, c.missingText),
+          tile(t.countUnsure, n[Verdict.unsure] ?? 0, c.unsureBg, c.unsureText),
+          tile(t.countExtra, r.extras.length, Palette.orange50.withValues(alpha: dark ? 0.12 : 1), dark ? Palette.orange200 : Palette.orange800),
+        ]),
+        const SizedBox(height: 14),
+        Text(t.tapWordHint, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+      ]),
     );
   }
 }

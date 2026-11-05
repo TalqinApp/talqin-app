@@ -494,4 +494,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creditSherpa =>
       'sherpa-onnx by k2-fsa (Apache 2.0) with ONNX Runtime (MIT), to run the model on the device';
+
+  @override
+  String get countsTitle => 'Heard so far';
+
+  @override
+  String get welcomeTitle => 'Welcome to Talqin';
+
+  @override
+  String get setupChecking => 'Connecting to the server…';
+
+  @override
+  String get setupServerOk => 'Connected to the server';
+
+  @override
+  String get setupServerFailed =>
+      'The server cannot be reached. Enter its address, test the connection and save it.';
+
+  @override
+  String get setupStart => 'Start';
+
+  @override
+  String get setupStartsMemorize =>
+      'You start with Al-Fatihah, reciting from memory with mistakes checked.';
+
+  @override
+  String get setupStartsFollow =>
+      'You start with Al-Fatihah, following your recitation: checking mistakes needs the server.';
+
+  @override
+  String get setupNeedsText =>
+      'The first time, the app needs the server to download the Mushaf text.';
 }

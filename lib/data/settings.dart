@@ -37,6 +37,10 @@ class Settings extends ChangeNotifier {
   set quranSize(double v) => _set('quranSize', v.clamp(minQuranSize, maxQuranSize));
   static const double minQuranSize = 18, maxQuranSize = 44;
 
+  /// The first-run page was done (language, theme, server): the app then opens on its home.
+  bool get setupDone => _p.getBool('setupDone') ?? false;
+  set setupDone(bool v) => _set('setupDone', v);
+
   bool get haptics => _p.getBool('haptics') ?? true;
   set haptics(bool v) => _set('haptics', v);
 

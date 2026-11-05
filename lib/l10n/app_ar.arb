@@ -165,5 +165,14 @@
   "creditMushafFont": "خط المصحف: مجمع الملك فهد لطباعة المصحف الشريف",
   "creditAlmarai": "خط المرعي، من خطوط Google",
   "creditBasmala": "رسم البسملة: «Bismillah.svg» لـ Frater5، ويكيميديا كومنز، CC BY-SA 3.0",
-  "creditSherpa": "sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز"
+  "creditSherpa": "sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز",
+  "countsTitle": "ما سُمع حتى الآن",
+  "welcomeTitle": "أهلًا بك في تلقين",
+  "setupChecking": "يتصل بالخادم…",
+  "setupServerOk": "متصل بالخادم",
+  "setupServerFailed": "تعذّر الوصول إلى الخادم. أدخل عنوانه ثم اختبر الاتصال واحفظه.",
+  "setupStart": "ابدأ",
+  "setupStartsMemorize": "ستبدأ بسورة الفاتحة في التسميع وكشف الأخطاء.",
+  "setupStartsFollow": "ستبدأ بسورة الفاتحة في تتبّع التلاوة، فكشف الأخطاء يحتاج إلى الخادم.",
+  "setupNeedsText": "يحتاج التطبيق إلى الخادم في أول تشغيل لتنزيل نص المصحف."
 }

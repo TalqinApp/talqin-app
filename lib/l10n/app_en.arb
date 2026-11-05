@@ -149,5 +149,14 @@
   "creditMushafFont": "Mushaf font: King Fahd Glorious Quran Printing Complex",
   "creditAlmarai": "Almarai font, from Google Fonts",
   "creditBasmala": "Basmala drawing: “Bismillah.svg” by Frater5, Wikimedia Commons, CC BY-SA 3.0",
-  "creditSherpa": "sherpa-onnx by k2-fsa (Apache 2.0) with ONNX Runtime (MIT), to run the model on the device"
+  "creditSherpa": "sherpa-onnx by k2-fsa (Apache 2.0) with ONNX Runtime (MIT), to run the model on the device",
+  "countsTitle": "Heard so far",
+  "welcomeTitle": "Welcome to Talqin",
+  "setupChecking": "Connecting to the server…",
+  "setupServerOk": "Connected to the server",
+  "setupServerFailed": "The server cannot be reached. Enter its address, test the connection and save it.",
+  "setupStart": "Start",
+  "setupStartsMemorize": "You start with Al-Fatihah, reciting from memory with mistakes checked.",
+  "setupStartsFollow": "You start with Al-Fatihah, following your recitation: checking mistakes needs the server.",
+  "setupNeedsText": "The first time, the app needs the server to download the Mushaf text."
 }

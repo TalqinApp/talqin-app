@@ -489,4 +489,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get creditSherpa =>
       'sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز';
+
+  @override
+  String get countsTitle => 'ما سُمع حتى الآن';
+
+  @override
+  String get welcomeTitle => 'أهلًا بك في تلقين';
+
+  @override
+  String get setupChecking => 'يتصل بالخادم…';
+
+  @override
+  String get setupServerOk => 'متصل بالخادم';
+
+  @override
+  String get setupServerFailed =>
+      'تعذّر الوصول إلى الخادم. أدخل عنوانه ثم اختبر الاتصال واحفظه.';
+
+  @override
+  String get setupStart => 'ابدأ';
+
+  @override
+  String get setupStartsMemorize =>
+      'ستبدأ بسورة الفاتحة في التسميع وكشف الأخطاء.';
+
+  @override
+  String get setupStartsFollow =>
+      'ستبدأ بسورة الفاتحة في تتبّع التلاوة، فكشف الأخطاء يحتاج إلى الخادم.';
+
+  @override
+  String get setupNeedsText =>
+      'يحتاج التطبيق إلى الخادم في أول تشغيل لتنزيل نص المصحف.';
 }

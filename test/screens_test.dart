@@ -92,6 +92,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1100));
     await take('00_loader');
     await tester.pump(const Duration(seconds: 3));
+    await take('00b_welcome'); // the first time: language, theme, server (it does not answer in tests)
+    s.settings.setupDone = true;
 
     final index = s.library.index!;
     for (final (lang, theme) in [('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark)]) {
