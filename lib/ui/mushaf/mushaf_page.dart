@@ -370,7 +370,10 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
   /// A word's own look (classOf on the web page).
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {
     if (look.mode != Mode.memorize) {
-      return Run(text, TextStyle(color: here ? c.quranText : (v != null ? c.quranHeard : c.quranText)), word: w);
+      // green as soon as it is heard (the words just said come with every move of the marker), not only once the
+      // phrase is placed at the pause
+      final heard = v != null || look.said.contains(w);
+      return Run(text, TextStyle(color: here ? c.quranText : (heard ? c.quranHeard : c.quranText)), word: w);
     }
     if (v != null) {
       final ring = here ? c.markerLine : null; // said again: the marker on a word already judged
