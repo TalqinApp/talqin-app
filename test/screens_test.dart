@@ -105,6 +105,9 @@ void main() {
       router.go('/?word=${index.startWord(2, 1)}&t=$tag');
       await tester.pump(const Duration(seconds: 1));
       await take('01_quran_$tag');
+      router.go('/?word=${index.startWord(106, 1)}&t=$tag'); // a page of three surahs: every name in the bar
+      await tester.pump(const Duration(seconds: 1));
+      await take('01c_three_surahs_$tag');
       router.go('/home');
       await tester.pump(const Duration(seconds: 1));
       await take('01b_home_$tag');

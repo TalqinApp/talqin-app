@@ -336,7 +336,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     title: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
                       child: Column(key: ValueKey(title + subtitle), crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        // every surah of the page: smaller when there are several, shrunk to fit if still too long
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(title, maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
+                        ),
                         if (subtitle.isNotEmpty)
                           Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
                       ]),
@@ -411,7 +416,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// The page on the screen: its surah (or surahs: at most two names, then how many more) and its page and juz.
+  /// The page on the screen: its surah (or every surah on it) and its page and juz.
   (String, String) _pageTitle(AppLocalizations t) {
     final page = _shownPage;
     if (page == null) return (t.startAuto, '');
@@ -420,10 +425,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     for (var w = first; w <= last; w++) {
       if (suras.isEmpty || suras.last != q.sura[w]) suras.add(q.sura[w]);
     }
-    final names = [for (final sura in suras.take(2)) context.surahName(sura)];
-    final title = suras.length == 1
-        ? t.surahName(names.first)
-        : '${names.join(' · ')}${suras.length > 2 ? ' +${suras.length - 2}' : ''}';
+    final names = [for (final sura in suras) context.surahName(sura)];
+    final title = suras.length == 1 ? t.surahName(names.first) : names.join(' · ');
     return (title, '${t.pageN(page)} · ${t.juzN(index.pageJuz(q.sura[first], q.ayah[first]).$2)}');
   }
 
