@@ -52,12 +52,13 @@ abstract final class Palette {
   static const orange800 = Color(0xFF9A3412);
   static const sky50 = Color(0xFFF0F9FF);
   static const sky900 = Color(0xFF0C4A6E);
-  static const page = Color(0xFFF8FBFA); // the page background
-  static const line = Color(0xFFE3EBE7); // card borders
-  static const darkPage = Color(0xFF07110E);
-  static const darkCard = Color(0xFF0F1B17);
-  static const darkCardHigh = Color(0xFF15241F);
-  static const darkLine = Color(0xFF1D2F28);
+  // the backgrounds: almost white, and almost black, with only a breath of green (the emerald is for the accents)
+  static const page = Color(0xFFFBFCFB); // the page background
+  static const line = Color(0xFFE5EAE7); // card borders
+  static const darkPage = Color(0xFF0A0C0B);
+  static const darkCard = Color(0xFF121514);
+  static const darkCardHigh = Color(0xFF191D1B);
+  static const darkLine = Color(0xFF232826);
 }
 
 const quranFont = 'UthmanicWarsh';
@@ -124,8 +125,8 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
 
   static const light = TalqinColors(
     page: Palette.page,
-    glow1: Color(0x1A10B981),
-    glow2: Color(0x8CD1FAE5),
+    glow1: Color(0x0D10B981),
+    glow2: Color(0x33D1FAE5),
     card: Colors.white,
     cardHigh: Palette.gray100,
     line: Palette.line,
@@ -172,8 +173,8 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
 
   static const dark = TalqinColors(
     page: Palette.darkPage,
-    glow1: Color(0x2610B981),
-    glow2: Color(0x14059669),
+    glow1: Color(0x0D10B981),
+    glow2: Color(0x08059669),
     card: Palette.darkCard,
     cardHigh: Palette.darkCardHigh,
     line: Palette.darkLine,
@@ -181,7 +182,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     soft: Color(0xFF9DB0A8),
     faint: Color(0xFF6B7F77),
     primary: Palette.emerald600,
-    primarySoft: Color(0xFF10261F),
+    primarySoft: Color(0xFF0F201A),
     primaryText: Palette.emerald300,
     onPrimary: Colors.white,
     marker: Color(0x66FBBF24),
@@ -191,7 +192,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     quranHeard: Palette.emerald300,
     quranUpcoming: Color(0xFF5E7169),
     ayahMark: Palette.emerald400,
-    surahBg: Color(0xFF10261F),
+    surahBg: Color(0xFF0F1D18),
     surahText: Palette.emerald300,
     tashkeelBg: Color(0x33EF4444),
     tashkeelText: Palette.red300,
@@ -199,13 +200,13 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     letterBg: Color(0x59EF4444),
     letterText: Palette.red200,
     letterRing: Palette.red400,
-    missingBg: Color(0xFF26332E),
+    missingBg: Color(0xFF232826),
     missingText: Color(0xFF8A9A93),
     missingLine: Palette.red400,
     unsureBg: Color(0x33FBBF24),
     unsureText: Palette.amber200,
     unsureLine: Palette.amber400,
-    hiddenBg: Color(0xFF22302B),
+    hiddenBg: Color(0xFF1E2321),
     extra: Palette.orange500,
     warnBg: Color(0xFF241D0B),
     warnLine: Color(0xFF4A3A12),

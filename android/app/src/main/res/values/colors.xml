@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- the page colour (as the app's own background), so the start shows no flash -->
-    <color name="talqin_page">#F8FBFA</color>
+    <color name="talqin_page">#FBFCFB</color>
 </resources>
