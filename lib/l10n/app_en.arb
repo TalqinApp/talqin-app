@@ -154,5 +154,12 @@
   "errorEarFailed": "The following model could not be downloaded. Check your internet connection, then press the microphone again.",
   "errorEarSlow": "Your phone is too slow to follow on its own, so it needs the server, which cannot be reached.",
   "statusLoadingModel": "Loading the model into memory…",
-  "loadingModelHint": "The following model loads into the phone's memory when the app opens: a few seconds, then listening starts."
+  "loadingModelHint": "The following model loads into the phone's memory when the app opens: a few seconds, then listening starts.",
+  "homeTitle": "Home",
+  "backToQuran": "Back to the Mushaf",
+  "optionMistakes": "Mistakes",
+  "optionHide": "Hide",
+  "mistakesOnHint": "Mistake checking on: it needs the server",
+  "mistakesOffHint": "Mistake checking off: following only, no server needed",
+  "memorizeTapHint": "Press the mic and recite from memory"
 }

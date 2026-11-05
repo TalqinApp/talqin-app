@@ -1027,6 +1027,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يُحمَّل نموذج التتبّع في ذاكرة الهاتف عند فتح التطبيق: ثوانٍ قليلة، ثم يبدأ الاستماع.'**
   String get loadingModelHint;
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get homeTitle;
+
+  /// No description provided for @backToQuran.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى المصحف'**
+  String get backToQuran;
+
+  /// No description provided for @optionMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء'**
+  String get optionMistakes;
+
+  /// No description provided for @optionHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get optionHide;
+
+  /// No description provided for @mistakesOnHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء مفعّل: يحتاج إلى الخادم'**
+  String get mistakesOnHint;
+
+  /// No description provided for @mistakesOffHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء متوقف: تتبّع فقط، دون خادم'**
+  String get mistakesOffHint;
+
+  /// No description provided for @memorizeTapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الميكروفون وتسمّع من حفظك'**
+  String get memorizeTapHint;
 }
 
 class _AppLocalizationsDelegate

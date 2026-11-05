@@ -19,8 +19,8 @@ String _plain(String s) => s
     .toLowerCase();
 
 class StartScreen extends StatefulWidget {
-  final Mode mode;
-  const StartScreen({super.key, required this.mode});
+  final Mode? mode; // from a dashboard card: check mistakes or only follow; null: the Quran page's search
+  const StartScreen({super.key, this.mode});
 
   @override
   State<StartScreen> createState() => _StartScreenState();
@@ -29,7 +29,12 @@ class StartScreen extends StatefulWidget {
 class _StartScreenState extends State<StartScreen> {
   String _query = '';
 
-  void _go(int? word) => context.push('/recite/${widget.mode.name}${word == null ? '' : '?word=$word'}');
+  /// To the Quran page at that word (null: found from the recitation), with the card's option.
+  void _go(int? word) {
+    final mode = widget.mode;
+    if (mode != null) context.talqin.settings.checkMistakes = mode == Mode.memorize;
+    context.go(word == null ? '/?auto=1' : '/?word=$word');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,15 +54,18 @@ class _StartScreenState extends State<StartScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.startTitle),
-            Text(widget.mode == Mode.memorize ? t.modeMemorizeTitle : t.modeFollowTitle,
-                style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
-          ]),
+          title: widget.mode == null
+              ? Text(t.searchSurah)
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t.startTitle),
+                  Text(widget.mode == Mode.memorize ? t.modeMemorizeTitle : t.modeFollowTitle,
+                      style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                ]),
         ),
         body: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
+            if (widget.mode != null)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               sliver: SliverToBoxAdapter(

@@ -543,4 +543,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get loadingModelHint =>
       'يُحمَّل نموذج التتبّع في ذاكرة الهاتف عند فتح التطبيق: ثوانٍ قليلة، ثم يبدأ الاستماع.';
+
+  @override
+  String get homeTitle => 'الرئيسية';
+
+  @override
+  String get backToQuran => 'العودة إلى المصحف';
+
+  @override
+  String get optionMistakes => 'الأخطاء';
+
+  @override
+  String get optionHide => 'إخفاء';
+
+  @override
+  String get mistakesOnHint => 'كشف الأخطاء مفعّل: يحتاج إلى الخادم';
+
+  @override
+  String get mistakesOffHint => 'كشف الأخطاء متوقف: تتبّع فقط، دون خادم';
+
+  @override
+  String get memorizeTapHint => 'اضغط على الميكروفون وتسمّع من حفظك';
 }

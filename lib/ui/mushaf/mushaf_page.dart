@@ -35,7 +35,8 @@ class PageLook {
 
 /// The marker's word: the word being said (following) or the next word to say (memorize). Following, as the voice
 /// comes back after a pause, it moves at once to the word the reciter is probably at, a guess until the model hears it.
-int? markerWord(Marker m, Mode mode) => m.next ?? (m.current == null ? null : (mode == Mode.memorize ? m.current! + 1 : m.current));
+int? markerWord(Marker m, Mode mode) =>
+    m.next ?? (m.current == null ? null : (mode == Mode.memorize || m.before ? m.current! + 1 : m.current));
 
 const _glideMs = 140;
 const _followMs = 70; // the trailing edge starts this much later
@@ -371,8 +372,9 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {
     if (look.mode != Mode.memorize) {
       // green as soon as it is heard (the words just said come with every move of the marker), not only once the
-      // phrase is placed at the pause
+      // phrase is placed at the pause; hidden until then when the text is hidden
       final heard = v != null || look.said.contains(w);
+      if (hide && !heard) return Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
       return Run(text, TextStyle(color: here ? c.quranText : (heard ? c.quranHeard : c.quranText)), word: w);
     }
     if (v != null) {

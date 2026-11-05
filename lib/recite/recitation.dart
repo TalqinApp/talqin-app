@@ -56,12 +56,14 @@ class EarNotReady extends RecitationError {
 class Marker {
   final int? current; // the last word heard
   final int? next; // following: the word the reciter is probably starting as the voice comes back (a guess)
-  const Marker(this.current, this.next);
+  final bool before; // nothing heard since the start or a tap: the reciter is about to say current + 1
+  const Marker(this.current, this.next, {this.before = false});
 
   @override
-  bool operator ==(Object other) => other is Marker && other.current == current && other.next == next;
+  bool operator ==(Object other) =>
+      other is Marker && other.current == current && other.next == next && other.before == before;
   @override
-  int get hashCode => Object.hash(current, next);
+  int get hashCode => Object.hash(current, next, before);
 }
 
 class Recitation extends ChangeNotifier {
@@ -125,7 +127,8 @@ class Recitation extends ChangeNotifier {
       case Interim():
         if (fromServer && _onDevice) return;
         final hadPlace = found != null;
-        marker.value = Marker(msg.word ?? marker.value.current, msg.next); // a guess, or what was heard, which replaces it
+        final m = marker.value; // a guess, or what was heard, which replaces it
+        marker.value = Marker(msg.word ?? m.current, msg.next, before: msg.word == null && m.before);
         if (msg.found == true && msg.said != null) {
           found = msg.said!.$1;
           candidates = [];
@@ -146,7 +149,7 @@ class Recitation extends ChangeNotifier {
         }
       case Piece():
         final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
-        if (!judged && marker.value.next != null) marker.value = Marker(marker.value.current, null);
+        if (!judged && marker.value.next != null) marker.value = Marker(marker.value.current, null, before: marker.value.before);
         pieces = [...pieces, msg];
         final w0 = msg.w0, w1 = msg.w1, words = msg.words;
         if (w0 == null || w1 == null || words == null) {
@@ -182,7 +185,7 @@ class Recitation extends ChangeNotifier {
           _moveTo(w1);
         }
       case Done():
-        if (marker.value.next != null) marker.value = Marker(marker.value.current, null);
+        if (marker.value.next != null) marker.value = Marker(marker.value.current, null, before: marker.value.before);
         _finished();
       case ErrorMessage(:final message):
         error = ServerError(message);
@@ -283,7 +286,7 @@ class Recitation extends ChangeNotifier {
       pieces = [];
       found = null;
       startedAt = word;
-      marker.value = Marker(word != null ? word - 1 : null, null);
+      marker.value = Marker(word != null ? word - 1 : null, null, before: true);
       _onDevice = local;
       _toServer = sock != null;
       tracking = local ? Tracking.device : Tracking.server;
@@ -354,7 +357,7 @@ class Recitation extends ChangeNotifier {
   void _finished() {
     status = Status.idle;
     final w = marker.value.current;
-    if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastPlace(w + 1, mode);
+    if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastWord(w + 1);
     notifyListeners();
   }
 
@@ -385,7 +388,7 @@ class Recitation extends ChangeNotifier {
   void seek(int w) {
     _send(ClientMessage.seek(w));
     if (_onDevice) ear.seek(w);
-    marker.value = Marker(w - 1, null);
+    marker.value = Marker(w - 1, null, before: true);
     candidates = [];
     _haptic(Buzz.tick);
     notifyListeners();
@@ -403,6 +406,12 @@ class Recitation extends ChangeNotifier {
   void debugState(Status s, [Tracking? who]) {
     status = s;
     tracking = who;
+    notifyListeners();
+  }
+
+  /// The error was read (the reader chose what to do about it).
+  void dismissError() {
+    error = null;
     notifyListeners();
   }
 

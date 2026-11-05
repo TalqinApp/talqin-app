@@ -1,5 +1,5 @@
-// The first screen: what Talqin does, the three ways to recite, where you stopped, and whether this phone follows you
-// itself.
+// The dashboard (the menu of the Quran page): what Talqin does, the three ways to recite, and whether this phone
+// follows you itself.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,7 +11,6 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
-import 'recite_screen.dart' show autoStart;
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -28,7 +27,7 @@ class HomeScreen extends StatelessWidget {
             listenable: Listenable.merge([s.library, s.settings]),
             builder: (context, _) => switch (s.library.state) {
               LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
-              LibraryState.failed => const _SetupFailed(),
+              LibraryState.failed => const SetupFailed(),
               LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
             },
           ),
@@ -47,19 +46,10 @@ class _Home extends StatefulWidget {
 
 class _HomeState extends State<_Home> {
   @override
-  void initState() {
-    super.initState();
-    // testing on a phone (--dart-define=TALQIN_AUTOSTART=follow): straight to that recitation
-    if (autoStart.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => context.push('/recite/$autoStart'));
-  }
-
-  @override
   Widget build(BuildContext context) {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final last = s.settings.lastPlace;
-    final index = s.library.index!;
     var n = 0;
     Duration d() => Duration(milliseconds: 60 * n++);
     return ListView(
@@ -75,10 +65,6 @@ class _HomeState extends State<_Home> {
         const SizedBox(height: 12),
         FadeIn(delay: d(), child: const Align(alignment: AlignmentDirectional.centerStart, child: DeviceBadge())),
         const SizedBox(height: 22),
-        if (last != null && last.$1 < index.length) ...[
-          FadeIn(delay: d(), child: _ContinueCard(word: last.$1, mode: last.$2)),
-          const SizedBox(height: 18),
-        ],
         FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
         FadeIn(
           delay: d(),
@@ -87,7 +73,7 @@ class _HomeState extends State<_Home> {
             title: t.modeMemorizeTitle,
             help: t.modeMemorizeHelp,
             note: t.modeMemorizeNote,
-            onTap: () => context.push('/start/${Mode.memorize.name}'),
+            onTap: () => context.push('/home/start/${Mode.memorize.name}'),
           ),
         ),
         const SizedBox(height: 12),
@@ -98,7 +84,7 @@ class _HomeState extends State<_Home> {
             title: t.modeFollowTitle,
             help: t.modeFollowHelp,
             note: t.modeFollowNote,
-            onTap: () => context.push('/start/${Mode.follow.name}'),
+            onTap: () => context.push('/home/start/${Mode.follow.name}'),
           ),
         ),
         const SizedBox(height: 12),
@@ -108,7 +94,7 @@ class _HomeState extends State<_Home> {
             icon: Icons.manage_search_rounded,
             title: t.modeFindTitle,
             help: t.modeFindHelp,
-            onTap: () => context.push('/find'),
+            onTap: () => context.push('/home/find'),
           ),
         ),
         const SizedBox(height: 22),
@@ -127,6 +113,14 @@ class _Header extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     return Row(children: [
+      if (context.canPop()) ...[
+        IconButton(
+          tooltip: t.backToQuran,
+          onPressed: () => context.pop(),
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        const SizedBox(width: 4),
+      ],
       const LogoTile(size: 46),
       const SizedBox(width: 12),
       Expanded(
@@ -246,49 +240,9 @@ class _ModeCard extends StatelessWidget {
   }
 }
 
-class _ContinueCard extends StatelessWidget {
-  final int word;
-  final Mode mode;
-  const _ContinueCard({required this.word, required this.mode});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final index = context.talqin.library.index!;
-    final sura = index.q.sura[word], ayah = index.q.ayah[word];
-    return SoftCard(
-      onTap: () => context.push('/recite/${mode.name}?word=$word'),
-      color: c.primary,
-      borderColor: c.primary,
-      padding: const EdgeInsets.all(16),
-      child: Row(children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(15)),
-          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.continueTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-            const SizedBox(height: 2),
-            Text(
-              '${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)} · '
-              '${mode == Mode.memorize ? t.modeMemorizeShort : t.modeFollowShort}',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
-            ),
-          ]),
-        ),
-        const Icon(Icons.chevron_right_rounded, color: Colors.white),
-      ]),
-    );
-  }
-}
-
-class _SetupFailed extends StatelessWidget {
-  const _SetupFailed();
+/// The Mushaf text could not be had (no text inside the app for this riwayah, and no server).
+class SetupFailed extends StatelessWidget {
+  const SetupFailed({super.key});
 
   @override
   Widget build(BuildContext context) {

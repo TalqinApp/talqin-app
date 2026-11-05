@@ -1,5 +1,7 @@
-// Reciting: the Mushaf pages (swiped right to left, turning by themselves as you recite), the marker on the word you
-// are at, and the microphone. Reciting from memory, the words appear as they are said, coloured by their verdicts.
+// The Quran page, where the app opens: the Mushaf pages (swiped right to left, turning by themselves as you recite),
+// the marker on the word you are at, and the microphone, with two options: checking mistakes (reciting from memory,
+// the words coloured by their verdicts; needs the server) or only following, and hiding the text (each word shows as
+// it is said). It opens where the reader was, with the options as they left them.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -12,12 +14,13 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
+import '../errors.dart';
 import '../mushaf/mushaf_page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
-import '../errors.dart';
 import '../word_sheet.dart';
+import 'home_screen.dart' show SetupFailed;
 import 'summary_sheet.dart';
 
 /// For testing on a phone: `--dart-define=TALQIN_AUTOSTART=follow` (or memorize) starts that recitation by itself once
@@ -25,22 +28,23 @@ import 'summary_sheet.dart';
 const autoStart = String.fromEnvironment('TALQIN_AUTOSTART');
 const autoStopS = int.fromEnvironment('TALQIN_AUTOSTOP');
 
-class ReciteScreen extends StatefulWidget {
-  final Mode mode;
-  final int? start; // the first word chosen (null: found from the recitation)
+class QuranScreen extends StatefulWidget {
+  final int? start; // a word to open at (a surah chosen); null: where the reader was
+  final bool auto; // the place is not given: found from the recitation
   final bool live; // the recitation is already going on (found on the find screen)
 
-  const ReciteScreen({super.key, required this.mode, this.start, this.live = false});
+  const QuranScreen({super.key, this.start, this.auto = false, this.live = false});
 
   @override
-  State<ReciteScreen> createState() => _ReciteScreenState();
+  State<QuranScreen> createState() => _QuranScreenState();
 }
 
-class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver {
+class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   late final Services s = context.talqin;
   late final Recitation r = s.recitation;
-  late final QuranIndex index = s.library.index!;
+  QuranIndex get index => s.library.index!;
   PageController? _pages;
+  int? _start; // where a recitation starts when nothing else says (null: found from the recitation)
   int? _followPage; // the page of where the reciter is
   int? _manualPage; // a page turned by hand
   bool _turning = false; // the page view moving by itself
@@ -50,62 +54,96 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
   Timer? _foundTimer;
   Status _lastStatus = Status.idle;
   bool _summaryShown = false;
-  bool _ready = false; // the recitation was set up for this screen (just after its first frame)
+  bool _ready = false; // set up for this screen (once the Mushaf text is there, just after the first frame)
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!widget.live) {
-        r.clear();
-        r.mode = widget.mode;
-        if (widget.start != null) r.marker.value = Marker(widget.start! - 1, null);
-      } else {
-        r.mode = widget.mode;
-      }
-      r.addListener(_onChange);
-      r.marker.addListener(_onMarker);
-      _ready = true;
-      _onMarker();
-      _onChange();
-      if (autoStart == widget.mode.name && !widget.live) _autoStart();
+      s.settings.addListener(_onSettings);
+      s.library.addListener(_setUp);
+      _setUp();
     });
+  }
+
+  /// Once the Mushaf text is there: the place to open at, the recitation's state.
+  void _setUp() {
+    if (_ready || !mounted || s.library.index == null) return;
+    _start = widget.auto ? null : widget.start ?? s.settings.lastWord ?? index.startWord(1, 1);
+    if (_start != null) _start = _start!.clamp(0, index.length - 1);
+    if (!widget.live) {
+      r.clear();
+      if (autoStart.isNotEmpty) s.settings.checkMistakes = autoStart == Mode.memorize.name;
+      r.mode = _mode;
+      if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
+    }
+    r.addListener(_onChange);
+    r.marker.addListener(_onMarker);
+    _ready = true;
+    _onMarker();
+    _onChange();
+    if (autoStart.isNotEmpty && !widget.live) _autoStart();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    r.removeListener(_onChange);
-    r.marker.removeListener(_onMarker);
+    s.settings.removeListener(_onSettings);
+    s.library.removeListener(_setUp);
+    if (_ready) {
+      _savePlace();
+      r.removeListener(_onChange);
+      r.marker.removeListener(_onMarker);
+    }
     _foundTimer?.cancel();
     _pages?.dispose();
     super.dispose();
+  }
+
+  void _onSettings() {
+    if (!mounted) return;
+    if (!r.busy) r.mode = _mode;
+    setState(() {});
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // a phone cannot listen in the background: the recitation ends when the app leaves the screen
     if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && r.status == Status.mic) r.stop();
+    if (state == AppLifecycleState.paused && _ready) _savePlace();
   }
 
+  /// Checking mistakes (the setting; during a recitation, how it was started).
+  Mode get _mode => r.busy ? r.mode : (s.settings.checkMistakes ? Mode.memorize : Mode.follow);
+
   /// Where the reciter is (App.tsx's `at`): the word being started (a guess after a pause), the word just heard, or
-  /// before anything is heard the word after the one before the chosen start.
+  /// before anything is heard the word they are about to say.
   int? _at() {
     final m = r.marker.value;
     if (m.next != null) return m.next;
     final cur = m.current;
     if (cur == null) return null;
-    final heard = r.verdicts.containsKey(cur) || r.said.contains(cur);
-    return heard ? cur : (cur + 1).clamp(0, index.length - 1);
+    return m.before ? (cur + 1).clamp(0, index.length - 1) : cur; // before: nothing heard yet since the start or a tap
   }
 
   Candidate? get _guess =>
-      r.marker.value.current == null && r.found == null && widget.start == null && r.candidates.isNotEmpty
+      r.marker.value.current == null && r.found == null && _start == null && r.candidates.isNotEmpty
           ? r.candidates.first
           : null;
 
-  int? _where() => _at() ?? r.found ?? widget.start ?? _guess?.w0;
+  int? _where() => _at() ?? r.found ?? _start ?? _guess?.w0;
+
+  /// The page on the screen.
+  int? get _shownPage => _manualPage ?? _followPage;
+
+  /// Kept for the next time the app opens: where the reciter is, or the start of the page they turned to.
+  void _savePlace() {
+    if (s.library.index == null || r.busy) return;
+    final page = _shownPage;
+    final w = page != null && page != _followPage ? index.pageFirst[page - 1] : _where();
+    if (w != null) s.settings.setLastWord(w);
+  }
 
   void _onMarker() {
     final w = _where();
@@ -149,6 +187,10 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
       });
     }
     if (r.status == Status.mic) _summaryShown = false;
+    if (_lastStatus != Status.idle && r.status == Status.idle) {
+      r.mode = _mode; // the options may have changed meanwhile
+      _savePlace();
+    }
     _lastStatus = r.status;
     _onMarker();
     setState(() {});
@@ -166,7 +208,7 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
   void _again() {
     r.clear();
     _tapped = null;
-    if (widget.start != null) r.marker.value = Marker(widget.start! - 1, null);
+    if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     _followPage = null;
     _onMarker();
   }
@@ -174,15 +216,26 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
   Future<void> _toggle() async {
     if (r.status == Status.mic) return r.stop();
     if (r.busy) return;
-    // from a word tapped, else on from where the last recitation stopped, else the chosen start (or found)
+    // from a word tapped, else the page turned to by hand, else on from where the last recitation stopped, else the
+    // place the page opened at (or found)
     final cur = r.marker.value.current;
-    final from = _tapped ?? (r.pieces.isNotEmpty && cur != null ? cur + 1 : widget.start);
+    final page = _shownPage;
+    final int? from;
+    if (_tapped != null) {
+      from = _tapped;
+    } else if (page != null && page != _followPage) {
+      from = index.pageFirst[page - 1];
+    } else if (r.pieces.isNotEmpty && cur != null) {
+      from = cur + 1;
+    } else {
+      from = _at() ?? _start;
+    }
     _tapped = null;
-    await r.start(from, widget.mode);
+    await r.start(from, _mode);
   }
 
   void _onWord(int w) {
-    if (widget.mode != Mode.memorize) {
+    if (_mode != Mode.memorize) {
       // "I am here": follow on from this word
       if (!r.busy) _tapped = w;
       r.seek(w);
@@ -190,6 +243,15 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
     }
     final v = r.verdicts[w];
     if (v != null) showWordSheet(context, r, WordOf(v, index.q.text[w])); // correct words too: to hear how you said them
+  }
+
+  void _setMistakes(bool on) {
+    final t = AppLocalizations.of(context);
+    s.settings.checkMistakes = on;
+    r.dismissError();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(on ? t.mistakesOnHint : t.mistakesOffHint), duration: const Duration(seconds: 2)));
   }
 
   Future<bool> _confirmStop() async {
@@ -209,61 +271,31 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
     return stop == true;
   }
 
-  Future<void> _textSize() async {
-    final t = AppLocalizations.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => ListenableBuilder(
-        listenable: s.settings,
-        builder: (context, _) {
-          final c = context.colors;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.paddingOf(context).bottom),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(t.textSize, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 110,
-                child: Center(
-                  child: Text(index.q.text.take(4).join(' '),
-                      textDirection: TextDirection.rtl,
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                      style: TextStyle(fontFamily: quranFont, fontSize: s.settings.quranSize, color: c.quranText, height: 2)),
-                ),
-              ),
-              Row(children: [
-                Text('A', style: TextStyle(fontSize: 14, color: c.soft)),
-                Expanded(
-                  child: Slider(
-                    value: s.settings.quranSize,
-                    min: Settings.minQuranSize,
-                    max: Settings.maxQuranSize,
-                    divisions: 13,
-                    onChanged: (v) => s.settings.quranSize = v,
-                  ),
-                ),
-                Text('A', style: TextStyle(fontSize: 22, color: c.soft, fontWeight: FontWeight.w700)),
-              ]),
-            ]),
-          );
-        },
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final memorize = widget.mode == Mode.memorize;
+    if (s.library.index == null) {
+      return Backdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            child: ListenableBuilder(
+              listenable: s.library,
+              builder: (context, _) =>
+                  s.library.state == LibraryState.failed ? const SetupFailed() : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+    }
     final showPages = _ready && (_followPage != null || _manualPage != null);
+    final (title, subtitle) = _pageTitle(t);
     return PopScope(
       canPop: !r.busy,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (await _confirmStop() && context.mounted) context.pop();
+        if (await _confirmStop() && context.mounted && context.canPop()) context.pop();
       },
       child: Backdrop(
         child: Scaffold(
@@ -281,34 +313,33 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
                   duration: const Duration(milliseconds: 220),
                   opacity: r.busy ? 0 : 1,
                   child: AppBar(
-            primary: false,
-            titleSpacing: 0,
-            title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(memorize ? t.modeMemorizeShort : t.modeFollowTitle),
-              ValueListenableBuilder(
-                valueListenable: r.marker,
-                builder: (context, _, _) => AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: Text(_placeText(t), key: ValueKey(_placeText(t)),
-                      style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
-                ),
-              ),
-            ]),
-            actions: [
-              if (memorize)
-                ListenableBuilder(
-                  listenable: s.settings,
-                  builder: (context, _) => IconButton(
-                    tooltip: t.hideText,
-                    isSelected: s.settings.hideText,
-                    onPressed: () => s.settings.hideText = !s.settings.hideText,
-                    icon: const Icon(Icons.visibility_rounded),
-                    selectedIcon: Icon(Icons.visibility_off_rounded, color: c.primary),
-                  ),
-                ),
-              IconButton(tooltip: t.textSize, onPressed: _textSize, icon: const Icon(Icons.format_size_rounded)),
-              const SizedBox(width: 4),
-            ],
+                    primary: false,
+                    automaticallyImplyLeading: false,
+                    titleSpacing: 0,
+                    leading: IconButton(
+                      tooltip: t.homeTitle,
+                      onPressed: () => context.push('/home'),
+                      icon: const Icon(Icons.menu_rounded),
+                    ),
+                    title: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Column(key: ValueKey(title + subtitle), crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        if (subtitle.isNotEmpty)
+                          Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                      ]),
+                    ),
+                    actions: [
+                      IconButton(
+                          tooltip: t.searchSurah,
+                          onPressed: () => context.push('/search'),
+                          icon: const Icon(Icons.search_rounded)),
+                      IconButton(
+                          tooltip: t.settingsTitle,
+                          onPressed: () => context.push('/settings'),
+                          icon: const Icon(Icons.tune_rounded)),
+                      const SizedBox(width: 4),
+                    ],
                   ),
                 ),
               ),
@@ -317,8 +348,8 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
               r: r,
               guess: _guess,
               showFound: _showFound,
-              // no server to check the words: follow the recitation from the same place instead
-              onFollowInstead: () => context.pushReplacement('/recite/${Mode.follow.name}?word=${_at() ?? widget.start ?? index.startWord(1, 1)}'),
+              // no server to check the words: follow from the same place instead
+              onFollowInstead: () => _setMistakes(false),
             ),
             Expanded(
               child: Stack(children: [
@@ -337,8 +368,9 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
                       child: FilledButton.tonalIcon(
                         onPressed: () {
                           _turning = true;
-                          _pages?.animateToPage(_followPage! - 1,
-                              duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
+                          _pages
+                              ?.animateToPage(_followPage! - 1,
+                                  duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
                               .whenComplete(() => _turning = false);
                           setState(() => _manualPage = null);
                         },
@@ -350,61 +382,76 @@ class _ReciteScreenState extends State<ReciteScreen> with WidgetsBindingObserver
                   ),
               ]),
             ),
-            _Dock(r: r, mode: widget.mode, onMic: _toggle, onResult: () => showSummary(context, r, onAgain: _again)),
+            _Dock(
+              r: r,
+              mode: _mode,
+              mistakes: s.settings.checkMistakes,
+              hide: s.settings.hideText,
+              onMistakes: () => _setMistakes(!s.settings.checkMistakes),
+              onHide: () => s.settings.hideText = !s.settings.hideText,
+              onMic: _toggle,
+              onResult: () => showSummary(context, r, onAgain: _again),
+            ),
           ]),
         ),
       ),
     );
   }
 
-  String _placeText(AppLocalizations t) {
-    final at = _at() ?? r.found ?? widget.start;
-    if (at == null) return t.startAuto;
-    final sura = index.q.sura[at], ayah = index.q.ayah[at];
-    return '${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)} · ${t.pageN(index.pageOf(at))}';
+  /// The page on the screen: its surah (or surahs: at most two names, then how many more) and its page and juz.
+  (String, String) _pageTitle(AppLocalizations t) {
+    final page = _shownPage;
+    if (page == null) return (t.startAuto, '');
+    final q = index.q, first = index.pageFirst[page - 1], last = index.pageLast[page - 1];
+    final suras = <int>[];
+    for (var w = first; w <= last; w++) {
+      if (suras.isEmpty || suras.last != q.sura[w]) suras.add(q.sura[w]);
+    }
+    final names = [for (final sura in suras.take(2)) context.surahName(sura)];
+    final title = suras.length == 1
+        ? t.surahName(names.first)
+        : '${names.join(' · ')}${suras.length > 2 ? ' +${suras.length - 2}' : ''}';
+    return (title, '${t.pageN(page)} · ${t.juzN(index.pageJuz(q.sura[first], q.ayah[first]).$2)}');
   }
 
   Widget _pagesView(BuildContext context) {
     final t = AppLocalizations.of(context);
     _pages ??= PageController(initialPage: (_followPage ?? _manualPage ?? 1) - 1);
-    return ListenableBuilder(
-      listenable: s.settings,
-      builder: (context, _) {
-        final look = PageLook(
-          mode: widget.mode,
-          verdicts: r.verdicts,
-          said: r.said,
-          extras: r.extras,
-          hidden: widget.mode == Mode.memorize && s.settings.hideText,
-          basmalaHeard: r.pieces.any((p) => p.special == 'basmala'),
-        );
-        return Directionality(
-          textDirection: TextDirection.rtl, // a Mushaf's pages turn right to left, whatever the app's language
-          child: PageView.builder(
-            controller: _pages,
-            itemCount: index.pageCount,
-            onPageChanged: (i) {
-              if (_turning) return;
-              setState(() => _manualPage = i + 1 == _followPage ? null : i + 1);
-            },
-            itemBuilder: (context, i) {
-              final first = index.pageFirst[i];
-              return MushafPage(
-                index: index,
-                page: i + 1,
-                look: look,
-                marker: r.marker,
-                fontSize: s.settings.quranSize,
-                follows: i + 1 == _followPage,
-                surahTitle: (sura) => t.surahName(context.surahName(sura)),
-                pageLabel: '${t.pageN(i + 1)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}',
-                onWord: _onWord,
-                onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
-              );
-            },
-          ),
-        );
-      },
+    final mode = _mode;
+    final look = PageLook(
+      mode: mode,
+      verdicts: r.verdicts,
+      said: r.said,
+      extras: r.extras,
+      hidden: s.settings.hideText,
+      basmalaHeard: r.pieces.any((p) => p.special == 'basmala'),
+    );
+    return Directionality(
+      textDirection: TextDirection.rtl, // a Mushaf's pages turn right to left, whatever the app's language
+      child: PageView.builder(
+        controller: _pages,
+        itemCount: index.pageCount,
+        onPageChanged: (i) {
+          if (_turning) return;
+          setState(() => _manualPage = i + 1 == _followPage ? null : i + 1);
+          _savePlace();
+        },
+        itemBuilder: (context, i) {
+          final first = index.pageFirst[i];
+          return MushafPage(
+            index: index,
+            page: i + 1,
+            look: look,
+            marker: r.marker,
+            fontSize: s.settings.quranSize,
+            follows: i + 1 == _followPage,
+            surahTitle: (sura) => t.surahName(context.surahName(sura)),
+            pageLabel: '${t.pageN(i + 1)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}',
+            onWord: _onWord,
+            onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
+          );
+        },
+      ),
     );
   }
 }
@@ -512,31 +559,81 @@ class _Empty extends StatelessWidget {
   }
 }
 
-/// The bottom: the counts (reciting from memory), the status, the microphone, who follows you.
+/// The bottom: the two options (check mistakes, hide the text), the microphone, and the status (with the counts while
+/// reciting from memory).
 class _Dock extends StatelessWidget {
   final Recitation r;
   final Mode mode;
-  final VoidCallback onMic;
-  final VoidCallback onResult;
-  const _Dock({required this.r, required this.mode, required this.onMic, required this.onResult});
+  final bool mistakes, hide;
+  final VoidCallback onMistakes, onHide, onMic, onResult;
+  const _Dock(
+      {required this.r,
+      required this.mode,
+      required this.mistakes,
+      required this.hide,
+      required this.onMistakes,
+      required this.onHide,
+      required this.onMic,
+      required this.onResult});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final memorize = mode == Mode.memorize;
-    final (statusText, dot, pulse) = switch (r.status) {
-      Status.idle => (t.statusIdle, c.faint, false),
-      Status.connecting => (r.loadingModel ? t.statusLoadingModel : t.statusConnecting, Palette.amber500, true),
-      Status.mic => (t.statusListening, Palette.red500, true),
-      Status.finishing => (t.statusFinishing, Palette.amber500, true),
-    };
     final mic = switch (r.status) {
       Status.idle => MicState.idle,
       Status.connecting => MicState.connecting,
       Status.mic => MicState.listening,
       Status.finishing => MicState.finishing,
     };
+    final Widget end;
+    if (r.busy) {
+      final (statusText, dot) = switch (r.status) {
+        Status.connecting => (r.loadingModel ? t.statusLoadingModel : t.statusConnecting, Palette.amber500),
+        Status.finishing => (t.statusFinishing, Palette.amber500),
+        _ => (t.statusListening, Palette.red500),
+      };
+      end = Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              StatusDot(color: dot, pulse: true),
+              const SizedBox(width: 6),
+              Flexible(child: Text(statusText, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: c.text))),
+            ]),
+            if (r.tracking != null) ...[
+              const SizedBox(height: 4),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(r.tracking == Tracking.device ? Icons.smartphone_rounded : Icons.cloud_outlined, size: 13, color: c.soft),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(r.tracking == Tracking.device ? t.trackedByDevice : t.trackedByServer,
+                      style: TextStyle(fontSize: 11, color: c.soft)),
+                ),
+              ]),
+            ],
+          ]),
+        ),
+        if (memorize) ...[const SizedBox(width: 4), _CountsButton(r: r)],
+      ]);
+    } else if (memorize && r.verdicts.isNotEmpty) {
+      end = FilledButton.tonalIcon(
+        onPressed: onResult,
+        style: FilledButton.styleFrom(
+          backgroundColor: c.primarySoft,
+          foregroundColor: c.primaryText,
+          minimumSize: const Size(40, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          visualDensity: VisualDensity.compact,
+        ),
+        icon: const Icon(Icons.insights_rounded, size: 18),
+        label: Text(t.showResult, maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
+      );
+    } else {
+      end = Text(memorize ? t.memorizeTapHint : t.followTapHint,
+          textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4));
+    }
     return Container(
       decoration: BoxDecoration(
         color: c.card,
@@ -545,62 +642,88 @@ class _Dock extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, -4))],
       ),
       padding: EdgeInsets.only(top: 2, bottom: MediaQuery.paddingOf(context).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  StatusDot(color: dot, pulse: pulse),
-                  const SizedBox(width: 8),
-                  Flexible(child: Text(statusText, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: c.text))),
-                ]),
-                if (r.busy && r.tracking != null) ...[
-                  const SizedBox(height: 6),
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(r.tracking == Tracking.device ? Icons.smartphone_rounded : Icons.cloud_outlined, size: 14, color: c.soft),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(r.tracking == Tracking.device ? t.trackedByDevice : t.trackedByServer,
-                          style: TextStyle(fontSize: 12, color: c.soft)),
-                    ),
-                  ]),
-                ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                // checking mistakes is chosen before reciting: the server is told when the recitation starts
+                _Option(
+                    icon: Icons.spellcheck_rounded,
+                    label: t.optionMistakes,
+                    tooltip: t.modeMemorizeTitle,
+                    on: mistakes,
+                    onTap: r.busy ? null : onMistakes),
+                const SizedBox(width: 6),
+                _Option(
+                    icon: Icons.visibility_off_rounded,
+                    label: t.optionHide,
+                    tooltip: t.hideText,
+                    on: hide,
+                    onTap: onHide),
               ]),
             ),
-            MicButton(
-              state: mic,
-              level: r.mic.level,
-              size: 58,
-              tooltip: r.status == Status.mic ? t.stop : t.startReciting,
-              onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+          ),
+          MicButton(
+            state: mic,
+            level: r.mic.level,
+            size: 58,
+            tooltip: r.status == Status.mic ? t.stop : t.startReciting,
+            onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+          ),
+          Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A round option button with its name under it: tinted emerald when on.
+class _Option extends StatelessWidget {
+  final IconData icon;
+  final String label, tooltip;
+  final bool on;
+  final VoidCallback? onTap; // null: cannot change now
+  const _Option({required this.icon, required this.label, required this.tooltip, required this.on, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      toggled: on,
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Opacity(
+          opacity: onTap == null ? 0.45 : 1,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: on ? c.primarySoft : c.cardHigh,
+                    border: Border.all(color: on ? c.primary : c.line, width: on ? 1.5 : 1),
+                  ),
+                  child: Icon(icon, size: 20, color: on ? c.primary : c.soft),
+                ),
+                const SizedBox(height: 3),
+                Text(label,
+                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.soft)),
+              ]),
             ),
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: memorize && !r.busy && r.verdicts.isNotEmpty
-                    ? FilledButton.tonalIcon(
-                        onPressed: onResult,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: c.primarySoft,
-                          foregroundColor: c.primaryText,
-                          minimumSize: const Size(40, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        icon: const Icon(Icons.insights_rounded, size: 18),
-                        label: Text(t.showResult, maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
-                      )
-                    : memorize
-                        ? _CountsButton(r: r)
-                        : Text(t.followTapHint,
-                            textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
-              ),
-            ),
-          ]),
+          ),
         ),
-      ]),
+      ),
     );
   }
 }

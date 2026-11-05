@@ -547,4 +547,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loadingModelHint =>
       'The following model loads into the phone\'s memory when the app opens: a few seconds, then listening starts.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get backToQuran => 'Back to the Mushaf';
+
+  @override
+  String get optionMistakes => 'Mistakes';
+
+  @override
+  String get optionHide => 'Hide';
+
+  @override
+  String get mistakesOnHint => 'Mistake checking on: it needs the server';
+
+  @override
+  String get mistakesOffHint =>
+      'Mistake checking off: following only, no server needed';
+
+  @override
+  String get memorizeTapHint => 'Press the mic and recite from memory';
 }

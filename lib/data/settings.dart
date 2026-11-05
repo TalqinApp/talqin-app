@@ -44,8 +44,8 @@ class Settings extends ChangeNotifier {
   bool get haptics => _p.getBool('haptics') ?? true;
   set haptics(bool v) => _set('haptics', v);
 
-  /// Reciting from memory with the text hidden: each word shows as it is said.
-  bool get hideText => _p.getBool('hideText') ?? true;
+  /// The text hidden (reciting from memory or following): each word shows as it is said. Shown at first.
+  bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);
 
   /// May the phone follow the reciter itself (the streaming model, downloaded once)?
@@ -62,16 +62,15 @@ class Settings extends ChangeNotifier {
   void setSpeed(String version, double speed) => _p.setDouble('speed:$version', speed);
 
   /// Where the reader stopped last: the word after the last one heard, and how they were reciting.
-  (int, Mode)? get lastPlace {
-    final w = _p.getInt('lastWord'), m = _p.getString('lastMode');
-    return w == null || m == null ? null : (w, Mode.values.byName(m));
-  }
+  /// Where the reader was: the word the Quran page opens at next time.
+  int? get lastWord => _p.getInt('lastWord');
 
-  void setLastPlace(int word, Mode mode) {
-    _p.setInt('lastWord', word);
-    _p.setString('lastMode', mode == Mode.find ? Mode.follow.name : mode.name);
-    notifyListeners();
-  }
+  /// Kept quietly (no screen needs to redraw for it).
+  void setLastWord(int word) => _p.setInt('lastWord', word);
+
+  /// Check mistakes while reciting (needs the server), else only follow. Kept for the next time.
+  bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
+  set checkMistakes(bool v) => _set('checkMistakes', v);
 
   void _set(String key, Object? v) {
     if (v == null) {

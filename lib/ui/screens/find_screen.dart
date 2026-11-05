@@ -49,10 +49,12 @@ class _FindScreenState extends State<FindScreen> {
     setState(() {});
   }
 
+  /// Found: the Quran page follows on, in the same recitation (only following: mistakes off).
   void _follow() {
     _left = true;
     r.mode = Mode.follow;
-    context.pushReplacement('/recite/${Mode.follow.name}?live=1');
+    context.talqin.settings.checkMistakes = false;
+    context.go('/?live=1');
   }
 
   void _pick(Candidate c) {
@@ -61,7 +63,8 @@ class _FindScreenState extends State<FindScreen> {
       _follow();
     } else {
       _left = true;
-      context.pushReplacement('/recite/${Mode.follow.name}?word=${c.w0}');
+      context.talqin.settings.checkMistakes = false;
+      context.go('/?word=${c.w0}');
     }
   }
 

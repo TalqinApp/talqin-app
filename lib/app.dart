@@ -11,7 +11,7 @@ import 'services.dart';
 import 'ui/screens/about_screen.dart';
 import 'ui/screens/find_screen.dart';
 import 'ui/screens/home_screen.dart';
-import 'ui/screens/recite_screen.dart';
+import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
 import 'ui/screens/welcome_screen.dart';
@@ -40,33 +40,40 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTra
     );
 
 final router = GoRouter(
-    // the first time: the welcome page (language, theme, server) before anything else
-    redirect: (context, state) =>
-        state.matchedLocation == '/' && autoStart.isEmpty && !TalqinScope.of(context).settings.setupDone ? '/welcome' : null,
-    routes: [
-  GoRoute(path: '/welcome', pageBuilder: (_, s) => _page(s, const WelcomeScreen())),
-  GoRoute(path: '/', pageBuilder: (_, s) => _page(s, const HomeScreen()), routes: [
+  // the first time: the welcome page (language, theme, server) before anything else
+  redirect: (context, state) =>
+      state.matchedLocation == '/' && autoStart.isEmpty && !TalqinScope.of(context).settings.setupDone ? '/welcome' : null,
+  routes: [
+    GoRoute(path: '/welcome', pageBuilder: (_, s) => _page(s, const WelcomeScreen())),
+    // the app opens on the Quran page, where the reader was
     GoRoute(
-        path: 'start/:mode',
-        pageBuilder: (_, s) => _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
-    GoRoute(
-      path: 'recite/:mode',
+      path: '/',
       pageBuilder: (_, s) => _page(
         s,
-        ReciteScreen(
-          key: ValueKey(s.uri.toString()), // another recitation is another screen (the page's own key is the pattern)
-          mode: _mode(s.pathParameters['mode']),
+        QuranScreen(
+          key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
           start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
+          auto: s.uri.queryParameters['auto'] == '1',
           live: s.uri.queryParameters['live'] == '1',
         ),
       ),
+      routes: [
+        // the dashboard, behind the Quran page's menu
+        GoRoute(path: 'home', pageBuilder: (_, s) => _page(s, const HomeScreen()), routes: [
+          GoRoute(
+              path: 'start/:mode',
+              pageBuilder: (_, s) =>
+                  _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
+          GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
+        ]),
+        GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
+        GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
+          GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),
+        ]),
+      ],
     ),
-    GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
-    GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
-      GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),
-    ]),
-  ]),
-]);
+  ],
+);
 
 class TalqinApp extends StatefulWidget {
   final Services services;
@@ -78,6 +85,9 @@ class TalqinApp extends StatefulWidget {
 }
 
 class _TalqinAppState extends State<TalqinApp> {
+  // made once: a change of another setting (the text size, an option) then leaves the whole app's look alone
+  final _light = talqinTheme(Brightness.light);
+  final _dark = talqinTheme(Brightness.dark);
   late bool _loaderGone = !widget.loader;
 
   @override
@@ -101,8 +111,8 @@ class _TalqinAppState extends State<TalqinApp> {
           // the phone's language when the app has it, else Arabic
           localeResolutionCallback: (device, supported) =>
               supported.firstWhere((l) => l.languageCode == device?.languageCode, orElse: () => const Locale('ar')),
-          theme: talqinTheme(Brightness.light),
-          darkTheme: talqinTheme(Brightness.dark),
+          theme: _light,
+          darkTheme: _dark,
           themeMode: s.settings.themeMode,
           routerConfig: router,
           builder: (context, child) {

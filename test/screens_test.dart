@@ -100,21 +100,30 @@ void main() {
       s.settings.locale = Locale(lang);
       s.settings.themeMode = theme;
       final tag = '${lang}_${theme.name}';
-      router.go('/');
+      // the Quran page, where the app opens (its options in the dock), and its menu: the dashboard
+      s.settings.checkMistakes = true;
+      router.go('/?word=${index.startWord(2, 1)}&t=$tag');
       await tester.pump(const Duration(seconds: 1));
-      await take('01_home_$tag');
+      await take('01_quran_$tag');
+      router.go('/home');
+      await tester.pump(const Duration(seconds: 1));
+      await take('01b_home_$tag');
 
-      router.go('/start/memorize');
+      router.go('/home/start/memorize');
       await tester.pump(const Duration(seconds: 1));
       await take('02_start_$tag');
+      router.go('/search');
+      await tester.pump(const Duration(seconds: 1));
+      await take('02b_search_$tag');
 
       // before the place is known: the empty page
-      router.go('/recite/follow');
+      s.settings.checkMistakes = false;
+      router.go('/?auto=1');
       await tester.pump(const Duration(seconds: 1));
       await take('03a_empty_$tag');
 
       // following Al-Baqara on the phone, as in the browser test: the real messages, then still listening
-      router.go('/recite/follow?word=${index.startWord(2, 1)}');
+      router.go('/?word=${index.startWord(2, 1)}&t=follow');
       await tester.pump(const Duration(seconds: 1));
       for (final (fromServer, m) in _events('follow_events.json')) {
         s.recitation.debugTake(m, fromServer: fromServer);
@@ -127,10 +136,11 @@ void main() {
       s.recitation.debugState(Status.idle);
 
       // reciting from memory, the text hidden: the real verdicts of a recitation of Al-Baqara 1-5
-      router.go('/recite/memorize?word=${index.startWord(2, 1)}');
+      s.settings.checkMistakes = true;
+      router.go('/?word=${index.startWord(2, 1)}&t=memorize');
       await tester.pump(const Duration(seconds: 1));
       final ms = _events('memorize_events.json');
-      for (final (fromServer, m) in ms.take(ms.length - 1)) {
+      for (final (fromServer, m) in ms.take(ms.isEmpty ? 0 : ms.length - 1)) {
         s.recitation.debugTake(m, fromServer: fromServer);
       }
       s.recitation.debugState(Status.mic, Tracking.device);
@@ -152,7 +162,7 @@ void main() {
       nav.currentState!.pop(); // the result
       await tester.pump(const Duration(milliseconds: 500));
 
-      router.go('/find');
+      router.go('/home/find');
       await tester.pump(const Duration(seconds: 1));
       final q = index.q;
       int first(int sura) => index.firstWord(sura, 1)!;

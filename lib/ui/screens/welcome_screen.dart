@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/api.dart';
 import '../../data/library.dart';
-import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
@@ -85,8 +84,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final index = s.library.index;
     if (index == null) return;
     s.settings.setupDone = true;
-    final mode = _server == _Server.ok ? Mode.memorize : Mode.follow;
-    context.go('/recite/${mode.name}?word=${index.startWord(1, 1)}');
+    s.settings.checkMistakes = _server == _Server.ok; // checking mistakes needs the server
+    context.go('/?word=${index.startWord(1, 1)}');
   }
 
   @override
