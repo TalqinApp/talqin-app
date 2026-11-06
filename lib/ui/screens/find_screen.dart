@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
+import '../../app.dart' show quranAddress;
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/recitation.dart';
@@ -54,7 +55,7 @@ class _FindScreenState extends State<FindScreen> {
     _left = true;
     r.mode = Mode.follow;
     context.talqin.settings.checkMistakes = false;
-    context.go('/?live=1');
+    context.go(quranAddress(live: true));
   }
 
   void _pick(Candidate c) {
@@ -64,7 +65,7 @@ class _FindScreenState extends State<FindScreen> {
     } else {
       _left = true;
       context.talqin.settings.checkMistakes = false;
-      context.go('/?word=${c.w0}');
+      context.go(quranAddress(word: c.w0));
     }
   }
 

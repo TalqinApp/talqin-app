@@ -39,6 +39,18 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTra
       },
     );
 
+var _visits = 0;
+
+/// The Quran page's address: from [word], or found from the recitation ([auto]), or with the recitation going on
+/// ([live]). Every visit gets its own address, so picking the place the page already has (after the marker moved away
+/// from it) starts there afresh too.
+String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(path: '/', queryParameters: {
+      if (word != null) 'word': '$word',
+      if (auto) 'auto': '1',
+      if (live) 'live': '1',
+      'visit': '${++_visits}',
+    }).toString();
+
 final router = GoRouter(
   // the first time: the welcome page (language, theme, server) before anything else
   redirect: (context, state) =>

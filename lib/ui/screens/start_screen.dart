@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app.dart' show quranAddress;
 import '../../data/settings.dart';
 import '../../data/surah_names.dart';
 import '../../l10n/app_localizations.dart';
@@ -33,7 +34,7 @@ class _StartScreenState extends State<StartScreen> {
   void _go(int? word) {
     final mode = widget.mode;
     if (mode != null) context.talqin.settings.checkMistakes = mode == Mode.memorize;
-    context.go(word == null ? '/?auto=1' : '/?word=$word');
+    context.go(quranAddress(word: word, auto: word == null));
   }
 
   @override

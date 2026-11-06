@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app.dart' show quranAddress;
 import '../../data/api.dart';
 import '../../data/library.dart';
 import '../../l10n/app_localizations.dart';
@@ -85,7 +86,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (index == null) return;
     s.settings.setupDone = true;
     s.settings.checkMistakes = _server == _Server.ok; // checking mistakes needs the server
-    context.go('/?word=${index.startWord(1, 1)}');
+    context.go(quranAddress(word: index.startWord(1, 1)));
   }
 
   @override

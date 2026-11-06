@@ -143,6 +143,16 @@ void main() {
       expect(find.byIcon(Icons.insights_rounded), findsNothing);
       s.settings.checkMistakes = false;
 
+      // picking the place the page opened at starts there again, even after the marker went to another surah
+      final baqara = index.startWord(2, 1)!;
+      router.go(quranAddress(word: baqara));
+      await tester.pump(const Duration(seconds: 1));
+      s.recitation.seek(index.startWord(76, 1)! + 5);
+      await tester.pump(const Duration(seconds: 1));
+      router.go(quranAddress(word: baqara));
+      await tester.pump(const Duration(seconds: 1));
+      expect(s.recitation.marker.value.current, baqara - 1);
+
       // reciting from memory, the text hidden: the real verdicts of a recitation of Al-Baqara 1-5
       s.settings.checkMistakes = true;
       router.go('/?word=${index.startWord(2, 1)}&t=memorize');
