@@ -7,6 +7,9 @@
     "description": "The home screen's big line"
   },
   "homeChoose": "ماذا تريد أن تفعل؟",
+  "comingSoon": "قريبًا",
+  "mistakesSoonTitle": "كشف الأخطاء قادم قريبًا",
+  "mistakesSoonBody": "يحتاج كشف الأخطاء إلى نموذج كبير يعمل على خادم قوي، ونحن نعمل على توفيره. إلى ذلك الحين يتابع تلقين تلاوتك ويُظهر الكلمات وأنت تقرؤها.",
   "continueTitle": "تابع من حيث توقفت",
   "continueAction": "متابعة",
   "modeMemorizeTitle": "كشف الأخطاء",

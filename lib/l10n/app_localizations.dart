@@ -122,6 +122,24 @@ abstract class AppLocalizations {
   /// **'ماذا تريد أن تفعل؟'**
   String get homeChoose;
 
+  /// No description provided for @comingSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريبًا'**
+  String get comingSoon;
+
+  /// No description provided for @mistakesSoonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء قادم قريبًا'**
+  String get mistakesSoonTitle;
+
+  /// No description provided for @mistakesSoonBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج كشف الأخطاء إلى نموذج كبير يعمل على خادم قوي، ونحن نعمل على توفيره. إلى ذلك الحين يتابع تلقين تلاوتك ويُظهر الكلمات وأنت تقرؤها.'**
+  String get mistakesSoonBody;
+
   /// No description provided for @continueTitle.
   ///
   /// In ar, this message translates to:

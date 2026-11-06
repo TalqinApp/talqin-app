@@ -8,6 +8,7 @@ import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../services.dart';
+import '../mistakes_soon.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
@@ -72,8 +73,10 @@ class _HomeState extends State<_Home> {
             icon: Icons.spellcheck_rounded, // the same as the Quran page's mistakes option
             title: t.modeMemorizeTitle,
             help: t.modeMemorizeHelp,
-            note: t.modeMemorizeNote,
-            onTap: () => context.push('/home/start/${Mode.memorize.name}'),
+            note: s.library.mistakes ? t.modeMemorizeNote : t.comingSoon,
+            onTap: () => s.library.mistakes
+                ? context.push('/home/start/${Mode.memorize.name}')
+                : showMistakesSoon(context),
           ),
         ),
         const SizedBox(height: 12),

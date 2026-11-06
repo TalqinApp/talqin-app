@@ -97,6 +97,9 @@ class Library extends ChangeNotifier {
   LibraryState state = LibraryState.loading;
   Object? error;
   RiwayahInfo? info;
+
+  /// Can mistakes be checked? Only with a server that has the judging model (not the production server yet).
+  bool get mistakes => info?.mistakes ?? false;
   QuranIndex? index;
 
   /// The Quran as sounds (/v1/riwayat/{id}/sounds), as text for the device's tracker; null without a streaming model.

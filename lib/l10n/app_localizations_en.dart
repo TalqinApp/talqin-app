@@ -22,6 +22,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeChoose => 'What would you like to do?';
 
   @override
+  String get comingSoon => 'Soon';
+
+  @override
+  String get mistakesSoonTitle => 'Mistake detection is coming soon';
+
+  @override
+  String get mistakesSoonBody =>
+      'Mistake detection needs a large model running on a powerful server, and we are working on it. Until then, Talqin follows your recitation and shows the words as you read them.';
+
+  @override
   String get continueTitle => 'Continue where you stopped';
 
   @override

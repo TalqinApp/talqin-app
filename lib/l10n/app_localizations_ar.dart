@@ -22,6 +22,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeChoose => 'ماذا تريد أن تفعل؟';
 
   @override
+  String get comingSoon => 'قريبًا';
+
+  @override
+  String get mistakesSoonTitle => 'كشف الأخطاء قادم قريبًا';
+
+  @override
+  String get mistakesSoonBody =>
+      'يحتاج كشف الأخطاء إلى نموذج كبير يعمل على خادم قوي، ونحن نعمل على توفيره. إلى ذلك الحين يتابع تلقين تلاوتك ويُظهر الكلمات وأنت تقرؤها.';
+
+  @override
   String get continueTitle => 'تابع من حيث توقفت';
 
   @override

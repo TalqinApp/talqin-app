@@ -1,19 +1,15 @@
-// The first time the app opens: one page to choose the language and the look, and (only when the server cannot be
-// reached) its address. Then straight into Al-Fatihah: reciting from memory when the server answers (it judges the
-// words), else following.
+// The first time the app opens: one page to choose the language and the look, then straight into Al-Fatihah,
+// following the recitation.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app.dart' show quranAddress;
-import '../../data/api.dart';
 import '../../data/library.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
-
-enum _Server { checking, ok, failed }
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -24,68 +20,11 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   late final Services s = context.talqin;
-  late final TextEditingController _address = TextEditingController(text: s.settings.api);
-  _Server _server = _Server.checking;
-  bool _testing = false;
-  String? _result; // what the last test said
-  bool _resultOk = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
-  }
-
-  @override
-  void dispose() {
-    _address.dispose();
-    super.dispose();
-  }
-
-  String get _typed => _address.text.trim().replaceAll(RegExp(r'/+$'), '');
-
-  /// Does the server at [address] answer?
-  Future<bool> _reaches(String address) async {
-    final api = Api(address);
-    try {
-      await api.getJson('/v1/riwayat');
-      return true;
-    } on Object {
-      return false;
-    } finally {
-      api.close();
-    }
-  }
-
-  Future<void> _check() async {
-    setState(() => _server = _Server.checking);
-    final ok = await _reaches(s.settings.api);
-    if (mounted) setState(() => _server = ok ? _Server.ok : _Server.failed);
-  }
-
-  Future<void> _test() async {
-    final t = AppLocalizations.of(context);
-    setState(() => _testing = true);
-    final ok = await _reaches(_typed);
-    if (!mounted) return;
-    setState(() {
-      _testing = false;
-      _resultOk = ok;
-      _result = ok ? t.setupServerOk : t.connectionFailed;
-    });
-  }
-
-  Future<void> _save() async {
-    s.settings.api = _typed; // the library reloads from the new address (services.dart)
-    setState(() => _result = null);
-    await _check();
-  }
-
   void _start() {
     final index = s.library.index;
     if (index == null) return;
     s.settings.setupDone = true;
-    s.settings.checkMistakes = _server == _Server.ok; // checking mistakes needs the server
+    s.settings.checkMistakes = false; // following: checking mistakes needs the judging server
     context.go(quranAddress(word: index.startWord(1, 1)));
   }
 
@@ -143,29 +82,16 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           Expanded(child: _themeTile(ThemeMode.dark, Icons.dark_mode_rounded, t.themeDark)),
                         ]),
                       ),
-                      const SizedBox(height: 18),
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 280),
-                        curve: Curves.easeOutCubic,
-                        alignment: Alignment.topCenter,
-                        child: _serverPart(t, c, ready),
-                      ),
                     ],
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    if (ready && _server != _Server.checking)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(_server == _Server.ok ? t.setupStartsMemorize : t.setupStartsFollow,
-                            textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.5)),
-                      ),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
-                        onPressed: ready && _server != _Server.checking ? _start : null,
+                        onPressed: ready ? _start : null,
                         icon: const Icon(Icons.arrow_forward_rounded),
                         label: Text(t.setupStart),
                       ),
@@ -198,66 +124,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
         ]),
       );
-
-  /// The server: a small line while it is checked or once it answers; its address to fix when it does not.
-  Widget _serverPart(AppLocalizations t, TalqinColors c, bool ready) {
-    switch (_server) {
-      case _Server.checking:
-        return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: c.soft)),
-          const SizedBox(width: 10),
-          Text(t.setupChecking, style: TextStyle(color: c.soft, fontSize: 13.5)),
-        ]);
-      case _Server.ok:
-        return Center(
-          child: Pill(
-            background: c.primarySoft,
-            foreground: c.primaryText,
-            leading: const Icon(Icons.check_circle_rounded),
-            child: Text(t.setupServerOk, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ),
-        );
-      case _Server.failed:
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SectionLabel(t.serverAddress),
-          SoftCard(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Note(kind: NoteKind.warn, child: Text(t.setupServerFailed)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _address,
-                textDirection: TextDirection.ltr,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                onChanged: (_) => setState(() => _result = null),
-                decoration: const InputDecoration(hintText: 'http://192.168.1.10:8000'),
-              ),
-              const SizedBox(height: 10),
-              Row(children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _testing ? null : _test,
-                    icon: _testing
-                        ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.wifi_tethering_rounded, size: 18),
-                    label: Text(t.testConnection),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(onPressed: _save, child: Text(t.save)),
-                ),
-              ]),
-              if (_result != null) ...[
-                const SizedBox(height: 8),
-                Text(_result!,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _resultOk ? c.primaryText : c.dangerText)),
-              ],
-            ]),
-          ),
-        ]);
-    }
-  }
 }
 
 /// A choice in a row of choices: the selected one is tinted emerald, with a border.

@@ -3,9 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The API's address unless the reader changes it in the settings: `--dart-define=TALQIN_API=https://...` when building,
-/// else this computer's API (a phone on USB reaches it after `adb reverse tcp:8000 tcp:8000`).
-const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'http://localhost:8000');
+/// The API's address unless the reader changes it in the settings: the production server, or
+/// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
+/// `adb reverse tcp:8000 tcp:8000`).
+const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://core.talqin.app');
 
 /// The riwayah to recite (`--dart-define=TALQIN_RIWAYAH=...`).
 const defaultRiwayah = String.fromEnvironment('TALQIN_RIWAYAH', defaultValue: 'warsh');
@@ -64,7 +65,7 @@ class Settings extends ChangeNotifier {
   /// Kept quietly (no screen needs to redraw for it).
   void setLastWord(int word) => _p.setInt('lastWord', word);
 
-  /// Check mistakes while reciting (needs the server), else only follow. Kept for the next time.
+  /// Check mistakes while reciting (needs a server with the judging model), else only follow. Kept for the next time.
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
 

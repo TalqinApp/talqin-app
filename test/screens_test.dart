@@ -63,6 +63,7 @@ void main() {
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {
       if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
     }
+
     late Services s;
     await tester.runAsync(() async {
       final settings = await Settings.load();
@@ -72,6 +73,8 @@ void main() {
       await library.open();
     });
     expect(s.library.state, LibraryState.ready);
+    // a server that checks mistakes, to show every screen (the production server cannot yet: the app says so)
+    s.library.info = RiwayahInfo.fromJson({...s.library.info!.toJson(), 'mistakes': true});
     s.ear.debugSet(const EarStatus(EarKind.ready, speed: 2.3));
     final shot = GlobalKey();
     await tester.pumpWidget(RepaintBoundary(key: shot, child: TalqinApp(services: s)));

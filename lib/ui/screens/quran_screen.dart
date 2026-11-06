@@ -16,6 +16,7 @@ import '../../recite/haptics.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../errors.dart';
+import '../mistakes_soon.dart';
 import '../mushaf/mushaf_page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -120,7 +121,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   /// Checking mistakes (the setting; during a recitation, how it was started).
   /// How the next recitation starts: checking mistakes or only following (the option).
-  Mode get _wanted => s.settings.checkMistakes ? Mode.memorize : Mode.follow;
+  Mode get _wanted => _mistakes ? Mode.memorize : Mode.follow;
+
+  /// Mistakes checked: chosen, and the server can (the production server cannot yet).
+  bool get _mistakes => s.settings.checkMistakes && s.library.mistakes;
 
   /// How the page shows what was heard: as the recitation on it was started (its results are its own: a recitation
   /// only followed has no verdicts to show, whatever the option says now), else as the next one will start.
@@ -426,10 +430,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
             _Dock(
               r: r,
               mode: _mode,
-              mistakes: s.settings.checkMistakes,
+              mistakes: _mistakes,
               hide: s.settings.hideText,
               peek: s.settings.hideText,
-              onMistakes: () => _setMistakes(!s.settings.checkMistakes),
+              onMistakes: () => s.library.mistakes ? _setMistakes(!s.settings.checkMistakes) : showMistakesSoon(context),
               onHide: () => s.settings.hideText = !s.settings.hideText,
               onMic: _toggle,
               onResult: () => showSummary(context, r, onAgain: _again),
