@@ -46,10 +46,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tileMistakesHelp => 'يكشف أخطاءك في التلاوة';
 
   @override
-  String get homeSoonTitle => 'قريبًا في تلقين';
-
-  @override
-  String get homeSoonPlans => 'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا';
+  String get keepPlans => 'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا';
 
   @override
   String get keepWird => 'وردك اليومي مع تذكير';
@@ -941,8 +938,358 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdChannel => 'تذكير الورد';
 
   @override
-  String get homeSignInTitle => 'وردك وإحصاءاتك';
+  String get homeSignInTitle => 'الحفظ والورد والإحصاءات';
 
   @override
-  String get homeSignInHelp => 'سجّل الدخول لتختار وردك اليومي وتُحسب تلاوتك';
+  String get homeSignInHelp =>
+      'سجّل الدخول لتبدأ خطة حفظ، وتختار وردك اليومي، وتُحسب تلاوتك';
+
+  @override
+  String lessonAyah(String surah, int ayah) {
+    return '$surah: الآية $ayah';
+  }
+
+  @override
+  String lessonAyahs(String surah, int from, int to) {
+    return '$surah: الآيات $from–$to';
+  }
+
+  @override
+  String get reviewTitle => 'مراجعة';
+
+  @override
+  String get reviewHint => 'سمّعها من حفظك';
+
+  @override
+  String planLesson(int n) {
+    return 'الدرس $n';
+  }
+
+  @override
+  String listenHint(String reciter) {
+    return 'استمع إلى $reciter وتابع الآيات';
+  }
+
+  @override
+  String get repeatHint =>
+      'اضغط على الميكروفون وردّد الآيات والنص ظاهر: كل مرة تبلغ فيها آخرها تُحسب';
+
+  @override
+  String get reciteHint => 'سمّع من حفظك والنص مخفي: تظهر الكلمات كما تتلوها';
+
+  @override
+  String get audioUnavailable =>
+      'صوت القارئ غير متاح بعد. تخطَّ الاستماع، أو حاول لاحقًا.';
+
+  @override
+  String reviewDone(String title) {
+    return 'راجعت $title';
+  }
+
+  @override
+  String lessonDone(String title) {
+    return 'حفظت $title';
+  }
+
+  @override
+  String get stepListen => 'استمع';
+
+  @override
+  String get stepRepeat => 'ردّد';
+
+  @override
+  String get stepRecite => 'سمّع';
+
+  @override
+  String get skipSteps => 'تخطَّ إلى التسميع';
+
+  @override
+  String get countPass => 'احسب مرة';
+
+  @override
+  String get peekCost => 'اضغط على كلمة لتراها، وتنقص بها نجمة';
+
+  @override
+  String get wellDone => 'أحسنت!';
+
+  @override
+  String pointsN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقطة',
+      few: '$count نقاط',
+      two: 'نقطتان',
+      one: 'نقطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgeNew => 'وسام جديد';
+
+  @override
+  String badgesN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وسام',
+      many: '$count وسامًا',
+      few: '$count أوسمة',
+      two: 'وسامان',
+      one: 'وسام واحد',
+      zero: 'لا أوسمة بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String levelN(int n) {
+    return 'المستوى $n';
+  }
+
+  @override
+  String get levelLabel => 'المستوى';
+
+  @override
+  String levelNext(String points) {
+    return 'إلى المستوى التالي: $points';
+  }
+
+  @override
+  String get pointsHow =>
+      'نقطة لكل آية تتلوها كاملة، ونقاط لكل استماع وترديد، ولكل درس تحفظه ومراجعة تتمّها، وأكثر كلما زادت النجوم.';
+
+  @override
+  String get achievementsTitle => 'إنجازاتك';
+
+  @override
+  String get badgesTitle => 'الأوسمة';
+
+  @override
+  String badgeEarned(String date) {
+    return 'نلته يوم $date';
+  }
+
+  @override
+  String get badgeFirstLesson => 'أول درس';
+
+  @override
+  String get badgeFirstLessonWhy => 'أتممت درسك الأول';
+
+  @override
+  String get badgeTenLessons => 'عشرة دروس';
+
+  @override
+  String get badgeTenLessonsWhy => 'أتممت عشرة دروس';
+
+  @override
+  String get badgeFirstSurah => 'سورة كاملة';
+
+  @override
+  String get badgeFirstSurahWhy => 'حفظت سورة كاملة';
+
+  @override
+  String get badgeJuzAmma => 'جزء عمّ';
+
+  @override
+  String get badgeJuzAmmaWhy => 'حفظت جزء عمّ كله';
+
+  @override
+  String get badgeReviewer => 'مراجِع';
+
+  @override
+  String get badgeReviewerWhy => 'أتممت عشر مراجعات';
+
+  @override
+  String get badgeChallenge => 'تحدٍّ';
+
+  @override
+  String get badgeChallengeWhy => 'أتممت تحديًا في موعده';
+
+  @override
+  String get badgeStreak7 => 'أسبوع';
+
+  @override
+  String get badgeStreak7Why => 'تلوت سبعة أيام متتالية';
+
+  @override
+  String get badgeStreak30 => 'شهر';
+
+  @override
+  String get badgeStreak30Why => 'تلوت ثلاثين يومًا متتالية';
+
+  @override
+  String get badgePages100 => 'مئة صفحة';
+
+  @override
+  String get badgePages100Why => 'تلوت مئة صفحة';
+
+  @override
+  String get badgeKhatma => 'ختمة';
+
+  @override
+  String get badgeKhatmaWhy => 'تلوت القرآن كله';
+
+  @override
+  String get plansTitle => 'خطط الحفظ';
+
+  @override
+  String get plansSignIn =>
+      'سجّل الدخول لتبدأ خطة حفظ: تستمع إلى القارئ، وتردّد، ثم تسمّع غيبًا.';
+
+  @override
+  String get planStart => 'ابدأ خطة حفظ';
+
+  @override
+  String get planStartHelp => 'استمع إلى القارئ، ثم ردّد، ثم سمّع غيبًا';
+
+  @override
+  String get planNew => 'خطة جديدة';
+
+  @override
+  String get planDelete => 'حذف الخطة';
+
+  @override
+  String get planDeleteAsk => 'حذف هذه الخطة وتقدّمها؟';
+
+  @override
+  String planLessonsOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total درس',
+      many: '$total درسًا',
+      few: '$total دروس',
+      two: 'درسين',
+      one: 'درس واحد',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String get planLate => 'فات موعدها';
+
+  @override
+  String planDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count يوم',
+      many: 'بقي $count يومًا',
+      few: 'بقي $count أيام',
+      two: 'بقي يومان',
+      one: 'بقي يوم واحد',
+      zero: 'اليوم آخر يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planFinished => 'أتممت الخطة كلها';
+
+  @override
+  String get planTodayDone => 'أتممت درس اليوم';
+
+  @override
+  String get planContinue => 'تابع الدرس';
+
+  @override
+  String get planBegin => 'ابدأ الدرس';
+
+  @override
+  String reviewsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مراجعة اليوم',
+      few: '$count مراجعات اليوم',
+      two: 'مراجعتان اليوم',
+      one: 'مراجعة واحدة اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get presetJuzAmma => 'جزء عمّ';
+
+  @override
+  String get presetJuzAmmaHelp => 'من الناس إلى النبأ';
+
+  @override
+  String get presetMulkWeek => 'سورة الملك في أسبوع';
+
+  @override
+  String get presetKahfMonth => 'سورة الكهف في شهر';
+
+  @override
+  String get presetYasinWeeks => 'سورة يس في أسبوعين';
+
+  @override
+  String get presetBaqara => 'سورة البقرة';
+
+  @override
+  String get planReciter => 'القارئ';
+
+  @override
+  String get planListens => 'مرات الاستماع في كل درس';
+
+  @override
+  String get planRepeats => 'مرات الترديد في كل درس';
+
+  @override
+  String get planReady => 'خطط جاهزة';
+
+  @override
+  String get planOwn => 'خطتك';
+
+  @override
+  String get planSurah => 'السورة';
+
+  @override
+  String planAyahsRange(int from, int to) {
+    return 'الآيات $from–$to';
+  }
+
+  @override
+  String get planByAyahs => 'آيات كل يوم';
+
+  @override
+  String get planByDays => 'موعد للإتمام';
+
+  @override
+  String get planAyahsLabel => 'آيات كل يوم';
+
+  @override
+  String get planDaysLabel => 'أتمّها في (أيام)';
+
+  @override
+  String get planCreate => 'ابدأ الخطة';
+
+  @override
+  String planPerDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count آية كل يوم',
+      few: '$count آيات كل يوم',
+      two: 'آيتان كل يوم',
+      one: 'آية واحدة كل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تحدٍّ: أتمّها في $count يوم',
+      many: 'تحدٍّ: أتمّها في $count يومًا',
+      few: 'تحدٍّ: أتمّها في $count أيام',
+      two: 'تحدٍّ: أتمّها في يومين',
+      one: 'تحدٍّ: أتمّها في يوم',
+    );
+    return '$_temp0';
+  }
 }

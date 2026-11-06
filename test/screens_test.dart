@@ -19,12 +19,14 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:talqin/app.dart';
 import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
+import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -102,12 +104,12 @@ void main() {
     }
 
     late Services s;
-    final activityDir = Directory('${dir.path}/activity')..createSync();
+    final activityDir = Directory('${dir.path}/data/activity')..createSync(recursive: true);
     await tester.runAsync(() async {
       final settings = await Settings.load();
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
-      s = Services(settings, library, ear, Recitation(settings, library, ear), activityDir: activityDir);
+      s = Services(settings, library, ear, Recitation(settings, library, ear), dataDir: Directory('${dir.path}/data'));
       await library.open();
     });
     File('${activityDir.path}/debug.jsonl').writeAsStringSync(_weeks(s.library.index!)); // the signed-in test reader's
@@ -255,6 +257,16 @@ void main() {
         // signed in: the reader's recitations are read from the file (real reading, outside the test's own clock)
         s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
         await s.activity.ready;
+        await s.plans.ready;
+        if (s.plans.plans.isEmpty) {
+          // a Juz Amma plan: its first two lessons learned the two days before (reviewed today), the third today's
+          final p = (await s.plans.add(
+              preset: 'juz_amma', parts: presets(index).first.$2, perDay: 5, reciter: 'mahmoud_khalil_hussary'))!;
+          final now = DateTime.now();
+          for (final i in [0, 1]) {
+            await s.plans.learned(p, p.lessons[i], 3 - i, index: index, now: now.subtract(Duration(days: 2 - i)));
+          }
+        }
       });
       await tester.pump(const Duration(seconds: 1));
       await take('10b_account_in_$tag');
@@ -286,6 +298,44 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('12c_home_wird_$tag');
       s.wird.goal = null;
+
+      // memorization: the plans, a new one, today's lesson (listening, then from memory), the achievements
+      final plan = s.plans.plans.first;
+      router.go('/plans');
+      await tester.pump(const Duration(seconds: 1));
+      await take('13_plans_$tag');
+      router.go('/plans/new');
+      await tester.pump(const Duration(seconds: 1));
+      await take('13b_new_plan_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await take('13c_new_plan_end_$tag');
+      router.go('/plans/${plan.id}/lesson');
+      await tester.pump(const Duration(seconds: 1));
+      await take('13d_lesson_listen_$tag');
+      final steps = (plan.listened, plan.repeated);
+      await tester.runAsync(() => s.plans.skipSteps(plan));
+      router.go('/plans/${plan.id}/review/1'); // a review: from memory, a word peeked at (a star less)
+      await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
+      }
+      await tester.tap(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + 2]).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('13e_review_recite_$tag');
+      plan.listened = steps.$1;
+      plan.repeated = steps.$2;
+      router.go('/achievements');
+      await tester.pump(const Duration(seconds: 1));
+      await take('13f_achievements_$tag');
+      celebrate(tester.element(find.byType(Scaffold).last),
+          title: lang == 'ar' ? 'حفظت سورة الإخلاص' : 'You learned Al-Ikhlas', stars: 2, points: 35, badges: ['first_lesson']);
+      await tester.pump(const Duration(milliseconds: 1500));
+      await take('13g_celebrate_$tag');
+      Navigator.of(tester.element(find.byType(Dialog))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      await take('13h_home_plan_$tag');
 
       s.account.debugProfile = null;
       router.go('/stats');

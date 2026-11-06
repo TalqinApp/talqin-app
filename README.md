@@ -101,6 +101,15 @@ For testing on a phone:
   line per recitation in `activity/<uid>.jsonl`, deleted with the account); `stats.dart` works out the days, the
   ayahs recited whole, the streak and how much of the Quran was recited; `stats_screen.dart` and
   `lib/ui/widgets/stats_charts.dart` show them.
+- Memorization plans, for a signed-in reader (`plans.dart`; `plans_screen.dart`, `new_plan_screen.dart`,
+  `lesson_screen.dart`, `achievements_screen.dart`): ready plans (Juz Amma, a surah in a week...) or the reader's own,
+  cut into lessons of so many ayahs. Each lesson: listen to a reciter (`lib/recite/listen.dart`), repeat with the text
+  (each pass the tracker hears to the end counts), then recite from memory with the text hidden (a word peeked at
+  costs a star); reviews after 1, 3, 7, 14 and 30 days; points, levels and badges (`lib/ui/badges.dart`). Kept in
+  `plans/<uid>.json`. The reciters' audio (`reciters.dart`): one file per ayah at
+  `<audio address>/warsh/<reciter>/<sss><aaa>.mp3` (ayah 000: the basmala), made by the training repo's
+  `scripts/reciters_audio/cut_ayahs.py`, downloaded once and kept on the phone. The address is `audioBase` in
+  `reciters.dart` (or `--dart-define=TALQIN_AUDIO=...` to try another, like this computer's after `adb reverse`).
 - The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
   measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
   next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The

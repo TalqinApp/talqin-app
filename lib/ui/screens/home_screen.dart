@@ -1,5 +1,5 @@
-// The dashboard, where the app opens: where the reader stopped, today's wird, their streak, the ways to start, what
-// comes next in Talqin, and whether this phone follows the reciter itself.
+// The dashboard, where the app opens: where the reader stopped, today's lesson and reviews, today's wird, their
+// streak, the ways to start, and whether this phone follows the reciter itself.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +14,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
+import 'plans_screen.dart';
 import 'stats_screen.dart';
 import 'wird_screen.dart';
 
@@ -72,7 +73,9 @@ class _Home extends StatelessWidget {
           child: _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
         ),
         const SizedBox(height: 12),
-        FadeIn(delay: d(), child: const WirdCard()), // signed in: today's wird (with its own space below)
+        // signed in: today's lesson and reviews, and today's wird (each with its own space below)
+        FadeIn(delay: d(), child: const PlanCard()),
+        FadeIn(delay: d(), child: const WirdCard()),
         FadeIn(delay: d(), child: const StatsSummary()),
         const SizedBox(height: 12),
         FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
@@ -112,8 +115,6 @@ class _Home extends StatelessWidget {
             onTap: () => s.library.mistakes ? context.push('/start/${Mode.memorize.name}') : showMistakesSoon(context),
           ),
         ),
-        const SizedBox(height: 24),
-        FadeIn(delay: d(), child: const _Soon()),
         const SizedBox(height: 18),
         FadeIn(delay: d(), child: const Align(alignment: AlignmentDirectional.centerStart, child: DeviceBadge())),
         const SizedBox(height: 12),
@@ -240,36 +241,6 @@ class _Tile extends StatelessWidget {
       child: wide
           ? Row(children: [iconBox, const SizedBox(width: 14), Expanded(child: text), Icon(Icons.chevron_right_rounded, color: c.faint)])
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [iconBox, const SizedBox(height: 12), text]),
-    );
-  }
-}
-
-/// What comes next in Talqin (until it is here).
-class _Soon extends StatelessWidget {
-  const _Soon();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    Widget line(IconData icon, String text) => Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 19, color: c.primary),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5))),
-          ]),
-        );
-    return SoftCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.auto_awesome_rounded, size: 18, color: c.primary),
-          const SizedBox(width: 8),
-          Text(t.homeSoonTitle, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
-        ]),
-        line(Icons.headphones_rounded, t.homeSoonPlans),
-      ]),
     );
   }
 }

@@ -1,0 +1,113 @@
+// The memorization plans' rules (lib/data/plans.dart) on the real Mushaf text: how ayahs make lessons, a challenge's
+// pace, the reviews after a lesson, the levels, the badges, and the plans kept for each account.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:talqin/data/account.dart';
+import 'package:talqin/data/library.dart';
+import 'package:talqin/data/plans.dart';
+import 'package:talqin/data/stats.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+
+void main() {
+  final index = QuranIndex(QuranData.fromJson(
+      jsonDecode(File('assets/riwayat/warsh/quran.json').readAsStringSync()) as Map<String, dynamic>));
+  List<(int, int, int)> cut(List<Part> parts, int perDay) => [for (final l in lessonsOf(parts, perDay)) (l.sura, l.from, l.to)];
+
+  test('lessons: so many ayahs each, never over two surahs; a surah\'s few last ayahs join the lesson before', () {
+    expect(cut([const Part(114, 1, 6), const Part(113, 1, 5)], 5), [(114, 1, 6), (113, 1, 5)]);
+    expect(cut([const Part(2, 1, 13)], 5), [(2, 1, 5), (2, 6, 10), (2, 11, 13)]); // 3 of 5: half a lesson or more
+    expect(cut([const Part(2, 1, 12)], 5), [(2, 1, 5), (2, 6, 12)]); // 2 of 5: joined
+    expect(cut([const Part(108, 1, 3)], 5), [(108, 1, 3)]); // a short surah alone
+    expect(cut([const Part(2, 1, 3)], 1), [(2, 1, 1), (2, 2, 2), (2, 3, 3)]);
+    final lessons = lessonsOf([const Part(114, 1, 6), const Part(113, 1, 5)], 5);
+    expect([for (final l in lessons) l.index], [0, 1]);
+  });
+
+  test('the ready plans and a challenge\'s pace', () {
+    final juzAmma = presets(index).first;
+    expect(juzAmma.$2.first.sura, 114); // the short surahs first
+    expect(juzAmma.$2.last.sura, 78);
+    expect(juzAmma.$2.every((p) => p.from == 1 && p.to == index.ayahCount(p.sura)), isTrue);
+    expect(perDayFor(index.ayahCount(67), 7), (index.ayahCount(67) / 7).ceil());
+    expect(perDayFor(3, 7), 1);
+  });
+
+  test('levels: 0, 100, 300, 600, 1000 points', () {
+    expect([for (final p in [0, 99, 100, 299, 300, 600, 999, 1000]) levelOf(p)], [1, 1, 2, 2, 3, 4, 4, 5]);
+    expect(pointsFor(3), 300);
+  });
+
+  test('a plan: its lessons learned, reviewed after 1, 3, 7, 14 and 30 days, its badges; kept for its account', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off();
+    final plans = Plans(account, dir: dir);
+    expect(await plans.add(preset: 'own', parts: const [Part(112, 1, 4)], perDay: 5, reciter: 'r'), isNull); // a guest
+
+    account.debugProfile = ('Reader', 'reader@example.com');
+    await plans.ready;
+    final day1 = DateTime(2026, 11, 6, 9);
+    final p = (await plans.add(
+        preset: 'own', parts: const [Part(112, 1, 4), Part(113, 1, 5)], perDay: 5, reciter: 'r', days: 7, now: day1))!;
+    expect(p.perDay, 2); // 9 ayahs in 7 days
+    expect(p.deadline, '2026-11-12');
+    expect([for (final l in p.lessons) (l.sura, l.from, l.to)],
+        [(112, 1, 2), (112, 3, 4), (113, 1, 2), (113, 3, 4), (113, 5, 5)]);
+
+    await plans.listened(p);
+    await plans.repeated(p);
+    expect(plans.points(null), 3);
+    var badges = await plans.learned(p, p.lessons[0], 3, index: index, now: day1);
+    expect(badges, ['first_lesson']);
+    expect(p.current!.index, 1);
+    expect((p.listened, p.repeated), (0, 0)); // the next lesson starts afresh
+    expect(p.due('2026-11-06'), isEmpty);
+    expect(p.due('2026-11-07').map((l) => l.index), [0]); // a day after
+
+    badges = await plans.learned(p, p.lessons[1], 2, index: index, now: day1);
+    expect(badges, ['first_surah']); // Al-Ikhlas whole
+    await plans.reviewed(p, p.lessons[0], 3, index: index, now: DateTime(2026, 11, 7));
+    expect(p.reviews[0], (1, '2026-11-10')); // then 3 days after
+    for (final (stage, days) in [(2, 7), (3, 14), (4, 30)]) {
+      await plans.reviewed(p, p.lessons[0], 3, index: index, now: DateTime(2026, 11, 7));
+      expect(p.reviews[0], (stage, addDays('2026-11-07', days)));
+    }
+    await plans.reviewed(p, p.lessons[0], 3, index: index, now: DateTime(2026, 11, 7));
+    expect(p.reviews.containsKey(0), isFalse); // learned for good
+
+    for (final l in p.lessons.skip(2)) {
+      badges = await plans.learned(p, l, 1, index: index, now: DateTime(2026, 11, 8));
+    }
+    expect(p.finished, isTrue);
+    expect(badges, ['challenge']); // done before its day (Al-Falaq whole too: no new badge for a second surah)
+
+    // read again (as after restarting the app): all kept
+    final again = Plans(account, dir: dir);
+    await again.ready;
+    final q = again.byId(p.id)!;
+    expect(q.done.length, 5);
+    expect(q.reviews, p.reviews);
+    expect(again.badges.keys, containsAll(['first_lesson', 'first_surah', 'challenge']));
+    expect(again.points(null), plans.points(null));
+
+    account.debugProfile = null; // signed out: nothing shown, the file stays
+    expect(again.plans, isEmpty);
+    await again.forget('debug'); // the account was deleted
+    expect(dir.listSync(), isEmpty);
+  });
+
+  test('changes made together are all kept (one write after another)', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 20)], perDay: 5, reciter: 'r'))!;
+    await Future.wait([for (var i = 0; i < 5; i++) plans.repeated(p)]);
+    final again = Plans(account, dir: dir);
+    await again.ready;
+    expect(again.byId(p.id)!.repeated, 5);
+  });
+}

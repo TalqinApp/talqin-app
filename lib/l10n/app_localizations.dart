@@ -170,17 +170,11 @@ abstract class AppLocalizations {
   /// **'يكشف أخطاءك في التلاوة'**
   String get tileMistakesHelp;
 
-  /// No description provided for @homeSoonTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'قريبًا في تلقين'**
-  String get homeSoonTitle;
-
-  /// No description provided for @homeSoonPlans.
+  /// No description provided for @keepPlans.
   ///
   /// In ar, this message translates to:
   /// **'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا'**
-  String get homeSoonPlans;
+  String get keepPlans;
 
   /// No description provided for @keepWird.
   ///
@@ -1595,14 +1589,512 @@ abstract class AppLocalizations {
   /// No description provided for @homeSignInTitle.
   ///
   /// In ar, this message translates to:
-  /// **'وردك وإحصاءاتك'**
+  /// **'الحفظ والورد والإحصاءات'**
   String get homeSignInTitle;
 
   /// No description provided for @homeSignInHelp.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل الدخول لتختار وردك اليومي وتُحسب تلاوتك'**
+  /// **'سجّل الدخول لتبدأ خطة حفظ، وتختار وردك اليومي، وتُحسب تلاوتك'**
   String get homeSignInHelp;
+
+  /// No description provided for @lessonAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah}: الآية {ayah}'**
+  String lessonAyah(String surah, int ayah);
+
+  /// No description provided for @lessonAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah}: الآيات {from}–{to}'**
+  String lessonAyahs(String surah, int from, int to);
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعها من حفظك'**
+  String get reviewHint;
+
+  /// No description provided for @planLesson.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرس {n}'**
+  String planLesson(int n);
+
+  /// No description provided for @listenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى {reciter} وتابع الآيات'**
+  String listenHint(String reciter);
+
+  /// No description provided for @repeatHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الميكروفون وردّد الآيات والنص ظاهر: كل مرة تبلغ فيها آخرها تُحسب'**
+  String get repeatHint;
+
+  /// No description provided for @reciteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع من حفظك والنص مخفي: تظهر الكلمات كما تتلوها'**
+  String get reciteHint;
+
+  /// No description provided for @audioUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت القارئ غير متاح بعد. تخطَّ الاستماع، أو حاول لاحقًا.'**
+  String get audioUnavailable;
+
+  /// No description provided for @reviewDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعت {title}'**
+  String reviewDone(String title);
+
+  /// No description provided for @lessonDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظت {title}'**
+  String lessonDone(String title);
+
+  /// No description provided for @stepListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع'**
+  String get stepListen;
+
+  /// No description provided for @stepRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد'**
+  String get stepRepeat;
+
+  /// No description provided for @stepRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع'**
+  String get stepRecite;
+
+  /// No description provided for @skipSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطَّ إلى التسميع'**
+  String get skipSteps;
+
+  /// No description provided for @countPass.
+  ///
+  /// In ar, this message translates to:
+  /// **'احسب مرة'**
+  String get countPass;
+
+  /// No description provided for @peekCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على كلمة لتراها، وتنقص بها نجمة'**
+  String get peekCost;
+
+  /// No description provided for @wellDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت!'**
+  String get wellDone;
+
+  /// No description provided for @pointsN.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{نقطة واحدة} =2{نقطتان} few{{count} نقاط} other{{count} نقطة}}'**
+  String pointsN(int count);
+
+  /// No description provided for @badgeNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسام جديد'**
+  String get badgeNew;
+
+  /// No description provided for @badgesN.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أوسمة بعد} =1{وسام واحد} =2{وسامان} few{{count} أوسمة} many{{count} وسامًا} other{{count} وسام}}'**
+  String badgesN(int count);
+
+  /// No description provided for @levelN.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {n}'**
+  String levelN(int n);
+
+  /// No description provided for @levelLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى'**
+  String get levelLabel;
+
+  /// No description provided for @levelNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى المستوى التالي: {points}'**
+  String levelNext(String points);
+
+  /// No description provided for @pointsHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة لكل آية تتلوها كاملة، ونقاط لكل استماع وترديد، ولكل درس تحفظه ومراجعة تتمّها، وأكثر كلما زادت النجوم.'**
+  String get pointsHow;
+
+  /// No description provided for @achievementsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنجازاتك'**
+  String get achievementsTitle;
+
+  /// No description provided for @badgesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوسمة'**
+  String get badgesTitle;
+
+  /// No description provided for @badgeEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'نلته يوم {date}'**
+  String badgeEarned(String date);
+
+  /// No description provided for @badgeFirstLesson.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول درس'**
+  String get badgeFirstLesson;
+
+  /// No description provided for @badgeFirstLessonWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت درسك الأول'**
+  String get badgeFirstLessonWhy;
+
+  /// No description provided for @badgeTenLessons.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشرة دروس'**
+  String get badgeTenLessons;
+
+  /// No description provided for @badgeTenLessonsWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت عشرة دروس'**
+  String get badgeTenLessonsWhy;
+
+  /// No description provided for @badgeFirstSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة كاملة'**
+  String get badgeFirstSurah;
+
+  /// No description provided for @badgeFirstSurahWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظت سورة كاملة'**
+  String get badgeFirstSurahWhy;
+
+  /// No description provided for @badgeJuzAmma.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء عمّ'**
+  String get badgeJuzAmma;
+
+  /// No description provided for @badgeJuzAmmaWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظت جزء عمّ كله'**
+  String get badgeJuzAmmaWhy;
+
+  /// No description provided for @badgeReviewer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجِع'**
+  String get badgeReviewer;
+
+  /// No description provided for @badgeReviewerWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت عشر مراجعات'**
+  String get badgeReviewerWhy;
+
+  /// No description provided for @badgeChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدٍّ'**
+  String get badgeChallenge;
+
+  /// No description provided for @badgeChallengeWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت تحديًا في موعده'**
+  String get badgeChallengeWhy;
+
+  /// No description provided for @badgeStreak7.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get badgeStreak7;
+
+  /// No description provided for @badgeStreak7Why.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوت سبعة أيام متتالية'**
+  String get badgeStreak7Why;
+
+  /// No description provided for @badgeStreak30.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get badgeStreak30;
+
+  /// No description provided for @badgeStreak30Why.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوت ثلاثين يومًا متتالية'**
+  String get badgeStreak30Why;
+
+  /// No description provided for @badgePages100.
+  ///
+  /// In ar, this message translates to:
+  /// **'مئة صفحة'**
+  String get badgePages100;
+
+  /// No description provided for @badgePages100Why.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوت مئة صفحة'**
+  String get badgePages100Why;
+
+  /// No description provided for @badgeKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة'**
+  String get badgeKhatma;
+
+  /// No description provided for @badgeKhatmaWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوت القرآن كله'**
+  String get badgeKhatmaWhy;
+
+  /// No description provided for @plansTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط الحفظ'**
+  String get plansTitle;
+
+  /// No description provided for @plansSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتبدأ خطة حفظ: تستمع إلى القارئ، وتردّد، ثم تسمّع غيبًا.'**
+  String get plansSignIn;
+
+  /// No description provided for @planStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ خطة حفظ'**
+  String get planStart;
+
+  /// No description provided for @planStartHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى القارئ، ثم ردّد، ثم سمّع غيبًا'**
+  String get planStartHelp;
+
+  /// No description provided for @planNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة جديدة'**
+  String get planNew;
+
+  /// No description provided for @planDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الخطة'**
+  String get planDelete;
+
+  /// No description provided for @planDeleteAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذه الخطة وتقدّمها؟'**
+  String get planDeleteAsk;
+
+  /// No description provided for @planLessonsOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total, plural, =1{درس واحد} =2{درسين} few{{total} دروس} many{{total} درسًا} other{{total} درس}}'**
+  String planLessonsOf(int done, int total);
+
+  /// No description provided for @planLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'فات موعدها'**
+  String get planLate;
+
+  /// No description provided for @planDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{اليوم آخر يوم} =1{بقي يوم واحد} =2{بقي يومان} few{بقي {count} أيام} many{بقي {count} يومًا} other{بقي {count} يوم}}'**
+  String planDaysLeft(int count);
+
+  /// No description provided for @planFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت الخطة كلها'**
+  String get planFinished;
+
+  /// No description provided for @planTodayDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت درس اليوم'**
+  String get planTodayDone;
+
+  /// No description provided for @planContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع الدرس'**
+  String get planContinue;
+
+  /// No description provided for @planBegin.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الدرس'**
+  String get planBegin;
+
+  /// No description provided for @reviewsDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مراجعة واحدة اليوم} =2{مراجعتان اليوم} few{{count} مراجعات اليوم} other{{count} مراجعة اليوم}}'**
+  String reviewsDue(int count);
+
+  /// No description provided for @presetJuzAmma.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء عمّ'**
+  String get presetJuzAmma;
+
+  /// No description provided for @presetJuzAmmaHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الناس إلى النبأ'**
+  String get presetJuzAmmaHelp;
+
+  /// No description provided for @presetMulkWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الملك في أسبوع'**
+  String get presetMulkWeek;
+
+  /// No description provided for @presetKahfMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الكهف في شهر'**
+  String get presetKahfMonth;
+
+  /// No description provided for @presetYasinWeeks.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة يس في أسبوعين'**
+  String get presetYasinWeeks;
+
+  /// No description provided for @presetBaqara.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة البقرة'**
+  String get presetBaqara;
+
+  /// No description provided for @planReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ'**
+  String get planReciter;
+
+  /// No description provided for @planListens.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرات الاستماع في كل درس'**
+  String get planListens;
+
+  /// No description provided for @planRepeats.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرات الترديد في كل درس'**
+  String get planRepeats;
+
+  /// No description provided for @planReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط جاهزة'**
+  String get planReady;
+
+  /// No description provided for @planOwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطتك'**
+  String get planOwn;
+
+  /// No description provided for @planSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get planSurah;
+
+  /// No description provided for @planAyahsRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات {from}–{to}'**
+  String planAyahsRange(int from, int to);
+
+  /// No description provided for @planByAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات كل يوم'**
+  String get planByAyahs;
+
+  /// No description provided for @planByDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد للإتمام'**
+  String get planByDays;
+
+  /// No description provided for @planAyahsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات كل يوم'**
+  String get planAyahsLabel;
+
+  /// No description provided for @planDaysLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتمّها في (أيام)'**
+  String get planDaysLabel;
+
+  /// No description provided for @planCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الخطة'**
+  String get planCreate;
+
+  /// No description provided for @planPerDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{آية واحدة كل يوم} =2{آيتان كل يوم} few{{count} آيات كل يوم} other{{count} آية كل يوم}}'**
+  String planPerDay(int count);
+
+  /// No description provided for @planInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تحدٍّ: أتمّها في يوم} =2{تحدٍّ: أتمّها في يومين} few{تحدٍّ: أتمّها في {count} أيام} many{تحدٍّ: أتمّها في {count} يومًا} other{تحدٍّ: أتمّها في {count} يوم}}'**
+  String planInDays(int count);
 }
 
 class _AppLocalizationsDelegate

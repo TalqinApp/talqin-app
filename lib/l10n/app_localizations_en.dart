@@ -46,10 +46,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tileMistakesHelp => 'Finds your recitation mistakes';
 
   @override
-  String get homeSoonTitle => 'Coming to Talqin';
-
-  @override
-  String get homeSoonPlans =>
+  String get keepPlans =>
       'Memorization plans: listen to a reciter, repeat, then recite from memory';
 
   @override
@@ -931,9 +928,342 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdChannel => 'Wird reminders';
 
   @override
-  String get homeSignInTitle => 'Your wird and statistics';
+  String get homeSignInTitle => 'Memorization, wird and statistics';
 
   @override
   String get homeSignInHelp =>
-      'Sign in to choose a daily wird and have your recitation counted';
+      'Sign in to start a memorization plan, choose a daily wird and have your recitation counted';
+
+  @override
+  String lessonAyah(String surah, int ayah) {
+    return '$surah: ayah $ayah';
+  }
+
+  @override
+  String lessonAyahs(String surah, int from, int to) {
+    return '$surah: ayahs $from–$to';
+  }
+
+  @override
+  String get reviewTitle => 'Review';
+
+  @override
+  String get reviewHint => 'Recite it from memory';
+
+  @override
+  String planLesson(int n) {
+    return 'Lesson $n';
+  }
+
+  @override
+  String listenHint(String reciter) {
+    return 'Listen to $reciter and follow the ayahs';
+  }
+
+  @override
+  String get repeatHint =>
+      'Press the mic and recite with the text showing: each time you reach the end counts';
+
+  @override
+  String get reciteHint =>
+      'Recite from memory with the text hidden: the words show as you recite them';
+
+  @override
+  String get audioUnavailable =>
+      'The reciter\'s audio is not available yet. Skip listening, or try again later.';
+
+  @override
+  String reviewDone(String title) {
+    return 'You reviewed $title';
+  }
+
+  @override
+  String lessonDone(String title) {
+    return 'You learned $title';
+  }
+
+  @override
+  String get stepListen => 'Listen';
+
+  @override
+  String get stepRepeat => 'Repeat';
+
+  @override
+  String get stepRecite => 'Recite';
+
+  @override
+  String get skipSteps => 'Skip to reciting';
+
+  @override
+  String get countPass => 'Count one';
+
+  @override
+  String get peekCost => 'Tap a word to see it, for a star';
+
+  @override
+  String get wellDone => 'Well done!';
+
+  @override
+  String pointsN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgeNew => 'New badge';
+
+  @override
+  String badgesN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count badges',
+      one: '1 badge',
+      zero: 'No badges yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String levelN(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String get levelLabel => 'Level';
+
+  @override
+  String levelNext(String points) {
+    return 'To the next level: $points';
+  }
+
+  @override
+  String get pointsHow =>
+      'A point for each ayah you recite whole, and points for each listen and repeat, each lesson learned and review done, more with more stars.';
+
+  @override
+  String get achievementsTitle => 'Your achievements';
+
+  @override
+  String get badgesTitle => 'Badges';
+
+  @override
+  String badgeEarned(String date) {
+    return 'Earned on $date';
+  }
+
+  @override
+  String get badgeFirstLesson => 'First lesson';
+
+  @override
+  String get badgeFirstLessonWhy => 'You finished your first lesson';
+
+  @override
+  String get badgeTenLessons => 'Ten lessons';
+
+  @override
+  String get badgeTenLessonsWhy => 'You finished ten lessons';
+
+  @override
+  String get badgeFirstSurah => 'A whole surah';
+
+  @override
+  String get badgeFirstSurahWhy => 'You memorized a whole surah';
+
+  @override
+  String get badgeJuzAmma => 'Juz Amma';
+
+  @override
+  String get badgeJuzAmmaWhy => 'You memorized all of Juz Amma';
+
+  @override
+  String get badgeReviewer => 'Reviewer';
+
+  @override
+  String get badgeReviewerWhy => 'You did ten reviews';
+
+  @override
+  String get badgeChallenge => 'Challenge';
+
+  @override
+  String get badgeChallengeWhy => 'You finished a challenge in time';
+
+  @override
+  String get badgeStreak7 => 'A week';
+
+  @override
+  String get badgeStreak7Why => 'You recited seven days in a row';
+
+  @override
+  String get badgeStreak30 => 'A month';
+
+  @override
+  String get badgeStreak30Why => 'You recited thirty days in a row';
+
+  @override
+  String get badgePages100 => 'A hundred pages';
+
+  @override
+  String get badgePages100Why => 'You recited a hundred pages';
+
+  @override
+  String get badgeKhatma => 'Khatma';
+
+  @override
+  String get badgeKhatmaWhy => 'You recited the whole Quran';
+
+  @override
+  String get plansTitle => 'Memorization plans';
+
+  @override
+  String get plansSignIn =>
+      'Sign in to start a memorization plan: listen to the reciter, repeat, then recite from memory.';
+
+  @override
+  String get planStart => 'Start a memorization plan';
+
+  @override
+  String get planStartHelp =>
+      'Listen to the reciter, then repeat, then recite from memory';
+
+  @override
+  String get planNew => 'New plan';
+
+  @override
+  String get planDelete => 'Delete the plan';
+
+  @override
+  String get planDeleteAsk => 'Delete this plan and its progress?';
+
+  @override
+  String planLessonsOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total lessons',
+      one: '1 lesson',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String get planLate => 'Past its day';
+
+  @override
+  String planDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+      zero: 'Last day today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planFinished => 'You finished the whole plan';
+
+  @override
+  String get planTodayDone => 'Today\'s lesson is done';
+
+  @override
+  String get planContinue => 'Continue the lesson';
+
+  @override
+  String get planBegin => 'Start the lesson';
+
+  @override
+  String reviewsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews today',
+      one: '1 review today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get presetJuzAmma => 'Juz Amma';
+
+  @override
+  String get presetJuzAmmaHelp => 'From An-Nas to An-Naba';
+
+  @override
+  String get presetMulkWeek => 'Al-Mulk in a week';
+
+  @override
+  String get presetKahfMonth => 'Al-Kahf in a month';
+
+  @override
+  String get presetYasinWeeks => 'Ya-Sin in two weeks';
+
+  @override
+  String get presetBaqara => 'Al-Baqarah';
+
+  @override
+  String get planReciter => 'Reciter';
+
+  @override
+  String get planListens => 'Times to listen in each lesson';
+
+  @override
+  String get planRepeats => 'Times to repeat in each lesson';
+
+  @override
+  String get planReady => 'Ready plans';
+
+  @override
+  String get planOwn => 'Your own plan';
+
+  @override
+  String get planSurah => 'Surah';
+
+  @override
+  String planAyahsRange(int from, int to) {
+    return 'Ayahs $from–$to';
+  }
+
+  @override
+  String get planByAyahs => 'Ayahs a day';
+
+  @override
+  String get planByDays => 'By a day';
+
+  @override
+  String get planAyahsLabel => 'Ayahs a day';
+
+  @override
+  String get planDaysLabel => 'Finish in (days)';
+
+  @override
+  String get planCreate => 'Start the plan';
+
+  @override
+  String planPerDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ayahs a day',
+      one: '1 ayah a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A challenge: done in $count days',
+      one: 'A challenge: done in a day',
+    );
+    return '$_temp0';
+  }
 }

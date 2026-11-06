@@ -1,5 +1,6 @@
 // What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account,
-// what they recited, and their daily wird with its reminders. Made once at the start and handed down the widget tree.
+// what they recited, their daily wird with its reminders, and their memorization plans with the reciters' audio. Made
+// once at the start and handed down the widget tree.
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -8,6 +9,8 @@ import 'data/account.dart';
 import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/library.dart';
+import 'data/plans.dart';
+import 'data/reciters.dart';
 import 'data/reminders.dart';
 import 'data/settings.dart';
 import 'data/surah_names.dart';
@@ -24,23 +27,33 @@ class Services {
   final Activity activity;
   final Reminders reminders;
   final Wird wird;
+  final Plans plans;
+  final AyahAudio audio;
 
-  Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders)
+  Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
+      this.plans, this.audio)
       : wird = Wird(settings, account, activity, library, reminders) {
     recitation.onSession = activity.add; // each recitation, kept for the signed-in reader
+    // badges earned by reciting alone (a streak, pages), after each recitation
+    activity.addListener(() {
+      final index = library.index;
+      if (index != null) plans.check(index, activity.stats(index, library.riwayah));
+    });
     account.onDeleted = (uid) {
       activity.forget(uid);
       wird.forget(uid);
+      plans.forget(uid);
     };
   }
 
-  /// Without [account], never signed in (the screen tests, which keep the recitations in [activityDir]); without
+  /// Without [account], never signed in (the screen tests, which keep what the reader does in [dataDir]); without
   /// [reminders], none are shown.
   factory Services(Settings settings, Library library, Ear ear, Recitation recitation,
-      {Account? account, Directory? activityDir, Reminders? reminders}) {
+      {Account? account, Directory? dataDir, Reminders? reminders}) {
     final a = account ?? Account.off();
-    return Services._(
-        settings, library, ear, recitation, a, Activity(a, dir: activityDir), reminders ?? Reminders.off());
+    Directory? sub(String name) => dataDir == null ? null : Directory('${dataDir.path}/$name');
+    return Services._(settings, library, ear, recitation, a, Activity(a, dir: sub('activity')),
+        reminders ?? Reminders.off(), Plans(a, dir: sub('plans')), AyahAudio(dir: sub('audio')));
   }
 
   static Future<Services> create() async {

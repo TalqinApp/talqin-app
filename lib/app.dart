@@ -9,9 +9,13 @@ import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
 import 'ui/screens/about_screen.dart';
+import 'ui/screens/achievements_screen.dart';
 import 'ui/screens/account_screen.dart';
 import 'ui/screens/find_screen.dart';
 import 'ui/screens/home_screen.dart';
+import 'ui/screens/lesson_screen.dart';
+import 'ui/screens/new_plan_screen.dart';
+import 'ui/screens/plans_screen.dart';
 import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
@@ -88,6 +92,21 @@ final router = GoRouter(
         GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
         GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
         GoRoute(path: 'wird', pageBuilder: (_, s) => _page(s, const WirdScreen())),
+        GoRoute(path: 'achievements', pageBuilder: (_, s) => _page(s, const AchievementsScreen())),
+        GoRoute(path: 'plans', pageBuilder: (_, s) => _page(s, const PlansScreen()), routes: [
+          GoRoute(path: 'new', pageBuilder: (_, s) => _page(s, const NewPlanScreen())),
+          GoRoute(
+              path: ':id/lesson',
+              pageBuilder: (_, s) => _page(s, LessonScreen(key: ValueKey(s.uri.toString()), planId: s.pathParameters['id']!))),
+          GoRoute(
+              path: ':id/review/:lesson',
+              pageBuilder: (_, s) => _page(
+                  s,
+                  LessonScreen(
+                      key: ValueKey(s.uri.toString()),
+                      planId: s.pathParameters['id']!,
+                      review: int.tryParse(s.pathParameters['lesson'] ?? '') ?? 0))),
+        ]),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
           GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),

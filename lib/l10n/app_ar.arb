@@ -15,8 +15,7 @@
   "tileSurahHelp": "اختر من أين تبدأ",
   "tileFindHelp": "اتلُ آيةً ونجد موضعها",
   "tileMistakesHelp": "يكشف أخطاءك في التلاوة",
-  "homeSoonTitle": "قريبًا في تلقين",
-  "homeSoonPlans": "خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا",
+  "keepPlans": "خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا",
   "keepWird": "وردك اليومي مع تذكير",
   "comingSoon": "قريبًا",
   "mistakesSoonTitle": "كشف الأخطاء قادم قريبًا",
@@ -338,11 +337,29 @@
   "statsTitle": "إحصاءاتك",
   "statsSignIn": "سجّل الدخول لتُحسب تلاوتك: الوقت والآيات وأيام مواظبتك.",
   "streakCaption": "{count, plural, =1{يوم على التوالي} =2{يومان على التوالي} few{أيام على التوالي} many{يومًا على التوالي} other{يوم على التوالي}}",
-  "@streakCaption": {"placeholders": {"count": {"type": "int"}}},
+  "@streakCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "streakDays": "{count, plural, =0{ابدأ سلسلتك اليوم} =1{يوم واحد على التوالي} =2{يومان على التوالي} few{{count} أيام على التوالي} many{{count} يومًا على التوالي} other{{count} يوم على التوالي}}",
-  "@streakDays": {"placeholders": {"count": {"type": "int"}}},
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "streakBest": "الأطول: {count}",
-  "@streakBest": {"placeholders": {"count": {"type": "int"}}},
+  "@streakBest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "streakDone": "حُسب اليوم في سلسلتك",
   "streakKeep": "اتلُ آية كاملة اليوم لتبقى سلسلتك",
   "streakStart": "اتلُ آية كاملة لتبدأ سلسلتك",
@@ -353,22 +370,61 @@
   "statsDays": "أيام التلاوة",
   "statsWeek": "آخر 7 أيام",
   "statsWeekTotal": "المجموع {time}",
-  "@statsWeekTotal": {"placeholders": {"time": {"type": "String"}}},
+  "@statsWeekTotal": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "statsCalendar": "أيام تلاوتك",
   "statsLess": "أقل",
   "statsMore": "أكثر",
   "statsQuran": "ما تلوته من القرآن",
   "statsCoverageWords": "{words} من {total} كلمة",
-  "@statsCoverageWords": {"placeholders": {"words": {"type": "String"}, "total": {"type": "String"}}},
+  "@statsCoverageWords": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "statsJuzHelp": "الأجزاء: يشتدّ لون الجزء كلما تلوت منه أكثر",
   "statsJuzN": "الجزء {juz}: {percent}% منه",
-  "@statsJuzN": {"placeholders": {"juz": {"type": "int"}, "percent": {"type": "String"}}},
+  "@statsJuzN": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "statsTotal": "منذ أن بدأت",
   "statsHow": "تُحسب الآية حين تتلوها كاملة في يوم واحد، والوقتُ هو المقاطع التي سمعها تلقين والوقفات القصيرة بينها. ويدخل اليوم في سلسلتك حين تتلو فيه آية كاملة على الأقل. تُحفظ على هاتفك مع حسابك.",
   "durationM": "{m} د",
-  "@durationM": {"placeholders": {"m": {"type": "int"}}},
+  "@durationM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
   "durationHM": "{h} س {m} د",
-  "@durationHM": {"placeholders": {"h": {"type": "int"}, "m": {"type": "int"}}},
+  "@durationHM": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
   "keepStats": "إحصاءاتك وأيام مواظبتك",
   "statsSignInShort": "سجّل الدخول لتُحسب أيام تلاوتك",
   "wirdTitle": "وردك اليومي",
@@ -379,27 +435,301 @@
   "wirdGoal": "هدفك كل يوم",
   "statsPages": "الصفحات",
   "wirdMinutes": "{count, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} other{{count} دقيقة}}",
-  "@wirdMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "@wirdMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wirdPages": "{count, plural, =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} other{{count} صفحة}}",
-  "@wirdPages": {"placeholders": {"count": {"type": "int"}}},
+  "@wirdPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wirdOfMinutes": "{done} من {goal, plural, =1{دقيقة واحدة} =2{دقيقتين} few{{goal} دقائق} other{{goal} دقيقة}}",
-  "@wirdOfMinutes": {"placeholders": {"done": {"type": "String"}, "goal": {"type": "int"}}},
+  "@wirdOfMinutes": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
   "wirdOfPages": "{done} من {goal, plural, =1{صفحة واحدة} =2{صفحتين} few{{goal} صفحات} other{{goal} صفحة}}",
-  "@wirdOfPages": {"placeholders": {"done": {"type": "String"}, "goal": {"type": "int"}}},
+  "@wirdOfPages": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
   "wirdOfAyahs": "{done} من {goal, plural, =1{آية واحدة} =2{آيتين} few{{goal} آيات} other{{goal} آية}}",
-  "@wirdOfAyahs": {"placeholders": {"done": {"type": "String"}, "goal": {"type": "int"}}},
+  "@wirdOfAyahs": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
   "wirdKhatma": "{days, plural, =1{ختمة كل يوم} =2{ختمة كل يومين} few{ختمة كل {days} أيام تقريبًا} many{ختمة كل {days} يومًا تقريبًا} other{ختمة كل {days} يوم تقريبًا}}",
-  "@wirdKhatma": {"placeholders": {"days": {"type": "int"}}},
+  "@wirdKhatma": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "wirdRemind": "ذكّرني بوردي",
   "wirdRemindHelp": "كل يوم في {time}، ما لم تُتمّه قبلها",
-  "@wirdRemindHelp": {"placeholders": {"time": {"type": "String"}}},
+  "@wirdRemindHelp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "wirdRemindTime": "وقت التذكير",
   "wirdRemindDenied": "لم يُسمح لتلقين بالإشعارات. اسمح له بها من إعدادات الهاتف لتصلك التذكيرات.",
   "wirdBattery": "إن لم تصلك التذكيرات، اسمح لتلقين بالعمل في الخلفية من إعدادات البطارية في هاتفك.",
   "wirdStop": "إيقاف الورد",
   "wirdReminderBody": "حان وقت وردك: {goal}. تابع من حيث توقفت.",
-  "@wirdReminderBody": {"placeholders": {"goal": {"type": "String"}}},
+  "@wirdReminderBody": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "wirdChannel": "تذكير الورد",
-  "homeSignInTitle": "وردك وإحصاءاتك",
-  "homeSignInHelp": "سجّل الدخول لتختار وردك اليومي وتُحسب تلاوتك"
+  "homeSignInTitle": "الحفظ والورد والإحصاءات",
+  "homeSignInHelp": "سجّل الدخول لتبدأ خطة حفظ، وتختار وردك اليومي، وتُحسب تلاوتك",
+  "lessonAyah": "{surah}: الآية {ayah}",
+  "@lessonAyah": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonAyahs": "{surah}: الآيات {from}–{to}",
+  "@lessonAyahs": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTitle": "مراجعة",
+  "reviewHint": "سمّعها من حفظك",
+  "planLesson": "الدرس {n}",
+  "@planLesson": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "listenHint": "استمع إلى {reciter} وتابع الآيات",
+  "@listenHint": {
+    "placeholders": {
+      "reciter": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatHint": "اضغط على الميكروفون وردّد الآيات والنص ظاهر: كل مرة تبلغ فيها آخرها تُحسب",
+  "reciteHint": "سمّع من حفظك والنص مخفي: تظهر الكلمات كما تتلوها",
+  "audioUnavailable": "صوت القارئ غير متاح بعد. تخطَّ الاستماع، أو حاول لاحقًا.",
+  "reviewDone": "راجعت {title}",
+  "@reviewDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonDone": "حفظت {title}",
+  "@lessonDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "stepListen": "استمع",
+  "stepRepeat": "ردّد",
+  "stepRecite": "سمّع",
+  "skipSteps": "تخطَّ إلى التسميع",
+  "countPass": "احسب مرة",
+  "peekCost": "اضغط على كلمة لتراها، وتنقص بها نجمة",
+  "wellDone": "أحسنت!",
+  "pointsN": "{count, plural, =1{نقطة واحدة} =2{نقطتان} few{{count} نقاط} other{{count} نقطة}}",
+  "@pointsN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeNew": "وسام جديد",
+  "badgesN": "{count, plural, =0{لا أوسمة بعد} =1{وسام واحد} =2{وسامان} few{{count} أوسمة} many{{count} وسامًا} other{{count} وسام}}",
+  "@badgesN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelN": "المستوى {n}",
+  "@levelN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "levelLabel": "المستوى",
+  "levelNext": "إلى المستوى التالي: {points}",
+  "@levelNext": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsHow": "نقطة لكل آية تتلوها كاملة، ونقاط لكل استماع وترديد، ولكل درس تحفظه ومراجعة تتمّها، وأكثر كلما زادت النجوم.",
+  "achievementsTitle": "إنجازاتك",
+  "badgesTitle": "الأوسمة",
+  "badgeEarned": "نلته يوم {date}",
+  "@badgeEarned": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeFirstLesson": "أول درس",
+  "badgeFirstLessonWhy": "أتممت درسك الأول",
+  "badgeTenLessons": "عشرة دروس",
+  "badgeTenLessonsWhy": "أتممت عشرة دروس",
+  "badgeFirstSurah": "سورة كاملة",
+  "badgeFirstSurahWhy": "حفظت سورة كاملة",
+  "badgeJuzAmma": "جزء عمّ",
+  "badgeJuzAmmaWhy": "حفظت جزء عمّ كله",
+  "badgeReviewer": "مراجِع",
+  "badgeReviewerWhy": "أتممت عشر مراجعات",
+  "badgeChallenge": "تحدٍّ",
+  "badgeChallengeWhy": "أتممت تحديًا في موعده",
+  "badgeStreak7": "أسبوع",
+  "badgeStreak7Why": "تلوت سبعة أيام متتالية",
+  "badgeStreak30": "شهر",
+  "badgeStreak30Why": "تلوت ثلاثين يومًا متتالية",
+  "badgePages100": "مئة صفحة",
+  "badgePages100Why": "تلوت مئة صفحة",
+  "badgeKhatma": "ختمة",
+  "badgeKhatmaWhy": "تلوت القرآن كله",
+  "plansTitle": "خطط الحفظ",
+  "plansSignIn": "سجّل الدخول لتبدأ خطة حفظ: تستمع إلى القارئ، وتردّد، ثم تسمّع غيبًا.",
+  "planStart": "ابدأ خطة حفظ",
+  "planStartHelp": "استمع إلى القارئ، ثم ردّد، ثم سمّع غيبًا",
+  "planNew": "خطة جديدة",
+  "planDelete": "حذف الخطة",
+  "planDeleteAsk": "حذف هذه الخطة وتقدّمها؟",
+  "planLessonsOf": "{done} من {total, plural, =1{درس واحد} =2{درسين} few{{total} دروس} many{{total} درسًا} other{{total} درس}}",
+  "@planLessonsOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "planLate": "فات موعدها",
+  "planDaysLeft": "{count, plural, =0{اليوم آخر يوم} =1{بقي يوم واحد} =2{بقي يومان} few{بقي {count} أيام} many{بقي {count} يومًا} other{بقي {count} يوم}}",
+  "@planDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planFinished": "أتممت الخطة كلها",
+  "planTodayDone": "أتممت درس اليوم",
+  "planContinue": "تابع الدرس",
+  "planBegin": "ابدأ الدرس",
+  "reviewsDue": "{count, plural, =1{مراجعة واحدة اليوم} =2{مراجعتان اليوم} few{{count} مراجعات اليوم} other{{count} مراجعة اليوم}}",
+  "@reviewsDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetJuzAmma": "جزء عمّ",
+  "presetJuzAmmaHelp": "من الناس إلى النبأ",
+  "presetMulkWeek": "سورة الملك في أسبوع",
+  "presetKahfMonth": "سورة الكهف في شهر",
+  "presetYasinWeeks": "سورة يس في أسبوعين",
+  "presetBaqara": "سورة البقرة",
+  "planReciter": "القارئ",
+  "planListens": "مرات الاستماع في كل درس",
+  "planRepeats": "مرات الترديد في كل درس",
+  "planReady": "خطط جاهزة",
+  "planOwn": "خطتك",
+  "planSurah": "السورة",
+  "planAyahsRange": "الآيات {from}–{to}",
+  "@planAyahsRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "planByAyahs": "آيات كل يوم",
+  "planByDays": "موعد للإتمام",
+  "planAyahsLabel": "آيات كل يوم",
+  "planDaysLabel": "أتمّها في (أيام)",
+  "planCreate": "ابدأ الخطة",
+  "planPerDay": "{count, plural, =1{آية واحدة كل يوم} =2{آيتان كل يوم} few{{count} آيات كل يوم} other{{count} آية كل يوم}}",
+  "@planPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planInDays": "{count, plural, =1{تحدٍّ: أتمّها في يوم} =2{تحدٍّ: أتمّها في يومين} few{تحدٍّ: أتمّها في {count} أيام} many{تحدٍّ: أتمّها في {count} يومًا} other{تحدٍّ: أتمّها في {count} يوم}}",
+  "@planInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
