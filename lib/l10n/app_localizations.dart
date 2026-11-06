@@ -272,6 +272,18 @@ abstract class AppLocalizations {
   /// **'ابحث عن سورة'**
   String get searchSurah;
 
+  /// No description provided for @searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم سورة أو رقم صفحة'**
+  String get searchHint;
+
+  /// No description provided for @goToPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى الصفحة {page}'**
+  String goToPage(int page);
+
   /// No description provided for @noSurahFound.
   ///
   /// In ar, this message translates to:

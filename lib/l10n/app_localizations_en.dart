@@ -107,6 +107,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchSurah => 'Search for a surah';
 
   @override
+  String get searchHint => 'A surah\'s name or a page number';
+
+  @override
+  String goToPage(int page) {
+    return 'Go to page $page';
+  }
+
+  @override
   String get noSurahFound => 'No surah with that name';
 
   @override

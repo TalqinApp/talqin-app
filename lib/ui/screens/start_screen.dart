@@ -41,7 +41,9 @@ class _StartScreenState extends State<StartScreen> {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final index = context.talqin.library.index!;
-    final q = _plain(_query);
+    final q = _plain(_query.replaceAllMapped(RegExp('[٠-٩]'), (m) => '${m[0]!.codeUnitAt(0) - 0x660}'));
+    final n = int.tryParse(q);
+    final page = n != null && n >= 1 && n <= index.pageCount ? n : null; // a number: that page too
     final surahs = [
       for (var s = 1; s <= index.surahCount; s++)
         if (q.isEmpty ||
@@ -99,13 +101,18 @@ class _StartScreenState extends State<StartScreen> {
                   onChanged: (v) => setState(() => _query = v),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: t.searchSurah,
+                    hintText: t.searchHint,
                     prefixIcon: const Icon(Icons.search_rounded),
                   ),
                 ),
               ),
             ),
-            if (surahs.isEmpty)
+            if (page != null)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                sliver: SliverToBoxAdapter(child: _PageRow(page: page, onTap: () => _go(index.pageFirst[page - 1]))),
+              ),
+            if (surahs.isEmpty && page == null)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(child: Text(t.noSurahFound, style: TextStyle(color: c.soft))),
@@ -141,6 +148,44 @@ class _StartScreenState extends State<StartScreen> {
       ),
     );
     if (word != null) _go(word);
+  }
+}
+
+/// A page by its number: the surahs on it and its juz.
+class _PageRow extends StatelessWidget {
+  final int page;
+  final VoidCallback onTap;
+  const _PageRow({required this.page, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final index = context.talqin.library.index!;
+    final first = index.pageFirst[page - 1], last = index.pageLast[page - 1];
+    final suras = {for (var w = first; w <= last; w++) index.q.sura[w]};
+    return SoftCard(
+      onTap: onTap,
+      borderColor: c.primary.withValues(alpha: 0.35),
+      child: Row(children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(14)),
+          child: Icon(Icons.auto_stories_rounded, color: c.primary, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.goToPage(page), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text)),
+            const SizedBox(height: 2),
+            Text('${suras.map(context.surahName).join(' · ')} · ${t.juzN(index.juzOf(first))}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.soft)),
+          ]),
+        ),
+        Icon(Icons.chevron_right_rounded, color: c.faint),
+      ]),
+    );
   }
 }
 

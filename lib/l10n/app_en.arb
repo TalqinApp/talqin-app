@@ -29,6 +29,8 @@
   "startAuto": "Found from your recitation",
   "startAutoHelp": "Start anywhere: your place is found after a few words.",
   "searchSurah": "Search for a surah",
+  "searchHint": "A surah's name or a page number",
+  "goToPage": "Go to page {page}",
   "noSurahFound": "No surah with that name",
   "ayahCount": "{count, plural, =1{1 ayah} other{{count} ayahs}}",
   "pageN": "Page {page}",

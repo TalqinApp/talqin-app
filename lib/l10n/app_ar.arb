@@ -39,6 +39,15 @@
   "startAuto": "تُحدَّد تلقائيًا من تلاوتك",
   "startAutoHelp": "ابدأ من أي موضع، وسيُعرف موضعك بعد بضع كلمات.",
   "searchSurah": "ابحث عن سورة",
+  "searchHint": "اسم سورة أو رقم صفحة",
+  "goToPage": "انتقل إلى الصفحة {page}",
+  "@goToPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "noSurahFound": "لا توجد سورة بهذا الاسم",
   "ayahCount": "{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} other{{count} آية}}",
   "@ayahCount": {
