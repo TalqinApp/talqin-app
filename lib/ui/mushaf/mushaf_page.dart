@@ -10,7 +10,6 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../data/library.dart';
 import '../../data/settings.dart';
-import '../../recite/recitation.dart';
 import '../theme.dart';
 import 'ornaments.dart';
 import 'words_block.dart';

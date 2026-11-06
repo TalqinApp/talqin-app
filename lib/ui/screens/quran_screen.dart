@@ -537,6 +537,20 @@ class _Banners extends StatelessWidget {
         child: Text(errorText(context, e, r.mode)),
       ));
     }
+    final there = r.elsewhere;
+    if (there != null) {
+      // heard in another surah: nothing moved; go there, or stay (asked again at the next phrase from there)
+      notes.add(Note(
+        key: const ValueKey('elsewhere'),
+        kind: NoteKind.warn,
+        icon: Icons.swap_horiz_rounded,
+        action: Wrap(spacing: 8, children: [
+          FilledButton.tonal(onPressed: r.goElsewhere, child: Text(t.goThere)),
+          TextButton(onPressed: r.stayHere, child: Text(t.stayHere)),
+        ]),
+        child: Text(t.elsewhereAsk(t.surahName(context.surahName(there.sura)), there.ayah == 0 ? 1 : there.ayah)),
+      ));
+    }
     final found = r.found;
     if (found != null && showFound) {
       final q = context.talqin.library.index!.q;

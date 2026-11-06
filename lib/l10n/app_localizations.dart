@@ -404,6 +404,24 @@ abstract class AppLocalizations {
   /// **'تعرّفنا على الموضع'**
   String get placeFound;
 
+  /// No description provided for @elsewhereAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوتك الآن من {surah}، الآية {ayah}. أتنتقل إليها؟'**
+  String elsewhereAsk(String surah, int ayah);
+
+  /// No description provided for @goThere.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل'**
+  String get goThere;
+
+  /// No description provided for @stayHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابقَ هنا'**
+  String get stayHere;
+
   /// No description provided for @placeGuess.
   ///
   /// In ar, this message translates to:

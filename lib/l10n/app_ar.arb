@@ -113,6 +113,19 @@
   "trackedByDevice": "يتابعك جهازك",
   "trackedByServer": "يتابعك الخادم",
   "placeFound": "تعرّفنا على الموضع",
+  "elsewhereAsk": "تلاوتك الآن من {surah}، الآية {ayah}. أتنتقل إليها؟",
+  "@elsewhereAsk": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "goThere": "انتقل",
+  "stayHere": "ابقَ هنا",
   "placeGuess": "الموضع المحتمل ({percent}%)، استمر في التلاوة…",
   "@placeGuess": {
     "placeholders": {

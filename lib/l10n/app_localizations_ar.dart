@@ -193,6 +193,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get placeFound => 'تعرّفنا على الموضع';
 
   @override
+  String elsewhereAsk(String surah, int ayah) {
+    return 'تلاوتك الآن من $surah، الآية $ayah. أتنتقل إليها؟';
+  }
+
+  @override
+  String get goThere => 'انتقل';
+
+  @override
+  String get stayHere => 'ابقَ هنا';
+
+  @override
   String placeGuess(int percent) {
     return 'الموضع المحتمل ($percent%)، استمر في التلاوة…';
   }

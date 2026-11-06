@@ -84,8 +84,8 @@ For testing on a phone:
   the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
   what came back. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
-  isolate. `steady.dart`: where the marker goes from what the tracker says (it waits before going back or jumping, so
-  it does not jump to an alike ayah and back). `audio.dart`: the microphone, the recording, playback.
+  isolate (the marker held steady, and the card asking to go to another surah heard in the recitation, come from
+  `talqin_tracker`). `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`).
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
