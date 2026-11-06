@@ -65,6 +65,7 @@ class Plan {
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
   final Map<int, (int, String)> reviews; // lesson -> (the next review's stage in reviewDays, its day)
   int listened = 0, repeated = 0; // the current lesson's steps so far
+  int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
   late final List<Lesson> lessons = lessonsOf(parts, perDay);
 
   Plan({
@@ -117,6 +118,7 @@ class Plan {
         'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'listened': listened,
         'repeated': repeated,
+        'updated': updated,
       };
 
   static Plan fromJson(Map<String, dynamic> j) => Plan(
@@ -137,7 +139,8 @@ class Plan {
         },
       )
         ..listened = j['listened'] as int? ?? 0
-        ..repeated = j['repeated'] as int? ?? 0;
+        ..repeated = j['repeated'] as int? ?? 0
+        ..updated = j['updated'] as int? ?? 0;
 }
 
 /// The ready plans: (id, its parts, ayahs a lesson, days to finish it in or null).
@@ -180,6 +183,7 @@ class Plans extends ChangeNotifier {
   int _points = 0; // from steps, lessons and reviews (each ayah recited whole adds its point apart: stats)
   int _reviews = 0;
   Map<String, String> _badges = {}; // badge -> the day it was earned
+  Map<String, int> _deleted = {}; // plans deleted -> when (so another phone's copy is not brought back)
   Future<void> _loading = Future.value();
   Future<void> _writing = Future.value(); // one write after another
 
@@ -206,6 +210,7 @@ class Plans extends ChangeNotifier {
     _plans = [];
     _points = _reviews = 0;
     _badges = {};
+    _deleted = {};
     notifyListeners();
     if (uid != null) _loading = _load(uid);
   }
@@ -216,14 +221,36 @@ class Plans extends ChangeNotifier {
       if (!await f.exists() || _uid != uid) return;
       final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
       if (_uid != uid) return;
-      _plans = [for (final p in j['plans'] as List) Plan.fromJson(p as Map<String, dynamic>)];
-      _points = j['points'] as int? ?? 0;
-      _reviews = j['reviews'] as int? ?? 0;
-      _badges = (j['badges'] as Map? ?? {}).cast<String, String>();
+      _take(j);
     } on Object catch (e) {
       debugPrint('plans: could not read: $e');
     }
     notifyListeners();
+  }
+
+  void _take(Map<String, dynamic> j) {
+    _plans = [for (final p in j['plans'] as List? ?? const []) Plan.fromJson(p as Map<String, dynamic>)];
+    _points = j['points'] as int? ?? 0;
+    _reviews = j['reviews'] as int? ?? 0;
+    _badges = (j['badges'] as Map? ?? {}).cast<String, String>();
+    _deleted = (j['deleted'] as Map? ?? {}).cast<String, int>();
+  }
+
+  /// All of it, as kept on the phone and on the server (sync.dart).
+  Map<String, dynamic> toDoc() => {
+        'plans': [for (final p in _plans) p.toJson()],
+        'points': _points,
+        'reviews': _reviews,
+        'badges': _badges,
+        'deleted': _deleted,
+      };
+
+  /// What the server had, merged with this phone's (sync.dart): kept as this phone's.
+  Future<void> applyDoc(Map<String, dynamic> doc) async {
+    if (_uid == null) return;
+    await _loading;
+    _take(doc);
+    await _save();
   }
 
   /// Kept on the phone, after any write going on (each writes all there is then).
@@ -240,12 +267,7 @@ class Plans extends ChangeNotifier {
       final f = await _file(uid);
       await f.parent.create(recursive: true);
       final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(jsonEncode({
-        'plans': [for (final p in _plans) p.toJson()],
-        'points': _points,
-        'reviews': _reviews,
-        'badges': _badges,
-      }), flush: true);
+      await tmp.writeAsString(jsonEncode(toDoc()), flush: true);
       await tmp.rename(f.path); // whole or not at all
     } on Object catch (e) {
       debugPrint('plans: could not keep: $e');
@@ -283,14 +305,17 @@ class Plans extends ChangeNotifier {
       repeats: repeats,
       started: today,
       deadline: days != null ? addDays(today, days - 1) : null,
-    );
+    )..updated = _now();
     _plans = [..._plans, p];
     await _save();
     return p;
   }
 
+  static int _now() => DateTime.now().millisecondsSinceEpoch;
+
   Future<void> remove(String id) async {
     _plans = [for (final p in _plans) if (p.id != id) p];
+    _deleted = {..._deleted, id: _now()};
     await _save();
   }
 
@@ -298,6 +323,7 @@ class Plans extends ChangeNotifier {
   Future<void> listened(Plan p) async {
     if (p.listened >= p.listens) return;
     p.listened++;
+    p.updated = _now();
     _points += 1;
     await _save();
   }
@@ -305,6 +331,7 @@ class Plans extends ChangeNotifier {
   /// The current lesson was repeated once more (with the text).
   Future<void> repeated(Plan p) async {
     p.repeated++;
+    p.updated = _now();
     _points += 2;
     await _save();
   }
@@ -313,6 +340,7 @@ class Plans extends ChangeNotifier {
   Future<void> skipSteps(Plan p) async {
     p.listened = p.listens;
     p.repeated = max(p.repeated, p.repeats);
+    p.updated = _now();
     await _save();
   }
 
@@ -323,6 +351,7 @@ class Plans extends ChangeNotifier {
     p.done[l.index] = (today, stars);
     p.reviews[l.index] = (0, addDays(today, reviewDays[0]));
     p.listened = p.repeated = 0;
+    p.updated = _now();
     _points += 20 + 5 * stars;
     final earned = _award(index, stats, today);
     await _save();
@@ -338,6 +367,7 @@ class Plans extends ChangeNotifier {
     } else {
       p.reviews.remove(l.index); // learned for good
     }
+    p.updated = _now();
     _reviews++;
     _points += 10 + 2 * stars;
     final earned = _award(index, stats, today);
@@ -403,6 +433,7 @@ class Plans extends ChangeNotifier {
       _plans = [];
       _points = _reviews = 0;
       _badges = {};
+      _deleted = {};
       notifyListeners();
     }
   }
@@ -412,4 +443,71 @@ class Plans extends ChangeNotifier {
     account.removeListener(_follow);
     super.dispose();
   }
+}
+
+/// Two copies of one plan as one: the lessons learned on either phone (each on its first day), each review at the
+/// further stage, and the rest (the current lesson's steps) from the later changed.
+Map<String, dynamic> _mergePlan(Map<String, dynamic> a, Map<String, dynamic> b) {
+  final later = (b['updated'] as int? ?? 0) > (a['updated'] as int? ?? 0) ? b : a;
+  final done = <String, List>{};
+  for (final m in [a['done'], b['done']]) {
+    for (final e in (m as Map? ?? {}).entries) {
+      final was = done[e.key];
+      if (was == null || ((e.value as List)[0] as String).compareTo(was[0] as String) < 0) done[e.key as String] = e.value as List;
+    }
+  }
+  final reviews = <String, List>{};
+  for (final m in [a['reviews'], b['reviews']]) {
+    for (final e in (m as Map? ?? {}).entries) {
+      final was = reviews[e.key];
+      if (was == null || ((e.value as List)[0] as int) > (was[0] as int)) reviews[e.key as String] = e.value as List;
+    }
+  }
+  // a lesson learned with no review left on a phone was reviewed for good there: it stays so
+  for (final m in [a, b]) {
+    for (final lesson in (m['done'] as Map? ?? {}).keys) {
+      if (!(m['reviews'] as Map? ?? {}).containsKey(lesson)) reviews.remove(lesson);
+    }
+  }
+  return {
+    ...later,
+    'done': done,
+    'reviews': reviews,
+    'updated': max(a['updated'] as int? ?? 0, b['updated'] as int? ?? 0),
+  };
+}
+
+/// Two copies of a reader's plans (this phone's and the server's) as one: each plan merged (a deleted one stays
+/// deleted unless changed after), the badges of both (each on its first day), the most points and reviews (each phone
+/// only adds to them).
+Map<String, dynamic> mergePlanDocs(Map<String, dynamic> a, Map<String, dynamic>? b) {
+  if (b == null) return a;
+  final deleted = <String, int>{};
+  for (final d in [a['deleted'], b['deleted']]) {
+    for (final e in (d as Map? ?? {}).entries) {
+      deleted[e.key as String] = max(deleted[e.key] ?? 0, e.value as int);
+    }
+  }
+  final plans = <String, Map<String, dynamic>>{};
+  for (final list in [a['plans'], b['plans']]) {
+    for (final p in (list as List? ?? const []).cast<Map<String, dynamic>>()) {
+      final id = p['id'] as String, now = plans[id];
+      plans[id] = now == null ? p : _mergePlan(now, p);
+    }
+  }
+  plans.removeWhere((id, p) => (deleted[id] ?? -1) >= (p['updated'] as int? ?? 0));
+  final badges = <String, String>{};
+  for (final m in [a['badges'], b['badges']]) {
+    for (final e in (m as Map? ?? {}).entries) {
+      final day = e.value as String, was = badges[e.key];
+      if (was == null || day.compareTo(was) < 0) badges[e.key as String] = day;
+    }
+  }
+  return {
+    'plans': plans.values.toList(),
+    'points': max(a['points'] as int? ?? 0, b['points'] as int? ?? 0),
+    'reviews': max(a['reviews'] as int? ?? 0, b['reviews'] as int? ?? 0),
+    'badges': badges,
+    'deleted': deleted,
+  };
 }

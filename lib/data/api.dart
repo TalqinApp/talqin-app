@@ -1,5 +1,5 @@
 // The Talqin API (talqin-api: docs/protocol.md): its addresses, JSON answers (with their ETag, so what the phone has
-// already is not sent again) and file downloads.
+// already is not sent again), file downloads, and the signed-in reader's requests (their progress: sync.dart).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -81,6 +81,24 @@ class Api {
     } on Object catch (e) {
       if (await part.exists()) await part.delete();
       throw ApiError('GET $path: $e');
+    }
+  }
+
+  /// A JSON request as the signed-in reader ([token]: their Firebase ID token): the answer's status and its JSON.
+  Future<(int, Object?)> send(String method, String path, {Object? body, String? token}) async {
+    try {
+      final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
+      req.headers.set(HttpHeaders.acceptEncodingHeader, 'gzip');
+      if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      if (body != null) {
+        req.headers.contentType = ContentType.json;
+        req.add(utf8.encode(jsonEncode(body)));
+      }
+      final res = await req.close().timeout(const Duration(seconds: 30));
+      final text = await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 60));
+      return (res.statusCode, text.isEmpty ? null : jsonDecode(text));
+    } on Object catch (e) {
+      throw ApiError('$method $path: $e');
     }
   }
 

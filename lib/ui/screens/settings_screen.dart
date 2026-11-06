@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/api.dart';
+import '../../data/settings.dart' show devBuild;
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/haptics.dart';
@@ -34,7 +35,7 @@ class SettingsScreen extends StatelessWidget {
               _Appearance(), // ignore: prefer_const_constructors
               _Reciting(), // ignore: prefer_const_constructors
               _Device(), // ignore: prefer_const_constructors
-              const _Server(),
+              if (devBuild) const _Server(), // the API's address: builds for trying only
               const _About(),
               const SizedBox(height: 18),
               const _Disclaimer(),

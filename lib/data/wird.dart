@@ -70,6 +70,7 @@ class Wird extends ChangeNotifier {
   WirdGoal? _goal;
   int? _remindAt; // minute of the day (null: no reminder)
   String _planned = ''; // the reminders last planned, not to plan the same again
+  int _updated = 0; // when the wird last changed (ms since 1970): of two phones' wirds, the later one is kept
 
   static const defaultRemindAt = 20 * 60; // 8 in the evening
 
@@ -113,14 +114,11 @@ class Wird extends ChangeNotifier {
     final uid = account.uid;
     if (uid == _uid) return;
     _uid = uid;
-    _goal = null;
-    _remindAt = null;
+    _take(null);
     final saved = uid == null ? null : settings.wirdOf(uid);
     if (saved != null) {
       try {
-        final j = jsonDecode(saved) as Map<String, dynamic>;
-        _goal = WirdGoal(WirdKind.values.byName(j['kind'] as String), j['amount'] as int);
-        _remindAt = j['remind'] as int?;
+        _take(jsonDecode(saved) as Map<String, dynamic>);
       } on Object catch (e) {
         debugPrint('wird: $e');
       }
@@ -129,11 +127,32 @@ class Wird extends ChangeNotifier {
     _plan();
   }
 
+  void _take(Map<String, dynamic>? j) {
+    final kind = j?['kind'] as String?;
+    _goal = kind == null ? null : WirdGoal(WirdKind.values.byName(kind), j!['amount'] as int);
+    _remindAt = _goal == null ? null : j!['remind'] as int?;
+    _updated = j?['updated'] as int? ?? 0;
+  }
+
+  /// The wird as kept on the phone and on the server (sync.dart); a stopped one too (so it stops on every phone).
+  Map<String, dynamic> toDoc() =>
+      {'kind': _goal?.kind.name, 'amount': _goal?.amount, 'remind': _remindAt, 'updated': _updated};
+
+  /// The server's wird when it changed later than this phone's (sync.dart).
+  void applyDoc(Map<String, dynamic> doc) {
+    final uid = _uid;
+    if (uid == null || (doc['updated'] as int? ?? 0) <= _updated) return;
+    _take(doc);
+    settings.setWirdOf(uid, jsonEncode(toDoc()));
+    notifyListeners();
+    _plan();
+  }
+
   void _save() {
     final uid = _uid;
     if (uid == null) return;
-    final g = _goal;
-    settings.setWirdOf(uid, g == null ? null : jsonEncode({'kind': g.kind.name, 'amount': g.amount, 'remind': _remindAt}));
+    _updated = DateTime.now().millisecondsSinceEpoch;
+    settings.setWirdOf(uid, jsonEncode(toDoc()));
     notifyListeners();
     _plan();
   }

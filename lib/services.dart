@@ -1,6 +1,6 @@
 // What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account,
-// what they recited, their daily wird with its reminders, and their memorization plans with the reciters' audio. Made
-// once at the start and handed down the widget tree.
+// what they recited, their daily wird with its reminders, their memorization plans with the reciters' audio, and the
+// copy of their progress on the server. Made once at the start and handed down the widget tree.
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -14,6 +14,7 @@ import 'data/reciters.dart';
 import 'data/reminders.dart';
 import 'data/settings.dart';
 import 'data/surah_names.dart';
+import 'data/sync.dart';
 import 'data/wird.dart';
 import 'recite/ear.dart';
 import 'recite/listen.dart';
@@ -31,12 +32,13 @@ class Services {
   final Plans plans;
   final AyahAudio audio;
   final ReciterPlayer player; // the reciters, on the Quran page and in the lessons
+  final Sync sync;
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
-      this.plans, this.audio)
-      : wird = Wird(settings, account, activity, library, reminders),
-        player = ReciterPlayer(audio) {
+      this.plans, this.audio, this.wird, this.sync)
+      : player = ReciterPlayer(audio) {
     recitation.onSession = activity.add; // each recitation, kept for the signed-in reader
+    account.beforeDelete = sync.forgetOnServer; // what the server keeps goes first
     // badges earned by reciting alone (a streak, pages), after each recitation
     activity.addListener(() {
       final index = library.index;
@@ -46,17 +48,29 @@ class Services {
       activity.forget(uid);
       wird.forget(uid);
       plans.forget(uid);
+      sync.forget(uid);
     };
   }
 
   /// Without [account], never signed in (the screen tests, which keep what the reader does in [dataDir]); without
-  /// [reminders], none are shown.
+  /// [reminders], none are shown; [sync] false: nothing copied to the server (the screen tests).
   factory Services(Settings settings, Library library, Ear ear, Recitation recitation,
-      {Account? account, Directory? dataDir, Reminders? reminders}) {
+      {Account? account, Directory? dataDir, Reminders? reminders, bool sync = true}) {
     final a = account ?? Account.off();
     Directory? sub(String name) => dataDir == null ? null : Directory('${dataDir.path}/$name');
-    return Services._(settings, library, ear, recitation, a, Activity(a, dir: sub('activity')),
-        reminders ?? Reminders.off(), Plans(a, dir: sub('plans')), AyahAudio(dir: sub('audio')));
+    final activity = Activity(a, dir: sub('activity'));
+    final rem = reminders ?? Reminders.off();
+    final plans = Plans(a, dir: sub('plans'));
+    final wird = Wird(settings, a, activity, library, rem);
+    final copy = Sync(
+        account: a,
+        activity: activity,
+        plans: plans,
+        wird: wird,
+        server: HttpSyncServer(() => library.api),
+        dir: sub('sync'),
+        enabled: sync);
+    return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird, copy);
   }
 
   static Future<Services> create() async {
@@ -70,6 +84,7 @@ class Services {
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
     reminders.start().then((_) => wird.replan()); // the notifications, while the texts load
+    AppLifecycleListener(onResume: () => sync.soon(Duration.zero)); // back in the app: copied again (kept by Flutter)
     _api = settings.api;
     library.addListener(_prepareEar);
     settings.addListener(_onSettings);

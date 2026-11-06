@@ -111,7 +111,7 @@ void main() {
       final settings = await Settings.load();
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
-      s = Services(settings, library, ear, Recitation(settings, library, ear), dataDir: Directory('${dir.path}/data'));
+      s = Services(settings, library, ear, Recitation(settings, library, ear), dataDir: Directory('${dir.path}/data'), sync: false);
       await library.open();
     });
     File('${activityDir.path}/debug.jsonl').writeAsStringSync(_weeks(s.library.index!)); // the signed-in test reader's

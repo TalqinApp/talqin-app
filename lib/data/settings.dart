@@ -1,5 +1,6 @@
 // The reader's choices, kept on the phone: language, theme, text size, vibration, on-device following, the API's
 // address, where they last stopped, and each account's daily wird.
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +10,10 @@ import 'reciters.dart';
 /// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
 /// `adb reverse tcp:8000 tcp:8000`).
 const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://core.talqin.app');
+
+/// A build for trying (`--dart-define=TALQIN_DEV=true`, or a debug build): the API's address can be changed in the
+/// settings. Other builds always use [defaultApi].
+const devBuild = bool.fromEnvironment('TALQIN_DEV') || kDebugMode;
 
 /// The riwayah to recite (`--dart-define=TALQIN_RIWAYAH=...`).
 const defaultRiwayah = String.fromEnvironment('TALQIN_RIWAYAH', defaultValue: 'warsh');
@@ -51,7 +56,7 @@ class Settings extends ChangeNotifier {
   bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);
 
-  String get api => _p.getString('api') ?? defaultApi;
+  String get api => devBuild ? _p.getString('api') ?? defaultApi : defaultApi;
   set api(String v) => _set('api', v.trim().replaceAll(RegExp(r'/+$'), ''));
 
   String get riwayah => _p.getString('riwayah') ?? defaultRiwayah;

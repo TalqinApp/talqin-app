@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- For now plain http is allowed, so phones reach an API on a computer of the local network (talqin-api started with
-     its network option). Once the API is online with https, set cleartextTrafficPermitted to false. -->
+<!-- https only, but for this computer through USB (adb reverse tcp:8000 tcp:8000): plain http to localhost, for
+     trying an API or audio served here. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
 </network-security-config>

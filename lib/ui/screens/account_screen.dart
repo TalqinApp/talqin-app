@@ -156,7 +156,8 @@ class AccountScreen extends StatelessWidget {
       if (await account.delete()) messenger.showSnackBar(SnackBar(content: Text(t.accountDeleted)));
     } on Object catch (e) {
       debugPrint('account: delete failed: $e');
-      messenger.showSnackBar(SnackBar(content: Text('${t.deleteFailed} (${Account.reason(e)})')));
+      messenger.showSnackBar(
+          SnackBar(content: Text(e is ServerKept ? t.deleteServerFailed : '${t.deleteFailed} (${Account.reason(e)})')));
     }
   }
 }

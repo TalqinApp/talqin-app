@@ -56,8 +56,15 @@ key's for debug builds (`./gradlew signingReport` in `android/`), and Google Pla
 upload (Play Console, Test and release, App integrity). iPhones will need `ios/Runner/GoogleService-Info.plist`, and
 Sign in with Apple beside Google.
 
-For now every build allows plain http, so phones reach an API on a computer of the local network. Once the API is
-online with https, set `cleartextTrafficPermitted` to false in `android/app/src/main/res/xml/network_security_config.xml`.
+Builds use https only, but for `localhost` (`network_security_config.xml`): to try an API or audio served by this
+computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. The API's address can be changed in the
+settings only in builds for trying (`--dart-define=TALQIN_DEV=true`, or debug builds); other builds always use
+`https://core.talqin.app`.
+
+Google Play: `flutter build appbundle --release` (`build/app/outputs/bundle/release/app-release.aab`). The version is
+in `pubspec.yaml` (and `appVersion` in `about_screen.dart`); its build number started at 3000, above the GitHub
+APKs'. The store's texts, answers and pictures are in `store/` (`store/listing.md`; the pictures from
+`flutter test tool/store_test.dart`).
 
 iPhone builds need a Mac with Xcode, or a cloud build service (Codemagic, GitHub Actions).
 
@@ -115,6 +122,12 @@ For testing on a phone:
   (ReciterPlayer, shared with the lessons) plays the files and tells the word being read, which the Mushaf page shows
   with its marker; the word times are `words/<sss>.json` beside the audio (the training repo's `word_times.py`: the
   streaming model hears each file, lined up with the ayah's sounds). Without them each word gets a share of the time.
+- The signed-in reader's progress on the server (`sync.dart`; talqin-api's `talqin/core/accounts.py`): the
+  recitations (each sent once, another phone's brought here), the plans and the wird (documents with a version: a
+  phone writes only over the version it read, else merges the newer one, plan by plan and lesson by lesson, and
+  writes again). Copied at sign-in, when the app comes back, and a few seconds after a change; quietly again later
+  without internet. Deleting the account deletes the server's copy first (`test/sync_test.dart`, and
+  `test/sync_server_test.dart` against the real API).
 - The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
   measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
   next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The

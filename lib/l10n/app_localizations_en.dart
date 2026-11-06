@@ -1278,4 +1278,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reciteFromHere => 'Recite from this word yourself';
+
+  @override
+  String get deleteServerFailed =>
+      'The server could not be reached to delete the progress it keeps, so nothing was deleted. Check your internet connection, then try again.';
 }

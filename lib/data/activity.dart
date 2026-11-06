@@ -170,6 +170,28 @@ class Activity extends ChangeNotifier {
     }
   }
 
+  /// Recitations from the server (made on another phone): kept, those this phone does not have. How many were new.
+  Future<int> addAll(Iterable<Session> more) async {
+    final uid = _uid;
+    if (uid == null) return 0;
+    await _loading;
+    if (_uid != uid) return 0;
+    final have = {for (final s in _sessions) s.id};
+    final fresh = [for (final s in more) if (have.add(s.id)) s];
+    if (fresh.isEmpty) return 0;
+    _sessions = [..._sessions, ...fresh];
+    _version++;
+    notifyListeners();
+    try {
+      final f = await _file(uid);
+      await f.parent.create(recursive: true);
+      await f.writeAsString([for (final s in fresh) '${jsonEncode(s.toJson())}\n'].join(), mode: FileMode.append, flush: true);
+    } on Object catch (e) {
+      debugPrint('activity: could not keep recitations: $e');
+    }
+    return fresh.length;
+  }
+
   /// The account [uid] was deleted: its recitations on this phone go too.
   Future<void> forget(String uid) async {
     try {

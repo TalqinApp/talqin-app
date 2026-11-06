@@ -1304,4 +1304,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reciteFromHere => 'اتلُ أنت من هذه الكلمة';
+
+  @override
+  String get deleteServerFailed =>
+      'تعذّر الوصول إلى الخادم لحذف ما حُفظ فيه من تقدّمك، فلم يُحذف شيء. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
 }

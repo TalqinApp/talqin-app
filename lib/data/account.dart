@@ -14,6 +14,7 @@ class Account extends ChangeNotifier {
   (String, String)? _fake; // screen tests: a name and an email, as if signed in
   bool busy = false; // signing in, or deleting
   void Function(String uid)? onDeleted; // what is kept for the account on this phone goes with it
+  Future<bool> Function()? beforeDelete; // what is kept on the server goes first (false: it could not)
   bool _googleReady = false;
   StreamSubscription<User?>? _sub;
 
@@ -46,6 +47,17 @@ class Account extends ChangeNotifier {
   String? get email => _fake?.$2 ?? _user?.email;
   String? get photo => _user?.photoURL;
   String? get uid => _fake != null ? 'debug' : _user?.uid;
+
+  /// The reader's Firebase ID token, for the server (renewed when old); null when signed out.
+  Future<String?> token() async {
+    if (_fake != null) return 'debug';
+    try {
+      return await _user?.getIdToken();
+    } on Object catch (e) {
+      debugPrint('account: token: $e');
+      return null;
+    }
+  }
 
   /// For the screen pictures: signed in as a name and an email, or signed out (null).
   @visibleForTesting
@@ -95,6 +107,7 @@ class Account extends ChangeNotifier {
 
   /// What went wrong, in a word, for the message the reader sees (and can tell us).
   static String reason(Object e) => switch (e) {
+        ServerKept() => 'server',
         GoogleSignInException(:final code) => code.name,
         FirebaseException(:final code) => code,
         _ => e.runtimeType.toString(),
@@ -120,6 +133,13 @@ class Account extends ChangeNotifier {
     busy = true;
     notifyListeners();
     try {
+      // Firebase deletes only after a recent sign-in: asked first, so that nothing is deleted when the reader
+      // closes Google's picker; then what the server keeps, then the account
+      final last = u.metadata.lastSignInTime;
+      if (last == null || DateTime.now().difference(last) > const Duration(minutes: 4)) {
+        await u.reauthenticateWithCredential(await _googleCredential());
+      }
+      if (beforeDelete != null && !await beforeDelete!()) throw const ServerKept();
       try {
         await u.delete();
       } on FirebaseAuthException catch (e) {
@@ -149,4 +169,9 @@ class Account extends ChangeNotifier {
     _sub?.cancel();
     super.dispose();
   }
+}
+
+/// The server could not be reached to delete what it keeps for the account: nothing was deleted.
+class ServerKept implements Exception {
+  const ServerKept();
 }

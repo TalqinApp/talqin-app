@@ -2119,6 +2119,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتلُ أنت من هذه الكلمة'**
   String get reciteFromHere;
+
+  /// No description provided for @deleteServerFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الوصول إلى الخادم لحذف ما حُفظ فيه من تقدّمك، فلم يُحذف شيء. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get deleteServerFailed;
 }
 
 class _AppLocalizationsDelegate

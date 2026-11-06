@@ -336,5 +336,6 @@
   "listenAyah": "Listen to the ayah",
   "listenBasmala": "Listen to the basmala",
   "listenFromHere": "Listen from here",
-  "reciteFromHere": "Recite from this word yourself"
+  "reciteFromHere": "Recite from this word yourself",
+  "deleteServerFailed": "The server could not be reached to delete the progress it keeps, so nothing was deleted. Check your internet connection, then try again."
 }

@@ -1,0 +1,122 @@
+# Google Play: the listing and the Console's answers
+
+Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature_graphic.png` (1024×500),
+`screenshots/ar/` and `screenshots/en/` (1080×1920, 8 each). The app bundle: `flutter build appbundle --release`
+(`build/app/outputs/bundle/release/app-release.aab`).
+
+## The app
+
+- Name (30 at most): **Talqin - تلقين**
+- Default language: Arabic (ar); a translation: English (en-US)
+- App or game: App. Free.
+- Category: Education. Contact: your email; website: https://talqin.app
+- Privacy policy: https://talqin.app/terms (with the app's part added)
+
+## Short description (80 at most)
+
+- ar: تتبّع تلاوتك كلمة بكلمة، واحفظ القرآن برواية ورش مع خطط ومراجعات
+- en: Follows your Quran recitation word by word, and helps you memorize it (Warsh)
+
+## Full description
+
+### ar
+
+تلقين يتابع تلاوتك للقرآن الكريم كلمة بكلمة برواية ورش عن نافع، ويعينك على الحفظ والمراجعة.
+
+● تتبّع التلاوة كلمة بكلمة
+اضغط على الميكروفون واتلُ: تتقدّم العلامة على الكلمات التي تتلوها، وتُقلب الصفحات وحدها. يعمل على هاتفك نفسه في أغلب الأجهزة، دون إنترنت بعد تنزيل نموذجه مرة واحدة.
+
+● ابحث عن آية بتلاوتها
+اتلُ شيئًا من الآية، ويجد تلقين موضعها في المصحف.
+
+● استمع إلى القرّاء
+اضغط على أي آية لتسمعها بصوت الشيخ محمود خليل الحصري أو الشيخ عبد الباسط عبد الصمد، والكلمات تضيء كلمةً كلمة.
+
+● خطط الحفظ
+خطة جاهزة (جزء عمّ، سورة الملك في أسبوع، الكهف في شهر...) أو خطتك أنت. في كل درس: تستمع إلى القارئ، ثم تردّد والنص ظاهر (ويحسب تلقين كل مرة وحده)، ثم تسمّع من حفظك والنص مخفي. وتعود الدروس للمراجعة بعد يوم، ثم 3 و7 و14 و30 يومًا.
+
+● وردك اليومي
+هدفك كل يوم: دقائق أو صفحات أو آيات، مع تذكير في الوقت الذي تختاره، لا يصلك إن أتممت وردك.
+
+● إحصاءاتك
+أيام المواظبة، ووقت التلاوة، والصفحات والآيات، وما تلوته من القرآن، مع النقاط والمستويات والأوسمة.
+
+● حساب اختياري
+التلاوة والبحث والاستماع كلها دون حساب. سجّل الدخول بحساب Google لتُحفظ خططك وإحصاءاتك.
+
+● مصحف ورش
+بخط مجمع الملك فهد لطباعة المصحف الشريف، بالعربية والإنجليزية، في الوضع الفاتح والداكن.
+
+قريبًا: كشف الأخطاء في التلاوة.
+
+تنبيه: تلقين يعتمد على الذكاء الاصطناعي وقد يخطئ، ولا يغني عن التلقّي من شيخ متقن.
+
+### en
+
+Talqin follows your Quran recitation word by word, in the riwayah of Warsh from Nafi', and helps you memorize and review.
+
+● Follow your recitation word by word
+Press the microphone and recite: the marker moves along the words you recite, and the pages turn by themselves. On most phones it runs on the phone itself, without internet once its model is downloaded.
+
+● Find an ayah by reciting it
+Recite part of an ayah, and Talqin finds where it is in the Mushaf.
+
+● Listen to reciters
+Tap any ayah to hear it from Sheikh Mahmoud Khalil Al-Hussary or Sheikh Abdulbasit Abdulsamad, its words lit one by one.
+
+● Memorization plans
+A ready plan (Juz Amma, Al-Mulk in a week, Al-Kahf in a month...) or your own. Each lesson: listen to the reciter, repeat with the text showing (Talqin counts each time by itself), then recite from memory with the text hidden. Lessons come back for review after a day, then 3, 7, 14 and 30 days.
+
+● Your daily wird
+A goal for each day, in minutes, pages or ayahs, with a reminder at the time you choose, skipped when your wird is done.
+
+● Your statistics
+Your streak of days, reciting time, pages and ayahs, how much of the Quran you have recited, with points, levels and badges.
+
+● An optional account
+Reciting, finding and listening all work without an account. Sign in with Google to keep your plans and statistics.
+
+● The Warsh Mushaf
+In the King Fahd Complex's script, in Arabic and English, light and dark.
+
+Coming soon: mistake detection.
+
+Note: Talqin relies on AI and can be wrong; it does not replace learning from a qualified teacher.
+
+(Once the server keeps the progress: add "and find them on any phone" / «وتجدها على أي هاتف» to the account part.)
+
+## Release notes (the closed test)
+
+- ar: النسخة الأولى للتجربة: تتبّع التلاوة، والبحث عن آية، والاستماع إلى القرّاء، وخطط الحفظ، والورد اليومي، والإحصاءات. أخبرنا بما يحتاج إلى إصلاح.
+- en: The first test version: following, finding an ayah, listening to reciters, memorization plans, the daily wird and statistics. Tell us what needs fixing.
+
+## App content (Policy, App content)
+
+- **App access**: all functionality is available without special access. Note for reviewers: "Signing in is
+  optional (Google sign-in, any Google account); it adds memorization plans, the daily wird and statistics. Reciting
+  needs the microphone."
+- **Ads**: no ads.
+- **Content rating**: category Reference/Education; answer no to every question: rated for everyone.
+- **Target audience**: 13 and over (13–15, 16–17, 18+). Under 13 would bring the Families policy's rules.
+- **News app**: no. **Government app**: no. **Financial features**: none. **Health**: none.
+- **Data safety**:
+  - Collects or shares user data: yes. Encrypted in transit: yes (https only). A way to ask for deletion: yes
+    (in the app: Account, Delete account; or by email, as the privacy page says).
+  - **Personal info, Name; Email address; User IDs**: collected, not shared, optional (only when signing in), for
+    *Account management*. (Google sign-in through Firebase Authentication; the server keeps the account id only.)
+  - **Audio, Voice or sound recordings**: collected, not shared, processed ephemerally (not stored), optional, for
+    *App functionality*: only on phones too slow to follow by themselves, the recitation goes to the server to be
+    followed.
+  - **App activity, Other actions**: collected, not shared, optional (only when signed in), for *App functionality*:
+    the recitations, plans and wird kept with the account on the server (once the server keeps them).
+  - Nothing else: no location, contacts, photos, files, analytics, crash logs or device ids.
+
+## The first upload
+
+1. Testing, Closed testing: a track, its testers (the 12 emails), the app bundle, the release notes; then "Review
+   release" and roll out. Testers join by the link the Console gives, then install from Play.
+2. App signing (asked at the first upload): let Google create the app signing key (recommended: the upload key can
+   be replaced if lost). Then copy Play's app signing SHA-1 (Test and release, App integrity) into Firebase (Project
+   settings, the Android app, Add fingerprint), or Google sign-in fails in the Play build.
+   (Phones with the GitHub APK must uninstall it before installing from Play: the signing keys differ.)
+3. After 14 days with 12 testers: apply for production (Dashboard).
