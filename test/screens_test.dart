@@ -7,6 +7,7 @@
 //   memorize_events.json and follow_events.json: [{from: "server" | "device", msg: <a message>}])
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:talqin/app.dart';
+import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
@@ -45,6 +47,40 @@ List<(bool, Message)> _events(String name) {
   ];
 }
 
+/// A reader's last 8 weeks, for the statistics' pictures: Al-Baqarah a few ayahs a day (with yesterday's again),
+/// short surahs of Juz Amma some days, some days missed, and today.
+String _weeks(QuranIndex index) {
+  final r = Random(7), q = index.q, now = DateTime.now();
+  final lines = <String>[];
+  var at = index.firstWord(2, 1)!;
+  int ayahsFrom(int w, int n) {
+    while (n > 0 && w < index.length) {
+      final (s, a) = (q.sura[w], q.ayah[w]);
+      while (w < index.length && q.sura[w] == s && q.ayah[w] == a) {
+        w++;
+      }
+      n--;
+    }
+    return w;
+  }
+
+  for (var i = 55; i >= 0; i--) {
+    if (i > 9 && r.nextDouble() < 0.3) continue;
+    final day = DateTime(now.year, now.month, now.day - i, 7 + r.nextInt(14));
+    final end = ayahsFrom(at, 3 + r.nextInt(12));
+    final words = [for (var w = max(0, at - 60); w < end; w++) w]; // with the end of yesterday's again
+    lines.add(jsonEncode(Session.of(day, 'follow', 'warsh', words.length * (0.9 + r.nextDouble() * 0.5), words).toJson()));
+    at = end;
+    if (r.nextDouble() < 0.35) {
+      final sura = 78 + r.nextInt(37);
+      final w0 = index.startWord(sura, 1)!;
+      final short = [for (var w = w0; w < index.length && q.sura[w] == sura; w++) w];
+      lines.add(jsonEncode(Session.of(day.add(const Duration(hours: 2)), 'follow', 'warsh', short.length * 1.1, short).toJson()));
+    }
+  }
+  return '${lines.join('\n')}\n';
+}
+
 void main() {
   testWidgets('every screen draws', (tester) async {
     final flutter = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
@@ -65,13 +101,15 @@ void main() {
     }
 
     late Services s;
+    final activityDir = Directory('${dir.path}/activity')..createSync();
     await tester.runAsync(() async {
       final settings = await Settings.load();
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
-      s = Services(settings, library, ear, Recitation(settings, library, ear));
+      s = Services(settings, library, ear, Recitation(settings, library, ear), activityDir: activityDir);
       await library.open();
     });
+    File('${activityDir.path}/debug.jsonl').writeAsStringSync(_weeks(s.library.index!)); // the signed-in test reader's
     expect(s.library.state, LibraryState.ready);
     // a server that checks mistakes, to show every screen (the production server cannot yet: the app says so)
     s.library.info = RiwayahInfo.fromJson({...s.library.info!.toJson(), 'mistakes': true});
@@ -212,7 +250,11 @@ void main() {
       router.go('/account');
       await tester.pump(const Duration(seconds: 1));
       await take('10_account_$tag');
-      s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
+      await tester.runAsync(() async {
+        // signed in: the reader's recitations are read from the file (real reading, outside the test's own clock)
+        s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
+        await s.activity.ready;
+      });
       await tester.pump(const Duration(seconds: 1));
       await take('10b_account_in_$tag');
       router.go('/');
@@ -221,7 +263,18 @@ void main() {
       router.go('/settings');
       await tester.pump(const Duration(seconds: 1));
       await take('10d_settings_signed_in_$tag');
+
+      // the statistics, from the test reader's weeks; then a guest's
+      router.go('/stats');
+      await tester.pump(const Duration(seconds: 1));
+      await take('11_stats_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -700));
+      await take('11b_stats_more_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await take('11c_stats_end_$tag');
       s.account.debugProfile = null;
+      await tester.pump(const Duration(seconds: 1));
+      await take('11d_stats_guest_$tag');
     }
     router.go('/');
     await tester.pump(const Duration(seconds: 1));

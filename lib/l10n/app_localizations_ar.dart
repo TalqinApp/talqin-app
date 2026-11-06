@@ -55,9 +55,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeSoonWird => 'وردك اليومي مع تذكير';
 
   @override
-  String get homeSoonStats => 'إحصاءاتك وأيام مواظبتك';
-
-  @override
   String get comingSoon => 'قريبًا';
 
   @override
@@ -691,4 +688,125 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyHelp => 'ما يجمعه تلقين وما يفعل به، على موقعه';
+
+  @override
+  String get statsTitle => 'إحصاءاتك';
+
+  @override
+  String get statsSignIn =>
+      'سجّل الدخول لتُحسب تلاوتك: الوقت والآيات وأيام مواظبتك.';
+
+  @override
+  String streakCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم على التوالي',
+      many: 'يومًا على التوالي',
+      few: 'أيام على التوالي',
+      two: 'يومان على التوالي',
+      one: 'يوم على التوالي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم على التوالي',
+      many: '$count يومًا على التوالي',
+      few: '$count أيام على التوالي',
+      two: 'يومان على التوالي',
+      one: 'يوم واحد على التوالي',
+      zero: 'ابدأ سلسلتك اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakBest(int count) {
+    return 'الأطول: $count';
+  }
+
+  @override
+  String get streakDone => 'حُسب اليوم في سلسلتك';
+
+  @override
+  String get streakKeep => 'اتلُ آية كاملة اليوم لتبقى سلسلتك';
+
+  @override
+  String get streakStart => 'اتلُ آية كاملة لتبدأ سلسلتك';
+
+  @override
+  String get statsToday => 'اليوم';
+
+  @override
+  String get statsTime => 'الوقت';
+
+  @override
+  String get statsAyahs => 'الآيات';
+
+  @override
+  String get statsWords => 'الكلمات';
+
+  @override
+  String get statsDays => 'أيام التلاوة';
+
+  @override
+  String get statsWeek => 'آخر 7 أيام';
+
+  @override
+  String statsWeekTotal(String time) {
+    return 'المجموع $time';
+  }
+
+  @override
+  String get statsCalendar => 'أيام تلاوتك';
+
+  @override
+  String get statsLess => 'أقل';
+
+  @override
+  String get statsMore => 'أكثر';
+
+  @override
+  String get statsQuran => 'ما تلوته من القرآن';
+
+  @override
+  String statsCoverageWords(String words, String total) {
+    return '$words من $total كلمة';
+  }
+
+  @override
+  String get statsJuzHelp => 'الأجزاء: يشتدّ لون الجزء كلما تلوت منه أكثر';
+
+  @override
+  String statsJuzN(int juz, String percent) {
+    return 'الجزء $juz: $percent% منه';
+  }
+
+  @override
+  String get statsTotal => 'منذ أن بدأت';
+
+  @override
+  String get statsHow =>
+      'تُحسب الآية حين تتلوها كاملة في يوم واحد، والوقتُ هو المقاطع التي سمعها تلقين والوقفات القصيرة بينها. ويدخل اليوم في سلسلتك حين تتلو فيه آية كاملة على الأقل. تُحفظ على هاتفك مع حسابك.';
+
+  @override
+  String durationM(int m) {
+    return '$m د';
+  }
+
+  @override
+  String durationHM(int h, int m) {
+    return '$h س $m د';
+  }
+
+  @override
+  String get keepStats => 'إحصاءاتك وأيام مواظبتك';
+
+  @override
+  String get statsSignInShort => 'سجّل الدخول لتُحسب أيام تلاوتك';
 }

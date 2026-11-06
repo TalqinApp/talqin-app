@@ -13,6 +13,7 @@ class Account extends ChangeNotifier {
   User? _user;
   (String, String)? _fake; // screen tests: a name and an email, as if signed in
   bool busy = false; // signing in, or deleting
+  void Function(String uid)? onDeleted; // what is kept for the account on this phone goes with it
   bool _googleReady = false;
   StreamSubscription<User?>? _sub;
 
@@ -44,7 +45,7 @@ class Account extends ChangeNotifier {
   String? get name => _fake?.$1 ?? _user?.displayName;
   String? get email => _fake?.$2 ?? _user?.email;
   String? get photo => _user?.photoURL;
-  String? get uid => _user?.uid;
+  String? get uid => _fake != null ? 'debug' : _user?.uid;
 
   /// For the screen pictures: signed in as a name and an email, or signed out (null).
   @visibleForTesting
@@ -115,6 +116,7 @@ class Account extends ChangeNotifier {
   Future<bool> delete() async {
     final u = available ? FirebaseAuth.instance.currentUser : null;
     if (u == null || busy) return false;
+    final uid = u.uid;
     busy = true;
     notifyListeners();
     try {
@@ -131,6 +133,7 @@ class Account extends ChangeNotifier {
       } on Object catch (e) {
         debugPrint('account: google disconnect: $e');
       }
+      onDeleted?.call(uid);
       return true;
     } on GoogleSignInException catch (e) {
       if (_closed(e)) return false;

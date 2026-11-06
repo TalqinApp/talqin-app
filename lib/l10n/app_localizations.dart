@@ -188,12 +188,6 @@ abstract class AppLocalizations {
   /// **'وردك اليومي مع تذكير'**
   String get homeSoonWird;
 
-  /// No description provided for @homeSoonStats.
-  ///
-  /// In ar, this message translates to:
-  /// **'إحصاءاتك وأيام مواظبتك'**
-  String get homeSoonStats;
-
   /// No description provided for @comingSoon.
   ///
   /// In ar, this message translates to:
@@ -1303,6 +1297,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما يجمعه تلقين وما يفعل به، على موقعه'**
   String get privacyHelp;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصاءاتك'**
+  String get statsTitle;
+
+  /// No description provided for @statsSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتُحسب تلاوتك: الوقت والآيات وأيام مواظبتك.'**
+  String get statsSignIn;
+
+  /// No description provided for @streakCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم على التوالي} =2{يومان على التوالي} few{أيام على التوالي} many{يومًا على التوالي} other{يوم على التوالي}}'**
+  String streakCaption(int count);
+
+  /// No description provided for @streakDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{ابدأ سلسلتك اليوم} =1{يوم واحد على التوالي} =2{يومان على التوالي} few{{count} أيام على التوالي} many{{count} يومًا على التوالي} other{{count} يوم على التوالي}}'**
+  String streakDays(int count);
+
+  /// No description provided for @streakBest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطول: {count}'**
+  String streakBest(int count);
+
+  /// No description provided for @streakDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُسب اليوم في سلسلتك'**
+  String get streakDone;
+
+  /// No description provided for @streakKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ آية كاملة اليوم لتبقى سلسلتك'**
+  String get streakKeep;
+
+  /// No description provided for @streakStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ آية كاملة لتبدأ سلسلتك'**
+  String get streakStart;
+
+  /// No description provided for @statsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get statsToday;
+
+  /// No description provided for @statsTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get statsTime;
+
+  /// No description provided for @statsAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات'**
+  String get statsAyahs;
+
+  /// No description provided for @statsWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات'**
+  String get statsWords;
+
+  /// No description provided for @statsDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام التلاوة'**
+  String get statsDays;
+
+  /// No description provided for @statsWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get statsWeek;
+
+  /// No description provided for @statsWeekTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع {time}'**
+  String statsWeekTotal(String time);
+
+  /// No description provided for @statsCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام تلاوتك'**
+  String get statsCalendar;
+
+  /// No description provided for @statsLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل'**
+  String get statsLess;
+
+  /// No description provided for @statsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر'**
+  String get statsMore;
+
+  /// No description provided for @statsQuran.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تلوته من القرآن'**
+  String get statsQuran;
+
+  /// No description provided for @statsCoverageWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'{words} من {total} كلمة'**
+  String statsCoverageWords(String words, String total);
+
+  /// No description provided for @statsJuzHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء: يشتدّ لون الجزء كلما تلوت منه أكثر'**
+  String get statsJuzHelp;
+
+  /// No description provided for @statsJuzN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {juz}: {percent}% منه'**
+  String statsJuzN(int juz, String percent);
+
+  /// No description provided for @statsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'منذ أن بدأت'**
+  String get statsTotal;
+
+  /// No description provided for @statsHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحسب الآية حين تتلوها كاملة في يوم واحد، والوقتُ هو المقاطع التي سمعها تلقين والوقفات القصيرة بينها. ويدخل اليوم في سلسلتك حين تتلو فيه آية كاملة على الأقل. تُحفظ على هاتفك مع حسابك.'**
+  String get statsHow;
+
+  /// No description provided for @durationM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{m} د'**
+  String durationM(int m);
+
+  /// No description provided for @durationHM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{h} س {m} د'**
+  String durationHM(int h, int m);
+
+  /// No description provided for @keepStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصاءاتك وأيام مواظبتك'**
+  String get keepStats;
+
+  /// No description provided for @statsSignInShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتُحسب أيام تلاوتك'**
+  String get statsSignInShort;
 }
 
 class _AppLocalizationsDelegate

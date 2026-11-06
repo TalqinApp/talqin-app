@@ -15,6 +15,7 @@ import 'ui/screens/home_screen.dart';
 import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
+import 'ui/screens/stats_screen.dart';
 import 'ui/screens/welcome_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets/basmala_loader.dart';
@@ -84,6 +85,7 @@ final router = GoRouter(
                 _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
         GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
         GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
+        GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
           GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),

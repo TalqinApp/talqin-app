@@ -1,0 +1,163 @@
+// The reader's statistics: the streak of days, today, the last 7 days, the calendar of days recited, how much of the
+// Quran they have recited, and everything since they started. For a signed-in reader only (a guest is asked to sign
+// in). Worked out from the recitations kept on the phone (data/stats.dart).
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../data/stats.dart';
+import '../../l10n/app_localizations.dart';
+import '../../services.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/stats_charts.dart';
+
+class StatsScreen extends StatelessWidget {
+  const StatsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(t.statsTitle)),
+        body: ListenableBuilder(
+          listenable: Listenable.merge([s.account, s.activity, s.library]),
+          builder: (context, _) {
+            final index = s.library.index;
+            if (!s.account.signedIn) return const _SignInFirst();
+            if (index == null) return const SizedBox.shrink();
+            final st = s.activity.stats(index, s.library.riwayah);
+            return ListView(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                StreakCard(stats: st),
+                SectionLabel(t.statsToday),
+                _Numbers([
+                  (t.statsTime, duration(t, st.day(st.today).seconds)),
+                  (t.statsAyahs, grouped(st.day(st.today).ayahs)),
+                  (t.statsWords, grouped(st.day(st.today).words)),
+                ]),
+                SectionLabel(t.statsWeek),
+                SoftCard(child: WeekBars(stats: st)),
+                SectionLabel(t.statsCalendar),
+                SoftCard(child: DayGrid(stats: st)),
+                SectionLabel(t.statsQuran),
+                SoftCard(child: Coverage(stats: st)),
+                SectionLabel(t.statsTotal),
+                _Numbers([(t.statsTime, duration(t, st.seconds)), (t.statsDays, grouped(st.activeDays))]),
+                const SizedBox(height: 10),
+                _Numbers([(t.statsAyahs, grouped(st.ayahs)), (t.statsWords, grouped(st.words))]),
+                const SizedBox(height: 16),
+                Note(kind: NoteKind.info, child: Text(t.statsHow)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Numbers side by side, each with its name.
+class _Numbers extends StatelessWidget {
+  final List<(String, String)> items;
+  const _Numbers(this.items);
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(child: StatTile(label: items[i].$1, value: items[i].$2)),
+          ],
+        ]),
+      );
+}
+
+/// A guest: statistics come with an account.
+class _SignInFirst extends StatelessWidget {
+  const _SignInFirst();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
+            child: Icon(Icons.insights_rounded, size: 44, color: c.primary),
+          ),
+          const SizedBox(height: 18),
+          Text(t.statsTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22, color: c.text)),
+          const SizedBox(height: 8),
+          Text(t.statsSignIn, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
+          const SizedBox(height: 22),
+          FilledButton.icon(
+            onPressed: () => context.push('/account'),
+            icon: const Icon(Icons.person_rounded),
+            label: Text(t.signIn),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// On the dashboard: the streak and today's reciting, to the statistics (or, for a guest, why to sign in).
+class StatsSummary extends StatelessWidget {
+  const StatsSummary({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.account, s.activity]),
+      builder: (context, _) {
+        final index = s.library.index;
+        final Stats? st = s.account.signedIn && index != null ? s.activity.stats(index, s.library.riwayah) : null;
+        final lit = (st?.streak ?? 0) > 0;
+        return SoftCard(
+          onTap: () => context.push(st == null ? '/account' : '/stats'),
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: st == null ? c.primarySoft : (lit ? c.warnBg : c.cardHigh),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Icon(st == null ? Icons.insights_rounded : Icons.local_fire_department_rounded,
+                  color: st == null ? c.primary : (lit ? c.warnIcon : c.faint), size: 26),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(st == null ? t.keepStats : t.streakDays(st.streak),
+                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
+                const SizedBox(height: 3),
+                Text(
+                    st == null
+                        ? t.statsSignInShort
+                        : '${t.statsToday}: ${duration(t, st.day(st.today).seconds)} · ${t.ayahCount(st.day(st.today).ayahs)}',
+                    style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: c.faint),
+          ]),
+        );
+      },
+    );
+  }
+}

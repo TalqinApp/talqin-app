@@ -56,9 +56,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSoonWird => 'Your daily wird, with reminders';
 
   @override
-  String get homeSoonStats => 'Your statistics and streaks';
-
-  @override
   String get comingSoon => 'Soon';
 
   @override
@@ -700,4 +697,119 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyHelp =>
       'What Talqin collects and what it does with it, on its website';
+
+  @override
+  String get statsTitle => 'Your statistics';
+
+  @override
+  String get statsSignIn =>
+      'Sign in to have your recitation counted: the time, the ayahs and your streak of days.';
+
+  @override
+  String streakCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days in a row',
+      one: 'day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+      zero: 'Start your streak today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakBest(int count) {
+    return 'Longest: $count';
+  }
+
+  @override
+  String get streakDone => 'Today counts in your streak';
+
+  @override
+  String get streakKeep => 'Recite one whole ayah today to keep your streak';
+
+  @override
+  String get streakStart => 'Recite one whole ayah to start your streak';
+
+  @override
+  String get statsToday => 'Today';
+
+  @override
+  String get statsTime => 'Time';
+
+  @override
+  String get statsAyahs => 'Ayahs';
+
+  @override
+  String get statsWords => 'Words';
+
+  @override
+  String get statsDays => 'Days of recitation';
+
+  @override
+  String get statsWeek => 'Last 7 days';
+
+  @override
+  String statsWeekTotal(String time) {
+    return 'Total $time';
+  }
+
+  @override
+  String get statsCalendar => 'Your days of recitation';
+
+  @override
+  String get statsLess => 'Less';
+
+  @override
+  String get statsMore => 'More';
+
+  @override
+  String get statsQuran => 'The Quran you have recited';
+
+  @override
+  String statsCoverageWords(String words, String total) {
+    return '$words of $total words';
+  }
+
+  @override
+  String get statsJuzHelp => 'Each juz darkens as you recite more of it';
+
+  @override
+  String statsJuzN(int juz, String percent) {
+    return 'Juz $juz: $percent% of it';
+  }
+
+  @override
+  String get statsTotal => 'Since you started';
+
+  @override
+  String get statsHow =>
+      'An ayah counts when you recite all of it in one day; the time is the phrases Talqin heard and the short pauses between them. A day joins your streak when you recite at least one whole ayah. Kept on your phone, with your account.';
+
+  @override
+  String durationM(int m) {
+    return '$m min';
+  }
+
+  @override
+  String durationHM(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String get keepStats => 'Your statistics and streaks';
+
+  @override
+  String get statsSignInShort => 'Sign in to count your days of recitation';
 }

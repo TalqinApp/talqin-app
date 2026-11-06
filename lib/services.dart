@@ -1,8 +1,11 @@
-// What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation and the reader's
-// account. Made once at the start and handed down the widget tree.
+// What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account
+// and what they recited. Made once at the start and handed down the widget tree.
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 
 import 'data/account.dart';
+import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/library.dart';
 import 'data/settings.dart';
@@ -16,10 +19,19 @@ class Services {
   final Ear ear;
   final Recitation recitation;
   final Account account;
+  final Activity activity;
 
-  /// Without [account], never signed in (the screen tests).
-  Services(this.settings, this.library, this.ear, this.recitation, {Account? account})
-      : account = account ?? Account.off();
+  Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity) {
+    recitation.onSession = activity.add; // each recitation, kept for the signed-in reader
+    account.onDeleted = activity.forget;
+  }
+
+  /// Without [account], never signed in (the screen tests, which keep the recitations in [activityDir]).
+  factory Services(Settings settings, Library library, Ear ear, Recitation recitation,
+      {Account? account, Directory? activityDir}) {
+    final a = account ?? Account.off();
+    return Services._(settings, library, ear, recitation, a, Activity(a, dir: activityDir));
+  }
 
   static Future<Services> create() async {
     final (settings, account) = await (Settings.load(), Account.create()).wait;

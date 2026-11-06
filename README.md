@@ -97,6 +97,10 @@ For testing on a phone:
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`), the reader's
   account (`account.dart`: Google sign-in through Firebase, sign out, delete the account). The account page is
   `account_screen.dart`; guests use everything there is today.
+- Statistics, for a signed-in reader: each recitation is kept on the phone for their account (`activity.dart`: one
+  line per recitation in `activity/<uid>.jsonl`, deleted with the account); `stats.dart` works out the days, the
+  ayahs recited whole, the streak and how much of the Quran was recited; `stats_screen.dart` and
+  `lib/ui/widgets/stats_charts.dart` show them.
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
   model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload the model

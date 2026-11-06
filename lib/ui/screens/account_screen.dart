@@ -1,5 +1,5 @@
-// The reader's account: signing in with Google so their progress can be kept (memorization plans, the daily wird,
-// statistics: coming), signing out, and deleting the account. Everything else works without one.
+// The reader's account: signing in with Google so their progress is kept (statistics and streaks; memorization
+// plans and the daily wird to come), signing out, and deleting the account. Everything else works without one.
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
@@ -161,7 +161,7 @@ class AccountScreen extends StatelessWidget {
   }
 }
 
-/// What an account keeps: what comes next in Talqin.
+/// What an account keeps: the statistics, and what comes next in Talqin.
 class _Keeps extends StatelessWidget {
   const _Keeps();
 
@@ -169,30 +169,28 @@ class _Keeps extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    Widget line(IconData icon, String text) => Padding(
+    Widget line(IconData icon, String text, {bool soon = false}) => Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, size: 19, color: c.primary),
             const SizedBox(width: 10),
             Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5))),
+            if (soon)
+              Pill(
+                background: c.warnBg,
+                foreground: c.warnText,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                child: Text(t.comingSoon, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+              ),
           ]),
         );
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text(t.accountKeeps, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
-          ),
-          Pill(
-            background: c.warnBg,
-            foreground: c.warnText,
-            child: Text(t.comingSoon, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-          ),
-        ]),
-        line(Icons.headphones_rounded, t.homeSoonPlans),
-        line(Icons.notifications_active_outlined, t.homeSoonWird),
-        line(Icons.insights_rounded, t.homeSoonStats),
+        Text(t.accountKeeps, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
+        line(Icons.insights_rounded, t.keepStats),
+        line(Icons.headphones_rounded, t.homeSoonPlans, soon: true),
+        line(Icons.notifications_active_outlined, t.homeSoonWird, soon: true),
       ]),
     );
   }

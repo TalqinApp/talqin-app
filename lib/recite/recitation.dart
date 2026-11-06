@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../data/activity.dart';
 import '../data/library.dart';
 import '../data/settings.dart';
 import 'audio.dart';
@@ -75,6 +76,7 @@ class Recitation extends ChangeNotifier {
   final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
   final Steady _steady = Steady();
   Candidate? elsewhere; // a phrase heard in another surah: offered until the reader goes there or stays
+  void Function(Session)? onSession; // a recitation ended: what was recited, for the reader's statistics
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
@@ -84,6 +86,8 @@ class Recitation extends ChangeNotifier {
   bool _toServer = false; // the microphone's audio goes to the server
   bool _wordsChanged = false;
   Timer? _notify;
+  DateTime? _began; // when the microphone opened
+  bool _kept = false; // this recitation went to [onSession] already
 
   Recitation(this.settings, this.library, this.ear) {
     if (debugTrace) {
@@ -329,6 +333,8 @@ class Recitation extends ChangeNotifier {
         }
       });
       status = Status.mic;
+      _began = DateTime.now();
+      _kept = false;
       WakelockPlus.enable();
       _haptic(Buzz.medium);
     } on MicDenied {
@@ -364,7 +370,33 @@ class Recitation extends ChangeNotifier {
     status = Status.idle;
     final w = marker.value.current;
     if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastWord(w + 1);
+    _keep();
     notifyListeners();
+  }
+
+  /// What this recitation was, for the reader's statistics: the words heard (live, and in the placed phrases) and
+  /// the reciting time. Finding an ayah is not reciting.
+  void _keep() {
+    final began = _began;
+    if (_kept || began == null || mode == Mode.find) return;
+    _kept = true;
+    final placed = [for (final p in pieces) if (p.w0 != null && p.w1 != null) p]..sort((a, b) => a.t0.compareTo(b.t0));
+    final words = {...said, for (final p in placed) for (var w = p.w0!; w <= p.w1!; w++) w};
+    if (words.isEmpty) return;
+    onSession?.call(Session.of(began, mode.name, library.riwayah, recitingSeconds(placed), words));
+  }
+
+  /// Seconds of reciting: the placed phrases, and the pauses between them up to 10 s (a longer one is a rest).
+  static double recitingSeconds(List<Piece> placed) {
+    var s = 0.0;
+    for (var i = 0; i < placed.length; i++) {
+      s += placed[i].t1 - placed[i].t0;
+      if (i > 0) {
+        final pause = placed[i].t0 - placed[i - 1].t1;
+        if (pause > 0 && pause <= 10) s += pause;
+      }
+    }
+    return s;
   }
 
   Future<void> stop() async {

@@ -1,5 +1,5 @@
-// The dashboard, where the app opens: where the reader stopped, the ways to start, what comes next in Talqin, and
-// whether this phone follows the reciter itself.
+// The dashboard, where the app opens: where the reader stopped, their streak and today's reciting, the ways to
+// start, what comes next in Talqin, and whether this phone follows the reciter itself.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +14,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
+import 'stats_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -69,7 +70,9 @@ class _Home extends StatelessWidget {
           delay: d(),
           child: _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
+        FadeIn(delay: d(), child: const StatsSummary()),
+        const SizedBox(height: 12),
         FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
         FadeIn(
           delay: d(),
@@ -265,7 +268,6 @@ class _Soon extends StatelessWidget {
         ]),
         line(Icons.headphones_rounded, t.homeSoonPlans),
         line(Icons.notifications_active_outlined, t.homeSoonWird),
-        line(Icons.insights_rounded, t.homeSoonStats),
       ]),
     );
   }
