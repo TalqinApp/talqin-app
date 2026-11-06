@@ -49,3 +49,4 @@ app.*.map.json
 AGENTS.md
 CLAUDE.md
 TODO.md
+android/app/google-services.json

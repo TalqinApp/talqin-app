@@ -22,6 +22,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeChoose => 'What would you like to do?';
 
   @override
+  String get homeGreeting => 'Assalamu alaikum';
+
+  @override
+  String get continueTitle => 'Continue where you stopped';
+
+  @override
+  String get startFatiha => 'Start with Al-Fatihah';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get tileSurahTitle => 'A surah or page';
+
+  @override
+  String get tileSurahHelp => 'Choose where to start';
+
+  @override
+  String get tileFindHelp => 'Recite, and we find where it is';
+
+  @override
+  String get tileMistakesHelp => 'Finds your recitation mistakes';
+
+  @override
+  String get homeSoonTitle => 'Coming to Talqin';
+
+  @override
+  String get homeSoonPlans =>
+      'Memorization plans: listen to a reciter, repeat, then recite from memory';
+
+  @override
+  String get homeSoonWird => 'Your daily wird, with reminders';
+
+  @override
+  String get homeSoonStats => 'Your statistics and streaks';
+
+  @override
   String get comingSoon => 'Soon';
 
   @override
@@ -30,12 +67,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mistakesSoonBody =>
       'Mistake detection needs a large model running on a powerful server, and we are working on it. Until then, Talqin follows your recitation and shows the words as you read them.';
-
-  @override
-  String get continueTitle => 'Continue where you stopped';
-
-  @override
-  String get continueAction => 'Continue';
 
   @override
   String get modeMemorizeTitle => 'Mistake detection';

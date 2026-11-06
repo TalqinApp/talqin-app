@@ -22,6 +22,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeChoose => 'ماذا تريد أن تفعل؟';
 
   @override
+  String get homeGreeting => 'السلام عليكم';
+
+  @override
+  String get continueTitle => 'تابع من حيث توقفت';
+
+  @override
+  String get startFatiha => 'ابدأ من سورة الفاتحة';
+
+  @override
+  String get continueAction => 'تابع';
+
+  @override
+  String get tileSurahTitle => 'سورة أو صفحة';
+
+  @override
+  String get tileSurahHelp => 'اختر من أين تبدأ';
+
+  @override
+  String get tileFindHelp => 'اتلُ آيةً ونجد موضعها';
+
+  @override
+  String get tileMistakesHelp => 'يكشف أخطاءك في التلاوة';
+
+  @override
+  String get homeSoonTitle => 'قريبًا في تلقين';
+
+  @override
+  String get homeSoonPlans => 'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا';
+
+  @override
+  String get homeSoonWird => 'وردك اليومي مع تذكير';
+
+  @override
+  String get homeSoonStats => 'إحصاءاتك وأيام مواظبتك';
+
+  @override
   String get comingSoon => 'قريبًا';
 
   @override
@@ -30,12 +66,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mistakesSoonBody =>
       'يحتاج كشف الأخطاء إلى نموذج كبير يعمل على خادم قوي، ونحن نعمل على توفيره. إلى ذلك الحين يتابع تلقين تلاوتك ويُظهر الكلمات وأنت تقرؤها.';
-
-  @override
-  String get continueTitle => 'تابع من حيث توقفت';
-
-  @override
-  String get continueAction => 'متابعة';
 
   @override
   String get modeMemorizeTitle => 'كشف الأخطاء';

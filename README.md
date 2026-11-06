@@ -76,9 +76,10 @@ For testing on a phone:
 ## How it is made
 
 - `lib/app.dart`: the screens and their addresses (go_router), the languages, the themes, the basmala loader.
-- `lib/ui/screens/`: one file per screen. `quran_screen.dart` is the Quran page, where the app opens (where the reader
-  was, with the options as they left them: checking mistakes, hiding the text); its menu opens the dashboard
-  (`home_screen.dart`), its search the surah list (`start_screen.dart`); also finding, settings, the result.
+- `lib/ui/screens/`: one file per screen. `home_screen.dart` is the dashboard, where the app opens: where the reader
+  stopped, the ways to start, what comes next. `quran_screen.dart` is the Quran page (with the options as the reader
+  left them: checking mistakes, hiding the text); its search opens the surah list (`start_screen.dart`); also finding,
+  settings, the result.
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
   once with its own colour, and the marker box gliding behind the text. `ornaments.dart`: the surah title's frame and
   the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).

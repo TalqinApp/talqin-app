@@ -365,8 +365,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     titleSpacing: 0,
                     leading: IconButton(
                       tooltip: t.homeTitle,
-                      onPressed: () => context.push('/home'),
-                      icon: const Icon(Icons.menu_rounded),
+                      onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+                      icon: const Icon(Icons.home_rounded),
                     ),
                     title: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),

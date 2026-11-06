@@ -44,7 +44,7 @@ var _visits = 0;
 /// The Quran page's address: from [word], or found from the recitation ([auto]), or with the recitation going on
 /// ([live]). Every visit gets its own address, so picking the place the page already has (after the marker moved away
 /// from it) starts there afresh too.
-String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(path: '/', queryParameters: {
+String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(path: '/quran', queryParameters: {
       if (word != null) 'word': '$word',
       if (auto) 'auto': '1',
       if (live) 'live': '1',
@@ -52,32 +52,36 @@ String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(pa
     }).toString();
 
 final router = GoRouter(
-  // the first time: the welcome page (language, theme, server) before anything else
-  redirect: (context, state) =>
-      state.matchedLocation == '/' && autoStart.isEmpty && !TalqinScope.of(context).settings.setupDone ? '/welcome' : null,
+  redirect: (context, state) {
+    if (state.matchedLocation != '/') return null;
+    if (autoStart.isNotEmpty) return quranAddress(); // phone tests: straight to the Quran page, which starts by itself
+    // the first time: the welcome page (language, theme) before anything else
+    return TalqinScope.of(context).settings.setupDone ? null : '/welcome';
+  },
   routes: [
     GoRoute(path: '/welcome', pageBuilder: (_, s) => _page(s, const WelcomeScreen())),
-    // the app opens on the Quran page, where the reader was
+    // the app opens on the dashboard; the Quran page and the rest open over it
     GoRoute(
       path: '/',
-      pageBuilder: (_, s) => _page(
-        s,
-        QuranScreen(
-          key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
-          start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
-          auto: s.uri.queryParameters['auto'] == '1',
-          live: s.uri.queryParameters['live'] == '1',
-        ),
-      ),
+      pageBuilder: (_, s) => _page(s, const HomeScreen()),
       routes: [
-        // the dashboard, behind the Quran page's menu
-        GoRoute(path: 'home', pageBuilder: (_, s) => _page(s, const HomeScreen()), routes: [
-          GoRoute(
-              path: 'start/:mode',
-              pageBuilder: (_, s) =>
-                  _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
-          GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
-        ]),
+        GoRoute(
+          path: 'quran',
+          pageBuilder: (_, s) => _page(
+            s,
+            QuranScreen(
+              key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
+              start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
+              auto: s.uri.queryParameters['auto'] == '1',
+              live: s.uri.queryParameters['live'] == '1',
+            ),
+          ),
+        ),
+        GoRoute(
+            path: 'start/:mode',
+            pageBuilder: (_, s) =>
+                _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
+        GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
           GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),

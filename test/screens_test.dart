@@ -105,17 +105,17 @@ void main() {
       final tag = '${lang}_${theme.name}';
       // the Quran page, where the app opens (its options in the dock), and its menu: the dashboard
       s.settings.checkMistakes = true;
-      router.go('/?word=${index.startWord(2, 1)}&t=$tag');
+      router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       await take('01_quran_$tag');
-      router.go('/?word=${index.startWord(106, 1)}&t=$tag'); // a page of three surahs: every name in the bar
+      router.go(quranAddress(word: index.startWord(106, 1))); // a page of three surahs: every name in the bar
       await tester.pump(const Duration(seconds: 1));
       await take('01c_three_surahs_$tag');
-      router.go('/home');
+      router.go('/');
       await tester.pump(const Duration(seconds: 1));
       await take('01b_home_$tag');
 
-      router.go('/home/start/memorize');
+      router.go('/start/memorize');
       await tester.pump(const Duration(seconds: 1));
       await take('02_start_$tag');
       router.go('/search');
@@ -124,12 +124,12 @@ void main() {
 
       // before the place is known: the empty page
       s.settings.checkMistakes = false;
-      router.go('/?auto=1');
+      router.go(quranAddress(auto: true));
       await tester.pump(const Duration(seconds: 1));
       await take('03a_empty_$tag');
 
       // following Al-Baqara on the phone, as in the browser test: the real messages, then still listening
-      router.go('/?word=${index.startWord(2, 1)}&t=follow');
+      router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       for (final (fromServer, m) in _events('follow_events.json')) {
         s.recitation.debugTake(m, fromServer: fromServer);
@@ -158,7 +158,7 @@ void main() {
 
       // reciting from memory, the text hidden: the real verdicts of a recitation of Al-Baqara 1-5
       s.settings.checkMistakes = true;
-      router.go('/?word=${index.startWord(2, 1)}&t=memorize');
+      router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       final ms = _events('memorize_events.json');
       for (final (fromServer, m) in ms.take(ms.isEmpty ? 0 : ms.length - 1)) {
@@ -183,7 +183,7 @@ void main() {
       if (ms.isNotEmpty) nav.currentState!.pop(); // the result (shown only with a recitation's verdicts)
       await tester.pump(const Duration(milliseconds: 500));
 
-      router.go('/home/find');
+      router.go('/find');
       await tester.pump(const Duration(seconds: 1));
       final q = index.q;
       int first(int sura) => index.firstWord(sura, 1)!;

@@ -122,6 +122,78 @@ abstract class AppLocalizations {
   /// **'ماذا تريد أن تفعل؟'**
   String get homeChoose;
 
+  /// No description provided for @homeGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلام عليكم'**
+  String get homeGreeting;
+
+  /// No description provided for @continueTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع من حيث توقفت'**
+  String get continueTitle;
+
+  /// No description provided for @startFatiha.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من سورة الفاتحة'**
+  String get startFatiha;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع'**
+  String get continueAction;
+
+  /// No description provided for @tileSurahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة أو صفحة'**
+  String get tileSurahTitle;
+
+  /// No description provided for @tileSurahHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من أين تبدأ'**
+  String get tileSurahHelp;
+
+  /// No description provided for @tileFindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ آيةً ونجد موضعها'**
+  String get tileFindHelp;
+
+  /// No description provided for @tileMistakesHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكشف أخطاءك في التلاوة'**
+  String get tileMistakesHelp;
+
+  /// No description provided for @homeSoonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريبًا في تلقين'**
+  String get homeSoonTitle;
+
+  /// No description provided for @homeSoonPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا'**
+  String get homeSoonPlans;
+
+  /// No description provided for @homeSoonWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليومي مع تذكير'**
+  String get homeSoonWird;
+
+  /// No description provided for @homeSoonStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصاءاتك وأيام مواظبتك'**
+  String get homeSoonStats;
+
   /// No description provided for @comingSoon.
   ///
   /// In ar, this message translates to:
@@ -139,18 +211,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يحتاج كشف الأخطاء إلى نموذج كبير يعمل على خادم قوي، ونحن نعمل على توفيره. إلى ذلك الحين يتابع تلقين تلاوتك ويُظهر الكلمات وأنت تقرؤها.'**
   String get mistakesSoonBody;
-
-  /// No description provided for @continueTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابع من حيث توقفت'**
-  String get continueTitle;
-
-  /// No description provided for @continueAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'متابعة'**
-  String get continueAction;
 
   /// No description provided for @modeMemorizeTitle.
   ///
