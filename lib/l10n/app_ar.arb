@@ -731,5 +731,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "listenAyah": "استمع إلى الآية",
+  "listenBasmala": "استمع إلى البسملة",
+  "listenFromHere": "استمع من هنا",
+  "reciteFromHere": "اتلُ أنت من هذه الكلمة"
 }

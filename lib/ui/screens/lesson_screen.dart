@@ -42,7 +42,6 @@ class LessonScreen extends StatefulWidget {
 
 class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver {
   late final Services s = context.talqin;
-  late final LessonPlayer _player = LessonPlayer(s.audio);
   late final Plan? _plan = s.plans.byId(widget.planId);
   late final Lesson? _lesson = _plan == null
       ? null
@@ -55,6 +54,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   bool _mine = false; // this page started the recitation (another page may have one going as this one closes)
 
   Recitation get _r => s.recitation;
+  ReciterPlayer get _player => s.player;
   int get _first => _words.$1;
   int get _last => _words.$2;
 
@@ -76,6 +76,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _r.marker.addListener(_onMarker);
     _r.addListener(_onRecitation);
     _player.addListener(_redraw);
+    _player.word.addListener(_redraw); // the word the reciter reads
   }
 
   @override
@@ -84,7 +85,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _r.marker.removeListener(_onMarker);
     _r.removeListener(_onRecitation);
     if (_mine && _r.status == Status.mic) _r.stop();
-    _player.dispose();
+    _player.removeListener(_redraw);
+    _player.word.removeListener(_redraw);
+    if (_player.active) _player.stop();
     super.dispose();
   }
 
@@ -159,12 +162,14 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (_r.status == Status.mic) await _r.stop();
     final index = s.library.index!;
     await _player.play(
+      index: index,
       riwayah: s.library.riwayah,
       reciter: p.reciter,
-      sura: l.sura,
-      ayahs: [for (var a = l.from; a <= l.to; a++) a],
+      ayahs: [
+        if (l.from == 1 && index.firstWord(l.sura, 0) != null) (l.sura, 0),
+        for (var a = l.from; a <= l.to; a++) (l.sura, a),
+      ],
       times: max(1, p.listens - p.listened),
-      basmala: l.from == 1 && index.firstWord(l.sura, 0) != null,
       onRound: () => s.plans.listened(p).then((_) => _redraw()),
     );
   }
@@ -237,7 +242,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     index: index,
                     lesson: l,
                     look: look,
-                    playing: step == _Step.listen ? _player.ayah : null,
+                    reading: step == _Step.listen && _player.now?.$1 == l.sura ? _player.word.value : null,
                     onTap: step == _Step.recite
                         ? (w) {
                             setState(() => _peeked.add(w));
@@ -333,7 +338,7 @@ class _Dock extends StatelessWidget {
   final _Step step;
   final Plan plan;
   final bool review;
-  final LessonPlayer player;
+  final ReciterPlayer player;
   final Recitation recitation;
   final int stars;
   final VoidCallback onListen, onMic, onCount, onSkip;

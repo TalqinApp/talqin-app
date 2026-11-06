@@ -1,5 +1,7 @@
-// The reciters a memorization plan listens to: one audio file per ayah (and per basmala) on the audio server, cut from
-// their recitations by the training repo's scripts/reciters_audio/cut_ayahs.py, and kept on the phone once heard.
+// The reciters to listen to (the Quran page, the memorization plans): one audio file per ayah (and per basmala) on the
+// audio server, cut from their recitations by the training repo's scripts/reciters_audio/cut_ayahs.py, and when each
+// word starts in them (word_times.py, one file per surah); kept on the phone once heard.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -36,7 +38,45 @@ class AudioUnavailable implements Exception {
 class AyahAudio {
   final Directory? dir; // the tests' folder (else the app's own)
   final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+  final Map<String, Map<int, List<double>>> _words = {}; // riwayah/reciter/sura -> ayah -> word starts
   AyahAudio({this.dir});
+
+  Future<Directory> _folder() async => dir ?? Directory('${(await getApplicationSupportDirectory()).path}/audio');
+
+  /// [address] into [f] (through a .part file: whole or not at all); at least [min] bytes.
+  Future<void> _download(Uri address, File f, {int min = 1}) async {
+    final req = await _http.getUrl(address);
+    final res = await req.close().timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) {
+      await res.drain<void>();
+      throw HttpException('${res.statusCode}');
+    }
+    await f.parent.create(recursive: true);
+    final tmp = File('${f.path}.part');
+    await res.pipe(tmp.openWrite());
+    if (await tmp.length() < min) throw const HttpException('too small');
+    await tmp.rename(f.path);
+  }
+
+  /// When each word of each ayah of [sura] starts in [reciter]'s files (seconds; ayah 0: the basmala), downloaded
+  /// the first time; null when not to be had (no internet, not online yet: the words then get a share of the time).
+  Future<Map<int, List<double>>?> words(String riwayah, String reciter, int sura) async {
+    final key = '$riwayah/$reciter/$sura';
+    final known = _words[key];
+    if (known != null) return known;
+    final name = 'words/${sura.toString().padLeft(3, '0')}.json';
+    final f = File('${(await _folder()).path}/$riwayah/$reciter/$name');
+    try {
+      if (!await f.exists()) await _download(Uri.parse('$audioBase/$riwayah/$reciter/$name'), f, min: 2);
+      final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+      return _words[key] = {
+        for (final e in j.entries) int.parse(e.key): [for (final x in e.value as List) (x as num).toDouble()]
+      };
+    } on Object catch (e) {
+      debugPrint('audio: words of $key: $e');
+      return null;
+    }
+  }
 
   static String name(int sura, int ayah) =>
       '${sura.toString().padLeft(3, '0')}${ayah.toString().padLeft(3, '0')}.mp3';
@@ -46,21 +86,11 @@ class AyahAudio {
 
   /// The ayah's file on the phone (ayah 0: the basmala), downloaded the first time.
   Future<File> file(String riwayah, String reciter, int sura, int ayah) async {
-    final folder = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/audio');
-    final f = File('${folder.path}/$riwayah/$reciter/${name(sura, ayah)}');
+    final f = File('${(await _folder()).path}/$riwayah/$reciter/${name(sura, ayah)}');
     if (await f.exists()) return f;
     try {
-      final req = await _http.getUrl(address(riwayah, reciter, sura, ayah));
-      final res = await req.close().timeout(const Duration(seconds: 30));
-      if (res.statusCode != 200) {
-        await res.drain<void>();
-        throw HttpException('${res.statusCode}');
-      }
-      await f.parent.create(recursive: true);
-      final tmp = File('${f.path}.part');
-      await res.pipe(tmp.openWrite());
-      if (await tmp.length() < 512) throw const HttpException('too small'); // not an audio file
-      return await tmp.rename(f.path);
+      await _download(address(riwayah, reciter, sura, ayah), f, min: 512); // smaller: not an audio file
+      return f;
     } on Object catch (e) {
       debugPrint('audio: ${address(riwayah, reciter, sura, ayah)}: $e');
       throw AudioUnavailable(e);

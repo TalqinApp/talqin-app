@@ -99,6 +99,7 @@ class MushafPage extends StatefulWidget {
   final String pageLabel;
   final void Function(int word) onWord;
   final void Function(Extra extra) onExtra;
+  final void Function(int lastWord)? onAyahEnd; // an ayah's number tapped (its last word)
 
   const MushafPage({
     super.key,
@@ -112,6 +113,7 @@ class MushafPage extends StatefulWidget {
     required this.pageLabel,
     required this.onWord,
     required this.onExtra,
+    this.onAyahEnd,
   });
 
   @override
@@ -318,6 +320,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
           final run = ro.runAt(d.localPosition);
           if (run?.word != null) widget.onWord(run!.word!);
           if (run?.extra != null) widget.onExtra(run!.extra!);
+          if (run?.endOf != null) widget.onAyahEnd?.call(run!.endOf!);
         },
         child: WordsBlock(key: key, runs: runs, base: base),
       ));
@@ -346,7 +349,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
       final last = w == _last || q.ayah[w + 1] != ayah || q.sura[w + 1] != sura;
       if (ayah != 0 && last) {
         block.add(const Run('\u00A0', TextStyle())); // a space that keeps the ayah's end on its last word's line
-        block.add(Run.ayahEnd(ayah, c.ayahMark, q.markers['$sura:$ayah'] ?? '\u2007\u2007\u2007'));
+        block.add(Run.ayahEnd(ayah, c.ayahMark, q.markers['$sura:$ayah'] ?? '\u2007\u2007\u2007', endOf: w));
         block.add(const Run(' ', TextStyle()));
       } else {
         block.add(const Run(' ', TextStyle()));

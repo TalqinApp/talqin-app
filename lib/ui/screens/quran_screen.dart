@@ -9,12 +9,15 @@ import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../data/library.dart';
+import '../../data/reciters.dart';
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/haptics.dart';
+import '../../recite/listen.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
+import '../ayah_sheet.dart';
 import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../mushaf/mushaf_page.dart';
@@ -60,6 +63,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   Status _lastStatus = Status.idle;
   bool _summaryShown = false;
   bool _ready = false; // set up for this screen (once the Mushaf text is there, just after the first frame)
+  final ValueNotifier<Marker> _played = ValueNotifier(const Marker(null, null)); // the word the reciter reads
+  int? _playPage; // ...its page
+  Object? _playError; // the last one told
 
   @override
   void initState() {
@@ -85,6 +91,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     r.addListener(_onChange);
     r.marker.addListener(_onMarker);
+    s.player.addListener(_onPlayer);
+    s.player.word.addListener(_onPlayed);
     _ready = true;
     _onMarker();
     _onChange();
@@ -100,7 +108,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       _savePlace();
       r.removeListener(_onChange);
       r.marker.removeListener(_onMarker);
+      s.player.removeListener(_onPlayer);
+      s.player.word.removeListener(_onPlayed);
+      if (s.player.active) s.player.stop(); // the reciter stops with the page
     }
+    _played.dispose();
     _foundTimer?.cancel();
     _pages?.dispose();
     super.dispose();
@@ -193,6 +205,43 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     setState(() {});
   }
 
+  /// The reciter reading: the marker on their word, and the page turned to it (as if by hand: it stays when they stop).
+  void _onPlayed() {
+    final w = s.player.word.value;
+    _played.value = w == null ? const Marker(null, null) : Marker(w - 1, null, before: true);
+    final page = w == null ? null : index.pageOf(w);
+    if (page == null || page == _playPage) return;
+    _playPage = page;
+    final pages = _pages;
+    if (pages == null || !pages.hasClients) return;
+    if ((pages.page?.round() ?? page - 1) != page - 1) {
+      _turning = true;
+      pages
+          .animateToPage(page - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
+          .whenComplete(() => _turning = false);
+      _manualAt = DateTime.now();
+      _manualPage = page == _followPage ? null : page;
+    }
+    setState(() {});
+  }
+
+  void _onPlayer() {
+    if (!mounted) return;
+    final e = s.player.error;
+    if (e != null && e != _playError) {
+      _playError = e;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).audioUnavailable)));
+    }
+    if (!s.player.active) _playPage = null;
+    setState(() {});
+  }
+
+  /// Not reciting: the ayah of word [w], to listen to, or to recite from that word.
+  void _ayahSheet(int w) => showAyahSheet(context, index: index, word: w, onFromHere: () {
+        _tapped = w;
+        r.seek(w);
+      });
+
   /// The page where the reciter is, again (after a page turned by hand).
   void _backToPlace() {
     final p = _followPage;
@@ -255,6 +304,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   Future<void> _toggle() async {
     if (r.status == Status.mic) return r.stop();
     if (r.busy) return;
+    if (s.player.active) await s.player.stop(); // reciting: the reciter is quiet
     // from a word tapped, else the page turned to by hand, else on from where the last recitation stopped, else the
     // place the page opened at (or found)
     final cur = r.marker.value.current;
@@ -282,14 +332,16 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       if (s.settings.haptics) buzz(Buzz.tick);
       return;
     }
-    if (_mode != Mode.memorize) {
-      // "I am here": follow on from this word
-      if (!r.busy) _tapped = w;
-      r.seek(w);
+    final v = r.verdicts[w];
+    if (_mode == Mode.memorize && v != null) {
+      showWordSheet(context, r, WordOf(v, index.q.text[w])); // correct words too: to hear how you said them
       return;
     }
-    final v = r.verdicts[w];
-    if (v != null) showWordSheet(context, r, WordOf(v, index.q.text[w])); // correct words too: to hear how you said them
+    if (r.busy) {
+      if (_mode != Mode.memorize) r.seek(w); // "I am here": follow on from this word
+      return;
+    }
+    _ayahSheet(w); // not reciting: listen to the ayah, or recite from here
   }
 
   void _setMistakes(bool on) {
@@ -427,6 +479,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                   ),
               ]),
             ),
+            if (s.player.active) _Playing(player: s.player),
             _Dock(
               r: r,
               mode: _mode,
@@ -488,16 +541,68 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
             index: index,
             page: i + 1,
             look: look,
-            marker: r.marker,
+            marker: s.player.active ? _played : r.marker,
             fontSize: s.settings.quranSize,
-            follows: i + 1 == _followPage,
+            follows: i + 1 == (s.player.active ? _playPage : _followPage),
             surahTitle: (sura) => t.surahName(context.surahName(sura)),
             pageLabel: '${t.pageN(i + 1)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}',
             onWord: _onWord,
             onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
+            onAyahEnd: (w) {
+              if (!r.busy) _ayahSheet(w);
+            },
           );
         },
       ),
+    );
+  }
+}
+
+/// The reciter reading: who, which ayah, pause and stop.
+class _Playing extends StatelessWidget {
+  final ReciterPlayer player;
+  const _Playing({required this.player});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final now = player.now;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.line),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 3))],
+      ),
+      child: Row(children: [
+        Icon(Icons.record_voice_over_rounded, color: c.primary, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(reciterOf(player.reciter ?? '').name(Localizations.localeOf(context).languageCode),
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text)),
+            if (now != null)
+              Text('${context.surahName(now.$1)} · ${now.$2 == 0 ? t.basmala : t.ayahN(now.$2)}',
+                  style: TextStyle(fontSize: 12, color: c.soft)),
+          ]),
+        ),
+        if (player.loading)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          )
+        else
+          IconButton(
+            tooltip: player.paused ? t.resume : t.pause,
+            onPressed: player.paused ? player.resume : player.pause,
+            icon: Icon(player.paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
+          ),
+        IconButton(tooltip: t.stop, onPressed: player.stop, icon: const Icon(Icons.close_rounded)),
+      ]),
     );
   }
 }

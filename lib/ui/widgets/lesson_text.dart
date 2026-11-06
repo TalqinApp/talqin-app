@@ -1,5 +1,6 @@
 // A lesson's ayahs in the Mushaf's font, each word shown as the step wants it: plain, heard, hidden (its place kept,
-// so the lines never move), peeked at, or in the ayah the reciter is reading; each ayah's end with its number.
+// so the lines never move), peeked at; the word the reciter is reading in the marker's green; each ayah's end with its
+// number.
 import 'package:flutter/material.dart';
 
 import '../../data/library.dart';
@@ -24,10 +25,10 @@ class LessonText extends StatelessWidget {
   final QuranIndex index;
   final Lesson lesson;
   final WordLook Function(int w) look;
-  final int? playing; // the ayah the reciter reads now
+  final int? reading; // the word the reciter reads now
   final void Function(int w)? onTap; // a hidden word tapped (to peek)
 
-  const LessonText({super.key, required this.index, required this.lesson, required this.look, this.playing, this.onTap});
+  const LessonText({super.key, required this.index, required this.lesson, required this.look, this.reading, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ class LessonText extends StatelessWidget {
     final children = <Widget>[];
     for (var w = first; w <= last; w++) {
       final l = look(w);
-      final reading = playing != null && q.ayah[w] == playing;
+      final now = w == reading;
       final text = Text(q.text[w],
           style: TextStyle(
             fontFamily: quranFont,
@@ -57,7 +58,7 @@ class LessonText extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 3),
           padding: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(
-            color: l == WordLook.hidden ? c.hiddenBg : (reading ? c.markerSoft : null),
+            color: l == WordLook.hidden ? c.hiddenBg : (now ? c.marker : null),
             borderRadius: BorderRadius.circular(8),
           ),
           child: text,

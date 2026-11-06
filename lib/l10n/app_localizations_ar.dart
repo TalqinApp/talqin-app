@@ -1292,4 +1292,16 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get listenAyah => 'استمع إلى الآية';
+
+  @override
+  String get listenBasmala => 'استمع إلى البسملة';
+
+  @override
+  String get listenFromHere => 'استمع من هنا';
+
+  @override
+  String get reciteFromHere => 'اتلُ أنت من هذه الكلمة';
 }

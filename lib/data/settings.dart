@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'reciters.dart';
+
 /// The API's address unless the reader changes it in the settings: the production server, or
 /// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
 /// `adb reverse tcp:8000 tcp:8000`).
@@ -68,6 +70,10 @@ class Settings extends ChangeNotifier {
   /// Check mistakes while reciting (needs a server with the judging model), else only follow. Kept for the next time.
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
+
+  /// The reciter to listen to on the Quran page (reciters.dart).
+  String get reciter => _p.getString('reciter') ?? reciters.first.id;
+  set reciter(String v) => _set('reciter', v);
 
   /// A signed-in reader's daily wird (wird.dart's JSON), kept per account. Kept quietly.
   String? wirdOf(String uid) => _p.getString('wird:$uid');

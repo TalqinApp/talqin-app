@@ -16,6 +16,7 @@ import 'data/settings.dart';
 import 'data/surah_names.dart';
 import 'data/wird.dart';
 import 'recite/ear.dart';
+import 'recite/listen.dart';
 import 'recite/recitation.dart';
 
 class Services {
@@ -29,10 +30,12 @@ class Services {
   final Wird wird;
   final Plans plans;
   final AyahAudio audio;
+  final ReciterPlayer player; // the reciters, on the Quran page and in the lessons
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
       this.plans, this.audio)
-      : wird = Wird(settings, account, activity, library, reminders) {
+      : wird = Wird(settings, account, activity, library, reminders),
+        player = ReciterPlayer(audio) {
     recitation.onSession = activity.add; // each recitation, kept for the signed-in reader
     // badges earned by reciting alone (a streak, pages), after each recitation
     activity.addListener(() {

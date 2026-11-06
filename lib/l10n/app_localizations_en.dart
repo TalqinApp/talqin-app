@@ -1266,4 +1266,16 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get listenAyah => 'Listen to the ayah';
+
+  @override
+  String get listenBasmala => 'Listen to the basmala';
+
+  @override
+  String get listenFromHere => 'Listen from here';
+
+  @override
+  String get reciteFromHere => 'Recite from this word yourself';
 }

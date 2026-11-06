@@ -17,15 +17,17 @@ class Run {
   final Color? ring; // a rounded outline around it
   final int? ayah; // an ayah's end: its number, drawn in its ornament (ornaments.dart)...
   final Color? ornament; // ...in this colour
+  final int? endOf; // ...and the ayah's last word (a tap on the ornament is a tap on the ayah)
 
   const Run(this.text, this.style, {this.word, this.extra, this.fill, this.ring})
       : ayah = null,
-        ornament = null;
+        ornament = null,
+        endOf = null;
 
   /// An ayah's end: [glyph], the Mushaf font's own ayah-end sign, unseen between two no-break spaces, holds its place
   /// in the text (on the line of the ayah's last word, which a no-break space before it keeps), and the ornament
   /// with the number is drawn there.
-  const Run.ayahEnd(int n, Color color, String glyph)
+  const Run.ayahEnd(int n, Color color, String glyph, {this.endOf})
       : text = '\u00A0$glyph\u00A0',
         style = const TextStyle(color: Color(0x00000000)),
         ayah = n,

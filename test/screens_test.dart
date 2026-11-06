@@ -26,7 +26,9 @@ import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
+import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/badges.dart';
+import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -149,6 +151,26 @@ void main() {
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       await take('01_quran_$tag');
+      // a word tapped, not reciting: its ayah, to listen to; then the reciter reading it, word by word
+      final ayah2 = index.firstWord(2, 2)!;
+      showAyahSheet(tester.element(find.byType(MushafPage).first), index: index, word: ayah2 + 1, onFromHere: () {});
+      await take('01d_ayah_sheet_$tag');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      s.player
+        ..playing = true
+        ..reciter = 'mahmoud_khalil_hussary'
+        ..now = (2, 2);
+      s.player.word.value = ayah2 + 2;
+      s.player.notifyListeners(); // ignore: invalid_use_of_protected_member
+      await tester.pump(const Duration(seconds: 1));
+      await take('01e_reciter_reading_$tag');
+      s.player
+        ..playing = false
+        ..now = null;
+      s.player.word.value = null;
+      s.player.notifyListeners(); // ignore: invalid_use_of_protected_member
+      await tester.pump(const Duration(milliseconds: 500));
       router.go(quranAddress(word: index.startWord(106, 1))); // a page of three surahs: every name in the bar
       await tester.pump(const Duration(seconds: 1));
       await take('01c_three_surahs_$tag');

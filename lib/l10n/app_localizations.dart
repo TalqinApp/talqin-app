@@ -2095,6 +2095,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{تحدٍّ: أتمّها في يوم} =2{تحدٍّ: أتمّها في يومين} few{تحدٍّ: أتمّها في {count} أيام} many{تحدٍّ: أتمّها في {count} يومًا} other{تحدٍّ: أتمّها في {count} يوم}}'**
   String planInDays(int count);
+
+  /// No description provided for @listenAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى الآية'**
+  String get listenAyah;
+
+  /// No description provided for @listenBasmala.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى البسملة'**
+  String get listenBasmala;
+
+  /// No description provided for @listenFromHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع من هنا'**
+  String get listenFromHere;
+
+  /// No description provided for @reciteFromHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ أنت من هذه الكلمة'**
+  String get reciteFromHere;
 }
 
 class _AppLocalizationsDelegate

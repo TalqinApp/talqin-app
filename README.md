@@ -110,6 +110,11 @@ For testing on a phone:
   `<audio address>/warsh/<reciter>/<sss><aaa>.mp3` (ayah 000: the basmala), made by the training repo's
   `scripts/reciters_audio/cut_ayahs.py`, downloaded once and kept on the phone. The address is `audioBase` in
   `reciters.dart` (or `--dart-define=TALQIN_AUDIO=...` to try another, like this computer's after `adb reverse`).
+- Listening, for everyone: a tap on a word (not reciting) or on an ayah's number opens `lib/ui/ayah_sheet.dart`:
+  the ayah from a reciter, or on from it to the surah's end, or reciting from that word. `lib/recite/listen.dart`
+  (ReciterPlayer, shared with the lessons) plays the files and tells the word being read, which the Mushaf page shows
+  with its marker; the word times are `words/<sss>.json` beside the audio (the training repo's `word_times.py`: the
+  streaming model hears each file, lined up with the ayah's sounds). Without them each word gets a share of the time.
 - The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
   measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
   next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The

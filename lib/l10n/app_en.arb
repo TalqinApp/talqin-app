@@ -332,5 +332,9 @@
   "planDaysLabel": "Finish in (days)",
   "planCreate": "Start the plan",
   "planPerDay": "{count, plural, =1{1 ayah a day} other{{count} ayahs a day}}",
-  "planInDays": "{count, plural, =1{A challenge: done in a day} other{A challenge: done in {count} days}}"
+  "planInDays": "{count, plural, =1{A challenge: done in a day} other{A challenge: done in {count} days}}",
+  "listenAyah": "Listen to the ayah",
+  "listenBasmala": "Listen to the basmala",
+  "listenFromHere": "Listen from here",
+  "reciteFromHere": "Recite from this word yourself"
 }
