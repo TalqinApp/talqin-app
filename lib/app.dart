@@ -17,6 +17,7 @@ import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
 import 'ui/screens/stats_screen.dart';
 import 'ui/screens/welcome_screen.dart';
+import 'ui/screens/wird_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets/basmala_loader.dart';
 
@@ -86,6 +87,7 @@ final router = GoRouter(
         GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
         GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
         GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
+        GoRoute(path: 'wird', pageBuilder: (_, s) => _page(s, const WirdScreen())),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
           GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),
@@ -109,6 +111,15 @@ class _TalqinAppState extends State<TalqinApp> {
   final _light = talqinTheme(Brightness.light);
   final _dark = talqinTheme(Brightness.dark);
   late bool _loaderGone = !widget.loader;
+
+  @override
+  void initState() {
+    super.initState();
+    // a wird reminder tapped: the Quran page, where the reader stopped
+    final reminders = widget.services.reminders;
+    reminders.onOpen = () => router.go(quranAddress(word: widget.services.settings.lastWord));
+    if (reminders.openedByReminder) reminders.onOpen!();
+  }
 
   @override
   Widget build(BuildContext context) {

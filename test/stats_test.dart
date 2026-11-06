@@ -97,6 +97,15 @@ void main() {
     expect(s.juz.sublist(1).every((x) => x == 0), isTrue);
   });
 
+  test('a page recited whole is one page, half of it about a half', () {
+    final page = [for (var w = 0; w < index.length; w++) if (index.wordPage[w] == 3 && q.ayah[w] > 0) w];
+    final whole = stats([on('2026-11-06', [(page.first, page.last)])]);
+    expect(whole.day('2026-11-06').pages, closeTo(1, 1e-9));
+    final half = stats([on('2026-11-06', [(page.first, page[page.length ~/ 2 - 1])])]);
+    expect(half.day('2026-11-06').pages, closeTo(0.5, 0.01));
+    expect(half.pages, half.day('2026-11-06').pages);
+  });
+
   test('another riwayah\'s recitations count their time only', () {
     final s = stats([on('2026-11-06', [ayah(1, 2)], riwayah: 'hafs', seconds: 90)]);
     expect(s.day('2026-11-06').seconds, 90);

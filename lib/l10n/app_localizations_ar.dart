@@ -52,7 +52,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeSoonPlans => 'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا';
 
   @override
-  String get homeSoonWird => 'وردك اليومي مع تذكير';
+  String get keepWird => 'وردك اليومي مع تذكير';
 
   @override
   String get comingSoon => 'قريبًا';
@@ -809,4 +809,140 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statsSignInShort => 'سجّل الدخول لتُحسب أيام تلاوتك';
+
+  @override
+  String get wirdTitle => 'وردك اليومي';
+
+  @override
+  String get wirdPick => 'اختر وردك اليومي';
+
+  @override
+  String get wirdPickHelp => 'دقائق أو صفحات أو آيات كل يوم، مع تذكير';
+
+  @override
+  String get wirdDoneToday => 'أتممت وردك اليوم';
+
+  @override
+  String get wirdContinue => 'تابع التلاوة';
+
+  @override
+  String get wirdGoal => 'هدفك كل يوم';
+
+  @override
+  String get statsPages => 'الصفحات';
+
+  @override
+  String wirdMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة',
+      few: '$count صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdOfMinutes(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal دقيقة',
+      few: '$goal دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String wirdOfPages(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal صفحة',
+      few: '$goal صفحات',
+      two: 'صفحتين',
+      one: 'صفحة واحدة',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String wirdOfAyahs(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal آية',
+      few: '$goal آيات',
+      two: 'آيتين',
+      one: 'آية واحدة',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String wirdKhatma(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ختمة كل $days يوم تقريبًا',
+      many: 'ختمة كل $days يومًا تقريبًا',
+      few: 'ختمة كل $days أيام تقريبًا',
+      two: 'ختمة كل يومين',
+      one: 'ختمة كل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wirdRemind => 'ذكّرني بوردي';
+
+  @override
+  String wirdRemindHelp(String time) {
+    return 'كل يوم في $time، ما لم تُتمّه قبلها';
+  }
+
+  @override
+  String get wirdRemindTime => 'وقت التذكير';
+
+  @override
+  String get wirdRemindDenied =>
+      'لم يُسمح لتلقين بالإشعارات. اسمح له بها من إعدادات الهاتف لتصلك التذكيرات.';
+
+  @override
+  String get wirdBattery =>
+      'إن لم تصلك التذكيرات، اسمح لتلقين بالعمل في الخلفية من إعدادات البطارية في هاتفك.';
+
+  @override
+  String get wirdStop => 'إيقاف الورد';
+
+  @override
+  String wirdReminderBody(String goal) {
+    return 'حان وقت وردك: $goal. تابع من حيث توقفت.';
+  }
+
+  @override
+  String get wirdChannel => 'تذكير الورد';
+
+  @override
+  String get homeSignInTitle => 'وردك وإحصاءاتك';
+
+  @override
+  String get homeSignInHelp => 'سجّل الدخول لتختار وردك اليومي وتُحسب تلاوتك';
 }

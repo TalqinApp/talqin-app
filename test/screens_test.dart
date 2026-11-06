@@ -21,6 +21,7 @@ import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
+import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
@@ -272,7 +273,22 @@ void main() {
       await take('11b_stats_more_$tag');
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('11c_stats_end_$tag');
+
+      // the daily wird: 10 minutes a day, a reminder at 8 in the evening; on the dashboard too
+      s.wird.goal = const WirdGoal(WirdKind.minutes, 10);
+      s.wird.remindAt = 20 * 60;
+      router.go('/wird');
+      await tester.pump(const Duration(seconds: 1));
+      await take('12_wird_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await take('12b_wird_end_$tag');
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      await take('12c_home_wird_$tag');
+      s.wird.goal = null;
+
       s.account.debugProfile = null;
+      router.go('/stats');
       await tester.pump(const Duration(seconds: 1));
       await take('11d_stats_guest_$tag');
     }

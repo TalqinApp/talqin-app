@@ -11,14 +11,21 @@ import '../../l10n/app_localizations.dart';
 import '../theme.dart';
 import 'common.dart';
 
-/// Reciting time as the reader reads it: 12 min, 1 h 20 min.
+/// Reciting time as the reader reads it, in whole minutes recited (as the wird counts them): 12 min, 1 h 20 min.
 String duration(AppLocalizations t, double seconds) {
-  final m = (seconds / 60).round();
+  final m = (seconds / 60).floor();
   return m < 60 ? t.durationM(m) : t.durationHM(m ~/ 60, m % 60);
 }
 
 /// A count with its thousands apart: 12,480.
 String grouped(int n) => NumberFormat.decimalPattern('en').format(n);
+
+/// Mushaf pages: one decimal under 100 (never more than was recited), whole above: 1.5, 1,240.
+String pagesText(double pages) {
+  if (pages >= 100) return grouped(pages.floor());
+  final r = (pages * 10).floor() / 10;
+  return r == r.roundToDouble() ? '${r.round()}' : r.toStringAsFixed(1);
+}
 
 /// A share as a percentage with one decimal (none at 0 or 100): 3.2.
 String percent(double share) {
@@ -49,7 +56,8 @@ Color textOn(Color color) {
   return ratio(white, color) >= ratio(ink, color) ? white : ink;
 }
 
-String _weekday(BuildContext context, String day) =>
+/// A weekday's letter, in the app's language.
+String weekdayLetter(BuildContext context, String day) =>
     DateFormat('EEEEE', Localizations.localeOf(context).toString()).format(dateOf(day));
 
 /// A day as the reader reads it: Thursday 6 November.
@@ -121,7 +129,7 @@ class StreakCard extends StatelessWidget {
         ]),
         const SizedBox(height: 18),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (final d in week) _DayDot(label: _weekday(context, d), counts: stats.day(d).counts, today: d == stats.today),
+          for (final d in week) DayDot(label: weekdayLetter(context, d), counts: stats.day(d).counts, today: d == stats.today),
         ]),
         const SizedBox(height: 14),
         Row(children: [
@@ -138,10 +146,11 @@ class StreakCard extends StatelessWidget {
   }
 }
 
-class _DayDot extends StatelessWidget {
+/// A day of the last 7: its weekday's letter, and a tick when it counts (today ringed).
+class DayDot extends StatelessWidget {
   final String label;
   final bool counts, today;
-  const _DayDot({required this.label, required this.counts, required this.today});
+  const DayDot({super.key, required this.label, required this.counts, required this.today});
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +240,7 @@ class _WeekBarsState extends State<WeekBars> {
       Row(children: [
         for (final d in days)
           Expanded(
-            child: Text(_weekday(context, d),
+            child: Text(weekdayLetter(context, d),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 12,
@@ -442,4 +451,43 @@ class _CoverageState extends State<Coverage> {
       }),
     ]);
   }
+}
+
+/// A share (0 to 1) as a ring: the track a light step of the green, the share in full green, from the top.
+class ProgressRing extends StatelessWidget {
+  final double share, size, stroke;
+  final Widget? child;
+  const ProgressRing({super.key, required this.share, required this.size, this.stroke = 10, this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _Ring(share.clamp(0, 1).toDouble(), c.primarySoft, c.primary, stroke),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+class _Ring extends CustomPainter {
+  final double share, stroke;
+  final Color track, fill;
+  _Ring(this.share, this.track, this.fill, this.stroke);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (Offset.zero & size).deflate(stroke / 2);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(r, 0, 2 * pi, false, p..color = track);
+    if (share > 0) canvas.drawArc(r, -pi / 2, 2 * pi * share, false, p..color = fill);
+  }
+
+  @override
+  bool shouldRepaint(_Ring old) => old.share != share || old.track != track || old.fill != fill || old.stroke != stroke;
 }

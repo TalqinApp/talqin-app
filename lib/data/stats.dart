@@ -1,6 +1,7 @@
-// What the reader's recitations (activity.dart) add up to: each day's reciting time, ayahs and words, the streak of
-// days, and how much of the Quran they have recited. A day's ayahs are those recited whole that day (in one
-// recitation or across several); a day is part of the streak when at least one ayah was recited whole.
+// What the reader's recitations (activity.dart) add up to: each day's reciting time, pages, ayahs and words, the
+// streak of days, and how much of the Quran they have recited. A day's ayahs are those recited whole that day (in one
+// recitation or across several); its pages, each page's share of words recited that day, added up; a day is part of
+// the streak when at least one ayah was recited whole.
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -23,6 +24,7 @@ class DayTotal {
   double seconds = 0; // reciting time
   int words = 0; // the Quran's words recited that day (each once; basmalas aside)
   int ayahs = 0; // ayahs recited whole that day
+  double pages = 0; // Mushaf pages: each page's share of its words recited that day, added up
   DayTotal(this.day);
 
   /// A day of the streak: at least one ayah recited whole.
@@ -36,12 +38,13 @@ class Stats {
   final int best; // the longest run of days ever
   final double seconds; // in all
   final int ayahs, words; // the days' added up
+  final double pages;
   final int activeDays; // days of the streak, in all
   final int covered, coverable; // words of the Quran recited at least once, of all of them (basmalas aside)
   final List<double> juz; // the share of each juz recited at least once (index: juz - 1)
 
-  Stats._(this.today, this._days, this.streak, this.best, this.seconds, this.ayahs, this.words, this.activeDays,
-      this.covered, this.coverable, this.juz);
+  Stats._(this.today, this._days, this.streak, this.best, this.seconds, this.ayahs, this.words, this.pages,
+      this.activeDays, this.covered, this.coverable, this.juz);
 
   DayTotal day(String d) => _days[d] ?? DayTotal(d);
 
@@ -72,6 +75,7 @@ class Stats {
         final id = a.id[w];
         if (id < 0) continue; // a basmala
         d.words++;
+        d.pages += 1 / a.pageWords[index.wordPage[w] - 1];
         covered[w] = 1;
         perAyah[id] = (perAyah[id] ?? 0) + 1;
       }
@@ -104,9 +108,10 @@ class Stats {
         juzHeard[a.juz[w] - 1]++;
       }
     }
-    var seconds = 0.0, ayahs = 0, words = 0;
+    var seconds = 0.0, pages = 0.0, ayahs = 0, words = 0;
     for (final d in days.values) {
       seconds += d.seconds;
+      pages += d.pages;
       ayahs += d.ayahs;
       words += d.words;
     }
@@ -118,6 +123,7 @@ class Stats {
       seconds,
       ayahs,
       words,
+      pages,
       counting.length,
       coveredWords,
       a.coverable,
@@ -132,6 +138,7 @@ class _Ayahs {
   final List<int> length = []; // every ayah's number of words
   final Uint8List juz; // every word's juz
   final List<int> juzWords = List.filled(30, 0); // every juz's words (basmalas aside)
+  final List<int> pageWords; // every Mushaf page's words (basmalas aside)
   int coverable = 0;
 
   static final _made = Expando<_Ayahs>();
@@ -139,7 +146,8 @@ class _Ayahs {
 
   _Ayahs._(QuranIndex index)
       : id = Int32List(index.length),
-        juz = Uint8List(index.length) {
+        juz = Uint8List(index.length),
+        pageWords = List.filled(index.pageCount, 0) {
     final q = index.q;
     var sura = -1, ayah = -1, j = 1;
     for (var w = 0; w < index.length; w++) {
@@ -158,6 +166,7 @@ class _Ayahs {
       length[length.length - 1]++;
       juz[w] = j;
       juzWords[j - 1]++;
+      pageWords[index.wordPage[w] - 1]++;
       coverable++;
     }
   }

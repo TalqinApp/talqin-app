@@ -26,7 +26,9 @@ class StatsScreen extends StatelessWidget {
           listenable: Listenable.merge([s.account, s.activity, s.library]),
           builder: (context, _) {
             final index = s.library.index;
-            if (!s.account.signedIn) return const _SignInFirst();
+            if (!s.account.signedIn) {
+              return SignInFirst(icon: Icons.insights_rounded, title: t.statsTitle, text: t.statsSignIn);
+            }
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);
             return ListView(
@@ -36,8 +38,8 @@ class StatsScreen extends StatelessWidget {
                 SectionLabel(t.statsToday),
                 _Numbers([
                   (t.statsTime, duration(t, st.day(st.today).seconds)),
+                  (t.statsPages, pagesText(st.day(st.today).pages)),
                   (t.statsAyahs, grouped(st.day(st.today).ayahs)),
-                  (t.statsWords, grouped(st.day(st.today).words)),
                 ]),
                 SectionLabel(t.statsWeek),
                 SoftCard(child: WeekBars(stats: st)),
@@ -48,7 +50,7 @@ class StatsScreen extends StatelessWidget {
                 SectionLabel(t.statsTotal),
                 _Numbers([(t.statsTime, duration(t, st.seconds)), (t.statsDays, grouped(st.activeDays))]),
                 const SizedBox(height: 10),
-                _Numbers([(t.statsAyahs, grouped(st.ayahs)), (t.statsWords, grouped(st.words))]),
+                _Numbers([(t.statsPages, pagesText(st.pages)), (t.statsAyahs, grouped(st.ayahs))]),
                 const SizedBox(height: 16),
                 Note(kind: NoteKind.info, child: Text(t.statsHow)),
               ],
@@ -76,9 +78,11 @@ class _Numbers extends StatelessWidget {
       );
 }
 
-/// A guest: statistics come with an account.
-class _SignInFirst extends StatelessWidget {
-  const _SignInFirst();
+/// A guest: [title] comes with an account ([text] says why).
+class SignInFirst extends StatelessWidget {
+  final IconData icon;
+  final String title, text;
+  const SignInFirst({super.key, required this.icon, required this.title, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -92,14 +96,14 @@ class _SignInFirst extends StatelessWidget {
             width: 88,
             height: 88,
             decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
-            child: Icon(Icons.insights_rounded, size: 44, color: c.primary),
+            child: Icon(icon, size: 44, color: c.primary),
           ),
           const SizedBox(height: 18),
-          Text(t.statsTitle,
+          Text(title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22, color: c.text)),
           const SizedBox(height: 8),
-          Text(t.statsSignIn, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
           const SizedBox(height: 22),
           FilledButton.icon(
             onPressed: () => context.push('/account'),
@@ -144,12 +148,12 @@ class StatsSummary extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(st == null ? t.keepStats : t.streakDays(st.streak),
+                Text(st == null ? t.homeSignInTitle : t.streakDays(st.streak),
                     style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
                 const SizedBox(height: 3),
                 Text(
                     st == null
-                        ? t.statsSignInShort
+                        ? t.homeSignInHelp
                         : '${t.statsToday}: ${duration(t, st.day(st.today).seconds)} · ${t.ayahCount(st.day(st.today).ayahs)}',
                     style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
               ]),

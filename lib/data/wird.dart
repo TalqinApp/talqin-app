@@ -1,0 +1,206 @@
+// The reader's daily wird: a goal for each day (minutes of reciting, pages or ayahs), its progress from what they
+// recited (stats.dart), and a reminder at the time they chose on each day the wird is not done by then
+// (reminders.dart). For a signed-in reader: kept on the phone for their account. Reminders are planned for the next
+// 14 days, again whenever something changes (a recitation ends, the app opens): so today's goes once the wird is done,
+// and they stop after two weeks without opening the app.
+import 'dart:convert';
+import 'dart:ui' show Locale, PlatformDispatcher;
+
+import 'package:flutter/foundation.dart';
+
+import '../l10n/app_localizations.dart';
+import 'account.dart';
+import 'activity.dart';
+import 'library.dart';
+import 'reminders.dart';
+import 'settings.dart';
+import 'stats.dart';
+
+enum WirdKind { minutes, pages, ayahs }
+
+class WirdGoal {
+  final WirdKind kind;
+  final int amount;
+  const WirdGoal(this.kind, this.amount);
+
+  /// The amounts to choose from, and the one a kind starts with.
+  static const choices = {
+    WirdKind.minutes: [5, 10, 15, 20, 30, 60],
+    WirdKind.pages: [1, 2, 4, 5, 10, 20],
+    WirdKind.ayahs: [5, 10, 20, 50, 100, 200],
+  };
+  static const firstChoice = {WirdKind.minutes: 10, WirdKind.pages: 2, WirdKind.ayahs: 10};
+
+  /// How much of it the day [d] holds: minutes, pages or ayahs.
+  double done(DayTotal d) => switch (kind) {
+        WirdKind.minutes => d.seconds / 60,
+        WirdKind.pages => d.pages,
+        WirdKind.ayahs => d.ayahs.toDouble(),
+      };
+
+  /// The day's wird is done (pages: within a hundredth, the shares of a page's words added up).
+  bool met(DayTotal d) => done(d) >= amount - 0.01;
+
+  /// The day's share of it, up to 1.
+  double share(DayTotal d) => (done(d) / amount).clamp(0, 1).toDouble();
+
+  @override
+  bool operator ==(Object other) => other is WirdGoal && other.kind == kind && other.amount == amount;
+
+  @override
+  int get hashCode => Object.hash(kind, amount);
+}
+
+/// When to remind: at [minute] (of the day, on the reader's clock) on each of the next [days] days, but not today when
+/// its wird is done or the time has passed.
+List<DateTime> reminderTimes(DateTime now, int minute, {required bool todayDone, int days = 14}) => [
+      for (var i = 0; i < days; i++)
+        if (DateTime(now.year, now.month, now.day + i, minute ~/ 60, minute % 60) case final t
+            when i > 0 || (!todayDone && t.isAfter(now)))
+          t,
+    ];
+
+class Wird extends ChangeNotifier {
+  final Settings settings;
+  final Account account;
+  final Activity activity;
+  final Library library;
+  final Reminders reminders;
+  String? _uid; // whose wird this is (null: signed out, no wird)
+  WirdGoal? _goal;
+  int? _remindAt; // minute of the day (null: no reminder)
+  String _planned = ''; // the reminders last planned, not to plan the same again
+
+  static const defaultRemindAt = 20 * 60; // 8 in the evening
+
+  Wird(this.settings, this.account, this.activity, this.library, this.reminders) {
+    account.addListener(_follow);
+    activity.addListener(_plan);
+    library.addListener(_plan);
+    settings.addListener(_plan); // the reminders' language
+    _follow();
+  }
+
+  /// Signed in: a wird can be chosen.
+  bool get on => _uid != null;
+  WirdGoal? get goal => _goal;
+  int? get remindAt => _remindAt;
+
+  set goal(WirdGoal? g) {
+    _goal = g;
+    if (g == null) _remindAt = null;
+    _save();
+  }
+
+  set remindAt(int? minute) {
+    _remindAt = minute;
+    _save();
+  }
+
+  /// The statistics the wird is measured with (null until the Mushaf text is there).
+  Stats? get stats {
+    final index = library.index;
+    return on && index != null ? activity.stats(index, library.riwayah) : null;
+  }
+
+  /// Today's wird is done.
+  bool get doneToday {
+    final st = stats, g = _goal;
+    return st != null && g != null && g.met(st.day(st.today));
+  }
+
+  void _follow() {
+    final uid = account.uid;
+    if (uid == _uid) return;
+    _uid = uid;
+    _goal = null;
+    _remindAt = null;
+    final saved = uid == null ? null : settings.wirdOf(uid);
+    if (saved != null) {
+      try {
+        final j = jsonDecode(saved) as Map<String, dynamic>;
+        _goal = WirdGoal(WirdKind.values.byName(j['kind'] as String), j['amount'] as int);
+        _remindAt = j['remind'] as int?;
+      } on Object catch (e) {
+        debugPrint('wird: $e');
+      }
+    }
+    notifyListeners();
+    _plan();
+  }
+
+  void _save() {
+    final uid = _uid;
+    if (uid == null) return;
+    final g = _goal;
+    settings.setWirdOf(uid, g == null ? null : jsonEncode({'kind': g.kind.name, 'amount': g.amount, 'remind': _remindAt}));
+    notifyListeners();
+    _plan();
+  }
+
+  /// The account [uid] was deleted: its wird goes too.
+  void forget(String uid) => settings.setWirdOf(uid, null);
+
+  /// Plans the reminders again (the notifications are ready now).
+  void replan() {
+    _planned = '';
+    _plan();
+  }
+
+  void _plan() {
+    final g = _goal, at = _remindAt;
+    if (_uid == null || g == null || at == null) {
+      if (_planned.isNotEmpty) reminders.clear();
+      _planned = '';
+      return;
+    }
+    final t = _texts();
+    final times = reminderTimes(DateTime.now(), at, todayDone: doneToday);
+    final title = t.wirdTitle, body = t.wirdReminderBody(goalText(t, g)), channel = t.wirdChannel;
+    final plan = jsonEncode([for (final x in times) x.toIso8601String(), title, body]);
+    if (plan == _planned) return;
+    _planned = plan;
+    reminders.plan(times, title: title, body: body, channel: channel);
+  }
+
+  /// The app's texts in the reader's language, for the reminders (written before they are shown).
+  AppLocalizations _texts() {
+    final l = settings.locale ?? PlatformDispatcher.instance.locale;
+    final known = AppLocalizations.supportedLocales.any((s) => s.languageCode == l.languageCode);
+    return lookupAppLocalizations(known ? Locale(l.languageCode) : const Locale('ar'));
+  }
+
+  @override
+  void dispose() {
+    account.removeListener(_follow);
+    activity.removeListener(_plan);
+    library.removeListener(_plan);
+    settings.removeListener(_plan);
+    super.dispose();
+  }
+}
+
+/// A goal as the reader reads it: 10 minutes, 2 pages, 20 ayahs.
+String goalText(AppLocalizations t, WirdGoal g) => switch (g.kind) {
+      WirdKind.minutes => t.wirdMinutes(g.amount),
+      WirdKind.pages => t.wirdPages(g.amount),
+      WirdKind.ayahs => t.ayahCount(g.amount),
+    };
+
+/// How much of the goal a day holds, as a number (never more than was recited): 6, 1.5.
+String doneNumber(WirdGoal g, DayTotal d) {
+  final v = g.done(d);
+  if (g.kind != WirdKind.pages) return '${v.floor()}';
+  final r = (v * 10).floor() / 10;
+  return r == r.roundToDouble() ? '${r.round()}' : r.toStringAsFixed(1);
+}
+
+/// How much of the goal a day holds, as the reader reads it: 6 of 10 minutes.
+String progressText(AppLocalizations t, WirdGoal g, DayTotal d) {
+  final done = doneNumber(g, d);
+  return switch (g.kind) {
+    WirdKind.minutes => t.wirdOfMinutes(done, g.amount),
+    WirdKind.pages => t.wirdOfPages(done, g.amount),
+    WirdKind.ayahs => t.wirdOfAyahs(done, g.amount),
+  };
+}

@@ -18,10 +18,12 @@ if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google
 
 android {
     namespace = "app.talqin.mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications (the wird reminders) needs 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // newer Java libraries on older phones, for flutter_local_notifications' scheduling
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -67,4 +69,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -182,11 +182,11 @@ abstract class AppLocalizations {
   /// **'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا'**
   String get homeSoonPlans;
 
-  /// No description provided for @homeSoonWird.
+  /// No description provided for @keepWird.
   ///
   /// In ar, this message translates to:
   /// **'وردك اليومي مع تذكير'**
-  String get homeSoonWird;
+  String get keepWird;
 
   /// No description provided for @comingSoon.
   ///
@@ -1465,6 +1465,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سجّل الدخول لتُحسب أيام تلاوتك'**
   String get statsSignInShort;
+
+  /// No description provided for @wirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليومي'**
+  String get wirdTitle;
+
+  /// No description provided for @wirdPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وردك اليومي'**
+  String get wirdPick;
+
+  /// No description provided for @wirdPickHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقائق أو صفحات أو آيات كل يوم، مع تذكير'**
+  String get wirdPickHelp;
+
+  /// No description provided for @wirdDoneToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت وردك اليوم'**
+  String get wirdDoneToday;
+
+  /// No description provided for @wirdContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع التلاوة'**
+  String get wirdContinue;
+
+  /// No description provided for @wirdGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدفك كل يوم'**
+  String get wirdGoal;
+
+  /// No description provided for @statsPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات'**
+  String get statsPages;
+
+  /// No description provided for @wirdMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} other{{count} دقيقة}}'**
+  String wirdMinutes(int count);
+
+  /// No description provided for @wirdPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} other{{count} صفحة}}'**
+  String wirdPages(int count);
+
+  /// No description provided for @wirdOfMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {goal, plural, =1{دقيقة واحدة} =2{دقيقتين} few{{goal} دقائق} other{{goal} دقيقة}}'**
+  String wirdOfMinutes(String done, int goal);
+
+  /// No description provided for @wirdOfPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {goal, plural, =1{صفحة واحدة} =2{صفحتين} few{{goal} صفحات} other{{goal} صفحة}}'**
+  String wirdOfPages(String done, int goal);
+
+  /// No description provided for @wirdOfAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {goal, plural, =1{آية واحدة} =2{آيتين} few{{goal} آيات} other{{goal} آية}}'**
+  String wirdOfAyahs(String done, int goal);
+
+  /// No description provided for @wirdKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{ختمة كل يوم} =2{ختمة كل يومين} few{ختمة كل {days} أيام تقريبًا} many{ختمة كل {days} يومًا تقريبًا} other{ختمة كل {days} يوم تقريبًا}}'**
+  String wirdKhatma(int days);
+
+  /// No description provided for @wirdRemind.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني بوردي'**
+  String get wirdRemind;
+
+  /// No description provided for @wirdRemindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل يوم في {time}، ما لم تُتمّه قبلها'**
+  String wirdRemindHelp(String time);
+
+  /// No description provided for @wirdRemindTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التذكير'**
+  String get wirdRemindTime;
+
+  /// No description provided for @wirdRemindDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسمح لتلقين بالإشعارات. اسمح له بها من إعدادات الهاتف لتصلك التذكيرات.'**
+  String get wirdRemindDenied;
+
+  /// No description provided for @wirdBattery.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن لم تصلك التذكيرات، اسمح لتلقين بالعمل في الخلفية من إعدادات البطارية في هاتفك.'**
+  String get wirdBattery;
+
+  /// No description provided for @wirdStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الورد'**
+  String get wirdStop;
+
+  /// No description provided for @wirdReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان وقت وردك: {goal}. تابع من حيث توقفت.'**
+  String wirdReminderBody(String goal);
+
+  /// No description provided for @wirdChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الورد'**
+  String get wirdChannel;
+
+  /// No description provided for @homeSignInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك وإحصاءاتك'**
+  String get homeSignInTitle;
+
+  /// No description provided for @homeSignInHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتختار وردك اليومي وتُحسب تلاوتك'**
+  String get homeSignInHelp;
 }
 
 class _AppLocalizationsDelegate

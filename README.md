@@ -101,6 +101,10 @@ For testing on a phone:
   line per recitation in `activity/<uid>.jsonl`, deleted with the account); `stats.dart` works out the days, the
   ayahs recited whole, the streak and how much of the Quran was recited; `stats_screen.dart` and
   `lib/ui/widgets/stats_charts.dart` show them.
+- The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
+  measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
+  next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The
+  notifications plugin needs compileSdk 37, core library desugaring and its receivers in `AndroidManifest.xml`.
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
   model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload the model

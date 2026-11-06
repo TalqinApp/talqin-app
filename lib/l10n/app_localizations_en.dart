@@ -53,7 +53,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Memorization plans: listen to a reciter, repeat, then recite from memory';
 
   @override
-  String get homeSoonWird => 'Your daily wird, with reminders';
+  String get keepWird => 'Your daily wird, with reminders';
 
   @override
   String get comingSoon => 'Soon';
@@ -812,4 +812,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsSignInShort => 'Sign in to count your days of recitation';
+
+  @override
+  String get wirdTitle => 'Your daily wird';
+
+  @override
+  String get wirdPick => 'Choose your daily wird';
+
+  @override
+  String get wirdPickHelp => 'Minutes, pages or ayahs a day, with a reminder';
+
+  @override
+  String get wirdDoneToday => 'Today\'s wird is done';
+
+  @override
+  String get wirdContinue => 'Continue reciting';
+
+  @override
+  String get wirdGoal => 'Your goal each day';
+
+  @override
+  String get statsPages => 'Pages';
+
+  @override
+  String wirdMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdOfMinutes(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal minutes',
+      one: '1 minute',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String wirdOfPages(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal pages',
+      one: '1 page',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String wirdOfAyahs(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal ayahs',
+      one: '1 ayah',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String wirdKhatma(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'A khatma about every $days days',
+      one: 'A khatma every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wirdRemind => 'Remind me';
+
+  @override
+  String wirdRemindHelp(String time) {
+    return 'Every day at $time, unless it is done by then';
+  }
+
+  @override
+  String get wirdRemindTime => 'Reminder time';
+
+  @override
+  String get wirdRemindDenied =>
+      'Talqin may not show notifications. Allow them in the phone\'s settings to get reminders.';
+
+  @override
+  String get wirdBattery =>
+      'If reminders do not arrive, let Talqin run in the background in your phone\'s battery settings.';
+
+  @override
+  String get wirdStop => 'Stop the wird';
+
+  @override
+  String wirdReminderBody(String goal) {
+    return 'Time for your wird: $goal. Pick up where you stopped.';
+  }
+
+  @override
+  String get wirdChannel => 'Wird reminders';
+
+  @override
+  String get homeSignInTitle => 'Your wird and statistics';
+
+  @override
+  String get homeSignInHelp =>
+      'Sign in to choose a daily wird and have your recitation counted';
 }

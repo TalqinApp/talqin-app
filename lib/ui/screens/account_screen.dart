@@ -1,5 +1,5 @@
-// The reader's account: signing in with Google so their progress is kept (statistics and streaks; memorization
-// plans and the daily wird to come), signing out, and deleting the account. Everything else works without one.
+// The reader's account: signing in with Google so their progress is kept (the daily wird, statistics and streaks;
+// memorization plans to come), signing out, and deleting the account. Everything else works without one.
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
@@ -190,7 +190,7 @@ class _Keeps extends StatelessWidget {
         Text(t.accountKeeps, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
         line(Icons.insights_rounded, t.keepStats),
         line(Icons.headphones_rounded, t.homeSoonPlans, soon: true),
-        line(Icons.notifications_active_outlined, t.homeSoonWird, soon: true),
+        line(Icons.notifications_active_outlined, t.keepWird),
       ]),
     );
   }

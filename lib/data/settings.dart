@@ -1,5 +1,5 @@
 // The reader's choices, kept on the phone: language, theme, text size, vibration, on-device following, the API's
-// address, and where they last stopped.
+// address, where they last stopped, and each account's daily wird.
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -68,6 +68,10 @@ class Settings extends ChangeNotifier {
   /// Check mistakes while reciting (needs a server with the judging model), else only follow. Kept for the next time.
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
+
+  /// A signed-in reader's daily wird (wird.dart's JSON), kept per account. Kept quietly.
+  String? wirdOf(String uid) => _p.getString('wird:$uid');
+  void setWirdOf(String uid, String? json) => json == null ? _p.remove('wird:$uid') : _p.setString('wird:$uid', json);
 
   void _set(String key, Object? v) {
     if (v == null) {

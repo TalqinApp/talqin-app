@@ -1,5 +1,5 @@
-// What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account
-// and what they recited. Made once at the start and handed down the widget tree.
+// What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account,
+// what they recited, and their daily wird with its reminders. Made once at the start and handed down the widget tree.
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -8,8 +8,10 @@ import 'data/account.dart';
 import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/library.dart';
+import 'data/reminders.dart';
 import 'data/settings.dart';
 import 'data/surah_names.dart';
+import 'data/wird.dart';
 import 'recite/ear.dart';
 import 'recite/recitation.dart';
 
@@ -20,28 +22,38 @@ class Services {
   final Recitation recitation;
   final Account account;
   final Activity activity;
+  final Reminders reminders;
+  final Wird wird;
 
-  Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity) {
+  Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders)
+      : wird = Wird(settings, account, activity, library, reminders) {
     recitation.onSession = activity.add; // each recitation, kept for the signed-in reader
-    account.onDeleted = activity.forget;
+    account.onDeleted = (uid) {
+      activity.forget(uid);
+      wird.forget(uid);
+    };
   }
 
-  /// Without [account], never signed in (the screen tests, which keep the recitations in [activityDir]).
+  /// Without [account], never signed in (the screen tests, which keep the recitations in [activityDir]); without
+  /// [reminders], none are shown.
   factory Services(Settings settings, Library library, Ear ear, Recitation recitation,
-      {Account? account, Directory? activityDir}) {
+      {Account? account, Directory? activityDir, Reminders? reminders}) {
     final a = account ?? Account.off();
-    return Services._(settings, library, ear, recitation, a, Activity(a, dir: activityDir));
+    return Services._(
+        settings, library, ear, recitation, a, Activity(a, dir: activityDir), reminders ?? Reminders.off());
   }
 
   static Future<Services> create() async {
     final (settings, account) = await (Settings.load(), Account.create()).wait;
     final library = Library(Api(settings.api), settings.riwayah);
     final ear = Ear();
-    return Services(settings, library, ear, Recitation(settings, library, ear), account: account);
+    return Services(settings, library, ear, Recitation(settings, library, ear),
+        account: account, reminders: Reminders());
   }
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
+    reminders.start().then((_) => wird.replan()); // the notifications, while the texts load
     _api = settings.api;
     library.addListener(_prepareEar);
     settings.addListener(_onSettings);
