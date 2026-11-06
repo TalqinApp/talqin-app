@@ -80,7 +80,8 @@ For testing on a phone:
   was, with the options as they left them: checking mistakes, hiding the text); its menu opens the dashboard
   (`home_screen.dart`), its search the surah list (`start_screen.dart`); also finding, settings, the result.
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
-  once with its own colour, and the marker box gliding behind the text.
+  once with its own colour, and the marker box gliding behind the text. `ornaments.dart`: the surah title's frame and
+  the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
   what came back. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
   isolate. `steady.dart`: where the marker goes from what the tracker says (it waits before going back or jumping, so
@@ -105,7 +106,8 @@ checked to give exactly the same answers (see AGENTS.md).
   recorded reciters): `flutter test test/marker_test.dart`.
 - The screens, as pictures (Arabic and English, light and dark, with real recitations' messages):
   `python tool/make_test_data.py <talqin-api> <folder> <vocab.json>` with talqin-api's Python environment, then
-  `TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<pictures folder> flutter test test/screens_test.dart`.
+  `TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<pictures folder> flutter test test/screens_test.dart`. With
+  `TALQIN_TEST_DATA=assets/riwayat/warsh` (the app's own copy) it draws the screens without a recitation's messages.
 
 ## Credits
 

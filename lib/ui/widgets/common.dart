@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
 import '../drawings.dart';
+import '../mushaf/ornaments.dart';
 import '../theme.dart';
 
 final _logoDots = parseSvgPathData(logoDots + logoInner);
@@ -291,48 +292,22 @@ class NumberBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        painter: _StarPainter(c.primarySoft, c.primary.withValues(alpha: 0.35)),
-        child: Center(
-          child: Text('$n',
-              style: TextStyle(
-                  fontSize: size * (n > 99 ? 0.3 : 0.34), fontWeight: FontWeight.w700, color: c.primaryText, height: 1)),
-        ),
-      ),
-    );
+    return SizedBox.square(dimension: size, child: CustomPaint(painter: _BadgePainter(n, c.ayahMark, c.primarySoft)));
   }
 }
 
-class _StarPainter extends CustomPainter {
-  final Color fill, line;
-  _StarPainter(this.fill, this.line);
+/// The number in the Mushaf's ayah sign (ornaments.dart), as tall as the badge.
+class _BadgePainter extends CustomPainter {
+  final int n;
+  final Color color, fill;
+  _BadgePainter(this.n, this.color, this.fill);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.width / 2 - 1;
-    final center = size.center(Offset.zero);
-    final square = Rect.fromCenter(center: center, width: r * 1.5, height: r * 1.5);
-    final a = Path()..addRRect(RRect.fromRectAndRadius(square, Radius.circular(r * 0.2)));
-    final b = Path()..addPath(a, Offset.zero);
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(0.785398);
-    canvas.translate(-center.dx, -center.dy);
-    canvas.drawPath(b, Paint()..color = fill);
-    canvas.drawPath(b, Paint()
-      ..color = line
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2);
-    canvas.restore();
-    canvas.drawPath(a, Paint()..color = fill);
-    canvas.drawPath(a, Paint()
-      ..color = line
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2);
+    final signSize = size.height / ayahSignHeight;
+    paintAyahMark(canvas, size.center(Offset(0, -0.015 * signSize)), signSize, n, color, fill: fill);
   }
 
   @override
-  bool shouldRepaint(_StarPainter old) => old.fill != fill || old.line != line;
+  bool shouldRepaint(_BadgePainter old) => old.n != n || old.color != color || old.fill != fill;
 }

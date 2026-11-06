@@ -167,7 +167,7 @@ void main() {
         nav.currentState!.pop();
       }
       await tester.pump(const Duration(milliseconds: 500));
-      nav.currentState!.pop(); // the result
+      if (ms.isNotEmpty) nav.currentState!.pop(); // the result (shown only with a recitation's verdicts)
       await tester.pump(const Duration(milliseconds: 500));
 
       router.go('/home/find');

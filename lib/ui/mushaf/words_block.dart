@@ -4,7 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
-/// A piece of a paragraph: a word (with its look), a space, an ayah's end mark, or the sign of an extra word.
+import 'ornaments.dart';
+
+/// A piece of a paragraph: a word (with its look), a space, an ayah's end, or the sign of an extra word.
 @immutable
 class Run {
   final String text;
@@ -13,8 +15,25 @@ class Run {
   final Extra? extra; // the "+" of words heard that are not in the ayah
   final Color? fill; // a rounded box behind it
   final Color? ring; // a rounded outline around it
+  final int? ayah; // an ayah's end: its number, drawn in its ornament (ornaments.dart)...
+  final Color? ornament; // ...in this colour
 
-  const Run(this.text, this.style, {this.word, this.extra, this.fill, this.ring});
+  const Run(this.text, this.style, {this.word, this.extra, this.fill, this.ring})
+      : ayah = null,
+        ornament = null;
+
+  /// An ayah's end: [glyph], the Mushaf font's own ayah-end sign, unseen between two no-break spaces, holds its place
+  /// in the text (on the line of the ayah's last word, which a no-break space before it keeps), and the ornament
+  /// with the number is drawn there.
+  const Run.ayahEnd(int n, Color color, String glyph)
+      : text = '\u00A0$glyph\u00A0',
+        style = const TextStyle(color: Color(0x00000000)),
+        ayah = n,
+        ornament = color,
+        word = null,
+        extra = null,
+        fill = null,
+        ring = null;
 
   bool get boxed => word != null || extra != null;
 }
@@ -83,10 +102,12 @@ class RenderWordsBlock extends RenderBox {
     }
   }
 
+  /// The same boxes behind the words, and the same ayah ends (which the text itself does not show)?
   static bool _sameBoxes(List<Run> a, List<Run> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
       if (a[i].fill != b[i].fill || a[i].ring != b[i].ring) return false;
+      if (a[i].ayah != b[i].ayah || a[i].ornament != b[i].ornament) return false;
     }
     return true;
   }
@@ -116,8 +137,8 @@ class RenderWordsBlock extends RenderBox {
     size = constraints.constrain(Size(constraints.maxWidth, _tp.height));
   }
 
-  /// The box of run i: its glyphs on their line, a little wider, as tall as the words' letters and marks.
-  Rect? _rectOf(int i) {
+  /// Where run i's glyphs are, on their (first) line: from its first glyph to its last, and the line's middle.
+  (double, double, double)? _spanOf(int i) {
     final r = _runs[i];
     if (r.text.isEmpty) return null;
     final boxes =
@@ -131,8 +152,15 @@ class RenderWordsBlock extends RenderBox {
         if (b.right > right) right = b.right;
       }
     }
+    return (left, right, (first.top + first.bottom) / 2);
+  }
+
+  /// The box of run i: its glyphs on their line, a little wider, as tall as the words' letters and marks.
+  Rect? _rectOf(int i) {
+    final at = _spanOf(i);
+    if (at == null) return null;
+    final (left, right, cy) = at;
     final fs = _fontSize;
-    final cy = (first.top + first.bottom) / 2;
     final padX = fs * 0.12;
     return Rect.fromLTRB(left - padX, cy - fs * 0.78, right + padX, cy + fs * 0.72);
   }
@@ -195,6 +223,18 @@ class RenderWordsBlock extends RenderBox {
       }
     }
     _tp.paint(canvas, offset);
+    for (var i = 0; i < _runs.length; i++) {
+      final run = _runs[i];
+      if (run.ayah == null) continue;
+      final at = _spanOf(i);
+      if (at == null) continue;
+      final (left, right, cy) = at;
+      final color = run.ornament ?? _base.color!;
+      // a little larger than the font's own sign, for the Latin digits; its medallion on the line's middle, where the
+      // font puts it too
+      paintAyahMark(canvas, offset + Offset((left + right) / 2, cy), _fontSize * 1.35, run.ayah!, color,
+          fill: color.withValues(alpha: 0.08));
+    }
   }
 
   @override

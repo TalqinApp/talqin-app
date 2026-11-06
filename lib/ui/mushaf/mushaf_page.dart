@@ -12,6 +12,7 @@ import '../../data/library.dart';
 import '../../data/settings.dart';
 import '../../recite/recitation.dart';
 import '../theme.dart';
+import 'ornaments.dart';
 import 'words_block.dart';
 
 /// What the words of a page look like now.
@@ -328,7 +329,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
       final sura = q.sura[w], ayah = q.ayah[w];
       if (w == 0 || q.sura[w - 1] != sura) {
         flush();
-        children.add(_SurahTitle(widget.surahTitle(sura)));
+        children.add(SurahTitle(widget.surahTitle(sura)));
       }
       if ((ayah == 0) != basmalaLine) {
         flush();
@@ -345,7 +346,9 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
       }
       final last = w == _last || q.ayah[w + 1] != ayah || q.sura[w + 1] != sura;
       if (ayah != 0 && last) {
-        block.add(Run(' ${q.markers['$sura:$ayah'] ?? ''} ', TextStyle(color: c.ayahMark)));
+        block.add(const Run('\u00A0', TextStyle())); // a space that keeps the ayah's end on its last word's line
+        block.add(Run.ayahEnd(ayah, c.ayahMark, q.markers['$sura:$ayah'] ?? '\u2007\u2007\u2007'));
+        block.add(const Run(' ', TextStyle()));
       } else {
         block.add(const Run(' ', TextStyle()));
       }
@@ -412,33 +415,5 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     if (look.said.contains(w)) return Run(text, TextStyle(color: c.quranText), word: w); // its verdict comes at the pause
     if (hide) return _hiddenRun(w, text, here, look, c);
     return Run(text, TextStyle(color: c.quranText), word: w);
-  }
-}
-
-class _SurahTitle extends StatelessWidget {
-  final String title;
-  const _SurahTitle(this.title);
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(
-        color: c.surahBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.primary.withValues(alpha: 0.18)),
-      ),
-      child: Row(children: [
-        Icon(Icons.star_rate_rounded, size: 16, color: c.primary.withValues(alpha: 0.55)),
-        Expanded(
-          child: Text(title,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: uiFont, fontSize: 17, fontWeight: FontWeight.w700, color: c.surahText, height: 1.4)),
-        ),
-        Icon(Icons.star_rate_rounded, size: 16, color: c.primary.withValues(alpha: 0.55)),
-      ]),
-    );
   }
 }
