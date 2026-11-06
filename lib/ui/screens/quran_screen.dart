@@ -48,6 +48,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _start; // where a recitation starts when nothing else says (null: found from the recitation)
   int? _followPage; // the page of where the reciter is
   int? _manualPage; // a page turned by hand
+  DateTime _manualAt = DateTime(0); // ...when
+  int? _lastWhere; // the word the page follows, at the last marker change
   bool _turning = false; // the page view moving by itself
   int? _tapped; // following, not reciting: a word tapped to start from
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
@@ -155,7 +157,19 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _onMarker() {
     final w = _where();
     final page = w == null ? null : index.pageOf(w);
-    if (page == _followPage) return;
+    final moved = w != _lastWhere;
+    _lastWhere = w;
+    if (page == _followPage) {
+      // still reciting on its page while another one was turned to by hand: back to it, after a moment
+      if (moved &&
+          r.status == Status.mic &&
+          _manualPage != null &&
+          _manualPage != page &&
+          DateTime.now().difference(_manualAt) >= const Duration(seconds: 2)) {
+        _backToPlace();
+      }
+      return;
+    }
     final first = _followPage == null;
     _followPage = page;
     _manualPage = null;
@@ -173,6 +187,20 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         : Future(() => _pages!.jumpToPage(page - 1));
     done.whenComplete(() => _turning = false);
     setState(() {});
+  }
+
+  /// The page where the reciter is, again (after a page turned by hand).
+  void _backToPlace() {
+    final p = _followPage;
+    final pages = _pages;
+    if (p == null || pages == null || !pages.hasClients || pages.position.isScrollingNotifier.value) return;
+    final now = pages.page?.round() ?? p - 1;
+    _turning = true;
+    final done = (now - (p - 1)).abs() == 1
+        ? pages.animateToPage(p - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
+        : Future(() => pages.jumpToPage(p - 1));
+    done.whenComplete(() => _turning = false);
+    setState(() => _manualPage = null);
   }
 
   void _onChange() {
@@ -386,14 +414,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     right: 0,
                     child: Center(
                       child: FilledButton.tonalIcon(
-                        onPressed: () {
-                          _turning = true;
-                          _pages
-                              ?.animateToPage(_followPage! - 1,
-                                  duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
-                              .whenComplete(() => _turning = false);
-                          setState(() => _manualPage = null);
-                        },
+                        onPressed: _backToPlace,
                         style: FilledButton.styleFrom(backgroundColor: c.warnBg, foregroundColor: c.warnText),
                         icon: const Icon(Icons.my_location_rounded, size: 18),
                         label: Text('${t.backToPlace} · ${t.pageN(_followPage!)}'),
@@ -453,6 +474,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         itemCount: index.pageCount,
         onPageChanged: (i) {
           if (_turning) return;
+          _manualAt = DateTime.now();
           setState(() => _manualPage = i + 1 == _followPage ? null : i + 1);
           _savePlace();
         },
