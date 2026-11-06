@@ -626,4 +626,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peekHint => 'Tap a hidden word to see it';
+
+  @override
+  String get sectionAccount => 'Account';
+
+  @override
+  String get accountTitle => 'Your account';
+
+  @override
+  String get accountKeepTitle => 'Keep your progress';
+
+  @override
+  String get accountWhy =>
+      'Everything in Talqin works without an account. An account keeps your progress.';
+
+  @override
+  String get accountKeeps => 'What your account keeps';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signInHelp =>
+      'To keep your progress: memorization plans, wird and statistics';
+
+  @override
+  String get signInGoogle => 'Continue with Google';
+
+  @override
+  String get signingIn => 'Signing in…';
+
+  @override
+  String get signInFailed =>
+      'Could not sign in. Check your internet connection, then try again.';
+
+  @override
+  String get signInUnavailable =>
+      'Signing in is not available in this version yet.';
+
+  @override
+  String get accountSignedInWith => 'Signed in with Google';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountHelp =>
+      'Your account and everything kept in it are deleted for good.';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'Your account and everything kept in it are deleted for good: this cannot be undone. Google may ask you to pick your account again to confirm.';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String get deleteFailed =>
+      'Could not delete the account. Check your internet connection, then try again.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyHelp =>
+      'What Talqin collects and what it does with it, on its website';
 }

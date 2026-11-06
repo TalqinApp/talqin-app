@@ -621,4 +621,74 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get peekHint => 'اضغط على كلمة مخفية لتراها';
+
+  @override
+  String get sectionAccount => 'الحساب';
+
+  @override
+  String get accountTitle => 'حسابك';
+
+  @override
+  String get accountKeepTitle => 'احفظ تقدّمك';
+
+  @override
+  String get accountWhy =>
+      'كل ما في تلقين يعمل دون حساب. أما الحساب فيحفظ تقدّمك.';
+
+  @override
+  String get accountKeeps => 'ما يحفظه حسابك';
+
+  @override
+  String get signIn => 'سجّل الدخول';
+
+  @override
+  String get signInHelp => 'ليُحفظ تقدّمك: خطط الحفظ، والورد، والإحصاءات';
+
+  @override
+  String get signInGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get signingIn => 'يُسجَّل الدخول…';
+
+  @override
+  String get signInFailed =>
+      'تعذّر تسجيل الدخول. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get signInUnavailable => 'تسجيل الدخول غير متاح بعدُ في هذه النسخة.';
+
+  @override
+  String get accountSignedInWith => 'مسجّل الدخول بحساب Google';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountHelp => 'يُحذف حسابك وكل ما حُفظ فيه نهائيًا.';
+
+  @override
+  String get deleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String get deleteAccountBody =>
+      'يُحذف حسابك وكل ما حُفظ فيه نهائيًا، ولا يمكن التراجع عن ذلك. قد يطلب منك Google اختيار حسابك مرة أخرى للتأكيد.';
+
+  @override
+  String get deleteAction => 'احذف';
+
+  @override
+  String get accountDeleted => 'حُذف حسابك.';
+
+  @override
+  String get deleteFailed =>
+      'تعذّر حذف الحساب. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privacyHelp => 'ما يجمعه تلقين وما يفعل به، على موقعه';
 }

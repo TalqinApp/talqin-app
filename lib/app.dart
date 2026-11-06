@@ -9,6 +9,7 @@ import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
 import 'ui/screens/about_screen.dart';
+import 'ui/screens/account_screen.dart';
 import 'ui/screens/find_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/quran_screen.dart';
@@ -82,6 +83,7 @@ final router = GoRouter(
             pageBuilder: (_, s) =>
                 _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
         GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
+        GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
           GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),

@@ -1,7 +1,8 @@
-// What every screen shares: the settings, the riwayah's texts, the phone's ear and the recitation. Made once at the
-// start and handed down the widget tree.
+// What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation and the reader's
+// account. Made once at the start and handed down the widget tree.
 import 'package:flutter/widgets.dart';
 
+import 'data/account.dart';
 import 'data/api.dart';
 import 'data/library.dart';
 import 'data/settings.dart';
@@ -14,14 +15,17 @@ class Services {
   final Library library;
   final Ear ear;
   final Recitation recitation;
+  final Account account;
 
-  Services(this.settings, this.library, this.ear, this.recitation);
+  /// Without [account], never signed in (the screen tests).
+  Services(this.settings, this.library, this.ear, this.recitation, {Account? account})
+      : account = account ?? Account.off();
 
   static Future<Services> create() async {
-    final settings = await Settings.load();
+    final (settings, account) = await (Settings.load(), Account.create()).wait;
     final library = Library(Api(settings.api), settings.riwayah);
     final ear = Ear();
-    return Services(settings, library, ear, Recitation(settings, library, ear));
+    return Services(settings, library, ear, Recitation(settings, library, ear), account: account);
   }
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).

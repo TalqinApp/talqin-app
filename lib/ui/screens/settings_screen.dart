@@ -1,4 +1,5 @@
-// The settings: language, look and text size, vibration, following on this phone, the server, and the credits.
+// The settings: the account, language, look and text size, vibration, following on this phone, the server, and the
+// credits and the privacy policy.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,9 +8,10 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/haptics.dart';
 import '../../services.dart';
+import '../links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-
+import 'account_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -23,11 +25,12 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.settingsTitle)),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.settings, s.ear, s.library]),
+          listenable: Listenable.merge([s.settings, s.ear, s.library, s.account]),
           builder: (context, _) => ListView(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
             // not const: each section reads the settings, so it must be built again when one changes
             children: [
+              _Account(), // ignore: prefer_const_constructors
               _Appearance(), // ignore: prefer_const_constructors
               _Reciting(), // ignore: prefer_const_constructors
               _Device(), // ignore: prefer_const_constructors
@@ -91,6 +94,40 @@ class _Row extends StatelessWidget {
         if (below != null) ...[const SizedBox(height: 10), below!],
       ]),
     );
+  }
+}
+
+/// Who is signed in (or a way to sign in), to the account's page.
+class _Account extends StatelessWidget {
+  const _Account();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final a = context.talqin.account;
+    final name = a.name?.trim() ?? '';
+    return _Group(t.sectionAccount, [
+      InkWell(
+        onTap: () => context.push('/account'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(children: [
+            const AccountAvatar(size: 36),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(a.signedIn ? (name.isNotEmpty ? name : a.email ?? '') : t.signIn,
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.text)),
+                Text(a.signedIn ? a.email ?? t.accountSignedInWith : t.signInHelp,
+                    style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: c.faint),
+          ]),
+        ),
+      ),
+    ]);
   }
 }
 
@@ -312,6 +349,16 @@ class _About extends StatelessWidget {
           title: t.sectionAbout,
           subtitle: t.aboutSubtitle,
           trailing: Icon(Icons.chevron_right_rounded, color: c.faint),
+        ),
+      ),
+      Divider(indent: 62, color: c.line),
+      InkWell(
+        onTap: () => openLink(context, privacyPage),
+        child: _Row(
+          icon: Icons.privacy_tip_outlined,
+          title: t.privacyPolicy,
+          subtitle: t.privacyHelp,
+          trailing: Icon(Icons.open_in_new_rounded, size: 19, color: c.faint),
         ),
       ),
     ]);

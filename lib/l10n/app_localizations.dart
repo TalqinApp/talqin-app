@@ -1171,6 +1171,138 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط على كلمة مخفية لتراها'**
   String get peekHint;
+
+  /// No description provided for @sectionAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get sectionAccount;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك'**
+  String get accountTitle;
+
+  /// No description provided for @accountKeepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ تقدّمك'**
+  String get accountKeepTitle;
+
+  /// No description provided for @accountWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما في تلقين يعمل دون حساب. أما الحساب فيحفظ تقدّمك.'**
+  String get accountWhy;
+
+  /// No description provided for @accountKeeps.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يحفظه حسابك'**
+  String get accountKeeps;
+
+  /// No description provided for @signIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول'**
+  String get signIn;
+
+  /// No description provided for @signInHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليُحفظ تقدّمك: خطط الحفظ، والورد، والإحصاءات'**
+  String get signInHelp;
+
+  /// No description provided for @signInGoogle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام Google'**
+  String get signInGoogle;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسجَّل الدخول…'**
+  String get signingIn;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تسجيل الدخول. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get signInFailed;
+
+  /// No description provided for @signInUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول غير متاح بعدُ في هذه النسخة.'**
+  String get signInUnavailable;
+
+  /// No description provided for @accountSignedInWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل الدخول بحساب Google'**
+  String get accountSignedInWith;
+
+  /// No description provided for @signOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get signOut;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف حسابك وكل ما حُفظ فيه نهائيًا.'**
+  String get deleteAccountHelp;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حسابك؟'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف حسابك وكل ما حُفظ فيه نهائيًا، ولا يمكن التراجع عن ذلك. قد يطلب منك Google اختيار حسابك مرة أخرى للتأكيد.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف'**
+  String get deleteAction;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف حسابك.'**
+  String get accountDeleted;
+
+  /// No description provided for @deleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حذف الحساب. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get deleteFailed;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يجمعه تلقين وما يفعل به، على موقعه'**
+  String get privacyHelp;
 }
 
 class _AppLocalizationsDelegate

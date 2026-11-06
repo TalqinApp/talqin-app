@@ -13,6 +13,7 @@ import '../mistakes_soon.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
+import 'account_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -288,6 +289,19 @@ class _Header extends StatelessWidget {
               style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.4)),
         ]),
       ),
+      Tooltip(
+        message: t.accountTitle,
+        child: Material(
+          color: c.card,
+          shape: CircleBorder(side: BorderSide(color: c.line)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push('/account'),
+            child: const Padding(padding: EdgeInsets.all(3), child: AccountAvatar(size: 34)),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
       IconButton.filledTonal(
         onPressed: () => context.push('/settings'),
         tooltip: t.settingsTitle,

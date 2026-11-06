@@ -49,6 +49,13 @@ Android installs an update only over an app signed with the same key, so keep a 
 passwords: without them, no update can be installed over the released app. Without `key.properties`, release builds
 use this computer's debug key.
 
+Signing in (Google, through Firebase, project `talqin-signin`) needs `android/app/google-services.json` from the
+Firebase console (never in git; without it the app builds, and the account page says signing in is not available).
+Google lets a build sign in only when its key's SHA-1 is in the Firebase project: the release key's is; add the debug
+key's for debug builds (`./gradlew signingReport` in `android/`), and Google Play's app signing key's after the first
+upload (Play Console, Test and release, App integrity). iPhones will need `ios/Runner/GoogleService-Info.plist`, and
+Sign in with Apple beside Google.
+
 For now every build allows plain http, so phones reach an API on a computer of the local network. Once the API is
 online with https, set `cleartextTrafficPermitted` to false in `android/app/src/main/res/xml/network_security_config.xml`.
 
@@ -87,7 +94,9 @@ For testing on a phone:
   what came back. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
   isolate (the marker held steady, and the card asking to go to another surah heard in the recitation, come from
   `talqin_tracker`). `audio.dart`: the microphone, the recording, playback.
-- `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`).
+- `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`), the reader's
+  account (`account.dart`: Google sign-in through Firebase, sign out, delete the account). The account page is
+  `account_screen.dart`; guests use everything there is today.
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
   model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload the model

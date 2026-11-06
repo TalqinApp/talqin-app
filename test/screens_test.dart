@@ -206,6 +206,22 @@ void main() {
       router.go('/settings/about');
       await tester.pump(const Duration(seconds: 1));
       await take('09_about_$tag');
+
+      // the account: signed out (Google's button), then signed in (on the dashboard and in the settings too)
+      s.account.debugAvailable = true;
+      router.go('/account');
+      await tester.pump(const Duration(seconds: 1));
+      await take('10_account_$tag');
+      s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
+      await tester.pump(const Duration(seconds: 1));
+      await take('10b_account_in_$tag');
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      await take('10c_home_signed_in_$tag');
+      router.go('/settings');
+      await tester.pump(const Duration(seconds: 1));
+      await take('10d_settings_signed_in_$tag');
+      s.account.debugProfile = null;
     }
     router.go('/');
     await tester.pump(const Duration(seconds: 1));

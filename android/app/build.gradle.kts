@@ -12,6 +12,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Signing in (Firebase) needs google-services.json here, from the Firebase console (never in git). Without it the app
+// still builds, and its account page says signing in is not available.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 android {
     namespace = "app.talqin.mobile"
     compileSdk = flutter.compileSdkVersion
