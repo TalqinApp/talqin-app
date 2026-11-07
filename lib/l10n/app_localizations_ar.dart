@@ -467,9 +467,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceSwitch => 'تتبّع التلاوة على هذا الجهاز';
 
   @override
-  String deviceSwitchHelp(String size) {
-    return 'نموذج صغير ($size م.ب) يتابع تلاوتك على جهازك.';
-  }
+  String get deviceSwitchHelp => 'نموذج صغير يتابع تلاوتك على جهازك.';
 
   @override
   String deviceSpeed(String speed) {

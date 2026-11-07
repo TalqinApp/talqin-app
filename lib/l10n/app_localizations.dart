@@ -905,8 +905,8 @@ abstract class AppLocalizations {
   /// No description provided for @deviceSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نموذج صغير ({size} م.ب) يتابع تلاوتك على جهازك.'**
-  String deviceSwitchHelp(String size);
+  /// **'نموذج صغير يتابع تلاوتك على جهازك.'**
+  String get deviceSwitchHelp;
 
   /// No description provided for @deviceSpeed.
   ///

@@ -4,6 +4,7 @@
 // it is said). It opens where the reader was, with the options as they left them.
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -771,14 +772,17 @@ class _Dock extends StatelessWidget {
             ]),
             if (r.tracking != null) ...[
               const SizedBox(height: 4),
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(r.tracking == Tracking.device ? Icons.smartphone_rounded : Icons.cloud_outlined, size: 13, color: c.soft),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(r.tracking == Tracking.device ? t.trackedByDevice : t.trackedByServer,
-                      style: TextStyle(fontSize: 11, color: c.soft)),
-                ),
-              ]),
+              // who follows: an icon only (its words for screen readers)
+              Icon(
+                r.tracking == Tracking.server
+                    ? Icons.cloud_outlined
+                    : kIsWeb
+                        ? Icons.computer_rounded
+                        : Icons.smartphone_rounded,
+                size: 15,
+                color: c.soft,
+                semanticLabel: r.tracking == Tracking.device ? t.trackedByDevice : t.trackedByServer,
+              ),
             ],
           ]),
         ),

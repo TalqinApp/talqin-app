@@ -1,9 +1,7 @@
-// The first time the app opens: one page to choose the language and the look, then straight into Al-Fatihah,
-// following the recitation.
+// The first time the app opens: one page to choose the language and the look, then the dashboard.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app.dart' show quranAddress;
 import '../../data/library.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
@@ -21,11 +19,10 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   late final Services s = context.talqin;
   void _start() {
-    final index = s.library.index;
-    if (index == null) return;
+    if (s.library.index == null) return;
     s.settings.setupDone = true;
     s.settings.checkMistakes = false; // following: checking mistakes needs the judging server
-    context.go(quranAddress(word: index.startWord(1, 1)));
+    context.go('/'); // the dashboard: where the reader chooses what to do
   }
 
   @override

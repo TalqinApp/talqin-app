@@ -1,5 +1,7 @@
 // The app: its screens (each one alone, for a phone), its languages (Arabic first, English, more to come), its
 // light and dark looks, and the basmala loader over everything until the Mushaf text is ready.
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -51,6 +53,14 @@ var _visits = 0;
 /// The Quran page's address: from [word], or found from the recitation ([auto]), or with the recitation going on
 /// ([live]). Every visit gets its own address, so picking the place the page already has (after the marker moved away
 /// from it) starts there afresh too.
+/// Pages and lists drag with a mouse or a trackpad too (in a browser), not only with a finger.
+class _DragAll extends MaterialScrollBehavior {
+  const _DragAll();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => PointerDeviceKind.values.toSet();
+}
+
 const maxAppWidth = 720.0; // wider screens show the app at this width, in the middle
 
 String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(path: '/quran', queryParameters: {
@@ -167,6 +177,7 @@ class _TalqinAppState extends State<TalqinApp> {
           darkTheme: _dark,
           themeMode: s.settings.themeMode,
           routerConfig: router,
+          scrollBehavior: const _DragAll(),
           builder: (context, child) {
             final media = MediaQuery.of(context);
             // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle

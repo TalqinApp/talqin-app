@@ -382,7 +382,8 @@ class Recitation extends ChangeNotifier {
     final placed = [for (final p in pieces) if (p.w0 != null && p.w1 != null) p]..sort((a, b) => a.t0.compareTo(b.t0));
     final words = {...said, for (final p in placed) for (var w = p.w0!; w <= p.w1!; w++) w};
     if (words.isEmpty) return;
-    final session = Session.of(began, mode.name, library.riwayah, recitingSeconds(placed), words);
+    final session =
+        Session.of(began, mode.name, library.riwayah, recitingSeconds(placed), words, followed: tracking?.name);
     onSession?.call(session);
     onRecorded?.call(began, session, _rec, pieces, tracking);
   }

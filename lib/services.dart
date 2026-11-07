@@ -13,6 +13,7 @@ import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/library.dart';
 import 'data/plans.dart';
+import 'data/devices.dart';
 import 'data/reciters.dart';
 import 'data/recordings.dart';
 import 'data/reminders.dart';
@@ -38,11 +39,15 @@ class Services {
   final ReciterPlayer player; // the reciters, on the Quran page and in the lessons
   final Sync sync;
   final Recordings recordings;
+  final DeviceReport devices; // this device and how it follows, for the statistics
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
-      this.plans, this.audio, this.wird, this.sync, this.recordings)
+      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices)
       : player = ReciterPlayer(audio) {
-    recitation.onSession = activity.add; // each recitation, kept for the signed-in reader
+    recitation.onSession = (session) {
+      activity.add(session); // each recitation, kept for the signed-in reader
+      devices.recited(session); // who followed it, counted on this device
+    };
     recitation.onRecorded = recordings.keep; // ...and its audio, if they share it
     // what the server keeps goes first (their shared recordings too, unless they chose to leave them for training)
     account.beforeDelete = () => sync.forgetOnServer(keepRecordings: recordings.keepOnDelete);
@@ -80,8 +85,9 @@ class Services {
         enabled: sync);
     final recordings = Recordings(
         settings: settings, account: a, server: HttpRecordingsServer(() => library.api), dir: sub('recordings'));
-    return Services._(
-        settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird, copy, recordings);
+    final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
+    return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
+        copy, recordings, devices);
   }
 
   static Future<Services> create() async {
@@ -101,6 +107,7 @@ class Services {
       recordings.soon();
     });
     if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
+    devices.start();
     _api = settings.api;
     library.addListener(_prepareEar);
     settings.addListener(_onSettings);

@@ -1,5 +1,7 @@
 // The reader's choices, kept on the phone: language, theme, text size, vibration, on-device following, the API's
 // address, where they last stopped, and each account's daily wird.
+import 'dart:math';
+
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,6 +101,23 @@ class Settings extends ChangeNotifier {
     json == null ? _p.remove('reader:$uid') : _p.setString('reader:$uid', json);
     notifyListeners();
   }
+
+  /// This install's own random id, made the first time (devices.dart): not one of the phone's ids.
+  String get deviceId {
+    final have = _p.getString('deviceId');
+    if (have != null) return have;
+    final r = Random.secure();
+    final id = [for (var i = 0; i < 16; i++) r.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+    _p.setString('deviceId', id);
+    return id;
+  }
+
+  /// Recitations followed on this device, and by the server, since the app was installed (devices.dart). Quietly.
+  int get followedOnDevice => _p.getInt('followedOnDevice') ?? 0;
+  int get followedOnServer => _p.getInt('followedOnServer') ?? 0;
+  void countFollowed(String by) => by == 'device'
+      ? _p.setInt('followedOnDevice', followedOnDevice + 1)
+      : _p.setInt('followedOnServer', followedOnServer + 1);
 
   /// Some of their recitations reached the server (so there is something there to delete).
   bool sharedAny(String uid) => _p.getBool('shared:$uid') ?? false;

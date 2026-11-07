@@ -134,7 +134,7 @@
   "hapticsHelp": "When starting, stopping and finding your place",
   "sectionDevice": "On-device following",
   "deviceSwitch": "Follow on this device",
-  "deviceSwitchHelp": "A small model ({size} MB) follows your recitation on your device.",
+  "deviceSwitchHelp": "A small model follows your recitation on your device.",
   "deviceSpeed": "Following speed on this device: up to {speed}×",
   "sectionServer": "Server",
   "serverAddress": "Server address",

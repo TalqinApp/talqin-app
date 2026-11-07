@@ -83,6 +83,12 @@ class LevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.talqin;
+    // listened to here: this widget is const in its parent, so it is not built again with it
+    return ListenableBuilder(listenable: Listenable.merge([s.plans, s.activity, s.library]), builder: (context, _) => _build(context));
+  }
+
+  Widget _build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;

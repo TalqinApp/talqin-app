@@ -22,6 +22,7 @@ class Session {
   final String mode; // follow | memorize
   final double seconds; // reciting time: the phrases heard and the short pauses between them
   final List<(int, int)> words; // the words recited, as ranges (first, last), in order
+  final String? followed; // device | server: who followed it (null: not said, older apps)
 
   const Session(
       {required this.id,
@@ -30,10 +31,12 @@ class Session {
       required this.riwayah,
       required this.mode,
       required this.seconds,
-      required this.words});
+      required this.words,
+      this.followed});
 
-  /// A recitation that started at [began], of [words] (in any order).
-  factory Session.of(DateTime began, String mode, String riwayah, double seconds, Iterable<int> words) {
+  /// A recitation that started at [began], of [words] (in any order), followed by [followed] (device, server).
+  factory Session.of(DateTime began, String mode, String riwayah, double seconds, Iterable<int> words,
+      {String? followed}) {
     final sorted = words.toSet().toList()..sort();
     final ranges = <(int, int)>[];
     for (final w in sorted) {
@@ -52,6 +55,7 @@ class Session {
       mode: mode,
       seconds: seconds,
       words: ranges,
+      followed: followed,
     );
   }
 
@@ -63,6 +67,7 @@ class Session {
         'm': mode,
         's': (seconds * 10).round() / 10,
         'w': [for (final (a, b) in words) [a, b]],
+        if (followed != null) 'f': followed,
       };
 
   /// null when the line is not a recitation (a line cut short when the phone died while writing it).
@@ -77,6 +82,7 @@ class Session {
         mode: j['m'] as String,
         seconds: (j['s'] as num).toDouble(),
         words: [for (final x in j['w'] as List) ((x as List)[0] as int, x[1] as int)],
+        followed: j['f'] as String?,
       );
     } on Object {
       return null;

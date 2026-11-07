@@ -128,6 +128,9 @@ For testing on a phone:
   writes again). Copied at sign-in, when the app comes back, and a few seconds after a change; quietly again later
   without internet. Deleting the account deletes the server's copy first (`test/sync_test.dart`, and
   `test/sync_server_test.dart` against the real API).
+- The device, for statistics (`devices.dart`; talqin-api's `talqin/core/devices.py`): the platform, model and system,
+  whether the device itself or the server follows, the model's speed, and how many recitations each followed, with a
+  random id for the install (and the account, when signed in). Shown in the dashboard's App readers page.
 - Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): asked once after
   signing in (only a tap on "Share" says yes; `share_sheet.dart`), on or off in the account page. Each recitation is
   kept on the phone as it ends (WAV parts of at most 10 minutes, with the phrases the tracker heard) and sent on

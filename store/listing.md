@@ -90,6 +90,8 @@ words recited, the reader's name and email, the optional sex, age range and tajw
 Talqin's recognition, reviewed by the Talqin team), where (Talqin's servers, and a backup copy), that sharing can be
 stopped and what was shared deleted at any time in the app, and that deleting the account asks whether to delete the
 shared recordings too; if kept, they stay for training linked to no name or email, and can no longer be deleted.
+It must also say that the app tells Talqin's server which phone or browser it runs on (make, model, system), how fast
+the following model runs there, and how many recitations it followed, with a random id for the install.
 
 ## Release notes (the closed test)
 
@@ -119,7 +121,12 @@ shared recordings too; if kept, they stay for training linked to no name or emai
     with shared recitations; for *App functionality*.
   - **App activity, Other actions**: collected, not shared, optional (only when signed in), for *App functionality*:
     the recitations, plans and wird kept with the account on the server (once the server keeps them).
-  - Nothing else: no location, contacts, photos, files, analytics, crash logs or device ids.
+  - **Device or other IDs**: collected, not shared, for *Analytics*: a random id the app makes for the install (not
+    one of the phone's ids), with the reader's account when signed in.
+  - **App info and performance, Diagnostics**: collected, not shared, for *Analytics*: the phone's make and model (or
+    the browser), its system version, how fast the following model runs on it, and how many recitations the phone
+    itself or the server followed.
+  - Nothing else: no location, contacts, photos, files or crash logs.
 
 ## The first upload
 

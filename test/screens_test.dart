@@ -323,6 +323,20 @@ void main() {
       router.go('/wird');
       await tester.pump(const Duration(seconds: 1));
       await take('12_wird_$tag');
+      if (lang == 'en') {
+        // another goal shows at once, without leaving the screen (the goal card listens to the wird itself)
+        await tester.tap(find.text('Pages'));
+        await tester.pump();
+        await tester.tap(find.text('10 pages'));
+        await tester.pump();
+        expect(s.wird.goal, const WirdGoal(WirdKind.pages, 10));
+        expect(find.text('A khatma about every 61 days'), findsOneWidget);
+        await tester.tap(find.text('20 pages'));
+        await tester.pump();
+        expect(find.text('A khatma about every 31 days'), findsOneWidget);
+        s.wird.goal = const WirdGoal(WirdKind.minutes, 10);
+        await tester.pump();
+      }
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('12b_wird_end_$tag');
       router.go('/');

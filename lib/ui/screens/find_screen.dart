@@ -14,7 +14,6 @@ import '../errors.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import '../widgets/mic_button.dart';
-import 'home_screen.dart';
 
 class FindScreen extends StatefulWidget {
   const FindScreen({super.key});
@@ -144,7 +143,6 @@ class _FindScreenState extends State<FindScreen> {
                           ? r.stop
                           : null,
                 ),
-                const DeviceBadge(),
               ]),
             ),
           ]),

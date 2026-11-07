@@ -471,9 +471,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceSwitch => 'Follow on this device';
 
   @override
-  String deviceSwitchHelp(String size) {
-    return 'A small model ($size MB) follows your recitation on your device.';
-  }
+  String get deviceSwitchHelp =>
+      'A small model follows your recitation on your device.';
 
   @override
   String deviceSpeed(String speed) {

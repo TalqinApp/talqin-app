@@ -228,7 +228,6 @@ class _Device extends StatelessWidget {
     final stream = svc.library.modelSources.firstOrNull;
     if (stream == null) return const SizedBox.shrink();
     final e = svc.ear.status;
-    final mb = (stream.size / 1e6).toStringAsFixed(0);
     final status = switch (e.kind) {
       EarKind.ready => '${t.deviceReady} · ${t.deviceSpeed(e.speed.toStringAsFixed(1))}',
       EarKind.starting => t.deviceReady,
@@ -241,7 +240,7 @@ class _Device extends StatelessWidget {
       _Row(
         icon: Icons.smartphone_rounded,
         title: t.deviceSwitch,
-        subtitle: t.deviceSwitchHelp(mb),
+        subtitle: t.deviceSwitchHelp,
         below: Text(status,
             style: TextStyle(
                 fontSize: 12.5,

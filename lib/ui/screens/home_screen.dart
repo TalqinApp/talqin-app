@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../data/library.dart';
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
-import '../../recite/ear.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../mistakes_soon.dart';
@@ -119,8 +118,6 @@ class _Home extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        FadeIn(delay: d(), child: const Align(alignment: AlignmentDirectional.centerStart, child: DeviceBadge())),
-        const SizedBox(height: 12),
         FadeIn(delay: d(), child: Note(kind: NoteKind.warn, child: Text(t.disclaimer))),
       ],
     );
@@ -286,59 +283,6 @@ class _Header extends StatelessWidget {
         icon: const Icon(Icons.tune_rounded),
       ),
     ]);
-  }
-}
-
-/// Who follows the reciter: this phone (once its model is ready) or the server.
-class DeviceBadge extends StatelessWidget {
-  const DeviceBadge({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.talqin;
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    return ListenableBuilder(
-      listenable: s.ear,
-      builder: (context, _) {
-        final e = s.ear.status;
-        final (icon, text, bg, fg) = switch (e.kind) {
-          // starting: the model is on the phone and loads in a few seconds; nothing to wait for or download
-          EarKind.ready || EarKind.starting => (Icons.smartphone_rounded, t.deviceReady, c.primarySoft, c.primaryText),
-          EarKind.loading => (
-              null,
-              e.loaded >= e.total && e.total > 0 ? t.deviceChecking : t.deviceLoading((100 * e.loaded / (e.total == 0 ? 1 : e.total)).round()),
-              c.primarySoft,
-              c.primaryText
-            ),
-          EarKind.slow => (Icons.cloud_outlined, t.deviceSlow, c.warnBg, c.warnText),
-          EarKind.error => (Icons.cloud_outlined, t.deviceError, c.warnBg, c.warnText),
-          EarKind.off => (
-              Icons.cloud_outlined,
-              t.deviceServer,
-              c.cardHigh,
-              c.soft
-            ),
-        };
-        return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: Pill(
-            key: ValueKey(text),
-            background: bg,
-            foreground: fg,
-            leading: icon != null
-                ? Icon(icon)
-                : SizedBox.square(
-                    dimension: 13,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: fg,
-                        value: e.total > 0 && e.loaded < e.total ? e.loaded / e.total : null)),
-            child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-          ),
-        );
-      },
-    );
   }
 }
 
