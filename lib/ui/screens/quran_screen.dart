@@ -1,7 +1,8 @@
 // The Quran page, where the app opens: the Mushaf pages (swiped right to left, turning by themselves as you recite),
 // the marker on the word you are at, and the microphone, with two options: checking mistakes (reciting from memory,
 // the words coloured by their verdicts; needs the server) or only following, and hiding the text (each word shows as
-// it is said). It opens where the reader was, with the options as they left them.
+// it is said). It opens where the reader was, with the options as they left them. A reciter playing keeps the page on
+// the ayah they read; the top bar sets the text size.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -90,6 +91,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       r.mode = _wanted;
       if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     }
+    if (s.player.active) s.player.stop(); // a reciter still reading on the page before (this is another place)
     r.addListener(_onChange);
     r.marker.addListener(_onMarker);
     s.player.addListener(_onPlayer);
@@ -206,24 +208,72 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     setState(() {});
   }
 
-  /// The reciter reading: the marker on their word, and the page turned to it (as if by hand: it stays when they stop).
+  /// The reciter reading: the marker on their word, and the page kept on it: turned to their next page, and back to
+  /// theirs a moment after another one was turned to by hand (as if by hand: it stays where it is when they stop).
   void _onPlayed() {
     final w = s.player.word.value;
     _played.value = w == null ? const Marker(null, null) : Marker(w - 1, null, before: true);
     final page = w == null ? null : index.pageOf(w);
-    if (page == null || page == _playPage) return;
+    if (page == null) return;
+    final moved = page != _playPage;
     _playPage = page;
     final pages = _pages;
     if (pages == null || !pages.hasClients) return;
-    if ((pages.page?.round() ?? page - 1) != page - 1) {
+    final shown = pages.page?.round() ?? page - 1;
+    final justTurned = DateTime.now().difference(_manualAt) < const Duration(seconds: 2);
+    final back = shown != page - 1 && !pages.position.isScrollingNotifier.value && (moved || !justTurned);
+    if (back) {
       _turning = true;
-      pages
-          .animateToPage(page - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
-          .whenComplete(() => _turning = false);
-      _manualAt = DateTime.now();
+      final done = (shown - (page - 1)).abs() == 1
+          ? pages.animateToPage(page - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
+          : Future(() => pages.jumpToPage(page - 1));
+      done.whenComplete(() => _turning = false);
       _manualPage = page == _followPage ? null : page;
     }
-    setState(() {});
+    if (moved || back) setState(() {});
+  }
+
+  /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves.
+  void _textSize() {
+    final t = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      barrierColor: Colors.black12, // the page stays in sight
+      builder: (context) => ListenableBuilder(
+        listenable: s.settings,
+        builder: (context, _) {
+          final c = context.colors;
+          final size = s.settings.quranSize;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(t.quranTextSize, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
+              const SizedBox(height: 6),
+              Row(children: [
+                IconButton(
+                  onPressed: size > Settings.minQuranSize ? () => s.settings.quranSize = size - 2 : null,
+                  icon: const Icon(Icons.text_decrease_rounded),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: size,
+                    min: Settings.minQuranSize,
+                    max: Settings.maxQuranSize,
+                    divisions: 13,
+                    onChanged: (v) => s.settings.quranSize = v,
+                  ),
+                ),
+                IconButton(
+                  onPressed: size < Settings.maxQuranSize ? () => s.settings.quranSize = size + 2 : null,
+                  icon: const Icon(Icons.text_increase_rounded),
+                ),
+              ]),
+            ]),
+          );
+        },
+      ),
+    );
   }
 
   void _onPlayer() {
@@ -436,6 +486,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     ),
                     actions: [
                       IconButton(
+                          tooltip: t.quranTextSize, onPressed: _textSize, icon: const Icon(Icons.format_size_rounded)),
+                      IconButton(
                           tooltip: t.searchSurah,
                           onPressed: () => context.push('/search'),
                           icon: const Icon(Icons.search_rounded)),
@@ -464,7 +516,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
                   ),
                 ),
-                if (_manualPage != null && _followPage != null && _manualPage != _followPage)
+                // not while a reciter reads: the page goes back to them by itself
+                if (_manualPage != null && _followPage != null && _manualPage != _followPage && !s.player.active)
                   Positioned(
                     bottom: 12,
                     left: 0,

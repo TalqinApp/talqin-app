@@ -1,5 +1,5 @@
-// The settings: the account, language, look and text size, vibration, following on this phone, the server, and the
-// credits and the privacy policy.
+// The settings: the account, language, look and text size, vibration, the server, and about the app and the privacy
+// policy.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../data/api.dart';
 import '../../data/settings.dart' show devBuild;
 import '../../l10n/app_localizations.dart';
-import '../../recite/ear.dart';
 import '../../recite/haptics.dart';
 import '../../services.dart';
 import '../links.dart';
@@ -27,7 +26,7 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.settingsTitle)),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.settings, s.ear, s.library, s.account]),
+          listenable: Listenable.merge([s.settings, s.library, s.account]),
           builder: (context, _) => ListView(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
             // not const: each section reads the settings, so it must be built again when one changes
@@ -35,7 +34,6 @@ class SettingsScreen extends StatelessWidget {
               _Account(), // ignore: prefer_const_constructors
               _Appearance(), // ignore: prefer_const_constructors
               _Reciting(), // ignore: prefer_const_constructors
-              _Device(), // ignore: prefer_const_constructors
               if (devBuild) const _Server(), // the API's address: builds for trying only
               const _About(),
               const SizedBox(height: 18),
@@ -212,40 +210,6 @@ class _Reciting extends StatelessWidget {
               s.haptics = v;
               if (v) buzz(Buzz.medium); // to feel it is on
             }),
-      ),
-    ]);
-  }
-}
-
-class _Device extends StatelessWidget {
-  const _Device();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final svc = context.talqin;
-    final c = context.colors;
-    final stream = svc.library.modelSources.firstOrNull;
-    if (stream == null) return const SizedBox.shrink();
-    final e = svc.ear.status;
-    final status = switch (e.kind) {
-      EarKind.ready => '${t.deviceReady} · ${t.deviceSpeed(e.speed.toStringAsFixed(1))}',
-      EarKind.starting => t.deviceReady,
-      EarKind.loading => e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,
-      EarKind.slow => '${t.deviceSlow} (${t.deviceSpeed(e.speed.toStringAsFixed(1))})',
-      EarKind.error => t.deviceError,
-      EarKind.off => t.deviceServer,
-    };
-    return _Group(t.sectionDevice, [
-      _Row(
-        icon: Icons.smartphone_rounded,
-        title: t.deviceSwitch,
-        subtitle: t.deviceSwitchHelp,
-        below: Text(status,
-            style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: e.kind == EarKind.ready || e.kind == EarKind.starting ? c.primaryText : (e.kind == EarKind.loading ? c.soft : c.warnText))),
       ),
     ]);
   }

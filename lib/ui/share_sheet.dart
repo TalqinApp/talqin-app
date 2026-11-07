@@ -1,6 +1,7 @@
 // Asking the reader, once, whether to share their recitations to train Talqin (recordings.dart): a guest after the
 // first start, a reader when they sign in (unless they said yes as a guest). Only their tap on "Share" says yes;
-// closing the sheet any other way is "not now" (they can turn it on in their account page).
+// closing the sheet any other way is "not now" (they can turn it on in their account page). After a yes: what they
+// say about themselves (each optional), then whether their recordings may be published in an open dataset.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -11,77 +12,161 @@ import 'theme.dart';
 
 bool _asking = false;
 
-/// The question; the answer is kept for the account (or for the guest).
+/// The questions; the answers are kept for the account (or for the guest).
 Future<void> askToShare(BuildContext context) async {
   final recordings = context.talqin.recordings;
-  final signedIn = context.talqin.account.signedIn;
   if (_asking || recordings.sharing != null) return;
   _asking = true;
   try {
-    final yes = await showModalBottomSheet<bool>(
+    await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
-      builder: (context) {
-        final t = AppLocalizations.of(context);
-        final c = context.colors;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(18)),
-                  child: Icon(Icons.record_voice_over_rounded, color: c.primary, size: 28),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                t.shareTitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                signedIn ? t.shareBody : t.shareBodyGuest,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6),
-              ),
-              const SizedBox(height: 10),
-              if (!kIsWeb) // a browser sends right away
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.wifi_rounded, size: 17, color: c.primary),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(t.shareWifiNote, style: TextStyle(fontSize: 13, color: c.soft)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                height: 50,
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.pop(context, true),
-                  icon: const Icon(Icons.favorite_rounded, size: 19),
-                  label: Text(t.shareYes),
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.shareNo)),
-            ],
-          ),
-        );
-      },
+      builder: (context) => const _ShareSheet(),
     );
-    await recordings.setSharing(yes == true);
+    if (recordings.sharing == null) await recordings.setSharing(false); // closed without a yes: not now
   } finally {
     _asking = false;
+  }
+}
+
+class _ShareSheet extends StatefulWidget {
+  const _ShareSheet();
+
+  @override
+  State<_ShareSheet> createState() => _ShareSheetState();
+}
+
+class _ShareSheetState extends State<_ShareSheet> {
+  int _step = 0; // whether to share, about them, whether to publish
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final r = s.recordings;
+    List<Widget> head(IconData icon, String title, String body) => [
+          Center(
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(18)),
+              child: Icon(icon, color: c.primary, size: 28),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 8),
+          Text(body, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6)),
+        ];
+    Widget main(String label, IconData? icon, VoidCallback onPressed) => SizedBox(
+          height: 50,
+          child: icon == null
+              ? FilledButton(onPressed: onPressed, child: Text(label))
+              : FilledButton.icon(onPressed: onPressed, icon: Icon(icon, size: 19), label: Text(label)),
+        );
+    final children = switch (_step) {
+      0 => [
+          ...head(Icons.record_voice_over_rounded, t.shareTitle, s.account.signedIn ? t.shareBody : t.shareBodyGuest),
+          const SizedBox(height: 10),
+          if (!kIsWeb) // a browser sends right away
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.wifi_rounded, size: 17, color: c.primary),
+              const SizedBox(width: 6),
+              Flexible(child: Text(t.shareWifiNote, style: TextStyle(fontSize: 13, color: c.soft))),
+            ]),
+          const SizedBox(height: 18),
+          main(t.shareYes, Icons.favorite_rounded, () async {
+            await r.setSharing(true);
+            if (mounted) setState(() => _step = 1);
+          }),
+          const SizedBox(height: 6),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(t.shareNo)),
+        ],
+      1 => [
+          ...head(Icons.person_outline_rounded, t.aboutYouTitle, t.aboutYouHelp),
+          const SizedBox(height: 6),
+          const AboutYou(),
+          const SizedBox(height: 18),
+          main(t.aboutYouNext, null, () => setState(() => _step = 2)),
+        ],
+      _ => [
+          ...head(Icons.public_rounded, t.publishTitle, t.publishBody),
+          const SizedBox(height: 18),
+          main(t.publishYes, Icons.check_rounded, () {
+            r.setPublishing(true);
+            Navigator.pop(context);
+          }),
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: () {
+              r.setPublishing(false);
+              Navigator.pop(context);
+            },
+            child: Text(t.publishNo),
+          ),
+        ],
+    };
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        alignment: Alignment.topCenter,
+        child: Column(
+          key: ValueKey(_step),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
+/// What the reader says about themselves for their shared recitations (sex, age range, tajweed), each optional.
+class AboutYou extends StatelessWidget {
+  const AboutYou({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final r = context.talqin.recordings;
+    return ListenableBuilder(
+      listenable: r,
+      builder: (context, _) {
+        final details = r.details;
+        Widget choice(String label, String key, List<(String, String)> options) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(children: [
+                Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: c.text))),
+                DropdownButton<String?>(
+                  value: options.any((o) => o.$1 == details[key]) ? details[key] : null,
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(14),
+                  style: TextStyle(fontFamily: uiFont, fontSize: 14, color: c.primaryText, fontWeight: FontWeight.w700),
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(t.notSaid)),
+                    for (final (v, text) in options) DropdownMenuItem(value: v, child: Text(text)),
+                  ],
+                  onChanged: (v) => r.setDetail(key, v),
+                ),
+              ]),
+            );
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          choice(t.sexLabel, 'sex', [('M', t.sexMale), ('F', t.sexFemale)]),
+          choice(t.ageLabel, 'age', [
+            ('under_18', t.ageUnder18),
+            ('18_25', '18–25'),
+            ('26_35', '26–35'),
+            ('36_50', '36–50'),
+            ('over_50', t.ageOver50),
+          ]),
+          choice(t.tajweedLabel, 'tajweed', [('knows', t.tajweedKnows), ('unknown', t.tajweedUnknown)]),
+        ]);
+      },
+    );
   }
 }
 

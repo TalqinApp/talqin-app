@@ -2,7 +2,8 @@
 // talqin-api's recordings.py: cut into parts at long rests, kept only when the reader shares, sent on Wi-Fi only
 // (unless they allow mobile data), oldest first and each once, a part the server refuses not kept, and nothing left
 // here when sharing stops, when they delete what they shared, or when the account goes. Guests share too (with this
-// install's id); their yes carries over when they sign in, their "not now" is asked again.
+// install's id); their yes carries over when they sign in, their "not now" is asked again. Publishing in an open
+// dataset only as they agree: said with each recording as it is when sent, and a change told for all they shared.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -22,8 +23,15 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 class FakeServer implements RecordingsServer {
   final List<(String, Map<String, dynamic>, int, String)> got = []; // id, meta, audio bytes, whose (reader, guest)
   int deleted = 0, deletedGuest = 0;
+  final List<(String, bool)> published = []; // whose (reader, guest), publish
   bool down = false;
   Set<String> refuse = {};
+
+  @override
+  Future<void> setPublish(String? token, String device, bool publish) async {
+    if (down) throw ApiError('PUT publish', 502);
+    published.add((token != null ? 'reader' : 'guest $device', publish));
+  }
 
   @override
   Future<void> upload(String? token, String device, String id, String meta, Uint8List wav) async {
@@ -299,6 +307,50 @@ void main() {
       await r.forget('debug');
       account.debugProfile = null;
       expect(r.sharing, isFalse);
+    });
+
+    test('published only as they agree: the choice when each recording is sent goes with it', () async {
+      await r.setSharing(true);
+      wifi = false;
+      await recite(); // kept before they agreed
+      expect(r.publishing, isFalse);
+      await r.setPublishing(true);
+      wifi = true;
+      await r.send();
+      expect(server.got.single.$2['publish'], isTrue);
+      expect(server.published, isEmpty); // nothing there before: the recording said it
+    });
+
+    test('a change of mind reaches the server for all they shared, now or at the next send', () async {
+      await r.setSharing(true);
+      await recite();
+      await r.send();
+      await r.setPublishing(true);
+      expect(server.published, [('guest ${settings.deviceId}', true)]);
+      server.down = true;
+      await r.setPublishing(false);
+      expect(server.published, hasLength(1)); // the server away: told later
+      server.down = false;
+      await r.send();
+      expect(server.published.last, ('guest ${settings.deviceId}', false));
+      await r.send();
+      expect(server.published, hasLength(2)); // told once
+    });
+
+    test('a guest who agreed to publish still agrees once signed in; a reader\'s no is this install\'s no', () async {
+      await r.setSharing(true);
+      await r.setPublishing(true);
+      await recite();
+      await r.send();
+      signIn();
+      expect(r.publishing, isTrue);
+      await recite();
+      await r.send();
+      expect(server.got.last.$2['publish'], isTrue);
+      await r.setPublishing(false);
+      expect(server.published, unorderedEquals([('guest ${settings.deviceId}', false), ('reader', false)]));
+      account.debugProfile = null;
+      expect(r.publishing, isFalse);
     });
   });
 }

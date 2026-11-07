@@ -13,16 +13,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Talqin - تلقين';
 
   @override
-  String get appSubtitle => 'Recitation lab';
-
-  @override
   String get homeHeadline => 'Recite, and Talqin follows you word by word';
 
   @override
   String get homeChoose => 'What would you like to do?';
-
-  @override
-  String get homeGreeting => 'Assalamu alaikum';
 
   @override
   String get continueTitle => 'Continue where you stopped';
@@ -44,13 +38,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tileMistakesHelp => 'Finds your recitation mistakes';
-
-  @override
-  String get keepPlans =>
-      'Memorization plans: listen to a reciter, repeat, then recite from memory';
-
-  @override
-  String get keepWird => 'Your daily wird, with reminders';
 
   @override
   String get comingSoon => 'Soon';
@@ -634,9 +621,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything in Talqin works without an account. An account keeps your progress.';
 
   @override
-  String get accountKeeps => 'What your account keeps';
-
-  @override
   String get signIn => 'Sign in';
 
   @override
@@ -802,9 +786,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String durationHM(int h, int m) {
     return '$h h $m min';
   }
-
-  @override
-  String get keepStats => 'Your statistics and streaks';
 
   @override
   String get statsSignInShort => 'Sign in to count your days of recitation';
@@ -1287,11 +1268,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareBody =>
-      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account, reviewed by the Talqin team, and used only to train Talqin. You can stop sharing, or delete what you shared, at any time from your account page.';
+      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account and reviewed by the Talqin team. You can stop sharing, or delete what you shared, at any time from your account page.';
 
   @override
   String get shareBodyGuest =>
-      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are sent without your name or email, reviewed by the Talqin team, and used only to train Talqin. You can stop sharing, or delete what you shared, at any time from the account page.';
+      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are sent anonymously and reviewed by the Talqin team. You can stop sharing, or delete what you shared, at any time from the account page.';
 
   @override
   String get shareWifiNote =>
@@ -1304,18 +1285,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareNo => 'Not now';
 
   @override
-  String get recitationsTitle => 'Your recitations for training';
+  String get recitationsTitle => 'Your recitations';
 
   @override
   String get shareSwitch => 'Share my recitations';
 
   @override
   String get shareSwitchHelp =>
-      'Kept with your account and reviewed by the Talqin team, only to train Talqin.';
+      'Kept with your account and reviewed by the Talqin team.';
 
   @override
   String get shareSwitchHelpGuest =>
-      'Sent without your name or email and reviewed by the Talqin team, only to train Talqin.';
+      'Sent anonymously and reviewed by the Talqin team.';
 
   @override
   String get wifiOnly => 'Send on Wi-Fi only';
@@ -1339,7 +1320,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutYouHelp =>
-      'Helps balance the voices in training; sent with your recitations.';
+      'This is important for us: it helps us improve the model so it follows every voice well.';
+
+  @override
+  String get aboutYouNext => 'Next';
+
+  @override
+  String get publishTitle => 'Publish them as an open dataset?';
+
+  @override
+  String get publishBody =>
+      'Do you agree that we publish your recordings anonymously as a public dataset, for future projects and for others working on Quran recitation? You can change this at any time from the account page.';
+
+  @override
+  String get publishYes => 'Yes, I agree';
+
+  @override
+  String get publishNo => 'No';
+
+  @override
+  String get publishSwitch => 'Publish in an open dataset';
+
+  @override
+  String get publishSwitchHelp =>
+      'Anonymously, for future projects and for others working on Quran recitation.';
 
   @override
   String get sexLabel => 'Sex';

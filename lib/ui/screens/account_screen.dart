@@ -1,6 +1,6 @@
 // The reader's account: signing in with Google so their progress is kept (memorization plans, the daily wird,
-// statistics and streaks), sharing their recitations to train Talqin (with an account or as a guest), signing out,
-// and deleting the account. Everything else works without one.
+// statistics and streaks), sharing their recitations (with an account or as a guest), signing out, and deleting the
+// account. Everything else works without one.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -64,8 +64,6 @@ class AccountScreen extends StatelessWidget {
       else
         Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
       const SizedBox(height: 22),
-      const _Keeps(),
-      const SizedBox(height: 16),
       const _Recitations(),
     ];
   }
@@ -89,8 +87,6 @@ class AccountScreen extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 22),
-      const _Keeps(),
-      const SizedBox(height: 16),
       const _Recitations(),
       const SizedBox(height: 16),
       SizedBox(
@@ -191,36 +187,8 @@ class AccountScreen extends StatelessWidget {
   }
 }
 
-/// What an account keeps: the plans, the wird, the statistics.
-class _Keeps extends StatelessWidget {
-  const _Keeps();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    Widget line(IconData icon, String text) => Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 19, color: c.primary),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5))),
-          ]),
-        );
-    return SoftCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t.accountKeeps, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
-        line(Icons.insights_rounded, t.keepStats),
-        line(Icons.headphones_rounded, t.keepPlans),
-        line(Icons.notifications_active_outlined, t.keepWird),
-      ]),
-    );
-  }
-}
-
-/// Sharing their recitations to train Talqin (a guest's, or the reader's): on or off, on Wi-Fi only, what they say
-/// about themselves (optional), and deleting what they shared.
+/// Sharing their recitations (a guest's, or the reader's): on or off, on Wi-Fi only, publishing in an open dataset,
+/// what they say about themselves (optional), and deleting what they shared.
 class _Recitations extends StatelessWidget {
   const _Recitations();
 
@@ -234,24 +202,6 @@ class _Recitations extends StatelessWidget {
       listenable: Listenable.merge([r, s.settings, s.account]),
       builder: (context, _) {
         final on = r.sharing == true;
-        final details = r.details;
-        Widget choice(String label, String key, List<(String, String)> options) => Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(children: [
-                Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: c.text))),
-                DropdownButton<String?>(
-                  value: options.any((o) => o.$1 == details[key]) ? details[key] : null,
-                  underline: const SizedBox.shrink(),
-                  borderRadius: BorderRadius.circular(14),
-                  style: TextStyle(fontFamily: uiFont, fontSize: 14, color: c.primaryText, fontWeight: FontWeight.w700),
-                  items: [
-                    DropdownMenuItem(value: null, child: Text(t.notSaid)),
-                    for (final (v, text) in options) DropdownMenuItem(value: v, child: Text(text)),
-                  ],
-                  onChanged: (v) => r.setDetail(key, v),
-                ),
-              ]),
-            );
         return SoftCard(
           padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -271,14 +221,22 @@ class _Recitations extends StatelessWidget {
               subtitle: Text(s.account.signedIn ? t.shareSwitchHelp : t.shareSwitchHelpGuest,
                   style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
             ),
-            if (on) ...[
-              if (!kIsWeb) // a browser sends right away (it cannot tell Wi-Fi from mobile data)
+            if (on && !kIsWeb) // a browser sends right away (it cannot tell Wi-Fi from mobile data)
               SwitchListTile(
                 value: s.settings.wifiOnly,
                 onChanged: (v) => s.settings.wifiOnly = v,
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.wifiOnly, style: TextStyle(fontSize: 14.5, color: c.text)),
               ),
+            if (on || r.sharedAny) // what was shared stays until deleted: its publishing too can change
+              SwitchListTile(
+                value: r.publishing,
+                onChanged: (v) => r.setPublishing(v),
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.publishSwitch, style: TextStyle(fontSize: 14.5, color: c.text)),
+                subtitle: Text(t.publishSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+              ),
+            if (on) ...[
               if (r.waiting > 0 || r.sending)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
@@ -292,15 +250,7 @@ class _Recitations extends StatelessWidget {
               Divider(color: c.line, height: 20),
               Text(t.aboutYouTitle, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
               Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-              choice(t.sexLabel, 'sex', [('M', t.sexMale), ('F', t.sexFemale)]),
-              choice(t.ageLabel, 'age', [
-                ('under_18', t.ageUnder18),
-                ('18_25', '18–25'),
-                ('26_35', '26–35'),
-                ('36_50', '36–50'),
-                ('over_50', t.ageOver50),
-              ]),
-              choice(t.tajweedLabel, 'tajweed', [('knows', t.tajweedKnows), ('unknown', t.tajweedUnknown)]),
+              const AboutYou(),
             ],
             if (r.sharedAny) ...[
               const SizedBox(height: 6),

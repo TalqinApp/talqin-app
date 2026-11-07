@@ -60,10 +60,8 @@ class _Home extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 28 + MediaQuery.paddingOf(context).bottom),
       children: [
-        FadeIn(delay: d(), child: _Header(short: s.library.info?.short ?? '')),
+        FadeIn(delay: d(), child: const _Header()),
         const SizedBox(height: 22),
-        FadeIn(delay: d(), child: Text(t.homeGreeting, style: TextStyle(fontSize: 14, color: c.soft))),
-        const SizedBox(height: 2),
         FadeIn(
           delay: d(),
           child: Text(t.homeHeadline,
@@ -246,8 +244,7 @@ class _Tile extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  final String short;
-  const _Header({required this.short});
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
@@ -257,11 +254,7 @@ class _Header extends StatelessWidget {
       const LogoTile(size: 46),
       const SizedBox(width: 12),
       Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t.appName, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.primary, height: 1.2)),
-          Text(short.isEmpty ? t.appSubtitle : '${t.appSubtitle} · $short',
-              style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.4)),
-        ]),
+        child: Text(t.appName, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.primary, height: 1.2)),
       ),
       Tooltip(
         message: t.accountTitle,

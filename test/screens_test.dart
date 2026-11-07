@@ -173,6 +173,19 @@ void main() {
       s.player.notifyListeners(); // ignore: invalid_use_of_protected_member
       await tester.pump(const Duration(seconds: 1));
       await take('01e_reciter_reading_$tag');
+      // turned away by hand while the reciter reads: back to their page at their next word, a moment later
+      final turned = tester.widget<PageView>(find.byType(PageView)).controller!;
+      await tester.drag(find.byType(PageView), const Offset(500, 0));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the page settling, frame by frame
+      }
+      expect(turned.page!.round(), isNot(index.pageOf(ayah2) - 1));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2100))); // the moment (real clock)
+      s.player.word.value = ayah2 + 3;
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the page turning back, frame by frame
+      }
+      expect(turned.page!.round(), index.pageOf(ayah2) - 1);
       s.player
         ..playing = false
         ..now = null;
@@ -301,12 +314,20 @@ void main() {
       });
       await tester.pump(const Duration(seconds: 1));
       await take('10a_share_ask_$tag'); // whether to share their recitations, once
-      await tester.tap(find.descendant(
-          of: find.byType(BottomSheet), matching: find.text(lang == 'ar' ? 'شارك تلاواتي' : 'Share my recitations')));
-      await tester.pump(const Duration(milliseconds: 500));
-      // the answer is kept by the code that asked, which runs on the real clock (it began while signing in, above)
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      Future<void> tapInSheet(String ar, String en) async {
+        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(lang == 'ar' ? ar : en)));
+        await tester.pump(const Duration(milliseconds: 500));
+        // the answer is kept by the code that asked, which runs on the real clock (it began while signing in, above)
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      }
+
+      await tapInSheet('شارك تلاواتي', 'Share my recitations');
       expect(s.recordings.sharing, isTrue);
+      await take('10a2_share_about_you_$tag'); // then about them (each optional)
+      await tapInSheet('التالي', 'Next');
+      await take('10a3_share_publish_$tag'); // then whether they may be published in an open dataset
+      await tapInSheet('نعم، أوافق', 'Yes, I agree');
+      expect(s.recordings.publishing, isTrue);
       await tester.pump(const Duration(seconds: 1));
       await take('10b_account_in_$tag');
       router.go('/');

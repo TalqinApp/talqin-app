@@ -1,6 +1,7 @@
 // The reader's recitations, shared by their choice to train Talqin (talqin-api's recordings.py; the dashboard's
 // NewRecordings): with their account, or as a guest (then linked to this install's random id, not to a person).
-// Asked once; a guest's yes carries over when they sign in, a "not now" is asked again then. Each recitation is kept
+// Asked once (then what they say about themselves, and whether their recordings may be published in an open dataset);
+// a guest's yes carries over when they sign in, a "not now" is asked again then. Each recitation is kept
 // here as it ends (its audio, in parts of at most 10 minutes, with the phrases the tracker heard), sent on Wi-Fi (or
 // any network, if the reader allows), and deleted here once the server has it. In the browser, sent right away (no
 // Wi-Fi to wait for). The server cuts the phrases at their pauses and times each word.
@@ -44,6 +45,9 @@ abstract class RecordingsServer {
 
   /// All that this install shared as a guest: how many were deleted.
   Future<int> deleteGuest(String device);
+
+  /// Whether all that the reader shared (with [token]), or this install as a guest, may be published.
+  Future<void> setPublish(String? token, String device, bool publish);
 }
 
 class HttpRecordingsServer implements RecordingsServer {
@@ -71,6 +75,13 @@ class HttpRecordingsServer implements RecordingsServer {
     final (status, body) = await api().send('DELETE', '/v1/me/recordings', token: token);
     if (status != 200) throw ApiError('DELETE recordings', status);
     return ((body as Map?)?['deleted'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<void> setPublish(String? token, String device, bool publish) async {
+    final (status, _) = await api().send('PUT', token != null ? '/v1/me/publish' : '/v1/devices/$device/publish',
+        body: {'publish': publish}, token: token);
+    if (status != 200) throw ApiError('PUT publish', status);
   }
 
   @override
@@ -124,6 +135,7 @@ class Recordings extends ChangeNotifier {
   Timer? _soon;
   String? _seen;
   bool _started = false;
+  bool _syncing = false; // telling the server a publishing choice
 
   Recordings({
     required this.settings,
@@ -151,10 +163,12 @@ class Recordings extends ChangeNotifier {
     if (_started && uid == _seen) return;
     _started = true;
     _seen = uid;
-    // signed in: a guest's yes stays a yes (with what they said about themselves); a "not now" is asked again
+    // signed in: a guest's yes stays a yes (with what they said about themselves, and about publishing); a "not now"
+    // is asked again
     if (uid != null && settings.shareOf(uid) == null && settings.shareOf(guest) == true) {
       settings.setShareOf(uid, true);
       if (settings.readerOf(uid) == null) settings.setReaderOf(uid, settings.readerOf(guest));
+      if (settings.publishOf(uid) == null) settings.setPublishOf(uid, settings.publishOf(guest));
     }
     _count().then((_) {
       if (waiting > 0) soon(); // what waited goes (a reader's, once they are signed in)
@@ -175,6 +189,46 @@ class Recordings extends ChangeNotifier {
     }
     notifyListeners();
     if (on) soon();
+  }
+
+  /// Whether what they share may be published in an open dataset (anonymously): not until they say yes.
+  bool get publishing => settings.publishOf(_who) == true;
+
+  /// Publishing on or off, for all they shared too (the server told now, or at the next send). A signed-in reader's
+  /// off is off for what this install shared as a guest too.
+  Future<void> setPublishing(bool on) async {
+    final who = _who;
+    settings.setPublishOf(who, on);
+    if (!on && who != guest && settings.publishOf(guest) == true) settings.setPublishOf(guest, false);
+    notifyListeners();
+    await _syncPublish();
+  }
+
+  /// The publishing choices the server does not have yet, told to it (for all that each one shared).
+  Future<void> _syncPublish() async {
+    if (_syncing) return;
+    _syncing = true;
+    try {
+      final uid = account.uid;
+      for (final who in [guest, ?uid]) {
+        final want = settings.publishOf(who) == true;
+        if (settings.publishSentOf(who) == want) continue;
+        if (!settings.sharedAny(who)) {
+          settings.setPublishSentOf(who, want); // nothing there yet: each recording sent says it
+          continue;
+        }
+        final token = who == guest ? null : await account.token();
+        if (who != guest && token == null) continue;
+        try {
+          await server.setPublish(token, settings.deviceId, want);
+          settings.setPublishSentOf(who, want);
+        } on Object catch (e) {
+          debugPrint('recordings: publishing not told now: $e'); // the next send tries again
+        }
+      }
+    } finally {
+      _syncing = false;
+    }
   }
 
   /// Something reached the server from here (so there is something there to delete): as a guest, or from the account.
@@ -225,6 +279,7 @@ class Recordings extends ChangeNotifier {
           'tracking': tracking?.name,
           'at': began.add(Duration(milliseconds: (a * 1000).round())).toUtc().toIso8601String(),
           'device': settings.deviceId,
+          'publish': publishing, // as it is when sent (send)
           'reader': details,
           'pieces': [
             for (final p in ps)
@@ -258,6 +313,7 @@ class Recordings extends ChangeNotifier {
   /// Sends the parts waiting, oldest first, on Wi-Fi (unless the reader allows mobile data): the guest's and the
   /// signed-in reader's, each with its own yes; the guest's, while a reader is signed in, with theirs too.
   Future<void> send() async {
+    await _syncPublish();
     final uid = account.uid;
     bool go(String who) =>
         account.uid == uid &&
@@ -276,8 +332,11 @@ class Recordings extends ChangeNotifier {
           if (who != guest && token == null) break;
           try {
             final (meta, audio) = await _parts.get(who, id);
-            await server.upload(token, settings.deviceId, id, meta, audio);
+            final m = jsonDecode(meta) as Map<String, dynamic>;
+            final publish = m['publish'] = settings.publishOf(who) == true; // the choice now, not when it was kept
+            await server.upload(token, settings.deviceId, id, jsonEncode(m), audio);
             settings.setSharedAny(who, true);
+            if (publish != (settings.publishOf(who) == true)) settings.setPublishSentOf(who, null); // changed meanwhile
           } on RecordingRefused catch (e) {
             debugPrint('recordings: $id $e');
           }
@@ -291,6 +350,7 @@ class Recordings extends ChangeNotifier {
     } finally {
       sending = false;
       await _count();
+      await _syncPublish();
     }
   }
 
@@ -333,8 +393,11 @@ class Recordings extends ChangeNotifier {
     settings
       ..setShareOf(uid, null)
       ..setReaderOf(uid, null)
+      ..setPublishOf(uid, null)
+      ..setPublishSentOf(uid, null)
       ..setSharedAny(uid, false);
     if (!keepOnDelete || settings.shareOf(guest) == null) settings.setShareOf(guest, false);
+    if (!keepOnDelete) settings.setPublishOf(guest, null);
     if (!keepOnDelete) await _clear(guest);
     await _clear(uid);
   }

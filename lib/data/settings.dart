@@ -92,6 +92,17 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Their choice to have their shared recitations published in an open dataset (recordings.dart), by their uid
+  /// ('guest' when not signed in): null until asked (not published); and the choice the server last took.
+  bool? publishOf(String uid) => _p.getBool('publish:$uid');
+  void setPublishOf(String uid, bool? v) {
+    v == null ? _p.remove('publish:$uid') : _p.setBool('publish:$uid', v);
+    notifyListeners();
+  }
+
+  bool? publishSentOf(String uid) => _p.getBool('publishSent:$uid');
+  void setPublishSentOf(String uid, bool? v) => v == null ? _p.remove('publishSent:$uid') : _p.setBool('publishSent:$uid', v);
+
   /// Their recitations are sent on Wi-Fi only (not on mobile data).
   bool get wifiOnly => _p.getBool('wifiOnly') ?? true;
   set wifiOnly(bool v) => _set('wifiOnly', v);

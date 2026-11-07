@@ -134,7 +134,9 @@ For testing on a phone:
   readers page, guests too.
 - Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): asked once, a
   guest after the first start and a reader when they sign in (only a tap on "Share" says yes; `share_sheet.dart`), on
-  or off in the account page. A guest's yes carries over when they sign in; a "not now" is asked again then. A
+  or off in the account page; after a yes, what they say about themselves (optional) and whether their recordings
+  may be published in an open dataset (a change is told to the server for all they shared). A guest's yes carries
+  over when they sign in; a "not now" is asked again then. A
   guest's recitations go with the install's random id only. Each recitation is kept on the phone as it ends (WAV
   parts of at most 10 minutes, with the phrases the tracker heard) and sent on Wi-Fi, then deleted here; the server
   cuts the phrases at their pauses and times each word, and the dashboard (dashboard.talqin.app) reviews them as

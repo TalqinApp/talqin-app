@@ -13,16 +13,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'Talqin - تلقين';
 
   @override
-  String get appSubtitle => 'مختبر التلاوة';
-
-  @override
   String get homeHeadline => 'اتلُ، وتلقين يتابعك كلمةً كلمة';
 
   @override
   String get homeChoose => 'ماذا تريد أن تفعل؟';
-
-  @override
-  String get homeGreeting => 'السلام عليكم';
 
   @override
   String get continueTitle => 'تابع من حيث توقفت';
@@ -44,12 +38,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tileMistakesHelp => 'يكشف أخطاءك في التلاوة';
-
-  @override
-  String get keepPlans => 'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا';
-
-  @override
-  String get keepWird => 'وردك اليومي مع تذكير';
 
   @override
   String get comingSoon => 'قريبًا';
@@ -628,9 +616,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل ما في تلقين يعمل دون حساب. أما الحساب فيحفظ تقدّمك.';
 
   @override
-  String get accountKeeps => 'ما يحفظه حسابك';
-
-  @override
   String get signIn => 'سجّل الدخول';
 
   @override
@@ -798,9 +783,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String durationHM(int h, int m) {
     return '$h س $m د';
   }
-
-  @override
-  String get keepStats => 'إحصاءاتك وأيام مواظبتك';
 
   @override
   String get statsSignInShort => 'سجّل الدخول لتُحسب أيام تلاوتك';
@@ -1312,11 +1294,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareBody =>
-      'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.';
+      'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك ويراجعها فريق تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.';
 
   @override
   String get shareBodyGuest =>
-      'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُرسل دون اسمك أو بريدك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة الحساب.';
+      'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُرسل دون الكشف عن هويتك ويراجعها فريق تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة الحساب.';
 
   @override
   String get shareWifiNote =>
@@ -1329,18 +1311,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareNo => 'ليس الآن';
 
   @override
-  String get recitationsTitle => 'تلاواتك لتدريب تلقين';
+  String get recitationsTitle => 'تلاواتك';
 
   @override
   String get shareSwitch => 'مشاركة تلاواتي';
 
   @override
-  String get shareSwitchHelp =>
-      'تُحفظ مع حسابك ويراجعها فريق تلقين، لتدريب تلقين فقط.';
+  String get shareSwitchHelp => 'تُحفظ مع حسابك ويراجعها فريق تلقين.';
 
   @override
   String get shareSwitchHelpGuest =>
-      'تُرسل دون اسمك أو بريدك ويراجعها فريق تلقين، لتدريب تلقين فقط.';
+      'تُرسل دون الكشف عن هويتك ويراجعها فريق تلقين.';
 
   @override
   String get wifiOnly => 'الإرسال على Wi-Fi فقط';
@@ -1366,7 +1347,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutYouHelp =>
-      'يساعد على تنويع الأصوات في التدريب، ويُرسل مع تلاواتك.';
+      'هذا مهمّ لنا: يساعدنا على تحسين النموذج ليتابع كل الأصوات جيدًا.';
+
+  @override
+  String get aboutYouNext => 'التالي';
+
+  @override
+  String get publishTitle => 'هل ننشرها في مجموعة بيانات مفتوحة؟';
+
+  @override
+  String get publishBody =>
+      'هل توافق على أن ننشر تسجيلاتك دون الكشف عن هويتك ضمن مجموعة بيانات عامة، لمشاريع مستقبلية ولغيرنا ممن يعملون على تلاوة القرآن؟ يمكنك تغيير ذلك متى شئت من صفحة الحساب.';
+
+  @override
+  String get publishYes => 'نعم، أوافق';
+
+  @override
+  String get publishNo => 'لا';
+
+  @override
+  String get publishSwitch => 'النشر في مجموعة بيانات مفتوحة';
+
+  @override
+  String get publishSwitchHelp =>
+      'دون الكشف عن هويتك، لمشاريع مستقبلية ولغيرنا ممن يعملون على تلاوة القرآن.';
 
   @override
   String get sexLabel => 'الجنس';

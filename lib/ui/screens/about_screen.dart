@@ -1,12 +1,12 @@
-// About the app: its name and version, the riwayah, the credits, and the AI warning.
+// About the app: its name and version, the riwayah, following on this device, the credits, and the AI warning.
 import 'package:flutter/material.dart';
 
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
+import '../../recite/ear.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -49,6 +49,7 @@ class AboutScreen extends StatelessWidget {
                 ),
               ]),
             ),
+            const _Device(),
             SectionLabel(t.credits),
             SoftCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -64,6 +65,56 @@ class AboutScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Whether this device follows the reciter by itself (its streaming model, fast enough here) or the server does.
+class _Device extends StatelessWidget {
+  const _Device();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final svc = context.talqin;
+    final c = context.colors;
+    return ListenableBuilder(
+      listenable: Listenable.merge([svc.ear, svc.library]),
+      builder: (context, _) {
+        if (svc.library.modelSources.firstOrNull == null) return const SizedBox.shrink();
+        final e = svc.ear.status;
+        final status = switch (e.kind) {
+          EarKind.ready => '${t.deviceReady} · ${t.deviceSpeed(e.speed.toStringAsFixed(1))}',
+          EarKind.starting => t.deviceReady,
+          EarKind.loading =>
+            e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,
+          EarKind.slow => '${t.deviceSlow} (${t.deviceSpeed(e.speed.toStringAsFixed(1))})',
+          EarKind.error => t.deviceError,
+          EarKind.off => t.deviceServer,
+        };
+        final good = e.kind == EarKind.ready || e.kind == EarKind.starting;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SectionLabel(t.sectionDevice),
+          SoftCard(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.smartphone_rounded, color: c.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t.deviceSwitch, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                  Text(t.deviceSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                  const SizedBox(height: 8),
+                  Text(status,
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: good ? c.primaryText : (e.kind == EarKind.loading ? c.soft : c.warnText))),
+                ]),
+              ),
+            ]),
+          ),
+        ]);
+      },
     );
   }
 }

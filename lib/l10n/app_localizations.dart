@@ -104,12 +104,6 @@ abstract class AppLocalizations {
   /// **'Talqin - تلقين'**
   String get appName;
 
-  /// No description provided for @appSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مختبر التلاوة'**
-  String get appSubtitle;
-
   /// The home screen's big line
   ///
   /// In ar, this message translates to:
@@ -121,12 +115,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ماذا تريد أن تفعل؟'**
   String get homeChoose;
-
-  /// No description provided for @homeGreeting.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلام عليكم'**
-  String get homeGreeting;
 
   /// No description provided for @continueTitle.
   ///
@@ -169,18 +157,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يكشف أخطاءك في التلاوة'**
   String get tileMistakesHelp;
-
-  /// No description provided for @keepPlans.
-  ///
-  /// In ar, this message translates to:
-  /// **'خطط للحفظ: تسمع القارئ، وتردّد، ثم تسمّع غيبًا'**
-  String get keepPlans;
-
-  /// No description provided for @keepWird.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردك اليومي مع تذكير'**
-  String get keepWird;
 
   /// No description provided for @comingSoon.
   ///
@@ -1184,12 +1160,6 @@ abstract class AppLocalizations {
   /// **'كل ما في تلقين يعمل دون حساب. أما الحساب فيحفظ تقدّمك.'**
   String get accountWhy;
 
-  /// No description provided for @accountKeeps.
-  ///
-  /// In ar, this message translates to:
-  /// **'ما يحفظه حسابك'**
-  String get accountKeeps;
-
   /// No description provided for @signIn.
   ///
   /// In ar, this message translates to:
@@ -1447,12 +1417,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{h} س {m} د'**
   String durationHM(int h, int m);
-
-  /// No description provided for @keepStats.
-  ///
-  /// In ar, this message translates to:
-  /// **'إحصاءاتك وأيام مواظبتك'**
-  String get keepStats;
 
   /// No description provided for @statsSignInShort.
   ///
@@ -2135,13 +2099,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareBody.
   ///
   /// In ar, this message translates to:
-  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.'**
+  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك ويراجعها فريق تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.'**
   String get shareBody;
 
   /// No description provided for @shareBodyGuest.
   ///
   /// In ar, this message translates to:
-  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُرسل دون اسمك أو بريدك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة الحساب.'**
+  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُرسل دون الكشف عن هويتك ويراجعها فريق تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة الحساب.'**
   String get shareBodyGuest;
 
   /// No description provided for @shareWifiNote.
@@ -2165,7 +2129,7 @@ abstract class AppLocalizations {
   /// No description provided for @recitationsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تلاواتك لتدريب تلقين'**
+  /// **'تلاواتك'**
   String get recitationsTitle;
 
   /// No description provided for @shareSwitch.
@@ -2177,13 +2141,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'تُحفظ مع حسابك ويراجعها فريق تلقين، لتدريب تلقين فقط.'**
+  /// **'تُحفظ مع حسابك ويراجعها فريق تلقين.'**
   String get shareSwitchHelp;
 
   /// No description provided for @shareSwitchHelpGuest.
   ///
   /// In ar, this message translates to:
-  /// **'تُرسل دون اسمك أو بريدك ويراجعها فريق تلقين، لتدريب تلقين فقط.'**
+  /// **'تُرسل دون الكشف عن هويتك ويراجعها فريق تلقين.'**
   String get shareSwitchHelpGuest;
 
   /// No description provided for @wifiOnly.
@@ -2213,8 +2177,50 @@ abstract class AppLocalizations {
   /// No description provided for @aboutYouHelp.
   ///
   /// In ar, this message translates to:
-  /// **'يساعد على تنويع الأصوات في التدريب، ويُرسل مع تلاواتك.'**
+  /// **'هذا مهمّ لنا: يساعدنا على تحسين النموذج ليتابع كل الأصوات جيدًا.'**
   String get aboutYouHelp;
+
+  /// No description provided for @aboutYouNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get aboutYouNext;
+
+  /// No description provided for @publishTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل ننشرها في مجموعة بيانات مفتوحة؟'**
+  String get publishTitle;
+
+  /// No description provided for @publishBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل توافق على أن ننشر تسجيلاتك دون الكشف عن هويتك ضمن مجموعة بيانات عامة، لمشاريع مستقبلية ولغيرنا ممن يعملون على تلاوة القرآن؟ يمكنك تغيير ذلك متى شئت من صفحة الحساب.'**
+  String get publishBody;
+
+  /// No description provided for @publishYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أوافق'**
+  String get publishYes;
+
+  /// No description provided for @publishNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get publishNo;
+
+  /// No description provided for @publishSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشر في مجموعة بيانات مفتوحة'**
+  String get publishSwitch;
+
+  /// No description provided for @publishSwitchHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'دون الكشف عن هويتك، لمشاريع مستقبلية ولغيرنا ممن يعملون على تلاوة القرآن.'**
+  String get publishSwitchHelp;
 
   /// No description provided for @sexLabel.
   ///
