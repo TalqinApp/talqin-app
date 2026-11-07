@@ -62,7 +62,7 @@ class FakeServer implements SyncServer {
   }
 
   @override
-  Future<void> forget(String token) async {
+  Future<void> forget(String token, {bool keepRecordings = false}) async {
     _up();
     kept.clear();
     docs.clear();

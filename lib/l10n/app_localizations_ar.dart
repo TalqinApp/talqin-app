@@ -1308,4 +1308,111 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get deleteServerFailed =>
       'تعذّر الوصول إلى الخادم لحذف ما حُفظ فيه من تقدّمك، فلم يُحذف شيء. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get shareTitle => 'ساعد في تحسين تلقين';
+
+  @override
+  String get shareBody =>
+      'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.';
+
+  @override
+  String get shareWifiNote =>
+      'تُرسل على شبكة Wi-Fi فقط، ولا يُرسل شيء قبل موافقتك.';
+
+  @override
+  String get shareYes => 'شارك تلاواتي';
+
+  @override
+  String get shareNo => 'ليس الآن';
+
+  @override
+  String get recitationsTitle => 'تلاواتك لتدريب تلقين';
+
+  @override
+  String get shareSwitch => 'مشاركة تلاواتي';
+
+  @override
+  String get shareSwitchHelp =>
+      'تُحفظ مع حسابك ويراجعها فريق تلقين، لتدريب تلقين فقط.';
+
+  @override
+  String get wifiOnly => 'الإرسال على Wi-Fi فقط';
+
+  @override
+  String shareWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تلاوة تنتظر الإرسال',
+      few: '$count تلاوات تنتظر الإرسال',
+      two: 'تلاوتان تنتظران الإرسال',
+      one: 'تلاوة واحدة تنتظر الإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareSending => 'جارٍ الإرسال…';
+
+  @override
+  String get aboutYouTitle => 'عنك (اختياري)';
+
+  @override
+  String get aboutYouHelp =>
+      'يساعد على تنويع الأصوات في التدريب، ويُرسل مع تلاواتك.';
+
+  @override
+  String get sexLabel => 'الجنس';
+
+  @override
+  String get sexMale => 'ذكر';
+
+  @override
+  String get sexFemale => 'أنثى';
+
+  @override
+  String get ageLabel => 'العمر';
+
+  @override
+  String get ageUnder18 => 'أقل من 18';
+
+  @override
+  String get ageOver50 => 'أكثر من 50';
+
+  @override
+  String get tajweedLabel => 'التجويد';
+
+  @override
+  String get tajweedKnows => 'أعرف أحكامه';
+
+  @override
+  String get tajweedUnknown => 'لا أعرفها';
+
+  @override
+  String get notSaid => 'دون تحديد';
+
+  @override
+  String get deleteShared => 'حذف التلاوات التي شاركتها';
+
+  @override
+  String get deleteSharedTitle => 'حذف تلاواتك المشاركة؟';
+
+  @override
+  String get deleteSharedBody =>
+      'تُحذف كل التلاوات التي شاركتها من خوادم تلقين، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get sharedDeleted => 'حُذفت تلاواتك المشاركة.';
+
+  @override
+  String get deleteSharedFailed =>
+      'تعذّر الحذف. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get deleteAlsoShared => 'احذف أيضًا التلاوات التي شاركتها';
+
+  @override
+  String get deleteAlsoSharedHelp =>
+      'إن أبقيتها، تبقى لتدريب تلقين دون اسمك أو بريدك، ولا يمكن حذفها بعد ذلك.';
 }

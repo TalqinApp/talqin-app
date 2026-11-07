@@ -1,12 +1,12 @@
 // About the app: its name and version, the riwayah, the credits, and the AI warning.
 import 'package:flutter/material.dart';
 
+import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-const appVersion = '1.0.0'; // as pubspec.yaml
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});

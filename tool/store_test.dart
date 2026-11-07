@@ -121,6 +121,7 @@ void main() {
     for (final lang in ['ar', 'en']) {
       s.settings.locale = Locale(lang);
       await tester.runAsync(() async {
+        s.settings.setShareOf('debug', true); // asked already: no question over the pictures
         s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
         await s.activity.ready;
         await s.plans.ready;

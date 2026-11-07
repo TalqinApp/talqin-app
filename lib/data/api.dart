@@ -102,5 +102,38 @@ class Api {
     }
   }
 
+  /// A form with one file (multipart/form-data), as the signed-in reader: the answer's status and its JSON (or text).
+  Future<(int, Object?)> upload(String method, String path,
+      {required Map<String, String> fields, required String fileField, required File file, String? token}) async {
+    final boundary = 'talqin-${DateTime.now().microsecondsSinceEpoch}';
+    try {
+      final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
+      if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      req.headers.contentType = ContentType('multipart', 'form-data', parameters: {'boundary': boundary});
+      final head = StringBuffer();
+      for (final e in fields.entries) {
+        head.write('--$boundary\r\nContent-Disposition: form-data; name="${e.key}"\r\n\r\n${e.value}\r\n');
+      }
+      head.write('--$boundary\r\nContent-Disposition: form-data; name="$fileField"; '
+          'filename="${file.uri.pathSegments.last}"\r\nContent-Type: application/octet-stream\r\n\r\n');
+      final top = utf8.encode(head.toString()), end = utf8.encode('\r\n--$boundary--\r\n');
+      req.contentLength = top.length + await file.length() + end.length;
+      req.add(top);
+      await req.addStream(file.openRead());
+      req.add(end);
+      final res = await req.close().timeout(const Duration(minutes: 5));
+      final text = await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 60));
+      Object? body = text;
+      try {
+        body = text.isEmpty ? null : jsonDecode(text);
+      } on FormatException {
+        // not JSON (a proxy's page): kept as text
+      }
+      return (res.statusCode, body);
+    } on Object catch (e) {
+      throw ApiError('$method $path: $e');
+    }
+  }
+
   void close() => _http.close(force: true);
 }

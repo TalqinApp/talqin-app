@@ -77,6 +77,8 @@ class Recitation extends ChangeNotifier {
   final Steady _steady = Steady();
   Candidate? elsewhere; // a phrase heard in another surah: offered until the reader goes there or stays
   void Function(Session)? onSession; // a recitation ended: what was recited, for the reader's statistics
+  // ...and its audio with the phrases heard in it, for the reader's shared recordings (recordings.dart)
+  void Function(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking)? onRecorded;
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
@@ -383,7 +385,9 @@ class Recitation extends ChangeNotifier {
     final placed = [for (final p in pieces) if (p.w0 != null && p.w1 != null) p]..sort((a, b) => a.t0.compareTo(b.t0));
     final words = {...said, for (final p in placed) for (var w = p.w0!; w <= p.w1!; w++) w};
     if (words.isEmpty) return;
-    onSession?.call(Session.of(began, mode.name, library.riwayah, recitingSeconds(placed), words));
+    final session = Session.of(began, mode.name, library.riwayah, recitingSeconds(placed), words);
+    onSession?.call(session);
+    onRecorded?.call(began, session, _rec, pieces, tracking);
   }
 
   /// Seconds of reciting: the placed phrases, and the pauses between them up to 10 s (a longer one is a rest).

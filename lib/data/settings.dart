@@ -9,6 +9,8 @@ import 'reciters.dart';
 /// The API's address unless the reader changes it in the settings: the production server, or
 /// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
 /// `adb reverse tcp:8000 tcp:8000`).
+const appVersion = '1.1.0'; // as pubspec.yaml
+
 const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://core.talqin.app');
 
 /// A build for trying (`--dart-define=TALQIN_DEV=true`, or a debug build): the API's address can be changed in the
@@ -79,6 +81,28 @@ class Settings extends ChangeNotifier {
   /// The reciter to listen to on the Quran page (reciters.dart).
   String get reciter => _p.getString('reciter') ?? reciters.first.id;
   set reciter(String v) => _set('reciter', v);
+
+  /// A signed-in reader's choice to share their recitations for training (recordings.dart): null until asked.
+  bool? shareOf(String uid) => _p.getBool('share:$uid');
+  void setShareOf(String uid, bool? v) {
+    v == null ? _p.remove('share:$uid') : _p.setBool('share:$uid', v);
+    notifyListeners();
+  }
+
+  /// Their recitations are sent on Wi-Fi only (not on mobile data).
+  bool get wifiOnly => _p.getBool('wifiOnly') ?? true;
+  set wifiOnly(bool v) => _set('wifiOnly', v);
+
+  /// What the reader chose to say about themselves for their shared recitations (sex, age, tajweed), as JSON.
+  String? readerOf(String uid) => _p.getString('reader:$uid');
+  void setReaderOf(String uid, String? json) {
+    json == null ? _p.remove('reader:$uid') : _p.setString('reader:$uid', json);
+    notifyListeners();
+  }
+
+  /// Some of their recitations reached the server (so there is something there to delete).
+  bool sharedAny(String uid) => _p.getBool('shared:$uid') ?? false;
+  void setSharedAny(String uid, bool v) => v ? _p.setBool('shared:$uid', true) : _p.remove('shared:$uid');
 
   /// A signed-in reader's daily wird (wird.dart's JSON), kept per account. Kept quietly.
   String? wirdOf(String uid) => _p.getString('wird:$uid');

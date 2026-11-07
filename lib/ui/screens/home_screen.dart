@@ -10,6 +10,7 @@ import '../../recite/ear.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../mistakes_soon.dart';
+import '../share_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
@@ -24,18 +25,20 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    return Backdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: ListenableBuilder(
-            listenable: Listenable.merge([s.library, s.settings]),
-            builder: (context, _) => switch (s.library.state) {
-              LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
-              LibraryState.failed => const SetupFailed(),
-              LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
-            },
+    return ShareAsk(
+      child: Backdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            bottom: false,
+            child: ListenableBuilder(
+              listenable: Listenable.merge([s.library, s.settings]),
+              builder: (context, _) => switch (s.library.state) {
+                LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
+                LibraryState.failed => const SetupFailed(),
+                LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
+              },
+            ),
           ),
         ),
       ),

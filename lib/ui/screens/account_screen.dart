@@ -1,5 +1,6 @@
 // The reader's account: signing in with Google so their progress is kept (memorization plans, the daily wird,
-// statistics and streaks), signing out, and deleting the account. Everything else works without one.
+// statistics and streaks), sharing their recitations to train Talqin, signing out, and deleting the account.
+// Everything else works without one.
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
@@ -7,6 +8,7 @@ import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../links.dart';
+import '../share_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -17,7 +19,8 @@ class AccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final a = context.talqin.account;
-    return Backdrop(
+    return ShareAsk(
+        child: Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.accountTitle)),
@@ -42,7 +45,7 @@ class AccountScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 
   List<Widget> _signedOut(BuildContext context, Account a) {
@@ -84,6 +87,8 @@ class AccountScreen extends StatelessWidget {
       ),
       const SizedBox(height: 22),
       const _Keeps(),
+      const SizedBox(height: 16),
+      const _Recitations(),
       const SizedBox(height: 16),
       SizedBox(
         height: 48,
@@ -135,23 +140,44 @@ class AccountScreen extends StatelessWidget {
     final c = context.colors;
     final messenger = ScaffoldMessenger.of(context);
     final account = context.talqin.account;
+    final recordings = context.talqin.recordings;
+    final shared = recordings.sharedAny || recordings.sharing == true; // the choice for their recordings, if any
+    var alsoShared = false;
     final yes = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: Icon(Icons.delete_forever_rounded, color: c.danger),
-        title: Text(t.deleteAccountTitle),
-        content: Text(t.deleteAccountBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(t.deleteAction),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          icon: Icon(Icons.delete_forever_rounded, color: c.danger),
+          title: Text(t.deleteAccountTitle),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t.deleteAccountBody),
+              if (shared) ...[
+                const SizedBox(height: 12),
+                CheckboxListTile(
+                  value: alsoShared,
+                  onChanged: (v) => setState(() => alsoShared = v ?? false),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(t.deleteAlsoShared, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  subtitle: Text(t.deleteAlsoSharedHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                ),
+              ],
+            ]),
           ),
-        ],
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(t.deleteAction),
+            ),
+          ],
+        ),
       ),
     );
     if (yes != true) return;
+    recordings.keepOnDelete = !alsoShared;
     try {
       if (await account.delete()) messenger.showSnackBar(SnackBar(content: Text(t.accountDeleted)));
     } on Object catch (e) {
@@ -187,6 +213,134 @@ class _Keeps extends StatelessWidget {
         line(Icons.notifications_active_outlined, t.keepWird),
       ]),
     );
+  }
+}
+
+/// Sharing their recitations to train Talqin: on or off, on Wi-Fi only, what they say about themselves (optional),
+/// and deleting what they shared.
+class _Recitations extends StatelessWidget {
+  const _Recitations();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final r = s.recordings;
+    return ListenableBuilder(
+      listenable: Listenable.merge([r, s.settings]),
+      builder: (context, _) {
+        final on = r.sharing == true;
+        final details = r.details;
+        Widget choice(String label, String key, List<(String, String)> options) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(children: [
+                Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: c.text))),
+                DropdownButton<String?>(
+                  value: options.any((o) => o.$1 == details[key]) ? details[key] : null,
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(14),
+                  style: TextStyle(fontFamily: uiFont, fontSize: 14, color: c.primaryText, fontWeight: FontWeight.w700),
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(t.notSaid)),
+                    for (final (v, text) in options) DropdownMenuItem(value: v, child: Text(text)),
+                  ],
+                  onChanged: (v) => r.setDetail(key, v),
+                ),
+              ]),
+            );
+        return SoftCard(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.record_voice_over_rounded, size: 20, color: c.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(t.recitationsTitle,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
+              ),
+            ]),
+            SwitchListTile(
+              value: on,
+              onChanged: (v) => r.setSharing(v),
+              contentPadding: EdgeInsets.zero,
+              title: Text(t.shareSwitch, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
+              subtitle: Text(t.shareSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+            ),
+            if (on) ...[
+              SwitchListTile(
+                value: s.settings.wifiOnly,
+                onChanged: (v) => s.settings.wifiOnly = v,
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.wifiOnly, style: TextStyle(fontSize: 14.5, color: c.text)),
+              ),
+              if (r.waiting > 0 || r.sending)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(children: [
+                    Icon(r.sending ? Icons.cloud_upload_outlined : Icons.schedule_rounded, size: 17, color: c.soft),
+                    const SizedBox(width: 6),
+                    Text(r.sending ? t.shareSending : t.shareWaiting(r.waiting),
+                        style: TextStyle(fontSize: 13, color: c.soft)),
+                  ]),
+                ),
+              Divider(color: c.line, height: 20),
+              Text(t.aboutYouTitle, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
+              Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+              choice(t.sexLabel, 'sex', [('M', t.sexMale), ('F', t.sexFemale)]),
+              choice(t.ageLabel, 'age', [
+                ('under_18', t.ageUnder18),
+                ('18_25', '18–25'),
+                ('26_35', '26–35'),
+                ('36_50', '36–50'),
+                ('over_50', t.ageOver50),
+              ]),
+              choice(t.tajweedLabel, 'tajweed', [('knows', t.tajweedKnows), ('unknown', t.tajweedUnknown)]),
+            ],
+            if (r.sharedAny) ...[
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: () => _deleteShared(context),
+                style: TextButton.styleFrom(foregroundColor: c.dangerText),
+                icon: const Icon(Icons.delete_outline_rounded, size: 19),
+                label: Text(t.deleteShared),
+              ),
+            ],
+          ]),
+        );
+      },
+    );
+  }
+
+  Future<void> _deleteShared(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final messenger = ScaffoldMessenger.of(context);
+    final recordings = context.talqin.recordings;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: Icon(Icons.delete_outline_rounded, color: c.danger),
+        title: Text(t.deleteSharedTitle),
+        content: Text(t.deleteSharedBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.deleteAction),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await recordings.deleteShared();
+      messenger.showSnackBar(SnackBar(content: Text(t.sharedDeleted)));
+    } on Object catch (e) {
+      debugPrint('recordings: delete failed: $e');
+      messenger.showSnackBar(SnackBar(content: Text(t.deleteSharedFailed)));
+    }
   }
 }
 

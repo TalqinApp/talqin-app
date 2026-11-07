@@ -33,7 +33,8 @@ abstract class SyncServer {
   Future<(int?, (int, Map<String, dynamic>?)?)> putDoc(String token, String kind, int version, Map<String, dynamic> data);
 
   /// Everything kept for the account.
-  Future<void> forget(String token);
+  /// The account and all kept for it; its shared recordings too, unless [keepRecordings] (they stay, unlinked).
+  Future<void> forget(String token, {bool keepRecordings = false});
 }
 
 class SyncError implements Exception {
@@ -82,7 +83,8 @@ class HttpSyncServer implements SyncServer {
   }
 
   @override
-  Future<void> forget(String token) => _ok('DELETE', '/v1/me', token);
+  Future<void> forget(String token, {bool keepRecordings = false}) =>
+      _ok('DELETE', '/v1/me?recordings=${keepRecordings ? 'keep' : 'delete'}', token);
 }
 
 class Sync {
@@ -238,13 +240,13 @@ class Sync {
 
   /// Before the account is deleted: what the server keeps for it goes. False when the server kept something and
   /// cannot be reached (the account then stays, to be deleted again later).
-  Future<bool> forgetOnServer() async {
+  Future<bool> forgetOnServer({bool keepRecordings = false}) async {
     final uid = _uid;
     final token = await account.token();
     if (uid == null || token == null) return false;
     await _readState(uid);
     try {
-      await server.forget(token);
+      await server.forget(token, keepRecordings: keepRecordings);
       return true;
     } on Object catch (e) {
       debugPrint('sync: forget: $e');

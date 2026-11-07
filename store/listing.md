@@ -85,6 +85,12 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 
 (Once the server keeps the progress: add "and find them on any phone" / «وتجدها على أي هاتف» to the account part.)
 
+The 1.1.0 release adds sharing recitations for training. The privacy page must say: what is kept (the audio and the
+words recited, the reader's name and email, the optional sex, age range and tajweed), why (training and improving
+Talqin's recognition, reviewed by the Talqin team), where (Talqin's servers, and a backup copy), that sharing can be
+stopped and what was shared deleted at any time in the app, and that deleting the account asks whether to delete the
+shared recordings too; if kept, they stay for training linked to no name or email, and can no longer be deleted.
+
 ## Release notes (the closed test)
 
 - ar: النسخة الأولى للتجربة: تتبّع التلاوة، والبحث عن آية، والاستماع إلى القرّاء، وخطط الحفظ، والورد اليومي، والإحصاءات. أخبرنا بما يحتاج إلى إصلاح.
@@ -103,10 +109,14 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
   - Collects or shares user data: yes. Encrypted in transit: yes (https only). A way to ask for deletion: yes
     (in the app: Account, Delete account; or by email, as the privacy page says).
   - **Personal info, Name; Email address; User IDs**: collected, not shared, optional (only when signing in), for
-    *Account management*. (Google sign-in through Firebase Authentication; the server keeps the account id only.)
-  - **Audio, Voice or sound recordings**: collected, not shared, processed ephemerally (not stored), optional, for
-    *App functionality*: only on phones too slow to follow by themselves, the recitation goes to the server to be
-    followed.
+    *Account management*. (Google sign-in through Firebase Authentication; the server keeps the account id, name and
+    email, so the team can see who shares recitations.)
+  - **Audio, Voice or sound recordings**: collected, not shared, stored (not ephemeral), optional, for *App
+    functionality*: the recitations a signed-in reader chooses to share (asked once, a tap on "Share"; off in the
+    account page) are kept with their account to train Talqin's recognition, reviewed by the team. Also, on phones
+    too slow to follow by themselves, the recitation goes to the server to be followed (not kept).
+  - **Personal info, Other info** (optional, only if the reader gives it): sex, age range, knowing tajweed, sent
+    with shared recitations; for *App functionality*.
   - **App activity, Other actions**: collected, not shared, optional (only when signed in), for *App functionality*:
     the recitations, plans and wird kept with the account on the server (once the server keeps them).
   - Nothing else: no location, contacts, photos, files, analytics, crash logs or device ids.

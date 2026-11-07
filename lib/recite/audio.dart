@@ -138,6 +138,10 @@ class Recording {
     }
   }
 
+  /// The seconds of the recitation still kept: from [start] (later than 0 after 30 minutes) to [end].
+  double get start => _dropped / sr;
+  double get end => (_dropped + _length) / sr;
+
   /// Seconds t0..t1 of the recitation (empty if no longer kept).
   Int16List slice(double t0, double t1) {
     final a = math.max(0, (t0 * sr).floor() - _dropped), b = math.min(_length, (t1 * sr).ceil() - _dropped);

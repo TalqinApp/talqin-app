@@ -1,8 +1,10 @@
 // What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account,
-// what they recited, their daily wird with its reminders, their memorization plans with the reciters' audio, and the
-// copy of their progress on the server. Made once at the start and handed down the widget tree.
+// what they recited, their daily wird with its reminders, their memorization plans with the reciters' audio, the
+// copy of their progress on the server, and the recitations they share for training. Made once at the start and
+// handed down the widget tree.
 import 'dart:io';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 
 import 'data/account.dart';
@@ -11,6 +13,7 @@ import 'data/api.dart';
 import 'data/library.dart';
 import 'data/plans.dart';
 import 'data/reciters.dart';
+import 'data/recordings.dart';
 import 'data/reminders.dart';
 import 'data/settings.dart';
 import 'data/surah_names.dart';
@@ -33,12 +36,15 @@ class Services {
   final AyahAudio audio;
   final ReciterPlayer player; // the reciters, on the Quran page and in the lessons
   final Sync sync;
+  final Recordings recordings;
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
-      this.plans, this.audio, this.wird, this.sync)
+      this.plans, this.audio, this.wird, this.sync, this.recordings)
       : player = ReciterPlayer(audio) {
     recitation.onSession = activity.add; // each recitation, kept for the signed-in reader
-    account.beforeDelete = sync.forgetOnServer; // what the server keeps goes first
+    recitation.onRecorded = recordings.keep; // ...and its audio, if they share it
+    // what the server keeps goes first (their shared recordings too, unless they chose to leave them for training)
+    account.beforeDelete = () => sync.forgetOnServer(keepRecordings: recordings.keepOnDelete);
     // badges earned by reciting alone (a streak, pages), after each recitation
     activity.addListener(() {
       final index = library.index;
@@ -49,6 +55,7 @@ class Services {
       wird.forget(uid);
       plans.forget(uid);
       sync.forget(uid);
+      recordings.forget(uid);
     };
   }
 
@@ -70,7 +77,10 @@ class Services {
         server: HttpSyncServer(() => library.api),
         dir: sub('sync'),
         enabled: sync);
-    return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird, copy);
+    final recordings = Recordings(
+        settings: settings, account: a, server: HttpRecordingsServer(() => library.api), dir: sub('recordings'));
+    return Services._(
+        settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird, copy, recordings);
   }
 
   static Future<Services> create() async {
@@ -84,7 +94,12 @@ class Services {
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
     reminders.start().then((_) => wird.replan()); // the notifications, while the texts load
-    AppLifecycleListener(onResume: () => sync.soon(Duration.zero)); // back in the app: copied again (kept by Flutter)
+    // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter)
+    AppLifecycleListener(onResume: () {
+      sync.soon(Duration.zero);
+      recordings.soon();
+    });
+    Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
     _api = settings.api;
     library.addListener(_prepareEar);
     settings.addListener(_onSettings);

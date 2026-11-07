@@ -275,6 +275,7 @@ void main() {
       router.go('/account');
       await tester.pump(const Duration(seconds: 1));
       await take('10_account_$tag');
+      s.settings.setShareOf('debug', null); // not asked yet: asked right after signing in
       await tester.runAsync(() async {
         // signed in: the reader's recitations are read from the file (real reading, outside the test's own clock)
         s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
@@ -290,6 +291,14 @@ void main() {
           }
         }
       });
+      await tester.pump(const Duration(seconds: 1));
+      await take('10a_share_ask_$tag'); // whether to share their recitations, once
+      await tester.tap(find.descendant(
+          of: find.byType(BottomSheet), matching: find.text(lang == 'ar' ? 'شارك تلاواتي' : 'Share my recitations')));
+      await tester.pump(const Duration(milliseconds: 500));
+      // the answer is kept by the code that asked, which runs on the real clock (it began while signing in, above)
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      expect(s.recordings.sharing, isTrue);
       await tester.pump(const Duration(seconds: 1));
       await take('10b_account_in_$tag');
       router.go('/');

@@ -1282,4 +1282,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteServerFailed =>
       'The server could not be reached to delete the progress it keeps, so nothing was deleted. Check your internet connection, then try again.';
+
+  @override
+  String get shareTitle => 'Help improve Talqin';
+
+  @override
+  String get shareBody =>
+      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account, reviewed by the Talqin team, and used only to train Talqin. You can stop sharing, or delete what you shared, at any time from your account page.';
+
+  @override
+  String get shareWifiNote =>
+      'Sent on Wi-Fi only. Nothing is sent unless you agree.';
+
+  @override
+  String get shareYes => 'Share my recitations';
+
+  @override
+  String get shareNo => 'Not now';
+
+  @override
+  String get recitationsTitle => 'Your recitations for training';
+
+  @override
+  String get shareSwitch => 'Share my recitations';
+
+  @override
+  String get shareSwitchHelp =>
+      'Kept with your account and reviewed by the Talqin team, only to train Talqin.';
+
+  @override
+  String get wifiOnly => 'Send on Wi-Fi only';
+
+  @override
+  String shareWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recitations waiting to be sent',
+      one: 'One recitation waiting to be sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareSending => 'Sending…';
+
+  @override
+  String get aboutYouTitle => 'About you (optional)';
+
+  @override
+  String get aboutYouHelp =>
+      'Helps balance the voices in training; sent with your recitations.';
+
+  @override
+  String get sexLabel => 'Sex';
+
+  @override
+  String get sexMale => 'Male';
+
+  @override
+  String get sexFemale => 'Female';
+
+  @override
+  String get ageLabel => 'Age';
+
+  @override
+  String get ageUnder18 => 'Under 18';
+
+  @override
+  String get ageOver50 => 'Over 50';
+
+  @override
+  String get tajweedLabel => 'Tajweed';
+
+  @override
+  String get tajweedKnows => 'I know its rules';
+
+  @override
+  String get tajweedUnknown => 'I don\'t';
+
+  @override
+  String get notSaid => 'Not said';
+
+  @override
+  String get deleteShared => 'Delete the recitations I shared';
+
+  @override
+  String get deleteSharedTitle => 'Delete your shared recitations?';
+
+  @override
+  String get deleteSharedBody =>
+      'All the recitations you shared are deleted from Talqin\'s servers. This cannot be undone.';
+
+  @override
+  String get sharedDeleted => 'Your shared recitations were deleted.';
+
+  @override
+  String get deleteSharedFailed =>
+      'Could not delete them. Check your internet connection, then try again.';
+
+  @override
+  String get deleteAlsoShared => 'Also delete the recitations I shared';
+
+  @override
+  String get deleteAlsoSharedHelp =>
+      'If you keep them, they stay to train Talqin without your name or email, and can no longer be deleted afterwards.';
 }

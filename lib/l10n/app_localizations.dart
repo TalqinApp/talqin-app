@@ -2125,6 +2125,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر الوصول إلى الخادم لحذف ما حُفظ فيه من تقدّمك، فلم يُحذف شيء. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
   String get deleteServerFailed;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعد في تحسين تلقين'**
+  String get shareTitle;
+
+  /// No description provided for @shareBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.'**
+  String get shareBody;
+
+  /// No description provided for @shareWifiNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُرسل على شبكة Wi-Fi فقط، ولا يُرسل شيء قبل موافقتك.'**
+  String get shareWifiNote;
+
+  /// No description provided for @shareYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك تلاواتي'**
+  String get shareYes;
+
+  /// No description provided for @shareNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get shareNo;
+
+  /// No description provided for @recitationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاواتك لتدريب تلقين'**
+  String get recitationsTitle;
+
+  /// No description provided for @shareSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة تلاواتي'**
+  String get shareSwitch;
+
+  /// No description provided for @shareSwitchHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحفظ مع حسابك ويراجعها فريق تلقين، لتدريب تلقين فقط.'**
+  String get shareSwitchHelp;
+
+  /// No description provided for @wifiOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإرسال على Wi-Fi فقط'**
+  String get wifiOnly;
+
+  /// No description provided for @shareWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تلاوة واحدة تنتظر الإرسال} =2{تلاوتان تنتظران الإرسال} few{{count} تلاوات تنتظر الإرسال} other{{count} تلاوة تنتظر الإرسال}}'**
+  String shareWaiting(int count);
+
+  /// No description provided for @shareSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإرسال…'**
+  String get shareSending;
+
+  /// No description provided for @aboutYouTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنك (اختياري)'**
+  String get aboutYouTitle;
+
+  /// No description provided for @aboutYouHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يساعد على تنويع الأصوات في التدريب، ويُرسل مع تلاواتك.'**
+  String get aboutYouHelp;
+
+  /// No description provided for @sexLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس'**
+  String get sexLabel;
+
+  /// No description provided for @sexMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get sexMale;
+
+  /// No description provided for @sexFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get sexFemale;
+
+  /// No description provided for @ageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمر'**
+  String get ageLabel;
+
+  /// No description provided for @ageUnder18.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل من 18'**
+  String get ageUnder18;
+
+  /// No description provided for @ageOver50.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من 50'**
+  String get ageOver50;
+
+  /// No description provided for @tajweedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التجويد'**
+  String get tajweedLabel;
+
+  /// No description provided for @tajweedKnows.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعرف أحكامه'**
+  String get tajweedKnows;
+
+  /// No description provided for @tajweedUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أعرفها'**
+  String get tajweedUnknown;
+
+  /// No description provided for @notSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دون تحديد'**
+  String get notSaid;
+
+  /// No description provided for @deleteShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التلاوات التي شاركتها'**
+  String get deleteShared;
+
+  /// No description provided for @deleteSharedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تلاواتك المشاركة؟'**
+  String get deleteSharedTitle;
+
+  /// No description provided for @deleteSharedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف كل التلاوات التي شاركتها من خوادم تلقين، ولا يمكن التراجع عن ذلك.'**
+  String get deleteSharedBody;
+
+  /// No description provided for @sharedDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت تلاواتك المشاركة.'**
+  String get sharedDeleted;
+
+  /// No description provided for @deleteSharedFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحذف. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get deleteSharedFailed;
+
+  /// No description provided for @deleteAlsoShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف أيضًا التلاوات التي شاركتها'**
+  String get deleteAlsoShared;
+
+  /// No description provided for @deleteAlsoSharedHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن أبقيتها، تبقى لتدريب تلقين دون اسمك أو بريدك، ولا يمكن حذفها بعد ذلك.'**
+  String get deleteAlsoSharedHelp;
 }
 
 class _AppLocalizationsDelegate
