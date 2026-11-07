@@ -22,9 +22,9 @@ const reciters = [
 Reciter reciterOf(String id) => reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
 /// Where the files are: `<audioBase>/<riwayah>/<reciter>/<sss><aaa>.mp3` (ayah 000: the surah's basmala). A
-/// placeholder until they are online; `--dart-define=TALQIN_AUDIO=...` uses another (a computer of the local
+/// R2 bucket talqin-reciters; `--dart-define=TALQIN_AUDIO=...` uses another (a computer of the local
 /// network, after `adb reverse`).
-const audioBase = String.fromEnvironment('TALQIN_AUDIO', defaultValue: 'https://audio.talqin.app');
+const audioBase = String.fromEnvironment('TALQIN_AUDIO', defaultValue: 'https://reciters.talqin.app');
 
 /// The ayah's audio cannot be had (no internet, or the files are not online yet).
 class AudioUnavailable implements Exception {
