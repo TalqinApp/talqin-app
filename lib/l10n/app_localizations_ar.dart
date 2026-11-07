@@ -771,10 +771,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statsTotal => 'منذ أن بدأت';
 
   @override
-  String get statsHow =>
-      'تُحسب الآية حين تتلوها كاملة في يوم واحد، والوقتُ هو المقاطع التي سمعها تلقين والوقفات القصيرة بينها. ويدخل اليوم في سلسلتك حين تتلو فيه آية كاملة على الأقل. تُحفظ على هاتفك مع حسابك.';
-
-  @override
   String durationM(int m) {
     return '$m د';
   }

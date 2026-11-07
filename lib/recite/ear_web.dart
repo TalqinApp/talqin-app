@@ -41,9 +41,16 @@ class Ear extends ChangeNotifier {
   void debugSet(EarStatus s) => _set(s);
 
   void _set(EarStatus s) {
+    if (s.kind == EarKind.ready && earWaitS > 0 && !_waited) {
+      _waited = true; // trying (TALQIN_EAR_WAIT): ready a while later
+      Future<void>.delayed(Duration(seconds: earWaitS), () => _set(s));
+      return;
+    }
     status = s;
     notifyListeners();
   }
+
+  bool _waited = false;
 
   /// Gets the model ready in the worker, for the library's riwayah (again when its model changes).
   Future<void> prepare(Library lib, Settings settings) async {

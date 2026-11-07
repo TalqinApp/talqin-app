@@ -774,10 +774,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTotal => 'Since you started';
 
   @override
-  String get statsHow =>
-      'An ayah counts when you recite all of it in one day; the time is the phrases Talqin heard and the short pauses between them. A day joins your streak when you recite at least one whole ayah. Kept on your phone, with your account.';
-
-  @override
   String durationM(int m) {
     return '$m min';
   }

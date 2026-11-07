@@ -217,7 +217,6 @@
   "statsJuzHelp": "Each juz darkens as you recite more of it",
   "statsJuzN": "Juz {juz}: {percent}% of it",
   "statsTotal": "Since you started",
-  "statsHow": "An ayah counts when you recite all of it in one day; the time is the phrases Talqin heard and the short pauses between them. A day joins your streak when you recite at least one whole ayah. Kept on your phone, with your account.",
   "durationM": "{m} min",
   "durationHM": "{h} h {m} min",
   "statsSignInShort": "Sign in to count your days of recitation",

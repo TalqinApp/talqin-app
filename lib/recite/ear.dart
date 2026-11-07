@@ -29,3 +29,5 @@ class EarStatus {
 const minEarSpeed = 1.5; // times real time: below it the device could not keep up with a reciter
 // seconds the device may fall behind the microphone before the server takes over (--dart-define=TALQIN_LAG=0.01 tries it)
 final maxEarLagS = double.tryParse(const String.fromEnvironment('TALQIN_LAG')) ?? 1.5;
+// trying the server's following while the model loads: --dart-define=TALQIN_EAR_WAIT=15 holds "ready" back 15 s
+final earWaitS = int.tryParse(const String.fromEnvironment('TALQIN_EAR_WAIT')) ?? 0;

@@ -86,6 +86,7 @@ For testing on a phone:
 | `TALQIN_AUTOSTOP=200`               | Stops it after that many seconds                                           |
 | `TALQIN_DEBUG=true`                 | Writes every message and every marker move to the log (`adb logcat -s flutter`) |
 | `TALQIN_LAG=0.01`                   | Hands over to the server at once (to try the hand-over)                    |
+| `TALQIN_EAR_WAIT=15`                | Holds the model's "ready" back 15 s (to try the server following while the model loads, then the phone taking over) |
 
 ## How it is made
 
@@ -98,7 +99,8 @@ For testing on a phone:
   once with its own colour, and the marker box gliding behind the text. `ornaments.dart`: the surah title's frame and
   the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
-  what came back. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
+  what came back. While the model loads (or downloads), the server follows, and the phone takes over at the next
+  pause, starting in the quiet after the server's last phrase; with no server then, the reader waits for the model. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
   isolate (the marker held steady, and the card asking to go to another surah heard in the recitation, come from
   `talqin_tracker`). `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`), the reader's

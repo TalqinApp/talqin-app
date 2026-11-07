@@ -1400,12 +1400,6 @@ abstract class AppLocalizations {
   /// **'منذ أن بدأت'**
   String get statsTotal;
 
-  /// No description provided for @statsHow.
-  ///
-  /// In ar, this message translates to:
-  /// **'تُحسب الآية حين تتلوها كاملة في يوم واحد، والوقتُ هو المقاطع التي سمعها تلقين والوقفات القصيرة بينها. ويدخل اليوم في سلسلتك حين تتلو فيه آية كاملة على الأقل. تُحفظ على هاتفك مع حسابك.'**
-  String get statsHow;
-
   /// No description provided for @durationM.
   ///
   /// In ar, this message translates to:

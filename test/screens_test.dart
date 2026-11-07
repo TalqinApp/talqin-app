@@ -129,7 +129,7 @@ void main() {
       }
       await tester.runAsync(() async {
         final ro = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final image = await ro.toImage(pixelRatio: 3);
+        final image = await ro.toImage(pixelRatio: tester.view.devicePixelRatio);
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
       });
@@ -415,6 +415,16 @@ void main() {
       router.go('/stats');
       await tester.pump(const Duration(seconds: 1));
       await take('11d_stats_guest_$tag');
+    }
+    // a computer's browser: the app in the middle, the window around it in the app's colors
+    tester.view.physicalSize = const Size(1880, 900);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = FakeViewPadding.zero;
+    for (final theme in [ThemeMode.dark, ThemeMode.light]) {
+      s.settings.themeMode = theme;
+      router.go(quranAddress(word: index.startWord(1, 1)));
+      await tester.pump(const Duration(seconds: 1));
+      await take('14_wide_${theme.name}');
     }
     router.go('/');
     await tester.pump(const Duration(seconds: 1));

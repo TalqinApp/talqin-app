@@ -51,8 +51,6 @@ class StatsScreen extends StatelessWidget {
                 _Numbers([(t.statsTime, duration(t, st.seconds)), (t.statsDays, grouped(st.activeDays))]),
                 const SizedBox(height: 10),
                 _Numbers([(t.statsPages, pagesText(st.pages)), (t.statsAyahs, grouped(st.ayahs))]),
-                const SizedBox(height: 16),
-                Note(kind: NoteKind.info, child: Text(t.statsHow)),
               ],
             );
           },

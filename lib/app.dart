@@ -1,5 +1,6 @@
 // The app: its screens (each one alone, for a phone), its languages (Arabic first, English, more to come), its
 // light and dark looks, and the basmala loader over everything until the Mushaf text is ready.
+import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
@@ -200,13 +201,91 @@ class _TalqinAppState extends State<TalqinApp> {
               ]),
             );
             if (width == media.size.width) return app;
-            return ColoredBox(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: Center(child: SizedBox(width: width, child: app)),
-            );
+            return _Wide(width: width, child: app);
           },
         ),
       ),
     );
   }
+}
+
+/// A wide screen around the app: the app's own background out to the window's edges, a faint lattice of
+/// eight-pointed stars that fades in away from the app, and the app in the middle as a page with a soft edge.
+class _Wide extends StatelessWidget {
+  final double width;
+  final Widget child;
+  const _Wide({required this.width, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    Widget glow(Alignment at, Color color) => Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(center: at, radius: 1.3, colors: [color, color.withValues(alpha: 0)]),
+            ),
+          ),
+        );
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.page),
+      child: Stack(children: [
+        glow(const Alignment(-1.2, -1.1), c.glow1),
+        glow(const Alignment(1.2, 1.1), c.glow2),
+        Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Stars(c.primary, width)))),
+        Center(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.symmetric(vertical: BorderSide(color: c.line)),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.4 : 0.07), blurRadius: 48)],
+            ),
+            child: SizedBox(width: width, child: child),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Eight-pointed stars (two squares, one turned by 45°) in staggered rows, none under the app ([gap] wide in the
+/// middle), fainter near it.
+class _Stars extends CustomPainter {
+  final Color color;
+  final double gap;
+  _Stars(this.color, this.gap);
+
+  static const _cell = 76.0, _r = 21.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    final edge = (size.width - gap) / 2; // the room on each side
+    var row = 0;
+    for (var y = _cell / 2; y < size.height + _cell; y += _cell * 0.87, row++) {
+      for (var x = (row.isOdd ? _cell : _cell / 2); x < size.width + _cell; x += _cell) {
+        final away = math.min(x, size.width - x); // from the window's edge
+        if (away > edge - _cell * 0.55) continue; // under the app, or touching it
+        final fade = 1 - (away / edge).clamp(0.0, 1.0); // strongest at the window's edges
+        paint.color = color.withValues(alpha: 0.04 + 0.12 * fade);
+        canvas.drawPath(_star(Offset(x, y)), paint);
+      }
+    }
+  }
+
+  static Path _star(Offset o) {
+    final path = Path();
+    const inner = _r * 0.7654; // where the two squares cross: r·cos 45° / cos 22.5°
+    for (var k = 0; k < 16; k++) {
+      final a = k * math.pi / 8 - math.pi / 2;
+      final r = k.isEven ? _r : inner;
+      final p = o + Offset(math.cos(a) * r, math.sin(a) * r);
+      k == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    return path..close();
+  }
+
+  @override
+  bool shouldRepaint(_Stars old) => old.color != color || old.gap != gap;
 }

@@ -2,9 +2,11 @@
 // streaming model (ear.dart), the phone itself follows the reciter: the marker, the words just said, finding the
 // ayah. Following and finding then need no server at all; reciting from memory sends the audio only for the verdicts,
 // which the server gives at each pause. Phones that cannot run the model (or fall behind) go to the server as
-// before. The Dart twin of talqin-web's src/useRecitation.ts.
+// before. While the model loads (or downloads), the server follows, and the phone takes over at a pause once it is
+// ready; with no server then, the reader waits for the model. Once the Dart twin of talqin-web's useRecitation.ts.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -90,8 +92,14 @@ class Recitation extends ChangeNotifier {
   Timer? _notify;
   DateTime? _began; // when the microphone opened
   bool _kept = false; // this recitation went to [onSession] already
+  bool _earSoon = false; // the server follows only until the phone's model is ready
+  Timer? _quiet; // ...then waits for a pause to hand over
+  DateTime _serverHeardAt = DateTime(0); // when the server last heard words
+  double _serverPieceEnd = 0; // where the server's last phrase ended (seconds of the recitation)
+  double _earFrom = 0; // the phone took over here: its times are from this point of the recitation
 
   Recitation(this.settings, this.library, this.ear) {
+    ear.addListener(_onEar);
     if (debugTrace) {
       marker.addListener(() => debugPrint('talqin: ${jsonEncode({'t': _heardS, 'marker': marker.value.on})}'));
     }
@@ -119,6 +127,7 @@ class Recitation extends ChangeNotifier {
   }
 
   void _take(Message msg, {required bool fromServer}) {
+    if (fromServer && !_toServer) return; // let go (the phone took over)
     if (debugTrace) {
       debugPrint('talqin: ${jsonEncode({'t': _heardS, 'from': fromServer ? 'server' : 'device', 'msg': msg.toJson()})}');
     }
@@ -137,6 +146,7 @@ class Recitation extends ChangeNotifier {
           }
         }
         if (added) _changed();
+        if (added && fromServer) _serverHeardAt = DateTime.now();
         if (msg.found == true && msg.said != null) {
           found = msg.said!.$1;
           candidates = [];
@@ -148,6 +158,8 @@ class Recitation extends ChangeNotifier {
           _changed();
         }
       case Piece():
+        if (fromServer) _serverPieceEnd = msg.t1;
+        if (fromServer && _earSoon && ear.ready) scheduleMicrotask(_toDevice); // a pause: the phone takes over
         final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
         pieces = [...pieces, msg];
         if (msg.elsewhere != null) {
@@ -264,6 +276,89 @@ class Recitation extends ChangeNotifier {
     }
   }
 
+  /// The phone's model got ready (or could not): a recitation the server follows only until then goes to the phone
+  /// at the next pause (a phrase placed, or a moment with no words heard).
+  void _onEar() {
+    if (!_earSoon) return;
+    final k = ear.status.kind;
+    if (k != EarKind.loading && k != EarKind.starting && k != EarKind.ready) {
+      _earSoon = false; // too slow here, or failed: the server keeps this recitation
+      return;
+    }
+    if (k != EarKind.ready || status != Status.mic || _quiet != null) return;
+    _quiet = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (DateTime.now().difference(_serverHeardAt) >= const Duration(milliseconds: 900)) _toDevice();
+    });
+  }
+
+  /// The phone follows on from the server's marker, and the server is let go. The phone starts in the quiet after
+  /// the server's last phrase (at most a second back), hearing at once what the microphone heard since: a clean start,
+  /// even if the reciter goes on meanwhile.
+  void _toDevice() {
+    _quiet?.cancel();
+    _quiet = null;
+    if (!_earSoon || status != Status.mic || !ear.ready) return;
+    _earSoon = false;
+    final w = marker.value.current;
+    _toServer = false;
+    _ws?.close();
+    _onDevice = true;
+    tracking = Tracking.device;
+    final from = math.min(_heardS, math.max(_heardS - 1.0, _serverPieceEnd));
+    _earFrom = from;
+    _beginEar(w != null ? w + 1 : null, false);
+    final back = _rec.slice(from, _heardS);
+    for (var i = 0; i < back.length; i += sr ~/ 10) {
+      final n = math.min(sr ~/ 10, back.length - i);
+      ear.feed(Float32List.fromList([for (var k = 0; k < n; k++) back[i + k] / 32768]));
+    }
+    notifyListeners();
+  }
+
+  /// A phrase the phone placed after taking over: in the recitation's times (the recording, the words' playback).
+  Message _inRecitation(Message m) {
+    if (_earFrom == 0 || m is! Piece) return m;
+    double at(Object? t) => (t as num).toDouble() + _earFrom;
+    final j = m.toJson();
+    j['t0'] = at(j['t0']);
+    j['t1'] = at(j['t1']);
+    for (final key in ['words', 'extras']) {
+      for (final x in (j[key] as List?) ?? const []) {
+        (x as Map<String, dynamic>)
+          ..['t0'] = at(x['t0'])
+          ..['t1'] = at(x['t1']);
+      }
+    }
+    return Piece.fromJson(j);
+  }
+
+  void _dropEarSoon() {
+    _earSoon = false;
+    _quiet?.cancel();
+    _quiet = null;
+  }
+
+  /// The phone follows from [word]: what it hears comes to [_take]; when it falls behind, the server takes over.
+  void _beginEar(int? word, bool check) => ear.begin(
+        word,
+        // memorize: the server judges each phrase (and is told where the phone heard the reciter);
+        // following: the phone also places the phrases and jumps to the next word after a pause
+        check ? TrackOptions.memorize : TrackOptions.alone,
+        onOut: (msgs) {
+          for (final msg in msgs) {
+            if (msg is PlaceMessage) {
+              _send(msg.toJson()); // where the phone heard the reciter
+            } else {
+              _take(_inRecitation(msg), fromServer: false);
+            }
+          }
+        },
+        onDone: () {
+          if (!check) _take(const Done(), fromServer: false);
+        },
+        onLag: () => _handOver(check),
+      );
+
   /// A new recitation from [word] (null: found from the recitation).
   Future<void> start(int? word, Mode m) async {
     if (busy) return;
@@ -271,13 +366,25 @@ class Recitation extends ChangeNotifier {
     mode = m;
     final check = m == Mode.memorize;
     status = Status.connecting;
+    _dropEarSoon();
     notifyListeners();
-    // the model is on the phone and loads now: a few seconds, then the phone follows (the screen says so)
-    if (ear.status.kind == EarKind.starting) {
-      loadingModel = true;
-      notifyListeners();
-      await ear.loaded();
-      loadingModel = false;
+    // the model is on the phone and loads now (a few seconds): following starts at once with the server, and the
+    // phone takes over once its model is ready (or from the start, if it is ready before the server answers); with
+    // no server, the reader waits for the model (the screen says so). Reciting from memory needs the server anyway:
+    // it follows that recitation too.
+    if (ear.status.kind == EarKind.starting && !check) {
+      final connecting = _connect().then((_) => 'server', onError: (Object _) => 'down');
+      final first = await Future.any([ear.loaded().then((_) => 'model'), connecting]);
+      if (first == 'model') {
+        connecting.then((r) {
+          if (r == 'server' && !_toServer) _ws?.close(); // not needed after all
+        });
+      } else if (first == 'down' && ear.status.kind == EarKind.starting) {
+        loadingModel = true;
+        notifyListeners();
+        await ear.loaded();
+        loadingModel = false;
+      }
     }
     final local = ear.ready;
     if (!local) ear.retry(); // the model's download failed before (no internet): try again
@@ -299,27 +406,12 @@ class Recitation extends ChangeNotifier {
       _onDevice = local;
       _toServer = sock != null;
       tracking = local ? Tracking.device : Tracking.server;
-      if (local) {
-        ear.begin(
-          word,
-          // memorize: the server judges each phrase (and is told where the phone heard the reciter);
-          // following: the phone also places the phrases and jumps to the next word after a pause
-          check ? TrackOptions.memorize : TrackOptions.alone,
-          onOut: (msgs) {
-            for (final msg in msgs) {
-              if (msg is PlaceMessage) {
-                _send(msg.toJson()); // where the phone heard the reciter
-              } else {
-                _take(msg, fromServer: false);
-              }
-            }
-          },
-          onDone: () {
-            if (!check) _take(const Done(), fromServer: false);
-          },
-          onLag: () => _handOver(check),
-        );
-      }
+      final k = ear.status.kind;
+      _earSoon = !local && !check && (k == EarKind.loading || k == EarKind.starting);
+      _serverHeardAt = DateTime(0);
+      _serverPieceEnd = 0;
+      _earFrom = 0;
+      if (local) _beginEar(word, check);
       _send(ClientMessage.start(word: word, check: check, device: local));
       _heardS = 0;
       await mic.start((pcm) {
@@ -336,6 +428,7 @@ class Recitation extends ChangeNotifier {
       _kept = false;
       WakelockPlus.enable();
       _haptic(Buzz.medium);
+      _onEar(); // ready while the microphone opened
     } on MicDenied {
       error = const MicError(true);
       _abort();
@@ -352,6 +445,7 @@ class Recitation extends ChangeNotifier {
   }
 
   void _abort() {
+    _dropEarSoon();
     _onDevice = false;
     _toServer = false;
     ear.end();
@@ -366,6 +460,7 @@ class Recitation extends ChangeNotifier {
 
   /// The recitation ended (the last phrase is placed or judged).
   void _finished() {
+    _dropEarSoon();
     status = Status.idle;
     final w = marker.value.current;
     if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastWord(w + 1);
@@ -403,6 +498,7 @@ class Recitation extends ChangeNotifier {
 
   Future<void> stop() async {
     if (status != Status.mic) return;
+    _dropEarSoon();
     _stopMic();
     _haptic(Buzz.medium);
     if (_toServer && (_ws?.open ?? false)) {
