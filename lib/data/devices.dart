@@ -1,8 +1,8 @@
 // What this device is and how it follows recitations, for Talqin's statistics (talqin-api's devices.py): its
 // platform, model and system, whether its own streaming model follows (fast enough here) or the server does, how fast
-// the model runs here, and how many recitations each followed. Sent once the ear is settled, and again when that
-// changes, after a recitation, or when the reader signs in (then linked to their account). The id is this install's
-// own random one (Settings.deviceId), not one of the phone's.
+// the model runs here, how many recitations each followed, and how long the reader recited here (a guest or not).
+// Sent once the ear is settled, and again when that changes, after a recitation, or when the reader signs in (then
+// linked to their account). The id is this install's own random one (Settings.deviceId), not one of the phone's.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -48,11 +48,11 @@ class DeviceReport {
     soon();
   }
 
-  /// A recitation ended: counted by who followed it, then sent.
+  /// A recitation ended: its time counted, and who followed it, then sent.
   void recited(Session s) {
+    settings.countSeconds(s.seconds);
     final by = s.followed;
-    if (by == null) return;
-    settings.countFollowed(by);
+    if (by != null) settings.countFollowed(by);
     soon();
   }
 
@@ -74,6 +74,7 @@ class DeviceReport {
       'speed': (e.speed * 10).round() / 10,
       'on_device': settings.followedOnDevice,
       'on_server': settings.followedOnServer,
+      'seconds': settings.recitedSeconds,
     };
     final uid = account.uid;
     final key = '$uid ${jsonEncode(body)}';

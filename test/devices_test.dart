@@ -1,6 +1,7 @@
 // This device and how it follows recitations, for the statistics (lib/data/devices.dart): what is sent (the platform
-// and model, the ear and its speed, the recitations each follower followed), with the reader's token only when signed
-// in, nothing again when nothing changed, again after the server was away; and each recitation keeps who followed it.
+// and model, the ear and its speed, the recitations each follower followed, the time recited), with the reader's
+// token only when signed in, nothing again when nothing changed, again after the server was away; and each
+// recitation keeps who followed it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -46,7 +47,7 @@ void main() {
     final r = report();
     ear.debugSet(const EarStatus(EarKind.ready, speed: 9.04));
     for (final by in ['device', 'server', 'device', null]) {
-      r.recited(recitation(by)); // the last one says nothing (an older way): not counted
+      r.recited(recitation(by)); // the last one says nothing (an older way): its time counted, not its follower
     }
     await r.sendNow();
     final (path, body, token) = sent.single;
@@ -60,6 +61,7 @@ void main() {
       'speed': 9.0,
       'on_device': 2,
       'on_server': 1,
+      'seconds': 120,
     });
     expect(token, isNull); // a guest
     await r.sendNow();

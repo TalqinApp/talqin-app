@@ -140,6 +140,14 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await take('00b_welcome'); // the first time: language, theme, server (it does not answer in tests)
     s.settings.setupDone = true;
+    // then the dashboard, and the guest asked whether to share their recitations: "not now" (asked again at sign-in)
+    router.go('/');
+    await tester.pump(const Duration(seconds: 1));
+    await take('00c_share_ask_guest');
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.textContaining(RegExp(r'^(Not now|ليس الآن)$'))));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the answer kept
+    expect(s.recordings.sharing, isFalse);
 
     final index = s.library.index!;
     for (final (lang, theme) in [('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark)]) {

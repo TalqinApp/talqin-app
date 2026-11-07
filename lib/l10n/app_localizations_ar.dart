@@ -1315,6 +1315,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.';
 
   @override
+  String get shareBodyGuest =>
+      'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُرسل دون اسمك أو بريدك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة الحساب.';
+
+  @override
   String get shareWifiNote =>
       'تُرسل على شبكة Wi-Fi فقط، ولا يُرسل شيء قبل موافقتك.';
 
@@ -1333,6 +1337,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get shareSwitchHelp =>
       'تُحفظ مع حسابك ويراجعها فريق تلقين، لتدريب تلقين فقط.';
+
+  @override
+  String get shareSwitchHelpGuest =>
+      'تُرسل دون اسمك أو بريدك ويراجعها فريق تلقين، لتدريب تلقين فقط.';
 
   @override
   String get wifiOnly => 'الإرسال على Wi-Fi فقط';

@@ -1,6 +1,6 @@
 // The reader's account: signing in with Google so their progress is kept (memorization plans, the daily wird,
-// statistics and streaks), sharing their recitations to train Talqin, signing out, and deleting the account.
-// Everything else works without one.
+// statistics and streaks), sharing their recitations to train Talqin (with an account or as a guest), signing out,
+// and deleting the account. Everything else works without one.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -65,6 +65,8 @@ class AccountScreen extends StatelessWidget {
         Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
       const SizedBox(height: 22),
       const _Keeps(),
+      const SizedBox(height: 16),
+      const _Recitations(),
     ];
   }
 
@@ -217,8 +219,8 @@ class _Keeps extends StatelessWidget {
   }
 }
 
-/// Sharing their recitations to train Talqin: on or off, on Wi-Fi only, what they say about themselves (optional),
-/// and deleting what they shared.
+/// Sharing their recitations to train Talqin (a guest's, or the reader's): on or off, on Wi-Fi only, what they say
+/// about themselves (optional), and deleting what they shared.
 class _Recitations extends StatelessWidget {
   const _Recitations();
 
@@ -229,7 +231,7 @@ class _Recitations extends StatelessWidget {
     final s = context.talqin;
     final r = s.recordings;
     return ListenableBuilder(
-      listenable: Listenable.merge([r, s.settings]),
+      listenable: Listenable.merge([r, s.settings, s.account]),
       builder: (context, _) {
         final on = r.sharing == true;
         final details = r.details;
@@ -266,7 +268,8 @@ class _Recitations extends StatelessWidget {
               onChanged: (v) => r.setSharing(v),
               contentPadding: EdgeInsets.zero,
               title: Text(t.shareSwitch, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
-              subtitle: Text(t.shareSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+              subtitle: Text(s.account.signedIn ? t.shareSwitchHelp : t.shareSwitchHelpGuest,
+                  style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
             ),
             if (on) ...[
               if (!kIsWeb) // a browser sends right away (it cannot tell Wi-Fi from mobile data)

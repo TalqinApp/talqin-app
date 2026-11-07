@@ -1290,6 +1290,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account, reviewed by the Talqin team, and used only to train Talqin. You can stop sharing, or delete what you shared, at any time from your account page.';
 
   @override
+  String get shareBodyGuest =>
+      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are sent without your name or email, reviewed by the Talqin team, and used only to train Talqin. You can stop sharing, or delete what you shared, at any time from the account page.';
+
+  @override
   String get shareWifiNote =>
       'Sent on Wi-Fi only. Nothing is sent unless you agree.';
 
@@ -1308,6 +1312,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shareSwitchHelp =>
       'Kept with your account and reviewed by the Talqin team, only to train Talqin.';
+
+  @override
+  String get shareSwitchHelpGuest =>
+      'Sent without your name or email and reviewed by the Talqin team, only to train Talqin.';
 
   @override
   String get wifiOnly => 'Send on Wi-Fi only';

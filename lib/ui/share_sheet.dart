@@ -1,17 +1,20 @@
-// Asking the signed-in reader, once, whether to share their recitations to train Talqin (recordings.dart). Only their
-// tap on "Share" says yes; closing the sheet any other way is "not now" (they can turn it on in their account page).
+// Asking the reader, once, whether to share their recitations to train Talqin (recordings.dart): a guest after the
+// first start, a reader when they sign in (unless they said yes as a guest). Only their tap on "Share" says yes;
+// closing the sheet any other way is "not now" (they can turn it on in their account page).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../data/library.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'theme.dart';
 
 bool _asking = false;
 
-/// The question; the answer is kept for the account.
+/// The question; the answer is kept for the account (or for the guest).
 Future<void> askToShare(BuildContext context) async {
   final recordings = context.talqin.recordings;
+  final signedIn = context.talqin.account.signedIn;
   if (_asking || recordings.sharing != null) return;
   _asking = true;
   try {
@@ -44,7 +47,7 @@ Future<void> askToShare(BuildContext context) async {
               ),
               const SizedBox(height: 8),
               Text(
-                t.shareBody,
+                signedIn ? t.shareBody : t.shareBodyGuest,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6),
               ),
@@ -82,8 +85,8 @@ Future<void> askToShare(BuildContext context) async {
   }
 }
 
-/// Around a screen: asks once the reader is signed in and was not asked yet (right after signing in, or at the next
-/// start for those who signed in before the question existed), while this screen is the one shown.
+/// Around a screen: asks when the reader (or the guest) was not asked yet, once the texts are ready and while this
+/// screen is the one shown: a guest at the first start, a reader right after signing in.
 class ShareAsk extends StatefulWidget {
   final Widget child;
   const ShareAsk({super.key, required this.child});
@@ -101,19 +104,21 @@ class _ShareAskState extends State<ShareAsk> {
     if (_s != null) return;
     _s = context.talqin;
     _s!.account.addListener(_check);
+    _s!.library.addListener(_check);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
 
   void _check() {
     final s = _s;
-    if (!mounted || s == null || !s.account.signedIn || s.recordings.sharing != null) return;
-    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (!mounted || s == null || s.account.busy || s.recordings.sharing != null) return;
+    if (s.library.state != LibraryState.ready || ModalRoute.of(context)?.isCurrent == false) return;
     askToShare(context);
   }
 
   @override
   void dispose() {
     _s?.account.removeListener(_check);
+    _s?.library.removeListener(_check);
     super.dispose();
   }
 

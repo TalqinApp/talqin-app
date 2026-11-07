@@ -1,7 +1,8 @@
 // The recitations a reader shares to train Talqin (lib/data/recordings.dart), with a server that answers as
 // talqin-api's recordings.py: cut into parts at long rests, kept only when the reader shares, sent on Wi-Fi only
 // (unless they allow mobile data), oldest first and each once, a part the server refuses not kept, and nothing left
-// here when sharing stops, when they delete what they shared, or when the account goes.
+// here when sharing stops, when they delete what they shared, or when the account goes. Guests share too (with this
+// install's id); their yes carries over when they sign in, their "not now" is asked again.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -19,24 +20,34 @@ import 'package:talqin/recite/recitation.dart' show Tracking;
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 class FakeServer implements RecordingsServer {
-  final List<(String, Map<String, dynamic>, int)> got = []; // id, meta, audio bytes
-  int deleted = 0;
+  final List<(String, Map<String, dynamic>, int, String)> got = []; // id, meta, audio bytes, whose (reader, guest)
+  int deleted = 0, deletedGuest = 0;
   bool down = false;
   Set<String> refuse = {};
 
   @override
-  Future<void> upload(String token, String id, String meta, Uint8List wav) async {
+  Future<void> upload(String? token, String device, String id, String meta, Uint8List wav) async {
     if (down) throw ApiError('PUT recording', 502);
     if (refuse.contains(id)) throw RecordingRefused('422 not a recitation');
-    got.add((id, jsonDecode(meta) as Map<String, dynamic>, wav.length));
+    got.add((id, jsonDecode(meta) as Map<String, dynamic>, wav.length, token != null ? 'reader' : 'guest $device'));
+  }
+
+  int _drop(bool Function(String whose) which) {
+    final n = got.where((g) => which(g.$4)).length;
+    got.removeWhere((g) => which(g.$4));
+    return n;
   }
 
   @override
   Future<int> deleteAll(String token) async {
     deleted++;
-    final n = got.length;
-    got.clear();
-    return n;
+    return _drop((whose) => whose == 'reader');
+  }
+
+  @override
+  Future<int> deleteGuest(String device) async {
+    deletedGuest++;
+    return _drop((whose) => whose == 'guest $device');
   }
 }
 
@@ -123,7 +134,9 @@ void main() {
       expect(server.got.map((g) => g.$1), ['${s1.id}-0', '${s2.id}-0', '${s2.id}-1']);
       expect(r.waiting, 0);
       expect(r.sharedAny, isTrue);
-      final (_, meta, bytes) = server.got.first;
+      final (_, meta, bytes, whose) = server.got.first;
+      expect(whose, 'reader');
+      expect(meta['device'], settings.deviceId);
       expect(meta['riwayah'], 'warsh');
       expect(meta['mode'], 'follow');
       expect(meta['tracking'], 'device');
@@ -172,6 +185,120 @@ void main() {
       expect(r.sharing, isNull);
       expect(r.details, isEmpty);
       expect(Directory('${dir.path}/debug').existsSync(), isFalse);
+    });
+  });
+
+  group('guests', () {
+    late Directory dir;
+    late Settings settings;
+    late Account account;
+    late FakeServer server;
+    late Recordings r;
+    var wifi = true;
+
+    setUp(() async {
+      dir = Directory.systemTemp.createTempSync('talqin_recordings');
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+      settings = await Settings.load();
+      account = Account.off(); // not signed in
+      server = FakeServer();
+      wifi = true;
+      r = Recordings(settings: settings, account: account, server: server, dir: dir, onWifi: () async => wifi);
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    Future<void> recite() async {
+      final s = Session.of(DateTime.utc(2026, 11, 7, 9), 'follow', 'warsh', 6, [1, 2, 3]);
+      await r.keep(DateTime.utc(2026, 11, 7, 9), s, audioOf(6), [phrase(1, 4, 1, 3)], Tracking.device);
+      await Future<void>.delayed(const Duration(milliseconds: 5)); // the next one has another id
+    }
+
+    void signIn() => account.debugProfile = ('Reader', 'reader@example.com');
+
+    test('a guest shares with this install\'s id; their yes stays a yes when they sign in', () async {
+      expect(r.sharing, isNull); // asked first
+      await recite();
+      expect(r.waiting, 0);
+      await r.setSharing(true);
+      r.setDetail('sex', 'M');
+      await recite();
+      await r.send();
+      final (_, meta, _, whose) = server.got.single;
+      expect(whose, 'guest ${settings.deviceId}');
+      expect(meta['device'], settings.deviceId);
+      expect(meta['reader'], {'sex': 'M'});
+      expect(r.sharedAny, isTrue);
+
+      signIn();
+      expect(r.sharing, isTrue); // not asked again
+      expect(r.details, {'sex': 'M'});
+      await recite();
+      await r.send();
+      expect(server.got.map((g) => g.$4), ['guest ${settings.deviceId}', 'reader']);
+    });
+
+    test('a guest\'s "not now" is asked again when they sign in', () async {
+      await r.setSharing(false);
+      await recite();
+      expect(r.waiting, 0);
+      signIn();
+      expect(r.sharing, isNull);
+      account.debugProfile = null;
+      expect(r.sharing, isFalse); // the guest's own choice, as it was
+    });
+
+    test('a reader turning sharing off: what the guest left waiting goes too', () async {
+      await r.setSharing(true);
+      wifi = false;
+      await recite();
+      signIn();
+      await r.setSharing(true);
+      await recite();
+      expect(r.waiting, 2); // the guest's and theirs
+      await r.setSharing(false);
+      expect(r.waiting, 0);
+      wifi = true;
+      await r.send();
+      expect(server.got, isEmpty);
+    });
+
+    test('deleting: a guest deletes what this install shared; a reader, theirs and this install\'s', () async {
+      await r.setSharing(true);
+      await recite();
+      await r.send();
+      expect(await r.deleteShared(), 1);
+      expect((server.deletedGuest, server.deleted, server.got.length, r.sharedAny), (1, 0, 0, false));
+
+      await recite();
+      await r.send();
+      signIn();
+      await recite();
+      await r.send();
+      expect(server.got, hasLength(2));
+      expect(r.sharedAny, isTrue);
+      expect(await r.deleteShared(), 2);
+      expect((server.deletedGuest, server.deleted, server.got.length, r.sharedAny), (2, 1, 0, false));
+    });
+
+    test('deleting the account with what it shared: this install\'s go too, and the guest shares no more', () async {
+      await r.setSharing(true);
+      await recite();
+      await r.send();
+      signIn();
+      r.keepOnDelete = false;
+      expect(await r.deleteGuestOnServer(), isTrue);
+      expect(server.got, isEmpty);
+      await r.forget('debug');
+      account.debugProfile = null;
+      expect(r.sharing, isFalse);
+    });
+
+    test('an account deleted, its recordings kept: a guest never asked is not asked right after', () async {
+      signIn();
+      await r.setSharing(true);
+      await r.forget('debug');
+      account.debugProfile = null;
+      expect(r.sharing, isFalse);
     });
   });
 }

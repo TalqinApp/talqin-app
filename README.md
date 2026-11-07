@@ -129,14 +129,16 @@ For testing on a phone:
   without internet. Deleting the account deletes the server's copy first (`test/sync_test.dart`, and
   `test/sync_server_test.dart` against the real API).
 - The device, for statistics (`devices.dart`; talqin-api's `talqin/core/devices.py`): the platform, model and system,
-  whether the device itself or the server follows, the model's speed, and how many recitations each followed, with a
-  random id for the install (and the account, when signed in). Shown in the dashboard's App readers page.
-- Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): asked once after
-  signing in (only a tap on "Share" says yes; `share_sheet.dart`), on or off in the account page. Each recitation is
-  kept on the phone as it ends (WAV parts of at most 10 minutes, with the phrases the tracker heard) and sent on
-  Wi-Fi, then deleted here; the server cuts the phrases at their pauses and times each word, and the dashboard
-  (dashboard.talqin.app) reviews them as NewRecordings. Deleting the account asks whether to delete them too
-  (`test/recordings_test.dart`).
+  whether the device itself or the server follows, the model's speed, how many recitations each followed and the
+  minutes recited, with a random id for the install (and the account, when signed in). Shown in the dashboard's App
+  readers page, guests too.
+- Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): asked once, a
+  guest after the first start and a reader when they sign in (only a tap on "Share" says yes; `share_sheet.dart`), on
+  or off in the account page. A guest's yes carries over when they sign in; a "not now" is asked again then. A
+  guest's recitations go with the install's random id only. Each recitation is kept on the phone as it ends (WAV
+  parts of at most 10 minutes, with the phrases the tracker heard) and sent on Wi-Fi, then deleted here; the server
+  cuts the phrases at their pauses and times each word, and the dashboard (dashboard.talqin.app) reviews them as
+  NewRecordings. Deleting the account asks whether to delete them too (`test/recordings_test.dart`).
 - The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
   measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
   next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The

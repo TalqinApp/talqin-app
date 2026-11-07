@@ -84,7 +84,8 @@ class Settings extends ChangeNotifier {
   String get reciter => _p.getString('reciter') ?? reciters.first.id;
   set reciter(String v) => _set('reciter', v);
 
-  /// A signed-in reader's choice to share their recitations for training (recordings.dart): null until asked.
+  /// A reader's choice to share their recitations for training (recordings.dart), by their uid ('guest' when not
+  /// signed in): null until asked.
   bool? shareOf(String uid) => _p.getBool('share:$uid');
   void setShareOf(String uid, bool? v) {
     v == null ? _p.remove('share:$uid') : _p.setBool('share:$uid', v);
@@ -118,6 +119,10 @@ class Settings extends ChangeNotifier {
   void countFollowed(String by) => by == 'device'
       ? _p.setInt('followedOnDevice', followedOnDevice + 1)
       : _p.setInt('followedOnServer', followedOnServer + 1);
+
+  /// Seconds recited on this device since the app was installed (devices.dart). Quietly.
+  int get recitedSeconds => _p.getInt('recitedSeconds') ?? 0;
+  void countSeconds(double s) => _p.setInt('recitedSeconds', recitedSeconds + s.round());
 
   /// Some of their recitations reached the server (so there is something there to delete).
   bool sharedAny(String uid) => _p.getBool('shared:$uid') ?? false;

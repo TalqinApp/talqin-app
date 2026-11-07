@@ -2138,6 +2138,12 @@ abstract class AppLocalizations {
   /// **'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُحفظ مع حسابك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة حسابك.'**
   String get shareBody;
 
+  /// No description provided for @shareBodyGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات كثيرة، فيتابع التلاوة بدقّة أكبر. تُرسل دون اسمك أو بريدك، ويراجعها فريق تلقين، ولا تُستعمل إلا لتدريب تلقين. يمكنك إيقاف المشاركة أو حذف ما شاركته متى شئت من صفحة الحساب.'**
+  String get shareBodyGuest;
+
   /// No description provided for @shareWifiNote.
   ///
   /// In ar, this message translates to:
@@ -2173,6 +2179,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُحفظ مع حسابك ويراجعها فريق تلقين، لتدريب تلقين فقط.'**
   String get shareSwitchHelp;
+
+  /// No description provided for @shareSwitchHelpGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُرسل دون اسمك أو بريدك ويراجعها فريق تلقين، لتدريب تلقين فقط.'**
+  String get shareSwitchHelpGuest;
 
   /// No description provided for @wifiOnly.
   ///

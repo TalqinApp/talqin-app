@@ -1,8 +1,9 @@
 // The reader's recitations, shared by their choice to train Talqin (talqin-api's recordings.py; the dashboard's
-// NewRecordings). Asked once after signing in. Then each recitation is kept here as it ends (its audio, in parts of
-// at most 10 minutes, with the phrases the tracker heard), sent on Wi-Fi (or any network, if the reader allows), and
-// deleted here once the server has it. In the browser, sent right away (no Wi-Fi to wait for). The server cuts the
-// phrases at their pauses and times each word.
+// NewRecordings): with their account, or as a guest (then linked to this install's random id, not to a person).
+// Asked once; a guest's yes carries over when they sign in, a "not now" is asked again then. Each recitation is kept
+// here as it ends (its audio, in parts of at most 10 minutes, with the phrases the tracker heard), sent on Wi-Fi (or
+// any network, if the reader allows), and deleted here once the server has it. In the browser, sent right away (no
+// Wi-Fi to wait for). The server cuts the phrases at their pauses and times each word.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory, File;
@@ -23,6 +24,7 @@ import 'settings.dart';
 const maxPartS = 10 * 60.0; // seconds of audio in one part (the server takes up to 12 minutes)
 const restS = 30.0; // a longer silence between phrases ends a part (the silence is not sent)
 const keptBytes = 300 * 1024 * 1024; // parts waiting to be sent, at most: the oldest go first
+const guest = 'guest'; // whose choices and parts, when not signed in (an account's are under its uid)
 
 /// The server will never take this part (not a recitation it can use): it is not kept here either.
 class RecordingRefused implements Exception {
@@ -33,11 +35,15 @@ class RecordingRefused implements Exception {
 }
 
 abstract class RecordingsServer {
-  /// One part: its id, what it is (JSON), and its audio (WAV).
-  Future<void> upload(String token, String id, String meta, Uint8List wav);
+  /// One part: its id, what it is (JSON), and its audio (WAV); a signed-in reader's with their [token], a guest's
+  /// (no token) with this install's [device] id.
+  Future<void> upload(String? token, String device, String id, String meta, Uint8List wav);
 
   /// All of the reader's shared recordings: how many were deleted.
   Future<int> deleteAll(String token);
+
+  /// All that this install shared as a guest: how many were deleted.
+  Future<int> deleteGuest(String device);
 }
 
 class HttpRecordingsServer implements RecordingsServer {
@@ -45,10 +51,10 @@ class HttpRecordingsServer implements RecordingsServer {
   HttpRecordingsServer(this.api);
 
   @override
-  Future<void> upload(String token, String id, String meta, Uint8List wav) async {
+  Future<void> upload(String? token, String device, String id, String meta, Uint8List wav) async {
     final (status, body) = await api().upload(
       'PUT',
-      '/v1/me/recordings/$id',
+      token != null ? '/v1/me/recordings/$id' : '/v1/devices/$device/recordings/$id',
       fields: {'meta': meta},
       fileField: 'audio',
       bytes: wav,
@@ -64,6 +70,13 @@ class HttpRecordingsServer implements RecordingsServer {
   Future<int> deleteAll(String token) async {
     final (status, body) = await api().send('DELETE', '/v1/me/recordings', token: token);
     if (status != 200) throw ApiError('DELETE recordings', status);
+    return ((body as Map?)?['deleted'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<int> deleteGuest(String device) async {
+    final (status, body) = await api().send('DELETE', '/v1/devices/$device/recordings');
+    if (status != 200) throw ApiError('DELETE guest recordings', status);
     return ((body as Map?)?['deleted'] as num?)?.toInt() ?? 0;
   }
 }
@@ -105,11 +118,12 @@ class Recordings extends ChangeNotifier {
   final Directory? dir; // tests: here, instead of the app's folder
   final Future<bool> Function() onWifi;
   late final _Parts _parts = kIsWeb ? _MemoryParts() : _FileParts(dir);
-  int waiting = 0; // the signed-in reader's parts kept here, not sent yet
+  int waiting = 0; // parts kept here, not sent yet: the guest's, and the signed-in reader's
   bool sending = false;
   bool keepOnDelete = true; // deleting the account: its shared recordings stay (linked to no one), unless false
   Timer? _soon;
   String? _seen;
+  bool _started = false;
 
   Recordings({
     required this.settings,
@@ -129,40 +143,50 @@ class Recordings extends ChangeNotifier {
     return r.contains(ConnectivityResult.wifi) || r.contains(ConnectivityResult.ethernet);
   }
 
+  /// Whose choices and parts: the signed-in reader's, else the guest's.
+  String get _who => account.uid ?? guest;
+
   void _onAccount() {
-    if (account.uid == _seen) return;
-    _seen = account.uid;
-    _count();
-    if (_seen != null) soon(); // signed in: what waited for them goes
-  }
-
-  /// Whether the signed-in reader shares their recitations: null when not signed in, or not asked yet.
-  bool? get sharing {
     final uid = account.uid;
-    return uid == null ? null : settings.shareOf(uid);
+    if (_started && uid == _seen) return;
+    _started = true;
+    _seen = uid;
+    // signed in: a guest's yes stays a yes (with what they said about themselves); a "not now" is asked again
+    if (uid != null && settings.shareOf(uid) == null && settings.shareOf(guest) == true) {
+      settings.setShareOf(uid, true);
+      if (settings.readerOf(uid) == null) settings.setReaderOf(uid, settings.readerOf(guest));
+    }
+    _count().then((_) {
+      if (waiting > 0) soon(); // what waited goes (a reader's, once they are signed in)
+    });
   }
 
-  /// Sharing on or off; off deletes the parts not sent yet (what was sent stays until the reader deletes it).
+  /// Whether the reader (or, signed out, the guest) shares their recitations: null until asked.
+  bool? get sharing => settings.shareOf(_who);
+
+  /// Sharing on or off; off deletes the parts not sent yet (what was sent stays until the reader deletes it). A
+  /// signed-in reader's off drops the guest's parts waiting here too.
   Future<void> setSharing(bool on) async {
-    final uid = account.uid;
-    if (uid == null) return;
-    settings.setShareOf(uid, on);
-    if (!on) await _clear(uid);
+    final who = _who;
+    settings.setShareOf(who, on);
+    if (!on) {
+      await _clear(who);
+      if (who != guest) await _clear(guest);
+    }
     notifyListeners();
     if (on) soon();
   }
 
-  /// Something of theirs reached the server (so there is something there to delete).
+  /// Something reached the server from here (so there is something there to delete): as a guest, or from the account.
   bool get sharedAny {
     final uid = account.uid;
-    return uid != null && settings.sharedAny(uid);
+    return settings.sharedAny(guest) || (uid != null && settings.sharedAny(uid));
   }
 
   /// What the reader chose to say about themselves (sex: M, F; age: under_18, 18_25, 26_35, 36_50, over_50;
   /// tajweed: knows, unknown), sent with each recording.
   Map<String, String> get details {
-    final uid = account.uid;
-    final json = uid == null ? null : settings.readerOf(uid);
+    final json = settings.readerOf(_who);
     if (json == null) return {};
     try {
       return (jsonDecode(json) as Map).cast<String, String>();
@@ -172,18 +196,16 @@ class Recordings extends ChangeNotifier {
   }
 
   void setDetail(String key, String? value) {
-    final uid = account.uid;
-    if (uid == null) return;
     final d = {...details};
     value == null ? d.remove(key) : d[key] = value;
-    settings.setReaderOf(uid, d.isEmpty ? null : jsonEncode(d));
+    settings.setReaderOf(_who, d.isEmpty ? null : jsonEncode(d));
     notifyListeners();
   }
 
-  /// A recitation ended: kept here to send, if the reader shares (Recitation.onRecorded).
+  /// A recitation ended: kept here to send, if the reader (or the guest) shares (Recitation.onRecorded).
   Future<void> keep(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking) async {
-    final uid = account.uid;
-    if (uid == null || settings.shareOf(uid) != true) return;
+    final who = _who;
+    if (settings.shareOf(who) != true) return;
     final phrases = [
       for (final p in pieces)
         if ((p.w0 != null && p.w1 != null) || p.special != null) p,
@@ -202,6 +224,7 @@ class Recordings extends ChangeNotifier {
           'app': appVersion,
           'tracking': tracking?.name,
           'at': began.add(Duration(milliseconds: (a * 1000).round())).toUtc().toIso8601String(),
+          'device': settings.deviceId,
           'reader': details,
           'pieces': [
             for (final p in ps)
@@ -216,9 +239,9 @@ class Recordings extends ChangeNotifier {
               },
           ],
         };
-        await _parts.put(uid, id, wav(pcm), jsonEncode(meta));
+        await _parts.put(who, id, wav(pcm), jsonEncode(meta));
       }
-      await _parts.trim(uid);
+      await _parts.trim(who);
     } on Object catch (e) {
       debugPrint('recordings: not kept: $e');
     }
@@ -232,28 +255,36 @@ class Recordings extends ChangeNotifier {
     _soon = Timer(wait, send);
   }
 
-  /// Sends the parts waiting, oldest first, if the reader shares and (unless they allow mobile data) on Wi-Fi.
+  /// Sends the parts waiting, oldest first, on Wi-Fi (unless the reader allows mobile data): the guest's and the
+  /// signed-in reader's, each with its own yes; the guest's, while a reader is signed in, with theirs too.
   Future<void> send() async {
     final uid = account.uid;
-    if (sending || uid == null || settings.shareOf(uid) != true) return;
+    bool go(String who) =>
+        account.uid == uid &&
+        settings.shareOf(who) == true &&
+        (who != guest || uid == null || settings.shareOf(uid) == true);
+    final whose = [guest, ?uid].where(go).toList();
+    if (sending || whose.isEmpty) return;
     sending = true;
     notifyListeners();
     try {
       if (settings.wifiOnly && !await onWifi()) return;
-      for (final id in await _parts.ids(uid)) {
-        if (account.uid != uid || settings.shareOf(uid) != true) break;
-        final token = await account.token();
-        if (token == null) break;
-        try {
-          final (meta, audio) = await _parts.get(uid, id);
-          await server.upload(token, id, meta, audio);
-          settings.setSharedAny(uid, true);
-        } on RecordingRefused catch (e) {
-          debugPrint('recordings: $id $e');
+      for (final who in whose) {
+        for (final id in await _parts.ids(who)) {
+          if (!go(who)) break;
+          final token = who == guest ? null : await account.token();
+          if (who != guest && token == null) break;
+          try {
+            final (meta, audio) = await _parts.get(who, id);
+            await server.upload(token, settings.deviceId, id, meta, audio);
+            settings.setSharedAny(who, true);
+          } on RecordingRefused catch (e) {
+            debugPrint('recordings: $id $e');
+          }
+          await _parts.drop(who, id);
+          waiting = math.max(0, waiting - 1);
+          notifyListeners();
         }
-        await _parts.drop(uid, id);
-        waiting = math.max(0, waiting - 1);
-        notifyListeners();
       }
     } on Object catch (e) {
       debugPrint('recordings: not sent now: $e'); // no network, the server away: later
@@ -263,29 +294,54 @@ class Recordings extends ChangeNotifier {
     }
   }
 
-  /// The reader's shared recordings deleted: on the server (and from there in the dashboard), and those waiting here.
+  /// What was shared from here deleted: on the server (and from there in the dashboard), and what waits here. This
+  /// install's as a guest, and the signed-in reader's.
   Future<int> deleteShared() async {
-    final uid = account.uid, token = await account.token();
-    if (uid == null || token == null) throw ApiError('signed out');
-    await _clear(uid);
-    final n = await server.deleteAll(token);
-    settings.setSharedAny(uid, false);
+    final uid = account.uid;
+    final token = uid == null ? null : await account.token();
+    if (uid != null && token == null) throw ApiError('signed out');
+    await _clear(guest);
+    var n = await server.deleteGuest(settings.deviceId);
+    settings.setSharedAny(guest, false);
+    if (uid != null) {
+      await _clear(uid);
+      n += await server.deleteAll(token!);
+      settings.setSharedAny(uid, false);
+    }
     notifyListeners();
     return n;
   }
 
-  /// The account [uid] was deleted: its parts not sent go, and its choices.
+  /// Deleting the account with what it shared: this install's recordings as a guest go too. False when the server
+  /// could not be reached.
+  Future<bool> deleteGuestOnServer() async {
+    if (!settings.sharedAny(guest)) return true;
+    try {
+      await server.deleteGuest(settings.deviceId);
+      settings.setSharedAny(guest, false);
+      return true;
+    } on Object catch (e) {
+      debugPrint('recordings: $e');
+      return false;
+    }
+  }
+
+  /// The account [uid] was deleted: its parts not sent go, and its choices. If what it shared went too (not
+  /// [keepOnDelete]), the guest no longer shares either; and a guest never asked is not asked right after (they can
+  /// turn it on in the account page).
   Future<void> forget(String uid) async {
-    await _clear(uid);
     settings
       ..setShareOf(uid, null)
       ..setReaderOf(uid, null)
       ..setSharedAny(uid, false);
+    if (!keepOnDelete || settings.shareOf(guest) == null) settings.setShareOf(guest, false);
+    if (!keepOnDelete) await _clear(guest);
+    await _clear(uid);
   }
 
-  Future<void> _clear(String uid) async {
+  Future<void> _clear(String who) async {
     try {
-      await _parts.clear(uid);
+      await _parts.clear(who);
     } on Object catch (e) {
       debugPrint('recordings: $e');
     }
@@ -296,7 +352,7 @@ class Recordings extends ChangeNotifier {
     final uid = account.uid;
     var n = 0;
     try {
-      n = uid == null ? 0 : (await _parts.ids(uid)).length;
+      n = (await _parts.ids(guest)).length + (uid == null ? 0 : (await _parts.ids(uid)).length);
     } on Object {
       // no folder yet
     }
@@ -317,20 +373,20 @@ class Recordings extends ChangeNotifier {
 /// Where the parts wait to be sent: files on a phone (they wait for Wi-Fi, even across restarts), memory in the
 /// browser (sent right away; one not sent before the page closes is lost).
 abstract class _Parts {
-  Future<void> put(String uid, String id, Uint8List wav, String meta);
+  Future<void> put(String who, String id, Uint8List wav, String meta);
 
   /// The parts ready to send, oldest first.
-  Future<List<String>> ids(String uid);
+  Future<List<String>> ids(String who);
 
   /// A part's description (JSON) and audio (WAV).
-  Future<(String, Uint8List)> get(String uid, String id);
+  Future<(String, Uint8List)> get(String who, String id);
 
-  Future<void> drop(String uid, String id);
+  Future<void> drop(String who, String id);
 
-  Future<void> clear(String uid);
+  Future<void> clear(String who);
 
   /// At most [keptBytes] waiting: the oldest go.
-  Future<void> trim(String uid);
+  Future<void> trim(String who);
 }
 
 class _FileParts implements _Parts {
@@ -338,14 +394,14 @@ class _FileParts implements _Parts {
 
   _FileParts(this.dir);
 
-  Future<Directory> _folder(String uid) async {
+  Future<Directory> _folder(String who) async {
     final base = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/recordings');
-    return Directory('${base.path}/$uid');
+    return Directory('${base.path}/$who');
   }
 
   @override
-  Future<void> put(String uid, String id, Uint8List wav, String meta) async {
-    final folder = await _folder(uid);
+  Future<void> put(String who, String id, Uint8List wav, String meta) async {
+    final folder = await _folder(who);
     await folder.create(recursive: true);
     final file = File('${folder.path}/$id.wav'), part = File('${folder.path}/$id.wav.part');
     await part.writeAsBytes(wav, flush: true);
@@ -354,8 +410,8 @@ class _FileParts implements _Parts {
   }
 
   @override
-  Future<List<String>> ids(String uid) async {
-    final folder = await _folder(uid);
+  Future<List<String>> ids(String who) async {
+    final folder = await _folder(who);
     if (!await folder.exists()) return [];
     final metas = [
       for (final f in await folder.list().toList())
@@ -373,8 +429,8 @@ class _FileParts implements _Parts {
   }
 
   @override
-  Future<(String, Uint8List)> get(String uid, String id) async {
-    final folder = await _folder(uid);
+  Future<(String, Uint8List)> get(String who, String id) async {
+    final folder = await _folder(who);
     return (
       await File('${folder.path}/$id.json').readAsString(),
       await File('${folder.path}/$id.wav').readAsBytes(),
@@ -382,54 +438,54 @@ class _FileParts implements _Parts {
   }
 
   @override
-  Future<void> drop(String uid, String id) async {
-    final folder = await _folder(uid);
+  Future<void> drop(String who, String id) async {
+    final folder = await _folder(who);
     for (final f in [File('${folder.path}/$id.json'), File('${folder.path}/$id.wav')]) {
       if (await f.exists()) await f.delete();
     }
   }
 
   @override
-  Future<void> clear(String uid) async {
-    final folder = await _folder(uid);
+  Future<void> clear(String who) async {
+    final folder = await _folder(who);
     if (await folder.exists()) await folder.delete(recursive: true);
   }
 
   @override
-  Future<void> trim(String uid) async {
-    final folder = await _folder(uid);
-    final all = await ids(uid);
+  Future<void> trim(String who) async {
+    final folder = await _folder(who);
+    final all = await ids(who);
     final sizes = [for (final id in all) await File('${folder.path}/$id.wav').length().catchError((_) => 0)];
     var total = sizes.fold(0, (a, b) => a + b);
     for (var i = 0; i < all.length && total > keptBytes; i++) {
-      await drop(uid, all[i]);
+      await drop(who, all[i]);
       total -= sizes[i];
     }
   }
 }
 
 class _MemoryParts implements _Parts {
-  final _waiting = <String, Map<String, (String, Uint8List)>>{}; // uid -> id -> part, in the order kept
+  final _waiting = <String, Map<String, (String, Uint8List)>>{}; // who -> id -> part, in the order kept
 
   @override
-  Future<void> put(String uid, String id, Uint8List wav, String meta) async =>
-      (_waiting[uid] ??= {})[id] = (meta, wav);
+  Future<void> put(String who, String id, Uint8List wav, String meta) async =>
+      (_waiting[who] ??= {})[id] = (meta, wav);
 
   @override
-  Future<List<String>> ids(String uid) async => [...?_waiting[uid]?.keys];
+  Future<List<String>> ids(String who) async => [...?_waiting[who]?.keys];
 
   @override
-  Future<(String, Uint8List)> get(String uid, String id) async => _waiting[uid]![id]!;
+  Future<(String, Uint8List)> get(String who, String id) async => _waiting[who]![id]!;
 
   @override
-  Future<void> drop(String uid, String id) async => _waiting[uid]?.remove(id);
+  Future<void> drop(String who, String id) async => _waiting[who]?.remove(id);
 
   @override
-  Future<void> clear(String uid) async => _waiting.remove(uid);
+  Future<void> clear(String who) async => _waiting.remove(who);
 
   @override
-  Future<void> trim(String uid) async {
-    final parts = _waiting[uid];
+  Future<void> trim(String who) async {
+    final parts = _waiting[who];
     if (parts == null) return;
     var total = parts.values.fold(0, (a, p) => a + p.$2.length);
     for (final id in [...parts.keys]) {

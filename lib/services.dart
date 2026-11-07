@@ -48,9 +48,12 @@ class Services {
       activity.add(session); // each recitation, kept for the signed-in reader
       devices.recited(session); // who followed it, counted on this device
     };
-    recitation.onRecorded = recordings.keep; // ...and its audio, if they share it
-    // what the server keeps goes first (their shared recordings too, unless they chose to leave them for training)
-    account.beforeDelete = () => sync.forgetOnServer(keepRecordings: recordings.keepOnDelete);
+    recitation.onRecorded = recordings.keep; // ...and its audio, if they share it (signed in or not)
+    // what the server keeps goes first: their shared recordings too (and this install's as a guest), unless they
+    // chose to leave them for training
+    account.beforeDelete = () async =>
+        (recordings.keepOnDelete || await recordings.deleteGuestOnServer()) &&
+        await sync.forgetOnServer(keepRecordings: recordings.keepOnDelete);
     // badges earned by reciting alone (a streak, pages), after each recitation
     activity.addListener(() {
       final index = library.index;
