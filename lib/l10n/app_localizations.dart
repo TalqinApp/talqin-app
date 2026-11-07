@@ -905,7 +905,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نموذج صغير ({size} م.ب) يتابع تلاوتك على هاتفك.'**
+  /// **'نموذج صغير ({size} م.ب) يتابع تلاوتك على جهازك.'**
   String deviceSwitchHelp(String size);
 
   /// No description provided for @deviceSpeed.
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadingModelHint.
   ///
   /// In ar, this message translates to:
-  /// **'يُحمَّل نموذج التتبّع في ذاكرة الهاتف عند فتح التطبيق: ثوانٍ قليلة، ثم يبدأ الاستماع.'**
+  /// **'يُحمَّل نموذج التتبّع في ذاكرة جهازك عند فتح تلقين: ثوانٍ قليلة، ثم يبدأ الاستماع.'**
   String get loadingModelHint;
 
   /// No description provided for @homeTitle.

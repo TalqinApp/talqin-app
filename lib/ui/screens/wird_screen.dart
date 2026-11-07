@@ -1,5 +1,6 @@
 // The daily wird: today's progress toward the goal, the last 7 days, the goal (minutes, pages or ayahs a day) and the
 // reminder. For a signed-in reader (a guest is asked to sign in). On the dashboard, WirdCard shows today's progress.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -56,8 +57,7 @@ class WirdScreen extends StatelessWidget {
                 SectionLabel(g == null ? t.wirdPick : t.wirdGoal),
                 const _Goal(),
                 if (g != null) ...[
-                  SectionLabel(t.wirdRemind),
-                  const _Reminder(),
+                  if (!kIsWeb) ...[SectionLabel(t.wirdRemind), const _Reminder()], // a browser cannot remind
                   const SizedBox(height: 12),
                   Center(
                     child: TextButton.icon(

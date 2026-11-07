@@ -6,11 +6,11 @@
 // sync/<uid>.json: which recitations the server has, how far its recitations were read, the documents' versions.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' show Directory;
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
+import '../platform/store.dart';
 import 'account.dart';
 import 'activity.dart';
 import 'api.dart';
@@ -94,6 +94,7 @@ class Sync {
   final Wird wird;
   final SyncServer server;
   final Directory? dir; // the tests' folder (else the app's own)
+  late final Store _store = dir != null ? Store.at(dir!) : Store.app('sync');
   final Duration wait; // after a change, before copying (more changes come together)
   final bool enabled; // false: nothing copied (the screen tests)
 
@@ -257,8 +258,7 @@ class Sync {
   /// The account [uid] was deleted: what this phone knew of its copies goes too.
   Future<void> forget(String uid) async {
     try {
-      final f = await _file(uid);
-      if (await f.exists()) await f.delete();
+      await _store.remove(_name(uid));
     } on Object catch (e) {
       debugPrint('sync: $e');
     }
@@ -270,9 +270,9 @@ class Sync {
     if (_stateOf == uid) return;
     _stateOf = uid;
     try {
-      final f = await _file(uid);
-      if (!await f.exists()) return;
-      final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+      final text = await _store.read(_name(uid));
+      if (text == null) return;
+      final j = jsonDecode(text) as Map<String, dynamic>;
       _sent = {...(j['sent'] as List).cast<String>()};
       _after = j['after'] as int? ?? 0;
       _versions = (j['versions'] as Map? ?? {}).cast<String, int>();
@@ -284,22 +284,14 @@ class Sync {
 
   Future<void> _writeState(String uid) async {
     try {
-      final f = await _file(uid);
-      await f.parent.create(recursive: true);
-      final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(
-          jsonEncode({'sent': _sent.toList(), 'after': _after, 'versions': _versions, 'reached': _reached}),
-          flush: true);
-      await tmp.rename(f.path);
+      await _store.write(
+          _name(uid), jsonEncode({'sent': _sent.toList(), 'after': _after, 'versions': _versions, 'reached': _reached}));
     } on Object catch (e) {
       debugPrint('sync: could not keep: $e');
     }
   }
 
-  Future<File> _file(String uid) async {
-    final folder = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/sync');
-    return File('${folder.path}/${uid.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.json');
-  }
+  String _name(String uid) => '${safeName(uid)}.json';
 
   void dispose() {
     _soon?.cancel();

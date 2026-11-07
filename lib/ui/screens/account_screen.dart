@@ -1,6 +1,7 @@
 // The reader's account: signing in with Google so their progress is kept (memorization plans, the daily wird,
 // statistics and streaks), sharing their recitations to train Talqin, signing out, and deleting the account.
 // Everything else works without one.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
@@ -268,6 +269,7 @@ class _Recitations extends StatelessWidget {
               subtitle: Text(t.shareSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
             ),
             if (on) ...[
+              if (!kIsWeb) // a browser sends right away (it cannot tell Wi-Fi from mobile data)
               SwitchListTile(
                 value: s.settings.wifiOnly,
                 onChanged: (v) => s.settings.wifiOnly = v,

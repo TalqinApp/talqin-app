@@ -51,6 +51,8 @@ var _visits = 0;
 /// The Quran page's address: from [word], or found from the recitation ([auto]), or with the recitation going on
 /// ([live]). Every visit gets its own address, so picking the place the page already has (after the marker moved away
 /// from it) starts there afresh too.
+const maxAppWidth = 720.0; // wider screens show the app at this width, in the middle
+
 String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(path: '/quran', queryParameters: {
       if (word != null) 'word': '$word',
       if (auto) 'auto': '1',
@@ -167,9 +169,13 @@ class _TalqinAppState extends State<TalqinApp> {
           routerConfig: router,
           builder: (context, child) {
             final media = MediaQuery.of(context);
-            return MediaQuery(
+            // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle
+            final width = media.size.width > maxAppWidth ? maxAppWidth : media.size.width;
+            final app = MediaQuery(
               // the reader's text size, within what the screens can hold
-              data: media.copyWith(textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
+              data: media.copyWith(
+                  size: Size(width, media.size.height),
+                  textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
               child: Stack(children: [
                 child!,
                 if (!_loaderGone)
@@ -181,6 +187,11 @@ class _TalqinAppState extends State<TalqinApp> {
                     ),
                   ),
               ]),
+            );
+            if (width == media.size.width) return app;
+            return ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Center(child: SizedBox(width: width, child: app)),
             );
           },
         ),

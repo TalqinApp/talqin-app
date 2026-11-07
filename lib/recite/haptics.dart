@@ -1,7 +1,9 @@
 // A short vibration for an event (start, stop, place found, a mistake), as strong as the event. On Android the
-// vibrator itself (MainActivity.kt): many phones play nothing for the system's haptic effects. Elsewhere Flutter's.
+// vibrator itself (MainActivity.kt): many phones play nothing for the system's haptic effects. Elsewhere Flutter's
+// (nothing in a browser).
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 enum Buzz { tick, light, medium, heavy }
@@ -10,6 +12,7 @@ const _channel = MethodChannel('talqin/vibrate');
 
 Future<void> buzz(Buzz b) async {
   try {
+    if (kIsWeb) return;
     if (Platform.isAndroid) {
       final (ms, amplitude) = switch (b) {
         Buzz.tick => (12, 70),

@@ -162,6 +162,7 @@ class Library extends ChangeNotifier {
     state = LibraryState.loading;
     error = null;
     notifyListeners();
+    if (kIsWeb) return _openWeb();
     final d = await dir;
     try {
       await _unpack(d);
@@ -194,8 +195,41 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// In a browser: the texts that come with the web build (each release brings the current ones; the browser caches
+  /// them), and what the server says of the riwayah (its streaming model, whether it checks mistakes).
+  Future<void> _openWeb() async {
+    final base = 'assets/riwayat/$riwayah';
+    try {
+      model = ModelSource.fromJson(jsonDecode(await rootBundle.loadString('$base/model.json')) as Map<String, dynamic>);
+      info = RiwayahInfo.fromJson(jsonDecode(await rootBundle.loadString('$base/info.json')) as Map<String, dynamic>);
+      final text = await rootBundle.loadString('$base/quran.json');
+      index = QuranIndex(QuranData.fromJson(jsonDecode(text) as Map<String, dynamic>));
+      sounds = await rootBundle.loadString('$base/sounds.json');
+      state = LibraryState.ready;
+      notifyListeners();
+    } on Object catch (e) {
+      error = e;
+      state = LibraryState.failed;
+      notifyListeners();
+      return;
+    }
+    await refresh();
+  }
+
   /// Asks the API what changed (nothing is sent for what the phone has already).
   Future<void> refresh({bool first = false}) async {
+    if (kIsWeb) {
+      try {
+        final a = await api.get('/v1/riwayat/$riwayah');
+        final newInfo = RiwayahInfo.fromJson(jsonDecode(a!.body) as Map<String, dynamic>);
+        final changed = jsonEncode(info?.toJson()) != jsonEncode(newInfo.toJson());
+        info = newInfo;
+        if (changed) notifyListeners();
+      } on Object catch (e) {
+        debugPrint('library: not checked with the API now ($e)');
+      }
+      return;
+    }
     final d = await dir;
     try {
       final infoAnswer = await api.get('/v1/riwayat/$riwayah');

@@ -220,13 +220,19 @@ class Playback extends ChangeNotifier {
   Future<void> play(String k, Int16List pcm) async {
     await stop();
     if (pcm.isEmpty) return;
-    final file = File('${(await getTemporaryDirectory()).path}/talqin_clip_${_n++ % 4}.wav');
-    await file.writeAsBytes(wav(pcm), flush: true);
+    final Source source;
+    if (kIsWeb) {
+      source = BytesSource(wav(pcm), mimeType: 'audio/wav'); // no files in a browser
+    } else {
+      final file = File('${(await getTemporaryDirectory()).path}/talqin_clip_${_n++ % 4}.wav');
+      await file.writeAsBytes(wav(pcm), flush: true);
+      source = DeviceFileSource(file.path);
+    }
     final p = await _get();
     key = k;
     paused = false;
     notifyListeners();
-    await p.play(DeviceFileSource(file.path));
+    await p.play(source);
   }
 
   Future<void> pause() async {

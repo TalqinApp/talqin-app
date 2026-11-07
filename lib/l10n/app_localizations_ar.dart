@@ -468,7 +468,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String deviceSwitchHelp(String size) {
-    return 'نموذج صغير ($size م.ب) يتابع تلاوتك على هاتفك.';
+    return 'نموذج صغير ($size م.ب) يتابع تلاوتك على جهازك.';
   }
 
   @override
@@ -590,7 +590,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadingModelHint =>
-      'يُحمَّل نموذج التتبّع في ذاكرة الهاتف عند فتح التطبيق: ثوانٍ قليلة، ثم يبدأ الاستماع.';
+      'يُحمَّل نموذج التتبّع في ذاكرة جهازك عند فتح تلقين: ثوانٍ قليلة، ثم يبدأ الاستماع.';
 
   @override
   String get homeTitle => 'الرئيسية';

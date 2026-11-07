@@ -25,10 +25,10 @@ class FakeServer implements RecordingsServer {
   Set<String> refuse = {};
 
   @override
-  Future<void> upload(String token, String id, String meta, File audio) async {
+  Future<void> upload(String token, String id, String meta, Uint8List wav) async {
     if (down) throw ApiError('PUT recording', 502);
     if (refuse.contains(id)) throw RecordingRefused('422 not a recitation');
-    got.add((id, jsonDecode(meta) as Map<String, dynamic>, await audio.length()));
+    got.add((id, jsonDecode(meta) as Map<String, dynamic>, wav.length));
   }
 
   @override

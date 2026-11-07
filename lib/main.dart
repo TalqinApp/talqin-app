@@ -2,12 +2,14 @@
 // mistakes shown. Talks to the Talqin API (talqin-api); the phone follows the reciter itself when it can.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app.dart';
 import 'services.dart';
 import 'ui/widgets/basmala_loader.dart';
 
 Future<void> main() async {
+  usePathUrlStrategy(); // in a browser: talqin addresses without # (nothing on a phone)
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   warmUpDrawings();

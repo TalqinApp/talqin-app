@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'data/account.dart';
@@ -88,7 +89,7 @@ class Services {
     final library = Library(Api(settings.api), settings.riwayah);
     final ear = Ear();
     return Services(settings, library, ear, Recitation(settings, library, ear),
-        account: account, reminders: Reminders());
+        account: account, reminders: kIsWeb ? null : Reminders()); // a browser cannot remind at a set time
   }
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
@@ -99,7 +100,7 @@ class Services {
       sync.soon(Duration.zero);
       recordings.soon();
     });
-    Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
+    if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
     _api = settings.api;
     library.addListener(_prepareEar);
     settings.addListener(_onSettings);

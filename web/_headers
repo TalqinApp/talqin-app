@@ -1,0 +1,3 @@
+# Cloudflare Pages: sherpa-onnx's WebAssembly runtime (13 MB) never changes; the rest is checked on each visit
+/ear/sherpa-onnx/*
+  Cache-Control: public, max-age=2592000

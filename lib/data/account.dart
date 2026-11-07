@@ -8,6 +8,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'firebase_web.dart';
+
 class Account extends ChangeNotifier {
   bool _available; // Firebase is set up here (not in tests, or on a platform without its file)
   User? _user;
@@ -33,7 +35,13 @@ class Account extends ChangeNotifier {
   /// Firebase from the platform's file, or an account that cannot sign in when it is missing.
   static Future<Account> create() async {
     try {
-      await Firebase.initializeApp();
+      if (kIsWeb) {
+        final options = firebaseWebOptions;
+        if (options == null) return Account._(false); // the web build without its settings: no sign-in
+        await Firebase.initializeApp(options: options);
+      } else {
+        await Firebase.initializeApp();
+      }
       return Account._(true);
     } on Object catch (e) {
       debugPrint('account: no Firebase here ($e)');
@@ -85,10 +93,17 @@ class Account extends ChangeNotifier {
     busy = true;
     notifyListeners();
     try {
-      await FirebaseAuth.instance.signInWithCredential(await _googleCredential());
+      if (kIsWeb) {
+        await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider()); // Google's window, in the browser
+      } else {
+        await FirebaseAuth.instance.signInWithCredential(await _googleCredential());
+      }
       return true;
     } on GoogleSignInException catch (e) {
       if (_closed(e)) return false;
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      if (_popupClosed(e)) return false;
       rethrow;
     } finally {
       busy = false;
@@ -105,6 +120,15 @@ class Account extends ChangeNotifier {
   static bool _closed(GoogleSignInException e) =>
       e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted;
 
+  /// The reader closed Google's window in the browser (or opened a second one).
+  static bool _popupClosed(FirebaseAuthException e) =>
+      kIsWeb && (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request');
+
+  /// Google again, for deleting the account (Firebase wants a recent sign-in): its window in a browser.
+  Future<void> _reauthenticate(User u) async => kIsWeb
+      ? await u.reauthenticateWithPopup(GoogleAuthProvider())
+      : await u.reauthenticateWithCredential(await _googleCredential());
+
   /// What went wrong, in a word, for the message the reader sees (and can tell us).
   static String reason(Object e) => switch (e) {
         ServerKept() => 'server',
@@ -116,6 +140,7 @@ class Account extends ChangeNotifier {
   Future<void> signOut() async {
     if (!available) return;
     await FirebaseAuth.instance.signOut();
+    if (kIsWeb) return;
     try {
       await _google();
       await GoogleSignIn.instance.signOut();
@@ -136,27 +161,30 @@ class Account extends ChangeNotifier {
       // Firebase deletes only after a recent sign-in: asked first, so that nothing is deleted when the reader
       // closes Google's picker; then what the server keeps, then the account
       final last = u.metadata.lastSignInTime;
-      if (last == null || DateTime.now().difference(last) > const Duration(minutes: 4)) {
-        await u.reauthenticateWithCredential(await _googleCredential());
-      }
+      if (last == null || DateTime.now().difference(last) > const Duration(minutes: 4)) await _reauthenticate(u);
       if (beforeDelete != null && !await beforeDelete!()) throw const ServerKept();
       try {
         await u.delete();
       } on FirebaseAuthException catch (e) {
         if (e.code != 'requires-recent-login') rethrow;
-        await u.reauthenticateWithCredential(await _googleCredential());
+        await _reauthenticate(u);
         await u.delete();
       }
-      try {
-        await _google();
-        await GoogleSignIn.instance.disconnect(); // the app's access to the Google account goes too
-      } on Object catch (e) {
-        debugPrint('account: google disconnect: $e');
+      if (!kIsWeb) {
+        try {
+          await _google();
+          await GoogleSignIn.instance.disconnect(); // the app's access to the Google account goes too
+        } on Object catch (e) {
+          debugPrint('account: google disconnect: $e');
+        }
       }
       onDeleted?.call(uid);
       return true;
     } on GoogleSignInException catch (e) {
       if (_closed(e)) return false;
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      if (_popupClosed(e)) return false;
       rethrow;
     } finally {
       busy = false;

@@ -3,7 +3,6 @@
 // it goes ([word]), from the word times made with the files (the training repo's word_times.py); without them, each
 // word gets its share of the ayah's time by its letters.
 import 'dart:async';
-import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -70,11 +69,17 @@ class ReciterPlayer extends ChangeNotifier {
     notifyListeners();
     final p = await _get();
     Object? failed;
-    Future<File?> fetch((int, int) a) =>
-        audio.file(riwayah, reciter, a.$1, a.$2).then<File?>((f) => f, onError: (Object e) {
-          failed = e;
-          return null;
-        });
+    // on a phone, each ayah's file is downloaded once and kept; a browser plays it from its address (and caches it)
+    Future<Source?> fetch((int, int) a) async {
+      if (kIsWeb) return UrlSource(audio.address(riwayah, reciter, a.$1, a.$2).toString());
+      try {
+        return DeviceFileSource((await audio.file(riwayah, reciter, a.$1, a.$2)).path);
+      } on Object catch (e) {
+        failed = e;
+        return null;
+      }
+    }
+
     var next = fetch(ayahs.first);
     for (var r = 0; r < times && run == _run; r++) {
       for (var i = 0; i < ayahs.length; i++) {
@@ -98,7 +103,7 @@ class ReciterPlayer extends ChangeNotifier {
         word.value = _words.firstOrNull;
         notifyListeners();
         _ended = Completer<void>();
-        await p.play(DeviceFileSource(f.path));
+        await p.play(f);
         await _ended!.future;
         if (run != _run) return;
       }

@@ -4,12 +4,12 @@
 // 14 and 30 days. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
 // with them. For a signed-in reader: kept on the phone for their account, in plans/<uid>.json.
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' show Directory;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
+import '../platform/store.dart';
 import 'account.dart';
 import 'library.dart';
 import 'stats.dart';
@@ -178,6 +178,7 @@ const badgeIds = [
 class Plans extends ChangeNotifier {
   final Account account;
   final Directory? dir; // the tests' folder (else the app's own)
+  late final Store _store = dir != null ? Store.at(dir!) : Store.app('plans');
   String? _uid; // whose plans are loaded (null: signed out)
   List<Plan> _plans = [];
   int _points = 0; // from steps, lessons and reviews (each ayah recited whole adds its point apart: stats)
@@ -217,9 +218,9 @@ class Plans extends ChangeNotifier {
 
   Future<void> _load(String uid) async {
     try {
-      final f = await _file(uid);
-      if (!await f.exists() || _uid != uid) return;
-      final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+      final text = await _store.read(_name(uid));
+      if (text == null || _uid != uid) return;
+      final j = jsonDecode(text) as Map<String, dynamic>;
       if (_uid != uid) return;
       _take(j);
     } on Object catch (e) {
@@ -264,20 +265,13 @@ class Plans extends ChangeNotifier {
     final uid = _uid;
     if (uid == null) return;
     try {
-      final f = await _file(uid);
-      await f.parent.create(recursive: true);
-      final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(jsonEncode(toDoc()), flush: true);
-      await tmp.rename(f.path); // whole or not at all
+      await _store.write(_name(uid), jsonEncode(toDoc())); // whole or not at all
     } on Object catch (e) {
       debugPrint('plans: could not keep: $e');
     }
   }
 
-  Future<File> _file(String uid) async {
-    final folder = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/plans');
-    return File('${folder.path}/${uid.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.json');
-  }
+  String _name(String uid) => '${safeName(uid)}.json';
 
   /// A new plan (signed in only).
   Future<Plan?> add({
@@ -424,8 +418,7 @@ class Plans extends ChangeNotifier {
   /// The account [uid] was deleted: its plans on this phone go too.
   Future<void> forget(String uid) async {
     try {
-      final f = await _file(uid);
-      if (await f.exists()) await f.delete();
+      await _store.remove(_name(uid));
     } on Object catch (e) {
       debugPrint('plans: could not delete: $e');
     }

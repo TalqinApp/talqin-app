@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 class Reciter {
@@ -37,7 +38,7 @@ class AudioUnavailable implements Exception {
 
 class AyahAudio {
   final Directory? dir; // the tests' folder (else the app's own)
-  final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+  late final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 10); // phones only
   final Map<String, Map<int, List<double>>> _words = {}; // riwayah/reciter/sura -> ayah -> word starts
   AyahAudio({this.dir});
 
@@ -65,10 +66,20 @@ class AyahAudio {
     final known = _words[key];
     if (known != null) return known;
     final name = 'words/${sura.toString().padLeft(3, '0')}.json';
-    final f = File('${(await _folder()).path}/$riwayah/$reciter/$name');
+    final address = Uri.parse('$audioBase/$riwayah/$reciter/$name');
     try {
-      if (!await f.exists()) await _download(Uri.parse('$audioBase/$riwayah/$reciter/$name'), f, min: 2);
-      final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+      final String text;
+      if (kIsWeb) {
+        // a browser keeps it in its own cache (the bucket needs CORS for this site)
+        final res = await http.get(address).timeout(const Duration(seconds: 20));
+        if (res.statusCode != 200) throw StateError('${res.statusCode}');
+        text = utf8.decode(res.bodyBytes);
+      } else {
+        final f = File('${(await _folder()).path}/$riwayah/$reciter/$name');
+        if (!await f.exists()) await _download(address, f, min: 2);
+        text = await f.readAsString();
+      }
+      final j = jsonDecode(text) as Map<String, dynamic>;
       return _words[key] = {
         for (final e in j.entries) int.parse(e.key): [for (final x in e.value as List) (x as num).toDouble()]
       };

@@ -5,7 +5,6 @@
 // before. The Dart twin of talqin-web's src/useRecitation.ts.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -15,6 +14,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../data/activity.dart';
 import '../data/library.dart';
 import '../data/settings.dart';
+import '../platform/socket.dart';
 import 'audio.dart';
 import 'haptics.dart';
 import 'ear.dart';
@@ -82,7 +82,7 @@ class Recitation extends ChangeNotifier {
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
-  WebSocket? _ws;
+  Link? _ws;
   StreamSubscription<dynamic>? _wsSub;
   bool _onDevice = false; // the phone follows this recitation (the marker is its, not the server's)
   bool _toServer = false; // the microphone's audio goes to the server
@@ -206,16 +206,15 @@ class Recitation extends ChangeNotifier {
     }
   }
 
-  Future<WebSocket> _connect() async {
-    if (_ws != null && _ws!.readyState == WebSocket.open) return _ws!;
-    final WebSocket sock;
+  Future<Link> _connect() async {
+    if (_ws != null && _ws!.open) return _ws!;
+    final Link sock;
     try {
-      sock = await WebSocket.connect(library.api.socket('/v1/riwayat/${library.riwayah}/recite').toString())
+      sock = await Link.connect(library.api.socket('/v1/riwayat/${library.riwayah}/recite'))
           .timeout(const Duration(seconds: 8));
     } on Object {
       throw const ConnectError();
     }
-    sock.pingInterval = const Duration(seconds: 10);
     _ws = sock;
     _wsSub = sock.listen(
       (data) {
@@ -234,15 +233,13 @@ class Recitation extends ChangeNotifier {
           _finished();
         }
       },
-      onError: (_) {},
-      cancelOnError: false,
     );
     return sock;
   }
 
   void _send(Map<String, dynamic> msg) {
     final s = _ws;
-    if (s != null && s.readyState == WebSocket.open) s.add(jsonEncode(msg));
+    if (s != null && s.open) s.add(jsonEncode(msg));
   }
 
   /// The phone fell behind (or failed): the server follows the reciter for the rest of this recitation.
@@ -330,7 +327,7 @@ class Recitation extends ChangeNotifier {
         _rec.add(pcm);
         if (_onDevice) ear.feed(pcm);
         final s = _ws;
-        if (_toServer && s != null && s.readyState == WebSocket.open) {
+        if (_toServer && s != null && s.open) {
           s.add(pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));
         }
       });
@@ -407,7 +404,7 @@ class Recitation extends ChangeNotifier {
     if (status != Status.mic) return;
     _stopMic();
     _haptic(Buzz.medium);
-    if (_toServer && _ws?.readyState == WebSocket.open) {
+    if (_toServer && (_ws?.open ?? false)) {
       if (_onDevice) ear.end(); // the server sends the last verdicts and "done"
       _onDevice = false;
       _send(ClientMessage.stop());

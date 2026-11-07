@@ -472,7 +472,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deviceSwitchHelp(String size) {
-    return 'A small model ($size MB) follows your recitation on your phone.';
+    return 'A small model ($size MB) follows your recitation on your device.';
   }
 
   @override
@@ -556,7 +556,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupServerFailed =>
-      'No server is available, so following and finding work on your phone. Reciting from memory with mistakes checked needs the server: enter its address if you have one.';
+      'No server is available, so following and finding work on your device. Reciting from memory with mistakes checked needs the server: enter its address if you have one.';
 
   @override
   String get setupStart => 'Start';
@@ -571,7 +571,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNeedsServer =>
-      'Reciting from memory with mistakes checked needs the server, which cannot be reached. Following works on your phone without it.';
+      'Reciting from memory with mistakes checked needs the server, which cannot be reached. Following works on your device without it.';
 
   @override
   String get followInstead => 'Follow instead';
@@ -587,14 +587,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEarSlow =>
-      'Your phone is too slow to follow on its own, so it needs the server, which cannot be reached.';
+      'Your device is too slow to follow on its own, so it needs the server, which cannot be reached.';
 
   @override
   String get statusLoadingModel => 'Loading the model into memory…';
 
   @override
   String get loadingModelHint =>
-      'The following model loads into the phone\'s memory when the app opens: a few seconds, then listening starts.';
+      'The following model loads into your device\'s memory when Talqin opens: a few seconds, then listening starts.';
 
   @override
   String get homeTitle => 'Home';

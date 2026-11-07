@@ -1,5 +1,6 @@
 // Asking the signed-in reader, once, whether to share their recitations to train Talqin (recordings.dart). Only their
 // tap on "Share" says yes; closing the sheet any other way is "not now" (they can turn it on in their account page).
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -48,6 +49,7 @@ Future<void> askToShare(BuildContext context) async {
                 style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6),
               ),
               const SizedBox(height: 10),
+              if (!kIsWeb) // a browser sends right away
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

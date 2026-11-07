@@ -3,12 +3,12 @@
 // per account: activity/<uid>.jsonl, one line per recitation, so a line is only ever added. Deleting the account
 // deletes its file.
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' show Directory;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
+import '../platform/store.dart';
 import 'account.dart';
 import 'library.dart';
 import 'stats.dart';
@@ -87,6 +87,7 @@ class Session {
 class Activity extends ChangeNotifier {
   final Account account;
   final Directory? dir; // the tests' folder (else the app's own)
+  late final Store _store = dir != null ? Store.at(dir!) : Store.app('activity');
   String? _uid; // whose recitations are loaded (null: signed out)
   List<Session> _sessions = const [];
   Future<void> _loading = Future.value();
@@ -132,15 +133,12 @@ class Activity extends ChangeNotifier {
   Future<void> _load(String uid) async {
     final list = <Session>[];
     try {
-      final f = await _file(uid);
-      if (await f.exists()) {
-        for (final line in await f.readAsLines()) {
-          if (line.trim().isEmpty) continue;
-          try {
-            if (Session.fromJson(jsonDecode(line)) case final s?) list.add(s);
-          } on FormatException {
-            // a line cut short: the others are fine
-          }
+      for (final line in (await _store.read(_name(uid)) ?? '').split('\n')) {
+        if (line.trim().isEmpty) continue;
+        try {
+          if (Session.fromJson(jsonDecode(line)) case final s?) list.add(s);
+        } on FormatException {
+          // a line cut short: the others are fine
         }
       }
     } on Object catch (e) {
@@ -162,9 +160,7 @@ class Activity extends ChangeNotifier {
     _version++;
     notifyListeners();
     try {
-      final f = await _file(uid);
-      await f.parent.create(recursive: true);
-      await f.writeAsString('${jsonEncode(s.toJson())}\n', mode: FileMode.append, flush: true);
+      await _store.append(_name(uid), '${jsonEncode(s.toJson())}\n');
     } on Object catch (e) {
       debugPrint('activity: could not keep a recitation: $e');
     }
@@ -183,9 +179,7 @@ class Activity extends ChangeNotifier {
     _version++;
     notifyListeners();
     try {
-      final f = await _file(uid);
-      await f.parent.create(recursive: true);
-      await f.writeAsString([for (final s in fresh) '${jsonEncode(s.toJson())}\n'].join(), mode: FileMode.append, flush: true);
+      await _store.append(_name(uid), [for (final s in fresh) '${jsonEncode(s.toJson())}\n'].join());
     } on Object catch (e) {
       debugPrint('activity: could not keep recitations: $e');
     }
@@ -195,8 +189,7 @@ class Activity extends ChangeNotifier {
   /// The account [uid] was deleted: its recitations on this phone go too.
   Future<void> forget(String uid) async {
     try {
-      final f = await _file(uid);
-      if (await f.exists()) await f.delete();
+      await _store.remove(_name(uid));
     } on Object catch (e) {
       debugPrint('activity: could not delete: $e');
     }
@@ -207,10 +200,7 @@ class Activity extends ChangeNotifier {
     }
   }
 
-  Future<File> _file(String uid) async {
-    final folder = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/activity');
-    return File('${folder.path}/${uid.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.jsonl');
-  }
+  String _name(String uid) => '${safeName(uid)}.jsonl';
 
   @override
   void dispose() {

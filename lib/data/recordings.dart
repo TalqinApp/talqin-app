@@ -1,10 +1,11 @@
 // The reader's recitations, shared by their choice to train Talqin (talqin-api's recordings.py; the dashboard's
 // NewRecordings). Asked once after signing in. Then each recitation is kept here as it ends (its audio, in parts of
 // at most 10 minutes, with the phrases the tracker heard), sent on Wi-Fi (or any network, if the reader allows), and
-// deleted here once the server has it. The server cuts the phrases at their pauses and times each word.
+// deleted here once the server has it. In the browser, sent right away (no Wi-Fi to wait for). The server cuts the
+// phrases at their pauses and times each word.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' show Directory, File;
 import 'dart:math' as math;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -33,7 +34,7 @@ class RecordingRefused implements Exception {
 
 abstract class RecordingsServer {
   /// One part: its id, what it is (JSON), and its audio (WAV).
-  Future<void> upload(String token, String id, String meta, File audio);
+  Future<void> upload(String token, String id, String meta, Uint8List wav);
 
   /// All of the reader's shared recordings: how many were deleted.
   Future<int> deleteAll(String token);
@@ -44,13 +45,13 @@ class HttpRecordingsServer implements RecordingsServer {
   HttpRecordingsServer(this.api);
 
   @override
-  Future<void> upload(String token, String id, String meta, File audio) async {
+  Future<void> upload(String token, String id, String meta, Uint8List wav) async {
     final (status, body) = await api().upload(
       'PUT',
       '/v1/me/recordings/$id',
       fields: {'meta': meta},
       fileField: 'audio',
-      file: audio,
+      bytes: wav,
       token: token,
     );
     if (status == 200) return;
@@ -103,6 +104,7 @@ class Recordings extends ChangeNotifier {
   final RecordingsServer server;
   final Directory? dir; // tests: here, instead of the app's folder
   final Future<bool> Function() onWifi;
+  late final _Parts _parts = kIsWeb ? _MemoryParts() : _FileParts(dir);
   int waiting = 0; // the signed-in reader's parts kept here, not sent yet
   bool sending = false;
   bool keepOnDelete = true; // deleting the account: its shared recordings stay (linked to no one), unless false
@@ -115,10 +117,12 @@ class Recordings extends ChangeNotifier {
     required this.server,
     this.dir,
     Future<bool> Function()? onWifi,
-  }) : onWifi = onWifi ?? _wifi {
+  }) : onWifi = onWifi ?? (kIsWeb ? _always : _wifi) {
     account.addListener(_onAccount);
     _onAccount();
   }
+
+  static Future<bool> _always() async => true; // a browser cannot tell Wi-Fi from mobile data
 
   static Future<bool> _wifi() async {
     final r = await Connectivity().checkConnectivity();
@@ -176,11 +180,6 @@ class Recordings extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Directory> _folder(String uid) async {
-    final base = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/recordings');
-    return Directory('${base.path}/$uid');
-  }
-
   /// A recitation ended: kept here to send, if the reader shares (Recitation.onRecorded).
   Future<void> keep(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking) async {
     final uid = account.uid;
@@ -193,8 +192,6 @@ class Recordings extends ChangeNotifier {
     if (parts.isEmpty) return;
     double r(double t) => (t * 1000).round() / 1000;
     try {
-      final folder = await _folder(uid);
-      await folder.create(recursive: true);
       for (final (k, (a, b, ps)) in parts.indexed) {
         final pcm = audio.slice(a, b);
         if (pcm.length < sr) continue;
@@ -219,12 +216,9 @@ class Recordings extends ChangeNotifier {
               },
           ],
         };
-        final file = File('${folder.path}/$id.wav'), part = File('${folder.path}/$id.wav.part');
-        await part.writeAsBytes(wav(pcm), flush: true);
-        await part.rename(file.path);
-        await File('${folder.path}/$id.json').writeAsString(jsonEncode(meta), flush: true); // last: the part is whole
+        await _parts.put(uid, id, wav(pcm), jsonEncode(meta));
       }
-      await _trim(folder);
+      await _parts.trim(uid);
     } on Object catch (e) {
       debugPrint('recordings: not kept: $e');
     }
@@ -246,23 +240,18 @@ class Recordings extends ChangeNotifier {
     notifyListeners();
     try {
       if (settings.wifiOnly && !await onWifi()) return;
-      final folder = await _folder(uid);
-      for (final id in await _ids(folder)) {
+      for (final id in await _parts.ids(uid)) {
         if (account.uid != uid || settings.shareOf(uid) != true) break;
         final token = await account.token();
         if (token == null) break;
         try {
-          await server.upload(
-            token,
-            id,
-            await File('${folder.path}/$id.json').readAsString(),
-            File('${folder.path}/$id.wav'),
-          );
+          final (meta, audio) = await _parts.get(uid, id);
+          await server.upload(token, id, meta, audio);
           settings.setSharedAny(uid, true);
         } on RecordingRefused catch (e) {
           debugPrint('recordings: $id $e');
         }
-        await _drop(folder, id);
+        await _parts.drop(uid, id);
         waiting = math.max(0, waiting - 1);
         notifyListeners();
       }
@@ -296,46 +285,18 @@ class Recordings extends ChangeNotifier {
 
   Future<void> _clear(String uid) async {
     try {
-      final folder = await _folder(uid);
-      if (await folder.exists()) await folder.delete(recursive: true);
+      await _parts.clear(uid);
     } on Object catch (e) {
       debugPrint('recordings: $e');
     }
     await _count();
   }
 
-  /// The parts ready to send (their JSON is written last), oldest first.
-  Future<List<String>> _ids(Directory folder) async {
-    if (!await folder.exists()) return [];
-    final metas = [
-      for (final f in await folder.list().toList())
-        if (f is File && f.path.endsWith('.json')) (f, await f.lastModified()),
-    ]..sort((a, b) => a.$2.compareTo(b.$2));
-    return [for (final (f, _) in metas) f.uri.pathSegments.last.replaceAll('.json', '')];
-  }
-
-  Future<void> _drop(Directory folder, String id) async {
-    for (final f in [File('${folder.path}/$id.json'), File('${folder.path}/$id.wav')]) {
-      if (await f.exists()) await f.delete();
-    }
-  }
-
-  /// At most [keptBytes] waiting: the oldest go.
-  Future<void> _trim(Directory folder) async {
-    final ids = await _ids(folder);
-    final sizes = [for (final id in ids) await File('${folder.path}/$id.wav').length().catchError((_) => 0)];
-    var total = sizes.fold(0, (a, b) => a + b);
-    for (var i = 0; i < ids.length && total > keptBytes; i++) {
-      await _drop(folder, ids[i]);
-      total -= sizes[i];
-    }
-  }
-
   Future<void> _count() async {
     final uid = account.uid;
     var n = 0;
     try {
-      n = uid == null ? 0 : (await _ids(await _folder(uid))).length;
+      n = uid == null ? 0 : (await _parts.ids(uid)).length;
     } on Object {
       // no folder yet
     }
@@ -350,5 +311,130 @@ class Recordings extends ChangeNotifier {
     _soon?.cancel();
     account.removeListener(_onAccount);
     super.dispose();
+  }
+}
+
+/// Where the parts wait to be sent: files on a phone (they wait for Wi-Fi, even across restarts), memory in the
+/// browser (sent right away; one not sent before the page closes is lost).
+abstract class _Parts {
+  Future<void> put(String uid, String id, Uint8List wav, String meta);
+
+  /// The parts ready to send, oldest first.
+  Future<List<String>> ids(String uid);
+
+  /// A part's description (JSON) and audio (WAV).
+  Future<(String, Uint8List)> get(String uid, String id);
+
+  Future<void> drop(String uid, String id);
+
+  Future<void> clear(String uid);
+
+  /// At most [keptBytes] waiting: the oldest go.
+  Future<void> trim(String uid);
+}
+
+class _FileParts implements _Parts {
+  final Directory? dir;
+
+  _FileParts(this.dir);
+
+  Future<Directory> _folder(String uid) async {
+    final base = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/recordings');
+    return Directory('${base.path}/$uid');
+  }
+
+  @override
+  Future<void> put(String uid, String id, Uint8List wav, String meta) async {
+    final folder = await _folder(uid);
+    await folder.create(recursive: true);
+    final file = File('${folder.path}/$id.wav'), part = File('${folder.path}/$id.wav.part');
+    await part.writeAsBytes(wav, flush: true);
+    await part.rename(file.path);
+    await File('${folder.path}/$id.json').writeAsString(meta, flush: true); // last: the part is whole
+  }
+
+  @override
+  Future<List<String>> ids(String uid) async {
+    final folder = await _folder(uid);
+    if (!await folder.exists()) return [];
+    final metas = [
+      for (final f in await folder.list().toList())
+        if (f is File && f.path.endsWith('.json'))
+          (f.uri.pathSegments.last.replaceAll('.json', ''), await f.lastModified()),
+    ]..sort((a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : _byPart(a.$1, b.$1)); // a recitation's parts in order
+    return [for (final (id, _) in metas) id];
+  }
+
+  /// Two ids written at the same moment: the same recitation's parts by number (`recitation-part`), else by name.
+  static int _byPart(String a, String b) {
+    final ia = a.lastIndexOf('-'), ib = b.lastIndexOf('-');
+    if (ia < 0 || ib < 0 || a.substring(0, ia) != b.substring(0, ib)) return a.compareTo(b);
+    return (int.tryParse(a.substring(ia + 1)) ?? 0).compareTo(int.tryParse(b.substring(ib + 1)) ?? 0);
+  }
+
+  @override
+  Future<(String, Uint8List)> get(String uid, String id) async {
+    final folder = await _folder(uid);
+    return (
+      await File('${folder.path}/$id.json').readAsString(),
+      await File('${folder.path}/$id.wav').readAsBytes(),
+    );
+  }
+
+  @override
+  Future<void> drop(String uid, String id) async {
+    final folder = await _folder(uid);
+    for (final f in [File('${folder.path}/$id.json'), File('${folder.path}/$id.wav')]) {
+      if (await f.exists()) await f.delete();
+    }
+  }
+
+  @override
+  Future<void> clear(String uid) async {
+    final folder = await _folder(uid);
+    if (await folder.exists()) await folder.delete(recursive: true);
+  }
+
+  @override
+  Future<void> trim(String uid) async {
+    final folder = await _folder(uid);
+    final all = await ids(uid);
+    final sizes = [for (final id in all) await File('${folder.path}/$id.wav').length().catchError((_) => 0)];
+    var total = sizes.fold(0, (a, b) => a + b);
+    for (var i = 0; i < all.length && total > keptBytes; i++) {
+      await drop(uid, all[i]);
+      total -= sizes[i];
+    }
+  }
+}
+
+class _MemoryParts implements _Parts {
+  final _waiting = <String, Map<String, (String, Uint8List)>>{}; // uid -> id -> part, in the order kept
+
+  @override
+  Future<void> put(String uid, String id, Uint8List wav, String meta) async =>
+      (_waiting[uid] ??= {})[id] = (meta, wav);
+
+  @override
+  Future<List<String>> ids(String uid) async => [...?_waiting[uid]?.keys];
+
+  @override
+  Future<(String, Uint8List)> get(String uid, String id) async => _waiting[uid]![id]!;
+
+  @override
+  Future<void> drop(String uid, String id) async => _waiting[uid]?.remove(id);
+
+  @override
+  Future<void> clear(String uid) async => _waiting.remove(uid);
+
+  @override
+  Future<void> trim(String uid) async {
+    final parts = _waiting[uid];
+    if (parts == null) return;
+    var total = parts.values.fold(0, (a, p) => a + p.$2.length);
+    for (final id in [...parts.keys]) {
+      if (total <= keptBytes ~/ 3) break; // a browser tab has less room than a phone's storage
+      total -= parts.remove(id)!.$2.length;
+    }
   }
 }

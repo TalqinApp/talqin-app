@@ -150,6 +150,26 @@ For testing on a phone:
 The on-device tracker (`talqin_tracker`) is the Dart copy of the API's search and the web page's `@talqin/tracker`,
 checked to give exactly the same answers (see AGENTS.md).
 
+## The web build (web.talqin.app)
+
+The same app in a browser. What differs there:
+
+- The ear runs in a Web Worker (`lib/recite/ear_web.dart`): `web_ear/worker.ts`, bundled with the TypeScript copy of
+  the tracker (talqin-api's `packages/tracker`) into `web/ear/worker.js`, beside sherpa-onnx's WebAssembly runtime
+  (`web/ear/sherpa-onnx`). The model is kept in the browser after the first download. After changing the worker or
+  the TypeScript tracker: `bash tool/build_web_ear.sh`.
+- What the app keeps (statistics, plans, the copies' state) is in the browser's storage (`lib/platform/store.dart`);
+  the Quran texts are the ones in the build; the reciters' audio plays from its address.
+- Shared recitations are sent right away (a browser cannot tell Wi-Fi from mobile data). No reminders, no vibration.
+- Sign-in through Firebase's popup, with the web app's settings in `web/firebase.env` (`TALQIN_FIREBASE_API_KEY`,
+  `TALQIN_FIREBASE_APP_ID`, `TALQIN_FIREBASE_SENDER_ID`: public values). Without them, no sign-in on the web.
+- Wider screens show the app at 720 px, in the middle.
+
+```bash
+bash tool/build_web.sh        # build/web
+bash tool/deploy_web.sh       # to Cloudflare Pages (the script says which token it needs)
+```
+
 ## Tests
 
 - `flutter analyze`.

@@ -1,5 +1,6 @@
 // The settings: the account, language, look and text size, vibration, following on this phone, the server, and the
 // credits and the privacy policy.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -199,6 +200,7 @@ class _Reciting extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final s = context.talqin.settings;
+    if (kIsWeb) return const SizedBox.shrink(); // no vibration in a browser
     return _Group(t.sectionReciting, [
       _Row(
         icon: Icons.vibration_rounded,
