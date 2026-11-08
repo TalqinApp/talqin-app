@@ -77,7 +77,7 @@ class _ShareSheetState extends State<_ShareSheet> {
               Flexible(child: Text(t.shareWifiNote, style: TextStyle(fontSize: 13, color: c.soft))),
             ]),
           const SizedBox(height: 18),
-          main(t.shareYes, Icons.favorite_rounded, () async {
+          main(t.shareYes, Icons.handshake_rounded, () async {
             await r.setSharing(true);
             if (mounted) setState(() => _step = 1);
           }),

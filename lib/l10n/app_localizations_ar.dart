@@ -419,9 +419,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get language => 'اللغة';
 
   @override
-  String get languageSystem => 'لغة الجهاز';
-
-  @override
   String get theme => 'السمة';
 
   @override
@@ -1435,4 +1432,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fullscreenExit => 'الخروج من ملء الشاشة';
+
+  @override
+  String get aiNoteTitle => 'تنبيه';
+
+  @override
+  String get aiNoteDontShow => 'لا تُظهر هذا التنبيه مرة أخرى';
+
+  @override
+  String get aiNoteOk => 'حسنًا';
+
+  @override
+  String get aiNoteIcon => 'عن كشف الأخطاء';
 }

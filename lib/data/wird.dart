@@ -4,7 +4,7 @@
 // 14 days, again whenever something changes (a recitation ends, the app opens): so today's goes once the wird is done,
 // and they stop after two weeks without opening the app.
 import 'dart:convert';
-import 'dart:ui' show Locale, PlatformDispatcher;
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 
@@ -184,7 +184,7 @@ class Wird extends ChangeNotifier {
 
   /// The app's texts in the reader's language, for the reminders (written before they are shown).
   AppLocalizations _texts() {
-    final l = settings.locale ?? PlatformDispatcher.instance.locale;
+    final l = settings.locale;
     final known = AppLocalizations.supportedLocales.any((s) => s.languageCode == l.languageCode);
     return lookupAppLocalizations(known ? Locale(l.languageCode) : const Locale('ar'));
   }

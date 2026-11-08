@@ -104,7 +104,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   Widget _languageTile(String code, String label) {
-    final current = s.settings.locale?.languageCode ?? Localizations.localeOf(context).languageCode;
+    final current = s.settings.locale.languageCode;
     return _Choice(
       selected: current == code,
       onTap: () => s.settings.locale = Locale(code),

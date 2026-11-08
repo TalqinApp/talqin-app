@@ -21,6 +21,7 @@ import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../../app.dart' show quranAddress;
 import '../../platform/fullscreen.dart';
+import '../ai_note.dart';
 import '../ayah_sheet.dart';
 import '../bookmarks_sheet.dart';
 import '../errors.dart';
@@ -105,6 +106,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _ready = true;
     _onMarker();
     _onChange();
+    _aiNoteCheck();
     if (autoStart.isNotEmpty && !widget.live) _autoStart();
   }
 
@@ -128,8 +130,25 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  static bool _aiNoted = false; // the AI warning shown since mistake checking was last turned on (this run)
+
+  /// Mistake checking on: the warning that mistakes are found by AI, once each time it is turned on (unless the
+  /// reader asked not to see it again); its amber icon in the dock shows it again.
+  void _aiNoteCheck() {
+    if (!_mistakes) {
+      _aiNoted = false;
+      return;
+    }
+    if (_aiNoted || s.settings.aiNoteHidden) return;
+    _aiNoted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showAiNote(context);
+    });
+  }
+
   void _onSettings() {
     if (!mounted) return;
+    _aiNoteCheck();
     if (!s.settings.hideText) {
       _revealed.clear();
       _recited.clear(); // hidden again later: a new test, from nothing shown
@@ -601,6 +620,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 onHide: () => s.settings.hideText = !s.settings.hideText,
                 onMic: _toggle,
                 onResult: () => showSummary(context, r, onAgain: _again),
+                onAiNote: () => showAiNote(context),
               ),
           ]),
         ),
@@ -844,7 +864,7 @@ class _Dock extends StatelessWidget {
   final Mode mode;
   final bool mistakes, hide;
   final bool peek; // the text is hidden: say that a tap shows a word
-  final VoidCallback onMistakes, onHide, onMic, onResult;
+  final VoidCallback onMistakes, onHide, onMic, onResult, onAiNote;
   const _Dock(
       {required this.r,
       required this.mode,
@@ -854,7 +874,8 @@ class _Dock extends StatelessWidget {
       required this.onMistakes,
       required this.onHide,
       required this.onMic,
-      required this.onResult});
+      required this.onResult,
+      required this.onAiNote});
 
   @override
   Widget build(BuildContext context) {
@@ -938,7 +959,9 @@ class _Dock extends StatelessWidget {
                     label: t.optionMistakes,
                     tooltip: t.modeMemorizeTitle,
                     on: mistakes,
-                    onTap: r.busy ? null : onMistakes),
+                    onTap: r.busy ? null : onMistakes,
+                    // mistakes are found by AI: the warning again, from an amber badge on it
+                    badge: mistakes ? (t.aiNoteIcon, onAiNote) : null),
                 const SizedBox(width: 6),
                 _Option(
                     icon: Icons.visibility_off_rounded,
@@ -969,12 +992,14 @@ class _Option extends StatelessWidget {
   final String label, tooltip;
   final bool on;
   final VoidCallback? onTap; // null: cannot change now
-  const _Option({required this.icon, required this.label, required this.tooltip, required this.on, required this.onTap});
+  final (String, VoidCallback)? badge; // a small amber "!" on its corner, and what it opens (even while reciting)
+  const _Option(
+      {required this.icon, required this.label, required this.tooltip, required this.on, required this.onTap, this.badge});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Semantics(
+    final option = Semantics(
       toggled: on,
       button: true,
       label: tooltip,
@@ -1008,6 +1033,32 @@ class _Option extends StatelessWidget {
         ),
       ),
     );
+    final b = badge;
+    if (b == null) return option;
+    return Stack(clipBehavior: Clip.none, children: [
+      option,
+      PositionedDirectional(
+        top: -4,
+        end: -6,
+        child: Tooltip(
+          message: b.$1,
+          child: InkResponse(
+            onTap: b.$2,
+            radius: 18,
+            child: Padding(
+              padding: const EdgeInsets.all(4), // a larger place to tap than the badge
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                    color: c.warnBg, shape: BoxShape.circle, border: Border.all(color: c.warnIcon, width: 1.2)),
+                child: Icon(Icons.priority_high_rounded, size: 12, color: c.warnIcon),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
   }
 }
 

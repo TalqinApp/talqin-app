@@ -1,5 +1,5 @@
-// About the app: its name and version, the riwayah, following on this device, the licenses (the fonts', the
-// drawing's, the software's: Flutter's licenses page, with main.dart's additions), and the AI warning.
+// About the app: its name and version, the riwayah, following on this device, and the licenses (the fonts', the
+// drawing's, the software's: Flutter's licenses page, with main.dart's additions).
 import 'package:flutter/material.dart';
 
 import '../../data/settings.dart';
@@ -63,8 +63,6 @@ class AboutScreen extends StatelessWidget {
                 Icon(Icons.chevron_right_rounded, color: c.faint),
               ]),
             ),
-            const SizedBox(height: 18),
-            Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
           ],
         ),
       ),

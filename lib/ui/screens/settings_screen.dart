@@ -36,8 +36,6 @@ class SettingsScreen extends StatelessWidget {
               _Reciting(), // ignore: prefer_const_constructors
               if (devBuild) const _Server(), // the API's address: builds for trying only
               const _About(),
-              const SizedBox(height: 18),
-              const _Disclaimer(),
             ],
           ),
         ),
@@ -145,13 +143,12 @@ class _Appearance extends StatelessWidget {
         title: t.language,
         below: SegmentedButton<String>(
           showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: '', label: Text(t.languageSystem)),
-            const ButtonSegment(value: 'ar', label: Text('العربية')),
-            const ButtonSegment(value: 'en', label: Text('English')),
+          segments: const [
+            ButtonSegment(value: 'ar', label: Text('العربية')),
+            ButtonSegment(value: 'en', label: Text('English')),
           ],
-          selected: {s.locale?.languageCode ?? ''},
-          onSelectionChanged: (v) => s.locale = v.first.isEmpty ? null : Locale(v.first),
+          selected: {s.locale.languageCode},
+          onSelectionChanged: (v) => s.locale = Locale(v.first),
         ),
       ),
       Divider(indent: 62, color: c.line),
@@ -331,9 +328,3 @@ class _About extends StatelessWidget {
   }
 }
 
-class _Disclaimer extends StatelessWidget {
-  const _Disclaimer();
-
-  @override
-  Widget build(BuildContext context) => Note(kind: NoteKind.warn, child: Text(AppLocalizations.of(context).disclaimer));
-}

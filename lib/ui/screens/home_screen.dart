@@ -54,7 +54,6 @@ class _Home extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final index = s.library.index!;
-    final last = s.settings.lastWord;
     var n = 0;
     Duration d() => Duration(milliseconds: 50 * n++);
     return ListView(
@@ -70,7 +69,11 @@ class _Home extends StatelessWidget {
         const SizedBox(height: 16),
         FadeIn(
           delay: d(),
-          child: _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
+          child: ValueListenableBuilder<int?>(
+            valueListenable: s.settings.lastWordChanged, // where the reader last was, as it changes
+            builder: (context, last, _) =>
+                _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
+          ),
         ),
         const SizedBox(height: 12),
         // signed in: today's lesson and reviews, and today's wird (each with its own space below)
@@ -115,8 +118,6 @@ class _Home extends StatelessWidget {
             onTap: () => s.library.mistakes ? context.push('/start/${Mode.memorize.name}') : showMistakesSoon(context),
           ),
         ),
-        const SizedBox(height: 18),
-        FadeIn(delay: d(), child: Note(kind: NoteKind.warn, child: Text(t.disclaimer))),
       ],
     );
   }
@@ -136,7 +137,9 @@ class _ContinueCard extends StatelessWidget {
     final index = s.library.index!;
     final q = index.q;
     final sura = q.sura[word], ayah = q.ayah[word];
-    final words = [for (var w = word; w < index.length && w < word + 8 && q.ayah[w] == ayah && q.sura[w] == sura; w++) q.text[w]];
+    // the ayah from its first word (the place may be in its middle), as much as one line holds
+    final from = index.firstWord(sura, ayah) ?? word;
+    final words = [for (var w = from; w < index.length && w < from + 30 && q.ayah[w] == ayah && q.sura[w] == sura; w++) q.text[w]];
     const white = Colors.white;
     final deep = Color.lerp(c.primary, Colors.black, 0.38)!;
     return Material(
@@ -167,13 +170,16 @@ class _ContinueCard extends StatelessWidget {
               Text(t.surahName(context.surahName(sura)),
                   style: const TextStyle(color: white, fontSize: 22, fontWeight: FontWeight.w700, height: 1.3)),
               const SizedBox(height: 6),
+              // wrapped, then one line: its first words show (unwrapped, a right-to-left line too long loses its start)
               Directionality(
                 textDirection: TextDirection.rtl,
-                child: Text('${words.join(' ')} …',
-                    maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
-                    style: TextStyle(fontFamily: quranFont, fontSize: 21, color: white.withValues(alpha: 0.95), height: 1.9)),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(words.join(' '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: quranFont, fontSize: 21, color: white.withValues(alpha: 0.95), height: 1.9)),
+                ),
               ),
               const SizedBox(height: 8),
               Row(children: [

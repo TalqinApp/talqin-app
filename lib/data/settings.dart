@@ -1,5 +1,6 @@
 // The reader's choices, kept on the phone: language, theme, text size, vibration, on-device following, the API's
 // address, where they last stopped, and each account's daily wird.
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -33,13 +34,10 @@ class Settings extends ChangeNotifier {
   static Future<Settings> load() async => Settings._(await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions()));
 
-  /// null: the phone's own language (when the app has it, else Arabic).
-  Locale? get locale {
-    final s = _p.getString('locale');
-    return s == null ? null : Locale(s);
-  }
+  /// The app's language: Arabic unless the reader chose another (not the phone's own language).
+  Locale get locale => Locale(_p.getString('locale') ?? 'ar');
 
-  set locale(Locale? l) => _set('locale', l?.languageCode);
+  set locale(Locale l) => _set('locale', l.languageCode);
 
   ThemeMode get themeMode => ThemeMode.values.byName(_p.getString('theme') ?? ThemeMode.system.name);
   set themeMode(ThemeMode m) => _set('theme', m.name);
@@ -69,14 +67,22 @@ class Settings extends ChangeNotifier {
   double speedOf(String version) => _p.getDouble('speed:$version') ?? 0;
   void setSpeed(String version, double speed) => _p.setDouble('speed:$version', speed);
 
-  /// Where the reader stopped last: the word after the last one heard, and how they were reciting.
-  /// Where the reader was: the word the Quran page opens at next time.
+  /// Where the reader was: the word the Quran page opens at next time (the dashboard's "continue").
   int? get lastWord => _p.getInt('lastWord');
 
-  /// Kept quietly (no screen needs to redraw for it).
-  void setLastWord(int word) => _p.setInt('lastWord', word);
+  /// Told apart (only the dashboard's "continue" redraws for it, not the whole app as for the other settings).
+  late final ValueNotifier<int?> lastWordChanged = ValueNotifier(lastWord);
+
+  void setLastWord(int word) {
+    _p.setInt('lastWord', word);
+    scheduleMicrotask(() => lastWordChanged.value = word); // after the frame (a page saves it as it closes)
+  }
 
   /// Check mistakes while reciting (needs a server with the judging model), else only follow. Kept for the next time.
+  /// The warning that mistakes are found by AI: not shown again (ai_note.dart).
+  bool get aiNoteHidden => _p.getBool('aiNoteHidden') ?? false;
+  set aiNoteHidden(bool v) => _set('aiNoteHidden', v);
+
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
 

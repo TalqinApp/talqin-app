@@ -42,8 +42,10 @@
     <p id="loading-text">جارٍ التحميل، يُرجى الانتظار…</p>
   </div>
   <script>
-    // the browser's language: Arabic unless it says otherwise
-    if (!/^ar/i.test(navigator.language || 'ar')) {
+    // the app's language: Arabic unless the reader chose English (kept by the app in this browser)
+    var chosen = '';
+    try { chosen = localStorage.getItem('locale') || localStorage.getItem('flutter.locale') || ''; } catch (e) {}
+    if (chosen.indexOf('en') >= 0) {
       var t = document.getElementById('loading-text');
       t.textContent = 'Loading, please wait…';
       t.dir = 'ltr';

@@ -806,12 +806,6 @@ abstract class AppLocalizations {
   /// **'اللغة'**
   String get language;
 
-  /// No description provided for @languageSystem.
-  ///
-  /// In ar, this message translates to:
-  /// **'لغة الجهاز'**
-  String get languageSystem;
-
   /// No description provided for @theme.
   ///
   /// In ar, this message translates to:
@@ -2347,6 +2341,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الخروج من ملء الشاشة'**
   String get fullscreenExit;
+
+  /// No description provided for @aiNoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه'**
+  String get aiNoteTitle;
+
+  /// No description provided for @aiNoteDontShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تُظهر هذا التنبيه مرة أخرى'**
+  String get aiNoteDontShow;
+
+  /// No description provided for @aiNoteOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا'**
+  String get aiNoteOk;
+
+  /// No description provided for @aiNoteIcon.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن كشف الأخطاء'**
+  String get aiNoteIcon;
 }
 
 class _AppLocalizationsDelegate

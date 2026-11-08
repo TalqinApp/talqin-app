@@ -26,6 +26,7 @@ import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
+import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
@@ -141,6 +142,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await take('00b_welcome'); // the first time: language, theme, server (it does not answer in tests)
     s.settings.setupDone = true;
+    s.settings.aiNoteHidden = true; // the AI warning: once, below
     // then the dashboard, and the guest asked whether to share their recitations: "not now" (asked again at sign-in)
     router.go('/');
     await tester.pump(const Duration(seconds: 1));
@@ -165,6 +167,12 @@ void main() {
       showAyahSheet(tester.element(find.byType(MushafPage).first), index: index, word: ayah2 + 1, onFromHere: () {});
       await take('01d_ayah_sheet_$tag');
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      // mistake checking on: the warning that mistakes are found by AI (also from the amber icon in the dock)
+      expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
+      showAiNote(tester.element(find.byType(MushafPage).first));
+      await take('01h_ai_note_$tag');
+      Navigator.of(tester.element(find.byType(AlertDialog))).pop();
       await tester.pump(const Duration(milliseconds: 500));
       s.player
         ..playing = true
@@ -214,7 +222,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(MicButton), findsOneWidget);
       router.go('/');
-      await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the Quran page closes (keeping its place) first
+      }
+      s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: shown from its start
+      await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
 
       router.go('/start/memorize');

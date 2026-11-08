@@ -422,9 +422,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get languageSystem => 'Device language';
-
-  @override
   String get theme => 'Theme';
 
   @override
@@ -1408,4 +1405,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fullscreenExit => 'Exit full screen';
+
+  @override
+  String get aiNoteTitle => 'Please note';
+
+  @override
+  String get aiNoteDontShow => 'Don\'t show this again';
+
+  @override
+  String get aiNoteOk => 'OK';
+
+  @override
+  String get aiNoteIcon => 'About finding mistakes';
 }

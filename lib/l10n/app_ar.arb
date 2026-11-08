@@ -218,7 +218,6 @@
   "settingsTitle": "الإعدادات",
   "sectionAppearance": "المظهر",
   "language": "اللغة",
-  "languageSystem": "لغة الجهاز",
   "theme": "السمة",
   "themeSystem": "تلقائي",
   "themeLight": "فاتح",
@@ -773,5 +772,9 @@
   "bookmarksEmpty": "لا إشارات بعد. اضغط على آية لتضع عليها إشارة، أو ضع إشارة على هذه الصفحة.",
   "bookmarkDelete": "حذف",
   "fullscreen": "ملء الشاشة",
-  "fullscreenExit": "الخروج من ملء الشاشة"
+  "fullscreenExit": "الخروج من ملء الشاشة",
+  "aiNoteTitle": "تنبيه",
+  "aiNoteDontShow": "لا تُظهر هذا التنبيه مرة أخرى",
+  "aiNoteOk": "حسنًا",
+  "aiNoteIcon": "عن كشف الأخطاء"
 }

@@ -171,9 +171,6 @@ class _TalqinAppState extends State<TalqinApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          // the phone's language when the app has it, else Arabic
-          localeResolutionCallback: (device, supported) =>
-              supported.firstWhere((l) => l.languageCode == device?.languageCode, orElse: () => const Locale('ar')),
           theme: _light,
           darkTheme: _dark,
           themeMode: s.settings.themeMode,

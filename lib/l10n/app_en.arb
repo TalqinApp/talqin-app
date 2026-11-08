@@ -118,7 +118,6 @@
   "settingsTitle": "Settings",
   "sectionAppearance": "Appearance",
   "language": "Language",
-  "languageSystem": "Device language",
   "theme": "Theme",
   "themeSystem": "Automatic",
   "themeLight": "Light",
@@ -374,5 +373,9 @@
   "bookmarksEmpty": "No bookmarks yet. Tap an ayah to bookmark it, or bookmark this page.",
   "bookmarkDelete": "Delete",
   "fullscreen": "Full screen",
-  "fullscreenExit": "Exit full screen"
+  "fullscreenExit": "Exit full screen",
+  "aiNoteTitle": "Please note",
+  "aiNoteDontShow": "Don't show this again",
+  "aiNoteOk": "OK",
+  "aiNoteIcon": "About finding mistakes"
 }
