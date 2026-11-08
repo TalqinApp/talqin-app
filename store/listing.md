@@ -86,7 +86,7 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 (Once the server keeps the progress: add "and find them on any phone" / «وتجدها على أي هاتف» to the account part.)
 
 The 1.1.0 release adds sharing recitations for training. The privacy page must say: what is kept (the audio and the
-words recited, the reader's name and email, the optional sex, age range and tajweed), why (training and improving
+words recited, the reader's name and email, the optional sex, age range, tajweed and country), why (training and improving
 Talqin's recognition, reviewed by the Talqin team), where (Talqin's servers, and a backup copy), that sharing can be
 stopped and what was shared deleted at any time in the app, and that deleting the account asks whether to delete the
 shared recordings too; if kept, they stay for training linked to no name or email, and can no longer be deleted.
@@ -125,8 +125,9 @@ random id for the install.
     install's random id only. Also, on phones too slow to follow by themselves, the recitation goes to the server to
     be followed (not kept). When the team publishes the open dataset (only the recordings whose readers agreed,
     anonymously), mark Audio as *shared* too.
-  - **Personal info, Other info** (optional, only if the reader gives it): sex, age range, knowing tajweed, sent
-    with shared recitations; for *App functionality*.
+  - **Personal info, Other info** (optional, only if the reader gives it): sex, age range, knowing tajweed and
+    country (Algeria unless they choose another or "not said"), sent with shared recitations; for *App
+    functionality*.
   - **App activity, Other actions**: collected, not shared, optional (only when signed in), for *App functionality*:
     the recitations, plans, wird and bookmarks kept with the account on the server.
   - **Device or other IDs**: collected, not shared, for *Analytics*: a random id the app makes for the install (not

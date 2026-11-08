@@ -2419,6 +2419,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لاحقًا'**
   String get updateLater;
+
+  /// No description provided for @countryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البلد'**
+  String get countryLabel;
+
+  /// No description provided for @countrySearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن بلد'**
+  String get countrySearch;
 }
 
 class _AppLocalizationsDelegate

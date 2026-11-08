@@ -5,6 +5,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../data/countries.dart';
 import '../data/library.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
@@ -164,8 +165,109 @@ class AboutYou extends StatelessWidget {
             ('over_50', t.ageOver50),
           ]),
           choice(t.tajweedLabel, 'tajweed', [('knows', t.tajweedKnows), ('unknown', t.tajweedUnknown)]),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(children: [
+              Expanded(child: Text(t.countryLabel, style: TextStyle(fontSize: 14, color: c.text))),
+              InkWell(
+                onTap: () => _pickCountry(context, details['country']),
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(_countryText(t, Localizations.localeOf(context).languageCode, details['country']),
+                        style: TextStyle(fontSize: 14, color: c.primaryText, fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 4),
+                    Icon(Icons.arrow_drop_down_rounded, color: c.soft),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
         ]);
       },
+    );
+  }
+}
+
+/// The country as shown: its flag and name, or "not said".
+String _countryText(AppLocalizations t, String lang, String? code) {
+  final name = code == null ? null : countryName(code, lang);
+  return name == null ? t.notSaid : '${flagOf(code!)}  $name';
+}
+
+/// Every country (Algeria first), to search and pick one, or "not said".
+Future<void> _pickCountry(BuildContext context, String? current) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _CountryPicker(current: current),
+    );
+
+class _CountryPicker extends StatefulWidget {
+  final String? current;
+  const _CountryPicker({required this.current});
+
+  @override
+  State<_CountryPicker> createState() => _CountryPickerState();
+}
+
+class _CountryPickerState extends State<_CountryPicker> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final r = context.talqin.recordings;
+    final lang = Localizations.localeOf(context).languageCode;
+    final q = _q.trim().toLowerCase();
+    bool matches(String code, String ar, String en) =>
+        q.isEmpty || ar.contains(q) || en.toLowerCase().contains(q) || code.toLowerCase() == q;
+    final shown = [
+      for (final (code, ar, en) in countries)
+        if (matches(code, ar, en)) (code, lang == 'ar' ? ar : en),
+    ];
+    void pick(String? code) {
+      r.setDetail('country', code);
+      Navigator.pop(context);
+    }
+
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.8,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: TextField(
+            autofocus: false,
+            onChanged: (v) => setState(() => _q = v),
+            decoration: InputDecoration(
+              hintText: t.countrySearch,
+              prefixIcon: const Icon(Icons.search_rounded),
+              isDense: true,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView(padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom), children: [
+            if (q.isEmpty)
+              ListTile(
+                leading: Icon(Icons.public_off_rounded, color: c.soft),
+                title: Text(t.notSaid, style: TextStyle(color: c.text)),
+                trailing: widget.current == null ? Icon(Icons.check_rounded, color: c.primary) : null,
+                onTap: () => pick(null),
+              ),
+            for (final (code, name) in shown)
+              ListTile(
+                leading: Text(flagOf(code), style: const TextStyle(fontSize: 24)),
+                title: Text(name, style: TextStyle(color: c.text)),
+                trailing: code == widget.current ? Icon(Icons.check_rounded, color: c.primary) : null,
+                onTap: () => pick(code),
+              ),
+          ]),
+        ),
+      ]),
     );
   }
 }

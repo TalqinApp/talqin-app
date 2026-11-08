@@ -1484,4 +1484,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateLater => 'لاحقًا';
+
+  @override
+  String get countryLabel => 'البلد';
+
+  @override
+  String get countrySearch => 'ابحث عن بلد';
 }

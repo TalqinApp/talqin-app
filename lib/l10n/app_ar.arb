@@ -792,5 +792,7 @@
   "updateTitle": "إصدار جديد من تلقين",
   "updateWhatsNew": "ما الجديد",
   "updateNow": "حدّث الآن",
-  "updateLater": "لاحقًا"
+  "updateLater": "لاحقًا",
+  "countryLabel": "البلد",
+  "countrySearch": "ابحث عن بلد"
 }

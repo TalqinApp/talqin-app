@@ -386,5 +386,7 @@
   "updateTitle": "A new version of Talqin",
   "updateWhatsNew": "What's new",
   "updateNow": "Update",
-  "updateLater": "Later"
+  "updateLater": "Later",
+  "countryLabel": "Country",
+  "countrySearch": "Search for a country"
 }
