@@ -1444,4 +1444,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiNoteIcon => 'عن كشف الأخطاء';
+
+  @override
+  String get streakGuestHelp =>
+      'اتلُ كل يوم، وتُحسب لك أيام مواظبتك ووقت تلاوتك';
+
+  @override
+  String get accountFree => 'مجاني';
+
+  @override
+  String licensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ترخيص',
+      many: '$count ترخيصًا',
+      few: '$count تراخيص',
+      two: 'ترخيصان',
+      one: 'ترخيص واحد',
+    );
+    return '$_temp0';
+  }
 }

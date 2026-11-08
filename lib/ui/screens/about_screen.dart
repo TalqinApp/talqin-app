@@ -1,6 +1,7 @@
 // About the app: its name and version, the riwayah, following on this device, and the licenses (the fonts', the
-// drawing's, the software's: Flutter's licenses page, with main.dart's additions).
+// drawing's, the software's: licenses_screen.dart).
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
@@ -45,12 +46,7 @@ class AboutScreen extends StatelessWidget {
             const _Device(),
             const SizedBox(height: 14),
             SoftCard(
-              onTap: () => showLicensePage(
-                context: context,
-                applicationName: t.appName,
-                applicationVersion: appVersion,
-                applicationIcon: const Padding(padding: EdgeInsets.all(12), child: LogoTile(size: 56)),
-              ),
+              onTap: () => context.push('/settings/about/licenses'),
               child: Row(children: [
                 Icon(Icons.description_outlined, color: c.primary),
                 const SizedBox(width: 12),

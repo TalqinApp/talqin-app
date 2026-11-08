@@ -16,6 +16,7 @@ import 'ui/screens/achievements_screen.dart';
 import 'ui/screens/account_screen.dart';
 import 'ui/screens/find_screen.dart';
 import 'ui/screens/home_screen.dart';
+import 'ui/screens/licenses_screen.dart';
 import 'ui/screens/lesson_screen.dart';
 import 'ui/screens/new_plan_screen.dart';
 import 'ui/screens/plans_screen.dart';
@@ -122,7 +123,13 @@ final router = GoRouter(
         ]),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
-          GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen())),
+          GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen()), routes: [
+            GoRoute(path: 'licenses', pageBuilder: (_, s) => _page(s, const LicensesScreen()), routes: [
+              GoRoute(
+                  path: ':package',
+                  pageBuilder: (_, s) => _page(s, LicenseScreen(name: s.pathParameters['package'] ?? ''))),
+            ]),
+          ]),
         ]),
       ],
     ),

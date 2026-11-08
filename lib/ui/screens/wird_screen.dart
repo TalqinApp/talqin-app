@@ -293,7 +293,12 @@ class WirdCard extends StatelessWidget {
       listenable: Listenable.merge([s.account, s.wird, s.activity]),
       builder: (context, _) {
         final g = s.wird.goal, st = s.wird.stats;
-        if (!s.account.signedIn || st == null) return const SizedBox.shrink();
+        if (!s.account.signedIn) {
+          // a guest: what a wird is, and the account page (a wird needs one)
+          return StartCard(
+              icon: Icons.flag_rounded, title: t.wirdPick, subtitle: t.wirdPickHelp, onTap: () => context.push('/account'));
+        }
+        if (st == null) return const SizedBox.shrink();
         final day = st.day(st.today);
         final done = g != null && g.met(day);
         return Padding(

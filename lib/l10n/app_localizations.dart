@@ -2365,6 +2365,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عن كشف الأخطاء'**
   String get aiNoteIcon;
+
+  /// No description provided for @streakGuestHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ كل يوم، وتُحسب لك أيام مواظبتك ووقت تلاوتك'**
+  String get streakGuestHelp;
+
+  /// No description provided for @accountFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجاني'**
+  String get accountFree;
+
+  /// No description provided for @licensesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ترخيص واحد} =2{ترخيصان} few{{count} تراخيص} many{{count} ترخيصًا} other{{count} ترخيص}}'**
+  String licensesCount(int count);
 }
 
 class _AppLocalizationsDelegate

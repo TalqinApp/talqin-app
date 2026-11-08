@@ -573,6 +573,29 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 ),
               ),
             ),
+            // full screen: a thin strip with the small button out of it, above the page (never over its text)
+            if (_full)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 2),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Material(
+                    color: c.card.withValues(alpha: 0.85),
+                    shape: CircleBorder(side: BorderSide(color: c.line)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: _leaveFull,
+                      child: Tooltip(
+                        message: t.fullscreenExit,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Icon(Icons.fullscreen_exit_rounded, size: 17, color: c.soft),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (!_full || r.busy)
               _Banners(
                 r: r,
@@ -589,23 +612,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
                   ),
                 ),
-                if (_full)
-                  PositionedDirectional(
-                    top: 6,
-                    end: 6,
-                    child: Material(
-                      color: c.card.withValues(alpha: 0.85),
-                      shape: CircleBorder(side: BorderSide(color: c.line)),
-                      clipBehavior: Clip.antiAlias,
-                      child: IconButton(
-                        tooltip: t.fullscreenExit,
-                        onPressed: _leaveFull,
-                        iconSize: 20,
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(Icons.fullscreen_exit_rounded, color: c.soft),
-                      ),
-                    ),
-                  ),
               ]),
             ),
             if (s.player.active && !_full) _Playing(player: s.player),

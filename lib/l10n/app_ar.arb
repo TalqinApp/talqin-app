@@ -776,5 +776,15 @@
   "aiNoteTitle": "تنبيه",
   "aiNoteDontShow": "لا تُظهر هذا التنبيه مرة أخرى",
   "aiNoteOk": "حسنًا",
-  "aiNoteIcon": "عن كشف الأخطاء"
+  "aiNoteIcon": "عن كشف الأخطاء",
+  "streakGuestHelp": "اتلُ كل يوم، وتُحسب لك أيام مواظبتك ووقت تلاوتك",
+  "accountFree": "مجاني",
+  "licensesCount": "{count, plural, =1{ترخيص واحد} =2{ترخيصان} few{{count} تراخيص} many{{count} ترخيصًا} other{{count} ترخيص}}",
+  "@licensesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

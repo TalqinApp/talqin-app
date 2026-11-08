@@ -377,5 +377,8 @@
   "aiNoteTitle": "Please note",
   "aiNoteDontShow": "Don't show this again",
   "aiNoteOk": "OK",
-  "aiNoteIcon": "About finding mistakes"
+  "aiNoteIcon": "About finding mistakes",
+  "streakGuestHelp": "Recite every day: your days in a row and today's reciting time",
+  "accountFree": "Free",
+  "licensesCount": "{count, plural, =1{1 license} other{{count} licenses}}"
 }

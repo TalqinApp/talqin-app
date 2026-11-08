@@ -261,7 +261,12 @@ class PlanCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([s.account, s.plans]),
       builder: (context, _) {
-        if (!s.account.signedIn || s.library.index == null) return const SizedBox.shrink();
+        if (s.library.index == null) return const SizedBox.shrink();
+        if (!s.account.signedIn) {
+          // a guest: what a plan is, and the account page (plans need one)
+          return StartCard(
+              icon: Icons.school_rounded, title: t.planStart, subtitle: t.planStartHelp, onTap: () => context.push('/account'));
+        }
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;
         final due = plans.fold(0, (n, p) => n + p.due(today).length);

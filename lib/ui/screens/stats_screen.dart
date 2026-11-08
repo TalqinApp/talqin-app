@@ -127,7 +127,16 @@ class StatsSummary extends StatelessWidget {
       listenable: Listenable.merge([s.account, s.activity]),
       builder: (context, _) {
         final index = s.library.index;
-        final Stats? st = s.account.signedIn && index != null ? s.activity.stats(index, s.library.riwayah) : null;
+        if (!s.account.signedIn) {
+          // a guest: the streak to come, and the account page (recitations are counted with one)
+          return StartCard(
+              icon: Icons.local_fire_department_rounded,
+              title: t.streakDays(0),
+              subtitle: t.streakGuestHelp,
+              bottom: 0,
+              onTap: () => context.push('/account'));
+        }
+        final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
         final lit = (st?.streak ?? 0) > 0;
         return SoftCard(
           onTap: () => context.push(st == null ? '/account' : '/stats'),

@@ -53,6 +53,16 @@ class AccountScreen extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     return [
+      // an account costs nothing: said where it is seen first
+      Center(
+        child: Pill(
+          background: c.primarySoft,
+          foreground: c.primaryText,
+          leading: const Icon(Icons.verified_rounded),
+          child: Text(t.accountFree, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+        ),
+      ),
+      const SizedBox(height: 10),
       Text(t.accountKeepTitle,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22, color: c.text)),

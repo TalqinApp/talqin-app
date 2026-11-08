@@ -1417,4 +1417,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiNoteIcon => 'About finding mistakes';
+
+  @override
+  String get streakGuestHelp =>
+      'Recite every day: your days in a row and today\'s reciting time';
+
+  @override
+  String get accountFree => 'Free';
+
+  @override
+  String licensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count licenses',
+      one: '1 license',
+    );
+    return '$_temp0';
+  }
 }

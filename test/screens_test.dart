@@ -30,6 +30,7 @@ import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -97,6 +98,7 @@ void main() {
       await _font('MaterialIcons', ['$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
     });
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    addAppLicenses(); // as main.dart does
     tester.view.physicalSize = const Size(1080, 2340); // 360 x 780, a common Android phone
     tester.view.devicePixelRatio = 3;
     tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
@@ -332,6 +334,15 @@ void main() {
       router.go('/settings/about');
       await tester.pump(const Duration(seconds: 1));
       await take('09_about_$tag');
+      // the licenses: the packages, fonts, drawing and runtimes, then one of them
+      router.go('/settings/about/licenses');
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500))); // read from the assets
+      await tester.pump(const Duration(seconds: 1));
+      await take('09b_licenses_$tag');
+      expect(find.text('Almarai (font)'), findsOneWidget);
+      router.go('/settings/about/licenses/${Uri.encodeComponent('KFGQPC Uthmanic Script Warsh (Mushaf font)')}');
+      await tester.pump(const Duration(seconds: 1));
+      await take('09c_license_$tag');
 
       // the account: signed out (Google's button), then signed in (on the dashboard and in the settings too)
       s.account.debugAvailable = true;
