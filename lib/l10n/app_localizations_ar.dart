@@ -1472,4 +1472,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get lessonNoMistakes =>
       'لا يكشف تلقين أخطاءك هنا بعد، بل يتابع موضعك فقط. قريبًا إن شاء الله.';
+
+  @override
+  String get updateTitle => 'إصدار جديد من تلقين';
+
+  @override
+  String get updateWhatsNew => 'ما الجديد';
+
+  @override
+  String get updateNow => 'حدّث الآن';
+
+  @override
+  String get updateLater => 'لاحقًا';
 }

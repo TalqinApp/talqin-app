@@ -2395,6 +2395,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يكشف تلقين أخطاءك هنا بعد، بل يتابع موضعك فقط. قريبًا إن شاء الله.'**
   String get lessonNoMistakes;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار جديد من تلقين'**
+  String get updateTitle;
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الجديد'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث الآن'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get updateLater;
 }
 
 class _AppLocalizationsDelegate

@@ -1442,4 +1442,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lessonNoMistakes =>
       'Talqin doesn\'t find your mistakes here yet: it only follows where you are. Coming soon, in shaa Allah.';
+
+  @override
+  String get updateTitle => 'A new version of Talqin';
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateLater => 'Later';
 }

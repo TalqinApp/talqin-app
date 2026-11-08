@@ -22,6 +22,7 @@ import 'package:talqin/data/api.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
+import 'package:talqin/data/updates.dart';
 import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
@@ -238,6 +239,18 @@ void main() {
       s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: shown from its start
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
+      if (s.update.value == null) {
+        // a newer version announced (once each time the app opens): told over the dashboard
+        s.update.value = const Release('1.2.0', {'ar': 'أضفنا الإشارات المرجعية وملء الشاشة، وأصلحنا أخطاء.', 'en': 'Bookmarks and full screen, and fixes.'}, {
+          'ar': ['الإشارات المرجعية للآيات والصفحات', 'وضع ملء الشاشة', 'تحسينات في المتابعة'],
+          'en': ['Bookmarks for ayahs and pages', 'Full screen', 'Better following'],
+        }, 'https://play.google.com/store/apps/details?id=app.talqin.mobile');
+        await tester.pump(const Duration(milliseconds: 500));
+        await take('01i_update_$tag');
+        expect(find.byType(AlertDialog), findsOneWidget);
+        Navigator.of(tester.element(find.byType(AlertDialog))).pop();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
 
       router.go('/start/memorize');
       await tester.pump(const Duration(seconds: 1));

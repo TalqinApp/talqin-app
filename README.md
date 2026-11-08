@@ -104,6 +104,10 @@ For testing on a phone:
   phone, the browser's full screen on the web: `lib/platform/fullscreen.dart`), the search and the settings. The
   dashboard's "continue" opens wherever the reader last was: a page turned to, the reciter's word, or their own
   recitation's next word. With the text hidden, what was recited stays shown when reciting starts again.
+- A newer version (`updates.dart`, `update_sheet.dart`): at each start the app asks backend.talqin.app
+  (`/api/app/latest/`, the dashboard's "تحديثات التطبيق" page) for the newest active release; when it is newer than
+  `appVersion` (settings.dart: raise it with pubspec.yaml's version), the dashboard shows its message and what it
+  brings, with a button to the store. Not in the browser (always the newest).
 - `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
   what came back. While the model loads (or downloads), the server follows, and the phone takes over at the next
   pause, starting in the quiet after the server's last phrase; with no server then, the reader waits for the model. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background

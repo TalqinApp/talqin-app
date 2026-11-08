@@ -21,6 +21,7 @@ import 'data/reminders.dart';
 import 'data/settings.dart';
 import 'data/surah_names.dart';
 import 'data/sync.dart';
+import 'data/updates.dart';
 import 'data/wird.dart';
 import 'recite/ear.dart';
 import 'recite/listen.dart';
@@ -42,6 +43,7 @@ class Services {
   final Recordings recordings;
   final DeviceReport devices; // this device and how it follows, for the statistics
   final Bookmarks bookmarks; // the ayahs and pages the reader marked
+  final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
       this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks)
@@ -116,6 +118,7 @@ class Services {
     });
     if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
     devices.start();
+    findUpdate().then((r) => update.value = r); // each time the app opens (not in the browser)
     _api = settings.api;
     library.addListener(_prepareEar);
     settings.addListener(_onSettings);
