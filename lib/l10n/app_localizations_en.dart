@@ -1435,4 +1435,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moreRiwayatSoon => 'More riwayat are coming, in shaa Allah';
 }

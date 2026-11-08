@@ -216,13 +216,20 @@ void main() {
       await take('01f_bookmarks_$tag');
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await tester.pump(const Duration(milliseconds: 500));
-      // full screen: only the page, and a small button out of it
+      // full screen: only the page, and a small button out of it; a page turned there is still the one shown after
       await tester.tap(find.byIcon(Icons.fullscreen_rounded));
       await take('01g_fullscreen_$tag');
       expect(find.byType(MicButton), findsNothing);
+      await tester.drag(find.byType(PageView), const Offset(500, 0));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final turnedTo = tester.widget<PageView>(find.byType(PageView)).controller!.page!.round();
+      expect(turnedTo, isNot(index.pageOf(ikhlas) - 1));
       await tester.tap(find.byIcon(Icons.fullscreen_exit_rounded));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(MicButton), findsOneWidget);
+      expect(tester.widget<PageView>(find.byType(PageView)).controller!.page!.round(), turnedTo);
       router.go('/');
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the Quran page closes (keeping its place) first

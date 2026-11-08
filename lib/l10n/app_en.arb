@@ -380,5 +380,6 @@
   "aiNoteIcon": "About finding mistakes",
   "streakGuestHelp": "Recite every day: your days in a row and today's reciting time",
   "accountFree": "Free",
-  "licensesCount": "{count, plural, =1{1 license} other{{count} licenses}}"
+  "licensesCount": "{count, plural, =1{1 license} other{{count} licenses}}",
+  "moreRiwayatSoon": "More riwayat are coming, in shaa Allah"
 }

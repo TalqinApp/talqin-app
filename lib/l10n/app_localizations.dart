@@ -2383,6 +2383,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{ترخيص واحد} =2{ترخيصان} few{{count} تراخيص} many{{count} ترخيصًا} other{{count} ترخيص}}'**
   String licensesCount(int count);
+
+  /// No description provided for @moreRiwayatSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'روايات أخرى قادمة إن شاء الله'**
+  String get moreRiwayatSoon;
 }
 
 class _AppLocalizationsDelegate

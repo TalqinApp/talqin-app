@@ -115,8 +115,23 @@ class _Account extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(a.signedIn ? (name.isNotEmpty ? name : a.email ?? '') : t.signIn,
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.text)),
+                Row(children: [
+                  Flexible(
+                    child: Text(a.signedIn ? (name.isNotEmpty ? name : a.email ?? '') : t.signIn,
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.text)),
+                  ),
+                  if (!a.signedIn) ...[
+                    // an account costs nothing
+                    const SizedBox(width: 8),
+                    Pill(
+                      background: c.primarySoft,
+                      foreground: c.primaryText,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      leading: const Icon(Icons.verified_rounded),
+                      child: Text(t.accountFree, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                    ),
+                  ],
+                ]),
                 Text(a.signedIn ? a.email ?? t.accountSignedInWith : t.signInHelp,
                     style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
               ]),

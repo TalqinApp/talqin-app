@@ -574,8 +574,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               ),
             ),
             // full screen: a thin strip with the small button out of it, above the page (never over its text)
+            // each part keyed: as they come and go together (full screen), the page view stays the same one, on its page
             if (_full)
               Padding(
+                key: const ValueKey('full-strip'),
                 padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 2),
                 child: Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -597,14 +599,18 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 ),
               ),
             if (!_full || r.busy)
-              _Banners(
-                r: r,
-                guess: _guess,
-                showFound: _showFound,
-                // no server to check the words: follow from the same place instead
-                onFollowInstead: () => _setMistakes(false),
+              KeyedSubtree(
+                key: const ValueKey('banners'),
+                child: _Banners(
+                  r: r,
+                  guess: _guess,
+                  showFound: _showFound,
+                  // no server to check the words: follow from the same place instead
+                  onFollowInstead: () => _setMistakes(false),
+                ),
               ),
             Expanded(
+              key: const ValueKey('pages'),
               child: Stack(children: [
                 Positioned.fill(
                   child: AnimatedSwitcher(
@@ -614,9 +620,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 ),
               ]),
             ),
-            if (s.player.active && !_full) _Playing(player: s.player),
+            if (s.player.active && !_full) KeyedSubtree(key: const ValueKey('playing'), child: _Playing(player: s.player)),
             if (!_full || r.busy) // full screen: the microphone only while reciting
               _Dock(
+                key: const ValueKey('dock'),
                 r: r,
                 mode: _mode,
                 mistakes: _mistakes,
@@ -872,7 +879,8 @@ class _Dock extends StatelessWidget {
   final bool peek; // the text is hidden: say that a tap shows a word
   final VoidCallback onMistakes, onHide, onMic, onResult, onAiNote;
   const _Dock(
-      {required this.r,
+      {super.key,
+      required this.r,
       required this.mode,
       required this.mistakes,
       required this.hide,

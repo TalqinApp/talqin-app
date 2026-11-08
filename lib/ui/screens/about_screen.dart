@@ -38,8 +38,11 @@ class AboutScreen extends StatelessWidget {
                 Icon(Icons.menu_book_rounded, color: c.primary),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(info?.name ?? '—',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(info?.name ?? '—', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                    const SizedBox(height: 2),
+                    Text(t.moreRiwayatSoon, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                  ]),
                 ),
               ]),
             ),
