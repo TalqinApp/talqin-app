@@ -126,8 +126,7 @@ random id for the install.
     be followed (not kept). When the team publishes the open dataset (only the recordings whose readers agreed,
     anonymously), mark Audio as *shared* too.
   - **Personal info, Other info** (optional, only if the reader gives it): sex, age range, knowing tajweed and
-    country (Algeria unless they choose another or "not said"), sent with shared recitations; for *App
-    functionality*.
+    country, sent with shared recitations; for *App functionality*.
   - **App activity, Other actions**: collected, not shared, optional (only when signed in), for *App functionality*:
     the recitations, plans, wird and bookmarks kept with the account on the server.
   - **Device or other IDs**: collected, not shared, for *Analytics*: a random id the app makes for the install (not

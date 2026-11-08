@@ -397,9 +397,9 @@ void main() {
 
       await tapInSheet('شارك تلاواتي', 'Share my recitations');
       expect(s.recordings.sharing, isTrue);
-      await take('10a2_share_about_you_$tag'); // then about them (each optional; the country: Algeria at first)
+      await take('10a2_share_about_you_$tag'); // then about them (each optional, none chosen for them)
       if (lang == 'ar') {
-        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.textContaining('الجزائر')));
+        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('البلد')));
         await take('10a2b_country_$tag'); // every country, to search
         Navigator.of(tester.element(find.text('ابحث عن بلد'))).pop();
         await tester.pump(const Duration(milliseconds: 500));

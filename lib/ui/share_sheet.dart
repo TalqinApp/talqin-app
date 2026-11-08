@@ -167,22 +167,20 @@ class AboutYou extends StatelessWidget {
           choice(t.tajweedLabel, 'tajweed', [('knows', t.tajweedKnows), ('unknown', t.tajweedUnknown)]),
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Row(children: [
-              Expanded(child: Text(t.countryLabel, style: TextStyle(fontSize: 14, color: c.text))),
-              InkWell(
-                onTap: () => _pickCountry(context, details['country']),
-                borderRadius: BorderRadius.circular(14),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(_countryText(t, Localizations.localeOf(context).languageCode, details['country']),
-                        style: TextStyle(fontSize: 14, color: c.primaryText, fontWeight: FontWeight.w700)),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_drop_down_rounded, color: c.soft),
-                  ]),
-                ),
+            child: InkWell(
+              onTap: () => _pickCountry(context, details['country']),
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(children: [
+                  Expanded(child: Text(t.countryLabel, style: TextStyle(fontSize: 14, color: c.text))),
+                  Text(_countryText(t, Localizations.localeOf(context).languageCode, details['country']),
+                      style: TextStyle(fontSize: 14, color: c.primaryText, fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 4),
+                  Icon(Icons.arrow_drop_down_rounded, color: c.soft),
+                ]),
               ),
-            ]),
+            ),
           ),
         ]);
       },
@@ -196,7 +194,7 @@ String _countryText(AppLocalizations t, String lang, String? code) {
   return name == null ? t.notSaid : '${flagOf(code!)}  $name';
 }
 
-/// Every country (Algeria first), to search and pick one, or "not said".
+/// Every country (Algeria first, not chosen for them), to search and pick one, or "not said".
 Future<void> _pickCountry(BuildContext context, String? current) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

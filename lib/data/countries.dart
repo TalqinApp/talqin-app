@@ -1,8 +1,6 @@
 // The countries a reader can say they are from, with their shared recitations (recordings.dart): ISO 3166-1 codes
-// with their names in Arabic and English (CLDR's, generated with Babel), Palestine by its name, Algeria first (the
-// default), the others by their Arabic names.
-
-const defaultCountry = 'DZ';
+// with their names in Arabic and English (CLDR's, generated with Babel), Palestine by its name, Algeria first (where
+// most readers are; never chosen for them), the others by their Arabic names.
 
 const countries = <(String, String, String)>[
   ('DZ', 'الجزائر', 'Algeria'),

@@ -20,7 +20,6 @@ import '../recite/recitation.dart' show Tracking;
 import 'account.dart';
 import 'activity.dart';
 import 'api.dart';
-import 'countries.dart' show defaultCountry;
 import 'settings.dart';
 
 const maxPartS = 10 * 60.0; // seconds of audio in one part (the server takes up to 12 minutes)
@@ -239,12 +238,8 @@ class Recordings extends ChangeNotifier {
   }
 
   /// What the reader chose to say about themselves (sex: M, F; age: under_18, 18_25, 26_35, 36_50, over_50;
-  /// tajweed: knows, unknown; country: its ISO code, Algeria until they say otherwise), sent with each recording.
-  Map<String, String> get details {
-    final d = _said();
-    d.putIfAbsent('country', () => defaultCountry);
-    return d..removeWhere((_, v) => v.isEmpty); // the country "not said": kept as '', sent as nothing
-  }
+  /// tajweed: knows, unknown; country: its ISO code), sent with each recording. Nothing until they choose.
+  Map<String, String> get details => _said()..removeWhere((_, v) => v.isEmpty);
 
   Map<String, String> _said() {
     final json = settings.readerOf(_who);
@@ -259,13 +254,7 @@ class Recordings extends ChangeNotifier {
   /// One of them said, or (null) not said.
   void setDetail(String key, String? value) {
     final d = _said();
-    if (value != null) {
-      d[key] = value;
-    } else if (key == 'country') {
-      d[key] = ''; // not said (else Algeria, the default, again)
-    } else {
-      d.remove(key);
-    }
+    value == null ? d.remove(key) : d[key] = value;
     settings.setReaderOf(_who, d.isEmpty ? null : jsonEncode(d));
     notifyListeners();
   }

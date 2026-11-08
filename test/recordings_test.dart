@@ -149,7 +149,7 @@ void main() {
       expect(meta['mode'], 'follow');
       expect(meta['tracking'], 'device');
       expect(meta['app'], appVersion);
-      expect(meta['reader'], {'sex': 'F', 'age': '26_35', 'country': 'DZ'}); // Algeria, until they say otherwise
+      expect(meta['reader'], {'sex': 'F', 'age': '26_35'}); // only what they chose
       expect([for (final p in meta['pieces'] as List) (p['t0'], p['w0'], p['w1'])], [(1.0, 10, 14), (6.5, 15, 18)]); // from the part's start
       expect(bytes, 44 + (12.5 - 1) * sr * 2); // 1 s before the first phrase to 1.5 s after the last
       expect(server.got[2].$2['pieces'][0]['t0'], 1.0);
@@ -157,14 +157,12 @@ void main() {
       expect(server.got.length, 3); // each once
     });
 
-    test('the country: Algeria until they say another, or that they would rather not say', () async {
-      expect(r.details['country'], 'DZ');
+    test('the country: none until they choose one (never Algeria for them), and not said again', () async {
+      expect(r.details.containsKey('country'), isFalse);
       r.setDetail('country', 'MA');
       expect(r.details['country'], 'MA');
-      r.setDetail('country', null); // not said: not sent, and not Algeria again
+      r.setDetail('country', null);
       expect(r.details.containsKey('country'), isFalse);
-      r.setDetail('sex', 'F');
-      expect(r.details, {'sex': 'F'});
     });
 
     test('a part the server refuses goes; when it is away, they wait', () async {
@@ -201,7 +199,7 @@ void main() {
       r.setDetail('tajweed', 'knows');
       await r.forget('debug');
       expect(r.sharing, isNull);
-      expect(r.details, {'country': 'DZ'}); // what they said, gone: the default again
+      expect(r.details, isEmpty);
       expect(Directory('${dir.path}/debug').existsSync(), isFalse);
     });
   });
@@ -244,12 +242,12 @@ void main() {
       final (_, meta, _, whose) = server.got.single;
       expect(whose, 'guest ${settings.deviceId}');
       expect(meta['device'], settings.deviceId);
-      expect(meta['reader'], {'sex': 'M', 'country': 'DZ'});
+      expect(meta['reader'], {'sex': 'M'});
       expect(r.sharedAny, isTrue);
 
       signIn();
       expect(r.sharing, isTrue); // not asked again
-      expect(r.details, {'sex': 'M', 'country': 'DZ'});
+      expect(r.details, {'sex': 'M'});
       await recite();
       await r.send();
       expect(server.got.map((g) => g.$4), ['guest ${settings.deviceId}', 'reader']);
