@@ -199,7 +199,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         title: widget.review != null ? t.reviewDone(title) : t.lessonDone(title),
         stars: _stars,
         points: s.plans.points(stats) - before,
-        badges: badges);
+        badges: badges,
+        note: t.lessonNoMistakes); // it only follows, for now
     if (mounted) context.pop();
   }
 
@@ -260,6 +261,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     },
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+                if (step == _Step.recite) ...[
+                  // reciting from memory (a lesson or a review): only followed, mistakes are not found yet
+                  const SizedBox(height: 12),
+                  Note(kind: NoteKind.info, child: Text(t.lessonNoMistakes)),
+                ],
                 if (step == _Step.listen && _player.error != null) ...[
                   const SizedBox(height: 12),
                   Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),

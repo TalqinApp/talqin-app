@@ -1468,4 +1468,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreRiwayatSoon => 'روايات أخرى قادمة إن شاء الله';
+
+  @override
+  String get lessonNoMistakes =>
+      'لا يكشف تلقين أخطاءك هنا بعد، بل يتابع موضعك فقط. قريبًا إن شاء الله.';
 }

@@ -381,5 +381,6 @@
   "streakGuestHelp": "Recite every day: your days in a row and today's reciting time",
   "accountFree": "Free",
   "licensesCount": "{count, plural, =1{1 license} other{{count} licenses}}",
-  "moreRiwayatSoon": "More riwayat are coming, in shaa Allah"
+  "moreRiwayatSoon": "More riwayat are coming, in shaa Allah",
+  "lessonNoMistakes": "Talqin doesn't find your mistakes here yet: it only follows where you are. Coming soon, in shaa Allah."
 }

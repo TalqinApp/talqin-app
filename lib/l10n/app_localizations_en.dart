@@ -1438,4 +1438,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreRiwayatSoon => 'More riwayat are coming, in shaa Allah';
+
+  @override
+  String get lessonNoMistakes =>
+      'Talqin doesn\'t find your mistakes here yet: it only follows where you are. Coming soon, in shaa Allah.';
 }

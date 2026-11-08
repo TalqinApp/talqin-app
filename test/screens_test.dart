@@ -26,6 +26,7 @@ import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
+import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/badges.dart';
@@ -462,7 +463,11 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('13f_achievements_$tag');
       celebrate(tester.element(find.byType(Scaffold).last),
-          title: lang == 'ar' ? 'حفظت سورة الإخلاص' : 'You learned Al-Ikhlas', stars: 2, points: 35, badges: ['first_lesson']);
+          title: lang == 'ar' ? 'حفظت سورة الإخلاص' : 'You learned Al-Ikhlas',
+          stars: 2,
+          points: 35,
+          badges: ['first_lesson'],
+          note: AppLocalizations.of(tester.element(find.byType(Scaffold).last)).lessonNoMistakes); // as a lesson does
       await tester.pump(const Duration(milliseconds: 1500));
       await take('13g_celebrate_$tag');
       Navigator.of(tester.element(find.byType(Dialog))).pop();

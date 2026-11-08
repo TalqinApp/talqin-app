@@ -2389,6 +2389,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'روايات أخرى قادمة إن شاء الله'**
   String get moreRiwayatSoon;
+
+  /// No description provided for @lessonNoMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يكشف تلقين أخطاءك هنا بعد، بل يتابع موضعك فقط. قريبًا إن شاء الله.'**
+  String get lessonNoMistakes;
 }
 
 class _AppLocalizationsDelegate

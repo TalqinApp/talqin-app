@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 
 IconData badgeIcon(String id) => switch (id) {
       'first_lesson' => Icons.school_rounded,
@@ -76,19 +77,25 @@ class BadgeIcon extends StatelessWidget {
   }
 }
 
-/// A lesson or a review done: [stars] (0 to 3), the [points] it brought, the [badges] it earned.
+/// A lesson or a review done: [stars] (0 to 3), the [points] it brought, the [badges] it earned, and a [note] under.
 Future<void> celebrate(BuildContext context,
-        {required String title, required int stars, required int points, List<String> badges = const []}) =>
+        {required String title,
+        required int stars,
+        required int points,
+        List<String> badges = const [],
+        String? note}) =>
     showDialog<void>(
       context: context,
-      builder: (_) => _Celebration(title: title, stars: stars, points: points, badges: badges),
+      builder: (_) => _Celebration(title: title, stars: stars, points: points, badges: badges, note: note),
     );
 
 class _Celebration extends StatefulWidget {
   final String title;
   final int stars, points;
   final List<String> badges;
-  const _Celebration({required this.title, required this.stars, required this.points, required this.badges});
+  final String? note;
+  const _Celebration(
+      {required this.title, required this.stars, required this.points, required this.badges, required this.note});
 
   @override
   State<_Celebration> createState() => _CelebrationState();
@@ -158,6 +165,13 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
                 ]),
               ),
             ]),
+          ],
+          if (widget.note != null) ...[
+            const SizedBox(height: 14),
+            Note(
+              kind: NoteKind.info,
+              child: Text(widget.note!, style: const TextStyle(fontSize: 12.5, height: 1.5)),
+            ),
           ],
           const SizedBox(height: 18),
           SizedBox(
