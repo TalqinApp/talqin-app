@@ -238,9 +238,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the microphone and start reciting: the text shows here.';
 
   @override
-  String get backToPlace => 'Back to where you are';
-
-  @override
   String get hideText => 'Hide the text';
 
   @override
@@ -508,25 +505,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get credits => 'Credits';
+  String get aboutSubtitle => 'Version, riwayah, licenses';
 
   @override
-  String get aboutSubtitle => 'Version, riwayah, credits';
+  String get licenses => 'Licenses';
 
   @override
-  String get creditMushafFont =>
-      'Mushaf font: King Fahd Glorious Quran Printing Complex';
-
-  @override
-  String get creditAlmarai => 'Almarai font, from Google Fonts';
-
-  @override
-  String get creditBasmala =>
-      'Basmala drawing: “Bismillah.svg” by Frater5, Wikimedia Commons, CC BY-SA 3.0';
-
-  @override
-  String get creditSherpa =>
-      'sherpa-onnx by k2-fsa (Apache 2.0) with ONNX Runtime (MIT), to run the model on the device';
+  String get licensesHelp =>
+      'The fonts, the drawing and the open-source software Talqin uses';
 
   @override
   String get countsTitle => 'Heard so far';
@@ -1394,4 +1380,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAlsoSharedHelp =>
       'If you keep them, they stay to train Talqin without your name or email, and can no longer be deleted afterwards.';
+
+  @override
+  String get bookmarks => 'Bookmarks';
+
+  @override
+  String get bookmarkAyah => 'Bookmark this ayah';
+
+  @override
+  String get bookmarkedAyah => 'Bookmarked (tap to remove)';
+
+  @override
+  String get bookmarkPage => 'Bookmark this page';
+
+  @override
+  String get bookmarkedPage => 'This page is bookmarked (tap to remove)';
+
+  @override
+  String get bookmarksEmpty =>
+      'No bookmarks yet. Tap an ayah to bookmark it, or bookmark this page.';
+
+  @override
+  String get bookmarkDelete => 'Delete';
+
+  @override
+  String get fullscreen => 'Full screen';
+
+  @override
+  String get fullscreenExit => 'Exit full screen';
 }

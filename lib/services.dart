@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'data/account.dart';
 import 'data/activity.dart';
 import 'data/api.dart';
+import 'data/bookmarks.dart';
 import 'data/library.dart';
 import 'data/plans.dart';
 import 'data/devices.dart';
@@ -40,9 +41,10 @@ class Services {
   final Sync sync;
   final Recordings recordings;
   final DeviceReport devices; // this device and how it follows, for the statistics
+  final Bookmarks bookmarks; // the ayahs and pages the reader marked
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
-      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices)
+      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks)
       : player = ReciterPlayer(audio) {
     recitation.onSession = (session) {
       activity.add(session); // each recitation, kept for the signed-in reader
@@ -65,6 +67,7 @@ class Services {
       plans.forget(uid);
       sync.forget(uid);
       recordings.forget(uid);
+      bookmarks.forget(uid);
     };
   }
 
@@ -78,11 +81,13 @@ class Services {
     final rem = reminders ?? Reminders.off();
     final plans = Plans(a, dir: sub('plans'));
     final wird = Wird(settings, a, activity, library, rem);
+    final bookmarks = Bookmarks(a, dir: sub('bookmarks'));
     final copy = Sync(
         account: a,
         activity: activity,
         plans: plans,
         wird: wird,
+        bookmarks: bookmarks,
         server: HttpSyncServer(() => library.api),
         dir: sub('sync'),
         enabled: sync);
@@ -90,7 +95,7 @@ class Services {
         settings: settings, account: a, server: HttpRecordingsServer(() => library.api), dir: sub('recordings'));
     final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
     return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
-        copy, recordings, devices);
+        copy, recordings, devices, bookmarks);
   }
 
   static Future<Services> create() async {

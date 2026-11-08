@@ -238,9 +238,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط على الميكروفون وابدأ التلاوة، وسيظهر النص هنا.';
 
   @override
-  String get backToPlace => 'العودة إلى موضع التلاوة';
-
-  @override
   String get hideText => 'إخفاء النص';
 
   @override
@@ -504,25 +501,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get credits => 'شكر وتقدير';
+  String get aboutSubtitle => 'الإصدار، الرواية، التراخيص';
 
   @override
-  String get aboutSubtitle => 'الإصدار، الرواية، شكر وتقدير';
+  String get licenses => 'التراخيص';
 
   @override
-  String get creditMushafFont =>
-      'خط المصحف: مجمع الملك فهد لطباعة المصحف الشريف';
-
-  @override
-  String get creditAlmarai => 'خط المرعي، من خطوط Google';
-
-  @override
-  String get creditBasmala =>
-      'رسم البسملة: «Bismillah.svg» لـ Frater5، ويكيميديا كومنز، CC BY-SA 3.0';
-
-  @override
-  String get creditSherpa =>
-      'sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز';
+  String get licensesHelp =>
+      'الخطوط والرسم والبرمجيات مفتوحة المصدر التي يستعملها تلقين';
 
   @override
   String get countsTitle => 'ما سُمع حتى الآن';
@@ -1421,4 +1407,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get deleteAlsoSharedHelp =>
       'إن أبقيتها، تبقى لتدريب تلقين دون اسمك أو بريدك، ولا يمكن حذفها بعد ذلك.';
+
+  @override
+  String get bookmarks => 'الإشارات المرجعية';
+
+  @override
+  String get bookmarkAyah => 'ضع إشارة مرجعية على هذه الآية';
+
+  @override
+  String get bookmarkedAyah => 'عليها إشارة مرجعية (اضغط للإزالة)';
+
+  @override
+  String get bookmarkPage => 'ضع إشارة مرجعية على هذه الصفحة';
+
+  @override
+  String get bookmarkedPage => 'على هذه الصفحة إشارة مرجعية (اضغط للإزالة)';
+
+  @override
+  String get bookmarksEmpty =>
+      'لا إشارات بعد. اضغط على آية لتضع عليها إشارة، أو ضع إشارة على هذه الصفحة.';
+
+  @override
+  String get bookmarkDelete => 'حذف';
+
+  @override
+  String get fullscreen => 'ملء الشاشة';
+
+  @override
+  String get fullscreenExit => 'الخروج من ملء الشاشة';
 }

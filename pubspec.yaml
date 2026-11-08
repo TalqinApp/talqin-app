@@ -50,6 +50,7 @@ flutter:
   generate: true # the translations (lib/l10n/*.arb -> AppLocalizations)
   assets:
     - assets/riwayat/warsh/ # the Mushaf text, the Quran as sounds, the model's source: the app works with no server
+    - assets/licenses/ # the fonts', drawing's and runtimes' licenses (main.dart adds them to the licenses page)
   fonts:
     - family: Almarai # the app's text, as on talqin-web
       fonts:

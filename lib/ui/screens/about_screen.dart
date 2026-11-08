@@ -1,4 +1,5 @@
-// About the app: its name and version, the riwayah, following on this device, the credits, and the AI warning.
+// About the app: its name and version, the riwayah, following on this device, the licenses (the fonts', the
+// drawing's, the software's: Flutter's licenses page, with main.dart's additions), and the AI warning.
 import 'package:flutter/material.dart';
 
 import '../../data/settings.dart';
@@ -16,14 +17,6 @@ class AboutScreen extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final info = context.talqin.library.info;
-    Widget credit(IconData icon, String s) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 18, color: c.primary),
-            const SizedBox(width: 10),
-            Expanded(child: Text(s, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6))),
-          ]),
-        );
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -50,14 +43,24 @@ class AboutScreen extends StatelessWidget {
               ]),
             ),
             const _Device(),
-            SectionLabel(t.credits),
+            const SizedBox(height: 14),
             SoftCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(children: [
-                credit(Icons.font_download_outlined, t.creditMushafFont),
-                credit(Icons.text_fields_rounded, t.creditAlmarai),
-                credit(Icons.brush_outlined, t.creditBasmala),
-                credit(Icons.memory_rounded, t.creditSherpa),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: t.appName,
+                applicationVersion: appVersion,
+                applicationIcon: const Padding(padding: EdgeInsets.all(12), child: LogoTile(size: 56)),
+              ),
+              child: Row(children: [
+                Icon(Icons.description_outlined, color: c.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t.licenses, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                    Text(t.licensesHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                  ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: c.faint),
               ]),
             ),
             const SizedBox(height: 18),

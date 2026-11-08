@@ -482,12 +482,6 @@ abstract class AppLocalizations {
   /// **'اضغط على الميكروفون وابدأ التلاوة، وسيظهر النص هنا.'**
   String get startToShowText;
 
-  /// No description provided for @backToPlace.
-  ///
-  /// In ar, this message translates to:
-  /// **'العودة إلى موضع التلاوة'**
-  String get backToPlace;
-
   /// No description provided for @hideText.
   ///
   /// In ar, this message translates to:
@@ -962,41 +956,23 @@ abstract class AppLocalizations {
   /// **'الإصدار {version}'**
   String versionN(String version);
 
-  /// No description provided for @credits.
-  ///
-  /// In ar, this message translates to:
-  /// **'شكر وتقدير'**
-  String get credits;
-
   /// No description provided for @aboutSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'الإصدار، الرواية، شكر وتقدير'**
+  /// **'الإصدار، الرواية، التراخيص'**
   String get aboutSubtitle;
 
-  /// No description provided for @creditMushafFont.
+  /// No description provided for @licenses.
   ///
   /// In ar, this message translates to:
-  /// **'خط المصحف: مجمع الملك فهد لطباعة المصحف الشريف'**
-  String get creditMushafFont;
+  /// **'التراخيص'**
+  String get licenses;
 
-  /// No description provided for @creditAlmarai.
+  /// No description provided for @licensesHelp.
   ///
   /// In ar, this message translates to:
-  /// **'خط المرعي، من خطوط Google'**
-  String get creditAlmarai;
-
-  /// No description provided for @creditBasmala.
-  ///
-  /// In ar, this message translates to:
-  /// **'رسم البسملة: «Bismillah.svg» لـ Frater5، ويكيميديا كومنز، CC BY-SA 3.0'**
-  String get creditBasmala;
-
-  /// No description provided for @creditSherpa.
-  ///
-  /// In ar, this message translates to:
-  /// **'sherpa-onnx من k2-fsa (Apache 2.0) مع ONNX Runtime (MIT)، لتشغيل النموذج على الجهاز'**
-  String get creditSherpa;
+  /// **'الخطوط والرسم والبرمجيات مفتوحة المصدر التي يستعملها تلقين'**
+  String get licensesHelp;
 
   /// No description provided for @countsTitle.
   ///
@@ -2317,6 +2293,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إن أبقيتها، تبقى لتدريب تلقين دون اسمك أو بريدك، ولا يمكن حذفها بعد ذلك.'**
   String get deleteAlsoSharedHelp;
+
+  /// No description provided for @bookmarks.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشارات المرجعية'**
+  String get bookmarks;
+
+  /// No description provided for @bookmarkAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع إشارة مرجعية على هذه الآية'**
+  String get bookmarkAyah;
+
+  /// No description provided for @bookmarkedAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليها إشارة مرجعية (اضغط للإزالة)'**
+  String get bookmarkedAyah;
+
+  /// No description provided for @bookmarkPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع إشارة مرجعية على هذه الصفحة'**
+  String get bookmarkPage;
+
+  /// No description provided for @bookmarkedPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'على هذه الصفحة إشارة مرجعية (اضغط للإزالة)'**
+  String get bookmarkedPage;
+
+  /// No description provided for @bookmarksEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا إشارات بعد. اضغط على آية لتضع عليها إشارة، أو ضع إشارة على هذه الصفحة.'**
+  String get bookmarksEmpty;
+
+  /// No description provided for @bookmarkDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get bookmarkDelete;
+
+  /// No description provided for @fullscreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملء الشاشة'**
+  String get fullscreen;
+
+  /// No description provided for @fullscreenExit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخروج من ملء الشاشة'**
+  String get fullscreenExit;
 }
 
 class _AppLocalizationsDelegate

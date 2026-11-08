@@ -24,6 +24,7 @@ class PageLook {
   final bool hidden; // the text hidden: each word shows as it is said
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
   final Set<int> revealed; // hidden words the reader tapped to peek at
+  final Set<int> recited; // hidden: words recited in an earlier recitation on this screen, shown as they are
 
   const PageLook(
       {required this.mode,
@@ -32,7 +33,8 @@ class PageLook {
       required this.extras,
       required this.hidden,
       required this.basmalaHeard,
-      this.revealed = const {}});
+      this.revealed = const {},
+      this.recited = const {}});
 }
 
 /// The marker's word: the word being said (following) or the next word to say (memorize). Following, as the voice
@@ -375,10 +377,13 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     );
   }
 
-  /// A hidden word: a grey box, or, once the reader tapped it to peek, the word itself in a soft colour (seen, not said).
-  Run _hiddenRun(int w, String text, bool here, PageLook look, TalqinColors c) => look.revealed.contains(w)
-      ? Run(text, TextStyle(color: c.soft), word: w, ring: here ? null : c.line)
-      : Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
+  /// A hidden word: a grey box; the word itself once recited in an earlier recitation here; or, once the reader tapped
+  /// it to peek, in a soft colour (seen, not said).
+  Run _hiddenRun(int w, String text, bool here, PageLook look, TalqinColors c) => look.recited.contains(w)
+      ? Run(text, TextStyle(color: c.quranText), word: w)
+      : look.revealed.contains(w)
+          ? Run(text, TextStyle(color: c.soft), word: w, ring: here ? null : c.line)
+          : Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
 
   /// A word's own look (classOf on the web page).
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {

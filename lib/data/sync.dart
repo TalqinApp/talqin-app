@@ -1,6 +1,6 @@
 // The signed-in reader's progress, copied to the server (talqin-api's accounts.py: docs/protocol.md), so it is there
 // on a new phone and goes with the account: the recitations (each sent once; another phone's brought here), and the
-// plans and the daily wird (documents: the server keeps a version, a phone writes only over the version it read, else
+// plans, the daily wird and the bookmarks (documents: the server keeps a version, a phone writes only over the version it read, else
 // merges the newer one and writes again). Done when the reader signs in or the app comes back, and a few seconds
 // after a change; when the server cannot be reached, quietly again the next time. Kept for each account in
 // sync/<uid>.json: which recitations the server has, how far its recitations were read, the documents' versions.
@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import '../platform/store.dart';
 import 'account.dart';
 import 'activity.dart';
+import 'bookmarks.dart';
 import 'api.dart';
 import 'plans.dart';
 import 'wird.dart';
@@ -92,6 +93,7 @@ class Sync {
   final Activity activity;
   final Plans plans;
   final Wird wird;
+  final Bookmarks? bookmarks; // copied too, when given (the tests of the other documents go without)
   final SyncServer server;
   final Directory? dir; // the tests' folder (else the app's own)
   late final Store _store = dir != null ? Store.at(dir!) : Store.app('sync');
@@ -110,11 +112,12 @@ class Sync {
   DateTime? lastDone; // the last time all was copied
 
   Sync({required this.account, required this.activity, required this.plans, required this.wird, required this.server,
-      this.dir, this.wait = const Duration(seconds: 5), this.enabled = true}) {
+      this.bookmarks, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true}) {
     account.addListener(_follow);
     activity.addListener(_changed);
     plans.addListener(_changed);
     wird.addListener(_changed);
+    bookmarks?.addListener(_changed);
     _follow();
   }
 
@@ -161,7 +164,7 @@ class Sync {
   Future<void> _copy() async {
     final uid = _uid;
     if (uid == null) return;
-    await Future.wait([activity.ready, plans.ready]);
+    await Future.wait([activity.ready, plans.ready, ?bookmarks?.ready]);
     await _readState(uid);
     final token = await account.token();
     if (token == null || _uid != uid) return;
@@ -196,6 +199,11 @@ class Sync {
         final s = server == null ? 0 : server['updated'] as int? ?? 0;
         return s > (mine['updated'] as int? ?? 0) ? server! : mine;
       }, (d) async => wird.applyDoc(d), empty: (d) => (d['updated'] as int? ?? 0) == 0);
+      final marks = bookmarks;
+      if (marks != null) {
+        await _doc(token, 'bookmarks', marks.toDoc, (server, mine) => mergeBookmarkDocs(mine, server), marks.applyDoc,
+            empty: (d) => (d['marks'] as List).isEmpty && (d['deleted'] as Map).isEmpty);
+      }
       lastDone = DateTime.now();
     } on Object catch (e) {
       debugPrint('sync: $e'); // no server, no internet: next time

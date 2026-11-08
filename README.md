@@ -98,6 +98,12 @@ For testing on a phone:
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
   once with its own colour, and the marker box gliding behind the text. `ornaments.dart`: the surah title's frame and
   the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
+- The Quran page's top bar: the text size, the bookmarks (`bookmarks.dart`, `bookmarks_sheet.dart`: ayahs from their
+  sheet, whole pages from the list; kept for each account and synced as its "bookmarks" document, a guest's joining
+  the account at sign-in), full screen (only the page, and the microphone while reciting; the system bars hidden on a
+  phone, the browser's full screen on the web: `lib/platform/fullscreen.dart`), the search and the settings. The
+  dashboard's "continue" opens wherever the reader last was: a page turned to, the reciter's word, or their own
+  recitation's next word. With the text hidden, what was recited stays shown when reciting starts again.
 - `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
   what came back. While the model loads (or downloads), the server follows, and the phone takes over at the next
   pause, starting in the quiet after the server's last phrase; with no server then, the reader waits for the model. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background

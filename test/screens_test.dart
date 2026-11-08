@@ -29,6 +29,7 @@ import 'package:talqin/services.dart';
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -195,6 +196,23 @@ void main() {
       router.go(quranAddress(word: index.startWord(106, 1))); // a page of three surahs: every name in the bar
       await tester.pump(const Duration(seconds: 1));
       await take('01c_three_surahs_$tag');
+      // bookmarks: an ayah and this page marked (kept on the test's device), then the list from the top bar
+      final ikhlas = index.firstWord(112, 1)!, page604 = index.pageFirst[index.pageOf(ikhlas) - 1];
+      await tester.runAsync(() async {
+        if (s.bookmarks.ofAyah(index.firstWord(2, 255)!) == null) await s.bookmarks.toggle(index.firstWord(2, 255)!, page: false);
+        if (s.bookmarks.ofPage(page604) == null) await s.bookmarks.toggle(page604, page: true);
+      });
+      await tester.tap(find.byIcon(Icons.bookmarks_outlined));
+      await take('01f_bookmarks_$tag');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      // full screen: only the page, and a small button out of it
+      await tester.tap(find.byIcon(Icons.fullscreen_rounded));
+      await take('01g_fullscreen_$tag');
+      expect(find.byType(MicButton), findsNothing);
+      await tester.tap(find.byIcon(Icons.fullscreen_exit_rounded));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(MicButton), findsOneWidget);
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
       await take('01b_home_$tag');
@@ -224,6 +242,18 @@ void main() {
       await take('03_follow_$tag');
       s.recitation.mic.level.value = 0;
       s.recitation.debugState(Status.idle);
+      // the text hidden: what was recited stays shown when reciting starts again (no microphone here: it stops at once)
+      s.settings.hideText = true;
+      final b1 = index.firstWord(2, 1)!;
+      s.recitation.said = {for (var w = b1; w < index.firstWord(2, 3)!; w++) w};
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byType(MicButton));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      s.recitation.clear(); // as a new recitation leaves it: nothing heard yet
+      s.recitation.dismissError();
+      await tester.pump(const Duration(seconds: 1));
+      await take('03c_hidden_recited_$tag');
+      s.settings.hideText = false;
       // a recitation only followed has no result, even once mistake checking is turned on afterwards
       s.settings.checkMistakes = true;
       await tester.pump(const Duration(seconds: 1));

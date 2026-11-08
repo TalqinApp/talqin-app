@@ -19,7 +19,10 @@ import '../../recite/haptics.dart';
 import '../../recite/listen.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
+import '../../app.dart' show quranAddress;
+import '../../platform/fullscreen.dart';
 import '../ayah_sheet.dart';
+import '../bookmarks_sheet.dart';
 import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../mushaf/mushaf_page.dart';
@@ -59,6 +62,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   bool _turning = false; // the page view moving by itself
   int? _tapped; // following, not reciting: a word tapped to start from
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
+  final Set<int> _recited = {}; // hidden: words recited in the earlier recitations here, still shown at the next start
   int? _foundShown;
   bool _showFound = false;
   Timer? _foundTimer;
@@ -67,6 +71,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   bool _ready = false; // set up for this screen (once the Mushaf text is there, just after the first frame)
   final ValueNotifier<Marker> _played = ValueNotifier(const Marker(null, null)); // the word the reciter reads
   int? _playPage; // ...its page
+  int? _lastPlace; // where the reader last was: a page turned to, the reciter's word, their recitation's next word
+  bool _full = false; // full screen: only the page (and the microphone while reciting)
   Object? _playError; // the last one told
 
   @override
@@ -115,6 +121,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       s.player.word.removeListener(_onPlayed);
       if (s.player.active) s.player.stop(); // the reciter stops with the page
     }
+    if (_full) leaveFullscreen();
     _played.dispose();
     _foundTimer?.cancel();
     _pages?.dispose();
@@ -123,7 +130,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _onSettings() {
     if (!mounted) return;
-    if (!s.settings.hideText) _revealed.clear();
+    if (!s.settings.hideText) {
+      _revealed.clear();
+      _recited.clear(); // hidden again later: a new test, from nothing shown
+    }
     setState(() {});
   }
 
@@ -165,11 +175,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   /// The page on the screen.
   int? get _shownPage => _manualPage ?? _followPage;
 
-  /// Kept for the next time the app opens: where the reciter is, or the start of the page they turned to.
+  /// Kept for the next time (the dashboard's "continue"): wherever the reader last was: the page they turned to, the
+  /// word the reciter read, or where their own recitation got to.
   void _savePlace() {
     if (s.library.index == null || r.busy) return;
-    final page = _shownPage;
-    final w = page != null && page != _followPage ? index.pageFirst[page - 1] : _where();
+    final w = _lastPlace ?? _where();
     if (w != null) s.settings.setLastWord(w);
   }
 
@@ -178,6 +188,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final page = w == null ? null : index.pageOf(w);
     final moved = w != _lastWhere;
     _lastWhere = w;
+    final cur = r.marker.value.current;
+    if (moved && w != null) {
+      // after reciting: on from the word after the last one heard (as the recitation keeps it); else where it opened
+      _lastPlace = (r.busy || r.pieces.isNotEmpty) && cur != null ? (cur + 1).clamp(0, index.length - 1) : w;
+    }
     if (page == _followPage) {
       // still reciting on its page while another one was turned to by hand: back to it, after a moment
       if (moved &&
@@ -213,6 +228,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _onPlayed() {
     final w = s.player.word.value;
     _played.value = w == null ? const Marker(null, null) : Marker(w - 1, null, before: true);
+    if (w != null) _lastPlace = w;
     final page = w == null ? null : index.pageOf(w);
     if (page == null) return;
     final moved = page != _playPage;
@@ -283,7 +299,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       _playError = e;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).audioUnavailable)));
     }
-    if (!s.player.active) _playPage = null;
+    if (!s.player.active && _playPage != null) {
+      _playPage = null;
+      _savePlace(); // where the reciter stopped
+    }
     setState(() {});
   }
 
@@ -292,6 +311,25 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         _tapped = w;
         r.seek(w);
       });
+
+  /// The bookmarks: this page marked (or no longer), or one opened (its place, as from the surah list).
+  void _bookmarks() {
+    final page = _shownPage;
+    if (page == null) return;
+    showBookmarks(context, index: index, page: page, onOpen: (w) => context.go(quranAddress(word: w)));
+  }
+
+  void _enterFull() {
+    setState(() => _full = true);
+    enterFullscreen(() {
+      if (mounted && _full) setState(() => _full = false); // the browser's own full screen left (Esc)
+    });
+  }
+
+  void _leaveFull() {
+    leaveFullscreen();
+    if (mounted) setState(() => _full = false);
+  }
 
   /// The page where the reciter is, again (after a page turned by hand).
   void _backToPlace() {
@@ -346,6 +384,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _again() {
     r.clear();
     _revealed.clear();
+    _recited.clear(); // from the start again: nothing shown
     _tapped = null;
     if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     _followPage = null;
@@ -371,13 +410,18 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       from = _at() ?? _start;
     }
     _tapped = null;
-    _revealed.clear(); // peeked words hide again for a new recitation
+    _revealed.clear(); // peeked words hide again for a new recitation; recited ones stay shown
+    _recited.addAll({
+      ...r.said,
+      for (final MapEntry(key: w, value: v) in r.verdicts.entries)
+        if (v.v != Verdict.missing) w,
+    });
     await r.start(from, _wanted);
   }
 
   void _onWord(int w) {
     // the text hidden: a tap on a word not said yet shows just that word (when the reciter is stuck)
-    final heard = r.verdicts.containsKey(w) || r.said.contains(w);
+    final heard = r.verdicts.containsKey(w) || r.said.contains(w) || _recited.contains(w);
     if (s.settings.hideText && index.q.ayah[w] != 0 && !heard && !_revealed.contains(w)) {
       setState(() => _revealed.add(w));
       if (s.settings.haptics) buzz(Buzz.tick);
@@ -441,10 +485,19 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     final showPages = _ready && (_followPage != null || _manualPage != null);
     final (title, subtitle) = _pageTitle(t);
+    Widget action(String tip, IconData icon, VoidCallback onPressed) => IconButton(
+          tooltip: tip,
+          onPressed: onPressed,
+          icon: Icon(icon),
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+          padding: EdgeInsets.zero,
+        );
     return PopScope(
-      canPop: !r.busy,
+      canPop: !r.busy && !_full,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        if (_full) return _leaveFull(); // back: out of full screen first
         if (await _confirmStop() && context.mounted && context.canPop()) context.pop();
       },
       child: Backdrop(
@@ -452,16 +505,16 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           backgroundColor: Colors.transparent,
           body: Column(children: [
             SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
-            // while reciting, the top bar slides up out of the way: more room for the page
+            // while reciting (and in full screen), the top bar slides up out of the way: more room for the page
             ClipRect(
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 320),
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.bottomCenter,
-                heightFactor: r.busy ? 0 : 1,
+                heightFactor: r.busy || _full ? 0 : 1,
                 child: AnimatedOpacity(
                   duration: const Duration(milliseconds: 220),
-                  opacity: r.busy ? 0 : 1,
+                  opacity: r.busy || _full ? 0 : 1,
                   child: AppBar(
                     primary: false,
                     automaticallyImplyLeading: false,
@@ -481,33 +534,34 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                           child: Text(title, maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
                         ),
                         if (subtitle.isNotEmpty)
-                          Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(subtitle,
+                                maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                          ),
                       ]),
                     ),
                     actions: [
-                      IconButton(
-                          tooltip: t.quranTextSize, onPressed: _textSize, icon: const Icon(Icons.format_size_rounded)),
-                      IconButton(
-                          tooltip: t.searchSurah,
-                          onPressed: () => context.push('/search'),
-                          icon: const Icon(Icons.search_rounded)),
-                      IconButton(
-                          tooltip: t.settingsTitle,
-                          onPressed: () => context.push('/settings'),
-                          icon: const Icon(Icons.tune_rounded)),
-                      const SizedBox(width: 4),
+                      action(t.quranTextSize, Icons.format_size_rounded, _textSize),
+                      action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
+                      action(t.fullscreen, Icons.fullscreen_rounded, _enterFull),
+                      action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
+                      action(t.settingsTitle, Icons.tune_rounded, () => context.push('/settings')),
+                      const SizedBox(width: 6),
                     ],
                   ),
                 ),
               ),
             ),
-            _Banners(
-              r: r,
-              guess: _guess,
-              showFound: _showFound,
-              // no server to check the words: follow from the same place instead
-              onFollowInstead: () => _setMistakes(false),
-            ),
+            if (!_full || r.busy)
+              _Banners(
+                r: r,
+                guess: _guess,
+                showFound: _showFound,
+                // no server to check the words: follow from the same place instead
+                onFollowInstead: () => _setMistakes(false),
+              ),
             Expanded(
               child: Stack(children: [
                 Positioned.fill(
@@ -516,35 +570,38 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
                   ),
                 ),
-                // not while a reciter reads: the page goes back to them by itself
-                if (_manualPage != null && _followPage != null && _manualPage != _followPage && !s.player.active)
-                  Positioned(
-                    bottom: 12,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: FilledButton.tonalIcon(
-                        onPressed: _backToPlace,
-                        style: FilledButton.styleFrom(backgroundColor: c.warnBg, foregroundColor: c.warnText),
-                        icon: const Icon(Icons.my_location_rounded, size: 18),
-                        label: Text('${t.backToPlace} · ${t.pageN(_followPage!)}'),
+                if (_full)
+                  PositionedDirectional(
+                    top: 6,
+                    end: 6,
+                    child: Material(
+                      color: c.card.withValues(alpha: 0.85),
+                      shape: CircleBorder(side: BorderSide(color: c.line)),
+                      clipBehavior: Clip.antiAlias,
+                      child: IconButton(
+                        tooltip: t.fullscreenExit,
+                        onPressed: _leaveFull,
+                        iconSize: 20,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(Icons.fullscreen_exit_rounded, color: c.soft),
                       ),
                     ),
                   ),
               ]),
             ),
-            if (s.player.active) _Playing(player: s.player),
-            _Dock(
-              r: r,
-              mode: _mode,
-              mistakes: _mistakes,
-              hide: s.settings.hideText,
-              peek: s.settings.hideText,
-              onMistakes: () => s.library.mistakes ? _setMistakes(!s.settings.checkMistakes) : showMistakesSoon(context),
-              onHide: () => s.settings.hideText = !s.settings.hideText,
-              onMic: _toggle,
-              onResult: () => showSummary(context, r, onAgain: _again),
-            ),
+            if (s.player.active && !_full) _Playing(player: s.player),
+            if (!_full || r.busy) // full screen: the microphone only while reciting
+              _Dock(
+                r: r,
+                mode: _mode,
+                mistakes: _mistakes,
+                hide: s.settings.hideText,
+                peek: s.settings.hideText,
+                onMistakes: () => s.library.mistakes ? _setMistakes(!s.settings.checkMistakes) : showMistakesSoon(context),
+                onHide: () => s.settings.hideText = !s.settings.hideText,
+                onMic: _toggle,
+                onResult: () => showSummary(context, r, onAgain: _again),
+              ),
           ]),
         ),
       ),
@@ -577,6 +634,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       hidden: s.settings.hideText,
       basmalaHeard: r.pieces.any((p) => p.special == 'basmala'),
       revealed: _revealed,
+      recited: _recited,
     );
     return Directionality(
       textDirection: TextDirection.rtl, // a Mushaf's pages turn right to left, whatever the app's language
@@ -586,6 +644,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         onPageChanged: (i) {
           if (_turning) return;
           _manualAt = DateTime.now();
+          _lastPlace = index.pageFirst[i];
           setState(() => _manualPage = i + 1 == _followPage ? null : i + 1);
           _savePlace();
         },

@@ -128,7 +128,7 @@ random id for the install.
   - **Personal info, Other info** (optional, only if the reader gives it): sex, age range, knowing tajweed, sent
     with shared recitations; for *App functionality*.
   - **App activity, Other actions**: collected, not shared, optional (only when signed in), for *App functionality*:
-    the recitations, plans and wird kept with the account on the server (once the server keeps them).
+    the recitations, plans, wird and bookmarks kept with the account on the server.
   - **Device or other IDs**: collected, not shared, for *Analytics*: a random id the app makes for the install (not
     one of the phone's ids), with the reader's account when signed in.
   - **App info and performance, Diagnostics**: collected, not shared, for *Analytics*: the phone's make and model (or

@@ -1,5 +1,5 @@
 // Tap a word (not reciting) or an ayah's number: the ayah, to hear from a reciter (it alone, or on to the surah's end,
-// the words lit as they are read), or to recite from that word. For everyone, signed in or not.
+// the words lit as they are read), to recite from that word, or to bookmark. For everyone, signed in or not.
 import 'package:flutter/material.dart';
 
 import '../data/library.dart';
@@ -97,6 +97,20 @@ class _AyahSheetState extends State<_AyahSheet> {
           onPressed: () => listen(on: true),
           icon: const Icon(Icons.playlist_play_rounded),
           label: Text(t.listenFromHere),
+        ),
+        const SizedBox(height: 8),
+        ListenableBuilder(
+          listenable: s.bookmarks,
+          builder: (context, _) {
+            final first = widget.index.firstWord(sura, ayah) ?? widget.word;
+            final marked = s.bookmarks.ofAyah(first) != null;
+            return OutlinedButton.icon(
+              onPressed: () => s.bookmarks.toggle(first, page: false),
+              style: marked ? OutlinedButton.styleFrom(backgroundColor: c.primarySoft, side: BorderSide(color: c.primary)) : null,
+              icon: Icon(marked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined),
+              label: Text(marked ? t.bookmarkedAyah : t.bookmarkAyah),
+            );
+          },
         ),
         const SizedBox(height: 6),
         TextButton.icon(

@@ -1,7 +1,8 @@
 // The reader's progress copied to the server (lib/data/sync.dart), with two phones of one account and a server that
 // keeps what talqin-api's accounts.py keeps (each recitation once; documents written only over the version read):
 // a new phone gets everything; lessons learned on both phones, one of them offline, are all kept; a plan deleted
-// stays deleted; the later wird wins; deleting the account empties the server, and waits when it cannot be reached.
+// stays deleted; the later wird wins; bookmarks of both phones are kept, a deleted one stays deleted; deleting the
+// account empties the server, and waits when it cannot be reached.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
@@ -12,6 +13,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:talqin/data/account.dart';
 import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/bookmarks.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/reminders.dart';
@@ -74,21 +76,24 @@ class Phone {
   late final Activity activity;
   late final Plans plans;
   late final Wird wird;
+  late final Bookmarks bookmarks;
   late final Sync sync;
 
   Phone(Directory dir, Settings settings, FakeServer server) {
     activity = Activity(account, dir: Directory('${dir.path}/activity'));
     plans = Plans(account, dir: Directory('${dir.path}/plans'));
     wird = Wird(settings, account, activity, Library(Api('http://localhost:9'), 'warsh', dir: dir), Reminders.off());
+    bookmarks = Bookmarks(account, dir: Directory('${dir.path}/bookmarks'));
     sync = Sync(
-        account: account, activity: activity, plans: plans, wird: wird, server: server, dir: Directory('${dir.path}/sync'),
-        wait: const Duration(days: 1)); // copied when the test says
+        account: account, activity: activity, plans: plans, wird: wird, bookmarks: bookmarks, server: server,
+        dir: Directory('${dir.path}/sync'), wait: const Duration(days: 1)); // copied when the test says
   }
 
   Future<void> signIn() async {
     account.debugProfile = ('Reader', 'reader@example.com');
     await activity.ready;
     await plans.ready;
+    await bookmarks.ready;
   }
 }
 
@@ -194,6 +199,28 @@ void main() {
     await a.sync.now();
     expect(a.wird.goal!.amount, 20);
     expect(server.docs['wird']!.$2['amount'], 20); // and this phone's, the later, written back
+  });
+
+  test('bookmarks: those of both phones kept, one deleted on either stays deleted', () async {
+    final a = Phone(Directory('${dir.path}/a'), settings, server), b = Phone(Directory('${dir.path}/b'), settings, server);
+    await a.signIn();
+    await b.signIn();
+    await a.bookmarks.toggle(100, page: false);
+    await a.bookmarks.toggle(200, page: true);
+    await a.sync.now();
+    await tick();
+    await b.bookmarks.toggle(300, page: false); // on the other phone, before it copied
+    await b.sync.now();
+    expect(b.bookmarks.all.map((m) => m.word).toSet(), {100, 200, 300});
+    await a.sync.now();
+    expect(a.bookmarks.all.map((m) => m.word).toSet(), {100, 200, 300});
+
+    await tick();
+    await a.bookmarks.remove(a.bookmarks.ofAyah(100)!.id);
+    await a.sync.now();
+    await b.sync.now();
+    expect(b.bookmarks.ofAyah(100), isNull); // not brought back by B's copy
+    expect(server.docs['bookmarks']!.$2['marks'], hasLength(2));
   });
 
   test('deleting the account: the server emptied first, or nothing deleted when it cannot be reached', () async {
