@@ -1,9 +1,12 @@
-// One Mushaf page: a title where a surah starts, the basmala on its own centred line, the ayahs flowing like a page,
-// each word coloured by what was heard. The yellow marker is not painted on the word: it is one box behind the text
+// One Mushaf page, in the Quran page's list that scrolls down from page to page: a title where a surah starts, the
+// basmala on its own centred line, the ayahs flowing like a page, each word coloured by what was heard, and under it
+// the page's number between two lines (where the next page starts). The page the reciter is on keeps the marker in
+// view: a page just begun comes to the top of the screen, further down the list moves as the marker goes lower. The yellow marker is not painted on the word: it is one box behind the text
 // that glides from word to word. On the same line the edge on the side it moves to goes first and the other follows,
 // so the box stretches over the gap and settles on the new word; on a new line it grows from the word's start.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:path_drawing/path_drawing.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -97,6 +100,7 @@ class MushafPage extends StatefulWidget {
   final ValueListenable<Marker> marker;
   final double fontSize;
   final bool follows; // the page the reciter is on: the marker is kept in view
+  final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
   final String Function(int sura) surahTitle;
   final String pageLabel;
   final void Function(int word) onWord;
@@ -111,6 +115,7 @@ class MushafPage extends StatefulWidget {
     required this.marker,
     required this.fontSize,
     required this.follows,
+    this.mayScroll,
     required this.surahTitle,
     required this.pageLabel,
     required this.onWord,
@@ -123,7 +128,6 @@ class MushafPage extends StatefulWidget {
 }
 
 class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
-  final _scroll = ScrollController();
   final _stackKey = GlobalKey();
   final _blockKeys = <GlobalKey>[];
   final _box = _MarkerBox();
@@ -151,6 +155,12 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
       old.marker.removeListener(_onMarker);
       widget.marker.addListener(_onMarker);
     }
+    if (widget.follows && !old.follows) {
+      // the reciter came to this page (its marker may be placed already): into view
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _to != null) _keepInView(_to!);
+      });
+    }
   }
 
   @override
@@ -158,7 +168,6 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     widget.marker.removeListener(_onMarker);
     _glide.dispose();
     _pulse.dispose();
-    _scroll.dispose();
     _box.dispose();
     super.dispose();
   }
@@ -270,20 +279,34 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     if (widget.follows) _keepInView(rect);
   }
 
-  /// Keeps the marker in view: scrolls when it leaves the middle of the screen.
+  /// Keeps the marker (rectangle [r] on this page) in view, by moving the list: while it is on the page's first part,
+  /// the page's top at the top of the screen (a page just begun is placed there); further down, when it leaves the
+  /// middle of the screen, back to a little above the middle.
   void _keepInView(Rect r) {
-    if (!_scroll.hasClients) return;
-    final pos = _scroll.position;
-    if (pos.isScrollingNotifier.value) return; // the reader is scrolling
+    if (!widget.follows || !(widget.mayScroll?.call() ?? true)) return;
+    final page = _stackKey.currentContext?.findRenderObject();
+    if (page is! RenderBox || !page.attached) return;
+    final viewport = RenderAbstractViewport.maybeOf(page);
+    final scrollable = Scrollable.maybeOf(context);
+    if (viewport == null || scrollable == null) return;
+    final pos = scrollable.position;
+    if (pos.isScrollingNotifier.value) return; // the reader is scrolling (or it is moving there already)
     final h = pos.viewportDimension;
-    final top = r.top + _pad.top, bottom = r.bottom + _pad.top;
-    if (top >= pos.pixels + 0.15 * h && bottom <= pos.pixels + h - 0.25 * h) return;
-    final target = (top - h * 0.38).clamp(pos.minScrollExtent, pos.maxScrollExtent);
-    if ((target - pos.pixels).abs() < 4) return;
-    pos.animateTo(target, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
+    final double target;
+    if (r.bottom + _pad.top <= 0.75 * h) {
+      target = viewport.getOffsetToReveal(page, 0).offset - _pad.top; // the page's top at the top
+    } else {
+      final at = viewport.getOffsetToReveal(page, 0, rect: r).offset; // the list's offset with the marker at the top
+      final top = at - pos.pixels;
+      if (top >= 0.15 * h && top + r.height <= 0.75 * h) return;
+      target = at - h * 0.38;
+    }
+    final to = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
+    if ((to - pos.pixels).abs() < 4) return;
+    pos.animateTo(to, duration: const Duration(milliseconds: 460), curve: Curves.easeInOutCubic);
   }
 
-  static const _pad = EdgeInsets.fromLTRB(18, 8, 18, 28);
+  static const _pad = EdgeInsets.fromLTRB(18, 14, 18, 0);
 
   @override
   Widget build(BuildContext context) {
@@ -360,19 +383,31 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     flush();
     // after this frame's layout: the marker to its word (the words may have moved)
     SchedulerBinding.instance.addPostFrameCallback((_) => _place(animate: true));
-    return SingleChildScrollView(
-      controller: _scroll,
+    return Padding(
       padding: _pad,
-      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-      child: Stack(key: _stackKey, children: [
-        Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _MarkerPainter(_box)))),
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ...children,
-          const SizedBox(height: 18),
-          Center(
-            child: Text(widget.pageLabel, style: TextStyle(fontSize: 12.5, color: c.faint, fontWeight: FontWeight.w700)),
-          ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Stack(key: _stackKey, children: [
+          Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _MarkerPainter(_box)))),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
         ]),
+        // the page's end: its number and juz between two lines, the next page under it
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 18, 4, 6),
+          child: Row(children: [
+            Expanded(child: Divider(color: c.line, thickness: 1)),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: c.card,
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: c.line),
+              ),
+              child: Text(widget.pageLabel, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w700)),
+            ),
+            Expanded(child: Divider(color: c.line, thickness: 1)),
+          ]),
+        ),
       ]),
     );
   }
@@ -389,8 +424,8 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {
     if (look.mode != Mode.memorize) {
       // green as soon as it is heard (the words just said come with every move of the marker), not only once the
-      // phrase is placed at the pause; hidden until then when the text is hidden
-      final heard = v != null || look.said.contains(w);
+      // phrase is placed at the pause; hidden until then when the text is hidden; a word skipped is not heard
+      final heard = (v != null && v.v != Verdict.missing) || look.said.contains(w);
       if (hide && !heard) return _hiddenRun(w, text, here, look, c);
       return Run(text, TextStyle(color: here ? c.quranText : (heard ? c.quranHeard : c.quranText)), word: w);
     }

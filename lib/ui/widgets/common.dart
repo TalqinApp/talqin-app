@@ -59,6 +59,32 @@ class LogoTile extends StatelessWidget {
       );
 }
 
+/// The mark alone in an emerald gradient, with a soft glow behind it (the dashboard's header).
+class LogoMark extends StatelessWidget {
+  final double size;
+  const LogoMark({super.key, this.size = 34});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final colors = dark ? const [Palette.emerald300, Palette.emerald500] : const [Palette.emerald500, Palette.emerald800];
+    return Container(
+      width: size * 1.5,
+      height: size * 1.5,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [colors.first.withValues(alpha: dark ? 0.16 : 0.14), colors.first.withValues(alpha: 0)]),
+      ),
+      alignment: Alignment.center,
+      child: ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (r) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors).createShader(r),
+        child: TalqinMark(size: size, color: Colors.white),
+      ),
+    );
+  }
+}
+
 /// The page background: a soft emerald glow on near-white (or deep green-black).
 class Backdrop extends StatelessWidget {
   final Widget child;

@@ -78,6 +78,7 @@ class Recitation extends ChangeNotifier {
   final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
   final Steady _steady = Steady();
   Candidate? elsewhere; // a phrase heard in another surah: offered until the reader goes there or stays
+  Set<int> _elsewhereSaid = {}; // ...every phrase heard there since it was first offered (all shown on going there)
   void Function(Session)? onSession; // a recitation ended: what was recited, for the reader's statistics
   // ...and its audio with the phrases heard in it, for the reader's shared recordings (recordings.dart)
   void Function(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking)? onRecorded;
@@ -162,10 +163,13 @@ class Recitation extends ChangeNotifier {
         if (fromServer && _earSoon && ear.ready) scheduleMicrotask(_toDevice); // a pause: the phone takes over
         final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
         pieces = [...pieces, msg];
-        if (msg.elsewhere != null) {
+        final there = msg.elsewhere;
+        if (there != null) {
           // heard in another surah: nothing moves, the reader is asked (again at each phrase from there)
           if (elsewhere == null) _haptic(Buzz.medium);
-          elsewhere = msg.elsewhere;
+          if (elsewhere?.sura != there.sura) _elsewhereSaid = {};
+          _elsewhereSaid = {..._elsewhereSaid, for (var w = there.w0; w <= there.w1; w++) w};
+          elsewhere = there;
         }
         final w0 = msg.w0, w1 = msg.w1, words = msg.words;
         if (w0 == null || w1 == null || words == null) {
@@ -400,6 +404,7 @@ class Recitation extends ChangeNotifier {
       pieces = [];
       found = null;
       elsewhere = null;
+      _elsewhereSaid = {};
       startedAt = word;
       marker.value = Marker(word != null ? word - 1 : null, null, before: true);
       _steady.reset();
@@ -528,21 +533,25 @@ class Recitation extends ChangeNotifier {
     _steady.reset();
     candidates = [];
     elsewhere = null;
+    _elsewhereSaid = {};
     _haptic(Buzz.tick);
     notifyListeners();
   }
 
-  /// To the other surah the reciter was heard in: the marker after the phrase heard there, its words said.
+  /// To the other surah the reciter was heard in: the marker after the phrase heard there, its words said (and those
+  /// of the phrases heard there before, which found it: shown too when the text is hidden).
   void goElsewhere() {
     final e = elsewhere;
     if (e == null) return;
-    said = {...said, for (var w = e.w0; w <= e.w1; w++) w};
+    said = {...said, ..._elsewhereSaid, for (var w = e.w0; w <= e.w1; w++) w};
+    _elsewhereSaid = {};
     seek(e.w1 + 1);
   }
 
   /// Not to the other surah: the marker stays (the next phrase heard there is offered again).
   void stayHere() {
     elsewhere = null;
+    _elsewhereSaid = {};
     notifyListeners();
   }
 
@@ -578,6 +587,7 @@ class Recitation extends ChangeNotifier {
     found = null;
     error = null;
     elsewhere = null;
+    _elsewhereSaid = {};
     marker.value = const Marker(null, null);
     _steady.reset();
     notifyListeners();

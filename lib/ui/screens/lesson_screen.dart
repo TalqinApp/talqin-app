@@ -1,11 +1,14 @@
-// A lesson of a memorization plan, or a review. Listen to the reciter (so many times); repeat with the text showing
-// (each pass the tracker hears to the last word counts, and following starts again from the first); then recite from
-// memory with the text hidden: the words show as they are heard, and a word tapped shows at the cost of a star. A
-// review is the last step alone. Done: the stars and the points, and the next review planned.
+// A lesson of a memorization plan, or a review. Listen to the reciter (so many times; the speed, the ayah before or
+// after); repeat with the text showing (each pass the tracker hears to the last word counts, and following starts
+// again from the first); then recite from memory with the text hidden: the words show as they are heard, and a word
+// tapped shows at the cost of a star. The microphone pauses: the words heard stay shown, and it goes on from where the
+// reader stopped (an ayah skipped first). A review is the last step alone. Done: the stars and the points, and the
+// next review planned.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:talqin_tracker/talqin_tracker.dart' show Verdict;
 
 import '../../data/plans.dart';
 import '../../data/reciters.dart';
@@ -21,6 +24,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart';
 import '../widgets/mic_button.dart';
+import '../widgets/player_bar.dart';
 
 enum _Step { listen, repeat, recite }
 
@@ -50,6 +54,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   bool _passCounted = false; // repeating: this pass reached the end (until following starts again from the top)
   int _reach = -1; // reciting from memory: the furthest word heard
   final Set<int> _peeked = {};
+  final Set<int> _heard = {}; // the words heard: in this pass (repeating), or so far (from memory), across pauses
+  int _lastHeard = -1; // repeating: the last word heard in this pass
+  bool _paused = false; // the reader paused: the microphone goes on from where they stopped
   bool _done = false;
   bool _mine = false; // this page started the recitation (another page may have one going as this one closes)
 
@@ -94,7 +101,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      if (_mine && _r.status == Status.mic) _r.stop();
+      if (_mine && _r.status == Status.mic) {
+        _paused = true; // a phone cannot listen in the background: on from here when the reader is back
+        _r.stop();
+      }
       _player.pause();
     }
   }
@@ -103,7 +113,53 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (mounted) setState(() {});
   }
 
-  void _onRecitation() => _redraw();
+  /// The words the tracker heard (said live, or in a phrase placed), kept for this lesson: a new recitation (after a
+  /// pause) starts with none of its own.
+  void _onRecitation() {
+    if (_mine && !_done && _step != _Step.listen) {
+      final before = _heard.length;
+      for (final w in _r.said) {
+        if (w >= _first && w <= _last) _heard.add(w);
+      }
+      for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
+        if (w >= _first && w <= _last && v.v != Verdict.missing) _heard.add(w);
+      }
+      if (_heard.length != before && _step == _Step.recite) _checkDone();
+    }
+    _redraw();
+  }
+
+  /// Stretches of three words or more neither heard nor peeked at (an ayah skipped; a word or two missed is the
+  /// tracker's): first word and last.
+  List<(int, int)> _gaps() {
+    final out = <(int, int)>[];
+    int? from;
+    for (var w = _first; w <= _last + 1; w++) {
+      final open = w <= _last && !_heard.contains(w) && !_peeked.contains(w);
+      if (open) {
+        from ??= w;
+      } else if (from != null) {
+        if (w - from >= 3) out.add((from, w - 1));
+        from = null;
+      }
+    }
+    return out;
+  }
+
+  /// From memory: done once the reader got to the end with nothing skipped.
+  void _checkDone() {
+    if (_reach >= _last && _gaps().isEmpty) _finish();
+  }
+
+  /// Where the microphone goes on after a pause: from memory, the first stretch skipped (if the reader got past it),
+  /// else the word after the furthest heard; repeating, the word after the last heard.
+  int get _resumeAt {
+    if (_step == _Step.recite) {
+      final gap = _gaps().where((g) => g.$1 <= _reach).firstOrNull;
+      return gap?.$1 ?? min(_reach + 1, _last);
+    }
+    return min(max(_lastHeard + 1, _first), _last);
+  }
 
   /// Where the reciter is: a pass counted (repeating), words shown (reciting from memory), the lesson done.
   void _onMarker() {
@@ -115,6 +171,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final at = m.current!;
     switch (_step) {
       case _Step.repeat:
+        if (at >= _first && at <= _last) _lastHeard = at;
         if (at >= _last && !_passCounted && at <= _last + 3) {
           _passCounted = true;
           _repeated();
@@ -122,7 +179,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       case _Step.recite:
         if (at >= _first && at > _reach) {
           setState(() => _reach = min(at, _last));
-          if (_reach >= _last) _finish();
+          _checkDone();
         }
       case _Step.listen:
         break;
@@ -135,7 +192,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (s.settings.haptics) buzz(Buzz.medium);
     await s.plans.repeated(p);
     if (!mounted) return;
+    _heard.clear(); // a new pass (or the next step): nothing heard yet
+    _lastHeard = _first - 1;
     if (p.repeated >= p.repeats) {
+      _paused = false;
       if (_r.status == Status.mic) await _r.stop(); // next: from memory, a recitation of its own
     } else if (_r.status == Status.mic) {
       _r.seek(_first); // again from the first word
@@ -143,16 +203,42 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _redraw();
   }
 
+  /// The microphone: listening, a pause (on from there later); paused, on from where the reader stopped; else from
+  /// the first word.
   Future<void> _mic() async {
-    if (_r.status == Status.mic) return _r.stop();
+    if (_r.status == Status.mic) {
+      _paused = true;
+      await _r.stop();
+      return _redraw();
+    }
     if (_r.status != Status.idle) return;
     await _player.stop();
-    _passCounted = false;
-    if (_step == _Step.recite) {
-      _reach = _first - 1;
+    final int from;
+    if (_paused) {
+      from = _resumeAt;
+    } else {
+      _fresh();
+      from = _first;
     }
+    _paused = false;
     _mine = true;
-    await _r.start(_first, Mode.follow);
+    await _r.start(from, Mode.follow);
+    _redraw();
+  }
+
+  /// Nothing heard yet in this step (the words peeked at stay shown: the stars they cost are spent).
+  void _fresh() {
+    _passCounted = false;
+    _heard.clear();
+    _lastHeard = _first - 1;
+    _reach = _first - 1;
+  }
+
+  /// From the first word again, after a pause.
+  void _restart() {
+    if (_r.busy) return;
+    _paused = false;
+    _fresh();
     _redraw();
   }
 
@@ -214,14 +300,13 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     }
     final index = s.library.index!;
     final step = _step;
-    final marker = _r.marker.value;
-    final heardTo =
-        _mine && _r.status == Status.mic && marker.current != null && !marker.before ? marker.current! : _first - 1;
+    // the words heard, not every word up to the marker: an ayah skipped stays as it was
     WordLook look(int w) => switch (step) {
           _Step.listen => WordLook.plain,
-          _Step.repeat => w <= heardTo ? WordLook.heard : WordLook.plain,
-          _Step.recite => _peeked.contains(w) ? WordLook.peeked : (w <= _reach ? WordLook.heard : WordLook.hidden),
+          _Step.repeat => _heard.contains(w) ? WordLook.heard : WordLook.plain,
+          _Step.recite => _peeked.contains(w) ? WordLook.peeked : (_heard.contains(w) ? WordLook.heard : WordLook.hidden),
         };
+    final idle = _r.status == Status.idle;
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -261,6 +346,15 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     },
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+                if (_paused && idle && step != _Step.listen) ...[
+                  const SizedBox(height: 12),
+                  Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
+                ],
+                if (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty) ...[
+                  // got to the end with an ayah skipped: not done until it is recited too
+                  const SizedBox(height: 12),
+                  Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
+                ],
                 if (step == _Step.recite) ...[
                   // reciting from memory (a lesson or a review): only followed, mistakes are not found yet
                   const SizedBox(height: 12),
@@ -284,8 +378,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             player: _player,
             recitation: _r,
             stars: _stars,
+            paused: _paused,
             onListen: _listen,
             onMic: _mic,
+            onRestart: _restart,
             onCount: _repeated,
             onSkip: _skip,
           ),
@@ -339,7 +435,9 @@ class _Steps extends StatelessWidget {
   }
 }
 
-/// The step's controls: play (listening), the microphone with the passes (repeating) or the stars (from memory).
+/// The step's controls: the reciter's (listening: the speed, the ayah before and after, play and pause), or the
+/// microphone (it pauses; paused, a button starts again from the first word) with the passes (repeating) or the stars
+/// (from memory).
 class _Dock extends StatelessWidget {
   final _Step step;
   final Plan plan;
@@ -347,7 +445,8 @@ class _Dock extends StatelessWidget {
   final ReciterPlayer player;
   final Recitation recitation;
   final int stars;
-  final VoidCallback onListen, onMic, onCount, onSkip;
+  final bool paused;
+  final VoidCallback onListen, onMic, onRestart, onCount, onSkip;
 
   const _Dock({
     required this.step,
@@ -356,8 +455,10 @@ class _Dock extends StatelessWidget {
     required this.player,
     required this.recitation,
     required this.stars,
+    required this.paused,
     required this.onListen,
     required this.onMic,
+    required this.onRestart,
     required this.onCount,
     required this.onSkip,
   });
@@ -367,20 +468,23 @@ class _Dock extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final r = recitation;
-    final Widget main;
+    final skip = review
+        ? const SizedBox.shrink()
+        : TextButton(onPressed: onSkip, child: Text(t.skipSteps, style: TextStyle(color: c.soft)));
+    final Widget body;
     if (step == _Step.listen) {
-      main = SizedBox.square(
-        dimension: 64,
-        child: FilledButton(
-          style: FilledButton.styleFrom(shape: const CircleBorder(), padding: EdgeInsets.zero),
-          onPressed: onListen,
-          child: player.loading
-              ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-              : Icon(player.playing && !player.paused ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34),
-        ),
-      );
+      body = Column(mainAxisSize: MainAxisSize.min, children: [
+        PlayerControls(player: player, onPlay: onListen, big: true),
+        Row(children: [
+          Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: skip)),
+          Text('${t.stepListen} ${min(plan.listened, plan.listens)}/${plan.listens}',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(width: 6),
+        ]),
+      ]);
     } else {
-      main = MicButton(
+      final listening = r.status == Status.mic;
+      final mic = MicButton(
         state: switch (r.status) {
           Status.idle => MicState.idle,
           Status.connecting => MicState.connecting,
@@ -389,30 +493,42 @@ class _Dock extends StatelessWidget {
         },
         level: r.mic.level,
         size: 64,
-        tooltip: r.status == Status.mic ? t.stop : t.startReciting,
-        onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+        pause: true,
+        tooltip: listening ? t.pause : (paused ? t.resume : t.startReciting),
+        onPressed: r.status == Status.idle || listening ? onMic : null,
       );
+      // paused: from the first word again
+      final restart = paused && r.status == Status.idle
+          ? IconButton(
+              tooltip: t.startOver,
+              onPressed: onRestart,
+              icon: Icon(Icons.replay_rounded, color: c.soft),
+            )
+          : null;
+      final Widget start = switch (step) {
+        _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [?restart, Flexible(child: skip)]),
+        _ => Row(mainAxisSize: MainAxisSize.min, children: [
+            ?restart,
+            for (var i = 0; i < 3; i++)
+              Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                  size: 22, color: i < stars ? Palette.amber400 : c.faint),
+          ]),
+      };
+      final Widget end = switch (step) {
+        _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [
+            Text('${min(plan.repeated, plan.repeats)}/${plan.repeats}',
+                textDirection: TextDirection.ltr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(width: 6),
+            IconButton.filledTonal(onPressed: onCount, tooltip: t.countPass, icon: const Icon(Icons.exposure_plus_1_rounded)),
+          ]),
+        _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
+      };
+      body = Row(children: [
+        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: start)),
+        mic,
+        Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
+      ]);
     }
-    final Widget start = switch (step) {
-      _Step.listen || _Step.repeat => review
-          ? const SizedBox.shrink()
-          : TextButton(onPressed: onSkip, child: Text(t.skipSteps, style: TextStyle(color: c.soft))),
-      _Step.recite => Row(mainAxisSize: MainAxisSize.min, children: [
-          for (var i = 0; i < 3; i++)
-            Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: i < stars ? Palette.amber400 : c.faint),
-        ]),
-    };
-    final Widget end = switch (step) {
-      _Step.listen => Text('${t.stepListen} ${min(plan.listened, plan.listens)}/${plan.listens}',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
-      _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [
-          Text('${min(plan.repeated, plan.repeats)}/${plan.repeats}',
-              textDirection: TextDirection.ltr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-          const SizedBox(width: 6),
-          IconButton.filledTonal(onPressed: onCount, tooltip: t.countPass, icon: const Icon(Icons.exposure_plus_1_rounded)),
-        ]),
-      _Step.recite => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
-    };
     return Container(
       decoration: BoxDecoration(
         color: c.card,
@@ -420,11 +536,7 @@ class _Dock extends StatelessWidget {
         border: Border(top: BorderSide(color: c.line)),
       ),
       padding: EdgeInsets.fromLTRB(14, 10, 14, 10 + MediaQuery.paddingOf(context).bottom),
-      child: Row(children: [
-        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: start)),
-        main,
-        Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
-      ]),
+      child: body,
     );
   }
 }

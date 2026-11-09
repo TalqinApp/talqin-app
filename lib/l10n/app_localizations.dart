@@ -350,18 +350,6 @@ abstract class AppLocalizations {
   /// **'الجزء {juz}'**
   String juzN(int juz);
 
-  /// No description provided for @chooseAyah.
-  ///
-  /// In ar, this message translates to:
-  /// **'من أي آية؟'**
-  String get chooseAyah;
-
-  /// No description provided for @fromStart.
-  ///
-  /// In ar, this message translates to:
-  /// **'من أول السورة'**
-  String get fromStart;
-
   /// No description provided for @ayahN.
   ///
   /// In ar, this message translates to:
@@ -2318,12 +2306,6 @@ abstract class AppLocalizations {
   /// **'على هذه الصفحة إشارة مرجعية (اضغط للإزالة)'**
   String get bookmarkedPage;
 
-  /// No description provided for @bookmarksEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا إشارات بعد. اضغط على آية لتضع عليها إشارة، أو ضع إشارة على هذه الصفحة.'**
-  String get bookmarksEmpty;
-
   /// No description provided for @bookmarkDelete.
   ///
   /// In ar, this message translates to:
@@ -2431,6 +2413,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابحث عن بلد'**
   String get countrySearch;
+
+  /// No description provided for @ayahBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية السابقة'**
+  String get ayahBefore;
+
+  /// No description provided for @ayahAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية التالية'**
+  String get ayahAfter;
+
+  /// No description provided for @playSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة القراءة'**
+  String get playSpeed;
+
+  /// No description provided for @lessonPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقّف مؤقتًا: اضغط على الميكروفون لتكمل من حيث توقّفت، وما سمّعته يبقى ظاهرًا.'**
+  String get lessonPaused;
+
+  /// No description provided for @lessonSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّيت بعض الآيات: سمّعها أيضًا ليتمّ الدرس.'**
+  String get lessonSkipped;
+
+  /// No description provided for @startOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'من البداية'**
+  String get startOver;
+
+  /// No description provided for @bookmarkRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمِّ الإشارة'**
+  String get bookmarkRename;
+
+  /// No description provided for @bookmarkNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: الورد'**
+  String get bookmarkNameHint;
+
+  /// No description provided for @bookmarkPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات'**
+  String get bookmarkPages;
+
+  /// No description provided for @bookmarkAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات'**
+  String get bookmarkAyahs;
+
+  /// No description provided for @bookmarkMoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}» الآن على الصفحة {page}'**
+  String bookmarkMoved(String name, int page);
+
+  /// No description provided for @bookmarkSaveHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ الصفحة {page} فيها'**
+  String bookmarkSaveHere(int page);
+
+  /// No description provided for @bookmarksEmptyPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا صفحات بعد. ضع إشارة على هذه الصفحة من الزر أعلاه.'**
+  String get bookmarksEmptyPages;
+
+  /// No description provided for @bookmarksEmptyAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا آيات بعد. اضغط على آية لتضع عليها إشارة.'**
+  String get bookmarksEmptyAyahs;
+
+  /// No description provided for @undo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get undo;
+
+  /// No description provided for @more.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get more;
 }
 
 class _AppLocalizationsDelegate

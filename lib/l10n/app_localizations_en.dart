@@ -161,12 +161,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chooseAyah => 'From which ayah?';
-
-  @override
-  String get fromStart => 'From the start of the surah';
-
-  @override
   String ayahN(int ayah) {
     return 'Ayah $ayah';
   }
@@ -1394,10 +1388,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkedPage => 'This page is bookmarked (tap to remove)';
 
   @override
-  String get bookmarksEmpty =>
-      'No bookmarks yet. Tap an ayah to bookmark it, or bookmark this page.';
-
-  @override
   String get bookmarkDelete => 'Delete';
 
   @override
@@ -1460,4 +1450,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countrySearch => 'Search for a country';
+
+  @override
+  String get ayahBefore => 'Previous ayah';
+
+  @override
+  String get ayahAfter => 'Next ayah';
+
+  @override
+  String get playSpeed => 'Reading speed';
+
+  @override
+  String get lessonPaused =>
+      'Paused: tap the microphone to go on from where you stopped. What you recited stays shown.';
+
+  @override
+  String get lessonSkipped =>
+      'You skipped some ayahs: recite them too to finish the lesson.';
+
+  @override
+  String get startOver => 'Start over';
+
+  @override
+  String get bookmarkRename => 'Name the bookmark';
+
+  @override
+  String get bookmarkNameHint => 'For example: wird';
+
+  @override
+  String get bookmarkPages => 'Pages';
+
+  @override
+  String get bookmarkAyahs => 'Ayahs';
+
+  @override
+  String bookmarkMoved(String name, int page) {
+    return '“$name” is now on page $page';
+  }
+
+  @override
+  String bookmarkSaveHere(int page) {
+    return 'Save page $page in it';
+  }
+
+  @override
+  String get bookmarksEmptyPages =>
+      'No pages yet. Bookmark this page with the button above.';
+
+  @override
+  String get bookmarksEmptyAyahs => 'No ayahs yet. Tap an ayah to bookmark it.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get more => 'More';
 }

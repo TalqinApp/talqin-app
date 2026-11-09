@@ -7,14 +7,14 @@ import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/sheet.dart';
 import '../word_sheet.dart';
 
-Future<void> showSummary(BuildContext context, Recitation r, {required VoidCallback onAgain}) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+Future<void> showSummary(BuildContext context, Recitation r, {required VoidCallback onAgain}) => showSheet<void>(
+      context,
       builder: (_) => DraggableScrollableSheet(
         expand: false,
+        shouldCloseOnMinExtent: false,
         initialChildSize: 0.62,
         maxChildSize: 0.94,
         minChildSize: 0.4,

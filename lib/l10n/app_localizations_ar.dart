@@ -161,12 +161,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get chooseAyah => 'من أي آية؟';
-
-  @override
-  String get fromStart => 'من أول السورة';
-
-  @override
   String ayahN(int ayah) {
     return 'الآية $ayah';
   }
@@ -1421,10 +1415,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookmarkedPage => 'على هذه الصفحة إشارة مرجعية (اضغط للإزالة)';
 
   @override
-  String get bookmarksEmpty =>
-      'لا إشارات بعد. اضغط على آية لتضع عليها إشارة، أو ضع إشارة على هذه الصفحة.';
-
-  @override
   String get bookmarkDelete => 'حذف';
 
   @override
@@ -1490,4 +1480,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countrySearch => 'ابحث عن بلد';
+
+  @override
+  String get ayahBefore => 'الآية السابقة';
+
+  @override
+  String get ayahAfter => 'الآية التالية';
+
+  @override
+  String get playSpeed => 'سرعة القراءة';
+
+  @override
+  String get lessonPaused =>
+      'متوقّف مؤقتًا: اضغط على الميكروفون لتكمل من حيث توقّفت، وما سمّعته يبقى ظاهرًا.';
+
+  @override
+  String get lessonSkipped => 'تخطّيت بعض الآيات: سمّعها أيضًا ليتمّ الدرس.';
+
+  @override
+  String get startOver => 'من البداية';
+
+  @override
+  String get bookmarkRename => 'سمِّ الإشارة';
+
+  @override
+  String get bookmarkNameHint => 'مثلًا: الورد';
+
+  @override
+  String get bookmarkPages => 'الصفحات';
+
+  @override
+  String get bookmarkAyahs => 'الآيات';
+
+  @override
+  String bookmarkMoved(String name, int page) {
+    return '«$name» الآن على الصفحة $page';
+  }
+
+  @override
+  String bookmarkSaveHere(int page) {
+    return 'احفظ الصفحة $page فيها';
+  }
+
+  @override
+  String get bookmarksEmptyPages =>
+      'لا صفحات بعد. ضع إشارة على هذه الصفحة من الزر أعلاه.';
+
+  @override
+  String get bookmarksEmptyAyahs =>
+      'لا آيات بعد. اضغط على آية لتضع عليها إشارة.';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get more => 'المزيد';
 }

@@ -10,6 +10,7 @@ import '../data/library.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'theme.dart';
+import 'widgets/sheet.dart';
 
 bool _asking = false;
 
@@ -19,12 +20,8 @@ Future<void> askToShare(BuildContext context) async {
   if (_asking || recordings.sharing != null) return;
   _asking = true;
   try {
-    await showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      builder: (context) => const _ShareSheet(),
-    );
+    // a question: answered with its buttons (yes, or not now), not closed by a tap beside it
+    await showSheet<void>(context, close: false, builder: (context) => const _ShareSheet());
     if (recordings.sharing == null) await recordings.setSharing(false); // closed without a yes: not now
   } finally {
     _asking = false;
@@ -195,12 +192,8 @@ String _countryText(AppLocalizations t, String lang, String? code) {
 }
 
 /// Every country (Algeria first, not chosen for them), to search and pick one, or "not said".
-Future<void> _pickCountry(BuildContext context, String? current) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => _CountryPicker(current: current),
-    );
+Future<void> _pickCountry(BuildContext context, String? current) =>
+    showSheet<void>(context, builder: (context) => _CountryPicker(current: current));
 
 class _CountryPicker extends StatefulWidget {
   final String? current;

@@ -8,14 +8,10 @@ import '../l10n/app_localizations.dart';
 import '../recite/listen.dart';
 import '../services.dart';
 import 'theme.dart';
+import 'widgets/sheet.dart';
 
 Future<void> showAyahSheet(BuildContext context, {required QuranIndex index, required int word, required VoidCallback onFromHere}) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _AyahSheet(index: index, word: word, onFromHere: onFromHere),
-    );
+    showSheet<void>(context, builder: (_) => _AyahSheet(index: index, word: word, onFromHere: onFromHere));
 
 /// [ayah] of [sura] by the reader's reciter: it alone, or ([on]) on to the surah's end, the basmala first at ayah 1.
 void listenTo(Services s, QuranIndex index, int sura, int ayah, {bool on = false}) {
@@ -24,6 +20,7 @@ void listenTo(Services s, QuranIndex index, int sura, int ayah, {bool on = false
     index: index,
     riwayah: s.library.riwayah,
     reciter: s.settings.reciter,
+    free: true, // the ayahs before and after can be gone to
     ayahs: [
       if (on && ayah == 1 && index.firstWord(sura, 0) != null) (sura, 0),
       for (var a = ayah; a <= last; a++) (sura, a),
@@ -73,19 +70,22 @@ class _AyahSheetState extends State<_AyahSheet> {
           ),
         ),
         const SizedBox(height: 14),
-        Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-          for (final r in reciters)
-            ChoiceChip(
-              avatar: Icon(Icons.record_voice_over_rounded, size: 18, color: s.settings.reciter == r.id ? c.primaryText : c.soft),
-              label: Text(r.name(lang)),
-              selected: s.settings.reciter == r.id,
-              showCheckmark: false,
-              selectedColor: c.primarySoft,
-              side: BorderSide(color: s.settings.reciter == r.id ? c.primary : c.line),
-              labelStyle: TextStyle(fontWeight: FontWeight.w700, color: s.settings.reciter == r.id ? c.primaryText : c.soft),
-              onSelected: (_) => setState(() => s.settings.reciter = r.id),
-            ),
-        ]),
+        // the reciter, from a list (kept for the next time)
+        DropdownButtonFormField<String>(
+          initialValue: reciterOf(s.settings.reciter).id,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: t.planReciter,
+            prefixIcon: Icon(Icons.record_voice_over_rounded, color: c.primary),
+          ),
+          items: [
+            for (final r in reciters)
+              DropdownMenuItem(value: r.id, child: Text(r.name(lang), overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: (id) {
+            if (id != null) setState(() => s.settings.reciter = id);
+          },
+        ),
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: listen,

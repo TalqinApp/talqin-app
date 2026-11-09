@@ -134,6 +134,7 @@ class _PlanCard extends StatelessWidget {
     final s = context.talqin;
     final yes = await showDialog<bool>(
       context: context,
+      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (context) => AlertDialog(
         title: Text(t.planDeleteAsk),
         actions: [

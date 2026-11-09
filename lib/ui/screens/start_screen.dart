@@ -1,4 +1,5 @@
-// Where to start: found from the recitation, or a surah and an ayah.
+// Where to start: found from the recitation, a surah (from its first ayah) or a page; the search's microphone finds
+// an ayah by reciting it.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -104,6 +105,12 @@ class _StartScreenState extends State<StartScreen> {
                   decoration: InputDecoration(
                     hintText: t.searchHint,
                     prefixIcon: const Icon(Icons.search_rounded),
+                    // or find it by reciting it (with a card's option: found from the recitation, as the card above)
+                    suffixIcon: IconButton(
+                      tooltip: t.modeFindTitle,
+                      onPressed: () => widget.mode != null ? _go(null) : context.push('/find'),
+                      icon: Icon(Icons.mic_rounded, color: c.primary),
+                    ),
                   ),
                 ),
               ),
@@ -124,7 +131,7 @@ class _StartScreenState extends State<StartScreen> {
                 itemCount: surahs.length,
                 itemBuilder: (context, i) => _SurahRow(
                   sura: surahs[i],
-                  onTap: () => _chooseAyah(surahs[i]),
+                  onTap: () => _go(index.startWord(surahs[i], 1)), // from its first ayah
                 ),
               ),
             ),
@@ -132,23 +139,6 @@ class _StartScreenState extends State<StartScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _chooseAyah(int sura) async {
-    final index = context.talqin.library.index!;
-    final word = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: index.ayahCount(sura) > 30 ? 0.7 : 0.5,
-        maxChildSize: 0.92,
-        minChildSize: 0.35,
-        builder: (context, scroll) => _AyahSheet(sura: sura, scroll: scroll),
-      ),
-    );
-    if (word != null) _go(word);
   }
 }
 
@@ -223,57 +213,5 @@ class _SurahRow extends StatelessWidget {
         ]),
       ),
     );
-  }
-}
-
-class _AyahSheet extends StatelessWidget {
-  final int sura;
-  final ScrollController scroll;
-  const _AyahSheet({required this.sura, required this.scroll});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final index = context.talqin.library.index!;
-    final n = index.ayahCount(sura);
-    return CustomScrollView(controller: scroll, slivers: [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-        sliver: SliverToBoxAdapter(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(t.surahName(context.surahName(sura)),
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text)),
-            const SizedBox(height: 2),
-            Text(t.chooseAyah, textAlign: TextAlign.center, style: TextStyle(color: c.soft)),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: () => Navigator.pop(context, index.startWord(sura, 1)),
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(t.fromStart),
-            ),
-          ]),
-        ),
-      ),
-      SliverPadding(
-        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom),
-        sliver: SliverGrid.builder(
-          gridDelegate:
-              const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 64, mainAxisSpacing: 8, crossAxisSpacing: 8),
-          itemCount: n,
-          itemBuilder: (context, i) => Material(
-            color: c.cardHigh,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => Navigator.pop(context, index.startWord(sura, i + 1)),
-              child: Center(
-                child: Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.text)),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ]);
   }
 }

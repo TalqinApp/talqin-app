@@ -1,5 +1,6 @@
 // The reader's bookmarks: ayahs and whole pages they marked, to go back to (the Quran page's ayah sheet and its top
-// bar). Kept on this device for each account (bookmarks/<uid>.json) and copied with it to the server (sync.dart, the
+// bar), each with a name if they give it one; a page's bookmark can be moved to another page (the place they read to).
+// A change is dated, so the newer one wins when two phones' copies meet. Kept on this device for each account (bookmarks/<uid>.json) and copied with it to the server (sync.dart, the
 // "bookmarks" document, merged with another phone's); a guest's in bookmarks/guest.json, joined to the account's when
 // they sign in (and still theirs when signed out).
 import 'dart:convert';
@@ -16,15 +17,23 @@ class Bookmark {
   final int word; // the ayah's first word, or the page's
   final bool page; // a whole page (else an ayah)
   final int at; // when it was made, in milliseconds since 1970
+  final String? name; // the reader's name for it
+  final int up; // when it was last changed (named, moved): [at] until then
 
-  const Bookmark(this.id, this.word, {required this.page, required this.at});
+  const Bookmark(this.id, this.word, {required this.page, required this.at, this.name, int? up}) : up = up ?? at;
 
-  Map<String, dynamic> toJson() => {'id': id, 'w': word, if (page) 'page': true, 'at': at};
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'w': word, if (page) 'page': true, 'at': at, if (name != null) 'name': name, if (up != at) 'up': up};
 
   static Bookmark? fromJson(Object? j) {
     if (j is! Map || j['id'] is! String || j['w'] is! int) return null;
-    return Bookmark(j['id'] as String, j['w'] as int, page: j['page'] == true, at: j['at'] as int? ?? 0);
+    final at = j['at'] as int? ?? 0;
+    return Bookmark(j['id'] as String, j['w'] as int,
+        page: j['page'] == true, at: at, name: j['name'] as String?, up: j['up'] as int? ?? at);
   }
+
+  Bookmark changed({int? word, String? name, bool clearName = false}) => Bookmark(id, word ?? this.word,
+      page: page, at: at, name: clearName ? null : name ?? this.name, up: DateTime.now().millisecondsSinceEpoch);
 }
 
 class Bookmarks extends ChangeNotifier {
@@ -57,6 +66,24 @@ class Bookmarks extends ChangeNotifier {
     if (had != null) return remove(had.id);
     _marks = [..._marks, Bookmark(_newId(), word, page: page, at: DateTime.now().millisecondsSinceEpoch)];
     await _save();
+  }
+
+  /// The reader's name for bookmark [id] (empty: none).
+  Future<void> rename(String id, String name) async {
+    await _loading;
+    final n = name.trim();
+    _marks = [for (final m in _marks) m.id == id ? (n.isEmpty ? m.changed(clearName: true) : m.changed(name: n)) : m];
+    await _save();
+  }
+
+  /// Bookmark [id] now at [word] (a page's: the page read to). Returns where it was, to undo it.
+  Future<int?> moveTo(String id, int word) async {
+    await _loading;
+    final had = _marks.where((m) => m.id == id).firstOrNull;
+    if (had == null) return null;
+    _marks = [for (final m in _marks) m.id == id ? m.changed(word: word) : m];
+    await _save();
+    return had.word;
   }
 
   Future<void> remove(String id) async {
@@ -171,7 +198,7 @@ class Bookmarks extends ChangeNotifier {
 }
 
 /// Two copies of the bookmarks (this phone's and the server's) as one: those of both, unless deleted after they were
-/// made.
+/// made; a bookmark in both as it was last changed.
 Map<String, dynamic> mergeBookmarkDocs(Map<String, dynamic> a, Map<String, dynamic>? b) {
   final deleted = <String, int>{};
   for (final d in [a['deleted'], b?['deleted']]) {
@@ -181,7 +208,9 @@ Map<String, dynamic> mergeBookmarkDocs(Map<String, dynamic> a, Map<String, dynam
   }
   final marks = <String, Bookmark>{};
   for (final m in [...Bookmarks._marksOf(a), ...Bookmarks._marksOf(b)]) {
-    if ((deleted[m.id] ?? -1) < m.at) marks[m.id] = m;
+    if ((deleted[m.id] ?? -1) >= m.at) continue;
+    final had = marks[m.id];
+    if (had == null || m.up >= had.up) marks[m.id] = m;
   }
   return {'marks': [for (final m in marks.values) m.toJson()], 'deleted': deleted};
 }

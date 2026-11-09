@@ -86,6 +86,7 @@ Future<void> celebrate(BuildContext context,
         String? note}) =>
     showDialog<void>(
       context: context,
+      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (_) => _Celebration(title: title, stars: stars, points: points, badges: badges, note: note),
     );
 

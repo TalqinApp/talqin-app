@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
+import 'widgets/sheet.dart';
 
-Future<void> showMistakesSoon(BuildContext context) => showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
+Future<void> showMistakesSoon(BuildContext context) => showSheet<void>(
+      context,
+      close: false, // its own button closes it
+      scrollControlled: false,
       builder: (context) {
         final t = AppLocalizations.of(context);
         final c = context.colors;

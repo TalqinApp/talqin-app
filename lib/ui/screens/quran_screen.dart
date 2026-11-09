@@ -1,4 +1,5 @@
-// The Quran page, where the app opens: the Mushaf pages (swiped right to left, turning by themselves as you recite),
+// The Quran page, where the app opens: the Mushaf pages (one list scrolling down from page to page, moving by itself
+// as you recite: a page begun comes to the top),
 // the marker on the word you are at, and the microphone, with two options: checking mistakes (reciting from memory,
 // the words coloured by their verdicts; needs the server) or only following, and hiding the text (each word shows as
 // it is said). It opens where the reader was, with the options as they left them. A reciter playing keeps the page on
@@ -7,16 +8,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../data/library.dart';
-import '../../data/reciters.dart';
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/haptics.dart';
-import '../../recite/listen.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../../app.dart' show quranAddress;
@@ -30,6 +30,8 @@ import '../mushaf/mushaf_page.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
+import '../widgets/player_bar.dart';
+import '../widgets/sheet.dart';
 import '../word_sheet.dart';
 import 'home_screen.dart' show SetupFailed;
 import 'summary_sheet.dart';
@@ -54,13 +56,20 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   late final Services s = context.talqin;
   late final Recitation r = s.recitation;
   QuranIndex get index => s.library.index!;
-  PageController? _pages;
+  // The pages: a list from page 1 to the last, built around the page it was opened (or last jumped) at ([_anchor]:
+  // at the list's offset 0), so any page is there at once whatever the pages' heights.
+  int _anchor = 1;
+  int _builds = 0; // times the list was built around a page: each time a new list, at its offset 0
+  ScrollController _scroll = ScrollController(keepScrollOffset: false);
+  final Map<int, GlobalKey> _pageKeys = {}; // each page built, to find the one in view
+  final _listKey = GlobalKey();
+  int? _inView; // the page in view (the top bar's title, the bookmarks)
+  bool _dragging = false; // the reader is moving the list by hand
   int? _start; // where a recitation starts when nothing else says (null: found from the recitation)
   int? _followPage; // the page of where the reciter is
-  int? _manualPage; // a page turned by hand
+  int? _manualPage; // a page scrolled to by hand
   DateTime _manualAt = DateTime(0); // ...when
   int? _lastWhere; // the word the page follows, at the last marker change
-  bool _turning = false; // the page view moving by itself
   int? _tapped; // following, not reciting: a word tapped to start from
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
   final Set<int> _recited = {}; // hidden: words recited in the earlier recitations here, still shown at the next start
@@ -126,7 +135,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (_full) leaveFullscreen();
     _played.dispose();
     _foundTimer?.cancel();
-    _pages?.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -192,7 +201,52 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _where() => _at() ?? r.found ?? _start ?? _guess?.w0;
 
   /// The page on the screen.
-  int? get _shownPage => _manualPage ?? _followPage;
+  int? get _shownPage => _inView ?? _manualPage ?? _followPage;
+
+  /// The list moves by itself (to the reciter's word) only when the reader is not moving it, nor did a moment ago.
+  bool _mayScroll() => !_dragging && DateTime.now().difference(_manualAt) >= const Duration(seconds: 2);
+
+  /// Page [page] is built (in view or near it): the page itself moves the list to its marker, smoothly.
+  bool _isBuilt(int page) => _pageKeys[page]?.currentContext != null;
+
+  /// The list built again around [page], its top at the top of the screen (in a setState): far pages at once.
+  void _reanchor(int page) {
+    final old = _scroll;
+    _anchor = page.clamp(1, index.pageCount);
+    _builds++;
+    _scroll = ScrollController(keepScrollOffset: false);
+    _pageKeys.clear();
+    _inView = _anchor;
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  /// The page under the upper third of the screen (the one being read).
+  void _findInView() {
+    final list = _listKey.currentContext?.findRenderObject();
+    if (list is! RenderBox || !list.hasSize) return;
+    final y = list.size.height * 0.35;
+    for (final MapEntry(key: page, value: key) in _pageKeys.entries) {
+      final box = key.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+      final top = box.localToGlobal(Offset.zero, ancestor: list).dy;
+      if (top <= y && top + box.size.height > y) {
+        if (page != _inView) setState(() => _inView = page);
+        return;
+      }
+    }
+  }
+
+  /// The reader stopped moving the list: the page they moved to is where a recitation starts and where they were.
+  void _movedByHand() {
+    _findInView();
+    final p = _inView;
+    if (p == null) return;
+    setState(() => _manualPage = p == _followPage ? null : p);
+    if (_manualPage != null) {
+      _lastPlace = index.pageFirst[p - 1];
+      _savePlace();
+    }
+  }
 
   /// Kept for the next time (the dashboard's "continue"): wherever the reader last was: the page they turned to, the
   /// word the reciter read, or where their own recitation got to.
@@ -212,38 +266,30 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       // after reciting: on from the word after the last one heard (as the recitation keeps it); else where it opened
       _lastPlace = (r.busy || r.pieces.isNotEmpty) && cur != null ? (cur + 1).clamp(0, index.length - 1) : w;
     }
-    if (page == _followPage) {
-      // still reciting on its page while another one was turned to by hand: back to it, after a moment
-      if (moved &&
-          r.status == Status.mic &&
-          _manualPage != null &&
-          _manualPage != page &&
-          DateTime.now().difference(_manualAt) >= const Duration(seconds: 2)) {
-        _backToPlace();
-      }
+    if (page == null) {
+      if (_followPage == null) setState(() {});
       return;
     }
     final first = _followPage == null;
+    final changed = page != _followPage;
     _followPage = page;
-    _manualPage = null;
-    if (page == null) return setState(() {});
-    if (_pages == null || !_pages!.hasClients) {
-      // the pages are not on the screen yet: they will open at this one
-      _pages?.dispose();
-      setState(() => _pages = PageController(initialPage: page - 1));
+    if (first) {
+      setState(() => _reanchor(page)); // the pages open at this one
       return;
     }
-    final now = _pages!.page?.round() ?? page - 1;
-    _turning = true;
-    final done = (now - (page - 1)).abs() == 1 && !first
-        ? _pages!.animateToPage(page - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
-        : Future(() => _pages!.jumpToPage(page - 1));
-    done.whenComplete(() => _turning = false);
-    setState(() {});
+    if (changed) _manualPage = null;
+    // a page near the one in view moves the list itself (mushaf_page.dart); one further away (a place found
+    // elsewhere, or the list moved far by hand while reciting): there at once, once the reader leaves the list alone
+    if ((changed || (moved && r.status == Status.mic)) && !_isBuilt(page) && _mayScroll()) {
+      setState(() => _reanchor(page));
+      return;
+    }
+    if (changed) setState(() {});
   }
 
-  /// The reciter reading: the marker on their word, and the page kept on it: turned to their next page, and back to
-  /// theirs a moment after another one was turned to by hand (as if by hand: it stays where it is when they stop).
+  /// The reciter reading: the marker on their word, and the list kept on it (their page moves it, as the reciter's
+  /// own; a page far from the one in view comes at once), unless the reader is moving it by hand (or just did). It
+  /// stays where it is when they stop.
   void _onPlayed() {
     final w = s.player.word.value;
     _played.value = w == null ? const Marker(null, null) : Marker(w - 1, null, before: true);
@@ -252,28 +298,19 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (page == null) return;
     final moved = page != _playPage;
     _playPage = page;
-    final pages = _pages;
-    if (pages == null || !pages.hasClients) return;
-    final shown = pages.page?.round() ?? page - 1;
-    final justTurned = DateTime.now().difference(_manualAt) < const Duration(seconds: 2);
-    final back = shown != page - 1 && !pages.position.isScrollingNotifier.value && (moved || !justTurned);
-    if (back) {
-      _turning = true;
-      final done = (shown - (page - 1)).abs() == 1
-          ? pages.animateToPage(page - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
-          : Future(() => pages.jumpToPage(page - 1));
-      done.whenComplete(() => _turning = false);
-      _manualPage = page == _followPage ? null : page;
+    if (!_isBuilt(page) && _mayScroll()) {
+      setState(() => _reanchor(page));
+    } else if (moved) {
+      setState(() {}); // which page keeps the marker in view
     }
-    if (moved || back) setState(() {});
   }
 
   /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves.
   void _textSize() {
     final t = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
+    showSheet<void>(
+      context,
+      scrollControlled: false,
       barrierColor: Colors.black12, // the page stays in sight
       builder: (context) => ListenableBuilder(
         listenable: s.settings,
@@ -320,15 +357,22 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     if (!s.player.active && _playPage != null) {
       _playPage = null;
-      _savePlace(); // where the reciter stopped
+      // where the reciter stopped: the marker stays on that word (the list does not move), a recitation starts there
+      final last = _lastPlace;
+      if (!r.busy && last != null) {
+        _tapped = null;
+        r.marker.value = Marker(last - 1, null, before: true);
+      }
+      _savePlace();
     }
     setState(() {});
   }
 
-  /// Not reciting: the ayah of word [w], to listen to, or to recite from that word.
+  /// Not reciting: the ayah of word [w], to listen to, or to recite from that word (the microphone opens at once).
   void _ayahSheet(int w) => showAyahSheet(context, index: index, word: w, onFromHere: () {
         _tapped = w;
         r.seek(w);
+        _toggle();
       });
 
   /// The bookmarks: this page marked (or no longer), or one opened (its place, as from the surah list).
@@ -348,20 +392,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _leaveFull() {
     leaveFullscreen();
     if (mounted) setState(() => _full = false);
-  }
-
-  /// The page where the reciter is, again (after a page turned by hand).
-  void _backToPlace() {
-    final p = _followPage;
-    final pages = _pages;
-    if (p == null || pages == null || !pages.hasClients || pages.position.isScrollingNotifier.value) return;
-    final now = pages.page?.round() ?? p - 1;
-    _turning = true;
-    final done = (now - (p - 1)).abs() == 1
-        ? pages.animateToPage(p - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic)
-        : Future(() => pages.jumpToPage(p - 1));
-    done.whenComplete(() => _turning = false);
-    setState(() => _manualPage = null);
   }
 
   void _onChange() {
@@ -417,7 +447,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     // from a word tapped, else the page turned to by hand, else on from where the last recitation stopped, else the
     // place the page opened at (or found)
     final cur = r.marker.value.current;
-    final page = _shownPage;
+    final page = _manualPage;
     final int? from;
     if (_tapped != null) {
       from = _tapped;
@@ -471,6 +501,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final t = AppLocalizations.of(context);
     final stop = await showDialog<bool>(
       context: context,
+      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (context) => AlertDialog(
         title: Text(t.stopTitle),
         content: Text(t.stopBody),
@@ -613,6 +644,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               key: const ValueKey('pages'),
               child: Stack(children: [
                 Positioned.fill(
+                  key: _listKey,
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 350),
                     child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
@@ -620,7 +652,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 ),
               ]),
             ),
-            if (s.player.active && !_full) KeyedSubtree(key: const ValueKey('playing'), child: _Playing(player: s.player)),
+            // the reciter reading (also in full screen): which ayah, the speed, the ayah before and after, pause, stop
+            if (s.player.active) KeyedSubtree(key: const ValueKey('playing'), child: PlayerBar(player: s.player)),
             if (!_full || r.busy) // full screen: the microphone only while reciting
               _Dock(
                 key: const ValueKey('dock'),
@@ -657,7 +690,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   Widget _pagesView(BuildContext context) {
     final t = AppLocalizations.of(context);
-    _pages ??= PageController(initialPage: (_followPage ?? _manualPage ?? 1) - 1);
     final mode = _mode;
     final look = PageLook(
       mode: mode,
@@ -669,86 +701,64 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       revealed: _revealed,
       recited: _recited,
     );
-    return Directionality(
-      textDirection: TextDirection.rtl, // a Mushaf's pages turn right to left, whatever the app's language
-      child: PageView.builder(
-        controller: _pages,
-        itemCount: index.pageCount,
-        onPageChanged: (i) {
-          if (_turning) return;
-          _manualAt = DateTime.now();
-          _lastPlace = index.pageFirst[i];
-          setState(() => _manualPage = i + 1 == _followPage ? null : i + 1);
-          _savePlace();
-        },
-        itemBuilder: (context, i) {
-          final first = index.pageFirst[i];
-          return MushafPage(
-            index: index,
-            page: i + 1,
-            look: look,
-            marker: s.player.active ? _played : r.marker,
-            fontSize: s.settings.quranSize,
-            follows: i + 1 == (s.player.active ? _playPage : _followPage),
-            surahTitle: (sura) => t.surahName(context.surahName(sura)),
-            pageLabel: '${t.pageN(i + 1)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}',
-            onWord: _onWord,
-            onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
-            onAyahEnd: (w) {
-              if (!r.busy) _ayahSheet(w);
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// The reciter reading: who, which ayah, pause and stop.
-class _Playing extends StatelessWidget {
-  final ReciterPlayer player;
-  const _Playing({required this.player});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final now = player.now;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.line),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 3))],
-      ),
-      child: Row(children: [
-        Icon(Icons.record_voice_over_rounded, color: c.primary, size: 20),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(reciterOf(player.reciter ?? '').name(Localizations.localeOf(context).languageCode),
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text)),
-            if (now != null)
-              Text('${context.surahName(now.$1)} · ${now.$2 == 0 ? t.basmala : t.ayahN(now.$2)}',
-                  style: TextStyle(fontSize: 12, color: c.soft)),
-          ]),
+    final follows = s.player.active ? _playPage : _followPage;
+    Widget page(int p) {
+      final first = index.pageFirst[p - 1];
+      return KeyedSubtree(
+        key: _pageKeys[p] ??= GlobalKey(),
+        child: MushafPage(
+          index: index,
+          page: p,
+          look: look,
+          marker: s.player.active ? _played : r.marker,
+          fontSize: s.settings.quranSize,
+          follows: p == follows,
+          mayScroll: _mayScroll,
+          surahTitle: (sura) => t.surahName(context.surahName(sura)),
+          pageLabel: '${t.pageN(p)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}',
+          onWord: _onWord,
+          onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
+          onAyahEnd: (w) {
+            if (!r.busy) _ayahSheet(w);
+          },
         ),
-        if (player.loading)
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-          )
-        else
-          IconButton(
-            tooltip: player.paused ? t.resume : t.pause,
-            onPressed: player.paused ? player.resume : player.pause,
-            icon: Icon(player.paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
-          ),
-        IconButton(tooltip: t.stop, onPressed: player.stop, icon: const Icon(Icons.close_rounded)),
-      ]),
+      );
+    }
+
+    return Directionality(
+      textDirection: TextDirection.rtl, // a Mushaf's text, whatever the app's language
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n.depth != 0) return false;
+          if (n is ScrollStartNotification && n.dragDetails != null) _dragging = true;
+          if (_dragging) _manualAt = DateTime.now();
+          if (n is ScrollUpdateNotification) _findInView();
+          if (n is ScrollEndNotification) {
+            if (_dragging) {
+              _dragging = false;
+              _movedByHand();
+            } else {
+              _findInView();
+            }
+          }
+          return false;
+        },
+        child: CustomScrollView(
+          key: ValueKey(_builds), // built again around a page far away (or the same one): at its top at once
+          controller: _scroll,
+          center: const ValueKey('from-anchor'),
+          scrollCacheExtent: const ScrollCacheExtent.viewport(1), // the next page is ready before the reciter gets to it
+          slivers: [
+            // the pages before the anchor, going up
+            SliverList(delegate: SliverChildBuilderDelegate((_, i) => page(_anchor - 1 - i), childCount: _anchor - 1)),
+            SliverList(
+              key: const ValueKey('from-anchor'),
+              delegate: SliverChildBuilderDelegate((_, i) => page(_anchor + i), childCount: index.pageCount - _anchor + 1),
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1090,8 +1100,9 @@ class _CountsButton extends StatelessWidget {
     return IconButton.filledTonal(
       tooltip: t.countsTitle,
       style: IconButton.styleFrom(backgroundColor: c.cardHigh, foregroundColor: c.text),
-      onPressed: () => showModalBottomSheet<void>(
-        context: context,
+      onPressed: () => showSheet<void>(
+        context,
+        scrollControlled: false,
         builder: (context) => ListenableBuilder(listenable: r, builder: (context, _) => _Counts(r: r)),
       ),
       icon: Badge(

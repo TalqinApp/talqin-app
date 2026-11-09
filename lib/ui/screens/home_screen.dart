@@ -260,12 +260,8 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
+    // the account on one side, the settings on the other, the mark between them
     return Row(children: [
-      const LogoTile(size: 46),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Text(t.appName, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.primary, height: 1.2)),
-      ),
       Tooltip(
         message: t.accountTitle,
         child: Material(
@@ -278,7 +274,7 @@ class _Header extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(width: 8),
+      Expanded(child: Center(child: Semantics(label: t.appName, child: const LogoMark(size: 32)))),
       IconButton.filledTonal(
         onPressed: () => context.push('/settings'),
         tooltip: t.settingsTitle,

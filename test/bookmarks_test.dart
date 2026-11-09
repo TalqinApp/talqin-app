@@ -1,6 +1,7 @@
 // The reader's bookmarks (lib/data/bookmarks.dart): an ayah or a page marked and unmarked, kept on the device for each
 // account (and a guest's apart), a guest's joining the account's at sign-in unless deleted there since, and two
-// copies merged as sync.dart does (a deleted one stays deleted unless marked again after).
+// copies merged as sync.dart does (a deleted one stays deleted unless marked again after; one changed in both, as it
+// was last changed). A bookmark named, and a page's moved to another page and back (undo).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,25 @@ void main() {
     expect(later.all.map((m) => m.word), [10]);
   });
 
+  test('named, and a page\'s moved to another page and back, kept', () async {
+    final marks = Bookmarks(Account.off(), dir: dir);
+    await marks.ready;
+    await marks.toggle(500, page: true);
+    final id = marks.ofPage(500)!.id;
+    await marks.rename(id, '  wird ');
+    expect(marks.all.single.name, 'wird');
+    final was = await marks.moveTo(id, 520);
+    expect(was, 500);
+    expect((marks.all.single.word, marks.all.single.name), (520, 'wird'));
+    expect(marks.ofPage(500), isNull);
+    final again = Bookmarks(Account.off(), dir: dir);
+    await again.ready;
+    expect((again.all.single.word, again.all.single.name), (520, 'wird'));
+    await again.moveTo(id, was!); // undone
+    await again.rename(id, '');
+    expect((again.all.single.word, again.all.single.name), (500, null));
+  });
+
   test('two copies as one: those of both, a deleted one stays deleted unless marked again after', () {
     Map<String, dynamic> doc(List<Bookmark> marks, [Map<String, int> deleted = const {}]) =>
         {'marks': [for (final m in marks) m.toJson()], 'deleted': deleted};
@@ -61,5 +81,12 @@ void main() {
     expect([for (final m in merged['marks'] as List) m['id']], ['b', 'c']);
     expect(merged['deleted'], {'a': 150});
     expect(mergeBookmarkDocs(doc([a]), null)['marks'], hasLength(1));
+    // changed on both phones: the later change, whichever copy has it
+    const old = Bookmark('b', 20, page: true, at: 200, name: 'wird', up: 400);
+    const newer = Bookmark('b', 24, page: true, at: 200, name: 'wird', up: 500);
+    for (final (x, y) in [(old, newer), (newer, old)]) {
+      final m = (mergeBookmarkDocs(doc([x]), doc([y]))['marks'] as List).single as Map;
+      expect((m['w'], m['up']), (24, 500));
+    }
   });
 }

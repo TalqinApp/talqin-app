@@ -14,9 +14,16 @@ class MicButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final double size;
   final String tooltip;
+  final bool pause; // listening, a tap pauses (a lesson: it goes on later from there), not stops
 
   const MicButton(
-      {super.key, required this.state, required this.level, required this.onPressed, required this.tooltip, this.size = 76});
+      {super.key,
+      required this.state,
+      required this.level,
+      required this.onPressed,
+      required this.tooltip,
+      this.size = 76,
+      this.pause = false});
 
   @override
   State<MicButton> createState() => _MicButtonState();
@@ -111,7 +118,7 @@ class _MicButtonState extends State<MicButton> with TickerProviderStateMixin {
                           key: const ValueKey('wait'),
                           dimension: s * 0.36,
                           child: const CircularProgressIndicator(strokeWidth: 3, color: Colors.white))
-                      : Icon(listening ? Icons.stop_rounded : Icons.mic_rounded,
+                      : Icon(listening ? (widget.pause ? Icons.pause_rounded : Icons.stop_rounded) : Icons.mic_rounded,
                           key: ValueKey(listening), color: Colors.white, size: s * 0.46),
                 ),
               ),

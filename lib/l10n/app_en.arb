@@ -42,8 +42,6 @@
   "ayahCount": "{count, plural, =1{1 ayah} other{{count} ayahs}}",
   "pageN": "Page {page}",
   "juzN": "Juz {juz}",
-  "chooseAyah": "From which ayah?",
-  "fromStart": "From the start of the surah",
   "ayahN": "Ayah {ayah}",
   "ayahRange": "Ayahs {from}–{to}",
   "basmala": "Basmala",
@@ -370,7 +368,6 @@
   "bookmarkedAyah": "Bookmarked (tap to remove)",
   "bookmarkPage": "Bookmark this page",
   "bookmarkedPage": "This page is bookmarked (tap to remove)",
-  "bookmarksEmpty": "No bookmarks yet. Tap an ayah to bookmark it, or bookmark this page.",
   "bookmarkDelete": "Delete",
   "fullscreen": "Full screen",
   "fullscreenExit": "Exit full screen",
@@ -388,5 +385,38 @@
   "updateNow": "Update",
   "updateLater": "Later",
   "countryLabel": "Country",
-  "countrySearch": "Search for a country"
+  "countrySearch": "Search for a country",
+  "ayahBefore": "Previous ayah",
+  "ayahAfter": "Next ayah",
+  "playSpeed": "Reading speed",
+  "lessonPaused": "Paused: tap the microphone to go on from where you stopped. What you recited stays shown.",
+  "lessonSkipped": "You skipped some ayahs: recite them too to finish the lesson.",
+  "startOver": "Start over",
+  "bookmarkRename": "Name the bookmark",
+  "bookmarkNameHint": "For example: wird",
+  "bookmarkPages": "Pages",
+  "bookmarkAyahs": "Ayahs",
+  "bookmarkMoved": "“{name}” is now on page {page}",
+  "@bookmarkMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarkSaveHere": "Save page {page} in it",
+  "@bookmarkSaveHere": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarksEmptyPages": "No pages yet. Bookmark this page with the button above.",
+  "bookmarksEmptyAyahs": "No ayahs yet. Tap an ayah to bookmark it.",
+  "undo": "Undo",
+  "more": "More"
 }

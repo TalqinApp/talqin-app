@@ -90,6 +90,10 @@ class Settings extends ChangeNotifier {
   String get reciter => _p.getString('reciter') ?? reciters.first.id;
   set reciter(String v) => _set('reciter', v);
 
+  /// How fast the reciters read (1, 1.25 or 1.5; listen.dart tells its own listeners, not the whole app).
+  double get reciterSpeed => _p.getDouble('reciterSpeed') ?? 1;
+  set reciterSpeed(double v) => _p.setDouble('reciterSpeed', v);
+
   /// A reader's choice to share their recitations for training (recordings.dart), by their uid ('guest' when not
   /// signed in): null until asked.
   bool? shareOf(String uid) => _p.getBool('share:$uid');

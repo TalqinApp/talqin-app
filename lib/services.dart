@@ -47,7 +47,7 @@ class Services {
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
       this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks)
-      : player = ReciterPlayer(audio) {
+      : player = ReciterPlayer(audio, settings) {
     recitation.onSession = (session) {
       activity.add(session); // each recitation, kept for the signed-in reader
       devices.recited(session); // who followed it, counted on this device

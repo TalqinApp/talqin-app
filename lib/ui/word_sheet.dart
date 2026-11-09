@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../recite/recitation.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/sheet.dart';
 
 sealed class WordPopup {
   const WordPopup();
@@ -26,12 +27,7 @@ class ExtraOf extends WordPopup {
 }
 
 Future<void> showWordSheet(BuildContext context, Recitation r, WordPopup popup) async {
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => _WordSheet(r: r, popup: popup),
-  );
+  await showSheet<void>(context, builder: (_) => _WordSheet(r: r, popup: popup));
   await r.playback.stop(); // closing the sheet stops what it was playing
 }
 

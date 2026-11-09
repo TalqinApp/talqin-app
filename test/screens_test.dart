@@ -157,6 +157,17 @@ void main() {
     expect(s.recordings.sharing, isFalse);
 
     final index = s.library.index!;
+    // the Mushaf page under the upper third of the list (the one being read)
+    int inView() {
+      final list = tester.getRect(find.byType(CustomScrollView));
+      final y = list.top + list.height * 0.35;
+      for (final e in find.byType(MushafPage).evaluate()) {
+        final r = tester.getRect(find.byWidget(e.widget));
+        if (r.top <= y && r.bottom > y) return (e.widget as MushafPage).page;
+      }
+      return -1;
+    }
+
     for (final (lang, theme) in [('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark)]) {
       s.settings.locale = Locale(lang);
       s.settings.themeMode = theme;
@@ -186,19 +197,18 @@ void main() {
       s.player.notifyListeners(); // ignore: invalid_use_of_protected_member
       await tester.pump(const Duration(seconds: 1));
       await take('01e_reciter_reading_$tag');
-      // turned away by hand while the reciter reads: back to their page at their next word, a moment later
-      final turned = tester.widget<PageView>(find.byType(PageView)).controller!;
-      await tester.drag(find.byType(PageView), const Offset(500, 0));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100)); // the page settling, frame by frame
+      // the list moved away by hand while the reciter reads: back to their word at their next one, a moment later
+      await tester.timedDrag(find.byType(CustomScrollView), const Offset(0, -1400), const Duration(seconds: 1));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the list settling, frame by frame
       }
-      expect(turned.page!.round(), isNot(index.pageOf(ayah2) - 1));
+      expect(inView(), isNot(index.pageOf(ayah2)));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2100))); // the moment (real clock)
       s.player.word.value = ayah2 + 3;
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 100)); // the page turning back, frame by frame
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the list moving back, frame by frame
       }
-      expect(turned.page!.round(), index.pageOf(ayah2) - 1);
+      expect(inView(), index.pageOf(ayah2));
       s.player
         ..playing = false
         ..now = null;
@@ -222,16 +232,16 @@ void main() {
       await tester.tap(find.byIcon(Icons.fullscreen_rounded));
       await take('01g_fullscreen_$tag');
       expect(find.byType(MicButton), findsNothing);
-      await tester.drag(find.byType(PageView), const Offset(500, 0));
-      for (var i = 0; i < 10; i++) {
+      await tester.timedDrag(find.byType(CustomScrollView), const Offset(0, 1400), const Duration(seconds: 1)); // up
+      for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      final turnedTo = tester.widget<PageView>(find.byType(PageView)).controller!.page!.round();
-      expect(turnedTo, isNot(index.pageOf(ikhlas) - 1));
+      final turnedTo = inView();
+      expect(turnedTo, isNot(index.pageOf(ikhlas)));
       await tester.tap(find.byIcon(Icons.fullscreen_exit_rounded));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(MicButton), findsOneWidget);
-      expect(tester.widget<PageView>(find.byType(PageView)).controller!.page!.round(), turnedTo);
+      expect(inView(), turnedTo);
       router.go('/');
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the Quran page closes (keeping its place) first
