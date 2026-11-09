@@ -179,10 +179,12 @@ class Recordings extends ChangeNotifier {
   bool? get sharing => settings.shareOf(_who);
 
   /// Sharing on or off; off deletes the parts not sent yet (what was sent stays until the reader deletes it). A
-  /// signed-in reader's off drops the guest's parts waiting here too.
-  Future<void> setSharing(bool on) async {
+  /// signed-in reader's off drops the guest's parts waiting here too. Off by the reader (not a "not now" to the
+  /// question, [notNow]) is never asked again (nudges.dart).
+  Future<void> setSharing(bool on, {bool notNow = false}) async {
     final who = _who;
     settings.setShareOf(who, on);
+    settings.setShareOffOf(who, !on && !notNow);
     if (!on) {
       await _clear(who);
       if (who != guest) await _clear(guest);

@@ -101,7 +101,8 @@ class _FindScreenState extends State<FindScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(
-                  kind: NoteKind.danger,
+                  kind: e is QuietStop ? NoteKind.info : NoteKind.danger, // stopped by itself: not a fault
+                  icon: e is QuietStop ? Icons.mic_off_rounded : null,
                   child: Text(errorText(context, e, Mode.find)),
                 ),
               ),

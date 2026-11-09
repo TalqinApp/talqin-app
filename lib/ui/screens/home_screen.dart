@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../mistakes_soon.dart';
+import '../nudge_sheet.dart';
 import '../share_sheet.dart';
 import '../update_sheet.dart';
 import '../theme.dart';
@@ -25,21 +26,24 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    // asked over the dashboard: whether to share recitations (once), then a newer version if there is one
+    // asked over the dashboard: whether to share recitations (once), then a newer version if there is one, else now
+    // and then a reminder (to sign in, or to answer the share question)
     return ShareAsk(
       child: UpdateAsk(
-        child: Backdrop(
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            body: SafeArea(
-              bottom: false,
-              child: ListenableBuilder(
-                listenable: Listenable.merge([s.library, s.settings]),
-                builder: (context, _) => switch (s.library.state) {
-                  LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
-                  LibraryState.failed => const SetupFailed(),
-                  LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
-                },
+        child: NudgeAsk(
+          child: Backdrop(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: SafeArea(
+                bottom: false,
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([s.library, s.settings]),
+                  builder: (context, _) => switch (s.library.state) {
+                    LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
+                    LibraryState.failed => const SetupFailed(),
+                    LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
+                  },
+                ),
               ),
             ),
           ),

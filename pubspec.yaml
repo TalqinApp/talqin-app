@@ -38,6 +38,8 @@ dependencies:
   url_launcher: ^6.3.3
   wakelock_plus: ^1.8.2
   web: ^1.1.2
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1 # third-party cookies on (Cloudflare's check needs them: contact_screen.dart)
 
 dev_dependencies:
   flutter_test:

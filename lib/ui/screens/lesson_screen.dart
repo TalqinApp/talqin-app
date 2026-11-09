@@ -1,14 +1,16 @@
 // A lesson of a memorization plan, or a review. Listen to the reciter (so many times; the speed, the ayah before or
 // after); repeat with the text showing (each pass the tracker hears to the last word counts, and following starts
 // again from the first); then recite from memory with the text hidden: the words show as they are heard, and a word
-// tapped shows at the cost of a star. The microphone pauses: the words heard stay shown, and it goes on from where the
-// reader stopped (an ayah skipped first). Words the tracker heard left out are shown in red, to recite before the
-// lesson is done. A review is the last step alone. Done: the stars and the points, and the next review planned.
+// tapped shows at the cost of a star. While reciting, the marker shows where the reader is (on a hidden word too, and
+// going back to repeat). The microphone pauses (or stops by itself, with no recitation heard for a while): the words
+// heard stay shown, and it goes on from where the reader stopped (an ayah skipped first). Words the tracker heard left
+// out are shown in red, to recite before the lesson is done. A review is the last step alone. Done: the stars and the
+// points, and the next review planned.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:talqin_tracker/talqin_tracker.dart' show Verdict;
+import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict;
 
 import '../../data/plans.dart';
 import '../../data/reciters.dart';
@@ -20,6 +22,7 @@ import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../badges.dart';
 import '../errors.dart';
+import '../mushaf/mushaf_page.dart' show markerWord;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart';
@@ -117,6 +120,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// The words the tracker heard (said live, or in a phrase placed), kept for this lesson: a new recitation (after a
   /// pause) starts with none of its own.
   void _onRecitation() {
+    // stopped by itself (no recitation heard for a while): a pause, on from where the reader stopped
+    if (_mine && _r.error is QuietStop && _r.status != Status.mic && !_paused) _paused = true;
     if (_mine && !_done && _step != _Step.listen) {
       final before = (_heard.length, _skipped.length);
       for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
@@ -352,17 +357,28 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
               children: [
                 SoftCard(
                   padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
-                  child: LessonText(
-                    index: index,
-                    lesson: l,
-                    look: look,
-                    reading: step == _Step.listen && _player.now?.$1 == l.sura ? _player.word.value : null,
-                    onTap: step == _Step.recite
-                        ? (w) {
-                            setState(() => _peeked.add(w));
-                            if (s.settings.haptics) buzz(Buzz.light);
-                          }
-                        : null,
+                  child: ValueListenableBuilder<Marker>(
+                    valueListenable: _r.marker,
+                    builder: (context, m, _) {
+                      // the marker: on the reciter's word (listening), else where the reader is while the microphone
+                      // is on (the text hidden or not, going back to repeat too)
+                      final at = step == _Step.listen
+                          ? (_player.now?.$1 == l.sura ? _player.word.value : null)
+                          : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
+                      return LessonText(
+                        index: index,
+                        lesson: l,
+                        look: look,
+                        marker: at != null && at >= _first && at <= _last ? at : null,
+                        guess: step != _Step.listen && m.next != null,
+                        onTap: step == _Step.recite
+                            ? (w) {
+                                setState(() => _peeked.add(w));
+                                if (s.settings.haptics) buzz(Buzz.light);
+                              }
+                            : null,
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -378,7 +394,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     },
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-                if (_paused && idle && step != _Step.listen) ...[
+                if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
                   const SizedBox(height: 12),
                   Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
                 ],
@@ -398,7 +414,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 ],
                 if (_r.error != null && step != _Step.listen) ...[
                   const SizedBox(height: 12),
-                  Note(kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
+                  _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
+                      ? Note(kind: NoteKind.info, icon: Icons.mic_off_rounded, child: Text(errorText(context, _r.error!, Mode.follow)))
+                      : Note(kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
                 ],
               ],
             ),

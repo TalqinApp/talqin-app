@@ -1588,4 +1588,95 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scrollDownHint => 'مرّر للأسفل لتنتقل بين الصفحات';
+
+  @override
+  String get contactTitle => 'تواصل معنا';
+
+  @override
+  String get contactSubtitle => 'سؤال، أو مشكلة، أو اقتراح';
+
+  @override
+  String get contactHelp =>
+      'اكتب لنا سؤالك، أو مشكلة واجهتك، أو اقتراحك، وسنردّ عليك عبر بريدك الإلكتروني.';
+
+  @override
+  String get contactQuestion => 'سؤال';
+
+  @override
+  String get contactProblem => 'مشكلة';
+
+  @override
+  String get contactIdea => 'اقتراح';
+
+  @override
+  String get contactName => 'الاسم';
+
+  @override
+  String get contactEmail => 'البريد الإلكتروني';
+
+  @override
+  String get contactBadEmail => 'اكتب بريدًا إلكترونيًا صحيحًا لنردّ عليك.';
+
+  @override
+  String get contactRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String get contactMessageQuestion => 'سؤالك';
+
+  @override
+  String get contactMessageProblem => 'ما المشكلة؟ ماذا فعلت، وماذا حدث؟';
+
+  @override
+  String get contactMessageIdea => 'اقتراحك';
+
+  @override
+  String get contactSend => 'أرسل';
+
+  @override
+  String get contactSending => 'جارٍ الإرسال…';
+
+  @override
+  String get contactSent => 'وصلتنا رسالتك';
+
+  @override
+  String get contactSentHelp =>
+      'شكرًا لك. سنردّ عليك عبر بريدك الإلكتروني في أقرب وقت.';
+
+  @override
+  String get contactBack => 'رجوع';
+
+  @override
+  String get contactAnother => 'أرسل رسالة أخرى';
+
+  @override
+  String get contactNoConnection =>
+      'تعذّر الإرسال. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get contactCheckFirst => 'انتظر حتى يكتمل التحقق أعلاه، ثم أرسل.';
+
+  @override
+  String get contactCheckFailed =>
+      'تعذّر تحميل التحقق. تأكّد من اتصالك بالإنترنت.';
+
+  @override
+  String get contactOnWebsite => 'راسلنا من موقعنا';
+
+  @override
+  String errorQuiet(int seconds) {
+    return 'توقّف الاستماع: لم نسمع تلاوة منذ $seconds ثانية. اضغط على الميكروفون لتتابع.';
+  }
+
+  @override
+  String get nudgeSignInBody =>
+      'سجّل الدخول بحساب Google، مجانًا، ليُحفظ تقدّمك: خطط الحفظ والورد والإحصاءات وسلسلة أيامك، وتجدها على كل أجهزتك.';
+
+  @override
+  String get nudgeLater => 'لاحقًا';
+
+  @override
+  String get nudgeNoMore => 'لا تذكّرني بعد الآن';
+
+  @override
+  String get shareNoMore => 'لا تسألني مرة أخرى';
 }

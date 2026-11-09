@@ -874,7 +874,8 @@ class _Banners extends StatelessWidget {
     if (e != null) {
       notes.add(Note(
         key: const ValueKey('error'),
-        kind: NoteKind.danger,
+        kind: e is QuietStop ? NoteKind.info : NoteKind.danger, // stopped by itself: not a fault
+        icon: e is QuietStop ? Icons.mic_off_rounded : null,
         action: e is ConnectError
             ? Wrap(spacing: 4, children: [
                 if (r.mode == Mode.memorize)

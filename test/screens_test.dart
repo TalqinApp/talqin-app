@@ -32,6 +32,7 @@ import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/nudge_sheet.dart' show debugShowSignInReminder;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
@@ -280,6 +281,11 @@ void main() {
         Navigator.of(tester.element(find.byType(AlertDialog))).pop();
         await tester.pump(const Duration(milliseconds: 500));
       }
+      // a guest reminded to sign in (now and then, further apart each time), as the second time: "no more" too
+      debugShowSignInReminder(tester.element(find.byType(Scaffold).last));
+      await take('01j_sign_in_reminder_$tag');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
 
       router.go('/start/memorize');
       await tester.pump(const Duration(seconds: 1));
@@ -306,6 +312,11 @@ void main() {
       await take('03_follow_$tag');
       s.recitation.mic.level.value = 0;
       s.recitation.debugState(Status.idle);
+      // no recitation heard for a while: it stopped by itself, and says why
+      s.recitation.error = const QuietStop();
+      await tester.pump(const Duration(seconds: 1));
+      await take('03b_quiet_stop_$tag');
+      s.recitation.dismissError();
       // the text hidden: what was recited stays shown when reciting starts again (no microphone here: it stops at once)
       s.settings.hideText = true;
       final b1 = index.firstWord(2, 1)!;
@@ -380,6 +391,9 @@ void main() {
       await take('08_settings_$tag');
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('08b_settings_end_$tag');
+      router.go('/settings/contact'); // a question, a problem or an idea, to the team
+      await tester.pump(const Duration(seconds: 1));
+      await take('08c_contact_$tag');
 
       router.go('/settings/about');
       await tester.pump(const Duration(seconds: 1));
@@ -508,6 +522,17 @@ void main() {
       await tester.tap(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + 2]).first);
       await tester.pump(const Duration(milliseconds: 300));
       await take('13e_review_recite_$tag');
+      // reciting: the marker where the reader is, on the words heard (the others hidden, their places kept)
+      await tester.tap(find.byType(MicButton));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here
+      s.recitation.dismissError();
+      s.recitation.debugState(Status.mic, Tracking.device);
+      final l1 = index.firstWord(plan.lessons[1].sura, 1)!;
+      s.recitation.debugTake(Interim(word: l1 + 3, hasSaid: true, said: (l1, l1 + 3)), fromServer: false);
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('13e2_review_marker_$tag');
+      s.recitation.debugState(Status.idle);
+      s.recitation.clear();
       plan.listened = steps.$1;
       plan.repeated = steps.$2;
       router.go('/achievements');

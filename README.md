@@ -110,7 +110,9 @@ For testing on a phone:
   brings, with a button to the store. Not in the browser (always the newest).
 - `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
   what came back. While the model loads (or downloads), the server follows, and the phone takes over at the next
-  pause, starting in the quiet after the server's last phrase; with no server then, the reader waits for the model. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
+  pause, starting in the quiet after the server's last phrase; with no server then, the reader waits for the model. It
+  stops by itself when fewer than 3 words of the Quran were heard in the last 25 s (silence, talk, noise:
+  `quiet.dart`), and says so. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
   isolate (the marker held steady, and the card asking to go to another surah heard in the recitation, come from
   `talqin_tracker`). `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`), the reader's
@@ -124,7 +126,8 @@ For testing on a phone:
   `lesson_screen.dart`, `achievements_screen.dart`): ready plans (Juz Amma, a surah in a week...) or the reader's own,
   cut into lessons of so many ayahs. Each lesson: listen to a reciter (`lib/recite/listen.dart`), repeat with the text
   (each pass the tracker hears to the end counts), then recite from memory with the text hidden (a word peeked at
-  costs a star); reviews after 1, 3, 7, 14 and 30 days; points, levels and badges (`lib/ui/badges.dart`). Kept in
+  costs a star); while reciting, the marker shows where the reader is (on a hidden word too, and going back to
+  repeat); reviews after 1, 3, 7, 14 and 30 days; points, levels and badges (`lib/ui/badges.dart`). Kept in
   `plans/<uid>.json`. The reciters' audio (`reciters.dart`): one file per ayah at
   `<audio address>/warsh/<reciter>/<sss><aaa>.mp3` (ayah 000: the basmala), made by the training repo's
   `scripts/reciters_audio/cut_ayahs.py`, downloaded once and kept on the phone. The address is `audioBase` in
@@ -148,11 +151,17 @@ For testing on a phone:
   guest after the first start and a reader when they sign in (only a tap on "Share" says yes; `share_sheet.dart`), on
   or off in the account page; after a yes, what they say about themselves (optional) and whether their recordings
   may be published in an open dataset (a change is told to the server for all they shared). A guest's yes carries
-  over when they sign in; a "not now" is asked again then. A
-  guest's recitations go with the install's random id only. Each recitation is kept on the phone as it ends (WAV
+  over when they sign in; a "not now" is asked again then, and a reader's "not now" a few more times, further apart
+  (`nudges.dart`, `nudge_sheet.dart`: one reminder at most each time the app opens, only after they recited again;
+  never once they turned sharing off themselves). Guests are reminded to sign in the same way. A guest's
+  recitations go with the install's random id only. Each recitation is kept on the phone as it ends (WAV
   parts of at most 10 minutes, with the phrases the tracker heard) and sent on Wi-Fi, then deleted here; the server
   cuts the phrases at their pauses and times each word, and the dashboard (dashboard.talqin.app) reviews them as
   NewRecordings. Deleting the account asks whether to delete them too (`test/recordings_test.dart`).
+- Contact us (`contact_screen.dart`, `contact.dart`; in the settings and the about page): a question, a problem or an
+  idea, sent to backend.talqin.app's contact messages as the website's contact form does (the team answers by email
+  from the dashboard), with the website's Cloudflare Turnstile check in a small web view shown as from talqin.app.
+  The browser build opens the website's contact page instead (the backend takes messages from talqin.app only).
 - The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
   measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
   next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The
@@ -194,6 +203,10 @@ bash tool/deploy_web.sh       # to Cloudflare Pages (the script says which token
 - `flutter analyze`.
 - The marker on short pieces of real recitations (`marker_cases.json`, cut from talqin-api's `record_trace.ts` on
   recorded reciters): `flutter test test/marker_test.dart`.
+- Stopping by itself (`test/quiet_test.dart`); with traces of talqin-api's `npm run test:trace`, also on real
+  recitations (never stopped while reciting) and on talk and noise (each stopped):
+  `TALQIN_TRACE=<trace.jsonl>` or `TALQIN_NOISE_TRACE=<trace.jsonl> flutter test test/quiet_test.dart`.
+- The reminders' days (`test/nudges_test.dart`).
 - The screens, as pictures (Arabic and English, light and dark, with real recitations' messages):
   `python tool/make_test_data.py <talqin-api> <folder> <vocab.json>` with talqin-api's Python environment, then
   `TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<pictures folder> flutter test test/screens_test.dart`. With
@@ -206,4 +219,5 @@ bash tool/deploy_web.sh       # to Cloudflare Pages (the script says which token
 - The basmala of the loading screen: "Bismillah.svg" by Frater5, Wikimedia Commons, CC BY-SA 3.0:
   https://commons.wikimedia.org/wiki/File:Bismillah.svg
 - sherpa-onnx by k2-fsa (Apache License 2.0), with ONNX Runtime (MIT License), to run the streaming model on the phone
-- Flutter, go_router, record, audioplayers, shared_preferences, path_provider, wakelock_plus, path_drawing
+- Flutter, go_router, record, audioplayers, shared_preferences, path_provider, wakelock_plus, path_drawing,
+  webview_flutter

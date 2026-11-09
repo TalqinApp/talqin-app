@@ -126,6 +126,16 @@ void main() {
       expect(r.waiting, 0);
     });
 
+    test('a "not now" may be asked again, sharing turned off by the reader never', () async {
+      await r.setSharing(false, notNow: true);
+      expect((r.sharing, settings.shareOffOf(account.uid!)), (false, false));
+      await r.setSharing(true);
+      await r.setSharing(false); // the switch in the account page
+      expect((r.sharing, settings.shareOffOf(account.uid!)), (false, true));
+      await r.setSharing(true);
+      expect(settings.shareOffOf(account.uid!), isFalse);
+    });
+
     test('sent on Wi-Fi, oldest first, each once; what it is goes with it', () async {
       await r.setSharing(true);
       r.setDetail('sex', 'F');

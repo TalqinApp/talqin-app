@@ -1,5 +1,5 @@
-// The settings: the account, language, look and text size, vibration, the server, and about the app and the privacy
-// policy.
+// The settings: the account, language, look and text size, vibration, the server, and contacting the team, about the
+// app and the privacy policy.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +13,7 @@ import '../links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'account_screen.dart';
+import 'contact_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -320,6 +321,16 @@ class _About extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     return _Group(t.sectionAbout, [
+      InkWell(
+        onTap: () => openContact(context),
+        child: _Row(
+          icon: Icons.mail_outline_rounded,
+          title: t.contactTitle,
+          subtitle: t.contactSubtitle,
+          trailing: Icon(kIsWeb ? Icons.open_in_new_rounded : Icons.chevron_right_rounded, size: kIsWeb ? 19 : null, color: c.faint),
+        ),
+      ),
+      Divider(indent: 62, color: c.line),
       InkWell(
         onTap: () => context.push('/settings/about'),
         child: _Row(

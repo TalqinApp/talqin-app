@@ -2599,6 +2599,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرّر للأسفل لتنتقل بين الصفحات'**
   String get scrollDownHint;
+
+  /// No description provided for @contactTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا'**
+  String get contactTitle;
+
+  /// No description provided for @contactSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال، أو مشكلة، أو اقتراح'**
+  String get contactSubtitle;
+
+  /// No description provided for @contactHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب لنا سؤالك، أو مشكلة واجهتك، أو اقتراحك، وسنردّ عليك عبر بريدك الإلكتروني.'**
+  String get contactHelp;
+
+  /// No description provided for @contactQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال'**
+  String get contactQuestion;
+
+  /// No description provided for @contactProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة'**
+  String get contactProblem;
+
+  /// No description provided for @contactIdea.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح'**
+  String get contactIdea;
+
+  /// No description provided for @contactName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get contactName;
+
+  /// No description provided for @contactEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get contactEmail;
+
+  /// No description provided for @contactBadEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بريدًا إلكترونيًا صحيحًا لنردّ عليك.'**
+  String get contactBadEmail;
+
+  /// No description provided for @contactRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب.'**
+  String get contactRequired;
+
+  /// No description provided for @contactMessageQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤالك'**
+  String get contactMessageQuestion;
+
+  /// No description provided for @contactMessageProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما المشكلة؟ ماذا فعلت، وماذا حدث؟'**
+  String get contactMessageProblem;
+
+  /// No description provided for @contactMessageIdea.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراحك'**
+  String get contactMessageIdea;
+
+  /// No description provided for @contactSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل'**
+  String get contactSend;
+
+  /// No description provided for @contactSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإرسال…'**
+  String get contactSending;
+
+  /// No description provided for @contactSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلتنا رسالتك'**
+  String get contactSent;
+
+  /// No description provided for @contactSentHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا لك. سنردّ عليك عبر بريدك الإلكتروني في أقرب وقت.'**
+  String get contactSentHelp;
+
+  /// No description provided for @contactBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get contactBack;
+
+  /// No description provided for @contactAnother.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل رسالة أخرى'**
+  String get contactAnother;
+
+  /// No description provided for @contactNoConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الإرسال. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get contactNoConnection;
+
+  /// No description provided for @contactCheckFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتظر حتى يكتمل التحقق أعلاه، ثم أرسل.'**
+  String get contactCheckFirst;
+
+  /// No description provided for @contactCheckFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل التحقق. تأكّد من اتصالك بالإنترنت.'**
+  String get contactCheckFailed;
+
+  /// No description provided for @contactOnWebsite.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسلنا من موقعنا'**
+  String get contactOnWebsite;
+
+  /// No description provided for @errorQuiet.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقّف الاستماع: لم نسمع تلاوة منذ {seconds} ثانية. اضغط على الميكروفون لتتابع.'**
+  String errorQuiet(int seconds);
+
+  /// No description provided for @nudgeSignInBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول بحساب Google، مجانًا، ليُحفظ تقدّمك: خطط الحفظ والورد والإحصاءات وسلسلة أيامك، وتجدها على كل أجهزتك.'**
+  String get nudgeSignInBody;
+
+  /// No description provided for @nudgeLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get nudgeLater;
+
+  /// No description provided for @nudgeNoMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تذكّرني بعد الآن'**
+  String get nudgeNoMore;
+
+  /// No description provided for @shareNoMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تسألني مرة أخرى'**
+  String get shareNoMore;
 }
 
 class _AppLocalizationsDelegate

@@ -70,7 +70,7 @@ class AccountScreen extends StatelessWidget {
       Text(t.accountWhy, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
       const SizedBox(height: 22),
       if (a.available)
-        _GoogleButton(busy: a.busy, onPressed: () => _signIn(context))
+        GoogleButton(busy: a.busy, onPressed: () => _signIn(context))
       else
         Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
       const SizedBox(height: 22),
@@ -341,10 +341,10 @@ class AccountAvatar extends StatelessWidget {
 }
 
 /// Google's button: their "G" and "Continue with Google", in their colours for a light or a dark screen.
-class _GoogleButton extends StatelessWidget {
+class GoogleButton extends StatelessWidget {
   final bool busy;
   final VoidCallback onPressed;
-  const _GoogleButton({required this.busy, required this.onPressed});
+  const GoogleButton({super.key, required this.busy, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {

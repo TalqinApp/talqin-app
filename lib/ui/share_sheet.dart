@@ -1,35 +1,45 @@
-// Asking the reader, once, whether to share their recitations to train Talqin (recordings.dart): a guest after the
-// first start, a reader when they sign in (unless they said yes as a guest). Only their tap on "Share" says yes;
-// closing the sheet any other way is "not now" (they can turn it on in their account page). After a yes: what they
-// say about themselves (each optional), then whether their recordings may be published in an open dataset.
+// Asking the reader whether to share their recitations to train Talqin (recordings.dart): a guest after the first
+// start, a reader when they sign in (unless they said yes as a guest), and a reader who said "not now" again later,
+// a few times (nudge_sheet.dart). Only their tap on "Share" says yes; closing the sheet any other way is "not now"
+// (they can turn it on in their account page). After a yes: what they say about themselves (each optional), then
+// whether their recordings may be published in an open dataset.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/countries.dart';
 import '../data/library.dart';
+import '../data/nudges.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
+import 'nudge_sheet.dart' show askedOnce;
 import 'theme.dart';
 import 'widgets/sheet.dart';
 
 bool _asking = false;
 
-/// The questions; the answers are kept for the account (or for the guest).
-Future<void> askToShare(BuildContext context) async {
-  final recordings = context.talqin.recordings;
-  if (_asking || recordings.sharing != null) return;
+/// The questions; the answers are kept for the account (or for the guest). [again]: a reminder to a reader who said
+/// "not now"; [noMore]: they can ask not to be asked again.
+Future<void> askToShare(BuildContext context, {bool again = false, VoidCallback? noMore}) async {
+  final s = context.talqin;
+  final recordings = s.recordings;
+  if (_asking || (again ? recordings.sharing == true : recordings.sharing != null)) return;
   _asking = true;
+  askedOnce();
   try {
     // a question: answered with its buttons (yes, or not now), not closed by a tap beside it
-    await showSheet<void>(context, close: false, builder: (context) => const _ShareSheet());
-    if (recordings.sharing == null) await recordings.setSharing(false); // closed without a yes: not now
+    await showSheet<void>(context, close: false, builder: (context) => _ShareSheet(noMore: noMore));
+    if (recordings.sharing == null) await recordings.setSharing(false, notNow: true); // closed without a yes: not now
+    final uid = s.account.uid;
+    // a reader's first "not now": reminded later, a few times
+    if (!again && uid != null && recordings.sharing == false) Nudges(s.settings).shown(NudgeKind.share, uid: uid, now: DateTime.now());
   } finally {
     _asking = false;
   }
 }
 
 class _ShareSheet extends StatefulWidget {
-  const _ShareSheet();
+  final VoidCallback? noMore;
+  const _ShareSheet({this.noMore});
 
   @override
   State<_ShareSheet> createState() => _ShareSheetState();
@@ -81,6 +91,14 @@ class _ShareSheetState extends State<_ShareSheet> {
           }),
           const SizedBox(height: 6),
           TextButton(onPressed: () => Navigator.pop(context), child: Text(t.shareNo)),
+          if (widget.noMore != null)
+            TextButton(
+              onPressed: () {
+                widget.noMore!();
+                Navigator.pop(context);
+              },
+              child: Text(t.shareNoMore, style: TextStyle(color: c.soft, fontSize: 13)),
+            ),
         ],
       1 => [
           ...head(Icons.person_outline_rounded, t.aboutYouTitle, t.aboutYouHelp),

@@ -1,5 +1,5 @@
-// About the app: its name and version, the riwayah, following on this device, and the licenses (the fonts', the
-// drawing's, the software's: licenses_screen.dart).
+// About the app: its name and version, the riwayah, following on this device, contacting the team, and the licenses
+// (the fonts', the drawing's, the software's: licenses_screen.dart).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +9,7 @@ import '../../recite/ear.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'contact_screen.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -48,6 +49,21 @@ class AboutScreen extends StatelessWidget {
             ),
             const _Device(),
             const SizedBox(height: 14),
+            SoftCard(
+              onTap: () => openContact(context),
+              child: Row(children: [
+                Icon(Icons.mail_outline_rounded, color: c.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t.contactTitle, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                    Text(t.contactSubtitle, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                  ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: c.faint),
+              ]),
+            ),
+            const SizedBox(height: 10),
             SoftCard(
               onTap: () => context.push('/settings/about/licenses'),
               child: Row(children: [

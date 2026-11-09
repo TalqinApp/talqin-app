@@ -3,7 +3,8 @@
 // ayah. Following and finding then need no server at all; reciting from memory sends the audio only for the verdicts,
 // which the server gives at each pause. Phones that cannot run the model (or fall behind) go to the server as
 // before. While the model loads (or downloads), the server follows, and the phone takes over at a pause once it is
-// ready; with no server then, the reader waits for the model. Once the Dart twin of talqin-web's useRecitation.ts.
+// ready; with no server then, the reader waits for the model. With no recitation heard for a while (silence, talk,
+// noise: quiet.dart) it stops by itself and says so. Once the Dart twin of talqin-web's useRecitation.ts.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -20,6 +21,7 @@ import '../platform/socket.dart';
 import 'audio.dart';
 import 'haptics.dart';
 import 'ear.dart';
+import 'quiet.dart';
 
 /// For testing on a phone: `--dart-define=TALQIN_DEBUG=true` writes every message (with the seconds heard) to the
 /// log, as `talqin: {...}` lines (`adb logcat -s flutter`).
@@ -54,6 +56,11 @@ class EarNotReady extends RecitationError {
   const EarNotReady(this.ear);
 }
 
+/// Stopped by itself: no recitation heard for a while (silence, talk, noise: quiet.dart).
+class QuietStop extends RecitationError {
+  const QuietStop();
+}
+
 class Recitation extends ChangeNotifier {
   final Settings settings;
   final Library library;
@@ -86,6 +93,8 @@ class Recitation extends ChangeNotifier {
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
+  final QuietWatch _watch = QuietWatch(); // no recitation heard for a while: it stops by itself
+  double _watchedAt = 0;
   Link? _ws;
   StreamSubscription<dynamic>? _wsSub;
   bool _onDevice = false; // the phone follows this recitation (the marker is its, not the server's)
@@ -130,6 +139,7 @@ class Recitation extends ChangeNotifier {
 
   void _take(Message msg, {required bool fromServer}) {
     if (fromServer && !_toServer) return; // let go (the phone took over)
+    _watch.take(msg, _heardS);
     if (debugTrace) {
       debugPrint('talqin: ${jsonEncode({'t': _heardS, 'from': fromServer ? 'server' : 'device', 'msg': msg.toJson()})}');
     }
@@ -357,6 +367,7 @@ class Recitation extends ChangeNotifier {
         onOut: (msgs) {
           for (final msg in msgs) {
             if (msg is PlaceMessage) {
+              _watch.take(msg, _heardS);
               _send(msg.toJson()); // where the phone heard the reciter
             } else {
               _take(_inRecitation(msg), fromServer: false);
@@ -425,8 +436,14 @@ class Recitation extends ChangeNotifier {
       if (local) _beginEar(word, check);
       _send(ClientMessage.start(word: word, check: check, device: local));
       _heardS = 0;
+      _watch.reset();
+      _watchedAt = 0;
       await mic.start((pcm) {
         _heardS += pcm.length / sr;
+        if (_heardS - _watchedAt >= 0.5) {
+          _watchedAt = _heardS;
+          if (status == Status.mic && _watch.quiet(_heardS)) scheduleMicrotask(_quietStop);
+        }
         _rec.add(pcm);
         if (_onDevice) ear.feed(pcm);
         final s = _ws;
@@ -467,6 +484,13 @@ class Recitation extends ChangeNotifier {
   void _stopMic() {
     mic.stop();
     WakelockPlus.disable();
+  }
+
+  /// No recitation heard for a while: stopped, and the reader told why (the screens show the error).
+  void _quietStop() {
+    if (status != Status.mic) return;
+    error = const QuietStop();
+    stop();
   }
 
   /// The recitation ended (the last phrase is placed or judged).

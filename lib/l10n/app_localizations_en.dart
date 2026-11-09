@@ -1558,4 +1558,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scrollDownHint => 'Scroll down to go from page to page';
+
+  @override
+  String get contactTitle => 'Contact us';
+
+  @override
+  String get contactSubtitle => 'A question, a problem or an idea';
+
+  @override
+  String get contactHelp =>
+      'Write to us with a question, a problem you ran into, or an idea. We answer by email.';
+
+  @override
+  String get contactQuestion => 'Question';
+
+  @override
+  String get contactProblem => 'Problem';
+
+  @override
+  String get contactIdea => 'Idea';
+
+  @override
+  String get contactName => 'Name';
+
+  @override
+  String get contactEmail => 'Email';
+
+  @override
+  String get contactBadEmail => 'Enter a valid email, so we can answer you.';
+
+  @override
+  String get contactRequired => 'This is needed.';
+
+  @override
+  String get contactMessageQuestion => 'Your question';
+
+  @override
+  String get contactMessageProblem =>
+      'What went wrong? What did you do, and what happened?';
+
+  @override
+  String get contactMessageIdea => 'Your idea';
+
+  @override
+  String get contactSend => 'Send';
+
+  @override
+  String get contactSending => 'Sending…';
+
+  @override
+  String get contactSent => 'We got your message';
+
+  @override
+  String get contactSentHelp => 'Thank you. We will answer you by email soon.';
+
+  @override
+  String get contactBack => 'Back';
+
+  @override
+  String get contactAnother => 'Send another message';
+
+  @override
+  String get contactNoConnection =>
+      'Could not send it. Check your internet connection, then try again.';
+
+  @override
+  String get contactCheckFirst =>
+      'Wait for the check above to finish, then send.';
+
+  @override
+  String get contactCheckFailed =>
+      'The check could not load. Check your internet connection.';
+
+  @override
+  String get contactOnWebsite => 'Write to us on our website';
+
+  @override
+  String errorQuiet(int seconds) {
+    return 'Stopped listening: no recitation heard for $seconds seconds. Tap the microphone to go on.';
+  }
+
+  @override
+  String get nudgeSignInBody =>
+      'Sign in with Google, for free, so your progress is kept: your memorization plans, wird, statistics and streak, on all your devices.';
+
+  @override
+  String get nudgeLater => 'Later';
+
+  @override
+  String get nudgeNoMore => 'Don\'t remind me again';
+
+  @override
+  String get shareNoMore => 'Don\'t ask me again';
 }

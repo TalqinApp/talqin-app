@@ -846,5 +846,40 @@
   "presetKahfAbout": "سورة الكهف كاملة في ثلاثين يومًا.",
   "presetYasinAbout": "سورة يس كاملة في أربعة عشر يومًا.",
   "presetBaqaraAbout": "سورة البقرة على مهل، خمس آيات كل يوم.",
-  "scrollDownHint": "مرّر للأسفل لتنتقل بين الصفحات"
+  "scrollDownHint": "مرّر للأسفل لتنتقل بين الصفحات",
+  "contactTitle": "تواصل معنا",
+  "contactSubtitle": "سؤال، أو مشكلة، أو اقتراح",
+  "contactHelp": "اكتب لنا سؤالك، أو مشكلة واجهتك، أو اقتراحك، وسنردّ عليك عبر بريدك الإلكتروني.",
+  "contactQuestion": "سؤال",
+  "contactProblem": "مشكلة",
+  "contactIdea": "اقتراح",
+  "contactName": "الاسم",
+  "contactEmail": "البريد الإلكتروني",
+  "contactBadEmail": "اكتب بريدًا إلكترونيًا صحيحًا لنردّ عليك.",
+  "contactRequired": "هذا الحقل مطلوب.",
+  "contactMessageQuestion": "سؤالك",
+  "contactMessageProblem": "ما المشكلة؟ ماذا فعلت، وماذا حدث؟",
+  "contactMessageIdea": "اقتراحك",
+  "contactSend": "أرسل",
+  "contactSending": "جارٍ الإرسال…",
+  "contactSent": "وصلتنا رسالتك",
+  "contactSentHelp": "شكرًا لك. سنردّ عليك عبر بريدك الإلكتروني في أقرب وقت.",
+  "contactBack": "رجوع",
+  "contactAnother": "أرسل رسالة أخرى",
+  "contactNoConnection": "تعذّر الإرسال. تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.",
+  "contactCheckFirst": "انتظر حتى يكتمل التحقق أعلاه، ثم أرسل.",
+  "contactCheckFailed": "تعذّر تحميل التحقق. تأكّد من اتصالك بالإنترنت.",
+  "contactOnWebsite": "راسلنا من موقعنا",
+  "errorQuiet": "توقّف الاستماع: لم نسمع تلاوة منذ {seconds} ثانية. اضغط على الميكروفون لتتابع.",
+  "@errorQuiet": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeSignInBody": "سجّل الدخول بحساب Google، مجانًا، ليُحفظ تقدّمك: خطط الحفظ والورد والإحصاءات وسلسلة أيامك، وتجدها على كل أجهزتك.",
+  "nudgeLater": "لاحقًا",
+  "nudgeNoMore": "لا تذكّرني بعد الآن",
+  "shareNoMore": "لا تسألني مرة أخرى"
 }
