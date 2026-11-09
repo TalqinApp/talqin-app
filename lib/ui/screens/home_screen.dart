@@ -8,6 +8,7 @@ import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
+import '../bookmarks_sheet.dart';
 import '../mistakes_soon.dart';
 import '../nudge_sheet.dart';
 import '../share_sheet.dart';
@@ -16,6 +17,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
+import 'contact_screen.dart';
 import 'plans_screen.dart';
 import 'stats_screen.dart';
 import 'wird_screen.dart';
@@ -264,8 +266,34 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    // the account on one side, the settings on the other, the mark between them
+    Widget action(String tip, IconData icon, VoidCallback onPressed) => IconButton.filledTonal(
+          onPressed: onPressed,
+          tooltip: tip,
+          iconSize: 19,
+          style: IconButton.styleFrom(
+            backgroundColor: c.card,
+            foregroundColor: c.text,
+            side: BorderSide(color: c.line),
+            padding: EdgeInsets.zero,
+            minimumSize: const Size.square(36),
+            fixedSize: const Size.square(36),
+          ),
+          icon: Icon(icon),
+        );
+    // the mark in one corner, everything else in the other
     return Row(children: [
+      // its soft glow is wider than the mark: the mark itself lines up with the cards' edge
+      Transform.translate(
+        offset: Offset(Directionality.of(context) == TextDirection.rtl ? 7 : -7, 0),
+        child: Semantics(label: t.appName, child: const LogoMark(size: 28)),
+      ),
+      const Spacer(),
+      action(t.bookmarks, Icons.bookmarks_outlined, () {
+        showBookmarks(context, index: context.talqin.library.index!, onOpen: (w) => context.go(quranAddress(word: w)));
+      }),
+      action(t.contactTitle, Icons.mail_outline_rounded, () => openContact(context)),
+      action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
+      const SizedBox(width: 6),
       Tooltip(
         message: t.accountTitle,
         child: Material(
@@ -274,16 +302,9 @@ class _Header extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => context.push('/account'),
-            child: const Padding(padding: EdgeInsets.all(3), child: AccountAvatar(size: 34)),
+            child: const Padding(padding: EdgeInsets.all(3), child: AccountAvatar(size: 30)),
           ),
         ),
-      ),
-      Expanded(child: Center(child: Semantics(label: t.appName, child: const LogoMark(size: 32)))),
-      IconButton.filledTonal(
-        onPressed: () => context.push('/settings'),
-        tooltip: t.settingsTitle,
-        style: IconButton.styleFrom(backgroundColor: c.card, foregroundColor: c.text, side: BorderSide(color: c.line)),
-        icon: const Icon(Icons.tune_rounded),
       ),
     ]);
   }
@@ -314,7 +335,7 @@ class SetupFailed extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton.icon(
               onPressed: () => context.push('/settings'),
-              icon: const Icon(Icons.tune_rounded),
+              icon: const Icon(Icons.settings_outlined),
               label: Text(t.openSettings)),
         ]),
       ),

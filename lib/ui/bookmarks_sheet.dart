@@ -1,7 +1,7 @@
-// The reader's bookmarks, from the Quran page's top bar: the page on the screen marked (or no longer), and every
-// bookmark in two tabs (pages, ayahs), the newest first, to go to, name, or delete (bookmarks.dart); a page's bookmark
-// can take the page on the screen instead of its own (the place read to: "save this page here"), with an undo. An
-// ayah is marked from its sheet (ayah_sheet.dart).
+// The reader's bookmarks, from the top bar of the Quran page and of the dashboard: every bookmark in two tabs (pages,
+// ayahs), the newest first, to go to, name, or delete (bookmarks.dart). On the Quran page also the page on the screen
+// marked (or no longer), and a page's bookmark can take that page instead of its own (the place read to: "save this
+// page here"), with an undo. An ayah is marked from its sheet (ayah_sheet.dart).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,9 +13,9 @@ import '../services.dart';
 import 'theme.dart';
 import 'widgets/sheet.dart';
 
-/// [page]: the page on the screen; [onOpen]: go to a bookmark's word.
+/// [page]: the page on the screen (none on the dashboard); [onOpen]: go to a bookmark's word.
 Future<void> showBookmarks(BuildContext context,
-        {required QuranIndex index, required int page, required void Function(int word) onOpen}) =>
+        {required QuranIndex index, int? page, required void Function(int word) onOpen}) =>
     showSheet<void>(context, builder: (_) => _BookmarksSheet(index: index, page: page, onOpen: onOpen));
 
 /// A bookmark's place: its surah and ayah (an ayah's), its page, and its juz.
@@ -30,7 +30,7 @@ Future<void> showBookmarks(BuildContext context,
 
 class _BookmarksSheet extends StatefulWidget {
   final QuranIndex index;
-  final int page;
+  final int? page;
   final void Function(int word) onOpen;
   const _BookmarksSheet({required this.index, required this.page, required this.onOpen});
 
@@ -50,7 +50,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
   }
 
   Bookmarks get _marks => context.talqin.bookmarks;
-  int get _pageWord => widget.index.pageFirst[widget.page - 1];
+  int get _pageWord => widget.index.pageFirst[widget.page! - 1]; // only with a page on the screen
 
   /// The page on the screen, in bookmark [m] instead of its own page (undone from the note it leaves).
   Future<void> _saveHere(Bookmark m, String label) async {
@@ -106,7 +106,8 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
       builder: (context, _) {
         final all = _marks.all;
         final shown = [for (final m in all) if (m.page == _pages) m];
-        final here = _marks.ofPage(_pageWord) != null;
+        final at = widget.page;
+        final here = at != null && _marks.ofPage(_pageWord) != null;
         final pages = all.where((m) => m.page).length, ayahs = all.length - pages;
         final u = _undo;
         return ConstrainedBox(
@@ -117,21 +118,23 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
               child: Text(t.bookmarks,
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: here
-                  ? FilledButton.tonalIcon(
-                      onPressed: () => _marks.toggle(_pageWord, page: true),
-                      icon: const Icon(Icons.bookmark_rounded),
-                      label: Text(t.bookmarkedPage),
-                    )
-                  : FilledButton.icon(
-                      onPressed: () => _marks.toggle(_pageWord, page: true),
-                      icon: const Icon(Icons.bookmark_add_outlined),
-                      label: Text('${t.bookmarkPage} · ${t.pageN(widget.page)}'),
-                    ),
-            ),
-            const SizedBox(height: 12),
+            if (at != null) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: here
+                    ? FilledButton.tonalIcon(
+                        onPressed: () => _marks.toggle(_pageWord, page: true),
+                        icon: const Icon(Icons.bookmark_rounded),
+                        label: Text(t.bookmarkedPage),
+                      )
+                    : FilledButton.icon(
+                        onPressed: () => _marks.toggle(_pageWord, page: true),
+                        icon: const Icon(Icons.bookmark_add_outlined),
+                        label: Text('${t.bookmarkPage} · ${t.pageN(at)}'),
+                      ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SegmentedButton<bool>(
@@ -154,7 +157,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
                     Icon(Icons.check_circle_rounded, size: 18, color: c.primary),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(t.bookmarkMoved(u.$3, widget.page),
+                      child: Text(t.bookmarkMoved(u.$3, at ?? 0),
                           style: TextStyle(fontSize: 13, color: c.primaryText, fontWeight: FontWeight.w700)),
                     ),
                     TextButton(onPressed: _undoMove, child: Text(t.undo)),
@@ -165,7 +168,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
             if (shown.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(28, 18, 28, 28),
-                child: Text(_pages ? t.bookmarksEmptyPages : t.bookmarksEmptyAyahs,
+                child: Text(_pages ? (at != null ? t.bookmarksEmptyPages : t.bookmarksEmptyPagesHome) : t.bookmarksEmptyAyahs,
                     textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
               )
             else
@@ -190,7 +193,8 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
     final (where, page, juz) = _place(context, widget.index, m);
     final name = m.name;
     final label = name ?? where;
-    final onThisPage = widget.index.pageOf(m.word.clamp(0, widget.index.length - 1)) == widget.page;
+    final at = widget.page;
+    final saveHere = m.page && at != null && widget.index.pageOf(m.word.clamp(0, widget.index.length - 1)) != at;
     return ListTile(
       contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 0),
       leading: Icon(m.page ? Icons.auto_stories_outlined : Icons.bookmark_rounded, color: c.primary),
@@ -203,9 +207,9 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
         widget.onOpen(m.word);
       },
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (m.page && !onThisPage)
+        if (saveHere)
           IconButton(
-            tooltip: t.bookmarkSaveHere(widget.page),
+            tooltip: t.bookmarkSaveHere(at),
             onPressed: () => _saveHere(m, label),
             icon: Icon(Icons.bookmark_added_outlined, color: c.primary),
           ),
@@ -219,10 +223,10 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
           },
           itemBuilder: (context) => [
             PopupMenuItem(value: 'rename', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(t.bookmarkRename))),
-            if (m.page && !onThisPage)
+            if (saveHere)
               PopupMenuItem(
                   value: 'here',
-                  child: ListTile(leading: const Icon(Icons.bookmark_added_outlined), title: Text(t.bookmarkSaveHere(widget.page)))),
+                  child: ListTile(leading: const Icon(Icons.bookmark_added_outlined), title: Text(t.bookmarkSaveHere(at)))),
             PopupMenuItem(
                 value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline_rounded), title: Text(t.bookmarkDelete))),
           ],

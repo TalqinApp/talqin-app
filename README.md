@@ -98,6 +98,8 @@ For testing on a phone:
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
   once with its own colour, and the marker box gliding behind the text. `ornaments.dart`: the surah title's frame and
   the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
+- The dashboard's top bar: the mark in one corner; the bookmarks, contact us, the settings and the account in the
+  other.
 - The Quran page's top bar: the text size, the bookmarks (`bookmarks.dart`, `bookmarks_sheet.dart`: ayahs from their
   sheet, whole pages from the list; kept for each account and synced as its "bookmarks" document, a guest's joining
   the account at sign-in), full screen (only the page, and the microphone while reciting; the system bars hidden on a

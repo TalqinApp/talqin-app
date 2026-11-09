@@ -601,7 +601,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                       action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
                       action(t.fullscreen, Icons.fullscreen_rounded, _enterFull),
                       action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
-                      action(t.settingsTitle, Icons.tune_rounded, () => context.push('/settings')),
+                      action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
                       const SizedBox(width: 6),
                     ],
                   ),
@@ -886,7 +886,7 @@ class _Banners extends StatelessWidget {
                   ),
                 TextButton.icon(
                   onPressed: () => context.push('/settings'),
-                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  icon: const Icon(Icons.settings_outlined, size: 18),
                   label: Text(t.openSettings),
                 ),
               ])

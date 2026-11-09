@@ -1498,6 +1498,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'No pages yet. Bookmark this page with the button above.';
 
   @override
+  String get bookmarksEmptyPagesHome =>
+      'No pages yet. Open a page and bookmark it from its top bar.';
+
+  @override
   String get bookmarksEmptyAyahs => 'No ayahs yet. Tap an ayah to bookmark it.';
 
   @override

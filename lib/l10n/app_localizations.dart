@@ -2492,6 +2492,12 @@ abstract class AppLocalizations {
   /// **'لا صفحات بعد. ضع إشارة على هذه الصفحة من الزر أعلاه.'**
   String get bookmarksEmptyPages;
 
+  /// No description provided for @bookmarksEmptyPagesHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا صفحات بعد. افتح صفحة وضع عليها إشارة من الشريط العلوي.'**
+  String get bookmarksEmptyPagesHome;
+
   /// No description provided for @bookmarksEmptyAyahs.
   ///
   /// In ar, this message translates to:

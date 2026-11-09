@@ -416,6 +416,7 @@
     }
   },
   "bookmarksEmptyPages": "No pages yet. Bookmark this page with the button above.",
+  "bookmarksEmptyPagesHome": "No pages yet. Open a page and bookmark it from its top bar.",
   "bookmarksEmptyAyahs": "No ayahs yet. Tap an ayah to bookmark it.",
   "undo": "Undo",
   "more": "More",

@@ -286,6 +286,19 @@ void main() {
       await take('01j_sign_in_reminder_$tag');
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await tester.pump(const Duration(milliseconds: 500));
+      // the bookmarks from the dashboard's top bar: to open one (no page on the screen to mark here)
+      await tester.tap(find.byIcon(Icons.bookmarks_outlined));
+      await take('01l_home_bookmarks_$tag');
+      expect(find.byIcon(Icons.bookmark_add_outlined), findsNothing);
+      expect(find.byIcon(Icons.bookmark_added_outlined), findsNothing);
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListTile)).first);
+      await tester.pump(const Duration(seconds: 1));
+      await take('01m_bookmark_opened_$tag');
+      expect(find.byType(MushafPage), findsWidgets);
+      router.go('/');
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
       router.go('/start/memorize');
       await tester.pump(const Duration(seconds: 1));

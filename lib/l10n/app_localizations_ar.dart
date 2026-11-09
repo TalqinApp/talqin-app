@@ -1528,6 +1528,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا صفحات بعد. ضع إشارة على هذه الصفحة من الزر أعلاه.';
 
   @override
+  String get bookmarksEmptyPagesHome =>
+      'لا صفحات بعد. افتح صفحة وضع عليها إشارة من الشريط العلوي.';
+
+  @override
   String get bookmarksEmptyAyahs =>
       'لا آيات بعد. اضغط على آية لتضع عليها إشارة.';
 
