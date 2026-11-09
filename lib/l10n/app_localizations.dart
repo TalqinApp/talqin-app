@@ -857,13 +857,13 @@ abstract class AppLocalizations {
   /// No description provided for @deviceSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نموذج صغير يتابع تلاوتك على جهازك.'**
+  /// **'يتابع النموذج تلاوتك كلمة بكلمة.'**
   String get deviceSwitchHelp;
 
   /// No description provided for @deviceSpeed.
   ///
   /// In ar, this message translates to:
-  /// **'سرعة التتبّع على هذا الجهاز تصل إلى {speed}×'**
+  /// **'يتابعك النموذج بسرعة تصل إلى {speed}×.'**
   String deviceSpeed(String speed);
 
   /// No description provided for @sectionServer.

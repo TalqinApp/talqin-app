@@ -226,8 +226,8 @@
   "hapticsHelp": "عند البدء والإيقاف ومعرفة الموضع",
   "sectionDevice": "التتبّع على جهازك",
   "deviceSwitch": "تتبّع التلاوة على هذا الجهاز",
-  "deviceSwitchHelp": "نموذج صغير يتابع تلاوتك على جهازك.",
-  "deviceSpeed": "سرعة التتبّع على هذا الجهاز تصل إلى {speed}×",
+  "deviceSwitchHelp": "يتابع النموذج تلاوتك كلمة بكلمة.",
+  "deviceSpeed": "يتابعك النموذج بسرعة تصل إلى {speed}×.",
   "@deviceSpeed": {
     "placeholders": {
       "speed": {

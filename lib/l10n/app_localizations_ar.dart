@@ -443,11 +443,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceSwitch => 'تتبّع التلاوة على هذا الجهاز';
 
   @override
-  String get deviceSwitchHelp => 'نموذج صغير يتابع تلاوتك على جهازك.';
+  String get deviceSwitchHelp => 'يتابع النموذج تلاوتك كلمة بكلمة.';
 
   @override
   String deviceSpeed(String speed) {
-    return 'سرعة التتبّع على هذا الجهاز تصل إلى $speed×';
+    return 'يتابعك النموذج بسرعة تصل إلى $speed×.';
   }
 
   @override

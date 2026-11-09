@@ -100,11 +100,10 @@ class _Device extends StatelessWidget {
         if (svc.library.modelSources.firstOrNull == null) return const SizedBox.shrink();
         final e = svc.ear.status;
         final status = switch (e.kind) {
-          EarKind.ready => '${t.deviceReady} · ${t.deviceSpeed(e.speed.toStringAsFixed(1))}',
-          EarKind.starting => t.deviceReady,
+          EarKind.ready || EarKind.starting => t.deviceReady,
           EarKind.loading =>
             e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,
-          EarKind.slow => '${t.deviceSlow} (${t.deviceSpeed(e.speed.toStringAsFixed(1))})',
+          EarKind.slow => t.deviceSlow,
           EarKind.error => t.deviceError,
           EarKind.off => t.deviceServer,
         };
@@ -118,7 +117,8 @@ class _Device extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t.deviceSwitch, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-                  Text(t.deviceSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                  Text(e.kind == EarKind.ready ? t.deviceSpeed(e.speed.toStringAsFixed(1)) : t.deviceSwitchHelp,
+                      style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
                   const SizedBox(height: 8),
                   Text(status,
                       style: TextStyle(

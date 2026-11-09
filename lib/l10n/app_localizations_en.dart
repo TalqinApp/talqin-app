@@ -447,11 +447,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceSwitchHelp =>
-      'A small model follows your recitation on your device.';
+      'The model follows your recitation word by word.';
 
   @override
   String deviceSpeed(String speed) {
-    return 'Following speed on this device: up to $speed×';
+    return 'The model follows you at up to $speed× speed.';
   }
 
   @override
