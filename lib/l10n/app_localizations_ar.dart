@@ -1495,7 +1495,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'متوقّف مؤقتًا: اضغط على الميكروفون لتكمل من حيث توقّفت، وما سمّعته يبقى ظاهرًا.';
 
   @override
-  String get lessonSkipped => 'تخطّيت بعض الآيات: سمّعها أيضًا ليتمّ الدرس.';
+  String get lessonSkipped =>
+      'تخطّيت بعض الكلمات (بالأحمر) أو الآيات: سمّعها أيضًا ليتمّ الدرس.';
 
   @override
   String get startOver => 'من البداية';

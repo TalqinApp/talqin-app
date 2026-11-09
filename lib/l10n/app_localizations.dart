@@ -2441,7 +2441,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonSkipped.
   ///
   /// In ar, this message translates to:
-  /// **'تخطّيت بعض الآيات: سمّعها أيضًا ليتمّ الدرس.'**
+  /// **'تخطّيت بعض الكلمات (بالأحمر) أو الآيات: سمّعها أيضًا ليتمّ الدرس.'**
   String get lessonSkipped;
 
   /// No description provided for @startOver.

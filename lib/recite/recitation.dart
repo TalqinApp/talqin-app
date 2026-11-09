@@ -77,8 +77,9 @@ class Recitation extends ChangeNotifier {
   // listen to it apart. Where it goes comes from talqin_tracker's Steady, as on the web page.
   final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
   final Steady _steady = Steady();
-  Candidate? elsewhere; // a phrase heard in another surah: offered until the reader goes there or stays
+  Candidate? elsewhere; // a phrase heard in another surah: offered until the reader goes there, stays, or reads on here
   Set<int> _elsewhereSaid = {}; // ...every phrase heard there since it was first offered (all shown on going there)
+  int? _offeredAt; // ...where the marker was when it was offered
   void Function(Session)? onSession; // a recitation ended: what was recited, for the reader's statistics
   // ...and its audio with the phrases heard in it, for the reader's shared recordings (recordings.dart)
   void Function(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking)? onRecorded;
@@ -140,13 +141,17 @@ class Recitation extends ChangeNotifier {
         // show with it
         final (to, heard) = _steady.take(msg, marker.value);
         marker.value = to;
+        final skip = msg.skipped ?? const <int>[]; // words of the phrase left out: not said
         var added = false;
         for (final (w0, w1) in heard) {
           for (var w = w0; w <= w1; w++) {
-            added = said.add(w) || added;
+            if (!skip.contains(w)) added = said.add(w) || added;
           }
         }
         if (added) _changed();
+        final there = msg.elsewhere;
+        if (there != null) _offer(there); // heard in another surah while still speaking
+        if (msg.said != null) _readOnHere();
         if (added && fromServer) _serverHeardAt = DateTime.now();
         if (msg.found == true && msg.said != null) {
           found = msg.said!.$1;
@@ -165,11 +170,11 @@ class Recitation extends ChangeNotifier {
         pieces = [...pieces, msg];
         final there = msg.elsewhere;
         if (there != null) {
-          // heard in another surah: nothing moves, the reader is asked (again at each phrase from there)
-          if (elsewhere == null) _haptic(Buzz.medium);
-          if (elsewhere?.sura != there.sura) _elsewhereSaid = {};
-          _elsewhereSaid = {..._elsewhereSaid, for (var w = there.w0; w <= there.w1; w++) w};
-          elsewhere = there;
+          _offer(there);
+        } else if (msg.w0 != null && elsewhere != null) {
+          // a phrase placed here after all: the reader reads on in their surah, the offer goes
+          elsewhere = null;
+          _elsewhereSaid = {};
         }
         final w0 = msg.w0, w1 = msg.w1, words = msg.words;
         if (w0 == null || w1 == null || words == null) {
@@ -183,6 +188,7 @@ class Recitation extends ChangeNotifier {
         final m = Map.of(verdicts);
         for (final w in msg.skipped ?? const <int>[]) {
           m.putIfAbsent(w, () => WordVerdict(w: w, v: Verdict.missing, kind: Verdict.missing, t0: msg.t0, t1: msg.t0, piece: piece));
+          said.remove(w); // shown as said while the phrase went on: it was left out
         }
         var mistakes = false;
         for (final w in words) {
@@ -480,7 +486,12 @@ class Recitation extends ChangeNotifier {
     if (_kept || began == null || mode == Mode.find) return;
     _kept = true;
     final placed = [for (final p in pieces) if (p.w0 != null && p.w1 != null) p]..sort((a, b) => a.t0.compareTo(b.t0));
-    final words = {...said, for (final p in placed) for (var w = p.w0!; w <= p.w1!; w++) w};
+    final words = {
+      ...said,
+      for (final p in placed)
+        for (var w = p.w0!; w <= p.w1!; w++)
+          if (!(p.skipped?.contains(w) ?? false)) w, // a word left out is not recited
+    };
     if (words.isEmpty) return;
     final session =
         Session.of(began, mode.name, library.riwayah, recitingSeconds(placed), words, followed: tracking?.name);
@@ -536,6 +547,28 @@ class Recitation extends ChangeNotifier {
     _elsewhereSaid = {};
     _haptic(Buzz.tick);
     notifyListeners();
+  }
+
+  /// Heard in another surah: nothing moves, the reader is asked (again at each phrase from there).
+  void _offer(Candidate there) {
+    if (elsewhere == null) {
+      _haptic(Buzz.medium);
+      _offeredAt = marker.value.current;
+    }
+    if (elsewhere?.sura != there.sura) _elsewhereSaid = {};
+    _elsewhereSaid = {..._elsewhereSaid, for (var w = there.w0; w <= there.w1; w++) w};
+    elsewhere = there;
+    _changed();
+  }
+
+  /// The words just said are here, the marker a few words on since another surah was offered: the reader reads on in
+  /// their surah, the offer goes.
+  void _readOnHere() {
+    final at = _offeredAt, now = marker.value.current;
+    if (elsewhere == null || at == null || now == null || now < at + 3) return;
+    elsewhere = null;
+    _elsewhereSaid = {};
+    _changed();
   }
 
   /// To the other surah the reciter was heard in: the marker after the phrase heard there, its words said (and those

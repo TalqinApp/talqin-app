@@ -2,8 +2,8 @@
 // after); repeat with the text showing (each pass the tracker hears to the last word counts, and following starts
 // again from the first); then recite from memory with the text hidden: the words show as they are heard, and a word
 // tapped shows at the cost of a star. The microphone pauses: the words heard stay shown, and it goes on from where the
-// reader stopped (an ayah skipped first). A review is the last step alone. Done: the stars and the points, and the
-// next review planned.
+// reader stopped (an ayah skipped first). Words the tracker heard left out are shown in red, to recite before the
+// lesson is done. A review is the last step alone. Done: the stars and the points, and the next review planned.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -55,6 +55,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   int _reach = -1; // reciting from memory: the furthest word heard
   final Set<int> _peeked = {};
   final Set<int> _heard = {}; // the words heard: in this pass (repeating), or so far (from memory), across pauses
+  final Set<int> _skipped = {}; // ...and those heard left out (until said again)
   int _lastHeard = -1; // repeating: the last word heard in this pass
   bool _paused = false; // the reader paused: the microphone goes on from where they stopped
   bool _done = false;
@@ -117,14 +118,24 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// pause) starts with none of its own.
   void _onRecitation() {
     if (_mine && !_done && _step != _Step.listen) {
-      final before = _heard.length;
-      for (final w in _r.said) {
-        if (w >= _first && w <= _last) _heard.add(w);
-      }
+      final before = (_heard.length, _skipped.length);
       for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
-        if (w >= _first && w <= _last && v.v != Verdict.missing) _heard.add(w);
+        if (w < _first || w > _last) continue;
+        if (v.v == Verdict.missing) {
+          _heard.remove(w); // left out of a phrase (it may have looked said while the phrase went on)
+          _skipped.add(w);
+        } else {
+          _heard.add(w);
+          _skipped.remove(w);
+        }
       }
-      if (_heard.length != before && _step == _Step.recite) _checkDone();
+      for (final w in _r.said) {
+        if (w >= _first && w <= _last && _r.verdicts[w]?.v != Verdict.missing) {
+          _heard.add(w);
+          _skipped.remove(w);
+        }
+      }
+      if ((_heard.length, _skipped.length) != before && _step == _Step.recite) _checkDone();
     }
     _redraw();
   }
@@ -148,15 +159,17 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
 
   /// From memory: done once the reader got to the end with nothing skipped.
   void _checkDone() {
-    if (_reach >= _last && _gaps().isEmpty) _finish();
+    if (_reach >= _last && _gaps().isEmpty && _skipped.isEmpty) _finish();
   }
 
   /// Where the microphone goes on after a pause: from memory, the first stretch skipped (if the reader got past it),
   /// else the word after the furthest heard; repeating, the word after the last heard.
   int get _resumeAt {
     if (_step == _Step.recite) {
-      final gap = _gaps().where((g) => g.$1 <= _reach).firstOrNull;
-      return gap?.$1 ?? min(_reach + 1, _last);
+      final gap = _gaps().where((g) => g.$1 <= _reach).firstOrNull?.$1;
+      final skipped = _skipped.isEmpty ? null : _skipped.reduce(min);
+      final from = [?gap, ?skipped];
+      return from.isEmpty ? min(_reach + 1, _last) : from.reduce(min);
     }
     return min(max(_lastHeard + 1, _first), _last);
   }
@@ -193,6 +206,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     await s.plans.repeated(p);
     if (!mounted) return;
     _heard.clear(); // a new pass (or the next step): nothing heard yet
+    _skipped.clear();
     _lastHeard = _first - 1;
     if (p.repeated >= p.repeats) {
       _paused = false;
@@ -230,6 +244,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   void _fresh() {
     _passCounted = false;
     _heard.clear();
+    _skipped.clear();
     _lastHeard = _first - 1;
     _reach = _first - 1;
   }
@@ -303,6 +318,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     // the words heard, not every word up to the marker: an ayah skipped stays as it was
     WordLook look(int w) => switch (step) {
           _Step.listen => WordLook.plain,
+          _ when _skipped.contains(w) => WordLook.skipped,
           _Step.repeat => _heard.contains(w) ? WordLook.heard : WordLook.plain,
           _Step.recite => _peeked.contains(w) ? WordLook.peeked : (_heard.contains(w) ? WordLook.heard : WordLook.hidden),
         };
@@ -350,8 +366,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   const SizedBox(height: 12),
                   Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
                 ],
-                if (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty) ...[
-                  // got to the end with an ayah skipped: not done until it is recited too
+                if (step != _Step.listen && (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
+                  // words left out (in red), or the end reached with an ayah skipped: not done until they are recited
                   const SizedBox(height: 12),
                   Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
                 ],

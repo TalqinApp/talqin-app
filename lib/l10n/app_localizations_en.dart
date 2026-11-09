@@ -1466,7 +1466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonSkipped =>
-      'You skipped some ayahs: recite them too to finish the lesson.';
+      'You skipped some words (in red) or ayahs: recite them too to finish the lesson.';
 
   @override
   String get startOver => 'Start over';

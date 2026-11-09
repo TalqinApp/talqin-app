@@ -390,7 +390,7 @@
   "ayahAfter": "Next ayah",
   "playSpeed": "Reading speed",
   "lessonPaused": "Paused: tap the microphone to go on from where you stopped. What you recited stays shown.",
-  "lessonSkipped": "You skipped some ayahs: recite them too to finish the lesson.",
+  "lessonSkipped": "You skipped some words (in red) or ayahs: recite them too to finish the lesson.",
   "startOver": "Start over",
   "bookmarkRename": "Name the bookmark",
   "bookmarkNameHint": "For example: wird",

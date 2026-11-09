@@ -1,6 +1,6 @@
 // A lesson's ayahs in the Mushaf's font, each word shown as the step wants it: plain, heard, hidden (its place kept,
-// so the lines never move), peeked at; the word the reciter is reading in the marker's green; each ayah's end with its
-// number.
+// so the lines never move), peeked at, skipped (left out of what was recited: in red); the word the reciter is reading
+// in the marker's green; each ayah's end with its number.
 import 'package:flutter/material.dart';
 
 import '../../data/library.dart';
@@ -8,7 +8,7 @@ import '../../data/plans.dart';
 import '../theme.dart';
 import 'common.dart';
 
-enum WordLook { plain, heard, hidden, peeked }
+enum WordLook { plain, heard, hidden, peeked, skipped }
 
 /// The first and last word of [l] in the Mushaf text.
 (int, int) lessonWords(QuranIndex index, Lesson l) {
@@ -49,6 +49,7 @@ class LessonText extends StatelessWidget {
               WordLook.hidden => Colors.transparent,
               WordLook.heard => c.quranHeard,
               WordLook.peeked => c.unsureText,
+              WordLook.skipped => c.missingText,
               WordLook.plain => c.quranText,
             },
           ));
@@ -58,7 +59,11 @@ class LessonText extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 3),
           padding: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(
-            color: l == WordLook.hidden ? c.hiddenBg : (now ? c.marker : null),
+            color: switch (l) {
+              WordLook.hidden => c.hiddenBg,
+              WordLook.skipped => c.missingBg,
+              _ => now ? c.marker : null,
+            },
             borderRadius: BorderRadius.circular(8),
           ),
           child: text,
