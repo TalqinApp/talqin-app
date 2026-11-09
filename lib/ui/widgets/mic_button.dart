@@ -15,6 +15,7 @@ class MicButton extends StatefulWidget {
   final double size;
   final String tooltip;
   final bool pause; // listening, a tap pauses (a lesson: it goes on later from there), not stops
+  final double halo; // the room the rings take around it, as a share of its size
 
   const MicButton(
       {super.key,
@@ -23,7 +24,8 @@ class MicButton extends StatefulWidget {
       required this.onPressed,
       required this.tooltip,
       this.size = 76,
-      this.pause = false});
+      this.pause = false,
+      this.halo = 1.65});
 
   @override
   State<MicButton> createState() => _MicButtonState();
@@ -81,7 +83,7 @@ class _MicButtonState extends State<MicButton> with TickerProviderStateMixin {
           onTapCancel: () => _press.forward(),
           onTap: widget.onPressed,
           child: SizedBox.square(
-            dimension: s * 1.65,
+            dimension: s * widget.halo,
             child: AnimatedBuilder(
               animation: Listenable.merge([_breath, widget.level, _press]),
               builder: (context, child) {

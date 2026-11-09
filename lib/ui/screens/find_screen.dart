@@ -1,5 +1,5 @@
 // Find an ayah by reciting it: the likely places come up as you recite, and once the place is clear the text follows
-// you from there (the same recitation goes on, on the follow screen).
+// you from there (the same recitation goes on, on the follow screen). From the search's microphone it listens at once.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -16,7 +16,8 @@ import '../widgets/fade_in.dart';
 import '../widgets/mic_button.dart';
 
 class FindScreen extends StatefulWidget {
-  const FindScreen({super.key});
+  final bool listen; // from the search's microphone: listening at once
+  const FindScreen({super.key, this.listen = false});
 
   @override
   State<FindScreen> createState() => _FindScreenState();
@@ -33,6 +34,7 @@ class _FindScreenState extends State<FindScreen> {
       r.clear();
       r.mode = Mode.find;
       r.addListener(_onChange);
+      if (widget.listen && r.status == Status.idle) r.start(null, Mode.find);
     });
   }
 

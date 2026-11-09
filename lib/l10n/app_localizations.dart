@@ -1955,7 +1955,7 @@ abstract class AppLocalizations {
   /// No description provided for @planOwn.
   ///
   /// In ar, this message translates to:
-  /// **'خطتك'**
+  /// **'أنشئ خطتك'**
   String get planOwn;
 
   /// No description provided for @planSurah.
@@ -2509,6 +2509,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get more;
+
+  /// No description provided for @planPractice.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات التمرين'**
+  String get planPractice;
+
+  /// No description provided for @planPracticeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'في كل درس: كم مرة تستمع إلى القارئ، وكم مرة تردّد والنص ظاهر.'**
+  String get planPracticeHelp;
+
+  /// No description provided for @planReadyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط معدّة لك، تبدأ بها بضغطة.'**
+  String get planReadyHelp;
+
+  /// No description provided for @planReadyOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح الخطط الجاهزة'**
+  String get planReadyOpen;
+
+  /// No description provided for @planReadyList.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء عمّ، وسورة الملك في أسبوع، والكهف في شهر، وغيرها.'**
+  String get planReadyList;
+
+  /// No description provided for @planOwnHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورة وآياتها، وكم آية تحفظ كل يوم أو متى تتمّها.'**
+  String get planOwnHelp;
+
+  /// No description provided for @planReadyStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأتها · {percent}٪'**
+  String planReadyStarted(int percent);
+
+  /// No description provided for @planReadyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممتها'**
+  String get planReadyDone;
+
+  /// No description provided for @planReadyContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابعها من خططك'**
+  String get planReadyContinue;
+
+  /// No description provided for @presetJuzAmmaAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'سور جزء عمّ، القصيرة أولًا: من سورة الناس إلى سورة النبأ.'**
+  String get presetJuzAmmaAbout;
+
+  /// No description provided for @presetMulkAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الملك كاملة في سبعة أيام، بضع آيات كل يوم.'**
+  String get presetMulkAbout;
+
+  /// No description provided for @presetKahfAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الكهف كاملة في ثلاثين يومًا.'**
+  String get presetKahfAbout;
+
+  /// No description provided for @presetYasinAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة يس كاملة في أربعة عشر يومًا.'**
+  String get presetYasinAbout;
+
+  /// No description provided for @presetBaqaraAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة البقرة على مهل، خمس آيات كل يوم.'**
+  String get presetBaqaraAbout;
+
+  /// No description provided for @scrollDownHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّر للأسفل لتنتقل بين الصفحات'**
+  String get scrollDownHint;
 }
 
 class _AppLocalizationsDelegate

@@ -108,7 +108,7 @@ class _StartScreenState extends State<StartScreen> {
                     // or find it by reciting it (with a card's option: found from the recitation, as the card above)
                     suffixIcon: IconButton(
                       tooltip: t.modeFindTitle,
-                      onPressed: () => widget.mode != null ? _go(null) : context.push('/find'),
+                      onPressed: () => widget.mode != null ? _go(null) : context.push('/find?mic=1'),
                       icon: Icon(Icons.mic_rounded, color: c.primary),
                     ),
                   ),

@@ -157,10 +157,10 @@ void main() {
     expect(s.recordings.sharing, isFalse);
 
     final index = s.library.index!;
-    // the Mushaf page under the upper third of the list (the one being read)
+    // the Mushaf page in the middle of the list (the one being read)
     int inView() {
       final list = tester.getRect(find.byType(CustomScrollView));
-      final y = list.top + list.height * 0.35;
+      final y = list.top + list.height * 0.5;
       for (final e in find.byType(MushafPage).evaluate()) {
         final r = tester.getRect(find.byWidget(e.widget));
         if (r.top <= y && r.bottom > y) return (e.widget as MushafPage).page;
@@ -177,6 +177,9 @@ void main() {
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       await take('01_quran_$tag');
+      // a swipe to the side, as to turn a page: an arrow says the pages go down
+      await tester.timedDrag(find.byType(CustomScrollView), const Offset(-300, 0), const Duration(milliseconds: 300));
+      await take('01k_swipe_hint_$tag');
       // a word tapped, not reciting: its ayah, to listen to; then the reciter reading it, word by word
       final ayah2 = index.firstWord(2, 2)!;
       showAyahSheet(tester.element(find.byType(MushafPage).first), index: index, word: ayah2 + 1, onFromHere: () {});
@@ -246,6 +249,22 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the Quran page closes (keeping its place) first
       }
+      expect(index.pageOf(s.settings.lastWord!), turnedTo, reason: 'the page scrolled to is where the reader was');
+      // ...also scrolling down from where the page opened, to the next page
+      router.go(quranAddress(word: index.pageFirst[4] + 3));
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.timedDrag(find.byType(CustomScrollView), const Offset(0, -900), const Duration(seconds: 1));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final downTo = inView();
+      router.go('/');
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect((downTo, index.pageOf(s.settings.lastWord!)), (6, 6), reason: 'scrolled down to the next page');
       s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: shown from its start
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
@@ -473,6 +492,9 @@ void main() {
       await take('13b_new_plan_$tag');
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('13c_new_plan_end_$tag');
+      router.go('/plans/new/ready'); // the ready plans: Juz Amma started already, its progress shown
+      await tester.pump(const Duration(seconds: 1));
+      await take('13c2_ready_plans_$tag');
       router.go('/plans/${plan.id}/lesson');
       await tester.pump(const Duration(seconds: 1));
       await take('13d_lesson_listen_$tag');

@@ -13,17 +13,14 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
 import 'lesson_screen.dart';
+import 'ready_plans_screen.dart' show presetTitle;
 import 'stats_screen.dart' show SignInFirst;
 
 /// A plan's name: a ready plan's, or its surahs'.
 String planTitle(BuildContext context, Plan p) {
   final t = AppLocalizations.of(context);
   return switch (p.preset) {
-    'juz_amma' => t.presetJuzAmma,
-    'mulk_week' => t.presetMulkWeek,
-    'kahf_month' => t.presetKahfMonth,
-    'yasin_weeks' => t.presetYasinWeeks,
-    'baqara' => t.presetBaqara,
+    'juz_amma' || 'mulk_week' || 'kahf_month' || 'yasin_weeks' || 'baqara' => presetTitle(t, p.preset),
     _ => p.parts.length == 1 && p.parts.first.from == 1 && p.parts.first.to == context.talqin.library.index!.ayahCount(p.parts.first.sura)
         ? t.surahName(context.surahName(p.parts.first.sura))
         : [for (final x in p.parts) lessonTitle(context, Lesson(0, x.sura, x.from, x.to))].join('، '),

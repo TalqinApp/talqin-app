@@ -265,7 +265,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     await _player.play(
       index: index,
       riwayah: s.library.riwayah,
-      reciter: p.reciter,
+      reciter: s.settings.reciter, // the reader's reciter (changed in the listen step, as on the Quran page)
       ayahs: [
         if (l.from == 1 && index.firstWord(l.sura, 0) != null) (l.sura, 0),
         for (var a = l.from; a <= l.to; a++) (l.sura, a),
@@ -273,6 +273,18 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       times: max(1, p.listens - p.listened),
       onRound: () => s.plans.listened(p).then((_) => _redraw()),
     );
+  }
+
+  /// Another reciter: kept for the next time (the Quran page's too); playing, it goes on with them from the start.
+  Future<void> _changeReciter(String id) async {
+    if (id == s.settings.reciter) return;
+    final playing = _player.active;
+    s.settings.reciter = id;
+    if (playing) {
+      await _player.stop();
+      await _listen();
+    }
+    _redraw();
   }
 
   Future<void> _skip() async {
@@ -354,9 +366,13 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   ),
                 ),
                 const SizedBox(height: 12),
+                if (step == _Step.listen) ...[
+                  _ReciterChoice(onChanged: _changeReciter),
+                  const SizedBox(height: 8),
+                ],
                 Text(
                     switch (step) {
-                      _Step.listen => t.listenHint(reciterOf(p.reciter).name(Localizations.localeOf(context).languageCode)),
+                      _Step.listen => t.listenHint(reciterOf(s.settings.reciter).name(Localizations.localeOf(context).languageCode)),
                       _Step.repeat => t.repeatHint,
                       _Step.recite => t.reciteHint,
                     },
@@ -403,6 +419,31 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// The reciter to listen to, from a list.
+class _ReciterChoice extends StatelessWidget {
+  final ValueChanged<String> onChanged;
+  const _ReciterChoice({required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final lang = Localizations.localeOf(context).languageCode;
+    return DropdownButtonFormField<String>(
+      initialValue: reciterOf(context.talqin.settings.reciter).id,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: t.planReciter,
+        prefixIcon: Icon(Icons.record_voice_over_rounded, color: c.primary),
+      ),
+      items: [for (final r in reciters) DropdownMenuItem(value: r.id, child: Text(r.name(lang), overflow: TextOverflow.ellipsis))],
+      onChanged: (id) {
+        if (id != null) onChanged(id);
+      },
     );
   }
 }

@@ -65,6 +65,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   final _listKey = GlobalKey();
   int? _inView; // the page in view (the top bar's title, the bookmarks)
   bool _dragging = false; // the reader is moving the list by hand
+  bool _swipeHint = false; // swiped sideways (as to turn a page): an arrow says the pages go down
+  Timer? _hintTimer;
+  double _swiped = 0; // ...how far, in this sideways drag
   int? _start; // where a recitation starts when nothing else says (null: found from the recitation)
   int? _followPage; // the page of where the reciter is
   int? _manualPage; // a page scrolled to by hand
@@ -135,6 +138,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (_full) leaveFullscreen();
     _played.dispose();
     _foundTimer?.cancel();
+    _hintTimer?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -220,11 +224,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
-  /// The page under the upper third of the screen (the one being read).
+  /// The page in the middle of the screen (the one that fills most of it: the one being read).
   void _findInView() {
     final list = _listKey.currentContext?.findRenderObject();
     if (list is! RenderBox || !list.hasSize) return;
-    final y = list.size.height * 0.35;
+    final y = list.size.height * 0.5;
     for (final MapEntry(key: page, value: key) in _pageKeys.entries) {
       final box = key.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
@@ -725,12 +729,15 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       );
     }
 
-    return Directionality(
+    final list = Directionality(
       textDirection: TextDirection.rtl, // a Mushaf's text, whatever the app's language
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.depth != 0) return false;
-          if (n is ScrollStartNotification && n.dragDetails != null) _dragging = true;
+          if (n is ScrollStartNotification && n.dragDetails != null) {
+            _dragging = true;
+            if (_swipeHint) setState(() => _swipeHint = false); // scrolling down: understood
+          }
           if (_dragging) _manualAt = DateTime.now();
           if (n is ScrollUpdateNotification) _findInView();
           if (n is ScrollEndNotification) {
@@ -759,6 +766,90 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
+    );
+    // a swipe to the side, as to turn a page in a book: an arrow shows the pages go down
+    return GestureDetector(
+      onHorizontalDragStart: (_) => _swiped = 0,
+      onHorizontalDragUpdate: (d) => _swiped += d.delta.dx.abs(),
+      onHorizontalDragEnd: (d) {
+        if (_swiped < 60 && (d.primaryVelocity ?? 0).abs() < 300) return;
+        _hintTimer?.cancel();
+        setState(() => _swipeHint = true);
+        _hintTimer = Timer(const Duration(seconds: 5), () {
+          if (mounted) setState(() => _swipeHint = false);
+        });
+      },
+      child: Stack(children: [
+        Positioned.fill(child: list),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 28,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 250),
+              opacity: _swipeHint ? 1 : 0,
+              child: Center(child: _ScrollDownHint(on: _swipeHint)),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// An arrow that bounces down, and what it means: the pages go down, not to the side.
+class _ScrollDownHint extends StatefulWidget {
+  final bool on;
+  const _ScrollDownHint({required this.on});
+
+  @override
+  State<_ScrollDownHint> createState() => _ScrollDownHintState();
+}
+
+class _ScrollDownHintState extends State<_ScrollDownHint> with SingleTickerProviderStateMixin {
+  late final AnimationController _bounce = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.on) _bounce.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(_ScrollDownHint old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !_bounce.isAnimating) _bounce.repeat(reverse: true);
+    if (!widget.on && _bounce.isAnimating) _bounce.stop();
+  }
+
+  @override
+  void dispose() {
+    _bounce.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.line),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 4))],
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(t.scrollDownHint, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+        AnimatedBuilder(
+          animation: _bounce,
+          builder: (context, child) =>
+              Transform.translate(offset: Offset(0, 6 * Curves.easeInOut.transform(_bounce.value)), child: child),
+          child: Icon(Icons.keyboard_double_arrow_down_rounded, size: 30, color: c.primary),
+        ),
+      ]),
     );
   }
 }
@@ -969,9 +1060,9 @@ class _Dock extends StatelessWidget {
         border: Border(top: BorderSide(color: c.line)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, -4))],
       ),
-      padding: EdgeInsets.only(top: 2, bottom: MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(children: [
           Expanded(
             child: Align(
@@ -999,7 +1090,8 @@ class _Dock extends StatelessWidget {
           MicButton(
             state: mic,
             level: r.mic.level,
-            size: 58,
+            size: 50,
+            halo: 1.36,
             tooltip: r.status == Status.mic ? t.stop : t.startReciting,
             onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
           ),
@@ -1035,22 +1127,22 @@ class _Option extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(14),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: 40,
-                  height: 40,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: on ? c.primarySoft : c.cardHigh,
                     border: Border.all(color: on ? c.primary : c.line, width: on ? 1.5 : 1),
                   ),
-                  child: Icon(icon, size: 20, color: on ? c.primary : c.soft),
+                  child: Icon(icon, size: 18, color: on ? c.primary : c.soft),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(label,
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.soft)),
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.soft)),
               ]),
             ),
           ),

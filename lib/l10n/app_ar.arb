@@ -677,7 +677,7 @@
   "planListens": "مرات الاستماع في كل درس",
   "planRepeats": "مرات الترديد في كل درس",
   "planReady": "خطط جاهزة",
-  "planOwn": "خطتك",
+  "planOwn": "أنشئ خطتك",
   "planSurah": "السورة",
   "planAyahsRange": "الآيات {from}–{to}",
   "@planAyahsRange": {
@@ -824,5 +824,27 @@
   "bookmarksEmptyPages": "لا صفحات بعد. ضع إشارة على هذه الصفحة من الزر أعلاه.",
   "bookmarksEmptyAyahs": "لا آيات بعد. اضغط على آية لتضع عليها إشارة.",
   "undo": "تراجع",
-  "more": "المزيد"
+  "more": "المزيد",
+  "planPractice": "إعدادات التمرين",
+  "planPracticeHelp": "في كل درس: كم مرة تستمع إلى القارئ، وكم مرة تردّد والنص ظاهر.",
+  "planReadyHelp": "خطط معدّة لك، تبدأ بها بضغطة.",
+  "planReadyOpen": "تصفّح الخطط الجاهزة",
+  "planReadyList": "جزء عمّ، وسورة الملك في أسبوع، والكهف في شهر، وغيرها.",
+  "planOwnHelp": "اختر سورة وآياتها، وكم آية تحفظ كل يوم أو متى تتمّها.",
+  "planReadyStarted": "بدأتها · {percent}٪",
+  "@planReadyStarted": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "planReadyDone": "أتممتها",
+  "planReadyContinue": "تابعها من خططك",
+  "presetJuzAmmaAbout": "سور جزء عمّ، القصيرة أولًا: من سورة الناس إلى سورة النبأ.",
+  "presetMulkAbout": "سورة الملك كاملة في سبعة أيام، بضع آيات كل يوم.",
+  "presetKahfAbout": "سورة الكهف كاملة في ثلاثين يومًا.",
+  "presetYasinAbout": "سورة يس كاملة في أربعة عشر يومًا.",
+  "presetBaqaraAbout": "سورة البقرة على مهل، خمس آيات كل يوم.",
+  "scrollDownHint": "مرّر للأسفل لتنتقل بين الصفحات"
 }

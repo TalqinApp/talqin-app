@@ -1194,7 +1194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planReady => 'خطط جاهزة';
 
   @override
-  String get planOwn => 'خطتك';
+  String get planOwn => 'أنشئ خطتك';
 
   @override
   String get planSurah => 'السورة';
@@ -1536,4 +1536,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get more => 'المزيد';
+
+  @override
+  String get planPractice => 'إعدادات التمرين';
+
+  @override
+  String get planPracticeHelp =>
+      'في كل درس: كم مرة تستمع إلى القارئ، وكم مرة تردّد والنص ظاهر.';
+
+  @override
+  String get planReadyHelp => 'خطط معدّة لك، تبدأ بها بضغطة.';
+
+  @override
+  String get planReadyOpen => 'تصفّح الخطط الجاهزة';
+
+  @override
+  String get planReadyList =>
+      'جزء عمّ، وسورة الملك في أسبوع، والكهف في شهر، وغيرها.';
+
+  @override
+  String get planOwnHelp =>
+      'اختر سورة وآياتها، وكم آية تحفظ كل يوم أو متى تتمّها.';
+
+  @override
+  String planReadyStarted(int percent) {
+    return 'بدأتها · $percent٪';
+  }
+
+  @override
+  String get planReadyDone => 'أتممتها';
+
+  @override
+  String get planReadyContinue => 'تابعها من خططك';
+
+  @override
+  String get presetJuzAmmaAbout =>
+      'سور جزء عمّ، القصيرة أولًا: من سورة الناس إلى سورة النبأ.';
+
+  @override
+  String get presetMulkAbout =>
+      'سورة الملك كاملة في سبعة أيام، بضع آيات كل يوم.';
+
+  @override
+  String get presetKahfAbout => 'سورة الكهف كاملة في ثلاثين يومًا.';
+
+  @override
+  String get presetYasinAbout => 'سورة يس كاملة في أربعة عشر يومًا.';
+
+  @override
+  String get presetBaqaraAbout => 'سورة البقرة على مهل، خمس آيات كل يوم.';
+
+  @override
+  String get scrollDownHint => 'مرّر للأسفل لتنتقل بين الصفحات';
 }

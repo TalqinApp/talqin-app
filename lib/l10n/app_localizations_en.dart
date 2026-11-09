@@ -1173,7 +1173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planReady => 'Ready plans';
 
   @override
-  String get planOwn => 'Your own plan';
+  String get planOwn => 'Create your plan';
 
   @override
   String get planSurah => 'Surah';
@@ -1505,4 +1505,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more => 'More';
+
+  @override
+  String get planPractice => 'Practice settings';
+
+  @override
+  String get planPracticeHelp =>
+      'In each lesson: how many times you listen to the reciter, and how many times you repeat with the text showing.';
+
+  @override
+  String get planReadyHelp => 'Plans made for you, started with one tap.';
+
+  @override
+  String get planReadyOpen => 'Browse the ready plans';
+
+  @override
+  String get planReadyList =>
+      'Juz Amma, Al-Mulk in a week, Al-Kahf in a month, and more.';
+
+  @override
+  String get planOwnHelp =>
+      'Pick a surah and its ayahs, and how many ayahs a day or when to finish.';
+
+  @override
+  String planReadyStarted(int percent) {
+    return 'Started · $percent%';
+  }
+
+  @override
+  String get planReadyDone => 'Done';
+
+  @override
+  String get planReadyContinue => 'Go on with it from your plans';
+
+  @override
+  String get presetJuzAmmaAbout =>
+      'The surahs of Juz Amma, the short ones first: from An-Nas to An-Naba.';
+
+  @override
+  String get presetMulkAbout =>
+      'All of Al-Mulk in seven days, a few ayahs a day.';
+
+  @override
+  String get presetKahfAbout => 'All of Al-Kahf in thirty days.';
+
+  @override
+  String get presetYasinAbout => 'All of Ya-Sin in fourteen days.';
+
+  @override
+  String get presetBaqaraAbout =>
+      'Al-Baqarah at an easy pace, five ayahs a day.';
+
+  @override
+  String get scrollDownHint => 'Scroll down to go from page to page';
 }

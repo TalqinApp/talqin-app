@@ -309,7 +309,7 @@
   "planListens": "Times to listen in each lesson",
   "planRepeats": "Times to repeat in each lesson",
   "planReady": "Ready plans",
-  "planOwn": "Your own plan",
+  "planOwn": "Create your plan",
   "planSurah": "Surah",
   "planAyahsRange": "Ayahs {from}–{to}",
   "planByAyahs": "Ayahs a day",
@@ -418,5 +418,27 @@
   "bookmarksEmptyPages": "No pages yet. Bookmark this page with the button above.",
   "bookmarksEmptyAyahs": "No ayahs yet. Tap an ayah to bookmark it.",
   "undo": "Undo",
-  "more": "More"
+  "more": "More",
+  "planPractice": "Practice settings",
+  "planPracticeHelp": "In each lesson: how many times you listen to the reciter, and how many times you repeat with the text showing.",
+  "planReadyHelp": "Plans made for you, started with one tap.",
+  "planReadyOpen": "Browse the ready plans",
+  "planReadyList": "Juz Amma, Al-Mulk in a week, Al-Kahf in a month, and more.",
+  "planOwnHelp": "Pick a surah and its ayahs, and how many ayahs a day or when to finish.",
+  "planReadyStarted": "Started · {percent}%",
+  "@planReadyStarted": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "planReadyDone": "Done",
+  "planReadyContinue": "Go on with it from your plans",
+  "presetJuzAmmaAbout": "The surahs of Juz Amma, the short ones first: from An-Nas to An-Naba.",
+  "presetMulkAbout": "All of Al-Mulk in seven days, a few ayahs a day.",
+  "presetKahfAbout": "All of Al-Kahf in thirty days.",
+  "presetYasinAbout": "All of Ya-Sin in fourteen days.",
+  "presetBaqaraAbout": "Al-Baqarah at an easy pace, five ayahs a day.",
+  "scrollDownHint": "Scroll down to go from page to page"
 }
