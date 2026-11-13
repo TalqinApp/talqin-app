@@ -570,7 +570,6 @@ class _Dock extends StatelessWidget {
           Status.mic => MicState.listening,
           Status.finishing => MicState.finishing,
         },
-        level: r.mic.level,
         size: 64,
         pause: true,
         tooltip: listening ? t.pause : (paused ? t.resume : t.startReciting),

@@ -13,7 +13,7 @@ The phone app of Talqin: AI Quran recitation recognition and mistake detection, 
 - **Recite from memory** (التسميع): the text can be hidden, and each word appears as you recite it. Missed words,
   wrong letters and wrong tashkeel are marked. Tap a word to see the correct form and hear your own recitation of it.
   At the end, a result: how many words were right, and every word to look at again.
-- **Follow a recitation** (تتبّع): the Mushaf page follows you word by word, the marker gliding from word to word
+- **Follow a recitation** (تتبّع): the Mushaf page follows you word by word, the marker going from word to word
   and the pages turning by themselves; the words keep their colour (only mistakes are coloured, reciting from memory).
   While reciting, tap a word to continue from it. Not reciting, hold a word (or an ayah's number) to listen to its
   ayah, bookmark it or recite from it; a tap on the page hides the bars (and the phone's own), another shows them.
@@ -98,8 +98,9 @@ For testing on a phone:
   left them: checking mistakes, hiding the text); its search opens the surah list (`start_screen.dart`); also finding,
   settings, the result.
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
-  once with its own colour, and the marker box gliding behind the text. `ornaments.dart`: the surah title's frame and
-  the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
+  once with its own colour, and the marker box behind the text (it goes to its word at once: nothing on the reciting
+  screens moves for nothing, so a slow phone keeps its time for the model). `ornaments.dart`: the surah title's frame
+  and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - The dashboard's top bar: the mark in one corner; the bookmarks, contact us, the settings and the account in the
   other.
 - The Quran page's top bar: the text size, the bookmarks (`bookmarks.dart`, `bookmarks_sheet.dart`: ayahs from their

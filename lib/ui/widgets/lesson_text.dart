@@ -2,7 +2,7 @@
 // so the lines never move), peeked at, skipped (left out of what was recited: in red); each ayah's end with its
 // number. The marker is a green box behind the text, as on the Quran page: on the word the reciter reads (listening),
 // or where the reader is (reciting, the text hidden or not, a repeat too); a guess as the voice comes back is a soft
-// box with a dashed edge. It glides along a line and moves at once to another line.
+// box with a dashed edge. It goes to the word at once (nothing moves for nothing).
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -44,7 +44,6 @@ class _LessonTextState extends State<LessonText> {
   final _stack = GlobalKey();
   final _keys = <int, GlobalKey>{};
   Rect? _box; // where the marker is drawn
-  bool _glide = false; // ...moved along the same line: it glides there
 
   /// Where the marker's word is (after this frame's layout): the box goes there.
   void _measure() {
@@ -65,10 +64,7 @@ class _LessonTextState extends State<LessonText> {
             (r.height - old.height).abs() < 0.5)) {
       return;
     }
-    setState(() {
-      _glide = r != null && old != null && (r.center.dy - old.center.dy).abs() < r.height * 0.4;
-      _box = r;
-    });
+    setState(() => _box = r);
   }
 
   @override
@@ -125,15 +121,12 @@ class _LessonTextState extends State<LessonText> {
     }
     SchedulerBinding.instance.addPostFrameCallback((_) => _measure());
     final box = widget.marker == null ? null : _box;
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Stack(key: _stack, children: [
         if (box != null)
-          AnimatedPositioned.fromRect(
+          Positioned.fromRect(
             rect: box,
-            duration: Duration(milliseconds: _glide && !reduce ? 160 : 0),
-            curve: const Cubic(0.3, 0.7, 0.4, 1),
             child: IgnorePointer(
               child: CustomPaint(painter: _Box(widget.guess ? c.markerSoft : c.marker, widget.guess ? c.markerLine : null)),
             ),

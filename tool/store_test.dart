@@ -144,7 +144,6 @@ void main() {
       s.recitation.debugState(Status.mic, Tracking.device);
       s.recitation.said.addAll([for (var w = mulk; w < mulk + 17; w++) w]);
       s.recitation.marker.value = Marker(mulk + 17, null);
-      s.recitation.mic.level.value = 0.6;
       await save('$out/1_follow.png');
       s.recitation.debugState(Status.idle);
       s.recitation.clear();

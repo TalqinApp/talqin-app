@@ -572,54 +572,40 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           backgroundColor: Colors.transparent,
           body: Column(children: [
             SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
-            // while reciting (or hidden by a tap), the top bar slides up out of the way: more room for the page
-            ClipRect(
-              child: AnimatedAlign(
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.bottomCenter,
-                heightFactor: r.busy || _full ? 0 : 1,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 220),
-                  opacity: r.busy || _full ? 0 : 1,
-                  child: AppBar(
-                    primary: false,
-                    automaticallyImplyLeading: false,
-                    titleSpacing: 0,
-                    leading: IconButton(
-                      tooltip: t.homeTitle,
-                      onPressed: () => context.canPop() ? context.pop() : context.go('/'),
-                      icon: const Icon(Icons.home_rounded),
-                    ),
-                    title: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Column(key: ValueKey(title + subtitle), crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        // every surah of the page: smaller when there are several, shrunk to fit if still too long
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(title, maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
-                        ),
-                        if (subtitle.isNotEmpty)
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(subtitle,
-                                maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
-                          ),
-                      ]),
-                    ),
-                    actions: [
-                      action(t.quranTextSize, Icons.format_size_rounded, _textSize),
-                      action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
-                      action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
-                      action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
-                      const SizedBox(width: 6),
-                    ],
-                  ),
+            // while reciting (or hidden by a tap), no top bar: more room for the page
+            if (!r.busy && !_full)
+              AppBar(
+                primary: false,
+                automaticallyImplyLeading: false,
+                titleSpacing: 0,
+                leading: IconButton(
+                  tooltip: t.homeTitle,
+                  onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+                  icon: const Icon(Icons.home_rounded),
                 ),
+                title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // every surah of the page: smaller when there are several, shrunk to fit if still too long
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(title, maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
+                  ),
+                  if (subtitle.isNotEmpty)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(subtitle,
+                          maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                    ),
+                ]),
+                actions: [
+                  action(t.quranTextSize, Icons.format_size_rounded, _textSize),
+                  action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
+                  action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
+                  action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
+                  const SizedBox(width: 6),
+                ],
               ),
-            ),
             // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its page
             if (!_full || r.busy)
               KeyedSubtree(
@@ -637,10 +623,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               child: Stack(children: [
                 Positioned.fill(
                   key: _listKey,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 350),
-                    child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
-                  ),
+                  child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
                 ),
               ]),
             ),
@@ -774,49 +757,16 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           left: 0,
           right: 0,
           bottom: 28,
-          child: IgnorePointer(
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 250),
-              opacity: _swipeHint ? 1 : 0,
-              child: Center(child: _ScrollDownHint(on: _swipeHint)),
-            ),
-          ),
+          child: IgnorePointer(child: _swipeHint ? const Center(child: _ScrollDownHint()) : const SizedBox.shrink()),
         ),
       ]),
     );
   }
 }
 
-/// An arrow that bounces down, and what it means: the pages go down, not to the side.
-class _ScrollDownHint extends StatefulWidget {
-  final bool on;
-  const _ScrollDownHint({required this.on});
-
-  @override
-  State<_ScrollDownHint> createState() => _ScrollDownHintState();
-}
-
-class _ScrollDownHintState extends State<_ScrollDownHint> with SingleTickerProviderStateMixin {
-  late final AnimationController _bounce = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.on) _bounce.repeat(reverse: true);
-  }
-
-  @override
-  void didUpdateWidget(_ScrollDownHint old) {
-    super.didUpdateWidget(old);
-    if (widget.on && !_bounce.isAnimating) _bounce.repeat(reverse: true);
-    if (!widget.on && _bounce.isAnimating) _bounce.stop();
-  }
-
-  @override
-  void dispose() {
-    _bounce.dispose();
-    super.dispose();
-  }
+/// An arrow down, and what it means: the pages go down, not to the side.
+class _ScrollDownHint extends StatelessWidget {
+  const _ScrollDownHint();
 
   @override
   Widget build(BuildContext context) {
@@ -832,12 +782,7 @@ class _ScrollDownHintState extends State<_ScrollDownHint> with SingleTickerProvi
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(t.scrollDownHint, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
-        AnimatedBuilder(
-          animation: _bounce,
-          builder: (context, child) =>
-              Transform.translate(offset: Offset(0, 6 * Curves.easeInOut.transform(_bounce.value)), child: child),
-          child: Icon(Icons.keyboard_double_arrow_down_rounded, size: 30, color: c.primary),
-        ),
+        Icon(Icons.keyboard_double_arrow_down_rounded, size: 30, color: c.primary),
       ]),
     );
   }
@@ -924,19 +869,14 @@ class _Banners extends StatelessWidget {
         if (bas) Pill(background: c.primarySoft, foreground: c.primaryText, leading: const Icon(Icons.check_rounded), child: Text(t.basmala)),
       ]));
     }
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
-      alignment: Alignment.topCenter,
-      child: notes.isEmpty
-          ? const SizedBox(width: double.infinity)
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final n in notes) Padding(padding: const EdgeInsets.only(bottom: 6), child: n),
-              ]),
-            ),
-    );
+    return notes.isEmpty
+        ? const SizedBox(width: double.infinity)
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final n in notes) Padding(padding: const EdgeInsets.only(bottom: 6), child: n),
+            ]),
+          );
   }
 }
 
@@ -1005,7 +945,7 @@ class _Dock extends StatelessWidget {
         Flexible(
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
             Row(mainAxisSize: MainAxisSize.min, children: [
-              StatusDot(color: dot, pulse: true),
+              StatusDot(color: dot),
               const SizedBox(width: 6),
               Flexible(child: Text(statusText, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: c.text))),
             ]),
@@ -1080,7 +1020,6 @@ class _Dock extends StatelessWidget {
           ),
           MicButton(
             state: mic,
-            level: r.mic.level,
             size: 50,
             halo: 1.36,
             tooltip: r.status == Status.mic ? t.stop : t.startReciting,
@@ -1120,8 +1059,7 @@ class _Option extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                Container(
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(

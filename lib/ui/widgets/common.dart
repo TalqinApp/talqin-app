@@ -254,43 +254,14 @@ class Pill extends StatelessWidget {
       );
 }
 
-/// A dot that breathes while something goes on.
-class StatusDot extends StatefulWidget {
+/// A small dot in the colour of what goes on (still: nothing on the reciting screens moves for nothing).
+class StatusDot extends StatelessWidget {
   final Color color;
-  final bool pulse;
-  const StatusDot({super.key, required this.color, this.pulse = false});
+  const StatusDot({super.key, required this.color});
 
   @override
-  State<StatusDot> createState() => _StatusDotState();
-}
-
-class _StatusDotState extends State<StatusDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.pulse) _c.repeat(reverse: true);
-  }
-
-  @override
-  void didUpdateWidget(StatusDot old) {
-    super.didUpdateWidget(old);
-    if (widget.pulse && !_c.isAnimating) _c.repeat(reverse: true);
-    if (!widget.pulse && _c.isAnimating) _c.stop();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => FadeTransition(
-        opacity: widget.pulse ? Tween(begin: 1.0, end: 0.35).animate(_c) : const AlwaysStoppedAnimation(1),
-        child: Container(width: 8, height: 8, decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle)),
-      );
+  Widget build(BuildContext context) =>
+      Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
 }
 
 enum NoteKind { warn, info, danger, success }

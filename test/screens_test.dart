@@ -334,11 +334,9 @@ void main() {
       for (final (fromServer, m) in _events('follow_events.json')) {
         s.recitation.debugTake(m, fromServer: fromServer);
       }
-      s.recitation.mic.level.value = 0.6;
       s.recitation.debugState(Status.mic, Tracking.device);
       await tester.pump(const Duration(seconds: 1));
       await take('03_follow_$tag');
-      s.recitation.mic.level.value = 0;
       s.recitation.debugState(Status.idle);
       // no recitation heard for a while: it stopped by itself, and says why
       s.recitation.error = const QuietStop();

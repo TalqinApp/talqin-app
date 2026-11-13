@@ -12,7 +12,6 @@ import '../../services.dart';
 import '../theme.dart';
 import '../errors.dart';
 import '../widgets/common.dart';
-import '../widgets/fade_in.dart';
 import '../widgets/mic_button.dart';
 
 class FindScreen extends StatefulWidget {
@@ -108,37 +107,30 @@ class _FindScreenState extends State<FindScreen> {
                 ),
               ),
             Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: r.candidates.isEmpty
-                    ? _Prompt(key: ValueKey(listening), listening: listening)
-                    : ListView(
-                        key: const ValueKey('cands'),
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        children: [
+              child: r.candidates.isEmpty
+                  ? _Prompt(key: ValueKey(listening), listening: listening)
+                  : ListView(
+                      key: const ValueKey('cands'),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
+                          child: Text(t.findCandidates, style: TextStyle(color: c.soft, fontSize: 13.5)),
+                        ),
+                        for (final cand in r.candidates)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
-                            child: Text(t.findCandidates, style: TextStyle(color: c.soft, fontSize: 13.5)),
+                            key: ValueKey('${cand.w0}-${cand.w1}'),
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _CandidateCard(cand: cand, onTap: () => _pick(cand)),
                           ),
-                          for (final (i, cand) in r.candidates.indexed)
-                            FadeIn(
-                              key: ValueKey('${cand.w0}-${cand.w1}'),
-                              delay: Duration(milliseconds: 40 * i),
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: _CandidateCard(cand: cand, onTap: () => _pick(cand)),
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
+                      ],
+                    ),
             ),
             Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12, top: 4),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 MicButton(
                   state: mic,
-                  level: r.mic.level,
                   size: 84,
                   tooltip: listening ? t.stop : t.startReciting,
                   onPressed: r.status == Status.idle

@@ -1,9 +1,10 @@
 // One Mushaf page, in the Quran page's list that scrolls down from page to page: a title where a surah starts, the
 // basmala on its own centred line, the ayahs flowing like a page (only mistakes coloured, reciting from memory), and
-// under it the page's number between two lines (where the next page starts). The page the reciter is on keeps the marker in
-// view: a page just begun comes to the top of the screen, further down the list moves as the marker goes lower. The yellow marker is not painted on the word: it is one box behind the text
-// that glides from word to word. On the same line the edge on the side it moves to goes first and the other follows,
-// so the box stretches over the gap and settles on the new word; on a new line it grows from the word's start.
+// under it the page's number between two lines (where the next page starts). The page the reciter is on keeps the
+// marker in view: a page just begun comes to the top of the screen, further down the list moves as the marker goes
+// lower. The marker is not painted on the word: it is one box behind the text, in a layer of its own, that goes to the
+// word at once (no glide, and the list jumps rather than scrolls: nothing moves for nothing, so a slow phone keeps its
+// time for the model, and the marker is on the word as soon as it is heard).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -44,12 +45,6 @@ class PageLook {
 /// comes back after a pause, it moves at once to the word the reciter is probably at, a guess until the model hears it.
 int? markerWord(Marker m, Mode mode) =>
     m.next ?? (m.current == null ? null : (mode == Mode.memorize || m.before ? m.current! + 1 : m.current));
-
-const _glideMs = 140;
-const _followMs = 70; // the trailing edge starts this much later
-const _ease = Cubic(0.3, 0.7, 0.4, 1);
-
-enum _Glide { jump, stretch, grow }
 
 /// Where the marker box is, and how it looks: the painter listens to it.
 class _MarkerBox extends ChangeNotifier {
@@ -129,17 +124,12 @@ class MushafPage extends StatefulWidget {
   State<MushafPage> createState() => _MushafPageState();
 }
 
-class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
+class _MushafPageState extends State<MushafPage> {
   final _stackKey = GlobalKey();
   final _blockKeys = <GlobalKey>[];
   final _box = _MarkerBox();
-  late final AnimationController _glide =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: _glideMs + _followMs))..addListener(_paintMarker);
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
-    ..addListener(_paintMarker);
-  _Glide _kind = _Glide.jump;
-  Rect? _from, _to;
-  int? _shown; // the word the marker is on (or going to)
+  Rect? _to; // where the marker is
+  int? _shown; // the word it is on
 
   int get _first => widget.index.pageFirst[widget.page - 1];
   int get _last => widget.index.pageLast[widget.page - 1];
@@ -168,8 +158,6 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
   @override
   void dispose() {
     widget.marker.removeListener(_onMarker);
-    _glide.dispose();
-    _pulse.dispose();
     _box.dispose();
     super.dispose();
   }
@@ -177,9 +165,9 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
   void _onMarker() {
     // the marker moved without the words changing: the layout is the same, the box can move now
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
-      _place(animate: true);
+      _place();
     } else {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _place(animate: true));
+      SchedulerBinding.instance.addPostFrameCallback((_) => _place());
     }
   }
 
@@ -196,30 +184,6 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     return null;
   }
 
-  Rect _current() {
-    final t = _glide.value;
-    final to = _to!;
-    switch (_kind) {
-      case _Glide.jump:
-        return to;
-      case _Glide.stretch:
-        final from = _from!;
-        final lead = _ease.transform((t * (_glideMs + _followMs) / _glideMs).clamp(0.0, 1.0));
-        final trail = _ease.transform(((t * (_glideMs + _followMs) - _followMs) / _glideMs).clamp(0.0, 1.0));
-        final leftLeads = to.left < from.left;
-        double l(double a, double b, double p) => a + (b - a) * p;
-        return Rect.fromLTRB(
-          l(from.left, to.left, leftLeads ? lead : trail),
-          l(from.top, to.top, lead),
-          l(from.right, to.right, leftLeads ? trail : lead),
-          l(from.bottom, to.bottom, lead),
-        );
-      case _Glide.grow:
-        final p = _ease.transform(t);
-        return Rect.fromLTRB(to.right + (to.left - to.right) * p, to.top, to.right, to.bottom);
-    }
-  }
-
   /// The marker box's look on the word it is on (lookOf on the web page).
   (Color, Color?) _look(int w, TalqinColors c) {
     final look = widget.look;
@@ -229,12 +193,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     }
     final hide = look.hidden && widget.index.q.ayah[w] != 0;
     final waiting = !look.verdicts.containsKey(w) && !look.said.contains(w) && hide;
-    if (waiting) {
-      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
-      return (Color.lerp(c.marker, c.markerSoft, Curves.easeInOut.transform(_pulse.value))!, null);
-    }
-    if (_pulse.isAnimating) _pulse.stop();
-    return (c.markerSoft, null);
+    return (waiting ? c.marker : c.markerSoft, null); // waiting on a hidden word: the stronger colour
   }
 
   void _paintMarker() {
@@ -242,15 +201,15 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     final w = _shown;
     if (w == null || _to == null) return _box.set(null, Colors.transparent, null, 0);
     final (color, dash) = _look(w, context.colors);
-    _box.set(_current(), color, dash, widget.fontSize * 0.22);
+    _box.set(_to, color, dash, widget.fontSize * 0.22);
   }
 
-  void _place({required bool animate}) {
+  /// The marker to its word, at once (and the list moved to keep it in view).
+  void _place() {
     if (!mounted) return;
     final at = markerWord(widget.marker.value, widget.look.mode);
     if (at == null || at < _first || at > _last) {
       _shown = _to = null;
-      if (_pulse.isAnimating) _pulse.stop();
       _paintMarker();
       return;
     }
@@ -260,23 +219,8 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
       _paintMarker(); // the same place (its look may have changed)
       return;
     }
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final from = _to == null ? null : _current();
-    if (from == null || !animate || reduce || _shown == at) {
-      _kind = _Glide.jump; // the same word moved (text size, a word's look), or less motion asked for
-    } else if ((from.center.dy - rect.center.dy).abs() < rect.height * 0.4) {
-      _kind = _Glide.stretch;
-    } else {
-      _kind = _Glide.grow;
-    }
-    _from = from;
     _to = rect;
     _shown = at;
-    if (_kind == _Glide.jump) {
-      _glide.value = 1;
-    } else {
-      _glide.forward(from: 0);
-    }
     _paintMarker();
     if (widget.follows) _keepInView(rect);
   }
@@ -305,7 +249,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     }
     final to = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
     if ((to - pos.pixels).abs() < 4) return;
-    pos.animateTo(to, duration: const Duration(milliseconds: 460), curve: Curves.easeInOutCubic);
+    pos.jumpTo(to);
   }
 
   static const _pad = EdgeInsets.fromLTRB(18, 14, 18, 0);
@@ -391,7 +335,7 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
     }
     flush();
     // after this frame's layout: the marker to its word (the words may have moved)
-    SchedulerBinding.instance.addPostFrameCallback((_) => _place(animate: true));
+    SchedulerBinding.instance.addPostFrameCallback((_) => _place());
     return Padding(
       padding: _pad,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

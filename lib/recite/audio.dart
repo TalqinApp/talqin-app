@@ -19,7 +19,7 @@ const fakeMic = String.fromEnvironment('TALQIN_FAKE_MIC');
 
 class MicDenied implements Exception {}
 
-/// The microphone (or the test file): 0.1 s pieces of 16 kHz audio to [onBlock], and the loudness for the screen.
+/// The microphone (or the test file): 0.1 s pieces of 16 kHz audio to [onBlock].
 class Mic {
   AudioRecorder? _recorder; // made on first use (the plugin is not touched before)
   AudioRecorder get _rec => _recorder ??= AudioRecorder();
@@ -28,9 +28,6 @@ class Mic {
   final _pending = Float32List(block);
   int _filled = 0;
   int? _oddByte; // half of a 16-bit sample cut between two pieces
-
-  /// 0..1, about how loud the reciter is now (for the microphone button's halo).
-  final ValueNotifier<double> level = ValueNotifier(0);
 
   Future<void> start(void Function(Float32List pcm) onBlock) async {
     _filled = 0;
@@ -68,19 +65,8 @@ class Mic {
     _pending[_filled++] = v;
     if (_filled == block) {
       _filled = 0;
-      final out = Float32List.fromList(_pending);
-      _setLevel(out);
-      onBlock(out);
+      onBlock(Float32List.fromList(_pending));
     }
-  }
-
-  void _setLevel(Float32List pcm) {
-    var sum = 0.0;
-    for (final v in pcm) {
-      sum += v * v;
-    }
-    final db = 10 * math.log(sum / pcm.length + 1e-10) / math.ln10; // -100 (silence) .. 0 (loudest)
-    level.value = ((db + 55) / 40).clamp(0.0, 1.0);
   }
 
   Future<void> _startFake(void Function(Float32List) onBlock) async {
@@ -97,7 +83,6 @@ class Mic {
             ? Float32List.fromList(Float32List.sublistView(audio, at, at + block))
             : Float32List(block);
         sent++;
-        _setLevel(out);
         onBlock(out);
       }
     });
@@ -109,7 +94,6 @@ class Mic {
     await _sub?.cancel();
     _sub = null;
     if (fakeMic.isEmpty && _recorder != null && await _rec.isRecording()) await _rec.stop();
-    level.value = 0;
   }
 
   Future<void> dispose() async {
