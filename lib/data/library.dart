@@ -68,6 +68,9 @@ class QuranIndex {
   ];
   static final _alifs = RegExp('[أإآٱ]');
 
+  /// Word [w] is a surah's opening letters (الٓمٓ, حمٓ...).
+  bool opening(int w) => _letters[w].endsWith('*');
+
   /// A surah's opening letters (الٓمٓ, حمٓ, نٓ...), said by their names: the Mushaf puts a madd on a consonant there,
   /// and nowhere else (elsewhere it is on a long vowel's letter).
   static bool _opening(String word) {

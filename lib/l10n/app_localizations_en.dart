@@ -386,6 +386,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing clear was heard. Tap the microphone and recite a few more words.';
 
   @override
+  String get findUnsure =>
+      'Not heard clearly, so this may not be what you said. Tap the microphone and recite a few more words.';
+
+  @override
   String get errorConnect =>
       'Could not reach the server. Check your internet connection and the server address in Settings.';
 

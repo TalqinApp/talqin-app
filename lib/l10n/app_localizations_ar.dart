@@ -389,6 +389,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يتبيّن ما قرأت. اضغط على الميكروفون واتلُ كلمات أكثر.';
 
   @override
+  String get findUnsure =>
+      'لم يُسمع بوضوح، فقد لا يكون هذا ما قرأت. اضغط على الميكروفون واتلُ كلمات أكثر.';
+
+  @override
   String get errorConnect =>
       'تعذّر الاتصال بالخادم. تأكّد من اتصالك بالإنترنت ومن عنوان الخادم في الإعدادات.';
 

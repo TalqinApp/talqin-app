@@ -27,6 +27,10 @@ const _stopAfter = Duration(milliseconds: 800), _stopUnsure = Duration(milliseco
 /// Low: a surah's opening letters, long and drawn out, are heard loosely (الف لام ميم fits at about 0.6).
 const _minScore = 0.5, _belowBest = 0.1;
 
+/// Below this the best place is not sure (a word or two said quickly is often heard wrong): only the places as good as
+/// it are shown, and the reader is told.
+const _sureScore = 0.85;
+
 class FindScreen extends StatefulWidget {
   final bool listen; // from the search's microphone: listening at once
   const FindScreen({super.key, this.listen = false});
@@ -40,7 +44,7 @@ class _FindScreenState extends State<FindScreen> {
   Timer? _pause; // a phrase ended: the microphone stops when it fires
   int _pieces = 0, _said = 0;
   List<Candidate> _cands = const [];
-  (String, List<(int, int)>)? _shown; // the places last worked out, and from what
+  (String, (List<(int, int)>, bool))? _shown; // the places last worked out (and whether unsure), and from what
 
   @override
   void initState() {
@@ -82,21 +86,33 @@ class _FindScreenState extends State<FindScreen> {
   }
 
   /// The places to show: where the words heard were found (a clear place, else the likely ones near the best, none
-  /// heard poorly), each with every other place written the same, in the Quran's order.
-  List<(int, int)> _places() {
+  /// heard poorly; unsure, only those as good as the best), the best first and a surah's opening letters before other
+  /// words as good, each with every other place written the same, in the Quran's order. And whether it is unsure.
+  (List<(int, int)>, bool) _places() {
     final index = context.talqin.library.index!;
     final bases = <(int, int)>[];
+    var unsure = false;
     final found = r.found;
     if (found != null) {
       final heard = [for (final w in r.said) if (w >= found) w];
       bases.add((found, heard.isEmpty ? found : heard.reduce(max)));
     } else if (r.candidates.isNotEmpty) {
       final best = r.candidates.map((c) => c.score).reduce(max);
-      for (final c in r.candidates) {
-        if (c.score >= _minScore && c.score >= best - _belowBest) bases.add((c.w0, c.w1));
-      }
+      unsure = best < _sureScore;
+      final near = unsure ? 0.001 : _belowBest;
+      final cands = [
+        for (final (i, c) in r.candidates.indexed)
+          if (c.score >= _minScore && c.score >= best - near) (i, c),
+      ]..sort((a, b) {
+          final s = b.$2.score.compareTo(a.$2.score);
+          if (s != 0) return s;
+          final o = (index.opening(b.$2.w0) ? 1 : 0) - (index.opening(a.$2.w0) ? 1 : 0);
+          return o != 0 ? o : a.$1 - b.$1;
+        });
+      bases.addAll([for (final (_, c) in cands) (c.w0, c.w1)]);
+      unsure = unsure && bases.isNotEmpty;
     }
-    final key = bases.join();
+    final key = '$unsure ${bases.join()}';
     if (_shown?.$1 == key) return _shown!.$2;
     final taken = <int>{};
     final out = <(int, int)>[];
@@ -108,8 +124,8 @@ class _FindScreenState extends State<FindScreen> {
         out.add(p);
       }
     }
-    _shown = (key, out);
-    return out;
+    _shown = (key, (out, unsure));
+    return (out, unsure);
   }
 
   /// A place picked: the Quran page opens there (only following: mistakes off).
@@ -132,7 +148,7 @@ class _FindScreenState extends State<FindScreen> {
     };
     final e = r.error;
     final loading = r.loadingModel;
-    final places = _places();
+    final (places, unsure) = _places();
     // stopped with nothing clear: the reader is told so
     final none = r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
     return PopScope(
@@ -163,6 +179,11 @@ class _FindScreenState extends State<FindScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(kind: NoteKind.info, icon: Icons.search_off_rounded, child: Text(t.findNone)),
+              ),
+            if (unsure && r.status == Status.idle)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Note(kind: NoteKind.warn, icon: Icons.hearing_rounded, child: Text(t.findUnsure)),
               ),
             Expanded(
               child: places.isEmpty

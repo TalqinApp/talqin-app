@@ -424,6 +424,18 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('07b_find_many_$tag');
       s.recitation.voice.value = 0;
+      // حم heard unclearly: حَمِيمٍ as good as حمٓ, so only those, the opening letters first, and the reader told
+      final hamim = [for (var w = 0; w < q.length; w++) if (q.text[w] == 'حَمِيمٍ') w].first;
+      final ham = index.firstWord(40, 1)!;
+      s.recitation.debugTake(Interim(candidates: [
+        Candidate(w0: hamim, w1: hamim, sura: q.sura[hamim], ayah: q.ayah[hamim], ayahEnd: q.ayah[hamim], score: 0.8),
+        Candidate(w0: ham, w1: ham, sura: 40, ayah: 1, ayahEnd: 1, score: 0.8),
+        Candidate(w0: ya, w1: ya, sura: 2, ayah: 103, ayahEnd: 103, score: 0.75),
+      ]), fromServer: false);
+      s.recitation.debugState(Status.idle);
+      await tester.pump(const Duration(seconds: 1));
+      await take('07c_find_unsure_$tag');
+      expect(find.byIcon(Icons.hearing_rounded), findsOneWidget);
       s.recitation.debugState(Status.idle);
       s.recitation.clear();
 
