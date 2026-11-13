@@ -134,7 +134,8 @@ For testing on a phone:
   cut into lessons of so many ayahs. Each lesson: listen to a reciter (`lib/recite/listen.dart`), repeat with the text
   (each pass the tracker hears to the end counts), then recite from memory with the text hidden (a word peeked at
   costs a star); while reciting, the marker shows where the reader is (on a hidden word too, and going back to
-  repeat); reviews after 1, 3, 7, 14 and 30 days; points, levels and badges (`lib/ui/badges.dart`). Kept in
+  repeat), and only the lesson's ayahs are searched (from the surah's basmala when it starts at ayah 1), so the
+  reader is never taken elsewhere; reviews after 1, 3, 7, 14 and 30 days; points, levels and badges (`lib/ui/badges.dart`). Kept in
   `plans/<uid>.json`. The reciters' audio (`reciters.dart`): one file per ayah at
   `<audio address>/warsh/<reciter>/<sss><aaa>.mp3` (ayah 000: the basmala), made by the training repo's
   `scripts/reciters_audio/cut_ayahs.py`, downloaded once and kept on the phone. The address is `audioBase` in

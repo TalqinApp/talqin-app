@@ -47,7 +47,8 @@ class EarStart extends ToEar {
   final int session; // what the ear answers about this recitation carries its number
   final int? word;
   final TrackOptions opts;
-  const EarStart(this.session, this.word, this.opts);
+  final (int, int)? within; // a lesson: its first and last word, the only ones searched
+  const EarStart(this.session, this.word, this.opts, [this.within]);
 }
 
 class EarAudio extends ToEar {
@@ -197,10 +198,10 @@ void earMain(EarSetup setup) {
   inbox.listen((msg) {
     try {
       switch (msg) {
-        case EarStart(session: final n, :final word, :final opts):
+        case EarStart(session: final n, :final word, :final opts, :final within):
           session = n;
           hearing.begin();
-          tracker.start(word, opts);
+          tracker.start(word, opts, within: within);
         case EarAudio(:final pcm):
           final outs = tracker.update(pcm, hearing.feed(pcm), hearing.fedS);
           if (tracker.canRestart() && hearing.segmentTokens > 0) hearing.restart();

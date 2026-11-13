@@ -241,7 +241,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     }
     _paused = false;
     _mine = true;
-    await _r.start(from, Mode.follow);
+    // only the lesson's ayahs are searched (from the surah's basmala when it starts at ayah 1, so that a basmala said
+    // first is taken for the basmala, not for alike words of the lesson): the reciter is never taken elsewhere
+    final l = _lesson!;
+    await _r.start(from, Mode.follow, within: (s.library.index!.startWord(l.sura, l.from) ?? _first, _last));
     _redraw();
   }
 

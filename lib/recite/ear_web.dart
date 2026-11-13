@@ -156,13 +156,17 @@ class Ear extends ChangeNotifier {
 
   /// Follows a recitation from [word] (null: unknown); what it hears goes to onOut. onLag: it cannot keep up.
   void begin(int? word, TrackOptions opts,
-      {required void Function(List<Message>) onOut, required void Function() onDone, required void Function() onLag}) {
+      {(int, int)? within,
+      required void Function(List<Message>) onOut,
+      required void Function() onDone,
+      required void Function() onLag}) {
     final s = _session = _Session(++_sessions, onOut, onDone, onLag);
     _worker?.postMessage({
       'type': 'start',
       'session': s.id,
       'word': word,
       'opts': {'find': opts.find, 'jumps': opts.jumps, 'pieces': opts.pieces, 'places': opts.places},
+      if (within != null) 'within': [within.$1, within.$2], // a lesson: only its words are searched
     }.jsify());
   }
 

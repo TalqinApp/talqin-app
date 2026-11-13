@@ -100,6 +100,7 @@ class Recitation extends ChangeNotifier {
   bool _onDevice = false; // the phone follows this recitation (the marker is its, not the server's)
   bool _toServer = false; // the microphone's audio goes to the server
   bool _int16 = false; // ...as 16-bit PCM (a server that reads it: half the traffic), else float32
+  (int, int)? _within; // a lesson: its first and last word, the only ones the tracker searches
   bool _wordsChanged = false;
   Timer? _notify;
   DateTime? _began; // when the microphone opened
@@ -288,7 +289,7 @@ class Recitation extends ChangeNotifier {
         _send(ClientMessage.serverTracks());
       } else {
         final w = marker.value.current;
-        _send(ClientMessage.start(word: w != null ? w + 1 : null, check: false, int16: _int16));
+        _send(ClientMessage.start(word: w != null ? w + 1 : null, check: false, int16: _int16, range: _within));
       }
       _toServer = true;
     } on RecitationError catch (e) {
@@ -365,6 +366,7 @@ class Recitation extends ChangeNotifier {
         // memorize: the server judges each phrase (and is told where the phone heard the reciter);
         // following: the phone also places the phrases and jumps to the next word after a pause
         check ? TrackOptions.memorize : TrackOptions.alone,
+        within: _within,
         onOut: (msgs) {
           for (final msg in msgs) {
             if (msg is PlaceMessage) {
@@ -381,11 +383,13 @@ class Recitation extends ChangeNotifier {
         onLag: () => _handOver(check),
       );
 
-  /// A new recitation from [word] (null: found from the recitation).
-  Future<void> start(int? word, Mode m) async {
+  /// A new recitation from [word] (null: found from the recitation); [within]: a lesson's first and last word, the
+  /// only ones the reciter is looked for in (the recitation is never taken elsewhere).
+  Future<void> start(int? word, Mode m, {(int, int)? within}) async {
     if (busy) return;
     error = null;
     mode = m;
+    _within = within;
     final check = m == Mode.memorize;
     status = Status.connecting;
     _dropEarSoon();
@@ -436,7 +440,7 @@ class Recitation extends ChangeNotifier {
       _earFrom = 0;
       if (local) _beginEar(word, check);
       _int16 = library.info?.int16 ?? false; // older servers read float32 only
-      _send(ClientMessage.start(word: word, check: check, device: local, int16: _int16));
+      _send(ClientMessage.start(word: word, check: check, device: local, int16: _int16, range: _within));
       _heardS = 0;
       _watch.reset();
       _watchedAt = 0;

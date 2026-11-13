@@ -5,7 +5,7 @@
 // From talqin-web's src/device/worker.ts, with a session number on each recitation's messages.
 //
 // Page -> worker: init {base, model: [urls], tokens: [urls], sha, sounds (JSON text), version, sura, ayah, check},
-//   start {session, word, opts}, audio {pcm} (16 kHz, about 0.1 s each), seek {word}, stop.
+//   start {session, word, opts, within (a lesson's first and last word)}, audio {pcm} (16 kHz, about 0.1 s each), seek {word}, stop.
 // Worker -> page: progress {loaded, total}, starting, ready {speed}, error {message},
 //   out {session, json (the messages), t (seconds of audio heard so far)}, done {session}.
 //
@@ -160,7 +160,7 @@ function handle(e: MessageEvent) {
     if (msg.type === 'start') {
       session = msg.session
       hearing.begin()
-      tracker.start(msg.word ?? null, msg.opts as TrackOptions)
+      tracker.start(msg.word ?? null, msg.opts as TrackOptions, (msg.within as [number, number] | undefined) ?? null)
     } else if (msg.type === 'audio') {
       const pcm = msg.pcm as Float32Array
       const outs = tracker.update(pcm, hearing.feed(pcm), hearing.fedS)
