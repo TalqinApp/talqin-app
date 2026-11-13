@@ -59,6 +59,52 @@ class QuranIndex {
   String surahName(int sura) => q.surahs[sura - 1].$2;
   int ayahCount(int sura) => q.surahs[sura - 1].$3;
   int get surahCount => q.surahs.length;
+
+  /// Every word's letters, without its marks (harakat, the Mushaf's small signs, a hizb's sign and its space, the
+  /// writing direction marks), every alif one letter: the same word with another ending, or its hamza written
+  /// another way (أَلَمْ, اَلَمْ), is the same. A surah's opening letters stand apart (الٓمٓ is not أَلَمْ).
+  late final List<String> _letters = [
+    for (final t in q.text) t.replaceAll(_marks, '').replaceAll(_alifs, 'ا') + (_opening(t) ? '*' : ''),
+  ];
+  static final _alifs = RegExp('[أإآٱ]');
+
+  /// A surah's opening letters (الٓمٓ, حمٓ, نٓ...), said by their names: the Mushaf puts a madd on a consonant there,
+  /// and nowhere else (elsewhere it is on a long vowel's letter).
+  static bool _opening(String word) {
+    int? base;
+    for (final c in word.runes) {
+      if (c == 0x653) {
+        if (base != null && !_long.contains(base)) return true;
+      } else if (c == 0x670 || c == 0x6E5 || c == 0x6E6 || !_isMark(c)) {
+        base = c;
+      }
+    }
+    return false;
+  }
+
+  // ا و ي ى أ إ آ ٱ ے, the small alif, waw and ya, ء ؤ ئ
+  static const _long = {
+    0x627, 0x648, 0x64A, 0x649, 0x623, 0x625, 0x622, 0x671, 0x6D2, 0x670, 0x6E5, 0x6E6, 0x621, 0x624, 0x626, //
+  };
+  static bool _isMark(int c) =>
+      (c >= 0x610 && c <= 0x61A) || (c >= 0x64B && c <= 0x65F) || (c >= 0x6D6 && c <= 0x6ED) || c == 0x640 ||
+      c == 0x670 || (c >= 0x200B && c <= 0x200F) || c == 0x20;
+  static final _marks = RegExp('[\u0610-\u061A\u061C\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u200B-\u200F\\s]');
+
+  /// Every place written as words [w0]..[w1] are (letters only), in the Quran's order, theirs among them; never in a
+  /// basmala (it starts nearly every surah).
+  List<int> sameWords(int w0, int w1) {
+    final l = _letters, n = w1 - w0 + 1, out = <int>[];
+    for (var w = 0; w + n <= l.length; w++) {
+      if (l[w] != l[w0] || q.ayah[w] == 0) continue;
+      var same = true;
+      for (var i = 1; i < n && same; i++) {
+        same = l[w + i] == l[w0 + i];
+      }
+      if (same) out.add(w);
+    }
+    return out;
+  }
 }
 
 enum LibraryState { loading, ready, failed }

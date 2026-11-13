@@ -1,5 +1,10 @@
-// Find an ayah by reciting it: the likely places come up as you recite, and once the place is clear the text follows
-// you from there (the same recitation goes on, on the follow screen). From the search's microphone it listens at once.
+// Find an ayah by reciting it: the likely places come up as you recite, and the microphone stops by itself at a pause
+// (a word or two may be all the reader is looking for). Every place written with the words heard is shown, in the
+// Quran's order, and the reader opens the one they want. From the search's microphone it listens at once.
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -14,6 +19,14 @@ import '../errors.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
 
+/// A phrase ended (the reader paused): the microphone stops this long after, unless they go on; longer when what was
+/// heard does not fit well yet (letters said one by one, ألف... لام... ميم, a word cut short).
+const _stopAfter = Duration(milliseconds: 800), _stopUnsure = Duration(milliseconds: 1600), _sure = 0.8;
+
+/// Places the words heard fit less well than this are not shown (noise), nor those well below the best (heard wrong).
+/// Low: a surah's opening letters, long and drawn out, are heard loosely (الف لام ميم fits at about 0.6).
+const _minScore = 0.5, _belowBest = 0.1;
+
 class FindScreen extends StatefulWidget {
   final bool listen; // from the search's microphone: listening at once
   const FindScreen({super.key, this.listen = false});
@@ -24,7 +37,10 @@ class FindScreen extends StatefulWidget {
 
 class _FindScreenState extends State<FindScreen> {
   late final Recitation r = context.talqin.recitation;
-  bool _left = false;
+  Timer? _pause; // a phrase ended: the microphone stops when it fires
+  int _pieces = 0, _said = 0;
+  List<Candidate> _cands = const [];
+  (String, List<(int, int)>)? _shown; // the places last worked out, and from what
 
   @override
   void initState() {
@@ -39,34 +55,68 @@ class _FindScreenState extends State<FindScreen> {
 
   @override
   void dispose() {
+    _pause?.cancel();
     r.removeListener(_onChange);
     super.dispose();
   }
 
   void _onChange() {
-    if (!mounted || _left) return;
-    // found: follow on from there
-    if (r.found != null && r.busy) return _follow();
+    if (!mounted) return;
+    final pieces = r.pieces.length, said = r.said.length;
+    if (r.status != Status.mic) {
+      _pause?.cancel();
+    } else if (pieces > _pieces) {
+      // a pause after a phrase: stop soon, the places found are shown
+      _pause?.cancel();
+      final best = r.found != null ? 1.0 : r.candidates.fold(0.0, (double b, c) => max(b, c.score));
+      _pause = Timer(best >= _sure ? _stopAfter : _stopUnsure, () {
+        if (mounted && r.status == Status.mic) r.stop();
+      });
+    } else if (said > _said || !identical(r.candidates, _cands)) {
+      _pause?.cancel(); // the reader goes on
+    }
+    _pieces = pieces;
+    _said = said;
+    _cands = r.candidates;
     setState(() {});
   }
 
-  /// Found: the Quran page follows on, in the same recitation (only following: mistakes off).
-  void _follow() {
-    _left = true;
-    r.mode = Mode.follow;
-    context.talqin.settings.checkMistakes = false;
-    context.go(quranAddress(live: true));
+  /// The places to show: where the words heard were found (a clear place, else the likely ones near the best, none
+  /// heard poorly), each with every other place written the same, in the Quran's order.
+  List<(int, int)> _places() {
+    final index = context.talqin.library.index!;
+    final bases = <(int, int)>[];
+    final found = r.found;
+    if (found != null) {
+      final heard = [for (final w in r.said) if (w >= found) w];
+      bases.add((found, heard.isEmpty ? found : heard.reduce(max)));
+    } else if (r.candidates.isNotEmpty) {
+      final best = r.candidates.map((c) => c.score).reduce(max);
+      for (final c in r.candidates) {
+        if (c.score >= _minScore && c.score >= best - _belowBest) bases.add((c.w0, c.w1));
+      }
+    }
+    final key = bases.join();
+    if (_shown?.$1 == key) return _shown!.$2;
+    final taken = <int>{};
+    final out = <(int, int)>[];
+    for (final (w0, w1) in bases) {
+      for (final w in index.sameWords(w0, w1)) {
+        final p = (w, w + w1 - w0);
+        if (taken.contains(p.$1) || taken.contains(p.$2)) continue; // the same place, found twice
+        taken.addAll([for (var x = p.$1; x <= p.$2; x++) x]);
+        out.add(p);
+      }
+    }
+    _shown = (key, out);
+    return out;
   }
 
-  void _pick(Candidate c) {
-    if (r.busy) {
-      r.seek(c.w1 + 1);
-      _follow();
-    } else {
-      _left = true;
-      context.talqin.settings.checkMistakes = false;
-      context.go(quranAddress(word: c.w0));
-    }
+  /// A place picked: the Quran page opens there (only following: mistakes off).
+  void _open(int w) {
+    if (r.busy) r.stop();
+    context.talqin.settings.checkMistakes = false;
+    context.go(quranAddress(word: w));
   }
 
   @override
@@ -82,6 +132,9 @@ class _FindScreenState extends State<FindScreen> {
     };
     final e = r.error;
     final loading = r.loadingModel;
+    final places = _places();
+    // stopped with nothing clear: the reader is told so
+    final none = r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && r.busy) r.stop();
@@ -106,30 +159,38 @@ class _FindScreenState extends State<FindScreen> {
                   child: Text(errorText(context, e, Mode.find)),
                 ),
               ),
+            if (none)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Note(kind: NoteKind.info, icon: Icons.search_off_rounded, child: Text(t.findNone)),
+              ),
             Expanded(
-              child: r.candidates.isEmpty
+              child: places.isEmpty
                   ? _Prompt(key: ValueKey(listening), listening: listening)
-                  : ListView(
-                      key: const ValueKey('cands'),
+                  : ListView.builder(
+                      key: const ValueKey('places'),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
-                          child: Text(t.findCandidates, style: TextStyle(color: c.soft, fontSize: 13.5)),
-                        ),
-                        for (final cand in r.candidates)
-                          Padding(
-                            key: ValueKey('${cand.w0}-${cand.w1}'),
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _CandidateCard(cand: cand, onTap: () => _pick(cand)),
-                          ),
-                      ],
+                      itemCount: places.length + 1,
+                      itemBuilder: (context, i) => i == 0
+                          ? Padding(
+                              padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
+                              child: Text(t.findPlaces(places.length), style: TextStyle(color: c.soft, fontSize: 13.5)),
+                            )
+                          : Padding(
+                              key: ValueKey(places[i - 1].$1),
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _PlaceCard(
+                                  w0: places[i - 1].$1, w1: places[i - 1].$2, onTap: () => _open(places[i - 1].$1)),
+                            ),
                     ),
             ),
             Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12, top: 4),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                MicButton(
+              child: _VoiceRings(
+                voice: r.voice,
+                on: listening,
+                size: 84,
+                child: MicButton(
                   state: mic,
                   size: 84,
                   tooltip: listening ? t.stop : t.startReciting,
@@ -139,12 +200,43 @@ class _FindScreenState extends State<FindScreen> {
                           ? r.stop
                           : null,
                 ),
-              ]),
+              ),
             ),
           ]),
         ),
       ),
     );
+  }
+}
+
+/// While listening: two soft rings behind the microphone that grow with the voice (a few times a second, drawn apart
+/// from the page: the finding is not slowed).
+class _VoiceRings extends StatelessWidget {
+  final ValueListenable<double> voice;
+  final bool on;
+  final double size;
+  final Widget child;
+  const _VoiceRings({required this.voice, required this.on, required this.size, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget ring(double grow, double alpha) => ValueListenableBuilder<double>(
+          valueListenable: voice,
+          builder: (context, v, _) => AnimatedScale(
+            scale: 1 + grow * v,
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOut,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.red500.withValues(alpha: alpha * v)),
+            ),
+          ),
+        );
+    return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+      if (on) RepaintBoundary(child: Stack(alignment: Alignment.center, children: [ring(0.75, 0.18), ring(0.4, 0.3)])),
+      child,
+    ]);
   }
 }
 
@@ -177,44 +269,47 @@ class _Prompt extends StatelessWidget {
   }
 }
 
-class _CandidateCard extends StatelessWidget {
-  final Candidate cand;
+/// A place: its surah and ayah, and its words among those around them in the ayah, the words heard in green.
+class _PlaceCard extends StatelessWidget {
+  final int w0, w1;
   final VoidCallback onTap;
-  const _CandidateCard({required this.cand, required this.onTap});
+  const _PlaceCard({required this.w0, required this.w1, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final q = context.talqin.library.index!.q;
-    final end = cand.w1 < cand.w0 + 14 ? cand.w1 : cand.w0 + 14;
-    final text = [for (var w = cand.w0; w <= end; w++) q.text[w]].join(' ');
-    final where = cand.ayah == 0
-        ? t.basmala
-        : cand.ayahEnd != cand.ayah
-            ? t.ayahRange(cand.ayah, cand.ayahEnd)
-            : t.ayahN(cand.ayah);
+    final sura = q.sura[w0], ayah = q.ayah[w0], ayahEnd = q.ayah[w1];
+    bool inAyah(int w, int a) => w >= 0 && w < q.length && q.sura[w] == sura && q.ayah[w] == a;
+    var from = w0, to = w1;
+    while (from > w0 - 4 && inAyah(from - 1, ayah)) {
+      from--;
+    }
+    while (to < w1 + 10 && inAyah(to + 1, ayahEnd)) {
+      to++;
+    }
+    final where = ayahEnd != ayah ? t.ayahRange(ayah, ayahEnd) : t.ayahN(ayah);
     return SoftCard(
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(
-            child: Text('${t.surahName(context.surahName(cand.sura))} · $where',
-                style: TextStyle(fontWeight: FontWeight.w700, color: c.primaryText)),
-          ),
-          Pill(
-            background: c.cardHigh,
-            foreground: c.soft,
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-            child: Text('${(cand.score * 100).round()}%'),
-          ),
-        ]),
+        Text('${t.surahName(context.surahName(sura))} · $where',
+            style: TextStyle(fontWeight: FontWeight.w700, color: c.primaryText)),
         const SizedBox(height: 4),
-        Text(text,
-            textDirection: TextDirection.rtl,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: quranFont, fontSize: 22, height: 2, color: c.quranText)),
+        Text.rich(
+          TextSpan(children: [
+            if (inAyah(from - 1, ayah)) const TextSpan(text: '… '),
+            for (var w = from; w <= to; w++)
+              TextSpan(
+                  text: w < to ? '${q.text[w]} ' : q.text[w],
+                  style: w >= w0 && w <= w1 ? TextStyle(color: c.primary) : null),
+            if (inAyah(to + 1, ayahEnd)) const TextSpan(text: ' …'),
+          ]),
+          textDirection: TextDirection.rtl,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontFamily: quranFont, fontSize: 22, height: 2, color: c.quranText),
+        ),
       ]),
     );
   }

@@ -84,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeFindHelp =>
-      'Recite an ayah or a few words: its place in the Mushaf is found, then the text follows you from there.';
+      'Recite an ayah or a few words: every place with them shows, then tap the one you want.';
 
   @override
   String get disclaimer =>
@@ -371,8 +371,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get findListening => 'Recite a few words…';
 
   @override
-  String get findCandidates =>
-      'Likely places, tap the right one to continue from it:';
+  String findPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places: tap the one you want',
+      one: '1 place: tap it to open it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findNone =>
+      'Nothing clear was heard. Tap the microphone and recite a few more words.';
 
   @override
   String get errorConnect =>

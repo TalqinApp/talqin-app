@@ -83,6 +83,9 @@ class Recitation extends ChangeNotifier {
   // The marker and the place (talqin_tracker's Marker): changes many times a second while reciting, so the screens
   // listen to it apart. Where it goes comes from talqin_tracker's Steady, as on the web page.
   final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
+
+  /// How loud the microphone is now, 0 (quiet) to 1, every 0.1 s while listening: for a page that shows the voice.
+  final ValueNotifier<double> voice = ValueNotifier(0);
   final Steady _steady = Steady();
   Candidate? elsewhere; // a phrase heard in another surah: offered until the reader goes there, stays, or reads on here
   Set<int> _elsewhereSaid = {}; // ...every phrase heard there since it was first offered (all shown on going there)
@@ -446,6 +449,7 @@ class Recitation extends ChangeNotifier {
       _watchedAt = 0;
       await mic.start((pcm) {
         _heardS += pcm.length / sr;
+        voice.value = _loudness(pcm);
         if (_heardS - _watchedAt >= 0.5) {
           _watchedAt = _heardS;
           if (status == Status.mic && _watch.quiet(_heardS)) scheduleMicrotask(_quietStop);
@@ -489,7 +493,18 @@ class Recitation extends ChangeNotifier {
 
   void _stopMic() {
     mic.stop();
+    voice.value = 0;
     WakelockPlus.disable();
+  }
+
+  /// A block's loudness, 0 to 1: -55 dB (a quiet room) to -20 dB (a voice near the phone), in steps of 0.05.
+  static double _loudness(Float32List pcm) {
+    var sum = 0.0;
+    for (final v in pcm) {
+      sum += v * v;
+    }
+    final db = 10 * math.log(sum / math.max(1, pcm.length) + 1e-12) / math.ln10;
+    return (((db + 55) / 35).clamp(0.0, 1.0) * 20).round() / 20;
   }
 
   /// No recitation heard for a while: stopped, and the reader told why (the screens show the error).

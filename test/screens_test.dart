@@ -34,7 +34,7 @@ import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/nudge_sheet.dart' show debugShowSignInReminder;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
-import 'package:talqin/ui/widgets/common.dart' show LoadingDot;
+import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -412,7 +412,18 @@ void main() {
         Candidate(w0: first(25), w1: first(25) + 5, sura: 25, ayah: q.ayah[first(25)], ayahEnd: 1, score: 0.61),
       ]), fromServer: false);
       await tester.pump(const Duration(seconds: 1));
-      await take('07_find_$tag');
+      await take('07_find_$tag'); // the place heard well (the other, heard poorly, is not shown)
+      expect(find.byType(SoftCard), findsOneWidget);
+      // a few words written the same in many places: every one of them, in the Quran's order
+      final ya = index.firstWord(2, 103)!;
+      s.recitation.debugTake(Interim(candidates: [
+        Candidate(w0: ya, w1: ya + 2, sura: 2, ayah: 103, ayahEnd: 103, score: 1),
+        Candidate(w0: ya + 40, w1: ya + 42, sura: 2, ayah: q.ayah[ya + 40], ayahEnd: q.ayah[ya + 42], score: 0.72),
+      ]), fromServer: false);
+      s.recitation.voice.value = 0.8; // a voice heard: the rings around the microphone
+      await tester.pump(const Duration(seconds: 1));
+      await take('07b_find_many_$tag');
+      s.recitation.voice.value = 0;
       s.recitation.debugState(Status.idle);
       s.recitation.clear();
 

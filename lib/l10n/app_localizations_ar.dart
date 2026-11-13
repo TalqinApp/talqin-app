@@ -84,7 +84,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeFindHelp =>
-      'اتلُ آيةً أو بضع كلمات، ويُحدَّد موضعها من المصحف ثم يتبعك النص منه.';
+      'اتلُ آيةً أو بضع كلمات، فتظهر كل المواضع التي فيها، ثم اضغط على ما تريد منها.';
 
   @override
   String get disclaimer =>
@@ -371,7 +371,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get findListening => 'اتلُ بضع كلمات…';
 
   @override
-  String get findCandidates => 'المواضع المحتملة، اضغط على الصحيح لتتابع منه:';
+  String findPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موضع: اضغط على ما تريد',
+      many: '$count موضعًا: اضغط على ما تريد',
+      few: '$count مواضع: اضغط على ما تريد',
+      two: 'موضعان: اضغط على ما تريد',
+      one: 'موضع واحد: اضغط عليه لتفتحه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findNone =>
+      'لم يتبيّن ما قرأت. اضغط على الميكروفون واتلُ كلمات أكثر.';
 
   @override
   String get errorConnect =>

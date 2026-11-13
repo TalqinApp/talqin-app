@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFindHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ آيةً أو بضع كلمات، ويُحدَّد موضعها من المصحف ثم يتبعك النص منه.'**
+  /// **'اتلُ آيةً أو بضع كلمات، فتظهر كل المواضع التي فيها، ثم اضغط على ما تريد منها.'**
   String get modeFindHelp;
 
   /// No description provided for @disclaimer.
@@ -716,11 +716,17 @@ abstract class AppLocalizations {
   /// **'اتلُ بضع كلمات…'**
   String get findListening;
 
-  /// No description provided for @findCandidates.
+  /// No description provided for @findPlaces.
   ///
   /// In ar, this message translates to:
-  /// **'المواضع المحتملة، اضغط على الصحيح لتتابع منه:'**
-  String get findCandidates;
+  /// **'{count, plural, =1{موضع واحد: اضغط عليه لتفتحه} =2{موضعان: اضغط على ما تريد} few{{count} مواضع: اضغط على ما تريد} many{{count} موضعًا: اضغط على ما تريد} other{{count} موضع: اضغط على ما تريد}}'**
+  String findPlaces(int count);
+
+  /// No description provided for @findNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتبيّن ما قرأت. اضغط على الميكروفون واتلُ كلمات أكثر.'**
+  String get findNone;
 
   /// No description provided for @errorConnect.
   ///
