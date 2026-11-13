@@ -161,6 +161,16 @@ class Recording {
   }
 }
 
+/// [pcm] as 16-bit little-endian PCM, for a server that reads it (half of float32's bytes): the microphone's own
+/// samples again, as they came (16-bit, made int16 / 32768 here), so the server hears exactly the same.
+Uint8List pcm16(Float32List pcm) {
+  final out = ByteData(pcm.length * 2);
+  for (var i = 0; i < pcm.length; i++) {
+    out.setInt16(i * 2, (pcm[i] * 32768).round().clamp(-32768, 32767), Endian.little);
+  }
+  return out.buffer.asUint8List();
+}
+
 /// 16 kHz 16-bit audio as a WAV file.
 Uint8List wav(Int16List pcm) {
   final out = ByteData(44 + pcm.length * 2);

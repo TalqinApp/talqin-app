@@ -99,6 +99,7 @@ class Recitation extends ChangeNotifier {
   StreamSubscription<dynamic>? _wsSub;
   bool _onDevice = false; // the phone follows this recitation (the marker is its, not the server's)
   bool _toServer = false; // the microphone's audio goes to the server
+  bool _int16 = false; // ...as 16-bit PCM (a server that reads it: half the traffic), else float32
   bool _wordsChanged = false;
   Timer? _notify;
   DateTime? _began; // when the microphone opened
@@ -287,7 +288,7 @@ class Recitation extends ChangeNotifier {
         _send(ClientMessage.serverTracks());
       } else {
         final w = marker.value.current;
-        _send(ClientMessage.start(word: w != null ? w + 1 : null, check: false));
+        _send(ClientMessage.start(word: w != null ? w + 1 : null, check: false, int16: _int16));
       }
       _toServer = true;
     } on RecitationError catch (e) {
@@ -434,7 +435,8 @@ class Recitation extends ChangeNotifier {
       _serverPieceEnd = 0;
       _earFrom = 0;
       if (local) _beginEar(word, check);
-      _send(ClientMessage.start(word: word, check: check, device: local));
+      _int16 = library.info?.int16 ?? false; // older servers read float32 only
+      _send(ClientMessage.start(word: word, check: check, device: local, int16: _int16));
       _heardS = 0;
       _watch.reset();
       _watchedAt = 0;
@@ -448,7 +450,7 @@ class Recitation extends ChangeNotifier {
         if (_onDevice) ear.feed(pcm);
         final s = _ws;
         if (_toServer && s != null && s.open) {
-          s.add(pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));
+          s.add(_int16 ? pcm16(pcm) : pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));
         }
       });
       status = Status.mic;
