@@ -443,7 +443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceSwitchHelp => 'Talqin follows your recitation word by word.';
 
   @override
-  String deviceSpeed(int score) {
+  String deviceSpeed(String score) {
     return 'Ready · performance $score';
   }
 

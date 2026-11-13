@@ -229,7 +229,7 @@
   "@deviceSpeed": {
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

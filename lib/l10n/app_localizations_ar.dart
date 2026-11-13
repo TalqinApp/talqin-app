@@ -441,7 +441,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceSwitchHelp => 'يتابع تلقين تلاوتك كلمة بكلمة.';
 
   @override
-  String deviceSpeed(int score) {
+  String deviceSpeed(String score) {
     return 'جاهز · الأداء $score';
   }
 

@@ -100,8 +100,8 @@ class _Device extends StatelessWidget {
         if (svc.library.modelSources.firstOrNull == null) return const SizedBox.shrink();
         final e = svc.ear.status;
         final status = switch (e.kind) {
-          // the speed only as a score: readers need not know the phone follows them
-          EarKind.ready => e.speed > 0 ? t.deviceSpeed((e.speed * 10).round()) : t.deviceReady,
+          // the speed as a "performance": readers need not know the phone follows them
+          EarKind.ready => e.speed > 0 ? t.deviceSpeed(e.speed.toStringAsFixed(1)) : t.deviceReady,
           EarKind.starting => t.deviceChecking,
           EarKind.loading =>
             e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,

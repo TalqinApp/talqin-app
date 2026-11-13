@@ -852,7 +852,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'جاهز · الأداء {score}'**
-  String deviceSpeed(int score);
+  String deviceSpeed(String score);
 
   /// No description provided for @sectionServer.
   ///

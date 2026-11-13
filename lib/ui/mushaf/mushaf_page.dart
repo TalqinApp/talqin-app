@@ -29,6 +29,7 @@ class PageLook {
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
   final Set<int> revealed; // hidden words the reader tapped to peek at
   final Set<int> recited; // hidden: words recited in an earlier recitation on this screen, shown as they are
+  final bool playing; // a reciter reads (the marker on their word): hidden, the word being read shows too
 
   const PageLook(
       {required this.mode,
@@ -38,7 +39,8 @@ class PageLook {
       required this.hidden,
       required this.basmalaHeard,
       this.revealed = const {},
-      this.recited = const {}});
+      this.recited = const {},
+      this.playing = false});
 }
 
 /// The marker's word: the word being said (following) or the next word to say (memorize). Following, as the voice
@@ -46,9 +48,10 @@ class PageLook {
 int? markerWord(Marker m, Mode mode) =>
     m.next ?? (m.current == null ? null : (mode == Mode.memorize || m.before ? m.current! + 1 : m.current));
 
-/// The text hidden: the words before this one show (the reader, or the reciter playing, is past them). The marker's
-/// word without its guess ahead.
-int? shownBefore(Marker m, Mode mode) => m.current == null ? null : (mode == Mode.memorize ? m.current! + 1 : m.last);
+/// The text hidden: the words before this one show (the reader is past them; a reciter [playing]: up to the word being
+/// read). The marker's word without its guess ahead.
+int? shownBefore(Marker m, Mode mode, {bool playing = false}) =>
+    m.current == null ? null : (mode == Mode.memorize ? m.current! + 1 : m.last!) + (playing ? 1 : 0);
 
 /// Where the marker box is, and how it looks: the painter listens to it.
 class _MarkerBox extends ChangeNotifier {
@@ -192,7 +195,7 @@ class _MushafPageState extends State<MushafPage> {
   /// before it showed from, and now).
   bool _wordsChange() {
     if (!widget.look.hidden) return false;
-    final a = _before, b = shownBefore(widget.marker.value, widget.look.mode);
+    final a = _before, b = shownBefore(widget.marker.value, widget.look.mode, playing: widget.look.playing);
     if (a == b) return false;
     if (a == null || b == null) return true;
     final lo = a < b ? a : b, hi = a < b ? b : a;
@@ -219,7 +222,7 @@ class _MushafPageState extends State<MushafPage> {
       final guess = widget.marker.value.next != null;
       return guess ? (c.markerSoft, c.markerLine) : (c.marker, null);
     }
-    final hide = look.hidden && widget.index.q.ayah[w] != 0;
+    final hide = look.hidden && widget.index.q.ayah[w] != 0 && (_before == null || w >= _before!);
     final waiting = !look.verdicts.containsKey(w) && !look.said.contains(w) && hide;
     return (waiting ? c.marker : c.markerSoft, null); // waiting on a hidden word: the stronger colour
   }
@@ -296,7 +299,7 @@ class _MushafPageState extends State<MushafPage> {
       color: c.quranText,
     );
     final at = markerWord(widget.marker.value, look.mode);
-    final before = _before = look.hidden ? shownBefore(widget.marker.value, look.mode) : null;
+    final before = _before = look.hidden ? shownBefore(widget.marker.value, look.mode, playing: look.playing) : null;
     final extrasAfter = <int, List<Extra>>{};
     if (memorize) {
       for (final x in look.extras) {

@@ -74,7 +74,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _lastWhere; // the word the page follows, at the last marker change
   int? _tapped; // following, not reciting: a word tapped to start from
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
-  final Set<int> _recited = {}; // hidden: words recited in the earlier recitations here, still shown at the next start
+  // hidden: words recited in the earlier recitations here (and the reciter's last word), still shown at the next start
+  final Set<int> _recited = {};
   int? _foundShown;
   bool _showFound = false;
   Timer? _foundTimer;
@@ -365,6 +366,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       if (!r.busy && last != null) {
         _tapped = null;
         r.marker.value = Marker(last - 1, null, before: true);
+        if (s.settings.hideText) _recited.add(last); // the text hidden: the word last read stays shown
       }
       _savePlace();
     }
@@ -480,7 +482,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _onWord(int w) {
     // the text hidden: a tap on a word not said yet shows just that word (when the reciter is stuck)
-    final before = shownBefore((s.player.active ? _played : r.marker).value, _mode);
+    final playing = s.player.active;
+    final before = shownBefore((playing ? _played : r.marker).value, _mode, playing: playing);
     final heard =
         r.verdicts.containsKey(w) || r.said.contains(w) || _recited.contains(w) || (before != null && w < before);
     if (s.settings.hideText && index.q.ayah[w] != 0 && !heard && !_revealed.contains(w)) {
@@ -676,6 +679,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       basmalaHeard: r.pieces.any((p) => p.special == 'basmala'),
       revealed: _revealed,
       recited: _recited,
+      playing: s.player.active,
     );
     final follows = s.player.active ? _playPage : _followPage;
     Widget page(int p) {
