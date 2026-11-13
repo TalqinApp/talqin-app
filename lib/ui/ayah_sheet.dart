@@ -1,4 +1,4 @@
-// Tap a word (not reciting) or an ayah's number: the ayah, to hear from a reciter (it alone, or on to the surah's end,
+// Hold a word (not reciting) or an ayah's number: the ayah, to hear from a reciter (it alone, or on to the surah's end,
 // the words lit as they are read), to recite from that word, or to bookmark. For everyone, signed in or not.
 import 'package:flutter/material.dart';
 

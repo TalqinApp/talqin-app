@@ -263,7 +263,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a word to hear how you said it, a coloured one to see the mistake';
 
   @override
-  String get followTapHint => 'Tap a word to continue from it';
+  String get followTapHint =>
+      'Hold a word to listen to its ayah or start from it';
 
   @override
   String get stopTitle => 'Stop reciting?';
@@ -1391,12 +1392,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkDelete => 'Delete';
 
   @override
-  String get fullscreen => 'Full screen';
-
-  @override
-  String get fullscreenExit => 'Exit full screen';
-
-  @override
   String get aiNoteTitle => 'Please note';
 
   @override
@@ -1638,9 +1633,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactOnWebsite => 'Write to us on our website';
 
   @override
-  String errorQuiet(int seconds) {
-    return 'Stopped listening: no recitation heard for $seconds seconds. Tap the microphone to go on.';
-  }
+  String get errorQuiet => 'Session stopped because of inactivity.';
 
   @override
   String get nudgeSignInBody =>

@@ -154,7 +154,6 @@ class AccountScreen extends StatelessWidget {
     var alsoShared = false;
     final yes = await showDialog<bool>(
       context: context,
-      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           icon: Icon(Icons.delete_forever_rounded, color: c.danger),
@@ -285,7 +284,6 @@ class _Recitations extends StatelessWidget {
     final recordings = context.talqin.recordings;
     final yes = await showDialog<bool>(
       context: context,
-      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (context) => AlertDialog(
         icon: Icon(Icons.delete_outline_rounded, color: c.danger),
         title: Text(t.deleteSharedTitle),

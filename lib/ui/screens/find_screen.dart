@@ -103,6 +103,7 @@ class _FindScreenState extends State<FindScreen> {
                 child: Note(
                   kind: e is QuietStop ? NoteKind.info : NoteKind.danger, // stopped by itself: not a fault
                   icon: e is QuietStop ? Icons.mic_off_rounded : null,
+                  onClose: e is QuietStop ? r.dismissError : null,
                   child: Text(errorText(context, e, Mode.find)),
                 ),
               ),

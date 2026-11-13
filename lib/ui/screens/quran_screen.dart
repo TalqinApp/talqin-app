@@ -85,7 +85,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   final ValueNotifier<Marker> _played = ValueNotifier(const Marker(null, null)); // the word the reciter reads
   int? _playPage; // ...its page
   int? _lastPlace; // where the reader last was: a page turned to, the reciter's word, their recitation's next word
-  bool _full = false; // full screen: only the page (and the microphone while reciting)
+  bool _full = false; // a tap on the page hid the bars: only the page (and the microphone while reciting)
   Object? _playError; // the last one told
 
   @override
@@ -386,7 +386,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     showBookmarks(context, index: index, page: page, onOpen: (w) => context.go(quranAddress(word: w)));
   }
 
-  void _enterFull() {
+  /// A tap on the page (not reciting): the bars hide, the phone's own too (full screen); another tap shows them again.
+  void _toggleBars() {
+    if (r.busy) return; // reciting: the top bar is out of the way already, the microphone stays
+    if (_full) return _leaveFull();
     setState(() => _full = true);
     enterFullscreen(() {
       if (mounted && _full) setState(() => _full = false); // the browser's own full screen left (Esc)
@@ -417,6 +420,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       });
     }
     if (r.status == Status.mic) _summaryShown = false;
+    if (r.busy && _full) {
+      leaveFullscreen(); // a recitation started (from an ayah's sheet): the bars come back when it ends
+      _full = false;
+    }
     if (_lastStatus != Status.idle && r.status == Status.idle) {
       _savePlace();
     }
@@ -489,7 +496,14 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       if (_mode != Mode.memorize) r.seek(w); // "I am here": follow on from this word
       return;
     }
-    _ayahSheet(w); // not reciting: listen to the ayah, or recite from here
+    _toggleBars(); // not reciting: as a tap beside the words
+  }
+
+  /// A word held (or an ayah's number), not reciting: its ayah, to listen to, bookmark, or recite from that word.
+  void _onHold(int w) {
+    if (r.busy) return;
+    if (s.settings.haptics) buzz(Buzz.tick);
+    _ayahSheet(w);
   }
 
   void _setMistakes(bool on) {
@@ -505,7 +519,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final t = AppLocalizations.of(context);
     final stop = await showDialog<bool>(
       context: context,
-      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (context) => AlertDialog(
         title: Text(t.stopTitle),
         content: Text(t.stopBody),
@@ -551,7 +564,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       canPop: !r.busy && !_full,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (_full) return _leaveFull(); // back: out of full screen first
+        if (_full) return _leaveFull(); // back: the bars shown again first
         if (await _confirmStop() && context.mounted && context.canPop()) context.pop();
       },
       child: Backdrop(
@@ -559,7 +572,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           backgroundColor: Colors.transparent,
           body: Column(children: [
             SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
-            // while reciting (and in full screen), the top bar slides up out of the way: more room for the page
+            // while reciting (or hidden by a tap), the top bar slides up out of the way: more room for the page
             ClipRect(
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 320),
@@ -599,7 +612,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     actions: [
                       action(t.quranTextSize, Icons.format_size_rounded, _textSize),
                       action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
-                      action(t.fullscreen, Icons.fullscreen_rounded, _enterFull),
                       action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
                       action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
                       const SizedBox(width: 6),
@@ -608,31 +620,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            // full screen: a thin strip with the small button out of it, above the page (never over its text)
-            // each part keyed: as they come and go together (full screen), the page view stays the same one, on its page
-            if (_full)
-              Padding(
-                key: const ValueKey('full-strip'),
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 2),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Material(
-                    color: c.card.withValues(alpha: 0.85),
-                    shape: CircleBorder(side: BorderSide(color: c.line)),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: _leaveFull,
-                      child: Tooltip(
-                        message: t.fullscreenExit,
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Icon(Icons.fullscreen_exit_rounded, size: 17, color: c.soft),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its page
             if (!_full || r.busy)
               KeyedSubtree(
                 key: const ValueKey('banners'),
@@ -656,9 +644,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 ),
               ]),
             ),
-            // the reciter reading (also in full screen): which ayah, the speed, the ayah before and after, pause, stop
+            // the reciter reading (the bars hidden too): which ayah, the speed, the ayah before and after, pause, stop
             if (s.player.active) KeyedSubtree(key: const ValueKey('playing'), child: PlayerBar(player: s.player)),
-            if (!_full || r.busy) // full screen: the microphone only while reciting
+            if (!_full || r.busy) // the bars hidden: the microphone only while reciting
               _Dock(
                 key: const ValueKey('dock'),
                 r: r,
@@ -722,9 +710,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           pageLabel: '${t.pageN(p)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}',
           onWord: _onWord,
           onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
-          onAyahEnd: (w) {
-            if (!r.busy) _ayahSheet(w);
-          },
+          onHold: _onHold,
+          onTap: _toggleBars,
         ),
       );
     }
@@ -767,8 +754,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         ),
       ),
     );
-    // a swipe to the side, as to turn a page in a book: an arrow shows the pages go down
+    // a swipe to the side, as to turn a page in a book: an arrow shows the pages go down; a tap beside the text (a
+    // surah's title, the page's number) hides or shows the bars, as on the text
     return GestureDetector(
+      onTap: _toggleBars,
       onHorizontalDragStart: (_) => _swiped = 0,
       onHorizontalDragUpdate: (d) => _swiped += d.delta.dx.abs(),
       onHorizontalDragEnd: (d) {
@@ -876,6 +865,7 @@ class _Banners extends StatelessWidget {
         key: const ValueKey('error'),
         kind: e is QuietStop ? NoteKind.info : NoteKind.danger, // stopped by itself: not a fault
         icon: e is QuietStop ? Icons.mic_off_rounded : null,
+        onClose: e is QuietStop ? r.dismissError : null,
         action: e is ConnectError
             ? Wrap(spacing: 4, children: [
                 if (r.mode == Mode.memorize)

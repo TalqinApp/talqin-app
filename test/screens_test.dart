@@ -29,9 +29,9 @@ import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
-import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/nudge_sheet.dart' show debugShowSignInReminder;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/widgets/mic_button.dart';
@@ -169,6 +169,15 @@ void main() {
       return -1;
     }
 
+    // where word [w] is on the screen (a page with it built)
+    Offset wordAt(int w) {
+      for (final ro in tester.allRenderObjects.whereType<RenderWordsBlock>()) {
+        final r = ro.attached ? ro.wordRect(w) : null;
+        if (r != null) return ro.localToGlobal(r.center);
+      }
+      throw StateError('word $w is not on the screen');
+    }
+
     for (final (lang, theme) in [('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark)]) {
       s.settings.locale = Locale(lang);
       s.settings.themeMode = theme;
@@ -181,12 +190,17 @@ void main() {
       // a swipe to the side, as to turn a page: an arrow says the pages go down
       await tester.timedDrag(find.byType(CustomScrollView), const Offset(-300, 0), const Duration(milliseconds: 300));
       await take('01k_swipe_hint_$tag');
-      // a word tapped, not reciting: its ayah, to listen to; then the reciter reading it, word by word
+      // a word held, not reciting: its ayah, to listen to, bookmark or recite from (a tap beside the sheet closes it);
+      // then the reciter reading it, word by word
       final ayah2 = index.firstWord(2, 2)!;
-      showAyahSheet(tester.element(find.byType(MushafPage).first), index: index, word: ayah2 + 1, onFromHere: () {});
+      await tester.longPressAt(wordAt(ayah2 + 1));
       await take('01d_ayah_sheet_$tag');
-      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
-      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the sheet sliding down, then gone
+      }
+      expect(find.byType(BottomSheet), findsNothing);
       // mistake checking on: the warning that mistakes are found by AI (also from the amber icon in the dock)
       expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
       showAiNote(tester.element(find.byType(MushafPage).first));
@@ -232,8 +246,8 @@ void main() {
       await take('01f_bookmarks_$tag');
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await tester.pump(const Duration(milliseconds: 500));
-      // full screen: only the page, and a small button out of it; a page turned there is still the one shown after
-      await tester.tap(find.byIcon(Icons.fullscreen_rounded));
+      // a tap on the page hides the bars: only the page; a page turned then is still the one shown after another tap
+      await tester.tap(find.byType(CustomScrollView));
       await take('01g_fullscreen_$tag');
       expect(find.byType(MicButton), findsNothing);
       await tester.timedDrag(find.byType(CustomScrollView), const Offset(0, 1400), const Duration(seconds: 1)); // up
@@ -242,7 +256,7 @@ void main() {
       }
       final turnedTo = inView();
       expect(turnedTo, isNot(index.pageOf(ikhlas)));
-      await tester.tap(find.byIcon(Icons.fullscreen_exit_rounded));
+      await tester.tap(find.byType(CustomScrollView));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(MicButton), findsOneWidget);
       expect(inView(), turnedTo);

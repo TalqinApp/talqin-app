@@ -253,8 +253,9 @@ class Note extends StatelessWidget {
   final Widget child;
   final IconData? icon;
   final Widget? action;
+  final VoidCallback? onClose; // a close button at its end
 
-  const Note({super.key, required this.kind, required this.child, this.icon, this.action});
+  const Note({super.key, required this.kind, required this.child, this.icon, this.action, this.onClose});
 
   @override
   Widget build(BuildContext context) {
@@ -291,6 +292,15 @@ class Note extends StatelessWidget {
                 : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [child, const SizedBox(height: 8), action!]),
           ),
         ),
+        if (onClose != null)
+          IconButton(
+            onPressed: onClose,
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            icon: Icon(Icons.close_rounded, size: 18, color: fg),
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+          ),
       ]),
     );
   }

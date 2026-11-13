@@ -1,6 +1,6 @@
 // One Mushaf page, in the Quran page's list that scrolls down from page to page: a title where a surah starts, the
-// basmala on its own centred line, the ayahs flowing like a page, each word coloured by what was heard, and under it
-// the page's number between two lines (where the next page starts). The page the reciter is on keeps the marker in
+// basmala on its own centred line, the ayahs flowing like a page (only mistakes coloured, reciting from memory), and
+// under it the page's number between two lines (where the next page starts). The page the reciter is on keeps the marker in
 // view: a page just begun comes to the top of the screen, further down the list moves as the marker goes lower. The yellow marker is not painted on the word: it is one box behind the text
 // that glides from word to word. On the same line the edge on the side it moves to goes first and the other follows,
 // so the box stretches over the gap and settles on the new word; on a new line it grows from the word's start.
@@ -103,9 +103,10 @@ class MushafPage extends StatefulWidget {
   final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
   final String Function(int sura) surahTitle;
   final String pageLabel;
-  final void Function(int word) onWord;
+  final void Function(int word) onWord; // a word tapped
   final void Function(Extra extra) onExtra;
-  final void Function(int lastWord)? onAyahEnd; // an ayah's number tapped (its last word)
+  final void Function(int word)? onHold; // a word held (an ayah's number: its last word)
+  final VoidCallback? onTap; // a tap beside the words (or on an ayah's number)
 
   const MushafPage({
     super.key,
@@ -120,7 +121,8 @@ class MushafPage extends StatefulWidget {
     required this.pageLabel,
     required this.onWord,
     required this.onExtra,
-    this.onAyahEnd,
+    this.onHold,
+    this.onTap,
   });
 
   @override
@@ -337,15 +339,22 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
       if (_blockKeys.length <= blockIndex) _blockKeys.add(GlobalKey());
       final key = _blockKeys[blockIndex++];
       final runs = block;
+      Run? runAt(Offset at) {
+        final ro = key.currentContext?.findRenderObject();
+        return ro is RenderWordsBlock ? ro.runAt(at) : null;
+      }
       children.add(GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapUp: (d) {
-          final ro = key.currentContext?.findRenderObject();
-          if (ro is! RenderWordsBlock) return;
-          final run = ro.runAt(d.localPosition);
-          if (run?.word != null) widget.onWord(run!.word!);
-          if (run?.extra != null) widget.onExtra(run!.extra!);
-          if (run?.endOf != null) widget.onAyahEnd?.call(run!.endOf!);
+          final run = runAt(d.localPosition);
+          if (run?.word != null) return widget.onWord(run!.word!);
+          if (run?.extra != null) return widget.onExtra(run!.extra!);
+          widget.onTap?.call();
+        },
+        onLongPressStart: (d) {
+          final run = runAt(d.localPosition);
+          final w = run?.word ?? run?.endOf;
+          if (w != null) widget.onHold?.call(w);
         },
         child: WordsBlock(key: key, runs: runs, base: base),
       ));
@@ -423,16 +432,16 @@ class _MushafPageState extends State<MushafPage> with TickerProviderStateMixin {
   /// A word's own look (classOf on the web page).
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {
     if (look.mode != Mode.memorize) {
-      // green as soon as it is heard (the words just said come with every move of the marker), not only once the
-      // phrase is placed at the pause; hidden until then when the text is hidden; a word skipped is not heard
+      // following: the words keep the text's colour (the marker shows where the reciter is); with the text hidden, a
+      // word shows once heard (the words just said come with every move of the marker); a word skipped is not heard
       final heard = (v != null && v.v != Verdict.missing) || look.said.contains(w);
       if (hide && !heard) return _hiddenRun(w, text, here, look, c);
-      return Run(text, TextStyle(color: here ? c.quranText : (heard ? c.quranHeard : c.quranText)), word: w);
+      return Run(text, TextStyle(color: c.quranText), word: w);
     }
     if (v != null) {
       final ring = here ? c.markerLine : null; // said again: the marker on a word already judged
       return switch (v.v) {
-        Verdict.ok => Run(text, TextStyle(color: c.ayahMark), word: w, ring: ring),
+        Verdict.ok => Run(text, TextStyle(color: c.quranText), word: w, ring: ring), // only the mistakes are coloured
         Verdict.tashkeel => Run(text, TextStyle(color: c.tashkeelText), word: w, fill: c.tashkeelBg, ring: ring ?? c.tashkeelRing),
         Verdict.letter => Run(text, TextStyle(color: c.letterText), word: w, fill: c.letterBg, ring: ring ?? c.letterRing),
         Verdict.missing => Run(

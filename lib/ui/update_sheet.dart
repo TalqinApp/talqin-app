@@ -13,7 +13,6 @@ import 'widgets/common.dart';
 
 Future<void> showUpdate(BuildContext context, Release r) => showDialog<void>(
       context: context,
-      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (context) {
         final t = AppLocalizations.of(context);
         final c = context.colors;

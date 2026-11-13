@@ -27,7 +27,7 @@ Future<void> askToShare(BuildContext context, {bool again = false, VoidCallback?
   askedOnce();
   try {
     // a question: answered with its buttons (yes, or not now), not closed by a tap beside it
-    await showSheet<void>(context, close: false, builder: (context) => _ShareSheet(noMore: noMore));
+    await showSheet<void>(context, mustAnswer: true, builder: (context) => _ShareSheet(noMore: noMore));
     if (recordings.sharing == null) await recordings.setSharing(false, notNow: true); // closed without a yes: not now
     final uid = s.account.uid;
     // a reader's first "not now": reminded later, a few times

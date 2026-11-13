@@ -76,7 +76,6 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
     final text = TextEditingController(text: m.name ?? '');
     final name = await showDialog<String>(
       context: context,
-      barrierDismissible: false, // answered with its buttons, not closed by a tap beside it
       builder: (context) => AlertDialog(
         title: Text(t.bookmarkRename),
         content: TextField(

@@ -13,8 +13,10 @@ The phone app of Talqin: AI Quran recitation recognition and mistake detection, 
 - **Recite from memory** (التسميع): the text can be hidden, and each word appears as you recite it. Missed words,
   wrong letters and wrong tashkeel are marked. Tap a word to see the correct form and hear your own recitation of it.
   At the end, a result: how many words were right, and every word to look at again.
-- **Follow a recitation** (تتبّع): the Mushaf page follows you word by word, the yellow marker gliding from word to
-  word and the pages turning by themselves. Tap a word to continue from it.
+- **Follow a recitation** (تتبّع): the Mushaf page follows you word by word, the marker gliding from word to word
+  and the pages turning by themselves; the words keep their colour (only mistakes are coloured, reciting from memory).
+  While reciting, tap a word to continue from it. Not reciting, hold a word (or an ayah's number) to listen to its
+  ayah, bookmark it or recite from it; a tap on the page hides the bars (and the phone's own), another shows them.
 - **Find an ayah** (ابحث): recite a few words; the likely places come up, and once the place is clear the text follows
   you from there.
 - **No server needed to follow and find.** The Mushaf text comes inside the app, and the phone follows you itself
@@ -102,8 +104,10 @@ For testing on a phone:
   other.
 - The Quran page's top bar: the text size, the bookmarks (`bookmarks.dart`, `bookmarks_sheet.dart`: ayahs from their
   sheet, whole pages from the list; kept for each account and synced as its "bookmarks" document, a guest's joining
-  the account at sign-in), full screen (only the page, and the microphone while reciting; the system bars hidden on a
-  phone, the browser's full screen on the web: `lib/platform/fullscreen.dart`), the search and the settings. The
+  the account at sign-in), the search and the settings. A tap on the page hides the bars (only the page, and the
+  microphone while reciting; the system bars hidden on a phone, the browser's full screen on the web:
+  `lib/platform/fullscreen.dart`). Sheets and dialogs close by a tap beside them, but for the question about sharing
+  recitations (and what is shared with them) and the AI warning. The
   dashboard's "continue" opens wherever the reader last was: a page turned to, the reciter's word, or their own
   recitation's next word. With the text hidden, what was recited stays shown when reciting starts again.
 - A newer version (`updates.dart`, `update_sheet.dart`): at each start the app asks backend.talqin.app

@@ -415,7 +415,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 if (_r.error != null && step != _Step.listen) ...[
                   const SizedBox(height: 12),
                   _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
-                      ? Note(kind: NoteKind.info, icon: Icons.mic_off_rounded, child: Text(errorText(context, _r.error!, Mode.follow)))
+                      ? Note(
+                          kind: NoteKind.info,
+                          icon: Icons.mic_off_rounded,
+                          onClose: _r.dismissError,
+                          child: Text(errorText(context, _r.error!, Mode.follow)))
                       : Note(kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
                 ],
               ],

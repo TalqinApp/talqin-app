@@ -88,7 +88,7 @@ class _LessonTextState extends State<LessonText> {
             height: 1.9,
             color: switch (l) {
               WordLook.hidden => Colors.transparent,
-              WordLook.heard => here ? c.quranText : c.quranHeard, // on the green box: dark, to be read
+              WordLook.heard => c.quranText, // as the text: the marker shows where the reader is
               WordLook.peeked => c.unsureText,
               WordLook.skipped => c.missingText,
               WordLook.plain => c.quranText,

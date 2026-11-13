@@ -263,7 +263,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط على كلمة لتسمع تلاوتك لها، وعلى الملوّنة لترى الخطأ';
 
   @override
-  String get followTapHint => 'اضغط على كلمة لتتابع منها';
+  String get followTapHint =>
+      'اضغط مطوّلًا على كلمة لتستمع إلى آيتها أو تبدأ منها';
 
   @override
   String get stopTitle => 'إيقاف التلاوة؟';
@@ -1418,12 +1419,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookmarkDelete => 'حذف';
 
   @override
-  String get fullscreen => 'ملء الشاشة';
-
-  @override
-  String get fullscreenExit => 'الخروج من ملء الشاشة';
-
-  @override
   String get aiNoteTitle => 'تنبيه';
 
   @override
@@ -1667,9 +1662,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contactOnWebsite => 'راسلنا من موقعنا';
 
   @override
-  String errorQuiet(int seconds) {
-    return 'توقّف الاستماع: لم نسمع تلاوة منذ $seconds ثانية. اضغط على الميكروفون لتتابع.';
-  }
+  String get errorQuiet => 'توقّفت الجلسة بسبب عدم النشاط.';
 
   @override
   String get nudgeSignInBody =>

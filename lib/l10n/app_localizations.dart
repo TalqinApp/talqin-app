@@ -533,7 +533,7 @@ abstract class AppLocalizations {
   /// No description provided for @followTapHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على كلمة لتتابع منها'**
+  /// **'اضغط مطوّلًا على كلمة لتستمع إلى آيتها أو تبدأ منها'**
   String get followTapHint;
 
   /// No description provided for @stopTitle.
@@ -2312,18 +2312,6 @@ abstract class AppLocalizations {
   /// **'حذف'**
   String get bookmarkDelete;
 
-  /// No description provided for @fullscreen.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملء الشاشة'**
-  String get fullscreen;
-
-  /// No description provided for @fullscreenExit.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخروج من ملء الشاشة'**
-  String get fullscreenExit;
-
   /// No description provided for @aiNoteTitle.
   ///
   /// In ar, this message translates to:
@@ -2747,8 +2735,8 @@ abstract class AppLocalizations {
   /// No description provided for @errorQuiet.
   ///
   /// In ar, this message translates to:
-  /// **'توقّف الاستماع: لم نسمع تلاوة منذ {seconds} ثانية. اضغط على الميكروفون لتتابع.'**
-  String errorQuiet(int seconds);
+  /// **'توقّفت الجلسة بسبب عدم النشاط.'**
+  String get errorQuiet;
 
   /// No description provided for @nudgeSignInBody.
   ///
