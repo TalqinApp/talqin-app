@@ -390,7 +390,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get findUnsure =>
-      'لم يُسمع بوضوح، فقد لا يكون هذا ما قرأت. اضغط على الميكروفون واتلُ كلمات أكثر.';
+      'إن لم يكن هذا ما قرأت، اضغط على الميكروفون وأعد التلاوة بكلمات أكثر.';
 
   @override
   String get errorConnect =>

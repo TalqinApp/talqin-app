@@ -387,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findUnsure =>
-      'Not heard clearly, so this may not be what you said. Tap the microphone and recite a few more words.';
+      'If this is not what you recited, tap the microphone and recite again with more words.';
 
   @override
   String get errorConnect =>

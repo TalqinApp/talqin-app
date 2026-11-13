@@ -731,7 +731,7 @@ abstract class AppLocalizations {
   /// No description provided for @findUnsure.
   ///
   /// In ar, this message translates to:
-  /// **'لم يُسمع بوضوح، فقد لا يكون هذا ما قرأت. اضغط على الميكروفون واتلُ كلمات أكثر.'**
+  /// **'إن لم يكن هذا ما قرأت، اضغط على الميكروفون وأعد التلاوة بكلمات أكثر.'**
   String get findUnsure;
 
   /// No description provided for @errorConnect.
