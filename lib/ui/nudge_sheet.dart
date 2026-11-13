@@ -61,8 +61,8 @@ class _NudgeAskState extends State<NudgeAsk> {
       final again = n.seenBefore(NudgeKind.signIn);
       askedOnce();
       n.shown(NudgeKind.signIn, now: now);
-      final signedIn = await showSheet<bool>(context,
-          close: false, builder: (_) => _SignInSheet(noMore: again ? () => n.stop(NudgeKind.signIn) : null));
+      final noMore = again ? () => n.stop(NudgeKind.signIn) : null;
+      final signedIn = await showSheet<bool>(context, builder: (_) => _SignInSheet(noMore: noMore));
       if (signedIn == true && mounted) await askToShare(context); // the new account's own question
     } else if (uid != null &&
         s.recordings.sharing == false &&
@@ -89,7 +89,7 @@ class _NudgeAskState extends State<NudgeAsk> {
 /// For the screen pictures: the reminder to sign in, as reminded before (with "no more").
 @visibleForTesting
 Future<bool?> debugShowSignInReminder(BuildContext context) =>
-    showSheet<bool>(context, close: false, builder: (_) => _SignInSheet(noMore: () {}));
+    showSheet<bool>(context, builder: (_) => _SignInSheet(noMore: () {}));
 
 /// Signing in, with what it keeps: Google's button, "later", and (reminded before) "no more".
 class _SignInSheet extends StatelessWidget {

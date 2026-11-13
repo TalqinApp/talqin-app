@@ -8,7 +8,6 @@ import 'widgets/sheet.dart';
 
 Future<void> showMistakesSoon(BuildContext context) => showSheet<void>(
       context,
-      close: false, // its own button closes it (or a tap beside it)
       scrollControlled: false,
       builder: (context) {
         final t = AppLocalizations.of(context);
