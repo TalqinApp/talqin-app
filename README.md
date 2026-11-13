@@ -98,8 +98,8 @@ For testing on a phone:
   left them: checking mistakes, hiding the text); its search opens the surah list (`start_screen.dart`); also finding,
   settings, the result.
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
-  once with its own colour, and the marker box behind the text (it goes to its word at once: nothing on the reciting
-  screens moves for nothing, so a slow phone keeps its time for the model). `ornaments.dart`: the surah title's frame
+  once with its own colour, and the marker box behind the text (it goes to its word at once; the only thing that
+  moves while reciting is the list scrolling gently to keep it in view, so a slow phone keeps its time for the model). `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - The dashboard's top bar: the mark in one corner; the bookmarks, contact us, the settings and the account in the
   other.

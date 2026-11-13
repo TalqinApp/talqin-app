@@ -2,9 +2,9 @@
 // basmala on its own centred line, the ayahs flowing like a page (only mistakes coloured, reciting from memory), and
 // under it the page's number between two lines (where the next page starts). The page the reciter is on keeps the
 // marker in view: a page just begun comes to the top of the screen, further down the list moves as the marker goes
-// lower. The marker is not painted on the word: it is one box behind the text, in a layer of its own, that goes to the
-// word at once (no glide, and the list jumps rather than scrolls: nothing moves for nothing, so a slow phone keeps its
-// time for the model, and the marker is on the word as soon as it is heard).
+// lower, scrolling gently (the one thing that moves while reciting: a jump is hard to read on from). The marker is not
+// painted on the word: it is one box behind the text, in a layer of its own, that goes to the word at once (no glide:
+// a slow phone keeps its time for the model, and the marker is on the word as soon as it is heard).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -249,7 +249,7 @@ class _MushafPageState extends State<MushafPage> {
     }
     final to = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
     if ((to - pos.pixels).abs() < 4) return;
-    pos.jumpTo(to);
+    pos.animateTo(to, duration: const Duration(milliseconds: 400), curve: Curves.easeInOutCubic);
   }
 
   static const _pad = EdgeInsets.fromLTRB(18, 14, 18, 0);
