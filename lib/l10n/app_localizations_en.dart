@@ -95,25 +95,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a word and listen to your recitation to check for yourself.';
 
   @override
-  String get deviceReady => 'Following on your device';
+  String get deviceReady => 'Ready';
 
   @override
   String deviceLoading(int percent) {
-    return 'Preparing on-device following $percent%';
+    return 'Getting ready $percent%';
   }
 
   @override
-  String get deviceChecking => 'Preparing on-device following…';
+  String get deviceChecking => 'Getting ready…';
 
   @override
-  String get deviceServer => 'Following on the server';
+  String get deviceServer => 'Following online';
 
   @override
-  String get deviceSlow =>
-      'Your device is slower than reciting, so the server follows you';
+  String get deviceSlow => 'Following online';
 
   @override
-  String get deviceError => 'On-device following could not start';
+  String get deviceError => 'Could not get ready';
 
   @override
   String get startTitle => 'Where do you start?';
@@ -198,12 +197,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusConnecting => 'Connecting…';
-
-  @override
-  String get trackedByDevice => 'Your device follows you';
-
-  @override
-  String get trackedByServer => 'The server follows you';
 
   @override
   String get placeFound => 'Place found';
@@ -441,18 +434,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hapticsHelp => 'When starting, stopping and finding your place';
 
   @override
-  String get sectionDevice => 'On-device following';
+  String get sectionDevice => 'Following';
 
   @override
-  String get deviceSwitch => 'Follow on this device';
+  String get deviceSwitch => 'Recitation following';
 
   @override
-  String get deviceSwitchHelp =>
-      'The model follows your recitation word by word.';
+  String get deviceSwitchHelp => 'Talqin follows your recitation word by word.';
 
   @override
-  String deviceSpeed(String speed) {
-    return 'The model follows you at up to $speed× speed.';
+  String deviceSpeed(int score) {
+    return 'Ready · performance $score';
   }
 
   @override
@@ -520,7 +512,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupServerFailed =>
-      'No server is available, so following and finding work on your device. Reciting from memory with mistakes checked needs the server: enter its address if you have one.';
+      'No server is available, so following and finding work without it. Reciting from memory with mistakes checked needs the server: enter its address if you have one.';
 
   @override
   String get setupStart => 'Start';
@@ -535,30 +527,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNeedsServer =>
-      'Reciting from memory with mistakes checked needs the server, which cannot be reached. Following works on your device without it.';
+      'Reciting from memory with mistakes checked needs the server, which cannot be reached. Following works without it.';
 
   @override
   String get followInstead => 'Follow instead';
 
   @override
   String errorEarLoading(int percent) {
-    return 'On-device following is getting ready ($percent%): the model downloads once. Start again in a moment.';
+    return 'Following is getting ready ($percent%). Start again in a moment.';
   }
 
   @override
   String get errorEarFailed =>
-      'The following model could not be downloaded. Check your internet connection, then press the microphone again.';
+      'Following could not get ready. Check your internet connection, then press the microphone again.';
 
   @override
   String get errorEarSlow =>
-      'Your device is too slow to follow on its own, so it needs the server, which cannot be reached.';
+      'Following needs the internet now, and it cannot be reached. Check your connection, then try again.';
 
   @override
-  String get statusLoadingModel => 'Loading the model into memory…';
+  String get statusLoadingModel => 'Getting ready…';
 
   @override
   String get loadingModelHint =>
-      'The following model loads into your device\'s memory when Talqin opens: a few seconds, then listening starts.';
+      'Following gets ready when Talqin opens: a few seconds, then listening starts.';
 
   @override
   String get homeTitle => 'Home';

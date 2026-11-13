@@ -355,6 +355,12 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('03c_hidden_recited_$tag');
       s.settings.hideText = false;
+      // the text size, above the phone's own bar
+      await tester.tap(find.byIcon(Icons.format_size_rounded));
+      await tester.pump(const Duration(seconds: 1));
+      await take('03d_text_size_$tag');
+      await tester.tapAt(const Offset(180, 200)); // beside it: closed
+      await tester.pump(const Duration(seconds: 1));
       // a recitation only followed has no result, even once mistake checking is turned on afterwards
       s.settings.checkMistakes = true;
       await tester.pump(const Duration(seconds: 1));

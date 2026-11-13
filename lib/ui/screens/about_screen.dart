@@ -100,31 +100,33 @@ class _Device extends StatelessWidget {
         if (svc.library.modelSources.firstOrNull == null) return const SizedBox.shrink();
         final e = svc.ear.status;
         final status = switch (e.kind) {
-          EarKind.ready || EarKind.starting => t.deviceReady,
+          // the speed only as a score: readers need not know the phone follows them
+          EarKind.ready => e.speed > 0 ? t.deviceSpeed((e.speed * 10).round()) : t.deviceReady,
+          EarKind.starting => t.deviceChecking,
           EarKind.loading =>
             e.total > 0 && e.loaded < e.total ? t.deviceLoading((100 * e.loaded / e.total).round()) : t.deviceChecking,
           EarKind.slow => t.deviceSlow,
           EarKind.error => t.deviceError,
           EarKind.off => t.deviceServer,
         };
-        final good = e.kind == EarKind.ready || e.kind == EarKind.starting;
+        final good = e.kind == EarKind.ready;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SectionLabel(t.sectionDevice),
           SoftCard(
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.smartphone_rounded, color: c.primary),
+              Icon(Icons.graphic_eq_rounded, color: c.primary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t.deviceSwitch, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-                  Text(e.kind == EarKind.ready ? t.deviceSpeed(e.speed.toStringAsFixed(1)) : t.deviceSwitchHelp,
+                  Text(t.deviceSwitchHelp,
                       style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
                   const SizedBox(height: 8),
                   Text(status,
                       style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: good ? c.primaryText : (e.kind == EarKind.loading ? c.soft : c.warnText))),
+                          color: good ? c.primaryText : (e.kind == EarKind.error ? c.warnText : c.soft))),
                 ]),
               ),
             ]),

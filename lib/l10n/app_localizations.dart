@@ -257,37 +257,37 @@ abstract class AppLocalizations {
   /// No description provided for @deviceReady.
   ///
   /// In ar, this message translates to:
-  /// **'التتبّع على جهازك'**
+  /// **'جاهز'**
   String get deviceReady;
 
   /// No description provided for @deviceLoading.
   ///
   /// In ar, this message translates to:
-  /// **'تجهيز التتبّع على جهازك {percent}%'**
+  /// **'جارٍ التجهيز {percent}%'**
   String deviceLoading(int percent);
 
   /// No description provided for @deviceChecking.
   ///
   /// In ar, this message translates to:
-  /// **'تجهيز التتبّع على جهازك…'**
+  /// **'جارٍ التجهيز…'**
   String get deviceChecking;
 
   /// No description provided for @deviceServer.
   ///
   /// In ar, this message translates to:
-  /// **'التتبّع على الخادم'**
+  /// **'التتبّع عبر الإنترنت'**
   String get deviceServer;
 
   /// No description provided for @deviceSlow.
   ///
   /// In ar, this message translates to:
-  /// **'جهازك أبطأ من التلاوة، فيتابعك الخادم'**
+  /// **'التتبّع عبر الإنترنت'**
   String get deviceSlow;
 
   /// No description provided for @deviceError.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر تجهيز التتبّع على جهازك'**
+  /// **'تعذّر التجهيز'**
   String get deviceError;
 
   /// No description provided for @startTitle.
@@ -415,18 +415,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يتصل…'**
   String get statusConnecting;
-
-  /// No description provided for @trackedByDevice.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتابعك جهازك'**
-  String get trackedByDevice;
-
-  /// No description provided for @trackedByServer.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتابعك الخادم'**
-  String get trackedByServer;
 
   /// No description provided for @placeFound.
   ///
@@ -845,26 +833,26 @@ abstract class AppLocalizations {
   /// No description provided for @sectionDevice.
   ///
   /// In ar, this message translates to:
-  /// **'التتبّع على جهازك'**
+  /// **'التتبّع'**
   String get sectionDevice;
 
   /// No description provided for @deviceSwitch.
   ///
   /// In ar, this message translates to:
-  /// **'تتبّع التلاوة على هذا الجهاز'**
+  /// **'تتبّع التلاوة'**
   String get deviceSwitch;
 
   /// No description provided for @deviceSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'يتابع النموذج تلاوتك كلمة بكلمة.'**
+  /// **'يتابع تلقين تلاوتك كلمة بكلمة.'**
   String get deviceSwitchHelp;
 
   /// No description provided for @deviceSpeed.
   ///
   /// In ar, this message translates to:
-  /// **'يتابعك النموذج بسرعة تصل إلى {speed}×.'**
-  String deviceSpeed(String speed);
+  /// **'جاهز · الأداء {score}'**
+  String deviceSpeed(int score);
 
   /// No description provided for @sectionServer.
   ///
@@ -983,7 +971,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupServerFailed.
   ///
   /// In ar, this message translates to:
-  /// **'الخادم غير متاح، فيعمل التتبّع والبحث على جهازك. أما التسميع وكشف الأخطاء فيحتاج إلى الخادم: أدخل عنوانه إن كان لديك.'**
+  /// **'الخادم غير متاح، فيعمل التتبّع والبحث دونه. أما التسميع وكشف الأخطاء فيحتاج إلى الخادم: أدخل عنوانه إن كان لديك.'**
   String get setupServerFailed;
 
   /// No description provided for @setupStart.
@@ -1007,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorNeedsServer.
   ///
   /// In ar, this message translates to:
-  /// **'التسميع وكشف الأخطاء يحتاج إلى الخادم، وتعذّر الوصول إليه. أما تتبّع التلاوة فيعمل على جهازك دونه.'**
+  /// **'التسميع وكشف الأخطاء يحتاج إلى الخادم، وتعذّر الوصول إليه. أما تتبّع التلاوة فيعمل دونه.'**
   String get errorNeedsServer;
 
   /// No description provided for @followInstead.
@@ -1019,31 +1007,31 @@ abstract class AppLocalizations {
   /// No description provided for @errorEarLoading.
   ///
   /// In ar, this message translates to:
-  /// **'يُجهَّز التتبّع على جهازك ({percent}%): يُنزَّل النموذج مرة واحدة. ابدأ بعد قليل.'**
+  /// **'يُجهَّز التتبّع ({percent}%). ابدأ بعد قليل.'**
   String errorEarLoading(int percent);
 
   /// No description provided for @errorEarFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر تنزيل نموذج التتبّع. تأكّد من اتصالك بالإنترنت ثم اضغط على الميكروفون مرة أخرى.'**
+  /// **'تعذّر تجهيز التتبّع. تأكّد من اتصالك بالإنترنت ثم اضغط على الميكروفون مرة أخرى.'**
   String get errorEarFailed;
 
   /// No description provided for @errorEarSlow.
   ///
   /// In ar, this message translates to:
-  /// **'جهازك أبطأ من أن يتابع التلاوة بنفسه، فيحتاج إلى الخادم، وتعذّر الوصول إليه.'**
+  /// **'يحتاج التتبّع الآن إلى الإنترنت، وتعذّر الوصول إليه. تأكّد من اتصالك ثم حاول مرة أخرى.'**
   String get errorEarSlow;
 
   /// No description provided for @statusLoadingModel.
   ///
   /// In ar, this message translates to:
-  /// **'يُحمَّل النموذج في الذاكرة…'**
+  /// **'جارٍ التجهيز…'**
   String get statusLoadingModel;
 
   /// No description provided for @loadingModelHint.
   ///
   /// In ar, this message translates to:
-  /// **'يُحمَّل نموذج التتبّع في ذاكرة جهازك عند فتح تلقين: ثوانٍ قليلة، ثم يبدأ الاستماع.'**
+  /// **'يُجهَّز التتبّع عند فتح تلقين: ثوانٍ قليلة، ثم يبدأ الاستماع.'**
   String get loadingModelHint;
 
   /// No description provided for @homeTitle.

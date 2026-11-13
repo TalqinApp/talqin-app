@@ -25,7 +25,7 @@ class PageLook {
   final Map<int, WordVerdict> verdicts;
   final Set<int> said; // heard live, not judged yet (memorize: shown at once)
   final List<Extra> extras;
-  final bool hidden; // the text hidden: each word shows as it is said
+  final bool hidden; // the text hidden: the words before the marker show, and each word as it is said
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
   final Set<int> revealed; // hidden words the reader tapped to peek at
   final Set<int> recited; // hidden: words recited in an earlier recitation on this screen, shown as they are
@@ -45,6 +45,10 @@ class PageLook {
 /// comes back after a pause, it moves at once to the word the reciter is probably at, a guess until the model hears it.
 int? markerWord(Marker m, Mode mode) =>
     m.next ?? (m.current == null ? null : (mode == Mode.memorize || m.before ? m.current! + 1 : m.current));
+
+/// The text hidden: the words before this one show (the reader, or the reciter playing, is past them). The marker's
+/// word without its guess ahead.
+int? shownBefore(Marker m, Mode mode) => m.current == null ? null : (mode == Mode.memorize ? m.current! + 1 : m.last);
 
 /// Where the marker box is, and how it looks: the painter listens to it.
 class _MarkerBox extends ChangeNotifier {
@@ -130,6 +134,7 @@ class _MushafPageState extends State<MushafPage> {
   final _box = _MarkerBox();
   Rect? _to; // where the marker is
   int? _shown; // the word it is on
+  int? _before; // the text hidden: the words before this one show, as last built
 
   int get _first => widget.index.pageFirst[widget.page - 1];
   int get _last => widget.index.pageLast[widget.page - 1];
@@ -163,12 +168,35 @@ class _MushafPageState extends State<MushafPage> {
   }
 
   void _onMarker() {
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (_wordsChange()) {
+      // the text hidden, words to show or hide here: built again (the box placed after)
+      if (phase == SchedulerPhase.persistentCallbacks) {
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() {});
+        });
+      } else {
+        setState(() {});
+      }
+      return;
+    }
     // the marker moved without the words changing: the layout is the same, the box can move now
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+    if (phase == SchedulerPhase.idle) {
       _place();
     } else {
       SchedulerBinding.instance.addPostFrameCallback((_) => _place());
     }
+  }
+
+  /// The text hidden: whether the marker's move shows or hides words of this page (those between where the words
+  /// before it showed from, and now).
+  bool _wordsChange() {
+    if (!widget.look.hidden) return false;
+    final a = _before, b = shownBefore(widget.marker.value, widget.look.mode);
+    if (a == b) return false;
+    if (a == null || b == null) return true;
+    final lo = a < b ? a : b, hi = a < b ? b : a;
+    return lo <= _last && hi > _first;
   }
 
   Rect? _rectOf(int w) {
@@ -268,6 +296,7 @@ class _MushafPageState extends State<MushafPage> {
       color: c.quranText,
     );
     final at = markerWord(widget.marker.value, look.mode);
+    final before = _before = look.hidden ? shownBefore(widget.marker.value, look.mode) : null;
     final extrasAfter = <int, List<Extra>>{};
     if (memorize) {
       for (final x in look.extras) {
@@ -317,7 +346,8 @@ class _MushafPageState extends State<MushafPage> {
       }
       final v = look.verdicts[w] ??
           (ayah == 0 && look.basmalaHeard ? WordVerdict(w: w, v: Verdict.ok, t0: 0, t1: 0) : null);
-      final hide = look.hidden && ayah != 0; // the basmala is never hidden: it is not part of what is memorised
+      // the basmala is never hidden (it is not part of what is memorised), nor the words before the marker
+      final hide = look.hidden && ayah != 0 && (before == null || w >= before);
       block.add(_wordRun(w, q.text[w], v, w == at, look, hide, c));
       for (final x in extrasAfter[w] ?? const <Extra>[]) {
         block.add(const Run(' ', TextStyle()));

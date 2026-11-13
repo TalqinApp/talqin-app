@@ -6,7 +6,6 @@
 // the ayah they read; the top bar sets the text size.
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:go_router/go_router.dart';
@@ -481,7 +480,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _onWord(int w) {
     // the text hidden: a tap on a word not said yet shows just that word (when the reciter is stuck)
-    final heard = r.verdicts.containsKey(w) || r.said.contains(w) || _recited.contains(w);
+    final before = shownBefore((s.player.active ? _played : r.marker).value, _mode);
+    final heard =
+        r.verdicts.containsKey(w) || r.said.contains(w) || _recited.contains(w) || (before != null && w < before);
     if (s.settings.hideText && index.q.ayah[w] != 0 && !heard && !_revealed.contains(w)) {
       setState(() => _revealed.add(w));
       if (s.settings.haptics) buzz(Buzz.tick);
@@ -802,7 +803,11 @@ class _Banners extends StatelessWidget {
     final c = context.colors;
     final notes = <Widget>[];
     if (r.loadingModel) {
-      notes.add(Note(key: const ValueKey('loading'), kind: NoteKind.info, icon: Icons.memory_rounded, child: Text(t.loadingModelHint)));
+      notes.add(Note(
+          key: const ValueKey('loading'),
+          kind: NoteKind.info,
+          icon: Icons.hourglass_top_rounded,
+          child: Text(t.loadingModelHint)));
     }
     final e = r.error;
     if (e != null) {
@@ -949,20 +954,6 @@ class _Dock extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(child: Text(statusText, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: c.text))),
             ]),
-            if (r.tracking != null) ...[
-              const SizedBox(height: 4),
-              // who follows: an icon only (its words for screen readers)
-              Icon(
-                r.tracking == Tracking.server
-                    ? Icons.cloud_outlined
-                    : kIsWeb
-                        ? Icons.computer_rounded
-                        : Icons.smartphone_rounded,
-                size: 15,
-                color: c.soft,
-                semanticLabel: r.tracking == Tracking.device ? t.trackedByDevice : t.trackedByServer,
-              ),
-            ],
           ]),
         ),
         if (memorize) ...[const SizedBox(width: 4), _CountsButton(r: r)],

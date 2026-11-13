@@ -19,8 +19,13 @@ Future<T?> showSheet<T>(
       enableDrag: !mustAnswer,
       showDragHandle: false,
       barrierColor: barrierColor,
-      builder: (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const SizedBox(height: 22),
-        Flexible(child: builder(context)),
-      ]),
+      // above the phone's own bar (useSafeArea keeps the top and sides only): a sheet adding that room itself gets none
+      // twice, as the padding is taken off under this
+      builder: (context) => SafeArea(
+        top: false,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const SizedBox(height: 22),
+          Flexible(child: builder(context)),
+        ]),
+      ),
     );

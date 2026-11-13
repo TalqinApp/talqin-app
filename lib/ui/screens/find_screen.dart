@@ -94,7 +94,7 @@ class _FindScreenState extends State<FindScreen> {
             if (loading)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Note(kind: NoteKind.info, icon: Icons.memory_rounded, child: Text(t.loadingModelHint)),
+                child: Note(kind: NoteKind.info, icon: Icons.hourglass_top_rounded, child: Text(t.loadingModelHint)),
               ),
             if (e != null)
               Padding(

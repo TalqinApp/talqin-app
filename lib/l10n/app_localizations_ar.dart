@@ -95,24 +95,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط على الكلمة واستمع إلى تلاوتك لتتأكّد بنفسك.';
 
   @override
-  String get deviceReady => 'التتبّع على جهازك';
+  String get deviceReady => 'جاهز';
 
   @override
   String deviceLoading(int percent) {
-    return 'تجهيز التتبّع على جهازك $percent%';
+    return 'جارٍ التجهيز $percent%';
   }
 
   @override
-  String get deviceChecking => 'تجهيز التتبّع على جهازك…';
+  String get deviceChecking => 'جارٍ التجهيز…';
 
   @override
-  String get deviceServer => 'التتبّع على الخادم';
+  String get deviceServer => 'التتبّع عبر الإنترنت';
 
   @override
-  String get deviceSlow => 'جهازك أبطأ من التلاوة، فيتابعك الخادم';
+  String get deviceSlow => 'التتبّع عبر الإنترنت';
 
   @override
-  String get deviceError => 'تعذّر تجهيز التتبّع على جهازك';
+  String get deviceError => 'تعذّر التجهيز';
 
   @override
   String get startTitle => 'من أين تبدأ؟';
@@ -198,12 +198,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusConnecting => 'يتصل…';
-
-  @override
-  String get trackedByDevice => 'يتابعك جهازك';
-
-  @override
-  String get trackedByServer => 'يتابعك الخادم';
 
   @override
   String get placeFound => 'تعرّفنا على الموضع';
@@ -438,17 +432,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hapticsHelp => 'عند البدء والإيقاف ومعرفة الموضع';
 
   @override
-  String get sectionDevice => 'التتبّع على جهازك';
+  String get sectionDevice => 'التتبّع';
 
   @override
-  String get deviceSwitch => 'تتبّع التلاوة على هذا الجهاز';
+  String get deviceSwitch => 'تتبّع التلاوة';
 
   @override
-  String get deviceSwitchHelp => 'يتابع النموذج تلاوتك كلمة بكلمة.';
+  String get deviceSwitchHelp => 'يتابع تلقين تلاوتك كلمة بكلمة.';
 
   @override
-  String deviceSpeed(String speed) {
-    return 'يتابعك النموذج بسرعة تصل إلى $speed×.';
+  String deviceSpeed(int score) {
+    return 'جاهز · الأداء $score';
   }
 
   @override
@@ -516,7 +510,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get setupServerFailed =>
-      'الخادم غير متاح، فيعمل التتبّع والبحث على جهازك. أما التسميع وكشف الأخطاء فيحتاج إلى الخادم: أدخل عنوانه إن كان لديك.';
+      'الخادم غير متاح، فيعمل التتبّع والبحث دونه. أما التسميع وكشف الأخطاء فيحتاج إلى الخادم: أدخل عنوانه إن كان لديك.';
 
   @override
   String get setupStart => 'ابدأ';
@@ -531,30 +525,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorNeedsServer =>
-      'التسميع وكشف الأخطاء يحتاج إلى الخادم، وتعذّر الوصول إليه. أما تتبّع التلاوة فيعمل على جهازك دونه.';
+      'التسميع وكشف الأخطاء يحتاج إلى الخادم، وتعذّر الوصول إليه. أما تتبّع التلاوة فيعمل دونه.';
 
   @override
   String get followInstead => 'تتبّع التلاوة';
 
   @override
   String errorEarLoading(int percent) {
-    return 'يُجهَّز التتبّع على جهازك ($percent%): يُنزَّل النموذج مرة واحدة. ابدأ بعد قليل.';
+    return 'يُجهَّز التتبّع ($percent%). ابدأ بعد قليل.';
   }
 
   @override
   String get errorEarFailed =>
-      'تعذّر تنزيل نموذج التتبّع. تأكّد من اتصالك بالإنترنت ثم اضغط على الميكروفون مرة أخرى.';
+      'تعذّر تجهيز التتبّع. تأكّد من اتصالك بالإنترنت ثم اضغط على الميكروفون مرة أخرى.';
 
   @override
   String get errorEarSlow =>
-      'جهازك أبطأ من أن يتابع التلاوة بنفسه، فيحتاج إلى الخادم، وتعذّر الوصول إليه.';
+      'يحتاج التتبّع الآن إلى الإنترنت، وتعذّر الوصول إليه. تأكّد من اتصالك ثم حاول مرة أخرى.';
 
   @override
-  String get statusLoadingModel => 'يُحمَّل النموذج في الذاكرة…';
+  String get statusLoadingModel => 'جارٍ التجهيز…';
 
   @override
   String get loadingModelHint =>
-      'يُحمَّل نموذج التتبّع في ذاكرة جهازك عند فتح تلقين: ثوانٍ قليلة، ثم يبدأ الاستماع.';
+      'يُجهَّز التتبّع عند فتح تلقين: ثوانٍ قليلة، ثم يبدأ الاستماع.';
 
   @override
   String get homeTitle => 'الرئيسية';
