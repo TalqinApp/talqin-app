@@ -1,7 +1,8 @@
 // The marker on real recitations: short pieces of what the tracker said on recorded reciters (talqin-api's
 // record_trace.ts), in marker_cases.json, where the marker used to jump to an alike ayah and back, or turn the page
 // and back. Each case says what must hold now: the marker stays on the words said, never goes back, goes back with the
-// reciter when they repeat, stays while another surah is offered, or gets to the reciter who skipped ahead.
+// reciter when they repeat, stays while another surah is offered (the words that were that surah's taken back), or
+// gets to the reciter who skipped ahead.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -51,6 +52,10 @@ void main() {
       }
       if (want['back_to'] case final int to) expect(ws.any((w) => w <= to), isTrue, reason: why);
       if (want['reach'] case final int to) expect(ws.any((w) => w >= to), isTrue, reason: why);
+      if (want['end'] case final int end) expect(ws.last, end, reason: why);
+      if (want['unsaid'] case [final int a, final int b]) {
+        expect(r.said.where((w) => w >= a && w <= b), isEmpty, reason: 'words $a..$b shown said');
+      }
       if (want['offer'] case final int sura) {
         // heard in another surah: offered, and going there moves the marker after the phrase heard there
         final there = r.elsewhere;

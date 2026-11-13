@@ -90,6 +90,12 @@ class Recitation extends ChangeNotifier {
   Candidate? elsewhere; // a phrase heard in another surah: offered until the reader goes there, stays, or reads on here
   Set<int> _elsewhereSaid = {}; // ...every phrase heard there since it was first offered (all shown on going there)
   int? _offeredAt; // ...where the marker was when it was offered
+  // Where the reciter was last heard for sure: the marker at the end of the last phrase placed here (else where the
+  // recitation started, or a word tapped), and the words shown said since. Another surah offered after all (its first
+  // words may fit here too: قُلْ هُوَ ٱللَّهُ as Al Imran's قُلِ ٱللَّهُمَّ, even said on without a pause), they are taken
+  // back and the marker returns there.
+  Marker? _sureAt;
+  final Set<int> _saidSince = {};
   void Function(Session)? onSession; // a recitation ended: what was recited, for the reader's statistics
   // ...and its audio with the phrases heard in it, for the reader's shared recordings (recordings.dart)
   void Function(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking)? onRecorded;
@@ -152,15 +158,20 @@ class Recitation extends ChangeNotifier {
       case Interim():
         if (fromServer && _onDevice) return;
         final hadPlace = found != null;
+        _sureAt ??= marker.value;
         // what was heard (or a guess as the voice comes back): the marker goes there if it holds, and the words said
-        // show with it
-        final (to, heard) = _steady.take(msg, marker.value);
+        // show with it; another surah offered, only words heard for sure here move it (guesses would carry it on)
+        final (to, heard) =
+            elsewhere != null && msg.said == null ? (marker.value, const <(int, int)>[]) : _steady.take(msg, marker.value);
         marker.value = to;
         final skip = msg.skipped ?? const <int>[]; // words of the phrase left out: not said
         var added = false;
         for (final (w0, w1) in heard) {
           for (var w = w0; w <= w1; w++) {
-            if (!skip.contains(w)) added = said.add(w) || added;
+            if (!skip.contains(w) && said.add(w)) {
+              added = true;
+              _saidSince.add(w);
+            }
           }
         }
         if (added) _changed();
@@ -199,6 +210,10 @@ class Recitation extends ChangeNotifier {
           return;
         }
         if (!judged) candidates = [];
+        if (msg.elsewhere == null) {
+          _sureAt = Marker(w1, null); // placed here: heard for sure up to its end
+          _saidSince.removeWhere((w) => w <= w1);
+        }
         final piece = (msg.t0, msg.t1);
         final m = Map.of(verdicts);
         for (final w in msg.skipped ?? const <int>[]) {
@@ -425,6 +440,8 @@ class Recitation extends ChangeNotifier {
       verdicts = {};
       extras = [];
       said = {};
+      _sureAt = null;
+      _saidSince.clear();
       candidates = [];
       pieces = [];
       found = null;
@@ -587,6 +604,8 @@ class Recitation extends ChangeNotifier {
     if (_onDevice) ear.seek(w);
     marker.value = Marker(w - 1, null, before: true);
     _steady.reset();
+    _sureAt = null; // heard from here on
+    _saidSince.clear();
     candidates = [];
     elsewhere = null;
     _elsewhereSaid = {};
@@ -596,6 +615,13 @@ class Recitation extends ChangeNotifier {
 
   /// Heard in another surah: nothing moves, the reader is asked (again at each phrase from there).
   void _offer(Candidate there) {
+    // the words shown here since the last phrase placed were the other surah's: taken back, the marker back there
+    final at = _sureAt;
+    if (_saidSince.isNotEmpty) {
+      said.removeAll(_saidSince);
+      _saidSince.clear();
+      if (at != null) marker.value = at;
+    }
     if (elsewhere == null) {
       _haptic(Buzz.medium);
       _offeredAt = marker.value.current;
@@ -660,6 +686,8 @@ class Recitation extends ChangeNotifier {
     verdicts = {};
     extras = [];
     said = {};
+    _sureAt = null;
+    _saidSince.clear();
     candidates = [];
     pieces = [];
     found = null;
