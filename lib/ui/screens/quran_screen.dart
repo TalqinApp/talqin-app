@@ -106,6 +106,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (_start != null) _start = _start!.clamp(0, index.length - 1);
     if (!widget.live) {
       r.clear();
+      _foundShown = r.found; // a place found before this page (on the find page): not announced here
       if (autoStart.isNotEmpty) s.settings.checkMistakes = autoStart == Mode.memorize.name;
       r.mode = _wanted;
       if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);

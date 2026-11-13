@@ -148,9 +148,14 @@ class _FindScreenState extends State<FindScreen> {
     return (out, unsure);
   }
 
-  /// A place picked: the Quran page opens there (only following: mistakes off).
-  void _open(int w) {
-    if (r.busy) r.stop();
+  /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there (only
+  /// following: mistakes off).
+  Future<void> _open(int w) async {
+    if (r.status == Status.mic) await r.stop();
+    for (var i = 0; i < 20 && r.busy; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (!mounted) return;
     context.talqin.settings.checkMistakes = false;
     context.go(quranAddress(word: w));
   }
