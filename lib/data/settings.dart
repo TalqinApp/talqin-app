@@ -12,7 +12,7 @@ import 'reciters.dart';
 /// The API's address unless the reader changes it in the settings: the production server, or
 /// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
 /// `adb reverse tcp:8000 tcp:8000`).
-const appVersion = '1.1.0'; // as pubspec.yaml
+const appVersion = '1.2.0'; // as pubspec.yaml
 
 const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://core.talqin.app');
 
