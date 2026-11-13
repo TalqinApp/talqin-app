@@ -74,8 +74,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _lastWhere; // the word the page follows, at the last marker change
   int? _tapped; // following, not reciting: a word tapped to start from
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
-  // hidden: words recited in the earlier recitations here (and the reciter's last word), still shown at the next start
-  final Set<int> _recited = {};
+  int? _readLast; // the text hidden: the word the reciter read last, still shown while the marker waits on it
+  PageLook? _pageLook; // as the pages were last built
   int? _foundShown;
   bool _showFound = false;
   Timer? _foundTimer;
@@ -162,10 +162,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _onSettings() {
     if (!mounted) return;
     _aiNoteCheck();
-    if (!s.settings.hideText) {
-      _revealed.clear();
-      _recited.clear(); // hidden again later: a new test, from nothing shown
-    }
+    if (!s.settings.hideText) _revealed.clear(); // hidden again later: a new test
     setState(() {});
   }
 
@@ -366,7 +363,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       if (!r.busy && last != null) {
         _tapped = null;
         r.marker.value = Marker(last - 1, null, before: true);
-        if (s.settings.hideText) _recited.add(last); // the text hidden: the word last read stays shown
+        _readLast = last;
       }
       _savePlace();
     }
@@ -445,7 +442,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _again() {
     r.clear();
     _revealed.clear();
-    _recited.clear(); // from the start again: nothing shown
+    _readLast = null; // from the start again: nothing shown
     _tapped = null;
     if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     _followPage = null;
@@ -471,22 +468,15 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       from = _at() ?? _start;
     }
     _tapped = null;
-    _revealed.clear(); // peeked words hide again for a new recitation; recited ones stay shown
-    _recited.addAll({
-      ...r.said,
-      for (final MapEntry(key: w, value: v) in r.verdicts.entries)
-        if (v.v != Verdict.missing) w,
-    });
+    _revealed.clear(); // peeked words hide again for a new recitation
     await r.start(from, _wanted);
   }
 
   void _onWord(int w) {
-    // the text hidden: a tap on a word not said yet shows just that word (when the reciter is stuck)
+    // the text hidden: a tap on a hidden word shows just that word (when the reciter is stuck)
     final playing = s.player.active;
-    final before = shownBefore((playing ? _played : r.marker).value, _mode, playing: playing);
-    final heard =
-        r.verdicts.containsKey(w) || r.said.contains(w) || _recited.contains(w) || (before != null && w < before);
-    if (s.settings.hideText && index.q.ayah[w] != 0 && !heard && !_revealed.contains(w)) {
+    final before = shownBefore((playing ? _played : r.marker).value, playing: playing);
+    if ((_pageLook?.hides(w, index.q.ayah[w], before) ?? false) && !_revealed.contains(w)) {
       setState(() => _revealed.add(w));
       if (s.settings.haptics) buzz(Buzz.tick);
       return;
@@ -670,7 +660,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   Widget _pagesView(BuildContext context) {
     final t = AppLocalizations.of(context);
     final mode = _mode;
-    final look = PageLook(
+    final look = _pageLook = PageLook(
       mode: mode,
       verdicts: r.verdicts,
       said: r.said,
@@ -678,8 +668,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       hidden: s.settings.hideText,
       basmalaHeard: r.pieces.any((p) => p.special == 'basmala'),
       revealed: _revealed,
-      recited: _recited,
       playing: s.player.active,
+      readLast: _readLast,
     );
     final follows = s.player.active ? _playPage : _followPage;
     Widget page(int p) {

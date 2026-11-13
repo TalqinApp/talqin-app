@@ -25,11 +25,11 @@ class PageLook {
   final Map<int, WordVerdict> verdicts;
   final Set<int> said; // heard live, not judged yet (memorize: shown at once)
   final List<Extra> extras;
-  final bool hidden; // the text hidden: the words before the marker show, and each word as it is said
+  final bool hidden; // the text hidden: only the words before the marker show (hides)
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
   final Set<int> revealed; // hidden words the reader tapped to peek at
-  final Set<int> recited; // hidden: words recited in an earlier recitation on this screen, shown as they are
   final bool playing; // a reciter reads (the marker on their word): hidden, the word being read shows too
+  final int? readLast; // hidden: the word a reciter read last, still shown while the marker waits on it
 
   const PageLook(
       {required this.mode,
@@ -39,8 +39,19 @@ class PageLook {
       required this.hidden,
       required this.basmalaHeard,
       this.revealed = const {},
-      this.recited = const {},
-      this.playing = false});
+      this.playing = false,
+      this.readLast});
+
+  /// Whether word [w] (of ayah [ayah]) is hidden now, the words before [before] showing (shownBefore): all the words
+  /// from the marker on, even those said or judged before (the reader went back to say them again). The basmala is never
+  /// hidden: it is not part of what is memorised.
+  bool hides(int w, int ayah, int? before) {
+    if (!hidden || ayah == 0) return false;
+    if (before != null) return w >= before && !(w == before && w == readLast);
+    // the place not known yet: the words heard show
+    final v = verdicts[w];
+    return !(said.contains(w) || (v != null && (mode == Mode.memorize || v.v != Verdict.missing)));
+  }
 }
 
 /// The marker's word: the word being said (following) or the next word to say (memorize). Following, as the voice
@@ -48,10 +59,9 @@ class PageLook {
 int? markerWord(Marker m, Mode mode) =>
     m.next ?? (m.current == null ? null : (mode == Mode.memorize || m.before ? m.current! + 1 : m.current));
 
-/// The text hidden: the words before this one show (the reader is past them; a reciter [playing]: up to the word being
-/// read). The marker's word without its guess ahead.
-int? shownBefore(Marker m, Mode mode, {bool playing = false}) =>
-    m.current == null ? null : (mode == Mode.memorize ? m.current! + 1 : m.last!) + (playing ? 1 : 0);
+/// The text hidden: the words before this one show, those the reader is past (the last heard; a reciter [playing]: up
+/// to the word being read). Not the marker's guess ahead.
+int? shownBefore(Marker m, {bool playing = false}) => m.current == null ? null : m.current! + 1 + (playing ? 1 : 0);
 
 /// Where the marker box is, and how it looks: the painter listens to it.
 class _MarkerBox extends ChangeNotifier {
@@ -195,7 +205,7 @@ class _MushafPageState extends State<MushafPage> {
   /// before it showed from, and now).
   bool _wordsChange() {
     if (!widget.look.hidden) return false;
-    final a = _before, b = shownBefore(widget.marker.value, widget.look.mode, playing: widget.look.playing);
+    final a = _before, b = shownBefore(widget.marker.value, playing: widget.look.playing);
     if (a == b) return false;
     if (a == null || b == null) return true;
     final lo = a < b ? a : b, hi = a < b ? b : a;
@@ -222,8 +232,7 @@ class _MushafPageState extends State<MushafPage> {
       final guess = widget.marker.value.next != null;
       return guess ? (c.markerSoft, c.markerLine) : (c.marker, null);
     }
-    final hide = look.hidden && widget.index.q.ayah[w] != 0 && (_before == null || w >= _before!);
-    final waiting = !look.verdicts.containsKey(w) && !look.said.contains(w) && hide;
+    final waiting = look.hides(w, widget.index.q.ayah[w], _before);
     return (waiting ? c.marker : c.markerSoft, null); // waiting on a hidden word: the stronger colour
   }
 
@@ -299,7 +308,7 @@ class _MushafPageState extends State<MushafPage> {
       color: c.quranText,
     );
     final at = markerWord(widget.marker.value, look.mode);
-    final before = _before = look.hidden ? shownBefore(widget.marker.value, look.mode, playing: look.playing) : null;
+    final before = _before = look.hidden ? shownBefore(widget.marker.value, playing: look.playing) : null;
     final extrasAfter = <int, List<Extra>>{};
     if (memorize) {
       for (final x in look.extras) {
@@ -349,9 +358,7 @@ class _MushafPageState extends State<MushafPage> {
       }
       final v = look.verdicts[w] ??
           (ayah == 0 && look.basmalaHeard ? WordVerdict(w: w, v: Verdict.ok, t0: 0, t1: 0) : null);
-      // the basmala is never hidden (it is not part of what is memorised), nor the words before the marker
-      final hide = look.hidden && ayah != 0 && (before == null || w >= before);
-      block.add(_wordRun(w, q.text[w], v, w == at, look, hide, c));
+      block.add(_wordRun(w, q.text[w], v, w == at, look, look.hides(w, ayah, before), c));
       for (final x in extrasAfter[w] ?? const <Extra>[]) {
         block.add(const Run(' ', TextStyle()));
         block.add(Run(' + ', TextStyle(fontFamily: uiFont, fontSize: widget.fontSize * 0.55, color: Colors.white, fontWeight: FontWeight.w700),
@@ -398,21 +405,16 @@ class _MushafPageState extends State<MushafPage> {
     );
   }
 
-  /// A hidden word: a grey box; the word itself once recited in an earlier recitation here; or, once the reader tapped
-  /// it to peek, in a soft colour (seen, not said).
-  Run _hiddenRun(int w, String text, bool here, PageLook look, TalqinColors c) => look.recited.contains(w)
-      ? Run(text, TextStyle(color: c.quranText), word: w)
-      : look.revealed.contains(w)
-          ? Run(text, TextStyle(color: c.soft), word: w, ring: here ? null : c.line)
-          : Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
+  /// A hidden word: a grey box; or, once the reader tapped it to peek, in a soft colour (seen, not said).
+  Run _hiddenRun(int w, String text, bool here, PageLook look, TalqinColors c) => look.revealed.contains(w)
+      ? Run(text, TextStyle(color: c.soft), word: w, ring: here ? null : c.line)
+      : Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
 
-  /// A word's own look (classOf on the web page).
+  /// A word's own look (classOf on the web page); [hide]: PageLook.hides.
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {
+    if (hide) return _hiddenRun(w, text, here, look, c);
     if (look.mode != Mode.memorize) {
-      // following: the words keep the text's colour (the marker shows where the reciter is); with the text hidden, a
-      // word shows once heard (the words just said come with every move of the marker); a word skipped is not heard
-      final heard = (v != null && v.v != Verdict.missing) || look.said.contains(w);
-      if (hide && !heard) return _hiddenRun(w, text, here, look, c);
+      // following: the words keep the text's colour (the marker shows where the reciter is)
       return Run(text, TextStyle(color: c.quranText), word: w);
     }
     if (v != null) {
@@ -440,8 +442,6 @@ class _MushafPageState extends State<MushafPage> {
             ring: ring),
       };
     }
-    if (look.said.contains(w)) return Run(text, TextStyle(color: c.quranText), word: w); // its verdict comes at the pause
-    if (hide) return _hiddenRun(w, text, here, look, c);
-    return Run(text, TextStyle(color: c.quranText), word: w);
+    return Run(text, TextStyle(color: c.quranText), word: w); // said: its verdict comes at the pause
   }
 }

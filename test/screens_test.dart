@@ -343,17 +343,15 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('03b_quiet_stop_$tag');
       s.recitation.dismissError();
-      // the text hidden: what was recited stays shown when reciting starts again (no microphone here: it stops at once)
+      // the text hidden: only the words before the marker show; the reader went back to ayah 2, so it is hidden
+      // again though recited
       s.settings.hideText = true;
       final b1 = index.firstWord(2, 1)!;
       s.recitation.said = {for (var w = b1; w < index.firstWord(2, 3)!; w++) w};
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byType(MicButton));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      s.recitation.clear(); // as a new recitation leaves it: nothing heard yet
-      s.recitation.dismissError();
+      s.recitation.marker.value = Marker(index.firstWord(2, 2)! - 1, null, before: true);
       await tester.pump(const Duration(seconds: 1));
       await take('03c_hidden_recited_$tag');
+      s.recitation.clear();
       s.settings.hideText = false;
       // the text size, above the phone's own bar
       await tester.tap(find.byIcon(Icons.format_size_rounded));
