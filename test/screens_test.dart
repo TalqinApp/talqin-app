@@ -555,6 +555,20 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('13d_lesson_listen_$tag');
       final steps = (plan.listened, plan.repeated);
+      // the steps: listening (the next step under it), repeating (the step before and the next)
+      for (final (listened, name) in [(0, 'listen'), (plan.listens, 'repeat')]) {
+        plan
+          ..listened = listened
+          ..repeated = 0;
+        router.go('/plans');
+        await tester.pump(const Duration(seconds: 1));
+        router.go('/plans/${plan.id}/lesson');
+        await tester.pump(const Duration(seconds: 1));
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
+        }
+        await take('13d2_lesson_${name}_$tag');
+      }
       await tester.runAsync(() => s.plans.skipSteps(plan));
       router.go('/plans/${plan.id}/review/1'); // a review: from memory, a word peeked at (a star less)
       await tester.pump(const Duration(seconds: 1));

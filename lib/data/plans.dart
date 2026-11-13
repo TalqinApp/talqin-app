@@ -401,6 +401,29 @@ class Plans extends ChangeNotifier {
     await _save();
   }
 
+  /// The lesson's next step at once: listening done, else repeating done (the reader knows the ayahs already).
+  Future<void> nextStep(Plan p) async {
+    if (p.listened < p.listens) {
+      p.listened = p.listens;
+    } else {
+      p.repeated = max(p.repeated, p.repeats);
+    }
+    p.updated = _now();
+    await _save();
+  }
+
+  /// Back to the lesson's step before, to do it again: from memory, repeating; repeating, listening.
+  Future<void> previousStep(Plan p) async {
+    if (p.listened < p.listens) return; // listening: the first step
+    if (p.repeated >= p.repeats) {
+      p.repeated = 0;
+    } else {
+      p.listened = 0;
+    }
+    p.updated = _now();
+    await _save();
+  }
+
   /// The steps before reciting from memory are skipped (the reader knows the ayahs already).
   Future<void> skipSteps(Plan p) async {
     p.listened = p.listens;

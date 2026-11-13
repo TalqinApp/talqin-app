@@ -13,6 +13,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
 import 'lesson_screen.dart';
+import 'new_plan_screen.dart' show PlanHeader;
 import 'ready_plans_screen.dart' show presetTitle;
 import 'stats_screen.dart' show SignInFirst;
 
@@ -47,26 +48,37 @@ class PlansScreen extends StatelessWidget {
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
             final today = dayOf(DateTime.now());
-            return ListView(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
-              children: [
-                const LevelCard(),
-                for (final p in s.plans.plans) ...[
-                  SectionLabel(planTitle(context, p)),
-                  _PlanCard(plan: p, today: today),
-                ],
-                if (s.plans.plans.isEmpty) ...[
-                  const SizedBox(height: 16),
-                  Note(kind: NoteKind.info, child: Text(t.planStartHelp)),
-                ],
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () => context.push('/plans/new'),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(t.planNew),
+            // the plans scroll; a new plan stays at the bottom, however many there are
+            return Column(children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  children: [
+                    const LevelCard(),
+                    if (s.plans.plans.isNotEmpty) PlanHeader(icon: Icons.menu_book_rounded, title: t.plansYours),
+                    for (final p in s.plans.plans) ...[
+                      SectionLabel(planTitle(context, p)),
+                      _PlanCard(plan: p, today: today),
+                    ],
+                    if (s.plans.plans.isEmpty) ...[
+                      const SizedBox(height: 16),
+                      Note(kind: NoteKind.info, child: Text(t.planStartHelp)),
+                    ],
+                  ],
                 ),
-              ],
-            );
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(context).bottom),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => context.push('/plans/new'),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(t.planNew),
+                  ),
+                ),
+              ),
+            ]);
           },
         ),
       ),

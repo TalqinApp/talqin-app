@@ -949,7 +949,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepRecite => 'سمّع';
 
   @override
-  String get skipSteps => 'تخطَّ إلى التسميع';
+  String get skipSteps => 'تخطَّ إلى المرحلة التالية';
+
+  @override
+  String get stepBack => 'المرحلة السابقة';
 
   @override
   String get countPass => 'احسب مرة';
@@ -1086,6 +1089,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plansTitle => 'خطط الحفظ';
+
+  @override
+  String get plansYours => 'خططك';
 
   @override
   String get plansSignIn =>

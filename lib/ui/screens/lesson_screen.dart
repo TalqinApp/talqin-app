@@ -306,10 +306,13 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _redraw();
   }
 
-  Future<void> _skip() async {
+  /// To the lesson's next step (this one skipped), or [back] to the one before (to do it again).
+  Future<void> _go({bool back = false}) async {
     await _player.stop();
     if (_r.status == Status.mic) await _r.stop();
-    await s.plans.skipSteps(_plan!);
+    await (back ? s.plans.previousStep(_plan!) : s.plans.nextStep(_plan!));
+    _paused = false;
+    _fresh(); // nothing heard yet in that step
     _redraw();
   }
 
@@ -452,7 +455,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             onMic: _mic,
             onRestart: _restart,
             onCount: _repeated,
-            onSkip: _skip,
+            onNext: () => _go(),
+            onBack: () => _go(back: true),
           ),
         ]),
       ),
@@ -542,7 +546,7 @@ class _Dock extends StatelessWidget {
   final Recitation recitation;
   final int stars;
   final bool paused;
-  final VoidCallback onListen, onMic, onRestart, onCount, onSkip;
+  final VoidCallback onListen, onMic, onRestart, onCount, onNext, onBack;
 
   const _Dock({
     required this.step,
@@ -556,7 +560,8 @@ class _Dock extends StatelessWidget {
     required this.onMic,
     required this.onRestart,
     required this.onCount,
-    required this.onSkip,
+    required this.onNext,
+    required this.onBack,
   });
 
   @override
@@ -564,18 +569,36 @@ class _Dock extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final r = recitation;
-    final skip = review
-        ? const SizedBox.shrink()
-        : TextButton(onPressed: onSkip, child: Text(t.skipSteps, style: TextStyle(color: c.soft)));
+    // a lesson's steps (not a review): the one before (back towards the start), the next (on towards the end)
+    Widget go(String label, {required bool back}) => TextButton.icon(
+          onPressed: back ? onBack : onNext,
+          iconAlignment: back ? IconAlignment.start : IconAlignment.end,
+          icon: Icon(back ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 20),
+          label: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          style: TextButton.styleFrom(
+            foregroundColor: c.soft,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            visualDensity: VisualDensity.compact,
+          ),
+        );
+    // the ends of a row, whole (on two lines when the phone is too narrow for both)
+    Widget ends(List<Widget> children) => SizedBox(
+          width: double.infinity,
+          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: children),
+        );
+    final next = review || step == _Step.recite ? null : go(t.skipSteps, back: false);
+    final back = review || step == _Step.listen ? null : go(t.stepBack, back: true);
     final Widget body;
     if (step == _Step.listen) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         PlayerControls(player: player, onPlay: onListen, big: true),
-        Row(children: [
-          Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: skip)),
-          Text('${t.stepListen} ${min(plan.listened, plan.listens)}/${plan.listens}',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
-          const SizedBox(width: 6),
+        ends([
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 6),
+            child: Text('${t.stepListen} ${min(plan.listened, plan.listens)}/${plan.listens}',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+          ),
+          ?next,
         ]),
       ]);
     } else {
@@ -601,7 +624,7 @@ class _Dock extends StatelessWidget {
             )
           : null;
       final Widget start = switch (step) {
-        _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [?restart, Flexible(child: skip)]),
+        _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [?restart]),
         _ => Row(mainAxisSize: MainAxisSize.min, children: [
             ?restart,
             for (var i = 0; i < 3; i++)
@@ -618,10 +641,17 @@ class _Dock extends StatelessWidget {
           ]),
         _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
       };
-      body = Row(children: [
-        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: start)),
-        mic,
-        Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
+      body = Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: start)),
+          mic,
+          Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
+        ]),
+        if (back != null || next != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: ends([?back, ?next]),
+          ),
       ]);
     }
     return Container(

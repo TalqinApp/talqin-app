@@ -1589,8 +1589,14 @@ abstract class AppLocalizations {
   /// No description provided for @skipSteps.
   ///
   /// In ar, this message translates to:
-  /// **'تخطَّ إلى التسميع'**
+  /// **'تخطَّ إلى المرحلة التالية'**
   String get skipSteps;
+
+  /// No description provided for @stepBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة السابقة'**
+  String get stepBack;
 
   /// No description provided for @countPass.
   ///
@@ -1801,6 +1807,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'خطط الحفظ'**
   String get plansTitle;
+
+  /// No description provided for @plansYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'خططك'**
+  String get plansYours;
 
   /// No description provided for @plansSignIn.
   ///

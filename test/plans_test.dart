@@ -134,6 +134,26 @@ void main() {
     expect(cut(again.byId(p.id)!), cut(p));
   });
 
+  test('a lesson\'s steps: on to the next one, back to the one before', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 20)], perDay: 5, reciter: 'r'))!;
+    await plans.repeated(p);
+    await plans.nextStep(p);
+    expect((p.listened, p.repeated), (3, 1)); // listening skipped: repeating, the pass counted kept
+    await plans.nextStep(p);
+    expect((p.listened, p.repeated), (3, 5)); // from memory
+    await plans.previousStep(p);
+    expect((p.listened, p.repeated), (3, 0)); // repeating again
+    await plans.previousStep(p);
+    expect((p.listened, p.repeated), (0, 0)); // listening again
+    await plans.previousStep(p);
+    expect((p.listened, p.repeated), (0, 0)); // the first step
+  });
+
   test('changes made together are all kept (one write after another)', () async {
     final dir = Directory.systemTemp.createTempSync('talqin_plans');
     addTearDown(() => dir.deleteSync(recursive: true));

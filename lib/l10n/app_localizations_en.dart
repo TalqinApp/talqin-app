@@ -938,7 +938,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepRecite => 'Recite';
 
   @override
-  String get skipSteps => 'Skip to reciting';
+  String get skipSteps => 'Skip to the next step';
+
+  @override
+  String get stepBack => 'Previous step';
 
   @override
   String get countPass => 'Count one';
@@ -1070,6 +1073,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansTitle => 'Memorization plans';
+
+  @override
+  String get plansYours => 'Your plans';
 
   @override
   String get plansSignIn =>
