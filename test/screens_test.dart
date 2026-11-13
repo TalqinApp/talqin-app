@@ -424,6 +424,20 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('07b_find_many_$tag');
       s.recitation.voice.value = 0;
+      // the reader paused: the places kept; a bit of noise after it (a و heard in the quiet) and the microphone
+      // stopping change nothing
+      s.recitation.debugTake(Piece(t0: 0, t1: 2, heard: 'يَاءَيُّهَلَّذِينَ', candidates: [
+        Candidate(w0: ya, w1: ya + 2, sura: 2, ayah: 103, ayahEnd: 103, score: 0.93),
+      ]), fromServer: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      final kept = tester.widget<Text>(find.textContaining(RegExp(r'^(89|٨٩) ')).first).data;
+      s.recitation.debugTake(Piece(t0: 3, t1: 3.3, heard: 'وْ', candidates: [
+        Candidate(w0: ya + 40, w1: ya + 40, sura: 2, ayah: q.ayah[ya + 40], ayahEnd: q.ayah[ya + 40], score: 0.6),
+      ]), fromServer: false);
+      s.recitation.debugState(Status.idle);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(kept!), findsOneWidget);
+      s.recitation.debugState(Status.mic, Tracking.device);
       // حم heard unclearly: حَمِيمٍ as good as حمٓ, so only those, the opening letters first, and the reader told
       final hamim = [for (var w = 0; w < q.length; w++) if (q.text[w] == 'حَمِيمٍ') w].first;
       final ham = index.firstWord(40, 1)!;
@@ -432,6 +446,7 @@ void main() {
         Candidate(w0: ham, w1: ham, sura: 40, ayah: 1, ayahEnd: 1, score: 0.8),
         Candidate(w0: ya, w1: ya, sura: 2, ayah: 103, ayahEnd: 103, score: 0.75),
       ]), fromServer: false);
+      await tester.pump(const Duration(milliseconds: 200)); // heard while listening (the reader spoke again)
       s.recitation.debugState(Status.idle);
       await tester.pump(const Duration(seconds: 1));
       await take('07c_find_unsure_$tag');

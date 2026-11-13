@@ -45,6 +45,10 @@ class _FindScreenState extends State<FindScreen> {
   int _pieces = 0, _said = 0;
   List<Candidate> _cands = const [];
   (String, (List<(int, int)>, bool))? _shown; // the places last worked out (and whether unsure), and from what
+  // The places found at the reader's pause, kept: what the model writes in the quiet after it (a و, a vowel) or as
+  // the microphone stops is not what they said, and must not replace them. Only their speaking again does.
+  (List<(int, int)>, bool)? _kept;
+  bool _spoke = false; // the reader spoke since the places were kept
 
   @override
   void initState() {
@@ -53,8 +57,17 @@ class _FindScreenState extends State<FindScreen> {
       r.clear();
       r.mode = Mode.find;
       r.addListener(_onChange);
-      if (widget.listen && r.status == Status.idle) r.start(null, Mode.find);
+      if (widget.listen && r.status == Status.idle) _start();
     });
+  }
+
+  /// A new search: nothing heard, nothing kept.
+  void _start() {
+    _pieces = _said = 0;
+    _cands = const [];
+    _kept = null;
+    _spoke = false;
+    r.start(null, Mode.find);
   }
 
   @override
@@ -67,9 +80,16 @@ class _FindScreenState extends State<FindScreen> {
   void _onChange() {
     if (!mounted) return;
     final pieces = r.pieces.length, said = r.said.length;
+    final phrase = pieces > _pieces, more = said > _said || !identical(r.candidates, _cands);
+    if (r.status == Status.mic && more && !phrase) _spoke = true; // the reader speaks (again)
+    if (phrase && (_kept == null || _spoke)) {
+      // a phrase they said ended: its places kept (a bit of noise after it is not a phrase they said)
+      _kept = _places();
+      _spoke = false;
+    }
     if (r.status != Status.mic) {
       _pause?.cancel();
-    } else if (pieces > _pieces) {
+    } else if (phrase) {
       // a pause after a phrase: stop soon, the places found are shown
       _pause?.cancel();
       final best = r.found != null ? 1.0 : r.candidates.fold(0.0, (double b, c) => max(b, c.score));
@@ -148,7 +168,8 @@ class _FindScreenState extends State<FindScreen> {
     };
     final e = r.error;
     final loading = r.loadingModel;
-    final (places, unsure) = _places();
+    // after a pause, the places kept then (until the reader speaks again); while they speak, as heard so far
+    final (places, unsure) = _kept != null && !_spoke ? _kept! : _places();
     // stopped with nothing clear: the reader is told so
     final none = r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
     return PopScope(
@@ -216,7 +237,7 @@ class _FindScreenState extends State<FindScreen> {
                   size: 84,
                   tooltip: listening ? t.stop : t.startReciting,
                   onPressed: r.status == Status.idle
-                      ? () => r.start(null, Mode.find)
+                      ? _start
                       : r.status == Status.mic
                           ? r.stop
                           : null,
