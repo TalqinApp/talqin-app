@@ -91,6 +91,7 @@ class LevelCard extends StatelessWidget {
     final s = context.talqin;
     final index = s.library.index;
     final st = index == null ? null : s.activity.stats(index, s.library.riwayah);
+    final ready = st == null || s.activity.statsReady; // the points count the ayahs recited: a dot meanwhile
     final points = s.plans.points(st);
     final level = levelOf(points);
     final from = pointsFor(level), to = pointsFor(level + 1);
@@ -99,18 +100,29 @@ class LevelCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Row(children: [
         ProgressRing(
-          share: (points - from) / (to - from),
+          share: ready ? (points - from) / (to - from) : 0,
           size: 54,
           stroke: 6,
-          child: Text('$level', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text)),
+          child: ready
+              ? Text('$level', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text))
+              : const LoadingDot(),
         ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.levelN(level), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
+            Pending(
+              ready: ready,
+              dot: false,
+              child: Text(t.levelN(level),
+                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
+            ),
             const SizedBox(height: 2),
-            Text('${t.pointsN(points)} · ${t.badgesN(s.plans.badges.length)}',
-                style: TextStyle(fontSize: 12.5, color: c.soft)),
+            Pending(
+              ready: ready,
+              dot: false,
+              child: Text('${t.pointsN(points)} · ${t.badgesN(s.plans.badges.length)}',
+                  style: TextStyle(fontSize: 12.5, color: c.soft)),
+            ),
           ]),
         ),
         for (final b in badgeIds.where(s.plans.badges.containsKey).take(3))

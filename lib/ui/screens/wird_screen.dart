@@ -39,11 +39,15 @@ class WirdScreen extends StatelessWidget {
             }
             final st = s.wird.stats;
             if (st == null) return const SizedBox.shrink();
+            final ready = s.activity.statsReady; // a long history being added up: a dot for today's part meanwhile
             final g = s.wird.goal;
             return ListView(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
-                if (g != null) ...[
+                if (g != null && !ready)
+                  const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 40), child: Center(child: LoadingDot(size: 12))),
+                if (g != null && ready) ...[
                   _Today(goal: g, stats: st),
                   SectionLabel(t.statsWeek),
                   SoftCard(
@@ -299,8 +303,9 @@ class WirdCard extends StatelessWidget {
               icon: Icons.flag_rounded, title: t.wirdPick, subtitle: t.wirdPickHelp, onTap: () => context.push('/account'));
         }
         if (st == null) return const SizedBox.shrink();
+        final ready = s.activity.statsReady; // a long history being added up: a dot meanwhile
         final day = st.day(st.today);
-        final done = g != null && g.met(day);
+        final done = ready && g != null && g.met(day);
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: SoftCard(
@@ -315,13 +320,15 @@ class WirdCard extends StatelessWidget {
                       child: Icon(Icons.flag_rounded, color: c.primary, size: 24),
                     )
                   : ProgressRing(
-                      share: g.share(day),
+                      share: ready ? g.share(day) : 0,
                       size: 46,
                       stroke: 5,
-                      child: done
-                          ? Icon(Icons.check_rounded, size: 22, color: c.primary)
-                          : Text(doneNumber(g, day),
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+                      child: !ready
+                          ? const LoadingDot()
+                          : done
+                              ? Icon(Icons.check_rounded, size: 22, color: c.primary)
+                              : Text(doneNumber(g, day),
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
                     ),
               const SizedBox(width: 14),
               Expanded(
@@ -329,13 +336,17 @@ class WirdCard extends StatelessWidget {
                   Text(g == null ? t.wirdPick : t.wirdTitle,
                       style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
                   const SizedBox(height: 3),
-                  Text(
-                      g == null
-                          ? t.wirdPickHelp
-                          : done
-                              ? t.wirdDoneToday
-                              : progressText(t, g, day),
-                      style: TextStyle(fontSize: 12.5, color: done ? c.primaryText : c.soft, height: 1.5)),
+                  Pending(
+                    ready: ready || g == null,
+                    dot: false,
+                    child: Text(
+                        g == null
+                            ? t.wirdPickHelp
+                            : done
+                                ? t.wirdDoneToday
+                                : progressText(t, g, day),
+                        style: TextStyle(fontSize: 12.5, color: done ? c.primaryText : c.soft, height: 1.5)),
+                  ),
                 ]),
               ),
               Icon(Icons.chevron_right_rounded, color: c.faint),

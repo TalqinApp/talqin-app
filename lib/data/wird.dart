@@ -173,8 +173,10 @@ class Wird extends ChangeNotifier {
       _planned = '';
       return;
     }
+    final done = doneToday; // asks for the statistics: a long history is added up in the background, then told again
+    if (!activity.statsReady) return; // planned then, with today's real totals
     final t = _texts();
-    final times = reminderTimes(DateTime.now(), at, todayDone: doneToday);
+    final times = reminderTimes(DateTime.now(), at, todayDone: done);
     final title = t.wirdTitle, body = t.wirdReminderBody(goalText(t, g)), channel = t.wirdChannel;
     final plan = jsonEncode([for (final x in times) x.toIso8601String(), title, body]);
     if (plan == _planned) return;

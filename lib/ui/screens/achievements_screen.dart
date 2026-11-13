@@ -32,6 +32,7 @@ class AchievementsScreen extends StatelessWidget {
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);
+            if (!s.activity.statsReady) return const Center(child: LoadingDot(size: 12)); // a long history: a moment
             final points = s.plans.points(st);
             final level = levelOf(points);
             final from = pointsFor(level), to = pointsFor(level + 1);

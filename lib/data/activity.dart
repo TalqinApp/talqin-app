@@ -1,7 +1,8 @@
 // The reader's recitations, kept on the phone for their account: when, for how long, and which words. The
-// statistics (stats.dart) are worked out from them. Kept only while signed in (guests have no statistics), one file
-// per account: activity/<uid>.jsonl, one line per recitation, so a line is only ever added. Deleting the account
-// deletes its file.
+// statistics (stats.dart) are added up from them: a new recitation counts its day again, not the whole history, and a
+// long history is first added up in the background, so the screen never stops for it. Kept only while signed in
+// (guests have no statistics), one file per account: activity/<uid>.jsonl, one line per recitation, so a line is only
+// ever added. Deleting the account deletes its file.
 import 'dart:convert';
 import 'dart:io' show Directory;
 import 'dart:math';
@@ -100,6 +101,14 @@ class Activity extends ChangeNotifier {
   int _version = 0; // goes up with every change, for the statistics worked out from them
   (int, String, QuranIndex, String)? _statsOf;
   Stats? _stats;
+  int _list = 0; // goes up when [_sessions] is another list (another account, read from the phone), not just grown
+  Tally? _tally; // [_sessions] added up, for _tallyOf's list, Mushaf text and riwayah
+  (int, QuranIndex, String)? _tallyOf;
+  (int, QuranIndex, String)? _making; // ...being added up in the background
+
+  /// Up to this many words recited in all, a history is added up at once (a few tens of milliseconds on a slow
+  /// phone); a longer one in the background, its statistics empty for that moment.
+  static const atOnce = 40000;
 
   Activity(this.account, {this.dir}) {
     account.addListener(_follow);
@@ -116,14 +125,58 @@ class Activity extends ChangeNotifier {
   List<Session> get sessions => _sessions;
 
   /// The statistics for the Mushaf text [index] of [riwayah], as of [now] (worked out again only after a change).
+  /// Empty while a long history is being added up in the background: listeners are told once it is there.
   Stats stats(QuranIndex index, String riwayah, {DateTime? now}) {
     final t = now ?? DateTime.now();
     final key = (_version, dayOf(t), index, riwayah);
     if (_stats == null || _statsOf != key) {
-      _stats = Stats.of(_sessions, index, riwayah, t);
+      _stats = _tallyFor(index, riwayah)?.stats(t) ?? Stats.of(const [], index, riwayah, t);
       _statsOf = key;
     }
     return _stats!;
+  }
+
+  /// The statistics are there (not being added up in the background).
+  bool get statsReady => _making == null;
+
+  /// The recitations added up, the new ones too; null while a long history is added up in the background.
+  Tally? _tallyFor(QuranIndex index, String riwayah) {
+    final key = (_list, index, riwayah);
+    final t = _tally;
+    if (t != null && _tallyOf == key) return t..catchUp(_sessions);
+    if (_making == key) return null;
+    var words = 0;
+    for (final s in _sessions) {
+      for (final (w0, w1) in s.words) {
+        words += w1 - w0 + 1;
+      }
+    }
+    if (words <= atOnce) {
+      _making = null;
+      _tallyOf = key;
+      return _tally = Tally.of(_sessions, index, riwayah);
+    }
+    _make(key, index, riwayah);
+    return null;
+  }
+
+  Future<void> _make((int, QuranIndex, String) key, QuranIndex index, String riwayah) async {
+    _making = key;
+    final list = _sessions;
+    Tally t;
+    try {
+      t = await Tally.inBackground(list, index, riwayah);
+    } on Object catch (e) {
+      debugPrint('activity: added up here instead ($e)');
+      t = Tally.of(list, index, riwayah);
+    }
+    if (_making != key) return; // another history meanwhile: its own is on its way
+    _making = null;
+    if (key.$1 != _list) return; // another list now (signed out, or read again): added up when asked
+    _tally = t;
+    _tallyOf = key;
+    _version++; // the statistics are there: worked out again
+    notifyListeners();
   }
 
   void _follow() {
@@ -131,6 +184,7 @@ class Activity extends ChangeNotifier {
     if (uid == _uid) return;
     _uid = uid;
     _sessions = const [];
+    _list++;
     _version++;
     notifyListeners();
     if (uid != null) _loading = _load(uid);
@@ -152,6 +206,7 @@ class Activity extends ChangeNotifier {
     }
     if (_uid != uid) return; // signed out, or in as someone else, meanwhile
     _sessions = [...list, ..._sessions]; // any added while reading come after
+    _list++;
     _version++;
     notifyListeners();
   }
@@ -201,6 +256,7 @@ class Activity extends ChangeNotifier {
     }
     if (_uid == uid) {
       _sessions = const [];
+      _list++;
       _version++;
       notifyListeners();
     }

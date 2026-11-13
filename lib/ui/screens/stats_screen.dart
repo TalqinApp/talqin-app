@@ -31,6 +31,7 @@ class StatsScreen extends StatelessWidget {
             }
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);
+            if (!s.activity.statsReady) return const Center(child: LoadingDot(size: 12)); // a long history: a moment
             return ListView(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
@@ -137,6 +138,7 @@ class StatsSummary extends StatelessWidget {
               onTap: () => context.push('/account'));
         }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
+        final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile
         final lit = (st?.streak ?? 0) > 0;
         return SoftCard(
           onTap: () => context.push(st == null ? '/account' : '/stats'),
@@ -155,14 +157,21 @@ class StatsSummary extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(st == null ? t.homeSignInTitle : t.streakDays(st.streak),
-                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
+                Pending(
+                  ready: ready,
+                  child: Text(st == null ? t.homeSignInTitle : t.streakDays(st.streak),
+                      style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
+                ),
                 const SizedBox(height: 3),
-                Text(
-                    st == null
-                        ? t.homeSignInHelp
-                        : '${t.statsToday}: ${duration(t, st.day(st.today).seconds)} · ${t.ayahCount(st.day(st.today).ayahs)}',
-                    style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                Pending(
+                  ready: ready,
+                  dot: false,
+                  child: Text(
+                      st == null
+                          ? t.homeSignInHelp
+                          : '${t.statsToday}: ${duration(t, st.day(st.today).seconds)} · ${t.ayahCount(st.day(st.today).ayahs)}',
+                      style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                ),
               ]),
             ),
             Icon(Icons.chevron_right_rounded, color: c.faint),

@@ -1,9 +1,12 @@
 // What the reader's recitations (activity.dart) add up to: each day's reciting time, pages, ayahs and words, the
 // streak of days, and how much of the Quran they have recited. A day's ayahs are those recited whole that day (in one
 // recitation or across several); its pages, each page's share of words recited that day, added up; a day is part of
-// the streak when at least one ayah was recited whole.
+// the streak when at least one ayah was recited whole. Added up as the recitations come ([Tally]): a new one counts
+// its day again, not the whole history; a long history is first added up in the background.
 import 'dart:math';
 import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import 'activity.dart';
 import 'library.dart';
@@ -53,37 +56,13 @@ class Stats {
 
   double get coverage => coverable == 0 ? 0 : covered / coverable;
 
-  static Stats of(List<Session> sessions, QuranIndex index, String riwayah, DateTime now) {
-    final a = _Ayahs.of(index);
-    final days = <String, DayTotal>{};
-    final heard = <String, Set<int>>{};
-    for (final s in sessions) {
-      days.putIfAbsent(s.day, () => DayTotal(s.day)).seconds += s.seconds;
-      if (s.riwayah != riwayah) continue; // another riwayah's words are numbered differently
-      final set = heard.putIfAbsent(s.day, () => <int>{});
-      for (final (w0, w1) in s.words) {
-        for (var w = max(0, w0); w <= w1 && w < index.length; w++) {
-          set.add(w);
-        }
-      }
-    }
-    final covered = Uint8List(index.length);
-    for (final MapEntry(key: day, value: set) in heard.entries) {
-      final d = days[day]!;
-      final perAyah = <int, int>{};
-      for (final w in set) {
-        final id = a.id[w];
-        if (id < 0) continue; // a basmala
-        d.words++;
-        d.pages += 1 / a.pageWords[index.wordPage[w] - 1];
-        covered[w] = 1;
-        perAyah[id] = (perAyah[id] ?? 0) + 1;
-      }
-      for (final MapEntry(key: id, value: n) in perAyah.entries) {
-        if (n == a.length[id]) d.ayahs++;
-      }
-    }
+  /// [sessions] added up at once, for the Mushaf text [index] of [riwayah].
+  static Stats of(List<Session> sessions, QuranIndex index, String riwayah, DateTime now) =>
+      Tally.of(sessions, index, riwayah).stats(now);
 
+  static Stats _of(Tally t, DateTime now) {
+    final a = t._a;
+    final days = Map.of(t._days); // as they are now: a later recitation changes the tally, not these statistics
     final counting = {for (final d in days.values) if (d.counts) d.day};
     final today = dayOf(now);
     var streak = 0;
@@ -100,14 +79,6 @@ class Stats {
       best = max(best, n);
     }
 
-    final juzHeard = List<int>.filled(a.juzWords.length, 0);
-    var coveredWords = 0;
-    for (var w = 0; w < index.length; w++) {
-      if (covered[w] == 1) {
-        coveredWords++;
-        juzHeard[a.juz[w] - 1]++;
-      }
-    }
     var seconds = 0.0, pages = 0.0, ayahs = 0, words = 0;
     for (final d in days.values) {
       seconds += d.seconds;
@@ -125,10 +96,94 @@ class Stats {
       words,
       pages,
       counting.length,
-      coveredWords,
+      t._covered,
       a.coverable,
-      [for (var j = 0; j < a.juzWords.length; j++) a.juzWords[j] == 0 ? 0 : juzHeard[j] / a.juzWords[j]],
+      [for (var j = 0; j < a.juzWords.length; j++) a.juzWords[j] == 0 ? 0 : t._juzHeard[j] / a.juzWords[j]],
     );
+  }
+}
+
+/// The recitations of a list (activity.dart's, which only grows) added up so far: each day's totals, and the words
+/// recited at least once. [catchUp] adds the recitations after those counted: only their days are counted again, so a
+/// recitation more costs the words of its day, not the whole history.
+class Tally {
+  final _Ayahs _a;
+  final String riwayah; // the Mushaf text's: another riwayah's recitations count their time only
+  int _counted = 0; // the list's recitations counted: [0, _counted)
+  final Map<String, DayTotal> _days = {}; // in the order the days first come in the list
+  final Map<String, List<int>> _byDay = {}; // each day's recitations (their places in the list), in order
+  final Uint8List _heard; // the words recited at least once (1), basmalas aside
+  int _covered = 0;
+  final List<int> _juzHeard;
+
+  Tally._(this._a, this.riwayah)
+      : _heard = Uint8List(_a.id.length),
+        _juzHeard = List.filled(_a.juzWords.length, 0);
+
+  /// [sessions] added up now, on this thread.
+  factory Tally.of(List<Session> sessions, QuranIndex index, String riwayah) =>
+      Tally._(_Ayahs.of(index), riwayah)..catchUp(sessions);
+
+  /// [sessions] added up in a background isolate (the screen goes on meanwhile; in a browser, on this thread).
+  static Future<Tally> inBackground(List<Session> sessions, QuranIndex index, String riwayah) =>
+      compute(_tally, (sessions, _Ayahs.of(index), riwayah));
+
+  static Tally _tally((List<Session>, _Ayahs, String) m) => Tally._(m.$2, m.$3)..catchUp(m.$1);
+
+  /// How many of the list's recitations are in.
+  int get counted => _counted;
+
+  /// The statistics as of [now].
+  Stats stats(DateTime now) => Stats._of(this, now);
+
+  /// The recitations of [sessions] after those counted (the same list, grown since): added, their days counted again.
+  void catchUp(List<Session> sessions) {
+    if (_counted >= sessions.length) return;
+    final changed = <String>{}; // in the order they come: a new day goes after the others, as in the list
+    for (var i = _counted; i < sessions.length; i++) {
+      final day = sessions[i].day;
+      (_byDay[day] ??= []).add(i);
+      changed.add(day);
+    }
+    _counted = sessions.length;
+    for (final day in changed) {
+      _days[day] = _count(day, sessions);
+    }
+  }
+
+  /// Day [day] counted from its recitations, in their order; the words recited for the first time are added to those
+  /// recited at least once.
+  DayTotal _count(String day, List<Session> sessions) {
+    final a = _a, n = a.id.length;
+    final d = DayTotal(day);
+    final set = <int>{};
+    for (final i in _byDay[day]!) {
+      final s = sessions[i];
+      d.seconds += s.seconds;
+      if (s.riwayah != riwayah) continue; // another riwayah's words are numbered differently
+      for (final (w0, w1) in s.words) {
+        for (var w = max(0, w0); w <= w1 && w < n; w++) {
+          set.add(w);
+        }
+      }
+    }
+    final perAyah = <int, int>{};
+    for (final w in set) {
+      final id = a.id[w];
+      if (id < 0) continue; // a basmala
+      d.words++;
+      d.pages += 1 / a.pageWords[a.page[w] - 1];
+      if (_heard[w] == 0) {
+        _heard[w] = 1;
+        _covered++;
+        _juzHeard[a.juz[w] - 1]++;
+      }
+      perAyah[id] = (perAyah[id] ?? 0) + 1;
+    }
+    for (final MapEntry(key: id, value: k) in perAyah.entries) {
+      if (k == a.length[id]) d.ayahs++;
+    }
+    return d;
   }
 }
 
@@ -137,6 +192,7 @@ class _Ayahs {
   final Int32List id; // every word's ayah, numbered through the Quran from 0 (-1: a word of a basmala)
   final List<int> length = []; // every ayah's number of words
   final Uint8List juz; // every word's juz
+  final Uint16List page; // every word's Mushaf page
   final List<int> juzWords = List.filled(30, 0); // every juz's words (basmalas aside)
   final List<int> pageWords; // every Mushaf page's words (basmalas aside)
   int coverable = 0;
@@ -147,6 +203,7 @@ class _Ayahs {
   _Ayahs._(QuranIndex index)
       : id = Int32List(index.length),
         juz = Uint8List(index.length),
+        page = Uint16List.fromList(index.wordPage),
         pageWords = List.filled(index.pageCount, 0) {
     final q = index.q;
     var sura = -1, ayah = -1, j = 1;

@@ -34,6 +34,7 @@ import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/nudge_sheet.dart' show debugShowSignInReminder;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
+import 'package:talqin/ui/widgets/common.dart' show LoadingDot;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -584,6 +585,34 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('11d_stats_guest_$tag');
     }
+    // a reader of long standing: their statistics added up in the background, a dot meanwhile on the dashboard
+    final long = StringBuffer();
+    for (var i = 0; i < 160; i++) {
+      final w0 = (i * 487) % (index.length - 400);
+      final began = DateTime.now().subtract(Duration(days: 160 - i));
+      long.writeln(jsonEncode(Session.of(began, 'follow', 'warsh', 300, [for (var w = w0; w < w0 + 300; w++) w]).toJson()));
+    }
+    File('${activityDir.path}/debug.jsonl').writeAsStringSync(long.toString());
+    s.account.debugProfile = ('Abdullah', 'reader@example.com');
+    router.go('/');
+    for (var i = 0; i < 100 && s.activity.sessions.length < 160; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20))); // the file read (real I/O)
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(s.activity.statsReady, isFalse);
+    expect(find.byType(LoadingDot), findsWidgets);
+    await take('10e_home_stats_loading');
+    for (var i = 0; i < 200 && !s.activity.statsReady; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the background isolate
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(LoadingDot), findsNothing);
+    await take('10f_home_stats_ready');
+    s.account.debugProfile = null;
+    await tester.pump(const Duration(milliseconds: 300));
+
     // a computer's browser: the app in the middle, the window around it in the app's colors
     tester.view.physicalSize = const Size(1880, 900);
     tester.view.devicePixelRatio = 1;

@@ -1,4 +1,5 @@
-// Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes.
+// Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes, and a dot for
+// numbers on their way.
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
@@ -129,6 +130,53 @@ class Backdrop extends StatelessWidget {
 }
 
 /// A white card with a soft border and shadow (.card on the web page).
+/// A small dot that fades in and out: numbers on their way (a long history's statistics being added up).
+class LoadingDot extends StatefulWidget {
+  final double size;
+  const LoadingDot({super.key, this.size = 8});
+
+  @override
+  State<LoadingDot> createState() => _LoadingDotState();
+}
+
+class _LoadingDotState extends State<LoadingDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _fade = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 700), lowerBound: 0.25)
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _fade,
+        child: Container(
+          width: widget.size,
+          height: widget.size,
+          decoration: BoxDecoration(color: context.colors.primary, shape: BoxShape.circle),
+        ),
+      );
+}
+
+/// [child] once [ready]; until then its room kept empty (so that nothing moves), with a [LoadingDot] there ([dot]: one
+/// a card, the other lines just empty).
+class Pending extends StatelessWidget {
+  final bool ready, dot;
+  final Widget child;
+  const Pending({super.key, required this.ready, required this.child, this.dot = true});
+
+  @override
+  Widget build(BuildContext context) => ready
+      ? child
+      : Stack(alignment: AlignmentDirectional.centerStart, children: [
+          Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: child),
+          if (dot) const LoadingDot(),
+        ]);
+}
+
 class SoftCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;

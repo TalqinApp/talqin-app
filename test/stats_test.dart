@@ -1,8 +1,12 @@
 // The statistics' rules (lib/data/stats.dart) on the real Mushaf text: an ayah counts when all its words were
 // recited that day, a day of the streak needs one whole ayah, the streak and the longest one, how much of the Quran
-// was recited. And the recitations kept for each account (lib/data/activity.dart).
+// was recited. The statistics added up as recitations come (a new one counts its day again) are the same as all
+// added up at once, and a long history is added up in the background. And the recitations kept for each account
+// (lib/data/activity.dart).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:talqin/data/account.dart';
@@ -116,6 +120,87 @@ void main() {
     Piece p(double t0, double t1) => Piece(t0: t0, t1: t1, heard: '', w0: 0, w1: 1);
     expect(Recitation.recitingSeconds([p(0, 5), p(6.5, 10), p(40, 45)]), 5 + 1.5 + 3.5 + 5); // a 30 s rest left out
     expect(Recitation.recitingSeconds([]), 0);
+  });
+
+  // a history over [days] days, recitations of a page or so here and there (and one of another riwayah), as readers do
+  List<Session> history(int days, {int seed = 1}) {
+    final r = Random(seed);
+    final list = <Session>[];
+    for (var d = days; d > 0; d--) {
+      if (r.nextDouble() < 0.2) continue; // a day without reciting
+      final day = dayOf(DateTime(2026, 11, 6).subtract(Duration(days: d)));
+      for (var k = r.nextInt(4); k >= 0; k--) {
+        final w0 = r.nextInt(index.length - 400), n = 20 + r.nextInt(300);
+        list.add(on(day, [(w0, w0 + n), if (r.nextBool()) (w0 + n + 5, w0 + n + 40)], seconds: n * 0.7,
+            riwayah: r.nextDouble() < 0.03 ? 'hafs' : 'warsh'));
+      }
+    }
+    return list;
+  }
+
+  // everything the statistics say, to compare two ways of adding them up
+  List<Object> all(Stats s, List<Session> sessions) => [
+        s.streak, s.best, s.seconds, s.ayahs, s.words, s.pages, s.activeDays, s.covered, s.coverable, s.juz,
+        s.todayCounts,
+        for (final d in {for (final x in sessions) x.day})
+          [s.day(d).seconds, s.day(d).words, s.day(d).ayahs, s.day(d).pages],
+      ];
+
+  test('added up as they come, or in the background: the same statistics as all at once', () async {
+    final list = history(400);
+    final now = dateOf('2026-11-06').add(const Duration(hours: 20));
+    final once = all(Stats.of(list, index, 'warsh', now), list);
+    // one by one, as the reader recites (each a new list, grown by one, as activity.dart keeps it)
+    final one = Tally.of(const [], index, 'warsh');
+    for (var i = 1; i <= list.length; i++) {
+      one.catchUp(list.sublist(0, i));
+    }
+    expect(all(one.stats(now), list), once);
+    // in batches (recitations from the server), a day already counted getting more
+    final batches = Tally.of(list.sublist(0, 100), index, 'warsh')..catchUp(list.sublist(0, 250))..catchUp(list);
+    expect(all(batches.stats(now), list), once);
+    // in a background isolate
+    expect(all((await Tally.inBackground(list, index, 'warsh')).stats(now), list), once);
+    // statistics already given stay as they were when the tally grows
+    final before = Tally.of(list.sublist(0, 10), index, 'warsh');
+    final st = before.stats(now);
+    final kept = all(st, list);
+    before.catchUp(list);
+    expect(all(st, list), kept);
+  });
+
+  test('a long history is added up in the background, then each recitation at once', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_activity');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final list = history(500, seed: 2);
+    var words = 0;
+    for (final s in list) {
+      for (final (w0, w1) in s.words) {
+        words += w1 - w0 + 1;
+      }
+    }
+    expect(words, greaterThan(Activity.atOnce)); // long enough for the background
+    File('${dir.path}/debug.jsonl').writeAsStringSync([for (final s in list) '${jsonEncode(s.toJson())}\n'].join());
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final activity = Activity(account, dir: dir);
+    await activity.ready;
+    final now = dateOf('2026-11-06').add(const Duration(hours: 20));
+    final told = Completer<void>();
+    activity.addListener(() {
+      if (activity.statsReady && !told.isCompleted) told.complete();
+    });
+    expect(activity.stats(index, 'warsh', now: now).words, 0); // not there yet: the screen goes on meanwhile
+    expect(activity.statsReady, isFalse);
+    await told.future.timeout(const Duration(seconds: 30));
+    final kept = activity.sessions;
+    expect(all(activity.stats(index, 'warsh', now: now), kept), all(Stats.of(kept, index, 'warsh', now), kept));
+    // a recitation more: counted at once, its day only
+    final (a0, a1) = ayah(2, 255);
+    await activity.add(on('2026-11-06', [(a0, a1)], seconds: 50));
+    final grown = activity.sessions;
+    expect(grown, hasLength(kept.length + 1));
+    expect(activity.statsReady, isTrue);
+    expect(all(activity.stats(index, 'warsh', now: now), grown), all(Stats.of(grown, index, 'warsh', now), grown));
   });
 
   test('recitations are kept for the signed-in account only, and go with it', () async {
