@@ -2,7 +2,8 @@
 // lesson's steps: listen to a reciter, repeat with the text showing (the tracker counts each pass), then recite from
 // memory with the text hidden (each word peeked at costs a star). A lesson done comes back for review after 1, 3, 7,
 // 14 and 30 days. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
-// with them. For a signed-in reader: kept on the phone for their account, in plans/<uid>.json.
+// with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next.
+// For a signed-in reader: kept on the phone for their account, in plans/<uid>.json.
 import 'dart:convert';
 import 'dart:io' show Directory;
 import 'dart:math';
@@ -50,6 +51,20 @@ List<Lesson> lessonsOf(List<Part> parts, int perDay) {
   return out;
 }
 
+/// The ayahs of [parts] after their first [skip].
+List<Part> after(List<Part> parts, int skip) {
+  final out = <Part>[];
+  for (final p in parts) {
+    if (skip >= p.ayahs) {
+      skip -= p.ayahs;
+      continue;
+    }
+    out.add(Part(p.sura, p.from + skip, p.to));
+    skip = 0;
+  }
+  return out;
+}
+
 /// After a lesson, its reviews: so many days after the lesson, then after each review.
 const reviewDays = [1, 3, 7, 14, 30];
 
@@ -64,9 +79,14 @@ class Plan {
   final String? deadline; // a challenge: the day it must be done by
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
   final Map<int, (int, String)> reviews; // lesson -> (the next review's stage in reviewDays, its day)
+  final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each
   int listened = 0, repeated = 0; // the current lesson's steps so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
-  late final List<Lesson> lessons = lessonsOf(parts, perDay);
+  late final List<Lesson> lessons = [
+    for (final (i, k) in kept.indexed) Lesson(i, k.sura, k.from, k.to),
+    for (final l in lessonsOf(after(parts, kept.fold(0, (n, k) => n + k.ayahs)), perDay))
+      Lesson(kept.length + l.index, l.sura, l.from, l.to),
+  ];
 
   Plan({
     required this.id,
@@ -80,6 +100,7 @@ class Plan {
     this.deadline,
     Map<int, (String, int)>? done,
     Map<int, (int, String)>? reviews,
+    this.kept = const [],
   })  : done = done ?? {},
         reviews = reviews ?? {};
 
@@ -92,6 +113,9 @@ class Plan {
   }
 
   bool get finished => current == null;
+
+  /// The lessons up to the last one done: they stay as they are when the plan changes (Plans.edit).
+  int get through => done.keys.fold(-1, (a, b) => a > b ? a : b) + 1;
   int get ayahs => parts.fold(0, (n, p) => n + p.ayahs);
   int get learnedAyahs => [for (final l in lessons) if (done.containsKey(l.index)) l.ayahs].fold(0, (a, b) => a + b);
 
@@ -116,6 +140,7 @@ class Plan {
         'deadline': deadline,
         'done': {for (final e in done.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2]},
+        if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
         'listened': listened,
         'repeated': repeated,
         'updated': updated,
@@ -137,6 +162,7 @@ class Plan {
         reviews: {
           for (final e in (j['reviews'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as String)
         },
+        kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
       )
         ..listened = j['listened'] as int? ?? 0
         ..repeated = j['repeated'] as int? ?? 0
@@ -306,6 +332,51 @@ class Plans extends ChangeNotifier {
   }
 
   static int _now() => DateTime.now().millisecondsSinceEpoch;
+
+  /// Plan [p] changed: how many times to listen and repeat, its pace ([perDay] ayahs a lesson, or the ayahs left in
+  /// [days] from today), and its ayahs ([parts]) while no lesson is done. The lessons done (up to the last) stay as
+  /// they were, with their reviews; the new pace counts from the next lesson.
+  Future<Plan?> edit(
+    Plan p, {
+    List<Part>? parts,
+    required int perDay,
+    int? days,
+    required int listens,
+    required int repeats,
+    DateTime? now,
+  }) async {
+    final i = _plans.indexWhere((x) => x.id == p.id);
+    if (i < 0) return null;
+    final today = dayOf(now ?? DateTime.now());
+    final learned = p.through;
+    final kept = [for (final l in p.lessons.take(learned)) Part(l.sura, l.from, l.to)];
+    final all = learned == 0 && parts != null && parts.isNotEmpty ? parts : p.parts;
+    final left = all.fold<int>(0, (n, x) => n + x.ayahs) - kept.fold<int>(0, (n, k) => n + k.ayahs);
+    final q = Plan(
+      id: p.id,
+      preset: p.preset,
+      parts: all,
+      perDay: days != null ? perDayFor(left, days) : max(1, perDay),
+      reciter: p.reciter,
+      listens: listens,
+      repeats: repeats,
+      started: p.started,
+      deadline: days != null ? addDays(today, days - 1) : null,
+      done: p.done,
+      reviews: p.reviews,
+      kept: kept,
+    );
+    // the lesson being learned is another now: its steps start again
+    final (was, will) = (p.current, q.current);
+    final same = was != null && will != null && was.sura == will.sura && was.from == will.from && was.to == will.to;
+    q
+      ..listened = same ? p.listened : 0
+      ..repeated = same ? p.repeated : 0
+      ..updated = _now();
+    _plans = [for (final x in _plans) x.id == p.id ? q : x];
+    await _save();
+    return q;
+  }
 
   Future<void> remove(String id) async {
     _plans = [for (final p in _plans) if (p.id != id) p];

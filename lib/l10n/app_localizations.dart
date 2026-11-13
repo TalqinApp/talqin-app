@@ -1604,6 +1604,12 @@ abstract class AppLocalizations {
   /// **'اضغط على كلمة لتراها، وتنقص بها نجمة'**
   String get peekCost;
 
+  /// No description provided for @peekLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إظهار {count} كلمات على الأكثر. راجع حفظك لهذه الآيات، ثم سمّعها من جديد.'**
+  String peekLimit(int count);
+
   /// No description provided for @wellDone.
   ///
   /// In ar, this message translates to:
@@ -1826,6 +1832,12 @@ abstract class AppLocalizations {
   /// **'حذف الخطة'**
   String get planDelete;
 
+  /// No description provided for @planEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الخطة'**
+  String get planEdit;
+
   /// No description provided for @planDeleteAsk.
   ///
   /// In ar, this message translates to:
@@ -1987,6 +1999,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ الخطة'**
   String get planCreate;
+
+  /// No description provided for @planPace.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات والإيقاع'**
+  String get planPace;
+
+  /// No description provided for @planPaceHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم آية في اليوم، أو متى تتمّها.'**
+  String get planPaceHelp;
+
+  /// No description provided for @planPaceKept.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى الدروس التي أتممتها كما هي، ويبدأ الإيقاع الجديد من الدرس التالي.'**
+  String get planPaceKept;
 
   /// No description provided for @planPerDay.
   ///

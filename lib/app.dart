@@ -113,6 +113,7 @@ final router = GoRouter(
           GoRoute(path: 'new', pageBuilder: (_, s) => _page(s, const NewPlanScreen()), routes: [
             GoRoute(path: 'ready', pageBuilder: (_, s) => _page(s, ReadyPlansScreen(practice: s.extra as (int, int)?))),
           ]),
+          GoRoute(path: ':id/edit', pageBuilder: (_, s) => _page(s, NewPlanScreen(planId: s.pathParameters['id']!))),
           GoRoute(
               path: ':id/lesson',
               pageBuilder: (_, s) => _page(s, LessonScreen(key: ValueKey(s.uri.toString()), planId: s.pathParameters['id']!))),

@@ -189,8 +189,11 @@ class _PlanCard extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             icon: Icon(Icons.more_vert_rounded, color: c.faint),
-            onSelected: (_) => _delete(context),
-            itemBuilder: (_) => [PopupMenuItem(value: 'delete', child: Text(t.planDelete))],
+            onSelected: (v) => v == 'edit' ? context.push('/plans/${p.id}/edit') : _delete(context),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'edit', child: Text(t.planEdit)),
+              PopupMenuItem(value: 'delete', child: Text(t.planDelete)),
+            ],
           ),
         ]),
         const SizedBox(height: 12),

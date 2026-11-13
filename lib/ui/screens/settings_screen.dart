@@ -157,14 +157,18 @@ class _Appearance extends StatelessWidget {
       _Row(
         icon: Icons.translate_rounded,
         title: t.language,
-        below: SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'ar', label: Text('العربية')),
-            ButtonSegment(value: 'en', label: Text('English')),
-          ],
-          selected: {s.locale.languageCode},
-          onSelectionChanged: (v) => s.locale = Locale(v.first),
+        // the same places in both languages (Arabic on the right): nothing moves under the finger
+        below: Directionality(
+          textDirection: TextDirection.rtl,
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: 'ar', label: Text('العربية')),
+              ButtonSegment(value: 'en', label: Text('English')),
+            ],
+            selected: {s.locale.languageCode},
+            onSelectionChanged: (v) => s.locale = Locale(v.first),
+          ),
         ),
       ),
       Divider(indent: 62, color: c.line),

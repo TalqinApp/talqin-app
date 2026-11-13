@@ -560,6 +560,14 @@
   "skipSteps": "تخطَّ إلى التسميع",
   "countPass": "احسب مرة",
   "peekCost": "اضغط على كلمة لتراها، وتنقص بها نجمة",
+  "peekLimit": "يمكنك إظهار {count} كلمات على الأكثر. راجع حفظك لهذه الآيات، ثم سمّعها من جديد.",
+  "@peekLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wellDone": "أحسنت!",
   "pointsN": "{count, plural, =1{نقطة واحدة} =2{نقطتان} few{{count} نقاط} other{{count} نقطة}}",
   "@pointsN": {
@@ -632,6 +640,7 @@
   "planStartHelp": "استمع إلى القارئ، ثم ردّد، ثم سمّع غيبًا",
   "planNew": "خطة جديدة",
   "planDelete": "حذف الخطة",
+  "planEdit": "تعديل الخطة",
   "planDeleteAsk": "حذف هذه الخطة وتقدّمها؟",
   "planLessonsOf": "{done} من {total, plural, =1{درس واحد} =2{درسين} few{{total} دروس} many{{total} درسًا} other{{total} درس}}",
   "@planLessonsOf": {
@@ -693,6 +702,9 @@
   "planAyahsLabel": "آيات كل يوم",
   "planDaysLabel": "أتمّها في (أيام)",
   "planCreate": "ابدأ الخطة",
+  "planPace": "الآيات والإيقاع",
+  "planPaceHelp": "كم آية في اليوم، أو متى تتمّها.",
+  "planPaceKept": "تبقى الدروس التي أتممتها كما هي، ويبدأ الإيقاع الجديد من الدرس التالي.",
   "planPerDay": "{count, plural, =1{آية واحدة كل يوم} =2{آيتان كل يوم} few{{count} آيات كل يوم} other{{count} آية كل يوم}}",
   "@planPerDay": {
     "placeholders": {

@@ -533,12 +533,24 @@ void main() {
       await take('13_plans_$tag');
       router.go('/plans/new');
       await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
+      }
+      // a number typed: more than its most is its most
+      await tester.enterText(find.byType(TextField).first, '12');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, '10');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump(const Duration(milliseconds: 300));
       await take('13b_new_plan_$tag');
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('13c_new_plan_end_$tag');
       router.go('/plans/new/ready'); // the ready plans: Juz Amma started already, its progress shown
       await tester.pump(const Duration(seconds: 1));
       await take('13c2_ready_plans_$tag');
+      router.go('/plans/${plan.id}/edit'); // a plan changed: its practice and pace, its ayahs as they are
+      await tester.pump(const Duration(seconds: 1));
+      await take('13c3_edit_plan_$tag');
       router.go('/plans/${plan.id}/lesson');
       await tester.pump(const Duration(seconds: 1));
       await take('13d_lesson_listen_$tag');
@@ -552,6 +564,15 @@ void main() {
       await tester.tap(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + 2]).first);
       await tester.pump(const Duration(milliseconds: 300));
       await take('13e_review_recite_$tag');
+      // three words seen at most: a fourth is not shown, the reader is told to go over the ayahs again
+      for (var i = 3; i <= 5; i++) {
+        await tester.tap(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + i]).first);
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(find.byType(SnackBar), findsOneWidget);
+      await take('13e1_peek_limit_$tag');
+      ScaffoldMessenger.of(tester.element(find.byType(SnackBar))).removeCurrentSnackBar();
+      await tester.pump(const Duration(milliseconds: 300));
       // reciting: the marker where the reader is, on the words heard (the others hidden, their places kept)
       await tester.tap(find.byType(MicButton));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here

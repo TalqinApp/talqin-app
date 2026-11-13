@@ -62,7 +62,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       FadeIn(delay: d(), child: SectionLabel(t.language)),
                       FadeIn(
                         delay: d(),
-                        child: Row(children: [
+                        // the same places in both languages (Arabic on the right): nothing moves under the finger
+                        child: Row(textDirection: TextDirection.rtl, children: [
                           Expanded(child: _languageTile('ar', 'العربية')),
                           const SizedBox(width: 10),
                           Expanded(child: _languageTile('en', 'English')),

@@ -958,6 +958,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get peekCost => 'اضغط على كلمة لتراها، وتنقص بها نجمة';
 
   @override
+  String peekLimit(int count) {
+    return 'يمكنك إظهار $count كلمات على الأكثر. راجع حفظك لهذه الآيات، ثم سمّعها من جديد.';
+  }
+
+  @override
   String get wellDone => 'أحسنت!';
 
   @override
@@ -1099,6 +1104,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planDelete => 'حذف الخطة';
 
   @override
+  String get planEdit => 'تعديل الخطة';
+
+  @override
   String get planDeleteAsk => 'حذف هذه الخطة وتقدّمها؟';
 
   @override
@@ -1213,6 +1221,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planCreate => 'ابدأ الخطة';
+
+  @override
+  String get planPace => 'الآيات والإيقاع';
+
+  @override
+  String get planPaceHelp => 'كم آية في اليوم، أو متى تتمّها.';
+
+  @override
+  String get planPaceKept =>
+      'تبقى الدروس التي أتممتها كما هي، ويبدأ الإيقاع الجديد من الدرس التالي.';
 
   @override
   String planPerDay(int count) {

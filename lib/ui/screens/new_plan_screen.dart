@@ -1,35 +1,83 @@
 // A new memorization plan: the practice settings (how many times to listen and to repeat in each lesson), the ready
 // plans (on a page of their own: ready_plans_screen.dart), or the reader's own plan: a surah and its ayahs, so many a
 // day (never more than the ayahs chosen) or done by a day (a challenge). The reciter is chosen in the lesson itself.
+// The same page changes a plan ([NewPlanScreen.planId]): its practice and its pace (from the next lesson), and the
+// surah and ayahs of the reader's own plan while no lesson of it is done. The numbers can be typed too.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/plans.dart';
+import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'plans_screen.dart' show planTitle;
 
 class NewPlanScreen extends StatefulWidget {
-  const NewPlanScreen({super.key});
+  final String? planId; // a plan to change (else a new one)
+  const NewPlanScreen({super.key, this.planId});
 
   @override
   State<NewPlanScreen> createState() => _NewPlanScreenState();
 }
 
 class _NewPlanScreenState extends State<NewPlanScreen> {
+  late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
   int _listens = 3, _repeats = 5;
   int _sura = 67;
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
   bool _byDays = false;
   int _perDay = 5, _days = 7;
 
+  @override
+  void initState() {
+    super.initState();
+    final p = _plan;
+    if (p == null) return;
+    // as the plan is now: its pace, a challenge's days left (today too)
+    _listens = p.listens;
+    _repeats = p.repeats;
+    if (p.parts.length == 1) {
+      _sura = p.parts.first.sura;
+      _ayahs = RangeValues(p.parts.first.from.toDouble(), p.parts.first.to.toDouble());
+    }
+    _perDay = p.perDay;
+    _byDays = p.deadline != null;
+    if (p.deadline != null) {
+      _days = max(1, dateOf(p.deadline!).difference(dateOf(dayOf(DateTime.now()))).inDays + 1);
+    }
+  }
+
   int _count(int sura) => context.talqin.library.index!.ayahCount(sura);
 
-  /// Ayahs chosen: a lesson cannot have more.
-  int get _chosen => _ayahs.end.round() - _ayahs.start.round() + 1;
+  /// The surah and its ayahs can be chosen: a new plan, or the reader's own with no lesson done yet.
+  bool get _free {
+    final p = _plan;
+    return p == null || (p.preset == 'own' && p.parts.length == 1 && p.through == 0);
+  }
+
+  /// Ayahs to learn (chosen, or left after the lessons kept): a lesson cannot have more.
+  int get _chosen {
+    final p = _plan;
+    if (_free) return _ayahs.end.round() - _ayahs.start.round() + 1;
+    return max(1, p!.ayahs - [for (final l in p.lessons.take(p.through)) l.ayahs].fold(0, (a, b) => a + b));
+  }
+
+  Future<void> _save() async {
+    await context.talqin.plans.edit(
+      _plan!,
+      parts: _free ? [Part(_sura, _ayahs.start.round(), _ayahs.end.round())] : null,
+      perDay: min(_perDay, _chosen),
+      days: _byDays ? _days : null,
+      listens: _listens,
+      repeats: _repeats,
+    );
+    if (mounted) context.pop();
+  }
 
   Future<void> _create() async {
     final s = context.talqin;
@@ -55,10 +103,14 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final index = context.talqin.library.index!;
+    final plan = _plan;
+    if (widget.planId != null && plan == null) {
+      return Backdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar())); // deleted meanwhile
+    }
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.planNew)),
+        appBar: AppBar(title: Text(plan != null ? t.planEdit : t.planNew)),
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
           children: [
@@ -70,55 +122,70 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 _Count(label: t.planRepeats, value: _repeats, min: 1, max: 20, onChanged: (v) => setState(() => _repeats = v)),
               ]),
             ),
-            PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp),
-            SoftCard(
-              onTap: () => context.push('/plans/new/ready', extra: (_listens, _repeats)),
-              padding: const EdgeInsets.all(14),
-              child: Row(children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(15)),
-                  child: Icon(Icons.school_rounded, color: c.primary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t.planReadyOpen, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
-                    const SizedBox(height: 2),
-                    Text(t.planReadyList, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-                  ]),
-                ),
-                Icon(Icons.chevron_right_rounded, color: c.faint),
-              ]),
-            ),
-            PlanHeader(icon: Icons.edit_note_rounded, title: t.planOwn, help: t.planOwnHelp),
+            if (plan == null) ...[
+              PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp),
+              SoftCard(
+                onTap: () => context.push('/plans/new/ready', extra: (_listens, _repeats)),
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(15)),
+                    child: Icon(Icons.school_rounded, color: c.primary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(t.planReadyOpen,
+                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
+                      const SizedBox(height: 2),
+                      Text(t.planReadyList, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                    ]),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: c.faint),
+                ]),
+              ),
+            ],
+            plan == null
+                ? PlanHeader(icon: Icons.edit_note_rounded, title: t.planOwn, help: t.planOwnHelp)
+                : PlanHeader(
+                    icon: Icons.edit_note_rounded,
+                    title: t.planPace,
+                    help: plan.through > 0 ? t.planPaceKept : t.planPaceHelp),
             SoftCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                DropdownButtonFormField<int>(
-                  initialValue: _sura,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: t.planSurah),
-                  items: [
-                    for (var su = 1; su <= index.surahCount; su++)
-                      DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
-                  ],
-                  onChanged: (v) {
-                    _sura = v ?? _sura;
-                    _setAyahs(RangeValues(1, _count(_sura).toDouble()));
-                  },
-                ),
-                const SizedBox(height: 12),
-                Text(t.planAyahsRange(_ayahs.start.round(), _ayahs.end.round()),
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                if (_count(_sura) > 1)
-                  RangeSlider(
-                    values: _ayahs,
-                    min: 1,
-                    max: _count(_sura).toDouble(),
-                    divisions: _count(_sura) - 1,
-                    onChanged: (v) => _setAyahs(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
+                if (!_free) ...[
+                  // a ready plan, or lessons done: its ayahs stay
+                  Text(planTitle(context, plan!),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                  const SizedBox(height: 8),
+                ] else ...[
+                  DropdownButtonFormField<int>(
+                    initialValue: _sura,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: t.planSurah),
+                    items: [
+                      for (var su = 1; su <= index.surahCount; su++)
+                        DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
+                    ],
+                    onChanged: (v) {
+                      _sura = v ?? _sura;
+                      _setAyahs(RangeValues(1, _count(_sura).toDouble()));
+                    },
                   ),
+                  const SizedBox(height: 12),
+                  Text(t.planAyahsRange(_ayahs.start.round(), _ayahs.end.round()),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                  if (_count(_sura) > 1)
+                    RangeSlider(
+                      values: _ayahs,
+                      min: 1,
+                      max: _count(_sura).toDouble(),
+                      divisions: _count(_sura) - 1,
+                      onChanged: (v) => _setAyahs(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
+                    ),
+                ],
                 const SizedBox(height: 4),
                 SegmentedButton<bool>(
                   showSelectedIcon: false,
@@ -140,7 +207,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                         max: min(30, _chosen),
                         onChanged: (v) => setState(() => _perDay = v)),
                 const SizedBox(height: 12),
-                FilledButton.icon(onPressed: _create, icon: const Icon(Icons.play_arrow_rounded), label: Text(t.planCreate)),
+                plan != null
+                    ? FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check_rounded), label: Text(t.save))
+                    : FilledButton.icon(
+                        onPressed: _create, icon: const Icon(Icons.play_arrow_rounded), label: Text(t.planCreate)),
               ]),
             ),
           ],
@@ -181,26 +251,98 @@ class PlanHeader extends StatelessWidget {
   }
 }
 
-/// A number to choose, with minus and plus.
-class _Count extends StatelessWidget {
+/// A number to choose, with minus and plus, or typed (more than [max] is [max]; less than [min], or nothing, goes
+/// back to the number as it was once the field is left).
+class _Count extends StatefulWidget {
   final String label;
   final int value, min, max;
   final ValueChanged<int> onChanged;
   const _Count({required this.label, required this.value, required this.min, required this.max, required this.onChanged});
 
   @override
+  State<_Count> createState() => _CountState();
+}
+
+class _CountState extends State<_Count> {
+  late final _text = TextEditingController(text: '${widget.value}');
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (_focus.hasFocus) {
+        _text.selection = TextSelection(baseOffset: 0, extentOffset: _text.text.length); // typing replaces it
+      } else if (int.tryParse(_text.text) != widget.value) {
+        _show(widget.value);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(_Count old) {
+    super.didUpdateWidget(old);
+    // changed by minus or plus (or kept under a new maximum)
+    if (old.value != widget.value && int.tryParse(_text.text) != widget.value) _show(widget.value);
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _show(int v) =>
+      _text.value = TextEditingValue(text: '$v', selection: TextSelection.collapsed(offset: '$v'.length));
+
+  void _typed(String v) {
+    final n = int.tryParse(v);
+    if (n == null) return;
+    if (n > widget.max) {
+      _show(widget.max);
+      widget.onChanged(widget.max);
+    } else if (n >= widget.min) {
+      widget.onChanged(n);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final value = widget.value;
+    final none = OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none);
     return Row(children: [
-      Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: c.text))),
+      Expanded(child: Text(widget.label, style: TextStyle(fontSize: 14, color: c.text))),
       IconButton(
-          onPressed: value > min ? () => onChanged(value - 1) : null, icon: const Icon(Icons.remove_circle_outline_rounded)),
+          onPressed: value > widget.min ? () => widget.onChanged(value - 1) : null,
+          icon: const Icon(Icons.remove_circle_outline_rounded)),
       SizedBox(
-        width: 34,
-        child: Text('$value',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
+        width: 52,
+        child: TextField(
+          controller: _text,
+          focusNode: _focus,
+          textAlign: TextAlign.center,
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: c.cardHigh,
+            contentPadding: const EdgeInsets.symmetric(vertical: 9),
+            border: none,
+            enabledBorder: none,
+            focusedBorder: none.copyWith(borderSide: BorderSide(color: c.primary, width: 1.5)),
+          ),
+          onChanged: _typed,
+          onTapOutside: (_) => _focus.unfocus(),
+        ),
       ),
-      IconButton(onPressed: value < max ? () => onChanged(value + 1) : null, icon: const Icon(Icons.add_circle_outline_rounded)),
+      IconButton(
+          onPressed: value < widget.max ? () => widget.onChanged(value + 1) : null,
+          icon: const Icon(Icons.add_circle_outline_rounded)),
     ]);
   }
 }

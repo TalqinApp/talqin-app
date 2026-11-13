@@ -38,6 +38,9 @@ String lessonTitle(BuildContext context, Lesson l) {
   return l.from == l.to ? t.lessonAyah(name, l.from) : t.lessonAyahs(name, l.from, l.to);
 }
 
+/// Reciting from memory: the words a reader may see (each costs a star), no more.
+const maxPeeks = 3;
+
 class LessonScreen extends StatefulWidget {
   final String planId;
   final int? review; // the lesson to review (else the plan's next lesson)
@@ -77,7 +80,15 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     return _Step.recite;
   }
 
-  int get _stars => max(0, 3 - _peeked.length);
+  int get _stars => max(0, maxPeeks - _peeked.length);
+
+  /// A fourth word to see: not shown, the reader is told to go over the ayahs again.
+  void _peekLimit() {
+    if (s.settings.haptics) buzz(Buzz.medium);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).peekLimit(maxPeeks))));
+  }
 
   @override
   void initState() {
@@ -376,6 +387,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                         guess: step != _Step.listen && m.next != null,
                         onTap: step == _Step.recite
                             ? (w) {
+                                if (_peeked.length >= maxPeeks) return _peekLimit();
                                 setState(() => _peeked.add(w));
                                 if (s.settings.haptics) buzz(Buzz.light);
                               }
@@ -493,7 +505,7 @@ class _Steps extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: now ? c.primary : c.line),
           ),
-          child: Column(children: [
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(past ? Icons.check_circle_rounded : icon, size: 20, color: now || past ? c.primary : c.faint),
             const SizedBox(height: 2),
             Text(name, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: now ? c.primaryText : c.soft)),
@@ -506,13 +518,15 @@ class _Steps extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-      child: Row(children: [
+      // the same size, each: as tall as the tallest
+      child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         one(_Step.listen, Icons.headphones_rounded, t.stepListen, '${min(plan.listened, plan.listens)}/${plan.listens}'),
         const SizedBox(width: 8),
         one(_Step.repeat, Icons.record_voice_over_rounded, t.stepRepeat, '${min(plan.repeated, plan.repeats)}/${plan.repeats}'),
         const SizedBox(width: 8),
         one(_Step.recite, Icons.visibility_off_rounded, t.stepRecite, null),
-      ]),
+      ])),
     );
   }
 }

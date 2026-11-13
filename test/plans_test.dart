@@ -98,6 +98,42 @@ void main() {
     expect(dir.listSync(), isEmpty);
   });
 
+  test('a plan changed: the lessons done stay as they were, the new pace from the next lesson', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final day = DateTime(2026, 11, 6, 9);
+    List<(int, int, int, int)> cut(Plan p) => [for (final l in p.lessons) (l.index, l.sura, l.from, l.to)];
+
+    // nothing learned yet: its ayahs change too
+    var p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 20)], perDay: 5, reciter: 'r', now: day))!;
+    p = (await plans.edit(p, parts: const [Part(2, 1, 12)], perDay: 4, listens: 2, repeats: 7, now: day))!;
+    expect(cut(p), [(0, 2, 1, 4), (1, 2, 5, 8), (2, 2, 9, 12)]);
+    expect((p.listens, p.repeats, p.kept.length), (2, 7, 0));
+
+    // a lesson learned: it stays, its ayahs too (the parts asked for are not taken), the steps of the next stay
+    await plans.learned(p, p.lessons[0], 3, index: index, now: day);
+    await plans.listened(p);
+    p = (await plans.edit(p, parts: const [Part(3, 1, 9)], perDay: 4, days: 3, listens: 2, repeats: 7, now: day))!;
+    expect(cut(p), [(0, 2, 1, 4), (1, 2, 5, 7), (2, 2, 8, 10), (3, 2, 11, 12)]); // 8 ayahs left in 3 days: 3 a day
+    expect(p.deadline, '2026-11-08');
+    expect(p.done.keys, [0]);
+    expect(p.reviews.keys, [0]);
+    expect(p.listened, 0); // the lesson being learned is another now: from its first step
+
+    await plans.listened(p);
+    p = (await plans.edit(p, perDay: 3, listens: 2, repeats: 7, now: day))!; // the same lessons
+    expect(p.listened, 1);
+    expect(p.deadline, isNull);
+
+    // read again: as it was changed
+    final again = Plans(account, dir: dir);
+    await again.ready;
+    expect(cut(again.byId(p.id)!), cut(p));
+  });
+
   test('changes made together are all kept (one write after another)', () async {
     final dir = Directory.systemTemp.createTempSync('talqin_plans');
     addTearDown(() => dir.deleteSync(recursive: true));

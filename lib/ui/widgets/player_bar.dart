@@ -100,7 +100,7 @@ class PlayerBar extends StatelessWidget {
     final now = player.now;
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsets.fromLTRB(14, 4, 4, 6),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 6), // the same on both sides: the play button over the microphone
       decoration: BoxDecoration(
         color: c.card,
         borderRadius: BorderRadius.circular(18),
@@ -109,6 +109,7 @@ class PlayerBar extends StatelessWidget {
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
+          const SizedBox(width: 10),
           Icon(Icons.record_voice_over_rounded, color: c.primary, size: 20),
           const SizedBox(width: 10),
           Expanded(

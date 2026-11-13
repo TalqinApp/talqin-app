@@ -947,6 +947,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peekCost => 'Tap a word to see it, for a star';
 
   @override
+  String peekLimit(int count) {
+    return 'You can see $count words at most. Go over these ayahs again, then recite them from memory.';
+  }
+
+  @override
   String get wellDone => 'Well done!';
 
   @override
@@ -1084,6 +1089,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planDelete => 'Delete the plan';
 
   @override
+  String get planEdit => 'Edit the plan';
+
+  @override
   String get planDeleteAsk => 'Delete this plan and its progress?';
 
   @override
@@ -1190,6 +1198,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planCreate => 'Start the plan';
+
+  @override
+  String get planPace => 'Ayahs and pace';
+
+  @override
+  String get planPaceHelp => 'How many ayahs a day, or when to finish.';
+
+  @override
+  String get planPaceKept =>
+      'The lessons you did stay as they are: the new pace starts from the next lesson.';
 
   @override
   String planPerDay(int count) {
