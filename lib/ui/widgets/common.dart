@@ -1,8 +1,9 @@
-// Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes, and a dot for
-// numbers on their way.
+// Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes, a dot for
+// numbers on their way, and a list that says there is more of it below.
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../drawings.dart';
 import '../mushaf/ornaments.dart';
 import '../theme.dart';
@@ -403,6 +404,95 @@ class StartCard extends StatelessWidget {
           Icon(Icons.chevron_right_rounded, color: c.faint),
         ]),
       ),
+    );
+  }
+}
+
+/// A list ([builder], with its controller) that shows, while more of it is below, a fade at its bottom and a round
+/// arrow that scrolls on: the reader sees there is more.
+class MoreBelow extends StatefulWidget {
+  final Widget Function(ScrollController scroll) builder;
+  const MoreBelow({super.key, required this.builder});
+
+  @override
+  State<MoreBelow> createState() => _MoreBelowState();
+}
+
+class _MoreBelowState extends State<MoreBelow> {
+  final _scroll = ScrollController();
+  bool _more = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _check() {
+    if (!mounted || !_scroll.hasClients) return;
+    final more = _scroll.position.extentAfter > 24;
+    if (more != _more) setState(() => _more = more);
+  }
+
+  void _down() {
+    final p = _scroll.position;
+    _scroll.animateTo((p.pixels + p.viewportDimension * 0.7).clamp(0, p.maxScrollExtent),
+        duration: const Duration(milliseconds: 350), curve: Curves.easeInOutCubic);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return NotificationListener<Notification>(
+      onNotification: (n) {
+        if (n is ScrollNotification || n is ScrollMetricsNotification) _check();
+        return false;
+      },
+      child: Stack(children: [
+        Positioned.fill(child: widget.builder(_scroll)),
+        if (_more) ...[
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 56,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [c.page.withValues(alpha: 0), c.page],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 6,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Material(
+                color: c.card,
+                shape: CircleBorder(side: BorderSide(color: c.line)),
+                elevation: 2,
+                child: IconButton(
+                  tooltip: AppLocalizations.of(context).moreBelow,
+                  onPressed: _down,
+                  icon: Icon(Icons.keyboard_arrow_down_rounded, color: c.primary),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
     );
   }
 }

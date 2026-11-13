@@ -1078,6 +1078,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansYours => 'Your plans';
 
   @override
+  String get moreBelow => 'More below';
+
+  @override
   String get plansSignIn =>
       'Sign in to start a memorization plan: listen to the reciter, repeat, then recite from memory.';
 

@@ -1814,6 +1814,12 @@ abstract class AppLocalizations {
   /// **'خططك'**
   String get plansYours;
 
+  /// No description provided for @moreBelow.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد في الأسفل'**
+  String get moreBelow;
+
   /// No description provided for @plansSignIn.
   ///
   /// In ar, this message translates to:

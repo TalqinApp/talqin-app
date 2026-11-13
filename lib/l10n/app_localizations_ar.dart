@@ -1094,6 +1094,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plansYours => 'خططك';
 
   @override
+  String get moreBelow => 'المزيد في الأسفل';
+
+  @override
   String get plansSignIn =>
       'سجّل الدخول لتبدأ خطة حفظ: تستمع إلى القارئ، وتردّد، ثم تسمّع غيبًا.';
 

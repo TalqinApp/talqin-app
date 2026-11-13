@@ -51,20 +51,24 @@ class PlansScreen extends StatelessWidget {
             // the plans scroll; a new plan stays at the bottom, however many there are
             return Column(children: [
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  children: [
-                    const LevelCard(),
-                    if (s.plans.plans.isNotEmpty) PlanHeader(icon: Icons.menu_book_rounded, title: t.plansYours),
-                    for (final p in s.plans.plans) ...[
-                      SectionLabel(planTitle(context, p)),
-                      _PlanCard(plan: p, today: today),
+                // more plans below: the reader is shown so
+                child: MoreBelow(
+                  builder: (scroll) => ListView(
+                    controller: scroll,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    children: [
+                      const LevelCard(),
+                      if (s.plans.plans.isNotEmpty) PlanHeader(icon: Icons.menu_book_rounded, title: t.plansYours),
+                      for (final p in s.plans.plans) ...[
+                        SectionLabel(planTitle(context, p)),
+                        _PlanCard(plan: p, today: today),
+                      ],
+                      if (s.plans.plans.isEmpty) ...[
+                        const SizedBox(height: 16),
+                        Note(kind: NoteKind.info, child: Text(t.planStartHelp)),
+                      ],
                     ],
-                    if (s.plans.plans.isEmpty) ...[
-                      const SizedBox(height: 16),
-                      Note(kind: NoteKind.info, child: Text(t.planStartHelp)),
-                    ],
-                  ],
+                  ),
                 ),
               ),
               Padding(

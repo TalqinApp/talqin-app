@@ -528,9 +528,27 @@ void main() {
 
       // memorization: the plans, a new one, today's lesson (listening, then from memory), the achievements
       final plan = s.plans.plans.first;
+      // more plans than the screen holds: a hint that there is more below, which scrolls on
+      final more = [
+        for (final sura in [18, 67])
+          (await tester.runAsync(() => s.plans.add(
+              preset: 'own', parts: [Part(sura, 1, index.ayahCount(sura))], perDay: 4, reciter: s.settings.reciter)))!,
+      ];
       router.go('/plans');
       await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
       await take('13_plans_$tag');
+      await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the list scrolling on, frame by frame
+      }
+      await take('13a_plans_scrolled_$tag');
+      for (final p in more) {
+        await tester.runAsync(() => s.plans.remove(p.id));
+      }
       router.go('/plans/new');
       await tester.pump(const Duration(seconds: 1));
       for (var i = 0; i < 8; i++) {
@@ -569,6 +587,14 @@ void main() {
         }
         await take('13d2_lesson_${name}_$tag');
       }
+      // a tap on the page: the text only (the steps, the title and the controls hidden), another tap: all back
+      await tester.tapAt(const Offset(180, 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(MicButton), findsNothing);
+      await take('13d3_lesson_full_$tag');
+      await tester.tapAt(const Offset(180, 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(MicButton), findsOneWidget);
       await tester.runAsync(() => s.plans.skipSteps(plan));
       router.go('/plans/${plan.id}/review/1'); // a review: from memory, a word peeked at (a star less)
       await tester.pump(const Duration(seconds: 1));
@@ -590,6 +616,7 @@ void main() {
       // reciting: the marker where the reader is, on the words heard (the others hidden, their places kept)
       await tester.tap(find.byType(MicButton));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here
+      await tester.pump(const Duration(milliseconds: 500)); // ...its failure settled
       s.recitation.dismissError();
       s.recitation.debugState(Status.mic, Tracking.device);
       final l1 = index.firstWord(plan.lessons[1].sura, 1)!;
