@@ -43,11 +43,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get comingSoon => 'قريبًا';
 
   @override
-  String get mistakesSoonTitle => 'كشف الأخطاء قادم قريبًا';
+  String get mistakesSoonTitle => 'كشف الأخطاء غير متاح الآن';
 
   @override
   String get mistakesSoonBody =>
-      'يحتاج كشف الأخطاء إلى نموذج كبير يعمل على خادم قوي، ونحن نعمل على توفيره. إلى ذلك الحين يتابع تلقين تلاوتك ويُظهر الكلمات وأنت تقرؤها.';
+      'خادم كشف الأخطاء لا يجيب الآن. تابع تلاوتك بالتتبّع، وحاول بعد قليل.';
 
   @override
   String get modeMemorizeTitle => 'كشف الأخطاء';
@@ -1716,4 +1716,306 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareNoMore => 'لا تسألني مرة أخرى';
+
+  @override
+  String get planFree => 'المجانية';
+
+  @override
+  String get planTrial => 'التجربة المجانية';
+
+  @override
+  String get planBasic => 'الأساسية';
+
+  @override
+  String get planMedium => 'المتوسطة';
+
+  @override
+  String get planPro => 'الاحترافية';
+
+  @override
+  String get subTitle => 'باقتك';
+
+  @override
+  String get subPlans => 'الباقات';
+
+  @override
+  String get subNow => 'باقتك الآن';
+
+  @override
+  String subUntil(String date) {
+    return 'حتى $date';
+  }
+
+  @override
+  String subTrialLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count يوم من التجربة',
+      many: 'بقي $count يومًا من التجربة',
+      few: 'بقيت $count أيام من التجربة',
+      two: 'بقي يومان من التجربة',
+      one: 'بقي يوم واحد من التجربة',
+      zero: 'تنتهي تجربتك اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subTrialOffer(int days, int words) {
+    return 'جرّب كشف الأخطاء مجانًا $days أيام، حوالي $words كلمة في اليوم. تبدأ التجربة مع أول تلاوة تُكشف أخطاؤها.';
+  }
+
+  @override
+  String get subTrialOver => 'انتهت تجربتك المجانية. تابع مع إحدى الباقات.';
+
+  @override
+  String subWordsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count كلمة اليوم',
+      many: 'بقيت $count كلمة اليوم',
+      few: 'بقيت $count كلمات اليوم',
+      two: 'بقيت كلمتان اليوم',
+      one: 'بقيت كلمة واحدة اليوم',
+      zero: 'لا كلمات باقية اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subHoursLeft(String hours) {
+    return 'بقي $hours ساعة هذا الأسبوع';
+  }
+
+  @override
+  String subOf(String total) {
+    return 'من $total';
+  }
+
+  @override
+  String get subNoLimit => 'بلا حد';
+
+  @override
+  String subResets(String when) {
+    return 'يتجدد $when';
+  }
+
+  @override
+  String get subMidnight => 'عند منتصف الليل';
+
+  @override
+  String get subSunday => 'يوم الأحد';
+
+  @override
+  String get subRefresh => 'تحديث';
+
+  @override
+  String get subSignIn => 'سجّل الدخول لترى باقتك، وجرّب كشف الأخطاء مجانًا.';
+
+  @override
+  String subPrice(int price) {
+    return '$price دج / الشهر';
+  }
+
+  @override
+  String get subOnWebsite =>
+      'تُختار الباقات من موقع talqin.app بحسابك نفسه، ثم اضغط «تحديث» هنا.';
+
+  @override
+  String get subSubscribe => 'اشترك';
+
+  @override
+  String get subPaySoon =>
+      'الدفع متاح قريبًا. للتجربة الآن، اطلب من فريق تلقين أن يمنحك باقة.';
+
+  @override
+  String get subYours => 'باقتك';
+
+  @override
+  String get subCheckingDown => 'كشف الأخطاء لا يعمل الآن، وسيعود قريبًا.';
+
+  @override
+  String get featFollow => 'تتبّع التلاوة';
+
+  @override
+  String get featMemorization => 'خطط الحفظ، وسلسلة الأيام، والإحصائيات';
+
+  @override
+  String featWordsDay(int count) {
+    return 'كشف الأخطاء: $count كلمة في اليوم';
+  }
+
+  @override
+  String featHoursWeek(String hours) {
+    return 'كشف الأخطاء: $hours ساعات في الأسبوع';
+  }
+
+  @override
+  String get featVoiceSession => 'سماع صوتك عند لمس الكلمة، في التلاوة نفسها';
+
+  @override
+  String get featVoiceHistory => 'سماع أخطائك في التلاوات السابقة';
+
+  @override
+  String get featMistakeStats => 'حفظ أخطائك وإحصائياتها';
+
+  @override
+  String get featFirst => 'الأولوية في قائمة الانتظار';
+
+  @override
+  String lockedFrom(String plan) {
+    return 'متاح من الباقة $plan';
+  }
+
+  @override
+  String get lockedMemorization =>
+      'خطط الحفظ وسلسلة الأيام والإحصائيات متاحة من الباقة الأساسية.';
+
+  @override
+  String get lockedSee => 'اطّلع على الباقات';
+
+  @override
+  String get lockedVoice => 'سماع صوتك متاح من الباقة المتوسطة';
+
+  @override
+  String get notNow => 'غير متاح الآن';
+
+  @override
+  String lineQueue(int position, String wait) {
+    return 'أنت رقم $position في قائمة الانتظار، حوالي $wait. التتبّع مستمر، وتُكشف أخطاء ما تتلوه حين يأتي دورك.';
+  }
+
+  @override
+  String waitSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ثانية',
+      few: '$count ثوانٍ',
+      two: 'ثانيتين',
+      one: 'ثانية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String waitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offBusy => 'كشف الأخطاء مزدحم الآن. التتبّع مستمر؛ حاول بعد قليل.';
+
+  @override
+  String get offFull =>
+      'كشف الأخطاء ممتلئ الآن. التتبّع مستمر؛ حاول بعد دقائق.';
+
+  @override
+  String get offDown => 'توقف كشف الأخطاء الآن. التتبّع مستمر.';
+
+  @override
+  String offWords(String when) {
+    return 'انتهت كلماتك لهذا اليوم، وتتجدد $when. التتبّع مستمر.';
+  }
+
+  @override
+  String offHours(String when) {
+    return 'انتهت ساعاتك لهذا الأسبوع، وتتجدد $when. التتبّع مستمر.';
+  }
+
+  @override
+  String get offPlan => 'كشف الأخطاء غير متاح في باقتك. التتبّع مستمر.';
+
+  @override
+  String get offSignIn => 'سجّل الدخول لكشف الأخطاء. التتبّع مستمر.';
+
+  @override
+  String leftWordsShort(int count) {
+    return 'بقي $count';
+  }
+
+  @override
+  String leftHoursShort(String hours) {
+    return 'بقي $hours س';
+  }
+
+  @override
+  String get needSignIn => 'سجّل الدخول لكشف الأخطاء';
+
+  @override
+  String needSignInHelp(int days) {
+    return 'بحسابك تجرّب كشف الأخطاء مجانًا $days أيام.';
+  }
+
+  @override
+  String get needPlan => 'كشف الأخطاء مع الباقات';
+
+  @override
+  String get mistakesTitle => 'أخطائي';
+
+  @override
+  String mistakesEmpty(int days) {
+    return 'لا أخطاء محفوظة بعد. تُحفظ هنا أخطاء تلاواتك $days يومًا.';
+  }
+
+  @override
+  String get mistakesStats => 'الإحصائيات';
+
+  @override
+  String get mistakesHistory => 'السجل';
+
+  @override
+  String get mistakesWords => 'أكثر الكلمات خطأً';
+
+  @override
+  String get mistakesLetters => 'أكثر الحروف والحركات خطأً';
+
+  @override
+  String get mistakesWeeks => 'أسبوعًا بأسبوع';
+
+  @override
+  String mistakesPer100(String value) {
+    return '$value لكل 100 كلمة';
+  }
+
+  @override
+  String mistakesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mistakesDelete => 'حذف كل أخطائي المحفوظة';
+
+  @override
+  String get mistakesDeleteSure => 'تُحذف كل المقاطع المحفوظة نهائيًا.';
+
+  @override
+  String get mistakesLocked =>
+      'حفظ أخطائك وسماعها وإحصائياتها في الباقة الاحترافية.';
+
+  @override
+  String get mistakesMore => 'المزيد';
+
+  @override
+  String mistakesWeekOf(String date) {
+    return 'أسبوع $date';
+  }
 }

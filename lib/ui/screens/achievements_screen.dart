@@ -9,6 +9,8 @@ import '../badges.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
+import '../../data/subscription.dart';
+import '../plan_ui.dart';
 import 'stats_screen.dart' show SignInFirst;
 
 class AchievementsScreen extends StatelessWidget {
@@ -24,10 +26,13 @@ class AchievementsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.achievementsTitle)),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.plans, s.activity, s.library]),
+          listenable: Listenable.merge([s.account, s.plans, s.activity, s.library, s.subscription]),
           builder: (context, _) {
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.emoji_events_rounded, title: t.achievementsTitle, text: t.plansSignIn);
+            }
+            if (isLocked(s, Feature.statistics)) {
+              return LockedPage(icon: Icons.emoji_events_rounded, title: t.achievementsTitle, text: t.lockedMemorization);
             }
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();

@@ -61,6 +61,15 @@ class QuietStop extends RecitationError {
   const QuietStop();
 }
 
+/// The server stopped checking this recitation (or never started): it goes on as following. [why]: busy (the line is
+/// long), full (no place now), down (the judge went away), limit (the plan's words or hours are used up, back at
+/// [resets]), plan (no checking in the reader's plan), sign-in.
+class CheckOff {
+  final String why;
+  final DateTime? resets;
+  const CheckOff(this.why, [this.resets]);
+}
+
 class Recitation extends ChangeNotifier {
   final Settings settings;
   final Library library;
@@ -96,6 +105,15 @@ class Recitation extends ChangeNotifier {
   // back and the marker returns there.
   Marker? _sureAt;
   final Set<int> _saidSince = {};
+  // Checking mistakes on the production server: who recites (their sign-in, this app, this phone), added to the start
+  // message; told what a checking recitation used at its end (the plan's words and hours left).
+  Future<Map<String, Object?>> Function()? whoAmI;
+  void Function(int words, double seconds)? onChecked;
+  (int, int)? queue; // waiting for a place at the judge: (place in line, about how many seconds)
+  CheckOff? checkOff; // no longer checked: following on, and why
+  int judgedWords = 0; // in this recitation: words given a verdict...
+  double sentS = 0; // ...and seconds of audio sent to be judged
+  bool _checkedTold = false;
   void Function(Session)? onSession; // a recitation ended: what was recited, for the reader's statistics
   // ...and its audio with the phrases heard in it, for the reader's shared recordings (recordings.dart)
   void Function(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking)? onRecorded;
@@ -191,6 +209,7 @@ class Recitation extends ChangeNotifier {
         }
       case Piece():
         if (fromServer) _serverPieceEnd = msg.t1;
+        // checking stopped (checkOff): what is recited from then on is only shown as said, with no verdicts
         if (fromServer && _earSoon && ear.ready) scheduleMicrotask(_toDevice); // a pause: the phone takes over
         final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
         pieces = [...pieces, msg];
@@ -214,6 +233,15 @@ class Recitation extends ChangeNotifier {
           _sureAt = Marker(w1, null); // placed here: heard for sure up to its end
           _saidSince.removeWhere((w) => w <= w1);
         }
+        if (checkOff != null) {
+          for (var w = w0; w <= w1; w++) {
+            if (!(msg.skipped?.contains(w) ?? false)) said.add(w);
+          }
+          _changed();
+          if (!judged) marker.value = _steady.take(msg, marker.value).$1;
+          return;
+        }
+        if (fromServer && mode == Mode.memorize) judgedWords += words.length;
         final piece = (msg.t0, msg.t1);
         final m = Map.of(verdicts);
         for (final w in msg.skipped ?? const <int>[]) {
@@ -253,6 +281,10 @@ class Recitation extends ChangeNotifier {
         error = ServerError(message);
         _changed();
       case Started():
+        if (fromServer && queue != null) {
+          queue = null; // a place at the judge: checked from now on
+          notifyListeners();
+        }
       case PlaceMessage():
         break;
     }
@@ -271,7 +303,9 @@ class Recitation extends ChangeNotifier {
     _wsSub = sock.listen(
       (data) {
         if (data is! String) return;
-        final m = Message.fromJson(jsonDecode(data) as Map<String, dynamic>);
+        final j = jsonDecode(data) as Map<String, dynamic>;
+        if (_fromLine(j)) return;
+        final m = Message.fromJson(j);
         if (m != null) _take(m, fromServer: true);
       },
       onDone: () {
@@ -287,6 +321,45 @@ class Recitation extends ChangeNotifier {
       },
     );
     return sock;
+  }
+
+  /// The production server's own messages for a checking recitation: its waiting line, and why it stopped checking.
+  bool _fromLine(Map<String, dynamic> j) {
+    switch (j['type']) {
+      case 'queue':
+        if (_toServer && mode == Mode.memorize) {
+          queue = ((j['position'] as num?)?.toInt() ?? 1, (j['wait_s'] as num?)?.toInt() ?? 0);
+          notifyListeners();
+        }
+        return true;
+      case 'following':
+        if (_toServer) _toFollowing(j['why'] as String? ?? 'busy', j['resets'] as String?);
+        return true;
+    }
+    return false;
+  }
+
+  /// Checking stopped (or never started): the recitation goes on as following, on the phone (or with the server's
+  /// own following), and the screen says why.
+  void _toFollowing(String why, String? resets) {
+    queue = null;
+    checkOff = CheckOff(why, resets == null ? null : DateTime.tryParse(resets)?.toLocal());
+    if (status == Status.finishing) {
+      _finished(); // stopped while waiting in line: nothing more comes
+      return;
+    }
+    if (status == Status.mic) {
+      final w = marker.value.current;
+      if (_onDevice) {
+        _toServer = false;
+        _ws?.close();
+        ear.end();
+        _beginEar(w != null ? w + 1 : null, false);
+      } else {
+        _send(ClientMessage.start(word: w != null ? w + 1 : null, check: false, int16: _int16, range: _within));
+      }
+    }
+    notifyListeners();
   }
 
   void _send(Map<String, dynamic> msg) {
@@ -458,9 +531,16 @@ class Recitation extends ChangeNotifier {
       _serverHeardAt = DateTime(0);
       _serverPieceEnd = 0;
       _earFrom = 0;
+      queue = null;
+      checkOff = null;
+      judgedWords = 0;
+      sentS = 0;
+      _checkedTold = false;
       if (local) _beginEar(word, check);
       _int16 = library.info?.int16 ?? false; // older servers read float32 only
-      _send(ClientMessage.start(word: word, check: check, device: local, int16: _int16, range: _within));
+      final hello = ClientMessage.start(word: word, check: check, device: local, int16: _int16, range: _within);
+      if (check) hello.addAll(await whoAmI?.call() ?? const {}); // who checks: the production server asks
+      _send(hello);
       _heardS = 0;
       _watch.reset();
       _watchedAt = 0;
@@ -476,6 +556,7 @@ class Recitation extends ChangeNotifier {
         final s = _ws;
         if (_toServer && s != null && s.open) {
           s.add(_int16 ? pcm16(pcm) : pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));
+          if (mode == Mode.memorize && checkOff == null) sentS += pcm.length / sr;
         }
       });
       status = Status.mic;
@@ -535,6 +616,11 @@ class Recitation extends ChangeNotifier {
   void _finished() {
     _dropEarSoon();
     status = Status.idle;
+    queue = null;
+    if (mode == Mode.memorize && !_checkedTold && (judgedWords > 0 || sentS > 0)) {
+      _checkedTold = true;
+      onChecked?.call(judgedWords, sentS);
+    }
     final w = marker.value.current;
     if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastWord(w + 1);
     _keep();
@@ -592,10 +678,17 @@ class Recitation extends ChangeNotifier {
       return;
     }
     notifyListeners();
-    // the last word never comes (the server went quiet): give up after a while
-    Timer(const Duration(seconds: 12), () {
-      if (status == Status.finishing) _finished();
-    });
+    // the last word never comes (the server went quiet): give up after a while (not while waiting in line: the server
+    // judges what was recited once there is a place, or says it will not)
+    void giveUp() {
+      if (status != Status.finishing) return;
+      if (queue != null) {
+        Timer(const Duration(seconds: 12), giveUp);
+      } else {
+        _finished();
+      }
+    }
+    Timer(const Duration(seconds: 12), giveUp);
   }
 
   /// The reciter is at word w now (picked from the candidates, or a word tapped).
@@ -666,6 +759,14 @@ class Recitation extends ChangeNotifier {
   @visibleForTesting
   void debugTake(Message m, {bool fromServer = true}) => _take(m, fromServer: fromServer);
 
+  /// For the tests: one of the production server's own messages (queue, following), as if it came.
+  @visibleForTesting
+  void debugLine(Map<String, dynamic> j) => _fromLine(j);
+
+  /// For the tests: the recitation's audio goes to the server (its messages are taken).
+  @visibleForTesting
+  set debugToServer(bool on) => _toServer = on;
+
   /// For the screen tests: the recitation's state, as if reciting.
   @visibleForTesting
   void debugState(Status s, [Tracking? who]) {
@@ -694,6 +795,10 @@ class Recitation extends ChangeNotifier {
     error = null;
     elsewhere = null;
     _elsewhereSaid = {};
+    queue = null;
+    checkOff = null;
+    judgedWords = 0;
+    sentS = 0;
     marker.value = const Marker(null, null);
     _steady.reset();
     notifyListeners();

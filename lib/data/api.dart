@@ -10,5 +10,8 @@ class ApiError implements Exception {
   String toString() => status == null ? message : '$message ($status)';
 }
 
+/// Sent with every request: the app's version (the server opens what this version knows: mistake checking from 1.3.0).
+const appHeader = 'X-Talqin-App';
+
 /// A JSON answer, as text (parsed later, off the main thread when it is big), and its tag.
 typedef Answer = ({String body, String? etag});

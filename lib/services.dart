@@ -1,7 +1,8 @@
-// What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account,
-// what they recited, their daily wird with its reminders, their memorization plans with the reciters' audio, the
-// copy of their progress on the server, and the recitations they share for training. Made once at the start and
-// handed down the widget tree.
+// What every screen shares: the settings, the riwayah's texts, the phone's ear, the recitation, the reader's account
+// and plan, what they recited, their daily wird with its reminders, their memorization plans with the reciters'
+// audio, the copy of their progress on the server, and the recitations they share for training. Made once at the
+// start and handed down the widget tree.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -19,10 +20,13 @@ import 'data/reciters.dart';
 import 'data/recordings.dart';
 import 'data/reminders.dart';
 import 'data/settings.dart';
+import 'data/subscription.dart';
 import 'data/surah_names.dart';
 import 'data/sync.dart';
 import 'data/updates.dart';
 import 'data/wird.dart';
+import 'platform/phone.dart';
+import 'platform/store.dart';
 import 'recite/ear.dart';
 import 'recite/listen.dart';
 import 'recite/recitation.dart';
@@ -43,11 +47,31 @@ class Services {
   final Recordings recordings;
   final DeviceReport devices; // this device and how it follows, for the statistics
   final Bookmarks bookmarks; // the ayahs and pages the reader marked
+  final Subscription subscription; // the reader's plan: what it opens, how much checking is left
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
+  String? _phone;
+  String _features = '';
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
-      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks)
+      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.subscription)
       : player = ReciterPlayer(audio, settings) {
+    // checking mistakes: who recites (their sign-in, this app, this phone for the trial), and what it used
+    recitation.whoAmI = () async {
+      final token = await account.token();
+      return {'app': appVersion, 'auth': ?token, 'phone': _phone ??= await phoneId() ?? settings.deviceId};
+    };
+    recitation.onChecked = (words, seconds) {
+      subscription.spent(words, seconds);
+      Timer(const Duration(seconds: 3), subscription.refresh); // the server's own count
+    };
+    // a plan that opens more (or less): copied again
+    subscription.addListener(() {
+      final f = (subscription.features.toList()..sort()).join(',');
+      if (f != _features) {
+        _features = f;
+        sync.soon(Duration.zero);
+      }
+    });
     recitation.onSession = (session) {
       activity.add(session); // each recitation, kept for the signed-in reader
       devices.recited(session); // who followed it, counted on this device
@@ -70,6 +94,7 @@ class Services {
       sync.forget(uid);
       recordings.forget(uid);
       bookmarks.forget(uid);
+      subscription.forget(uid);
     };
   }
 
@@ -84,6 +109,7 @@ class Services {
     final plans = Plans(a, dir: sub('plans'));
     final wird = Wird(settings, a, activity, library, rem);
     final bookmarks = Bookmarks(a, dir: sub('bookmarks'));
+    final subscription = Subscription(a, () => library.api, enabled: sync, store: dataDir == null ? null : Store.at(sub('plan')!));
     final copy = Sync(
         account: a,
         activity: activity,
@@ -92,12 +118,13 @@ class Services {
         bookmarks: bookmarks,
         server: HttpSyncServer(() => library.api),
         dir: sub('sync'),
-        enabled: sync);
+        enabled: sync,
+        allowed: (feature) => !subscription.known || subscription.has(feature));
     final recordings = Recordings(
         settings: settings, account: a, server: HttpRecordingsServer(() => library.api), dir: sub('recordings'));
     final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
     return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
-        copy, recordings, devices, bookmarks);
+        copy, recordings, devices, bookmarks, subscription);
   }
 
   static Future<Services> create() async {
@@ -116,6 +143,7 @@ class Services {
     AppLifecycleListener(onResume: () {
       sync.soon(Duration.zero);
       recordings.soon();
+      subscription.refresh(); // a plan bought on the website meanwhile
     });
     if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
     devices.start();

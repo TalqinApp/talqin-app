@@ -43,11 +43,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Soon';
 
   @override
-  String get mistakesSoonTitle => 'Mistake detection is coming soon';
+  String get mistakesSoonTitle => 'Mistake checking is not available right now';
 
   @override
   String get mistakesSoonBody =>
-      'Mistake detection needs a large model running on a powerful server, and we are working on it. Until then, Talqin follows your recitation and shows the words as you read them.';
+      'The mistake checking server is not answering right now. Follow your recitation meanwhile, and try again in a little while.';
 
   @override
   String get modeMemorizeTitle => 'Mistake detection';
@@ -1681,4 +1681,299 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareNoMore => 'Don\'t ask me again';
+
+  @override
+  String get planFree => 'Free';
+
+  @override
+  String get planTrial => 'Free trial';
+
+  @override
+  String get planBasic => 'Basic';
+
+  @override
+  String get planMedium => 'Medium';
+
+  @override
+  String get planPro => 'Pro';
+
+  @override
+  String get subTitle => 'Your plan';
+
+  @override
+  String get subPlans => 'The plans';
+
+  @override
+  String get subNow => 'Your plan now';
+
+  @override
+  String subUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String subTrialLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days of trial left',
+      one: '1 day of trial left',
+      zero: 'Your trial ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subTrialOffer(int days, int words) {
+    return 'Try mistake checking free for $days days, about $words words a day. The trial starts with your first checked recitation.';
+  }
+
+  @override
+  String get subTrialOver => 'Your free trial is over. Go on with a plan.';
+
+  @override
+  String subWordsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words left today',
+      one: '1 word left today',
+      zero: 'No words left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subHoursLeft(String hours) {
+    return '$hours hours left this week';
+  }
+
+  @override
+  String subOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String get subNoLimit => 'No limit';
+
+  @override
+  String subResets(String when) {
+    return 'Back $when';
+  }
+
+  @override
+  String get subMidnight => 'at midnight';
+
+  @override
+  String get subSunday => 'on Sunday';
+
+  @override
+  String get subRefresh => 'Refresh';
+
+  @override
+  String get subSignIn =>
+      'Sign in to see your plan, and try mistake checking free.';
+
+  @override
+  String subPrice(int price) {
+    return '$price DA a month';
+  }
+
+  @override
+  String get subOnWebsite =>
+      'Plans are chosen on talqin.app with the same account; then tap Refresh here.';
+
+  @override
+  String get subSubscribe => 'Subscribe';
+
+  @override
+  String get subPaySoon =>
+      'Payment opens soon. To try a plan now, ask the Talqin team to give you one.';
+
+  @override
+  String get subYours => 'Yours';
+
+  @override
+  String get subCheckingDown =>
+      'Mistake checking is not working right now; it will be back soon.';
+
+  @override
+  String get featFollow => 'Recitation following';
+
+  @override
+  String get featMemorization => 'Memorization plans, streaks and statistics';
+
+  @override
+  String featWordsDay(int count) {
+    return 'Mistake checking: $count words a day';
+  }
+
+  @override
+  String featHoursWeek(String hours) {
+    return 'Mistake checking: $hours hours a week';
+  }
+
+  @override
+  String get featVoiceSession =>
+      'Hear your own voice for a tapped word, in the same recitation';
+
+  @override
+  String get featVoiceHistory => 'Hear your mistakes from past recitations';
+
+  @override
+  String get featMistakeStats => 'Your mistakes kept, with their statistics';
+
+  @override
+  String get featFirst => 'First in the waiting line';
+
+  @override
+  String lockedFrom(String plan) {
+    return 'Available from $plan';
+  }
+
+  @override
+  String get lockedMemorization =>
+      'Memorization plans, streaks and statistics come with Basic.';
+
+  @override
+  String get lockedSee => 'See the plans';
+
+  @override
+  String get lockedVoice => 'Hearing your own voice comes with Medium';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String lineQueue(int position, String wait) {
+    return 'You are number $position in line, about $wait. Following goes on; what you recite is checked when your turn comes.';
+  }
+
+  @override
+  String waitSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String waitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offBusy =>
+      'Mistake checking is busy right now. Following goes on; try again soon.';
+
+  @override
+  String get offFull =>
+      'Mistake checking is full right now. Following goes on; try again in a few minutes.';
+
+  @override
+  String get offDown => 'Mistake checking stopped for now. Following goes on.';
+
+  @override
+  String offWords(String when) {
+    return 'Today\'s words are used up; they come back $when. Following goes on.';
+  }
+
+  @override
+  String offHours(String when) {
+    return 'This week\'s hours are used up; they come back $when. Following goes on.';
+  }
+
+  @override
+  String get offPlan => 'Your plan has no mistake checking. Following goes on.';
+
+  @override
+  String get offSignIn => 'Sign in to check mistakes. Following goes on.';
+
+  @override
+  String leftWordsShort(int count) {
+    return '$count left';
+  }
+
+  @override
+  String leftHoursShort(String hours) {
+    return '$hours h left';
+  }
+
+  @override
+  String get needSignIn => 'Sign in to check mistakes';
+
+  @override
+  String needSignInHelp(int days) {
+    return 'With your account, try mistake checking free for $days days.';
+  }
+
+  @override
+  String get needPlan => 'Mistake checking comes with a plan';
+
+  @override
+  String get mistakesTitle => 'My mistakes';
+
+  @override
+  String mistakesEmpty(int days) {
+    return 'No saved mistakes yet. Your recitations\' mistakes are kept here for $days days.';
+  }
+
+  @override
+  String get mistakesStats => 'Statistics';
+
+  @override
+  String get mistakesHistory => 'History';
+
+  @override
+  String get mistakesWords => 'Words mistaken most';
+
+  @override
+  String get mistakesLetters => 'Letters and marks mistaken most';
+
+  @override
+  String get mistakesWeeks => 'Week by week';
+
+  @override
+  String mistakesPer100(String value) {
+    return '$value per 100 words';
+  }
+
+  @override
+  String mistakesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mistakesDelete => 'Delete all my saved mistakes';
+
+  @override
+  String get mistakesDeleteSure => 'All the saved clips are deleted for good.';
+
+  @override
+  String get mistakesLocked =>
+      'Saving, hearing and counting your mistakes comes with Pro.';
+
+  @override
+  String get mistakesMore => 'More';
+
+  @override
+  String mistakesWeekOf(String date) {
+    return 'Week of $date';
+  }
 }

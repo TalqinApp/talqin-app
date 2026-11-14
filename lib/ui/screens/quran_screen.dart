@@ -26,6 +26,7 @@ import '../bookmarks_sheet.dart';
 import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../mushaf/mushaf_page.dart';
+import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
@@ -469,6 +470,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       from = _at() ?? _start;
     }
     _tapped = null;
+    if (!mounted || (_wanted == Mode.memorize && !await mayCheck(context))) return; // signed in, a plan, something left
     _revealed.clear(); // peeked words hide again for a new recitation
     await r.start(from, _wanted);
   }
@@ -632,7 +634,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 mistakes: _mistakes,
                 hide: s.settings.hideText,
                 peek: s.settings.hideText,
-                onMistakes: () => s.library.mistakes ? _setMistakes(!s.settings.checkMistakes) : showMistakesSoon(context),
+                onMistakes: () async {
+                  if (!s.library.mistakes) return showMistakesSoon(context);
+                  final on = !s.settings.checkMistakes;
+                  if (on && !await mayCheck(context)) return; // signed in, a plan, something left
+                  _setMistakes(on);
+                },
                 onHide: () => s.settings.hideText = !s.settings.hideText,
                 onMic: _toggle,
                 onResult: () => showSummary(context, r, onAgain: _again),
@@ -829,6 +836,30 @@ class _Banners extends StatelessWidget {
         child: Text(errorText(context, e, r.mode)),
       ));
     }
+    final q = r.queue;
+    if (q != null) {
+      // waiting for a place at the judge: following goes on meanwhile
+      notes.add(Note(
+          key: const ValueKey('queue'),
+          kind: NoteKind.info,
+          icon: Icons.hourglass_top_rounded,
+          child: Text(t.lineQueue(q.$1, waitText(t, q.$2)))));
+    }
+    final off = r.checkOff;
+    if (off != null) {
+      // checking stopped (or never started): following goes on, and why
+      notes.add(Note(
+        key: const ValueKey('checkOff'),
+        kind: NoteKind.warn,
+        icon: Icons.spellcheck_rounded,
+        action: off.why == 'limit' || off.why == 'plan'
+            ? TextButton(onPressed: () => context.push('/plan'), child: Text(t.lockedSee))
+            : off.why == 'sign-in'
+                ? TextButton(onPressed: () => context.push('/account'), child: Text(t.signIn))
+                : null,
+        child: Text(checkOffText(context, off)),
+      ));
+    }
     final there = r.elsewhere;
     if (there != null) {
       // heard in another surah: nothing moved; go there, or stay (asked again at the next phrase from there)
@@ -928,6 +959,7 @@ class _Dock extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final memorize = mode == Mode.memorize;
+    final left = leftText(t, context.talqin.subscription, r);
     final mic = switch (r.status) {
       Status.idle => MicState.idle,
       Status.connecting => MicState.connecting,
@@ -949,6 +981,8 @@ class _Dock extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(child: Text(statusText, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: c.text))),
             ]),
+            if (memorize && r.checkOff == null && left != null) // what checking has left today, or this week
+              Text(left, style: TextStyle(fontSize: 11.5, color: c.soft)),
           ]),
         ),
         if (memorize) ...[const SizedBox(width: 4), _CountsButton(r: r)],

@@ -18,6 +18,7 @@ import 'ui/screens/contact_screen.dart';
 import 'ui/screens/find_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/licenses_screen.dart';
+import 'ui/screens/mistakes_screen.dart';
 import 'ui/screens/lesson_screen.dart';
 import 'ui/screens/new_plan_screen.dart';
 import 'ui/screens/ready_plans_screen.dart';
@@ -26,6 +27,7 @@ import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
 import 'ui/screens/stats_screen.dart';
+import 'ui/screens/subscription_screen.dart';
 import 'ui/screens/welcome_screen.dart';
 import 'ui/screens/wird_screen.dart';
 import 'ui/theme.dart';
@@ -109,6 +111,8 @@ final router = GoRouter(
         GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
         GoRoute(path: 'wird', pageBuilder: (_, s) => _page(s, const WirdScreen())),
         GoRoute(path: 'achievements', pageBuilder: (_, s) => _page(s, const AchievementsScreen())),
+        GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
+        GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
         GoRoute(path: 'plans', pageBuilder: (_, s) => _page(s, const PlansScreen()), routes: [
           GoRoute(path: 'new', pageBuilder: (_, s) => _page(s, const NewPlanScreen()), routes: [
             GoRoute(path: 'ready', pageBuilder: (_, s) => _page(s, ReadyPlansScreen(practice: s.extra as (int, int)?))),

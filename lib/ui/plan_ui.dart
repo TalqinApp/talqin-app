@@ -1,0 +1,185 @@
+// The reader's plan on the screens: its names, what checking has left and when it comes back, why checking stopped,
+// the locked cards and pages ("available from Basic"), and what is asked before a recitation that checks mistakes
+// (sign in, a plan, nothing left).
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
+
+import '../data/subscription.dart';
+import '../l10n/app_localizations.dart';
+import '../recite/recitation.dart';
+import '../services.dart';
+import 'theme.dart';
+import 'widgets/common.dart';
+import 'widgets/sheet.dart';
+
+/// A build for Google Play: no price, no buy button and no link to buy anywhere (--dart-define=TALQIN_PLAY=true).
+const playBuild = bool.fromEnvironment('TALQIN_PLAY');
+
+String planName(AppLocalizations t, String plan) => switch (plan) {
+      'trial' => t.planTrial,
+      'basic' => t.planBasic,
+      'medium' => t.planMedium,
+      'pro' => t.planPro,
+      _ => t.planFree,
+    };
+
+/// Hours as the reader reads them: 12, 4.5.
+String hoursText(double h) => h == h.roundToDouble() || h >= 10 ? h.round().toString() : h.toStringAsFixed(1);
+
+/// When used words or hours come back: at midnight, on Sunday, else its date.
+String resetsText(BuildContext context, DateTime? when) {
+  final t = AppLocalizations.of(context);
+  if (when == null) return '';
+  final days = DateUtils.dateOnly(when).difference(DateUtils.dateOnly(DateTime.now())).inDays;
+  if (days <= 1 && when.hour == 0) return t.subMidnight;
+  if (when.weekday == DateTime.sunday && days <= 7) return t.subSunday;
+  return dayText(context, when);
+}
+
+/// A date as the app writes them (digits 0-9 in every language, the month's name): 4 December, 4 December 2026, and
+/// the time with [time].
+String dayText(BuildContext context, DateTime d, {bool year = false, bool time = false}) {
+  final month = DateFormat.MMMM(Localizations.localeOf(context).toString()).format(d);
+  final hm = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  return '${d.day} $month${year ? ' ${d.year}' : ''}${time ? ' · $hm' : ''}';
+}
+
+String waitText(AppLocalizations t, int seconds) =>
+    seconds < 90 ? t.waitSeconds(math.max(5, seconds)) : t.waitMinutes((seconds / 60).round());
+
+/// Why checking stopped (or never started), and that following goes on.
+String checkOffText(BuildContext context, CheckOff off) {
+  final t = AppLocalizations.of(context);
+  final sub = context.talqin.subscription;
+  return switch (off.why) {
+    'full' => t.offFull,
+    'down' => t.offDown,
+    'plan' => t.offPlan,
+    'sign-in' => t.offSignIn,
+    'limit' => sub.hoursWeek != null
+        ? t.offHours(resetsText(context, off.resets ?? sub.resets))
+        : t.offWords(resetsText(context, off.resets ?? sub.resets)),
+    _ => t.offBusy,
+  };
+}
+
+/// What checking has left, live during a recitation: "60 left", "3.5 h left"; null when not counted.
+String? leftText(AppLocalizations t, Subscription sub, Recitation r) {
+  if (sub.wordsLeft != null) return t.leftWordsShort(math.max(0, sub.wordsLeft! - r.judgedWords));
+  if (sub.hoursLeft != null) return t.leftHoursShort(hoursText(math.max(0, sub.hoursLeft! - r.sentS / 3600)));
+  return null;
+}
+
+/// Before a recitation that checks mistakes: signed in, a plan with checking (or the trial still to start), and
+/// something left. True: check. False: the reader was told why, with the way on (sign in, the plans).
+Future<bool> mayCheck(BuildContext context) async {
+  final s = context.talqin;
+  final t = AppLocalizations.of(context);
+  final sub = s.subscription;
+  if (!s.account.signedIn) {
+    await _ask(context, Icons.person_rounded, t.needSignIn, t.needSignInHelp(sub.trialDays), t.signIn, '/account');
+    return false;
+  }
+  if (!sub.known) return true; // not known yet (no internet): the server decides
+  if (!sub.checks && !sub.trialAvailable) {
+    await _ask(context, Icons.spellcheck_rounded, t.needPlan, sub.plan == 'free' ? t.subTrialOver : t.offPlan,
+        t.lockedSee, '/plan');
+    return false;
+  }
+  if (sub.checks && sub.usedUp) {
+    final when = resetsText(context, sub.resets);
+    await _ask(context, Icons.hourglass_bottom_rounded, t.needPlan,
+        sub.hoursWeek != null ? t.offHours(when) : t.offWords(when), t.lockedSee, '/plan');
+    return false;
+  }
+  return true;
+}
+
+Future<void> _ask(BuildContext context, IconData icon, String title, String text, String action, String route) =>
+    showSheet<void>(context, scrollControlled: false, builder: (sheet) {
+      final c = sheet.colors;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(22, 4, 22, 20 + MediaQuery.paddingOf(sheet).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Icon(icon, size: 40, color: c.primary),
+          const SizedBox(height: 10),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 8),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(sheet).pop();
+              context.push(route);
+            },
+            child: Text(action),
+          ),
+        ]),
+      );
+    });
+
+/// On the dashboard, for a signed-in reader whose plan does not open it: what it is, and the way to the plans.
+class LockedCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final double bottom;
+  const LockedCard({super.key, required this.icon, required this.title, this.bottom = 12});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return StartCard(
+        icon: icon,
+        title: title,
+        subtitle: t.lockedFrom(t.planBasic),
+        bottom: bottom,
+        onTap: () => context.push('/plan'));
+  }
+}
+
+/// A page the reader's plan does not open: what it is, and the way to the plans.
+class LockedPage extends StatelessWidget {
+  final IconData icon;
+  final String title, text;
+  const LockedPage({super.key, required this.icon, required this.title, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
+            child: Icon(icon, size: 44, color: c.primary),
+          ),
+          const SizedBox(height: 18),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22, color: c.text)),
+          const SizedBox(height: 8),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
+          const SizedBox(height: 22),
+          FilledButton.icon(
+            onPressed: () => context.push('/plan'),
+            icon: const Icon(Icons.workspace_premium_rounded),
+            label: Text(t.lockedSee),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A signed-in reader whose plan does not open [feature] (not known yet: open; the server decides).
+bool isLocked(Services s, String feature) =>
+    s.account.signedIn && s.subscription.known && !s.subscription.has(feature);

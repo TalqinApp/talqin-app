@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'api.dart';
+import 'settings.dart' show appVersion;
 
 class Api {
   final String base; // like http://localhost:8000
@@ -30,6 +31,7 @@ class Api {
     try {
       final req = await _http.getUrl(uri(path)).timeout(timeout);
       req.headers.set(HttpHeaders.acceptEncodingHeader, 'gzip');
+      req.headers.set(appHeader, appVersion);
       if (etag != null) req.headers.set(HttpHeaders.ifNoneMatchHeader, etag);
       final res = await req.close().timeout(timeout);
       if (res.statusCode == HttpStatus.notModified) {
@@ -81,6 +83,7 @@ class Api {
     try {
       final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
       req.headers.set(HttpHeaders.acceptEncodingHeader, 'gzip');
+      req.headers.set(appHeader, appVersion);
       if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       if (body != null) {
         req.headers.contentType = ContentType.json;
@@ -104,6 +107,7 @@ class Api {
     final boundary = 'talqin-${DateTime.now().microsecondsSinceEpoch}';
     try {
       final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
+      req.headers.set(appHeader, appVersion);
       if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       req.headers.contentType = ContentType('multipart', 'form-data', parameters: {'boundary': boundary});
       final head = StringBuffer();
@@ -128,6 +132,26 @@ class Api {
       return (res.statusCode, body);
     } on Object catch (e) {
       throw ApiError('$method $path: $e');
+    }
+  }
+
+  /// GET a file as the signed-in reader (a saved mistake's clip): its bytes.
+  Future<Uint8List> bytes(String path, {String? token}) async {
+    try {
+      final req = await _http.getUrl(uri(path)).timeout(const Duration(seconds: 15));
+      req.headers.set(appHeader, appVersion);
+      if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      final res = await req.close().timeout(const Duration(seconds: 30));
+      final b = BytesBuilder(copy: false);
+      await for (final chunk in res.timeout(const Duration(seconds: 30))) {
+        b.add(chunk);
+      }
+      if (res.statusCode != HttpStatus.ok) throw ApiError('GET $path', res.statusCode);
+      return b.takeBytes();
+    } on ApiError {
+      rethrow;
+    } on Object catch (e) {
+      throw ApiError('GET $path: $e');
     }
   }
 

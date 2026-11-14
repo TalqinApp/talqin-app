@@ -682,6 +682,58 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('13h_home_plan_$tag');
 
+      // the plans: a Basic reader's plan page; a Free reader's dashboard (memorization, wird and statistics locked)
+      // and plan page (the trial to try); the Quran page waiting in line for the judge, then checking stopped (the
+      // day's words used up) while following goes on
+      final sub = s.subscription;
+      final today = DateTime.now();
+      final midnight = DateTime(today.year, today.month, today.day + 1).toIso8601String();
+      sub.apply({
+        'plan': 'basic',
+        'ends': today.add(const Duration(days: 20)).toIso8601String(),
+        'trial': {'available': false, 'days_left': 0},
+        'features': ['memorization', 'streaks', 'statistics', 'checking'],
+        'limits': {'words_day': 100},
+        'used': {'words_today': 35, 'hours_week': 0.2},
+        'left': {'words': 65},
+        'resets': midnight,
+        'checking_now': true,
+      });
+      router.go('/plan');
+      await tester.pump(const Duration(seconds: 1));
+      await take('15a_plan_basic_$tag');
+      sub.apply({'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': [], 'checking_now': true});
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      await take('15b_home_free_$tag');
+      router.go('/plan');
+      await tester.pump(const Duration(seconds: 1));
+      await take('15c_plan_free_$tag');
+      sub.apply({
+        'plan': 'trial',
+        'trial': {'available': false, 'days_left': 5},
+        'features': ['checking'],
+        'limits': {'words_day': 100},
+        'left': {'words': 60},
+        'resets': midnight,
+        'checking_now': true,
+      });
+      s.settings.checkMistakes = true;
+      router.go(quranAddress(word: index.startWord(2, 1)));
+      await tester.pump(const Duration(seconds: 1));
+      s.recitation.debugToServer = true;
+      s.recitation.debugState(Status.mic, Tracking.device);
+      s.recitation.debugLine({'type': 'queue', 'position': 3, 'wait_s': 40});
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('15d_queue_$tag');
+      s.recitation.debugLine({'type': 'following', 'why': 'limit', 'resets': midnight});
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('15e_check_off_$tag');
+      s.recitation.debugState(Status.idle);
+      s.recitation.debugToServer = false;
+      s.recitation.clear();
+      sub.debugUnknown();
+
       s.account.debugProfile = null;
       router.go('/stats');
       await tester.pump(const Duration(seconds: 1));

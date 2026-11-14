@@ -51,6 +51,7 @@ class HttpSyncServer implements SyncServer {
 
   Future<Object?> _ok(String method, String path, String token, [Object? body]) async {
     final (status, json) = await api().send(method, path, body: body, token: token);
+    if (status == 403) throw const SyncLocked();
     if (status != 200) throw SyncError('$method $path: $status');
     return json;
   }
@@ -79,6 +80,7 @@ class HttpSyncServer implements SyncServer {
       final d = (json as Map<String, dynamic>)['detail'] as Map<String, dynamic>;
       return (null, (d['version'] as int, d['data'] as Map<String, dynamic>?));
     }
+    if (status == 403) throw const SyncLocked();
     if (status != 200) throw SyncError('PUT /v1/me/docs/$kind: $status');
     return ((json as Map<String, dynamic>)['version'] as int, null);
   }
@@ -86,6 +88,11 @@ class HttpSyncServer implements SyncServer {
   @override
   Future<void> forget(String token, {bool keepRecordings = false}) =>
       _ok('DELETE', '/v1/me?recordings=${keepRecordings ? 'keep' : 'delete'}', token);
+}
+
+/// The reader's plan does not open this (403 "plan"): not copied, the rest is.
+class SyncLocked implements Exception {
+  const SyncLocked();
 }
 
 class Sync {
@@ -99,6 +106,7 @@ class Sync {
   late final Store _store = dir != null ? Store.at(dir!) : Store.app('sync');
   final Duration wait; // after a change, before copying (more changes come together)
   final bool enabled; // false: nothing copied (the screen tests)
+  final bool Function(String feature) allowed; // the reader's plan opens it (recitations: statistics, ...)
 
   String? _uid;
   Set<String> _sent = {}; // recitations the server has
@@ -112,7 +120,8 @@ class Sync {
   DateTime? lastDone; // the last time all was copied
 
   Sync({required this.account, required this.activity, required this.plans, required this.wird, required this.server,
-      this.bookmarks, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true}) {
+      this.bookmarks, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true, bool Function(String)? allowed})
+      : allowed = allowed ?? _everything {
     account.addListener(_follow);
     activity.addListener(_changed);
     plans.addListener(_changed);
@@ -170,35 +179,37 @@ class Sync {
     if (token == null || _uid != uid) return;
     try {
       // this phone's recitations the server has not, then the server's this phone has not
-      final mine = [for (final s in activity.sessions) if (!_sent.contains(s.id)) s];
-      for (var i = 0; i < mine.length; i += 500) {
-        final batch = mine.sublist(i, i + 500 > mine.length ? mine.length : i + 500);
-        await server.addSessions(token, [for (final s in batch) s.toJson()]);
-        _sent.addAll(batch.map((s) => s.id));
-        _reached = true;
-      }
-      var more = true;
-      while (more && _uid == uid) {
-        final (list, after, more_) = await server.sessions(token, _after);
-        more = more_;
-        final got = [for (final j in list) Session.fromJson(j)].whereType<Session>().toList();
-        _sent.addAll(got.map((s) => s.id));
-        _applying = true;
-        try {
-          await activity.addAll(got);
-        } finally {
-          _applying = false;
+      await _part('statistics', () async {
+        final mine = [for (final s in activity.sessions) if (!_sent.contains(s.id)) s];
+        for (var i = 0; i < mine.length; i += 500) {
+          final batch = mine.sublist(i, i + 500 > mine.length ? mine.length : i + 500);
+          await server.addSessions(token, [for (final s in batch) s.toJson()]);
+          _sent.addAll(batch.map((s) => s.id));
+          _reached = true;
         }
-        _after = after;
-      }
+        var more = true;
+        while (more && _uid == uid) {
+          final (list, after, more_) = await server.sessions(token, _after);
+          more = more_;
+          final got = [for (final j in list) Session.fromJson(j)].whereType<Session>().toList();
+          _sent.addAll(got.map((s) => s.id));
+          _applying = true;
+          try {
+            await activity.addAll(got);
+          } finally {
+            _applying = false;
+          }
+          _after = after;
+        }
+      });
       // the documents: each merged with the server's when it changed there, and written when this phone's differs
-      await _doc(token, 'plans', () => plans.toDoc(), (server, mine) => mergePlanDocs(mine, server),
+      await _part('memorization', () => _doc(token, 'plans', () => plans.toDoc(), (server, mine) => mergePlanDocs(mine, server),
           (d) => plans.applyDoc(d),
-          empty: (d) => (d['plans'] as List).isEmpty && (d['badges'] as Map).isEmpty && (d['deleted'] as Map).isEmpty);
-      await _doc(token, 'wird', () => wird.toDoc(), (server, mine) {
+          empty: (d) => (d['plans'] as List).isEmpty && (d['badges'] as Map).isEmpty && (d['deleted'] as Map).isEmpty));
+      await _part('streaks', () => _doc(token, 'wird', () => wird.toDoc(), (server, mine) {
         final s = server == null ? 0 : server['updated'] as int? ?? 0;
         return s > (mine['updated'] as int? ?? 0) ? server! : mine;
-      }, (d) async => wird.applyDoc(d), empty: (d) => (d['updated'] as int? ?? 0) == 0);
+      }, (d) async => wird.applyDoc(d), empty: (d) => (d['updated'] as int? ?? 0) == 0));
       final marks = bookmarks;
       if (marks != null) {
         await _doc(token, 'bookmarks', marks.toDoc, (server, mine) => mergeBookmarkDocs(mine, server), marks.applyDoc,
@@ -211,6 +222,18 @@ class Sync {
       if (_uid == uid) await _writeState(uid);
     }
   }
+
+  /// One part of the copy, when the reader's plan opens it (else, or when the server says so, it waits).
+  Future<void> _part(String feature, Future<void> Function() copy) async {
+    if (!allowed(feature)) return;
+    try {
+      await copy();
+    } on SyncLocked {
+      // not in this plan (the server says): the rest is copied
+    }
+  }
+
+  static bool _everything(String feature) => true;
 
   Future<void> _doc(
     String token,

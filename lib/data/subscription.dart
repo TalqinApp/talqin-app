@@ -1,0 +1,222 @@
+// The reader's plan (GET /v1/me/plan, talqin-api plans.py): Free, the trial, Basic, Medium or Pro; what it opens
+// (memorization plans, streaks, statistics, mistake checking, the reader's own voice, the saved mistakes), how much
+// checking is left (words today, or hours this week) and when it comes back. The server decides; the app shows and
+// locks what it says. Asked at sign-in, at each start, back in the app, after a checking recitation and on "refresh";
+// the last answer is kept for the next start (with no internet). Not signed in: Free, without the trial.
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import '../platform/store.dart';
+import 'account.dart';
+import 'api.dart';
+
+/// What a plan can open (the server's names).
+abstract final class Feature {
+  static const memorization = 'memorization';
+  static const streaks = 'streaks';
+  static const statistics = 'statistics';
+  static const checking = 'checking';
+  static const voiceSession = 'voice_session'; // the reader's own voice for a tapped word, this recitation
+  static const voiceHistory = 'voice_history'; // ...and the saved mistakes of past ones
+  static const mistakeStats = 'mistake_stats';
+}
+
+/// A plan on offer (GET /v1/plans).
+class PlanOffer {
+  final String plan; // basic, medium, pro
+  final int? price; // dinars a month
+  final int? wordsDay;
+  final double? hoursWeek;
+  final List<String> features;
+  const PlanOffer(this.plan, this.price, this.wordsDay, this.hoursWeek, this.features);
+
+  factory PlanOffer.fromJson(Map<String, dynamic> j) => PlanOffer(j['plan'] as String, (j['price'] as num?)?.toInt(),
+      (j['words_day'] as num?)?.toInt(), (j['hours_week'] as num?)?.toDouble(), (j['features'] as List).cast<String>());
+}
+
+/// What the plans are when the server cannot be asked yet (the same as its settings).
+const defaultOffers = [
+  PlanOffer('basic', 300, 100, null, [Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking]),
+  PlanOffer('medium', 750, null, 5, [
+    Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession, //
+  ]),
+  PlanOffer('pro', 850, null, 12, [
+    Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession,
+    Feature.voiceHistory, Feature.mistakeStats, //
+  ]),
+];
+
+class Subscription extends ChangeNotifier {
+  final Account account;
+  final Api Function() api; // the API's address can change in the settings
+  final Store _store;
+  final bool enabled; // false: never asked (the screen tests)
+
+  String plan = 'free'; // free, trial, basic, medium, pro
+  DateTime? ends; // a paid or given plan's end; the trial's end on the trial
+  bool trialAvailable = false; // never tried: the trial starts with the first checking recitation
+  int trialDaysLeft = 0;
+  Set<String> features = {};
+  int? wordsDay; // the limits; null: not counted (or no checking)
+  double? hoursWeek;
+  int wordsToday = 0;
+  double hoursUsed = 0;
+  int? wordsLeft; // what is left; null: not counted
+  double? hoursLeft;
+  DateTime? resets; // when what is used comes back
+  bool checkingNow = false; // the judge answers now
+  bool known = false; // an answer came (now, or kept from before)
+  List<PlanOffer> offers = defaultOffers;
+  int trialDays = 7;
+  int? trialWords = 100;
+
+  String? _uid;
+  Future<void>? _asking;
+
+  Subscription(this.account, this.api, {Store? store, this.enabled = true}) : _store = store ?? Store.app('plan') {
+    account.addListener(_follow);
+    _follow();
+  }
+
+  bool has(String feature) => features.contains(feature);
+  bool get checks => has(Feature.checking);
+
+  /// Checking used up until [resets] (words today, or hours this week).
+  bool get usedUp => (wordsLeft != null && wordsLeft! <= 0) || (hoursLeft != null && hoursLeft! <= 0.001);
+
+  void _follow() {
+    final uid = account.uid;
+    if (uid == _uid) return;
+    _uid = uid;
+    _clear();
+    notifyListeners();
+    if (uid != null) {
+      _read(uid).then((_) => refresh());
+    } else {
+      _offers();
+    }
+  }
+
+  void _clear() {
+    plan = 'free';
+    ends = null;
+    trialAvailable = false;
+    trialDaysLeft = 0;
+    features = {};
+    wordsDay = hoursWeek = null;
+    wordsToday = 0;
+    hoursUsed = 0;
+    wordsLeft = hoursLeft = null;
+    resets = null;
+    checkingNow = false;
+    known = false;
+  }
+
+  /// Asks the server again (one at a time).
+  Future<void> refresh() => _asking ??= _ask().whenComplete(() => _asking = null);
+
+  Future<void> _ask() async {
+    if (!enabled) return;
+    unawaited(_offers());
+    final uid = _uid;
+    final token = await account.token();
+    if (uid == null || token == null) return;
+    try {
+      final (status, json) = await api().send('GET', '/v1/me/plan', token: token);
+      if (status != 200 || json is! Map<String, dynamic> || _uid != uid) return;
+      apply(json);
+      notifyListeners();
+      await _store.write(_name(uid), jsonEncode(json));
+    } on Object catch (e) {
+      debugPrint('plan: not asked now ($e)');
+    }
+  }
+
+  Future<void> _offers() async {
+    if (!enabled) return;
+    try {
+      final j = await api().getJson('/v1/plans') as Map<String, dynamic>;
+      offers = [for (final p in j['plans'] as List) PlanOffer.fromJson(p as Map<String, dynamic>)];
+      final trial = j['trial'] as Map<String, dynamic>?;
+      trialDays = (trial?['days'] as num?)?.toInt() ?? trialDays;
+      trialWords = (trial?['words_day'] as num?)?.toInt() ?? trialWords;
+      notifyListeners();
+    } on Object catch (e) {
+      debugPrint('plans: not asked now ($e)');
+    }
+  }
+
+  /// GET /v1/me/plan's answer.
+  @visibleForTesting
+  void apply(Map<String, dynamic> j) {
+    DateTime? time(Object? s) => s is String ? DateTime.tryParse(s)?.toLocal() : null;
+    final trial = j['trial'] as Map<String, dynamic>? ?? const {};
+    final limits = j['limits'] as Map<String, dynamic>?;
+    final used = j['used'] as Map<String, dynamic>? ?? const {};
+    final left = j['left'] as Map<String, dynamic>?;
+    plan = j['plan'] as String? ?? 'free';
+    ends = time(j['ends']);
+    trialAvailable = trial['available'] == true;
+    trialDaysLeft = (trial['days_left'] as num?)?.toInt() ?? 0;
+    features = {...(j['features'] as List? ?? const []).cast<String>()};
+    wordsDay = (limits?['words_day'] as num?)?.toInt();
+    hoursWeek = (limits?['hours_week'] as num?)?.toDouble();
+    wordsToday = (used['words_today'] as num?)?.toInt() ?? 0;
+    hoursUsed = (used['hours_week'] as num?)?.toDouble() ?? 0;
+    wordsLeft = (left?['words'] as num?)?.toInt();
+    hoursLeft = (left?['hours'] as num?)?.toDouble();
+    resets = time(j['resets']);
+    checkingNow = j['checking_now'] == true;
+    known = true;
+    notifyListeners();
+  }
+
+  /// For the screen pictures: not known again (as before any answer).
+  @visibleForTesting
+  void debugUnknown() {
+    _clear();
+    notifyListeners();
+  }
+
+  /// A checking recitation used [words] and [seconds]: what is left goes down until the server's next answer.
+  void spent(int words, double seconds) {
+    if (words == 0 && seconds == 0) return;
+    if (wordsLeft != null) wordsLeft = (wordsLeft! - words).clamp(0, 1 << 30);
+    if (hoursLeft != null) hoursLeft = (hoursLeft! - seconds / 3600).clamp(0, double.infinity);
+    wordsToday += words;
+    hoursUsed += seconds / 3600;
+    notifyListeners();
+  }
+
+  Future<void> _read(String uid) async {
+    try {
+      final text = await _store.read(_name(uid));
+      if (text != null && _uid == uid && !known) {
+        apply(jsonDecode(text) as Map<String, dynamic>);
+        checkingNow = false; // not known now
+        notifyListeners();
+      }
+    } on Object catch (e) {
+      debugPrint('plan: could not read ($e)');
+    }
+  }
+
+  /// The account [uid] was deleted.
+  Future<void> forget(String uid) async {
+    try {
+      await _store.remove(_name(uid));
+    } on Object catch (e) {
+      debugPrint('plan: $e');
+    }
+  }
+
+  String _name(String uid) => '${safeName(uid)}.json';
+
+  @override
+  void dispose() {
+    account.removeListener(_follow);
+    super.dispose();
+  }
+}

@@ -3,12 +3,14 @@
 // account. Everything else works without one.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
 
 import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../links.dart';
+import '../plan_ui.dart';
 import '../share_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -97,6 +99,15 @@ class AccountScreen extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 22),
+      ListenableBuilder(
+        listenable: context.talqin.subscription,
+        builder: (context, _) => StartCard(
+          icon: Icons.workspace_premium_rounded,
+          title: '${t.subTitle}: ${planName(t, context.talqin.subscription.plan)}',
+          subtitle: t.subPlans,
+          onTap: () => context.push('/plan'),
+        ),
+      ),
       const _Recitations(),
       const SizedBox(height: 16),
       SizedBox(

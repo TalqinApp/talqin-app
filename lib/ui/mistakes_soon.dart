@@ -1,12 +1,18 @@
-// What the reader sees when they ask for mistake checking on a server that cannot do it yet (the production server,
-// until the judging model is hosted).
+// What the reader sees when they ask for mistake checking and the server cannot check now (its judge does not answer,
+// or a server without one). The server is asked again meanwhile: the judge may be back for the next try.
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services.dart';
 import 'theme.dart';
 import 'widgets/sheet.dart';
 
-Future<void> showMistakesSoon(BuildContext context) => showSheet<void>(
+Future<void> showMistakesSoon(BuildContext context) {
+  context.talqin.library.refresh();
+  return _sheet(context);
+}
+
+Future<void> _sheet(BuildContext context) => showSheet<void>(
       context,
       scrollControlled: false,
       builder: (context) {

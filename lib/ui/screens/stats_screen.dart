@@ -10,6 +10,8 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
+import '../../data/subscription.dart';
+import '../plan_ui.dart';
 
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
@@ -23,11 +25,14 @@ class StatsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.statsTitle)),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.activity, s.library]),
+          listenable: Listenable.merge([s.account, s.activity, s.library, s.subscription]),
           builder: (context, _) {
             final index = s.library.index;
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.insights_rounded, title: t.statsTitle, text: t.statsSignIn);
+            }
+            if (isLocked(s, Feature.statistics)) {
+              return LockedPage(icon: Icons.insights_rounded, title: t.statsTitle, text: t.lockedMemorization);
             }
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);
@@ -125,7 +130,7 @@ class StatsSummary extends StatelessWidget {
     final c = context.colors;
     final s = context.talqin;
     return ListenableBuilder(
-      listenable: Listenable.merge([s.account, s.activity]),
+      listenable: Listenable.merge([s.account, s.activity, s.subscription]),
       builder: (context, _) {
         final index = s.library.index;
         if (!s.account.signedIn) {
@@ -136,6 +141,9 @@ class StatsSummary extends StatelessWidget {
               subtitle: t.streakGuestHelp,
               bottom: 0,
               onTap: () => context.push('/account'));
+        }
+        if (isLocked(s, Feature.statistics)) {
+          return LockedCard(icon: Icons.local_fire_department_rounded, title: t.statsTitle, bottom: 0);
         }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
         final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile

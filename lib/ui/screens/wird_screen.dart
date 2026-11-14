@@ -12,6 +12,8 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
+import '../../data/subscription.dart';
+import '../plan_ui.dart';
 import 'stats_screen.dart' show SignInFirst;
 
 /// A time of day (minutes since midnight) as the phone shows it, in Latin digits as the rest of the app: 8:00 PM.
@@ -32,10 +34,13 @@ class WirdScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.wirdTitle)),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.wird, s.activity, s.library]),
+          listenable: Listenable.merge([s.account, s.wird, s.activity, s.library, s.subscription]),
           builder: (context, _) {
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.flag_rounded, title: t.wirdTitle, text: t.homeSignInHelp);
+            }
+            if (isLocked(s, Feature.streaks)) {
+              return LockedPage(icon: Icons.flag_rounded, title: t.wirdTitle, text: t.lockedMemorization);
             }
             final st = s.wird.stats;
             if (st == null) return const SizedBox.shrink();
@@ -294,7 +299,7 @@ class WirdCard extends StatelessWidget {
     final c = context.colors;
     final s = context.talqin;
     return ListenableBuilder(
-      listenable: Listenable.merge([s.account, s.wird, s.activity]),
+      listenable: Listenable.merge([s.account, s.wird, s.activity, s.subscription]),
       builder: (context, _) {
         final g = s.wird.goal, st = s.wird.stats;
         if (!s.account.signedIn) {
@@ -302,6 +307,7 @@ class WirdCard extends StatelessWidget {
           return StartCard(
               icon: Icons.flag_rounded, title: t.wirdPick, subtitle: t.wirdPickHelp, onTap: () => context.push('/account'));
         }
+        if (isLocked(s, Feature.streaks)) return LockedCard(icon: Icons.flag_rounded, title: t.wirdTitle);
         if (st == null) return const SizedBox.shrink();
         final ready = s.activity.statsReady; // a long history being added up: a dot meanwhile
         final day = st.day(st.today);

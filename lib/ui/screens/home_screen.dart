@@ -11,6 +11,7 @@ import '../../services.dart';
 import '../bookmarks_sheet.dart';
 import '../mistakes_soon.dart';
 import '../nudge_sheet.dart';
+import '../plan_ui.dart';
 import '../share_sheet.dart';
 import '../update_sheet.dart';
 import '../theme.dart';
@@ -123,9 +124,12 @@ class _Home extends StatelessWidget {
             icon: Icons.spellcheck_rounded, // the same as the Quran page's mistakes option
             title: t.modeMemorizeTitle,
             help: t.tileMistakesHelp,
-            badge: s.library.mistakes ? null : t.comingSoon,
+            badge: s.library.mistakes ? null : t.notNow,
             wide: true,
-            onTap: () => s.library.mistakes ? context.push('/start/${Mode.memorize.name}') : showMistakesSoon(context),
+            onTap: () async {
+              if (!s.library.mistakes) return showMistakesSoon(context);
+              if (await mayCheck(context) && context.mounted) context.push('/start/${Mode.memorize.name}');
+            },
           ),
         ),
       ],

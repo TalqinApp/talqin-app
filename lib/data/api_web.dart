@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import 'api.dart';
+import 'settings.dart' show appVersion;
 
 class Api {
   final String base; // like https://core.talqin.app
@@ -26,7 +27,7 @@ class Api {
   /// GET a JSON answer as text; null when it still has [etag] (the browser asks with it itself, from its cache).
   Future<Answer?> get(String path, {String? etag, Duration timeout = const Duration(seconds: 20)}) async {
     try {
-      final res = await _http.get(uri(path)).timeout(timeout * 3);
+      final res = await _http.get(uri(path), headers: {appHeader: appVersion}).timeout(timeout * 3);
       if (res.statusCode != 200) throw ApiError('GET $path', res.statusCode);
       final tag = res.headers['etag'];
       if (etag != null && tag == etag) return null;
@@ -44,6 +45,7 @@ class Api {
   Future<(int, Object?)> send(String method, String path, {Object? body, String? token}) async {
     try {
       final req = http.Request(method, uri(path));
+      req.headers[appHeader] = appVersion;
       if (token != null) req.headers['Authorization'] = 'Bearer $token';
       if (body != null) {
         req.headers['Content-Type'] = 'application/json';
@@ -68,6 +70,7 @@ class Api {
       final req = http.MultipartRequest(method, uri(path))
         ..fields.addAll(fields)
         ..files.add(http.MultipartFile.fromBytes(fileField, bytes, filename: filename));
+      req.headers[appHeader] = appVersion;
       if (token != null) req.headers['Authorization'] = 'Bearer $token';
       final res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(minutes: 5)));
       final text = utf8.decode(res.bodyBytes);
@@ -80,6 +83,22 @@ class Api {
       return (res.statusCode, body);
     } on Object catch (e) {
       throw ApiError('$method $path: $e');
+    }
+  }
+
+  /// GET a file as the signed-in reader (a saved mistake's clip): its bytes.
+  Future<Uint8List> bytes(String path, {String? token}) async {
+    try {
+      final res = await _http.get(uri(path), headers: {
+        appHeader: appVersion,
+        if (token != null) 'Authorization': 'Bearer $token',
+      }).timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) throw ApiError('GET $path', res.statusCode);
+      return res.bodyBytes;
+    } on ApiError {
+      rethrow;
+    } on Object catch (e) {
+      throw ApiError('GET $path: $e');
     }
   }
 

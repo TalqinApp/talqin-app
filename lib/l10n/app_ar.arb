@@ -14,8 +14,8 @@
   "tileFindHelp": "اتلُ آيةً ونجد موضعها",
   "tileMistakesHelp": "يكشف أخطاءك في التلاوة",
   "comingSoon": "قريبًا",
-  "mistakesSoonTitle": "كشف الأخطاء قادم قريبًا",
-  "mistakesSoonBody": "يحتاج كشف الأخطاء إلى نموذج كبير يعمل على خادم قوي، ونحن نعمل على توفيره. إلى ذلك الحين يتابع تلقين تلاوتك ويُظهر الكلمات وأنت تقرؤها.",
+  "mistakesSoonTitle": "كشف الأخطاء غير متاح الآن",
+  "mistakesSoonBody": "خادم كشف الأخطاء لا يجيب الآن. تابع تلاوتك بالتتبّع، وحاول بعد قليل.",
   "modeMemorizeTitle": "كشف الأخطاء",
   "modeMemorizeShort": "التسميع",
   "modeMemorizeHelp": "اتلُ من حفظك أو من المصحف: يتبعك النص كلمةً كلمة، وتُلوَّن كل كلمة فيها خطأ.",
@@ -895,5 +895,241 @@
   "nudgeSignInBody": "سجّل الدخول بحساب Google، مجانًا، ليُحفظ تقدّمك: خطط الحفظ والورد والإحصاءات وسلسلة أيامك، وتجدها على كل أجهزتك.",
   "nudgeLater": "لاحقًا",
   "nudgeNoMore": "لا تذكّرني بعد الآن",
-  "shareNoMore": "لا تسألني مرة أخرى"
+  "shareNoMore": "لا تسألني مرة أخرى",
+  "planFree": "المجانية",
+  "planTrial": "التجربة المجانية",
+  "planBasic": "الأساسية",
+  "planMedium": "المتوسطة",
+  "planPro": "الاحترافية",
+  "subTitle": "باقتك",
+  "subPlans": "الباقات",
+  "subNow": "باقتك الآن",
+  "subUntil": "حتى {date}",
+  "@subUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subTrialLeft": "{count, plural, =0{تنتهي تجربتك اليوم} =1{بقي يوم واحد من التجربة} =2{بقي يومان من التجربة} few{بقيت {count} أيام من التجربة} many{بقي {count} يومًا من التجربة} other{بقي {count} يوم من التجربة}}",
+  "@subTrialLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subTrialOffer": "جرّب كشف الأخطاء مجانًا {days} أيام، حوالي {words} كلمة في اليوم. تبدأ التجربة مع أول تلاوة تُكشف أخطاؤها.",
+  "@subTrialOffer": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "words": {
+        "type": "int"
+      }
+    }
+  },
+  "subTrialOver": "انتهت تجربتك المجانية. تابع مع إحدى الباقات.",
+  "subWordsLeft": "{count, plural, =0{لا كلمات باقية اليوم} =1{بقيت كلمة واحدة اليوم} =2{بقيت كلمتان اليوم} few{بقيت {count} كلمات اليوم} many{بقيت {count} كلمة اليوم} other{بقيت {count} كلمة اليوم}}",
+  "@subWordsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subHoursLeft": "بقي {hours} ساعة هذا الأسبوع",
+  "@subHoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "subOf": "من {total}",
+  "@subOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "subNoLimit": "بلا حد",
+  "subResets": "يتجدد {when}",
+  "@subResets": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "subMidnight": "عند منتصف الليل",
+  "subSunday": "يوم الأحد",
+  "subRefresh": "تحديث",
+  "subSignIn": "سجّل الدخول لترى باقتك، وجرّب كشف الأخطاء مجانًا.",
+  "subPrice": "{price} دج / الشهر",
+  "@subPrice": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "subOnWebsite": "تُختار الباقات من موقع talqin.app بحسابك نفسه، ثم اضغط «تحديث» هنا.",
+  "subSubscribe": "اشترك",
+  "subPaySoon": "الدفع متاح قريبًا. للتجربة الآن، اطلب من فريق تلقين أن يمنحك باقة.",
+  "subYours": "باقتك",
+  "subCheckingDown": "كشف الأخطاء لا يعمل الآن، وسيعود قريبًا.",
+  "featFollow": "تتبّع التلاوة",
+  "featMemorization": "خطط الحفظ، وسلسلة الأيام، والإحصائيات",
+  "featWordsDay": "كشف الأخطاء: {count} كلمة في اليوم",
+  "@featWordsDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "featHoursWeek": "كشف الأخطاء: {hours} ساعات في الأسبوع",
+  "@featHoursWeek": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "featVoiceSession": "سماع صوتك عند لمس الكلمة، في التلاوة نفسها",
+  "featVoiceHistory": "سماع أخطائك في التلاوات السابقة",
+  "featMistakeStats": "حفظ أخطائك وإحصائياتها",
+  "featFirst": "الأولوية في قائمة الانتظار",
+  "lockedFrom": "متاح من الباقة {plan}",
+  "@lockedFrom": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "lockedMemorization": "خطط الحفظ وسلسلة الأيام والإحصائيات متاحة من الباقة الأساسية.",
+  "lockedSee": "اطّلع على الباقات",
+  "lockedVoice": "سماع صوتك متاح من الباقة المتوسطة",
+  "notNow": "غير متاح الآن",
+  "lineQueue": "أنت رقم {position} في قائمة الانتظار، حوالي {wait}. التتبّع مستمر، وتُكشف أخطاء ما تتلوه حين يأتي دورك.",
+  "@lineQueue": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "waitSeconds": "{count, plural, =1{ثانية} =2{ثانيتين} few{{count} ثوانٍ} other{{count} ثانية}}",
+  "@waitSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitMinutes": "{count, plural, =1{دقيقة} =2{دقيقتين} few{{count} دقائق} other{{count} دقيقة}}",
+  "@waitMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offBusy": "كشف الأخطاء مزدحم الآن. التتبّع مستمر؛ حاول بعد قليل.",
+  "offFull": "كشف الأخطاء ممتلئ الآن. التتبّع مستمر؛ حاول بعد دقائق.",
+  "offDown": "توقف كشف الأخطاء الآن. التتبّع مستمر.",
+  "offWords": "انتهت كلماتك لهذا اليوم، وتتجدد {when}. التتبّع مستمر.",
+  "@offWords": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "offHours": "انتهت ساعاتك لهذا الأسبوع، وتتجدد {when}. التتبّع مستمر.",
+  "@offHours": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "offPlan": "كشف الأخطاء غير متاح في باقتك. التتبّع مستمر.",
+  "offSignIn": "سجّل الدخول لكشف الأخطاء. التتبّع مستمر.",
+  "leftWordsShort": "بقي {count}",
+  "@leftWordsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftHoursShort": "بقي {hours} س",
+  "@leftHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "needSignIn": "سجّل الدخول لكشف الأخطاء",
+  "needSignInHelp": "بحسابك تجرّب كشف الأخطاء مجانًا {days} أيام.",
+  "@needSignInHelp": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "needPlan": "كشف الأخطاء مع الباقات",
+  "mistakesTitle": "أخطائي",
+  "mistakesEmpty": "لا أخطاء محفوظة بعد. تُحفظ هنا أخطاء تلاواتك {days} يومًا.",
+  "@mistakesEmpty": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mistakesStats": "الإحصائيات",
+  "mistakesHistory": "السجل",
+  "mistakesWords": "أكثر الكلمات خطأً",
+  "mistakesLetters": "أكثر الحروف والحركات خطأً",
+  "mistakesWeeks": "أسبوعًا بأسبوع",
+  "mistakesPer100": "{value} لكل 100 كلمة",
+  "@mistakesPer100": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mistakesTimes": "{count, plural, =1{مرة} =2{مرتان} few{{count} مرات} other{{count} مرة}}",
+  "@mistakesTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mistakesDelete": "حذف كل أخطائي المحفوظة",
+  "mistakesDeleteSure": "تُحذف كل المقاطع المحفوظة نهائيًا.",
+  "mistakesLocked": "حفظ أخطائك وسماعها وإحصائياتها في الباقة الاحترافية.",
+  "mistakesMore": "المزيد",
+  "mistakesWeekOf": "أسبوع {date}",
+  "@mistakesWeekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

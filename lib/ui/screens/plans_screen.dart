@@ -12,6 +12,8 @@ import '../badges.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
+import '../../data/subscription.dart';
+import '../plan_ui.dart';
 import 'lesson_screen.dart';
 import 'new_plan_screen.dart' show PlanHeader;
 import 'ready_plans_screen.dart' show presetTitle;
@@ -40,10 +42,13 @@ class PlansScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.plansTitle)),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.plans, s.activity, s.library]),
+          listenable: Listenable.merge([s.account, s.plans, s.activity, s.library, s.subscription]),
           builder: (context, _) {
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.school_rounded, title: t.plansTitle, text: t.plansSignIn);
+            }
+            if (isLocked(s, Feature.memorization)) {
+              return LockedPage(icon: Icons.school_rounded, title: t.plansTitle, text: t.lockedMemorization);
             }
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
@@ -287,7 +292,7 @@ class PlanCard extends StatelessWidget {
     final c = context.colors;
     final s = context.talqin;
     return ListenableBuilder(
-      listenable: Listenable.merge([s.account, s.plans]),
+      listenable: Listenable.merge([s.account, s.plans, s.subscription]),
       builder: (context, _) {
         if (s.library.index == null) return const SizedBox.shrink();
         if (!s.account.signedIn) {
@@ -295,6 +300,7 @@ class PlanCard extends StatelessWidget {
           return StartCard(
               icon: Icons.school_rounded, title: t.planStart, subtitle: t.planStartHelp, onTap: () => context.push('/account'));
         }
+        if (isLocked(s, Feature.memorization)) return LockedCard(icon: Icons.school_rounded, title: t.plansTitle);
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;
         final due = plans.fold(0, (n, p) => n + p.due(today).length);

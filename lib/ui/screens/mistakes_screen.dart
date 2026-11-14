@@ -1,0 +1,294 @@
+// Pro: the reader's saved mistakes (talqin-api mistakes.py): the statistics (mistakes per 100 words, week by week; the
+// words and the letters or marks mistaken most), then each mistake, newest first, with what was expected and heard,
+// and its clip to hear again. Everything can be deleted.
+import 'package:flutter/material.dart';
+
+import '../../data/subscription.dart';
+import '../../l10n/app_localizations.dart';
+import '../../services.dart';
+import '../plan_ui.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+
+class MistakesScreen extends StatefulWidget {
+  const MistakesScreen({super.key});
+
+  @override
+  State<MistakesScreen> createState() => _MistakesScreenState();
+}
+
+class _MistakesScreenState extends State<MistakesScreen> {
+  final List<Map<String, dynamic>> _items = [];
+  Map<String, dynamic>? _stats;
+  bool _more = false, _loading = true, _failed = false;
+
+  Services get s => context.talqin;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    s.recitation.playback.stop();
+    super.dispose();
+  }
+
+  Future<(int, Object?)> _get(String path) async {
+    final token = await s.account.token();
+    if (token == null) return (401, null);
+    return s.library.api.send('GET', path, token: token);
+  }
+
+  Future<void> _load({bool more = false}) async {
+    if (!mounted || !s.subscription.has(Feature.voiceHistory)) return setState(() => _loading = false);
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final before = more && _items.isNotEmpty ? _items.last['id'] as int : 0;
+      final (status, json) = await _get('/v1/me/mistakes?before=$before');
+      if (status != 200) throw Exception('$status');
+      final j = json as Map<String, dynamic>;
+      if (!more) _items.clear();
+      _items.addAll((j['mistakes'] as List).cast<Map<String, dynamic>>());
+      _more = j['more'] == true;
+      if (!more && s.subscription.has(Feature.mistakeStats)) {
+        final (st, sj) = await _get('/v1/me/mistakes/stats');
+        if (st == 200) _stats = sj as Map<String, dynamic>;
+      }
+    } on Object catch (e) {
+      debugPrint('mistakes: $e');
+      _failed = true;
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _play(int id) async {
+    try {
+      final token = await s.account.token();
+      final bytes = await s.library.api.bytes('/v1/me/mistakes/$id.flac', token: token);
+      await s.recitation.playback.playBytes('mistake-$id', bytes);
+    } on Object catch (e) {
+      debugPrint('mistakes: clip $id: $e');
+    }
+  }
+
+  Future<void> _deleteAll() async {
+    final t = AppLocalizations.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.mistakesDelete),
+        content: Text(t.mistakesDeleteSure),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.mistakesDelete)),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    final token = await s.account.token();
+    if (token == null) return;
+    try {
+      await s.library.api.send('DELETE', '/v1/me/mistakes', token: token);
+    } on Object catch (e) {
+      debugPrint('mistakes: delete: $e');
+    }
+    _stats = null;
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final sub = s.subscription;
+    final pro = sub.has(Feature.voiceHistory);
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(t.mistakesTitle), actions: [
+          if (pro && _items.isNotEmpty)
+            IconButton(tooltip: t.mistakesDelete, onPressed: _deleteAll, icon: const Icon(Icons.delete_outline_rounded)),
+        ]),
+        body: !pro
+            ? LockedPage(icon: Icons.history_rounded, title: t.mistakesTitle, text: t.mistakesLocked)
+            : _loading && _items.isEmpty
+                ? const Center(child: LoadingDot(size: 12))
+                : ListView(
+                    padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+                    children: [
+                      if (_failed) Note(kind: NoteKind.warn, child: Text(t.errorConnect)),
+                      if (_items.isEmpty && !_failed)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 40),
+                          child: Text(t.mistakesEmpty(90),
+                              textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14.5, height: 1.7)),
+                        ),
+                      if (_stats != null && _items.isNotEmpty) ..._statsPart(context, _stats!),
+                      if (_items.isNotEmpty) SectionLabel(t.mistakesHistory),
+                      for (final m in _items) _Mistake(m: m, onPlay: () => _play(m['id'] as int)),
+                      if (_more)
+                        Center(
+                          child: TextButton(onPressed: _loading ? null : () => _load(more: true), child: Text(t.mistakesMore)),
+                        ),
+                    ],
+                  ),
+      ),
+    );
+  }
+
+  List<Widget> _statsPart(BuildContext context, Map<String, dynamic> st) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final index = s.library.index!;
+    final weeks = (st['weeks'] as List).cast<Map<String, dynamic>>().where((w) => w['per_100_words'] != null).toList();
+    final words = (st['words'] as List).cast<Map<String, dynamic>>();
+    final letters = (st['letters'] as List).cast<Map<String, dynamic>>();
+    final most = weeks.fold<double>(1, (m, w) => (w['per_100_words'] as num).toDouble() > m ? (w['per_100_words'] as num).toDouble() : m);
+    return [
+      SectionLabel(t.mistakesStats),
+      if (weeks.isNotEmpty)
+        SoftCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.mistakesWeeks, style: TextStyle(fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 8),
+            for (final w in weeks.reversed.take(8))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [
+                  SizedBox(
+                    width: 92,
+                    child: Text(dayText(context, DateTime.parse(w['week'] as String)),
+                        style: TextStyle(fontSize: 12.5, color: c.soft)),
+                  ),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                          value: (w['per_100_words'] as num) / most,
+                          minHeight: 8,
+                          backgroundColor: c.primarySoft,
+                          color: c.danger),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(t.mistakesPer100('${w['per_100_words']}'), style: TextStyle(fontSize: 12, color: c.soft)),
+                ]),
+              ),
+          ]),
+        ),
+      if (words.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        SoftCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.mistakesWords, style: TextStyle(fontWeight: FontWeight.w700, color: c.text)),
+            for (final w in words.take(8))
+              Row(children: [
+                Expanded(
+                  child: Text(index.q.text[w['word'] as int],
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(fontFamily: quranFont, fontSize: 24, height: 1.9, color: c.quranText)),
+                ),
+                Text(
+                    '${context.surahName(index.q.sura[w['word'] as int])} ${index.q.ayah[w['word'] as int]} · '
+                    '${t.mistakesTimes(w['count'] as int)}',
+                    style: TextStyle(fontSize: 12.5, color: c.soft)),
+              ]),
+          ]),
+        ),
+      ],
+      if (letters.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        SoftCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.mistakesLetters, style: TextStyle(fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final l in letters)
+                Pill(
+                  background: c.dangerBg,
+                  foreground: c.dangerText,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  child: Text('${_shown(l['letter'] as String)}  ${l['count']}',
+                      textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 18)),
+                ),
+            ]),
+          ]),
+        ),
+      ],
+    ];
+  }
+
+  /// A mark alone on the line it sits on (ـَ), a letter as it is.
+  static String _shown(String ch) {
+    final code = ch.codeUnitAt(0);
+    final mark = (code >= 0x064B && code <= 0x065F) || code == 0x0670 || (code >= 0x06D6 && code <= 0x06ED);
+    return mark ? 'ـ$ch' : ch;
+  }
+}
+
+/// One saved mistake: the word, its kind, what was expected and heard, when, and its clip.
+class _Mistake extends StatelessWidget {
+  final Map<String, dynamic> m;
+  final VoidCallback onPlay;
+  const _Mistake({required this.m, required this.onPlay});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final index = s.library.index!;
+    final w = m['word'] as int;
+    final at = DateTime.tryParse(m['at'] as String? ?? '')?.toLocal();
+    final kind = m['verdict'] == 'letter' ? t.verdictLetter : t.verdictTashkeel;
+    final when = at == null ? '' : dayText(context, at, time: true);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SoftCard(
+        padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Text(w < index.length ? index.q.text[w] : '',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.8, color: c.quranText)),
+                const SizedBox(width: 10),
+                Pill(
+                    background: c.dangerBg,
+                    foreground: c.dangerText,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    child: Text(kind, style: const TextStyle(fontSize: 12))),
+              ]),
+              Text('${m['expected'] ?? ''}  ←  ${m['heard'] ?? ''}',
+                  textDirection: TextDirection.rtl, style: TextStyle(fontSize: 15, color: c.text)),
+              Text(
+                  '${w < index.length ? '${context.surahName(index.q.sura[w])} ${index.q.ayah[w]} · ' : ''}$when',
+                  style: TextStyle(fontSize: 12, color: c.soft)),
+            ]),
+          ),
+          ListenableBuilder(
+            listenable: s.recitation.playback,
+            builder: (context, _) {
+              final playing = s.recitation.playback.key == 'mistake-${m['id']}';
+              return IconButton.filledTonal(
+                tooltip: t.playWord,
+                onPressed: playing ? s.recitation.playback.stop : onPlay,
+                icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+              );
+            },
+          ),
+        ]),
+      ),
+    );
+  }
+}
