@@ -7,6 +7,7 @@ import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../plan_ui.dart';
+import '../report_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -249,7 +250,9 @@ class _Mistake extends StatelessWidget {
     final index = s.library.index!;
     final w = m['word'] as int;
     final at = DateTime.tryParse(m['at'] as String? ?? '')?.toLocal();
-    final kind = m['verdict'] == 'letter' ? t.verdictLetter : t.verdictTashkeel;
+    // a mistake (red), or unsure (orange: kept too, with the kind it may be)
+    final unsure = m['verdict'] == 'unsure';
+    final kind = switch (m['verdict']) { 'letter' => t.verdictLetter, 'tashkeel' => t.verdictTashkeel, _ => t.verdictUnsure };
     final when = at == null ? '' : dayText(context, at, time: true);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -264,8 +267,8 @@ class _Mistake extends StatelessWidget {
                     style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.8, color: c.quranText)),
                 const SizedBox(width: 10),
                 Pill(
-                    background: c.dangerBg,
-                    foreground: c.dangerText,
+                    background: unsure ? c.unsureBg : c.dangerBg,
+                    foreground: unsure ? c.unsureText : c.dangerText,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     child: Text(kind, style: const TextStyle(fontSize: 12))),
               ]),
@@ -274,6 +277,24 @@ class _Mistake extends StatelessWidget {
               Text(
                   '${w < index.length ? '${context.surahName(index.q.sura[w])} ${index.q.ayah[w]} · ' : ''}$when',
                   style: TextStyle(fontSize: 12, color: c.soft)),
+              // judged wrong, the reader thinks: reported with its clip (the server has it) and what the judge said
+              ReportButton(
+                reportKey: 'm:${m['id']}',
+                text: w < index.length ? index.q.text[w] : '',
+                data: {
+                  'word': w,
+                  'verdict': m['verdict'],
+                  'kind': m['kind'],
+                  'expected': m['expected'],
+                  'heard': m['heard'],
+                  'mistake': m['id'],
+                  'details': {
+                    'at': m['at'],
+                    'source': 'saved',
+                    if (w < index.length) 'where': '${index.q.sura[w]}:${index.q.ayah[w]}',
+                  },
+                },
+              ),
             ]),
           ),
           ListenableBuilder(

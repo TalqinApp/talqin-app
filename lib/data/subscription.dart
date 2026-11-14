@@ -36,6 +36,24 @@ class PlanOffer {
       (j['words_day'] as num?)?.toInt(), (j['hours_week'] as num?)?.toDouble(), (j['features'] as List).cast<String>());
 }
 
+/// What paying for a plan now costs the reader and gives (GET /v1/billing/quotes): [kind] new (from now), extend (the
+/// same plan: 30 days more after), upgrade (a higher plan: from now, [credit] dinars of the unused days off the price),
+/// later (a lower plan: after the higher one).
+class Quote {
+  final String plan, kind;
+  final int price, credit;
+  final DateTime? starts, ends;
+  const Quote(this.plan, this.kind, this.price, this.credit, this.starts, this.ends);
+
+  factory Quote.fromJson(Map<String, dynamic> j) => Quote(
+      j['plan'] as String,
+      j['kind'] as String? ?? 'new',
+      (j['price'] as num?)?.toInt() ?? 0,
+      (j['credit'] as num?)?.toInt() ?? 0,
+      DateTime.tryParse(j['starts'] as String? ?? '')?.toLocal(),
+      DateTime.tryParse(j['ends'] as String? ?? '')?.toLocal());
+}
+
 /// What the plans are when the server cannot be asked yet (the same as its settings).
 const defaultOffers = [
   PlanOffer('basic', 300, 100, null, [Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking]),
@@ -69,6 +87,7 @@ class Subscription extends ChangeNotifier {
   bool checkingNow = false; // the judge answers now
   bool known = false; // an answer came (now, or kept from before)
   List<PlanOffer> offers = defaultOffers;
+  Map<String, Quote> quotes = {}; // each plan's price for this reader now (signed in)
   int trialDays = 7;
   int? trialWords = 100;
 
@@ -100,6 +119,7 @@ class Subscription extends ChangeNotifier {
   }
 
   void _clear() {
+    quotes = {};
     plan = 'free';
     ends = null;
     trialAvailable = false;
@@ -129,6 +149,13 @@ class Subscription extends ChangeNotifier {
       apply(json);
       notifyListeners();
       await _store.write(_name(uid), jsonEncode(json));
+      final (qs, qj) = await api().send('GET', '/v1/billing/quotes', token: token);
+      if (qs == 200 && qj is Map<String, dynamic> && _uid == uid) {
+        quotes = {
+          for (final q in (qj['quotes'] as List? ?? const []).cast<Map<String, dynamic>>()) q['plan'] as String: Quote.fromJson(q),
+        };
+        notifyListeners();
+      }
     } on Object catch (e) {
       debugPrint('plan: not asked now ($e)');
     }

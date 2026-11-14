@@ -12,7 +12,7 @@ import 'reciters.dart';
 /// The API's address unless the reader changes it in the settings: the production server, or
 /// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
 /// `adb reverse tcp:8000 tcp:8000`).
-const appVersion = '1.3.0'; // as pubspec.yaml
+const appVersion = '1.3.1'; // as pubspec.yaml
 
 const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://core.talqin.app');
 
@@ -85,6 +85,23 @@ class Settings extends ChangeNotifier {
 
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
+
+  /// Whether the reader's plan could check mistakes, as last known (null: never known): checking turns on or off with
+  /// it, at each change only (the reader's own choice in between stays). services.dart.
+  bool? get checkByPlan => _p.getBool('checkByPlan');
+  set checkByPlan(bool? v) => v == null ? _p.remove('checkByPlan') : _set('checkByPlan', v);
+
+  /// The words already reported (a recitation's word `recitation:word`, a saved mistake `m:id`): once each.
+  Set<String> get reported => {...?_p.getStringList('reported')};
+  void addReported(String key) {
+    final all = [...?_p.getStringList('reported'), key];
+    _p.setStringList('reported', all.length > 500 ? all.sublist(all.length - 500) : all);
+    notifyListeners();
+  }
+
+  /// Asked before a new recitation clears the last one's result (unless the reader said not to ask again).
+  bool get askBeforeNew => _p.getBool('askBeforeNew') ?? true;
+  set askBeforeNew(bool v) => _set('askBeforeNew', v);
 
   /// The reciter to listen to on the Quran page (reciters.dart).
   String get reciter => _p.getString('reciter') ?? reciters.first.id;

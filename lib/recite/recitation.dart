@@ -109,6 +109,8 @@ class Recitation extends ChangeNotifier {
   // message; told what a checking recitation used at its end (the plan's words and hours left).
   Future<Map<String, Object?>> Function()? whoAmI;
   void Function(int words, double seconds)? onChecked;
+  void Function()? onLimit; // the plan's words or hours ran out (the server said so)
+  bool checkOffHidden = false; // its note closed by the reader (checking stays off for this recitation)
   (int, int)? queue; // waiting for a place at the judge: (place in line, about how many seconds)
   CheckOff? checkOff; // no longer checked: following on, and why
   int judgedWords = 0; // in this recitation: words given a verdict...
@@ -146,6 +148,9 @@ class Recitation extends ChangeNotifier {
   }
 
   bool get busy => status != Status.idle;
+
+  /// This recitation's id (when its microphone opened), for what is reported of its words.
+  String? get id => _began?.millisecondsSinceEpoch.toString();
   int? get current => marker.value.current;
 
   void _haptic(Buzz b) {
@@ -153,6 +158,19 @@ class Recitation extends ChangeNotifier {
   }
 
   void _moveTo(int w) => marker.value = Marker(w, marker.value.next);
+
+  /// Words [w0]..[w1] are only a basmala, of a surah that does not start on the page the reader is on: a basmala
+  /// said in a surah (or before another one, elsewhere) is not a place to go to. On the same page it is: the reader
+  /// starts the surah there.
+  bool _basmalaAway(int w0, int w1) {
+    final index = library.index;
+    if (index == null || w0 < 0 || w1 >= index.length) return false;
+    for (var w = w0; w <= w1; w++) {
+      if (index.q.ayah[w] != 0) return false;
+    }
+    final at = marker.value.current ?? startedAt;
+    return at == null || index.pageOf(at.clamp(0, index.length - 1)) != index.pageOf(w0);
+  }
 
   /// What the words look like changed (verdicts, words said): the screen is told at most every 50 ms.
   void _changed() {
@@ -175,6 +193,8 @@ class Recitation extends ChangeNotifier {
     switch (msg) {
       case Interim():
         if (fromServer && _onDevice) return;
+        final heardAt = msg.said ?? (msg.word != null ? (msg.word!, msg.word!) : null);
+        if (heardAt != null && _basmalaAway(heardAt.$1, heardAt.$2)) return; // a basmala said where the reader is
         final hadPlace = found != null;
         _sureAt ??= marker.value;
         // what was heard (or a guess as the voice comes back): the marker goes there if it holds, and the words said
@@ -225,6 +245,13 @@ class Recitation extends ChangeNotifier {
         if (w0 == null || w1 == null || words == null) {
           _steady.ended();
           if ((msg.candidates?.isNotEmpty ?? false) && !judged) candidates = msg.candidates!;
+          _changed();
+          return;
+        }
+        if (_basmalaAway(w0, w1)) {
+          // a basmala said where the reader is (in a surah, or before one on another page): not a place; the marker
+          // stays, and the ayah said next places it
+          _steady.ended();
           _changed();
           return;
         }
@@ -344,6 +371,8 @@ class Recitation extends ChangeNotifier {
   void _toFollowing(String why, String? resets) {
     queue = null;
     checkOff = CheckOff(why, resets == null ? null : DateTime.tryParse(resets)?.toLocal());
+    checkOffHidden = false;
+    if (why == 'limit') onLimit?.call();
     if (status == Status.finishing) {
       _finished(); // stopped while waiting in line: nothing more comes
       return;
@@ -533,6 +562,7 @@ class Recitation extends ChangeNotifier {
       _earFrom = 0;
       queue = null;
       checkOff = null;
+      checkOffHidden = false;
       judgedWords = 0;
       sentS = 0;
       _checkedTold = false;
@@ -591,8 +621,7 @@ class Recitation extends ChangeNotifier {
 
   void _stopMic() {
     mic.stop();
-    voice.value = 0;
-    WakelockPlus.disable();
+    voice.value = 0; // (the screen stays on: the whole app keeps it on, services.dart)
   }
 
   /// A block's loudness, 0 to 1: -55 dB (a quiet room) to -20 dB (a voice near the phone), in steps of 0.05.
@@ -770,8 +799,15 @@ class Recitation extends ChangeNotifier {
   /// For the screen tests: the recitation's state, as if reciting.
   @visibleForTesting
   void debugState(Status s, [Tracking? who]) {
+    if (s == Status.mic) _began ??= DateTime(2026, 11, 14, 10); // a recitation's id
     status = s;
     tracking = who;
+    notifyListeners();
+  }
+
+  /// Why checking stopped was read: its note goes (checking stays off for this recitation).
+  void hideCheckOff() {
+    checkOffHidden = true;
     notifyListeners();
   }
 

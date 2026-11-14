@@ -91,22 +91,31 @@ class AccountScreen extends StatelessWidget {
         Text(a.email!, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 13.5, color: c.soft)),
       const SizedBox(height: 10),
       Center(
-        child: Pill(
-          background: c.primarySoft,
-          foreground: c.primaryText,
-          leading: const Icon(Icons.verified_user_rounded),
-          child: Text(t.accountSignedInWith, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+        child: ListenableBuilder(
+          listenable: context.talqin.subscription,
+          builder: (context, _) => Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+            Pill(
+              background: c.primarySoft,
+              foreground: c.primaryText,
+              leading: const Icon(Icons.verified_user_rounded),
+              child: Text(t.accountSignedInWith, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+            ),
+            PlanBadge(plan: context.talqin.subscription.plan), // nothing for Free
+          ]),
         ),
       ),
       const SizedBox(height: 22),
       ListenableBuilder(
         listenable: context.talqin.subscription,
-        builder: (context, _) => StartCard(
-          icon: Icons.workspace_premium_rounded,
-          title: '${t.subTitle}: ${planName(t, context.talqin.subscription.plan)}',
-          subtitle: t.subPlans,
-          onTap: () => context.push('/plan'),
-        ),
+        builder: (context, _) {
+          final plan = context.talqin.subscription.plan;
+          return StartCard(
+            icon: planLook(plan)?.$2 ?? Icons.workspace_premium_rounded,
+            title: planLook(plan) == null ? t.subPlans : '${t.subTitle}: ${planName(t, plan)}',
+            subtitle: planLook(plan) == null ? t.lockedSee : t.subPlans,
+            onTap: () => context.push('/plan'),
+          );
+        },
       ),
       const _Recitations(),
       const SizedBox(height: 16),

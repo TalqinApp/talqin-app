@@ -22,6 +22,7 @@ import 'package:talqin/data/api.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
+import 'package:talqin/data/subscription.dart';
 import 'package:talqin/data/updates.dart';
 import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
@@ -673,7 +674,7 @@ void main() {
           stars: 2,
           points: 35,
           badges: ['first_lesson'],
-          note: AppLocalizations.of(tester.element(find.byType(Scaffold).last)).lessonNoMistakes); // as a lesson does
+          note: AppLocalizations.of(tester.element(find.byType(Scaffold).last)).lessonClean); // as a lesson does
       await tester.pump(const Duration(milliseconds: 1500));
       await take('13g_celebrate_$tag');
       Navigator.of(tester.element(find.byType(Dialog))).pop();
@@ -732,6 +733,92 @@ void main() {
       s.recitation.debugState(Status.idle);
       s.recitation.debugToServer = false;
       s.recitation.clear();
+      // a Pro reader's mistake: its sheet (a close button; "report this verdict"), and the report's form
+      sub.apply({
+        'plan': 'pro',
+        'ends': today.add(const Duration(days: 20)).toIso8601String(),
+        'features': ['memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
+        'limits': {'hours_week': 12.0},
+        'left': {'hours': 11.0},
+        'checking_now': true,
+      });
+      s.recitation.debugToServer = true;
+      s.recitation.debugState(Status.mic, Tracking.device);
+      final a2 = index.firstWord(2, 2)!;
+      s.recitation.debugTake(Message.fromJson({
+        'type': 'piece', 't0': 0.0, 't1': 2.0, 'w0': a2, 'w1': a2 + 1,
+        'words': [
+          {'w': a2, 'v': 'ok', 't0': 0.1, 't1': 0.8},
+          {'w': a2 + 1, 'v': 'letter', 'kind': 'letter', 'exp': index.q.text[a2 + 1], 'got': 'ٱلْكِتَٰبَ', 'conf': 72, 't0': 0.9, 't1': 1.6},
+        ],
+      })!);
+      final v = s.recitation.verdicts[a2 + 1]!;
+      final nav2 = router.routerDelegate.navigatorKey;
+      showWordSheet(nav2.currentContext!, s.recitation, WordOf(v, index.q.text[a2 + 1]));
+      await take('15f_word_report_$tag');
+      await tester.tap(find.text(lang == 'ar' ? 'الإبلاغ عن هذا الحكم' : 'Report this verdict').last);
+      await take('15g_report_form_$tag');
+      nav2.currentState!.pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      nav2.currentState!.pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      s.recitation.mode = Mode.follow; // ended without its result sheet (not this picture's)
+      s.recitation.debugState(Status.idle);
+      s.recitation.debugToServer = false;
+      s.recitation.clear();
+      await tester.pump(const Duration(milliseconds: 500));
+      // a review recited from memory with mistakes checked (Pro): the option in the dock, then the verdicts on the
+      // text (a tashkeel mistake, an unsure word)
+      s.settings.checkMistakes = true;
+      router.go('/plans/${plan.id}/review/1');
+      await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
+      }
+      await take('15i_review_option_$tag');
+      await tester.tap(find.byType(MicButton));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no server here
+      await tester.pump(const Duration(milliseconds: 500));
+      s.recitation.dismissError();
+      s.recitation.debugToServer = true;
+      s.recitation.debugState(Status.mic, Tracking.device);
+      final r1 = index.firstWord(plan.lessons[1].sura, 1)!;
+      s.recitation.debugTake(Message.fromJson({
+        'type': 'piece', 't0': 0.0, 't1': 3.0, 'w0': r1, 'w1': r1 + 3,
+        'words': [
+          {'w': r1, 'v': 'ok', 't0': 0.1, 't1': 0.6},
+          {'w': r1 + 1, 'v': 'tashkeel', 'kind': 'tashkeel', 'exp': index.q.text[r1 + 1], 'got': 'هُوِ', 't0': 0.7, 't1': 1.2},
+          {'w': r1 + 2, 'v': 'ok', 't0': 1.3, 't1': 1.9},
+          {'w': r1 + 3, 'v': 'unsure', 'kind': 'letter', 'exp': index.q.text[r1 + 3], 'got': 'أَحَدُ', 't0': 2.0, 't1': 2.6},
+        ],
+      })!);
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('15j_review_mistakes_$tag');
+      s.recitation.mode = Mode.follow;
+      s.recitation.debugState(Status.idle);
+      s.recitation.debugToServer = false;
+      s.recitation.clear();
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      // the plan page of a Basic reader: Medium and Pro as upgrades, the unused days off their price
+      sub.quotes = {
+        'basic': Quote('basic', 'extend', 300, 0, null, null),
+        'medium': Quote('medium', 'upgrade', 600, 150, null, null),
+        'pro': Quote('pro', 'upgrade', 700, 150, null, null),
+      };
+      sub.apply({
+        'plan': 'basic',
+        'ends': today.add(const Duration(days: 15)).toIso8601String(),
+        'features': ['memorization', 'streaks', 'statistics', 'checking'],
+        'limits': {'words_day': 100},
+        'left': {'words': 80},
+        'resets': midnight,
+        'checking_now': true,
+      });
+      router.go('/plan');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.dragFrom(const Offset(180, 600), const Offset(0, -420)); // down to the upgrades
+      await take('15h_plan_upgrade_$tag');
       sub.debugUnknown();
 
       s.account.debugProfile = null;

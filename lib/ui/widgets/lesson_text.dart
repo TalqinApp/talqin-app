@@ -1,5 +1,6 @@
 // A lesson's ayahs in the Mushaf's font, each word shown as the step wants it: plain, heard, hidden (its place kept,
-// so the lines never move), peeked at, skipped (left out of what was recited: in red); each ayah's end with its
+// so the lines never move), peeked at, skipped (left out of what was recited: in red), judged a mistake (its tashkeel,
+// a letter, or unsure: coloured as on the Quran page; a tap shows it); each ayah's end with its
 // number. The marker is a green box behind the text, as on the Quran page: on the word the reciter reads (listening),
 // or where the reader is (reciting, the text hidden or not, a repeat too); a guess as the voice comes back is a soft
 // box with a dashed edge. It goes to the word at once (nothing moves for nothing).
@@ -12,7 +13,7 @@ import '../../data/plans.dart';
 import '../theme.dart';
 import 'common.dart';
 
-enum WordLook { plain, heard, hidden, peeked, skipped }
+enum WordLook { plain, heard, hidden, peeked, skipped, tashkeel, letter, unsure }
 
 /// The first and last word of [l] in the Mushaf text.
 (int, int) lessonWords(QuranIndex index, Lesson l) {
@@ -32,9 +33,17 @@ class LessonText extends StatefulWidget {
   final int? marker; // the word the marker is on (null: none)
   final bool guess; // ...a guess, until the model hears it
   final void Function(int w)? onTap; // a hidden word tapped (to peek)
+  final void Function(int w)? onWord; // a word shown tapped (its verdict)
 
   const LessonText(
-      {super.key, required this.index, required this.lesson, required this.look, this.marker, this.guess = false, this.onTap});
+      {super.key,
+      required this.index,
+      required this.lesson,
+      required this.look,
+      this.marker,
+      this.guess = false,
+      this.onTap,
+      this.onWord});
 
   @override
   State<LessonText> createState() => _LessonTextState();
@@ -88,10 +97,15 @@ class _LessonTextState extends State<LessonText> {
               WordLook.peeked => c.unsureText,
               WordLook.skipped => c.missingText,
               WordLook.plain => c.quranText,
+              WordLook.tashkeel => c.tashkeelText,
+              WordLook.letter => c.letterText,
+              WordLook.unsure => c.unsureText,
             },
           ));
       children.add(GestureDetector(
-        onTap: l == WordLook.hidden && widget.onTap != null ? () => widget.onTap!(w) : null,
+        onTap: l == WordLook.hidden
+            ? (widget.onTap == null ? null : () => widget.onTap!(w))
+            : (widget.onWord == null ? null : () => widget.onWord!(w)),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Container(
@@ -104,6 +118,9 @@ class _LessonTextState extends State<LessonText> {
                   : switch (l) {
                       WordLook.hidden => c.hiddenBg,
                       WordLook.skipped => c.missingBg,
+                      WordLook.tashkeel => c.tashkeelBg,
+                      WordLook.letter => c.letterBg,
+                      WordLook.unsure => c.unsureBg,
                       _ => null,
                     },
               borderRadius: BorderRadius.circular(8),

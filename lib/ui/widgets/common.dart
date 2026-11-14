@@ -408,6 +408,61 @@ class StartCard extends StatelessWidget {
   }
 }
 
+/// A dashboard tile, two to a row: what it shows at the top (an icon, or a ring), its title and a line or two; a lock
+/// in the corner when the reader's plan does not open it.
+class DashTile extends StatelessWidget {
+  final Widget leading;
+  final String title;
+  final Widget subtitle;
+  final VoidCallback onTap;
+  final bool locked;
+  const DashTile(
+      {super.key, required this.leading, required this.title, required this.subtitle, required this.onTap, this.locked = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SoftCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          leading,
+          const Spacer(),
+          if (locked) Icon(Icons.lock_rounded, size: 17, color: c.faint),
+        ]),
+        const SizedBox(height: 12),
+        Text(title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: locked ? c.soft : c.text, height: 1.35)),
+        const SizedBox(height: 3),
+        DefaultTextStyle.merge(style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5), child: subtitle),
+      ]),
+    );
+  }
+}
+
+/// A tile's icon in its rounded square (grey when locked).
+class TileIcon extends StatelessWidget {
+  final IconData icon;
+  final bool locked;
+  final Color? background, color;
+  const TileIcon(this.icon, {super.key, this.locked = false, this.background, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+          color: locked ? c.cardHigh : background ?? c.primarySoft, borderRadius: BorderRadius.circular(15)),
+      child: Icon(icon, color: locked ? c.faint : color ?? c.primary, size: 24),
+    );
+  }
+}
+
 /// A list ([builder], with its controller) that shows, while more of it is below, a fade at its bottom and a round
 /// arrow that scrolls on: the reader sees there is more.
 class MoreBelow extends StatefulWidget {
@@ -435,7 +490,8 @@ class _MoreBelowState extends State<MoreBelow> {
   }
 
   void _check() {
-    if (!mounted || !_scroll.hasClients) return;
+    // not laid out yet (a page built under another one): asked again when it scrolls
+    if (!mounted || !_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     final more = _scroll.position.extentAfter > 24;
     if (more != _more) setState(() => _more = more);
   }
@@ -494,5 +550,81 @@ class _MoreBelowState extends State<MoreBelow> {
         ],
       ]),
     );
+  }
+}
+
+/// An option of a dock (check mistakes, hide the text): a round icon and its name, highlighted when on.
+class DockOption extends StatelessWidget {
+  final IconData icon;
+  final String label, tooltip;
+  final bool on;
+  final VoidCallback? onTap; // null: cannot change now
+  final (String, VoidCallback)? badge; // a small amber "!" on its corner, and what it opens (even while reciting)
+  const DockOption(
+      {super.key,
+      required this.icon, required this.label, required this.tooltip, required this.on, required this.onTap, this.badge});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final option = Semantics(
+      toggled: on,
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Opacity(
+          opacity: onTap == null ? 0.45 : 1,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: on ? c.primarySoft : c.cardHigh,
+                    border: Border.all(color: on ? c.primary : c.line, width: on ? 1.5 : 1),
+                  ),
+                  child: Icon(icon, size: 18, color: on ? c.primary : c.soft),
+                ),
+                const SizedBox(height: 2),
+                Text(label,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.soft)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+    final b = badge;
+    if (b == null) return option;
+    return Stack(clipBehavior: Clip.none, children: [
+      option,
+      PositionedDirectional(
+        top: -4,
+        end: -6,
+        child: Tooltip(
+          message: b.$1,
+          child: InkResponse(
+            onTap: b.$2,
+            radius: 18,
+            child: Padding(
+              padding: const EdgeInsets.all(4), // a larger place to tap than the badge
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                    color: c.warnBg, shape: BoxShape.circle, border: Border.all(color: c.warnIcon, width: 1.2)),
+                child: Icon(Icons.priority_high_rounded, size: 12, color: c.warnIcon),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
   }
 }

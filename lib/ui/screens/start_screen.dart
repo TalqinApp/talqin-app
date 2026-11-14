@@ -1,5 +1,5 @@
-// Where to start: found from the recitation, a surah (from its first ayah) or a page; the search's microphone finds
-// an ayah by reciting it.
+// Where to start: a surah (from its first ayah) or a page; the search's microphone finds an ayah by reciting it (the
+// find page). Reciting to have the place found is the find page's, not this one's: here the reader picks a place.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,11 +31,11 @@ class StartScreen extends StatefulWidget {
 class _StartScreenState extends State<StartScreen> {
   String _query = '';
 
-  /// To the Quran page at that word (null: found from the recitation), with the card's option.
-  void _go(int? word) {
+  /// To the Quran page at that word, with the card's option.
+  void _go(int word) {
     final mode = widget.mode;
     if (mode != null) context.talqin.settings.checkMistakes = mode == Mode.memorize;
-    context.go(quranAddress(word: word, auto: word == null));
+    context.go(quranAddress(word: word));
   }
 
   @override
@@ -69,33 +69,6 @@ class _StartScreenState extends State<StartScreen> {
         body: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
-            if (widget.mode != null)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              sliver: SliverToBoxAdapter(
-                child: SoftCard(
-                  onTap: () => _go(null),
-                  borderColor: c.primary.withValues(alpha: 0.35),
-                  child: Row(children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(15)),
-                      child: Icon(Icons.auto_awesome_rounded, color: c.primary),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(t.startAuto, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text)),
-                        const SizedBox(height: 2),
-                        Text(t.startAutoHelp, style: TextStyle(fontSize: 13, color: c.soft)),
-                      ]),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: c.faint),
-                  ]),
-                ),
-              ),
-            ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               sliver: SliverToBoxAdapter(
@@ -105,10 +78,10 @@ class _StartScreenState extends State<StartScreen> {
                   decoration: InputDecoration(
                     hintText: t.searchHint,
                     prefixIcon: const Icon(Icons.search_rounded),
-                    // or find it by reciting it (with a card's option: found from the recitation, as the card above)
+                    // or find it by reciting it (the find page)
                     suffixIcon: IconButton(
                       tooltip: t.modeFindTitle,
-                      onPressed: () => widget.mode != null ? _go(null) : context.push('/find?mic=1'),
+                      onPressed: () => context.push('/find?mic=1'),
                       icon: Icon(Icons.mic_rounded, color: c.primary),
                     ),
                   ),
@@ -131,7 +104,7 @@ class _StartScreenState extends State<StartScreen> {
                 itemCount: surahs.length,
                 itemBuilder: (context, i) => _SurahRow(
                   sura: surahs[i],
-                  onTap: () => _go(index.startWord(surahs[i], 1)), // from its first ayah
+                  onTap: () => _go(index.startWord(surahs[i], 1) ?? index.firstWord(surahs[i], 1)!), // from its first ayah
                 ),
               ),
             ),

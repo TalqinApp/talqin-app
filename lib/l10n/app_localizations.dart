@@ -1073,13 +1073,13 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesOnHint.
   ///
   /// In ar, this message translates to:
-  /// **'كشف الأخطاء مفعّل: يحتاج إلى الخادم'**
+  /// **'كشف الأخطاء مفعّل'**
   String get mistakesOnHint;
 
   /// No description provided for @mistakesOffHint.
   ///
   /// In ar, this message translates to:
-  /// **'كشف الأخطاء متوقف: تتبّع فقط، دون خادم'**
+  /// **'كشف الأخطاء متوقف: تتبّع فقط'**
   String get mistakesOffHint;
 
   /// No description provided for @memorizeTapHint.
@@ -2408,12 +2408,6 @@ abstract class AppLocalizations {
   /// **'روايات أخرى قادمة إن شاء الله'**
   String get moreRiwayatSoon;
 
-  /// No description provided for @lessonNoMistakes.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يكشف تلقين أخطاءك هنا بعد، بل يتابع موضعك فقط. قريبًا إن شاء الله.'**
-  String get lessonNoMistakes;
-
   /// No description provided for @updateTitle.
   ///
   /// In ar, this message translates to:
@@ -3223,6 +3217,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أسبوع {date}'**
   String mistakesWeekOf(String date);
+
+  /// No description provided for @mistakesNeedInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء مفعّل، ويحتاج إلى الإنترنت: اتصل بالإنترنت لتكشف أخطاءك'**
+  String get mistakesNeedInternet;
+
+  /// No description provided for @quotaLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه كشف الأخطاء: {left}'**
+  String quotaLow(String left);
+
+  /// No description provided for @newTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة جديدة؟'**
+  String get newTitle;
+
+  /// No description provided for @newBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُمحى نتيجة التلاوة السابقة من هذه الصفحة. هل اطّلعت عليها؟'**
+  String get newBody;
+
+  /// No description provided for @newProSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاؤك محفوظة في «أخطائي»، ويمكنك مراجعتها لاحقًا.'**
+  String get newProSaved;
+
+  /// No description provided for @newStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة جديدة'**
+  String get newStart;
+
+  /// No description provided for @mistakesCardHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاؤك المحفوظة وإحصائياتها'**
+  String get mistakesCardHelp;
+
+  /// No description provided for @lessonNotChecked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُكشف الأخطاء في هذا التسميع: فعّل «الأخطاء» وأنت تسمّع إن كانت باقتك تشمله.'**
+  String get lessonNotChecked;
+
+  /// No description provided for @lessonClean.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعت بلا أخطاء، ما شاء الله.'**
+  String get lessonClean;
+
+  /// No description provided for @lessonMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{خطأ واحد في هذا التسميع: تراه ملوّنًا في النص.} =2{خطآن في هذا التسميع: تراهما ملوّنين في النص.} few{{count} أخطاء في هذا التسميع: تراها ملوّنة في النص.} other{{count} خطأً في هذا التسميع: تراها ملوّنة في النص.}}'**
+  String lessonMistakes(int count);
+
+  /// No description provided for @reportThis.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن هذا الحكم'**
+  String get reportThis;
+
+  /// No description provided for @reportDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُبلغ عنه'**
+  String get reportDone;
+
+  /// No description provided for @reportWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الذي حدث؟'**
+  String get reportWhy;
+
+  /// No description provided for @reportHeardWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأتها صحيحة لكنه سمعها خطأً'**
+  String get reportHeardWrong;
+
+  /// No description provided for @reportWaqf.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يراعِ الوقف (أو الوصل)'**
+  String get reportWaqf;
+
+  /// No description provided for @reportAnotherWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأتها بوجه صحيح آخر في رواية ورش'**
+  String get reportAnotherWay;
+
+  /// No description provided for @reportWrongWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'حكم على كلمة غير التي قرأتها'**
+  String get reportWrongWord;
+
+  /// No description provided for @reportNoise.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان هناك ضجيج أو انقطاع في الصوت'**
+  String get reportNoise;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب آخر'**
+  String get reportOther;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختيارية)'**
+  String get reportNote;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال البلاغ'**
+  String get reportSend;
+
+  /// No description provided for @reportWhat.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُرسَل مع البلاغ صوت الكلمة وما سمعه تلقين منها، ليراجعه الفريق.'**
+  String get reportWhat;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا لك، وصلنا بلاغك وسنراجعه.'**
+  String get reportThanks;
+
+  /// No description provided for @subExtend.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدّد 30 يومًا'**
+  String get subExtend;
+
+  /// No description provided for @subUpgrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقِّ إلى هذه الباقة'**
+  String get subUpgrade;
+
+  /// No description provided for @subLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد انتهاء باقتك'**
+  String get subLater;
+
+  /// No description provided for @subCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُخصم {credit} دج مقابل الأيام الباقية من باقتك، وتبدأ هذه الباقة اليوم لمدة 30 يومًا.'**
+  String subCredit(int credit);
+
+  /// No description provided for @subUpgradeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ هذه الباقة اليوم لمدة 30 يومًا.'**
+  String get subUpgradeHelp;
+
+  /// No description provided for @subExtendHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'30 يومًا تُضاف بعد أيامك الحالية.'**
+  String get subExtendHelp;
+
+  /// No description provided for @subLaterHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ بعد انتهاء باقتك الحالية.'**
+  String get subLaterHelp;
+
+  /// No description provided for @subPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} دج'**
+  String subPay(int price);
 }
 
 class _AppLocalizationsDelegate

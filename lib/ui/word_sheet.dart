@@ -9,7 +9,9 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 import '../data/subscription.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/recitation.dart';
+import '../recite/audio.dart' show wav;
 import '../services.dart';
+import 'report_sheet.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
@@ -29,15 +31,17 @@ class ExtraOf extends WordPopup {
   const ExtraOf(this.x);
 }
 
-Future<void> showWordSheet(BuildContext context, Recitation r, WordPopup popup) async {
-  await showSheet<void>(context, builder: (_) => _WordSheet(r: r, popup: popup));
+/// [playable]: the recitation's audio is still there to play the word from (a lesson's earlier recitation: no).
+Future<void> showWordSheet(BuildContext context, Recitation r, WordPopup popup, {bool playable = true}) async {
+  await showSheet<void>(context, builder: (_) => _WordSheet(r: r, popup: popup, playable: playable));
   await r.playback.stop(); // closing the sheet stops what it was playing
 }
 
 class _WordSheet extends StatelessWidget {
   final Recitation r;
   final WordPopup popup;
-  const _WordSheet({required this.r, required this.popup});
+  final bool playable;
+  const _WordSheet({required this.r, required this.popup, this.playable = true});
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +67,23 @@ class _WordSheet extends StatelessWidget {
         : kind == Verdict.unsure
             ? (c.warnBg, c.warnText)
             : (c.dangerBg, c.dangerText);
+    // a close button too: with many ways to say a word, the sheet can fill the screen (nothing beside it to tap)
+    return Stack(children: [
+      _content(context, t, c, v, x, kind, title, help, ok, t0, t1, exp, got, chipBg, chipFg),
+      PositionedDirectional(
+        top: -14,
+        end: 6,
+        child: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => Navigator.of(context).pop(),
+          icon: Icon(Icons.close_rounded, color: c.soft),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _content(BuildContext context, AppLocalizations t, TalqinColors c, WordVerdict? v, Extra? x, Verdict? kind,
+      String title, String help, bool ok, double t0, double t1, String exp, String got, Color chipBg, Color chipFg) {
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -128,9 +149,37 @@ class _WordSheet extends StatelessWidget {
           const SizedBox(height: 14),
           Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
         ],
+        // judged wrong, the reader thinks: reported with its sound and all the judge said (Medium and Pro)
+        if (v != null && !ok && popup is WordOf && r.id != null && context.talqin.subscription.has(Feature.voiceSession))
+          Center(
+            child: ReportButton(
+              reportKey: '${r.id}:${v.w}',
+              text: (popup as WordOf).text,
+              sound: playable && t1 > t0 ? () => wav(r.clip(t0 - 0.15, t1 + 0.1)) : null,
+              data: {
+                'word': v.w,
+                'verdict': v.v.name,
+                'kind': v.kind?.name,
+                'expected': v.exp,
+                'heard': v.got,
+                'conf': v.conf,
+                'session': '${r.id}:${v.w}',
+                'details': {
+                  'why': v.why,
+                  'ways': [for (final w in v.ways ?? const <Way>[]) {'got': w.got, 'when': w.when}],
+                  't0': t0,
+                  't1': t1,
+                  'mode': r.mode.name,
+                  'where': '${context.talqin.library.index!.q.sura[v.w]}:${context.talqin.library.index!.q.ayah[v.w]}',
+                },
+              },
+            ),
+          ),
         const SizedBox(height: 16),
         // your own voice: from Medium (signed in: as the plan says; a guest: none)
-        if (!context.talqin.subscription.has(Feature.voiceSession))
+        if (!playable)
+          const SizedBox.shrink()
+        else if (!context.talqin.subscription.has(Feature.voiceSession))
           OutlinedButton.icon(
             onPressed: () {
               Navigator.of(context).pop();

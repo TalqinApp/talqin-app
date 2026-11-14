@@ -294,11 +294,13 @@ class PlanCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([s.account, s.plans, s.subscription]),
       builder: (context, _) {
-        if (s.library.index == null) return const SizedBox.shrink();
         if (!s.account.signedIn) {
           // a guest: what a plan is, and the account page (plans need one)
-          return StartCard(
-              icon: Icons.school_rounded, title: t.planStart, subtitle: t.planStartHelp, onTap: () => context.push('/account'));
+          return DashTile(
+              leading: const TileIcon(Icons.school_rounded),
+              title: t.planStart,
+              subtitle: Text(t.planStartHelp),
+              onTap: () => context.push('/account'));
         }
         if (isLocked(s, Feature.memorization)) return LockedCard(icon: Icons.school_rounded, title: t.plansTitle);
         final today = dayOf(DateTime.now());
@@ -307,7 +309,7 @@ class PlanCard extends StatelessWidget {
         final p = plans.where((p) => !p.finished && !p.learnedOn(today)).firstOrNull ?? plans.firstOrNull;
         final lesson = p?.current;
         final String title, subtitle;
-        if (p == null) {
+        if (s.library.index == null || p == null) {
           title = t.planStart;
           subtitle = t.planStartHelp;
         } else if (lesson == null || p.learnedOn(today)) {
@@ -317,36 +319,18 @@ class PlanCard extends StatelessWidget {
           title = '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}';
           subtitle = [planTitle(context, p), if (due > 0) t.reviewsDue(due)].join(' · ');
         }
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: SoftCard(
-            onTap: () => context.push(p == null ? '/plans/new' : '/plans'),
-            padding: const EdgeInsets.all(14),
-            child: Row(children: [
-              p == null
-                  ? Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(15)),
-                      child: Icon(Icons.school_rounded, color: c.primary, size: 24),
-                    )
-                  : ProgressRing(
-                      share: p.ayahs == 0 ? 0 : p.learnedAyahs / p.ayahs,
-                      size: 46,
-                      stroke: 5,
-                      child: Icon(due > 0 ? Icons.replay_rounded : Icons.school_rounded, size: 20, color: c.primary),
-                    ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
-                  const SizedBox(height: 3),
-                  Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-                ]),
-              ),
-              Icon(Icons.chevron_right_rounded, color: c.faint),
-            ]),
-          ),
+        return DashTile(
+          onTap: () => context.push(p == null ? '/plans/new' : '/plans'),
+          leading: p == null
+              ? const TileIcon(Icons.school_rounded)
+              : ProgressRing(
+                  share: p.ayahs == 0 ? 0 : p.learnedAyahs / p.ayahs,
+                  size: 46,
+                  stroke: 5,
+                  child: Icon(due > 0 ? Icons.replay_rounded : Icons.school_rounded, size: 20, color: c.primary),
+                ),
+          title: title,
+          subtitle: Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis),
         );
       },
     );

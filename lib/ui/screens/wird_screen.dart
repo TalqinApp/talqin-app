@@ -304,59 +304,43 @@ class WirdCard extends StatelessWidget {
         final g = s.wird.goal, st = s.wird.stats;
         if (!s.account.signedIn) {
           // a guest: what a wird is, and the account page (a wird needs one)
-          return StartCard(
-              icon: Icons.flag_rounded, title: t.wirdPick, subtitle: t.wirdPickHelp, onTap: () => context.push('/account'));
+          return DashTile(
+              leading: const TileIcon(Icons.flag_rounded),
+              title: t.wirdPick,
+              subtitle: Text(t.wirdPickHelp),
+              onTap: () => context.push('/account'));
         }
         if (isLocked(s, Feature.streaks)) return LockedCard(icon: Icons.flag_rounded, title: t.wirdTitle);
-        if (st == null) return const SizedBox.shrink();
-        final ready = s.activity.statsReady; // a long history being added up: a dot meanwhile
-        final day = st.day(st.today);
-        final done = ready && g != null && g.met(day);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: SoftCard(
-            onTap: () => context.push('/wird'),
-            padding: const EdgeInsets.all(14),
-            child: Row(children: [
-              g == null
-                  ? Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(15)),
-                      child: Icon(Icons.flag_rounded, color: c.primary, size: 24),
-                    )
-                  : ProgressRing(
-                      share: ready ? g.share(day) : 0,
-                      size: 46,
-                      stroke: 5,
-                      child: !ready
-                          ? const LoadingDot()
-                          : done
-                              ? Icon(Icons.check_rounded, size: 22, color: c.primary)
-                              : Text(doneNumber(g, day),
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
-                    ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(g == null ? t.wirdPick : t.wirdTitle,
-                      style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
-                  const SizedBox(height: 3),
-                  Pending(
-                    ready: ready || g == null,
-                    dot: false,
-                    child: Text(
-                        g == null
-                            ? t.wirdPickHelp
-                            : done
-                                ? t.wirdDoneToday
-                                : progressText(t, g, day),
-                        style: TextStyle(fontSize: 12.5, color: done ? c.primaryText : c.soft, height: 1.5)),
-                  ),
-                ]),
-              ),
-              Icon(Icons.chevron_right_rounded, color: c.faint),
-            ]),
+        final ready = st != null && s.activity.statsReady; // a long history being added up: a dot meanwhile
+        final day = st?.day(st.today);
+        final done = ready && g != null && g.met(day!);
+        return DashTile(
+          onTap: () => context.push('/wird'),
+          leading: g == null
+              ? const TileIcon(Icons.flag_rounded)
+              : ProgressRing(
+                  share: ready ? g.share(day!) : 0,
+                  size: 46,
+                  stroke: 5,
+                  child: !ready
+                      ? const LoadingDot()
+                      : done
+                          ? Icon(Icons.check_rounded, size: 22, color: c.primary)
+                          : Text(doneNumber(g, day!), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+                ),
+          title: g == null ? t.wirdPick : t.wirdTitle,
+          subtitle: Pending(
+            ready: ready || g == null,
+            dot: false,
+            child: Text(
+                g == null
+                    ? t.wirdPickHelp
+                    : done
+                        ? t.wirdDoneToday
+                        : ready
+                            ? progressText(t, g, day!)
+                            : '',
+                style: TextStyle(color: done ? c.primaryText : c.soft)),
           ),
         );
       },

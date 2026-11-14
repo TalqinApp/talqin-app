@@ -582,10 +582,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get optionHide => 'إخفاء';
 
   @override
-  String get mistakesOnHint => 'كشف الأخطاء مفعّل: يحتاج إلى الخادم';
+  String get mistakesOnHint => 'كشف الأخطاء مفعّل';
 
   @override
-  String get mistakesOffHint => 'كشف الأخطاء متوقف: تتبّع فقط، دون خادم';
+  String get mistakesOffHint => 'كشف الأخطاء متوقف: تتبّع فقط';
 
   @override
   String get memorizeTapHint => 'اضغط على الميكروفون وتسمّع من حفظك';
@@ -1495,10 +1495,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreRiwayatSoon => 'روايات أخرى قادمة إن شاء الله';
 
   @override
-  String get lessonNoMistakes =>
-      'لا يكشف تلقين أخطاءك هنا بعد، بل يتابع موضعك فقط. قريبًا إن شاء الله.';
-
-  @override
   String get updateTitle => 'إصدار جديد من تلقين';
 
   @override
@@ -2017,5 +2013,119 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String mistakesWeekOf(String date) {
     return 'أسبوع $date';
+  }
+
+  @override
+  String get mistakesNeedInternet =>
+      'كشف الأخطاء مفعّل، ويحتاج إلى الإنترنت: اتصل بالإنترنت لتكشف أخطاءك';
+
+  @override
+  String quotaLow(String left) {
+    return 'تنبيه كشف الأخطاء: $left';
+  }
+
+  @override
+  String get newTitle => 'تلاوة جديدة؟';
+
+  @override
+  String get newBody =>
+      'ستُمحى نتيجة التلاوة السابقة من هذه الصفحة. هل اطّلعت عليها؟';
+
+  @override
+  String get newProSaved =>
+      'أخطاؤك محفوظة في «أخطائي»، ويمكنك مراجعتها لاحقًا.';
+
+  @override
+  String get newStart => 'تلاوة جديدة';
+
+  @override
+  String get mistakesCardHelp => 'أخطاؤك المحفوظة وإحصائياتها';
+
+  @override
+  String get lessonNotChecked =>
+      'لم تُكشف الأخطاء في هذا التسميع: فعّل «الأخطاء» وأنت تسمّع إن كانت باقتك تشمله.';
+
+  @override
+  String get lessonClean => 'سمّعت بلا أخطاء، ما شاء الله.';
+
+  @override
+  String lessonMistakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطأً في هذا التسميع: تراها ملوّنة في النص.',
+      few: '$count أخطاء في هذا التسميع: تراها ملوّنة في النص.',
+      two: 'خطآن في هذا التسميع: تراهما ملوّنين في النص.',
+      one: 'خطأ واحد في هذا التسميع: تراه ملوّنًا في النص.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportThis => 'الإبلاغ عن هذا الحكم';
+
+  @override
+  String get reportDone => 'أُبلغ عنه';
+
+  @override
+  String get reportWhy => 'ما الذي حدث؟';
+
+  @override
+  String get reportHeardWrong => 'قرأتها صحيحة لكنه سمعها خطأً';
+
+  @override
+  String get reportWaqf => 'لم يراعِ الوقف (أو الوصل)';
+
+  @override
+  String get reportAnotherWay => 'قرأتها بوجه صحيح آخر في رواية ورش';
+
+  @override
+  String get reportWrongWord => 'حكم على كلمة غير التي قرأتها';
+
+  @override
+  String get reportNoise => 'كان هناك ضجيج أو انقطاع في الصوت';
+
+  @override
+  String get reportOther => 'سبب آخر';
+
+  @override
+  String get reportNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String get reportSend => 'إرسال البلاغ';
+
+  @override
+  String get reportWhat =>
+      'يُرسَل مع البلاغ صوت الكلمة وما سمعه تلقين منها، ليراجعه الفريق.';
+
+  @override
+  String get reportThanks => 'شكرًا لك، وصلنا بلاغك وسنراجعه.';
+
+  @override
+  String get subExtend => 'مدّد 30 يومًا';
+
+  @override
+  String get subUpgrade => 'رقِّ إلى هذه الباقة';
+
+  @override
+  String get subLater => 'بعد انتهاء باقتك';
+
+  @override
+  String subCredit(int credit) {
+    return 'يُخصم $credit دج مقابل الأيام الباقية من باقتك، وتبدأ هذه الباقة اليوم لمدة 30 يومًا.';
+  }
+
+  @override
+  String get subUpgradeHelp => 'تبدأ هذه الباقة اليوم لمدة 30 يومًا.';
+
+  @override
+  String get subExtendHelp => '30 يومًا تُضاف بعد أيامك الحالية.';
+
+  @override
+  String get subLaterHelp => 'تبدأ بعد انتهاء باقتك الحالية.';
+
+  @override
+  String subPay(int price) {
+    return '$price دج';
   }
 }

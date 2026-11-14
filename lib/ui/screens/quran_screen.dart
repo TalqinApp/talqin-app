@@ -7,12 +7,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../data/library.dart';
 import '../../data/settings.dart';
+import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/haptics.dart';
@@ -145,6 +147,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  bool _lowTold = false; // the plan's words or hours nearly used up: said in this recitation
   static bool _aiNoted = false; // the AI warning shown since mistake checking was last turned on (this run)
 
   /// Mistake checking on: the warning that mistakes are found by AI, once each time it is turned on (unless the
@@ -420,6 +423,16 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       });
     }
     if (r.status == Status.mic) _summaryShown = false;
+    if (r.status == Status.connecting) _lowTold = false;
+    if (r.mode == Mode.memorize && r.status == Status.mic && r.checkOff == null && !_lowTold) {
+      final low = quotaLow(AppLocalizations.of(context), s.subscription, r);
+      if (low != null) {
+        _lowTold = true;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(low), duration: const Duration(seconds: 4)));
+      }
+    }
     if (r.busy && _full) {
       leaveFullscreen(); // a recitation started (from an ayah's sheet): the bars come back when it ends
       _full = false;
@@ -454,6 +467,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   Future<void> _toggle() async {
     if (r.status == Status.mic) return r.stop();
     if (r.busy) return;
+    if (!await _newOk()) return; // the last recitation's result: seen?
     if (s.player.active) await s.player.stop(); // reciting: the reciter is quiet
     // from a word tapped, else the page turned to by hand, else on from where the last recitation stopped, else the
     // place the page opened at (or found)
@@ -503,13 +517,54 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _ayahSheet(w);
   }
 
-  void _setMistakes(bool on) {
+  Future<void> _setMistakes(bool on) async {
     final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     s.settings.checkMistakes = on;
     r.dismissError();
-    ScaffoldMessenger.of(context)
+    // on: said simply, unless there is no internet now (checking needs it)
+    final offline = on && (await Connectivity().checkConnectivity()).every((c) => c == ConnectivityResult.none);
+    messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(on ? t.mistakesOnHint : t.mistakesOffHint), duration: const Duration(seconds: 2)));
+      ..showSnackBar(SnackBar(
+          content: Text(!on ? t.mistakesOffHint : (offline ? t.mistakesNeedInternet : t.mistakesOnHint)),
+          duration: const Duration(seconds: 2)));
+  }
+
+  /// A new recitation clears the last one's result from the page: the reader is asked first, whether they saw it
+  /// (Pro: their mistakes are saved anyway), unless they said not to be asked again.
+  Future<bool> _newOk() async {
+    if (r.mode != Mode.memorize || r.verdicts.isEmpty || !s.settings.askBeforeNew) return true;
+    final t = AppLocalizations.of(context);
+    final pro = s.subscription.has(Feature.voiceHistory);
+    var never = false;
+    final go = await showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, set) => AlertDialog(
+          title: Text(t.newTitle),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.newBody),
+            if (pro) ...[const SizedBox(height: 8), Text(t.newProSaved)],
+            const SizedBox(height: 4),
+            CheckboxListTile(
+              value: never,
+              onChanged: (v) => set(() => never = v ?? false),
+              title: Text(t.shareNoMore, style: const TextStyle(fontSize: 14)),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, 'result'), child: Text(t.showResult)),
+            FilledButton(onPressed: () => Navigator.pop(context, 'new'), child: Text(t.newStart)),
+          ],
+        ),
+      ),
+    );
+    if (never) s.settings.askBeforeNew = false;
+    if (go == 'result' && mounted) showSummary(context, r, onAgain: _again);
+    return go == 'new';
   }
 
   Future<bool> _confirmStop() async {
@@ -674,7 +729,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       said: r.said,
       extras: r.extras,
       hidden: s.settings.hideText,
-      basmalaHeard: r.pieces.any((p) => p.special == 'basmala'),
+      basmalaHeard: false, // a basmala said is not shown on the page's basmala (only when placed there: its words said)
       revealed: _revealed,
       playing: s.player.active,
       readLast: _readLast,
@@ -846,12 +901,13 @@ class _Banners extends StatelessWidget {
           child: Text(t.lineQueue(q.$1, waitText(t, q.$2)))));
     }
     final off = r.checkOff;
-    if (off != null) {
+    if (off != null && !r.checkOffHidden) {
       // checking stopped (or never started): following goes on, and why
       notes.add(Note(
         key: const ValueKey('checkOff'),
         kind: NoteKind.warn,
         icon: Icons.spellcheck_rounded,
+        onClose: r.hideCheckOff,
         action: off.why == 'limit' || off.why == 'plan'
             ? TextButton(onPressed: () => context.push('/plan'), child: Text(t.lockedSee))
             : off.why == 'sign-in'
@@ -1020,7 +1076,7 @@ class _Dock extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 // checking mistakes is chosen before reciting: the server is told when the recitation starts
-                _Option(
+                DockOption(
                     icon: Icons.spellcheck_rounded,
                     label: t.optionMistakes,
                     tooltip: t.modeMemorizeTitle,
@@ -1029,7 +1085,7 @@ class _Dock extends StatelessWidget {
                     // mistakes are found by AI: the warning again, from an amber badge on it
                     badge: mistakes ? (t.aiNoteIcon, onAiNote) : null),
                 const SizedBox(width: 6),
-                _Option(
+                DockOption(
                     icon: Icons.visibility_off_rounded,
                     label: t.optionHide,
                     tooltip: t.hideText,
@@ -1053,79 +1109,6 @@ class _Dock extends StatelessWidget {
 }
 
 /// A round option button with its name under it: tinted emerald when on.
-class _Option extends StatelessWidget {
-  final IconData icon;
-  final String label, tooltip;
-  final bool on;
-  final VoidCallback? onTap; // null: cannot change now
-  final (String, VoidCallback)? badge; // a small amber "!" on its corner, and what it opens (even while reciting)
-  const _Option(
-      {required this.icon, required this.label, required this.tooltip, required this.on, required this.onTap, this.badge});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final option = Semantics(
-      toggled: on,
-      button: true,
-      label: tooltip,
-      child: Tooltip(
-        message: tooltip,
-        child: Opacity(
-          opacity: onTap == null ? 0.45 : 1,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: on ? c.primarySoft : c.cardHigh,
-                    border: Border.all(color: on ? c.primary : c.line, width: on ? 1.5 : 1),
-                  ),
-                  child: Icon(icon, size: 18, color: on ? c.primary : c.soft),
-                ),
-                const SizedBox(height: 2),
-                Text(label,
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.soft)),
-              ]),
-            ),
-          ),
-        ),
-      ),
-    );
-    final b = badge;
-    if (b == null) return option;
-    return Stack(clipBehavior: Clip.none, children: [
-      option,
-      PositionedDirectional(
-        top: -4,
-        end: -6,
-        child: Tooltip(
-          message: b.$1,
-          child: InkResponse(
-            onTap: b.$2,
-            radius: 18,
-            child: Padding(
-              padding: const EdgeInsets.all(4), // a larger place to tap than the badge
-              child: Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                    color: c.warnBg, shape: BoxShape.circle, border: Border.all(color: c.warnIcon, width: 1.2)),
-                child: Icon(Icons.priority_high_rounded, size: 12, color: c.warnIcon),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ]);
-  }
-}
 
 /// Reciting from memory: how many words were right or flagged so far, behind a small button (a dot on it counts the
 /// flagged ones).

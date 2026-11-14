@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'data/account.dart';
 import 'data/activity.dart';
@@ -73,7 +74,14 @@ class Services {
         _features = f;
         sync.soon(Duration.zero);
       }
+      _checkingFollowsPlan();
     });
+    // the plan's words or hours ran out during a recitation: checking off (and the plan asked again)
+    recitation.onLimit = () {
+      settings.checkByPlan = false;
+      settings.checkMistakes = false;
+      subscription.refresh();
+    };
     recitation.onSession = (session) {
       activity.add(session); // each recitation, kept for the signed-in reader
       devices.recited(session); // who followed it, counted on this device
@@ -98,6 +106,16 @@ class Services {
       bookmarks.forget(uid);
       subscription.forget(uid);
     };
+  }
+
+  /// Mistake checking follows the plan: on when it has checking with something left (as when it is bought, or comes
+  /// back after the limit), off when not; only at each change, so the reader's own choice in between stays.
+  void _checkingFollowsPlan() {
+    if (!subscription.known) return;
+    final can = subscription.checks && !subscription.usedUp;
+    if (settings.checkByPlan == can) return;
+    settings.checkByPlan = can;
+    settings.checkMistakes = can;
   }
 
   /// Without [account], never signed in (the screen tests, which keep what the reader does in [dataDir]); without
@@ -142,7 +160,9 @@ class Services {
     settings.firstOpened; // kept the first time (the in-app reminders wait some days from it)
     reminders.start().then((_) => wird.replan()); // the notifications, while the texts load
     // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter)
+    WakelockPlus.enable(); // the screen stays on while the app is open (reading, listening, reciting)
     AppLifecycleListener(onResume: () {
+      WakelockPlus.enable();
       sync.soon(Duration.zero);
       recordings.soon();
       subscription.refresh(); // a plan bought on the website meanwhile

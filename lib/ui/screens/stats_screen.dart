@@ -135,55 +135,30 @@ class StatsSummary extends StatelessWidget {
         final index = s.library.index;
         if (!s.account.signedIn) {
           // a guest: the streak to come, and the account page (recitations are counted with one)
-          return StartCard(
-              icon: Icons.local_fire_department_rounded,
+          return DashTile(
+              leading: TileIcon(Icons.local_fire_department_rounded, background: c.cardHigh, color: c.faint),
               title: t.streakDays(0),
-              subtitle: t.streakGuestHelp,
-              bottom: 0,
+              subtitle: Text(t.streakGuestHelp),
               onTap: () => context.push('/account'));
         }
         if (isLocked(s, Feature.statistics)) {
-          return LockedCard(icon: Icons.local_fire_department_rounded, title: t.statsTitle, bottom: 0);
+          return LockedCard(icon: Icons.local_fire_department_rounded, title: t.statsTitle);
         }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
         final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile
         final lit = (st?.streak ?? 0) > 0;
-        return SoftCard(
+        return DashTile(
           onTap: () => context.push(st == null ? '/account' : '/stats'),
-          padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: st == null ? c.primarySoft : (lit ? c.warnBg : c.cardHigh),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Icon(st == null ? Icons.insights_rounded : Icons.local_fire_department_rounded,
-                  color: st == null ? c.primary : (lit ? c.warnIcon : c.faint), size: 26),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Pending(
-                  ready: ready,
-                  child: Text(st == null ? t.homeSignInTitle : t.streakDays(st.streak),
-                      style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
-                ),
-                const SizedBox(height: 3),
-                Pending(
-                  ready: ready,
-                  dot: false,
-                  child: Text(
-                      st == null
-                          ? t.homeSignInHelp
-                          : '${t.statsToday}: ${duration(t, st.day(st.today).seconds)} · ${t.ayahCount(st.day(st.today).ayahs)}',
-                      style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-                ),
-              ]),
-            ),
-            Icon(Icons.chevron_right_rounded, color: c.faint),
-          ]),
+          leading: TileIcon(st == null ? Icons.insights_rounded : Icons.local_fire_department_rounded,
+              background: st == null ? c.primarySoft : (lit ? c.warnBg : c.cardHigh),
+              color: st == null ? c.primary : (lit ? c.warnIcon : c.faint)),
+          title: st == null ? t.homeSignInTitle : t.streakDays(st.streak),
+          subtitle: Pending(
+            ready: ready, // a long history being added up: a dot meanwhile
+            child: Text(st == null
+                ? t.homeSignInHelp
+                : '${t.statsToday}: ${duration(t, st.day(st.today).seconds)} · ${t.ayahCount(st.day(st.today).ayahs)}'),
+          ),
         );
       },
     );

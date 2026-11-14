@@ -297,8 +297,8 @@
   "backToQuran": "العودة إلى المصحف",
   "optionMistakes": "الأخطاء",
   "optionHide": "إخفاء",
-  "mistakesOnHint": "كشف الأخطاء مفعّل: يحتاج إلى الخادم",
-  "mistakesOffHint": "كشف الأخطاء متوقف: تتبّع فقط، دون خادم",
+  "mistakesOnHint": "كشف الأخطاء مفعّل",
+  "mistakesOffHint": "كشف الأخطاء متوقف: تتبّع فقط",
   "memorizeTapHint": "اضغط على الميكروفون وتسمّع من حفظك",
   "peekHint": "اضغط على كلمة مخفية لتراها",
   "sectionAccount": "الحساب",
@@ -805,7 +805,6 @@
     }
   },
   "moreRiwayatSoon": "روايات أخرى قادمة إن شاء الله",
-  "lessonNoMistakes": "لا يكشف تلقين أخطاءك هنا بعد، بل يتابع موضعك فقط. قريبًا إن شاء الله.",
   "updateTitle": "إصدار جديد من تلقين",
   "updateWhatsNew": "ما الجديد",
   "updateNow": "حدّث الآن",
@@ -1129,6 +1128,65 @@
     "placeholders": {
       "date": {
         "type": "String"
+      }
+    }
+  },
+  "mistakesNeedInternet": "كشف الأخطاء مفعّل، ويحتاج إلى الإنترنت: اتصل بالإنترنت لتكشف أخطاءك",
+  "quotaLow": "تنبيه كشف الأخطاء: {left}",
+  "@quotaLow": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "newTitle": "تلاوة جديدة؟",
+  "newBody": "ستُمحى نتيجة التلاوة السابقة من هذه الصفحة. هل اطّلعت عليها؟",
+  "newProSaved": "أخطاؤك محفوظة في «أخطائي»، ويمكنك مراجعتها لاحقًا.",
+  "newStart": "تلاوة جديدة",
+  "mistakesCardHelp": "أخطاؤك المحفوظة وإحصائياتها",
+  "lessonNotChecked": "لم تُكشف الأخطاء في هذا التسميع: فعّل «الأخطاء» وأنت تسمّع إن كانت باقتك تشمله.",
+  "lessonClean": "سمّعت بلا أخطاء، ما شاء الله.",
+  "lessonMistakes": "{count, plural, =1{خطأ واحد في هذا التسميع: تراه ملوّنًا في النص.} =2{خطآن في هذا التسميع: تراهما ملوّنين في النص.} few{{count} أخطاء في هذا التسميع: تراها ملوّنة في النص.} other{{count} خطأً في هذا التسميع: تراها ملوّنة في النص.}}",
+  "@lessonMistakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportThis": "الإبلاغ عن هذا الحكم",
+  "reportDone": "أُبلغ عنه",
+  "reportWhy": "ما الذي حدث؟",
+  "reportHeardWrong": "قرأتها صحيحة لكنه سمعها خطأً",
+  "reportWaqf": "لم يراعِ الوقف (أو الوصل)",
+  "reportAnotherWay": "قرأتها بوجه صحيح آخر في رواية ورش",
+  "reportWrongWord": "حكم على كلمة غير التي قرأتها",
+  "reportNoise": "كان هناك ضجيج أو انقطاع في الصوت",
+  "reportOther": "سبب آخر",
+  "reportNote": "ملاحظة (اختيارية)",
+  "reportSend": "إرسال البلاغ",
+  "reportWhat": "يُرسَل مع البلاغ صوت الكلمة وما سمعه تلقين منها، ليراجعه الفريق.",
+  "reportThanks": "شكرًا لك، وصلنا بلاغك وسنراجعه.",
+  "subExtend": "مدّد 30 يومًا",
+  "subUpgrade": "رقِّ إلى هذه الباقة",
+  "subLater": "بعد انتهاء باقتك",
+  "subCredit": "يُخصم {credit} دج مقابل الأيام الباقية من باقتك، وتبدأ هذه الباقة اليوم لمدة 30 يومًا.",
+  "@subCredit": {
+    "placeholders": {
+      "credit": {
+        "type": "int"
+      }
+    }
+  },
+  "subUpgradeHelp": "تبدأ هذه الباقة اليوم لمدة 30 يومًا.",
+  "subExtendHelp": "30 يومًا تُضاف بعد أيامك الحالية.",
+  "subLaterHelp": "تبدأ بعد انتهاء باقتك الحالية.",
+  "subPay": "{price} دج",
+  "@subPay": {
+    "placeholders": {
+      "price": {
+        "type": "int"
       }
     }
   }

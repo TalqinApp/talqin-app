@@ -4,21 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/library.dart';
-import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../bookmarks_sheet.dart';
-import '../mistakes_soon.dart';
 import '../nudge_sheet.dart';
 import '../plan_ui.dart';
+import '../widgets/contact_button.dart';
 import '../share_sheet.dart';
 import '../update_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
-import 'contact_screen.dart';
 import 'plans_screen.dart';
 import 'stats_screen.dart';
 import 'wird_screen.dart';
@@ -37,6 +35,7 @@ class HomeScreen extends StatelessWidget {
           child: Backdrop(
             child: Scaffold(
               backgroundColor: Colors.transparent,
+              floatingActionButton: const ContactButton(), // contact us, floating (no longer in the top bar)
               body: SafeArea(
                 bottom: false,
                 child: ListenableBuilder(
@@ -68,7 +67,7 @@ class _Home extends StatelessWidget {
     var n = 0;
     Duration d() => Duration(milliseconds: 50 * n++);
     return ListView(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 28 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 84 + MediaQuery.paddingOf(context).bottom), // room for contact us
       children: [
         FadeIn(delay: d(), child: const _Header()),
         const SizedBox(height: 22),
@@ -88,9 +87,9 @@ class _Home extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         // signed in: today's lesson and reviews, and today's wird (each with its own space below)
-        FadeIn(delay: d(), child: const PlanCard()),
-        FadeIn(delay: d(), child: const WirdCard()),
-        FadeIn(delay: d(), child: const StatsSummary()),
+        FadeIn(delay: d(), child: const _Pair(PlanCard(), WirdCard())),
+        const SizedBox(height: 12),
+        FadeIn(delay: d(), child: const _Pair(StatsSummary(), MistakesCard())),
         const SizedBox(height: 12),
         FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
         FadeIn(
@@ -117,24 +116,24 @@ class _Home extends StatelessWidget {
             ]),
           ),
         ),
-        const SizedBox(height: 12),
-        FadeIn(
-          delay: d(),
-          child: _Tile(
-            icon: Icons.spellcheck_rounded, // the same as the Quran page's mistakes option
-            title: t.modeMemorizeTitle,
-            help: t.tileMistakesHelp,
-            badge: s.library.mistakes ? null : t.notNow,
-            wide: true,
-            onTap: () async {
-              if (!s.library.mistakes) return showMistakesSoon(context);
-              if (await mayCheck(context) && context.mounted) context.push('/start/${Mode.memorize.name}');
-            },
-          ),
-        ),
       ],
     );
   }
+}
+
+/// Two dashboard tiles side by side, as tall as the taller.
+class _Pair extends StatelessWidget {
+  final Widget a, b;
+  const _Pair(this.a, this.b);
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: a),
+          const SizedBox(width: 12),
+          Expanded(child: b),
+        ]),
+      );
 }
 
 /// Where the reader stopped (or Al-Fatihah the first time): the surah, the ayah's first words, a tap to go on.
@@ -224,43 +223,16 @@ class _ContinueCard extends StatelessWidget {
 class _Tile extends StatelessWidget {
   final IconData icon;
   final String title, help;
-  final String? badge;
-  final bool wide;
   final VoidCallback onTap;
-  const _Tile({required this.icon, required this.title, required this.help, this.badge, this.wide = false, required this.onTap});
+  const _Tile({required this.icon, required this.title, required this.help, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final iconBox = Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        color: c.primarySoft,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: c.primary.withValues(alpha: 0.12)),
-      ),
-      child: Icon(icon, color: c.primary, size: 24),
-    );
-    final text = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [
-        Flexible(child: Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35))),
-        if (badge != null) ...[
-          const SizedBox(width: 8),
-          Pill(background: c.warnBg, foreground: c.warnText, child: Text(badge!, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
-        ],
-      ]),
-      const SizedBox(height: 3),
-      Text(help, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-    ]);
-    return SoftCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(14),
-      child: wide
-          ? Row(children: [iconBox, const SizedBox(width: 14), Expanded(child: text), Icon(Icons.chevron_right_rounded, color: c.faint)])
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [iconBox, const SizedBox(height: 12), text]),
-    );
-  }
+  Widget build(BuildContext context) => DashTile(
+        leading: TileIcon(icon),
+        title: title,
+        subtitle: Text(help),
+        onTap: onTap,
+      );
 }
 
 class _Header extends StatelessWidget {
@@ -295,20 +267,42 @@ class _Header extends StatelessWidget {
       action(t.bookmarks, Icons.bookmarks_outlined, () {
         showBookmarks(context, index: context.talqin.library.index!, onOpen: (w) => context.go(quranAddress(word: w)));
       }),
-      action(t.contactTitle, Icons.mail_outline_rounded, () => openContact(context)),
       action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
       const SizedBox(width: 6),
-      Tooltip(
-        message: t.accountTitle,
-        child: Material(
-          color: c.card,
-          shape: CircleBorder(side: BorderSide(color: c.line)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => context.push('/account'),
-            child: const Padding(padding: EdgeInsets.all(3), child: AccountAvatar(size: 30)),
-          ),
-        ),
+      // the reader's plan: the avatar ringed in its colour, its badge in the corner (none for Free)
+      ListenableBuilder(
+        listenable: context.talqin.subscription,
+        builder: (context, _) {
+          final look = planLook(context.talqin.subscription.plan);
+          return Tooltip(
+            message: t.accountTitle,
+            child: Stack(clipBehavior: Clip.none, children: [
+              Material(
+                color: c.card,
+                shape: CircleBorder(
+                    side: BorderSide(color: look != null ? planTint(context, look.$1) : c.line, width: look != null ? 2 : 1)),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => context.push('/account'),
+                  child: const Padding(padding: EdgeInsets.all(3), child: AccountAvatar(size: 30)),
+                ),
+              ),
+              if (look != null)
+                PositionedDirectional(
+                  bottom: -3,
+                  end: -3,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 17,
+                      height: 17,
+                      decoration: BoxDecoration(color: look.$1, shape: BoxShape.circle, border: Border.all(color: c.page, width: 1.5)),
+                      child: Icon(look.$2, size: 10, color: Colors.white),
+                    ),
+                  ),
+                ),
+            ]),
+          );
+        },
       ),
     ]);
   }

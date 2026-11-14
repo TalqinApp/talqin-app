@@ -580,11 +580,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optionHide => 'Hide';
 
   @override
-  String get mistakesOnHint => 'Mistake checking on: it needs the server';
+  String get mistakesOnHint => 'Mistake checking on';
 
   @override
-  String get mistakesOffHint =>
-      'Mistake checking off: following only, no server needed';
+  String get mistakesOffHint => 'Mistake checking off: following only';
 
   @override
   String get memorizeTapHint => 'Press the mic and recite from memory';
@@ -1459,10 +1458,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreRiwayatSoon => 'More riwayat are coming, in shaa Allah';
 
   @override
-  String get lessonNoMistakes =>
-      'Talqin doesn\'t find your mistakes here yet: it only follows where you are. Coming soon, in shaa Allah.';
-
-  @override
   String get updateTitle => 'A new version of Talqin';
 
   @override
@@ -1975,5 +1970,121 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mistakesWeekOf(String date) {
     return 'Week of $date';
+  }
+
+  @override
+  String get mistakesNeedInternet =>
+      'Mistake checking on: it needs the internet, connect to check your mistakes';
+
+  @override
+  String quotaLow(String left) {
+    return 'Mistake checking: $left';
+  }
+
+  @override
+  String get newTitle => 'A new recitation?';
+
+  @override
+  String get newBody =>
+      'The last recitation\'s result will be cleared from this page. Did you see it?';
+
+  @override
+  String get newProSaved =>
+      'Your mistakes are saved in My mistakes: you can review them later.';
+
+  @override
+  String get newStart => 'New recitation';
+
+  @override
+  String get mistakesCardHelp => 'Your saved mistakes and their statistics';
+
+  @override
+  String get lessonNotChecked =>
+      'Mistakes were not checked in this recitation: turn on Mistakes while you recite, if your plan has it.';
+
+  @override
+  String get lessonClean => 'You recited with no mistakes, maa shaa Allah.';
+
+  @override
+  String lessonMistakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count mistakes in this recitation: they are coloured in the text.',
+      one: '1 mistake in this recitation: it is coloured in the text.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportThis => 'Report this verdict';
+
+  @override
+  String get reportDone => 'Reported';
+
+  @override
+  String get reportWhy => 'What happened?';
+
+  @override
+  String get reportHeardWrong => 'I read it right, but it heard it wrong';
+
+  @override
+  String get reportWaqf =>
+      'It did not take the stop (or the joining) into account';
+
+  @override
+  String get reportAnotherWay =>
+      'I read it another correct way in the Warsh riwayah';
+
+  @override
+  String get reportWrongWord => 'It judged another word than the one I read';
+
+  @override
+  String get reportNoise => 'There was noise, or the sound was cut';
+
+  @override
+  String get reportOther => 'Something else';
+
+  @override
+  String get reportNote => 'A note (optional)';
+
+  @override
+  String get reportSend => 'Send the report';
+
+  @override
+  String get reportWhat =>
+      'The word\'s sound and what Talqin heard of it go with the report, for the team to look at.';
+
+  @override
+  String get reportThanks =>
+      'Thank you: your report was sent, and we will look at it.';
+
+  @override
+  String get subExtend => '30 more days';
+
+  @override
+  String get subUpgrade => 'Upgrade';
+
+  @override
+  String get subLater => 'After your plan';
+
+  @override
+  String subCredit(int credit) {
+    return '$credit DA off for the days left of your plan; this one starts today, for 30 days.';
+  }
+
+  @override
+  String get subUpgradeHelp => 'This plan starts today, for 30 days.';
+
+  @override
+  String get subExtendHelp => '30 days added after your current ones.';
+
+  @override
+  String get subLaterHelp => 'It starts when your current plan ends.';
+
+  @override
+  String subPay(int price) {
+    return '$price DA';
   }
 }

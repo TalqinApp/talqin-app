@@ -49,14 +49,17 @@ class _FindScreenState extends State<FindScreen> {
   // the microphone stops is not what they said, and must not replace them. Only their speaking again does.
   (List<(int, int)>, bool)? _kept;
   bool _spoke = false; // the reader spoke since the places were kept
+  bool _cleared = false; // what the last recitation left (on another page) is gone: nothing of it is shown here
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      r.addListener(_onChange);
       r.clear();
       r.mode = Mode.find;
-      r.addListener(_onChange);
+      _cleared = true;
+      if (mounted) setState(() {});
       if (widget.listen && r.status == Status.idle) _start();
     });
   }
@@ -174,9 +177,9 @@ class _FindScreenState extends State<FindScreen> {
     final e = r.error;
     final loading = r.loadingModel;
     // after a pause, the places kept then (until the reader speaks again); while they speak, as heard so far
-    final (places, unsure) = _kept != null && !_spoke ? _kept! : _places();
+    final (places, unsure) = !_cleared ? (const <(int, int)>[], false) : _kept != null && !_spoke ? _kept! : _places();
     // stopped with nothing clear: the reader is told so
-    final none = r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
+    final none = _cleared && r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && r.busy) r.stop();

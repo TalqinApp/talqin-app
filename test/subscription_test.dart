@@ -68,6 +68,13 @@ void main() {
     expect(sub.usedUp, isTrue);
   });
 
+  test('what a plan costs this reader now', () {
+    final q = Quote.fromJson({'plan': 'pro', 'kind': 'upgrade', 'price': 350, 'credit': 500,
+      'starts': '2026-11-14T10:00:00+01:00', 'ends': '2026-12-14T10:00:00+01:00'});
+    expect((q.kind, q.price, q.credit), ('upgrade', 350, 500));
+    expect(q.ends!.difference(q.starts!), const Duration(days: 30));
+  });
+
   group('a checking recitation', () {
     late Recitation r;
     setUpAll(() async {

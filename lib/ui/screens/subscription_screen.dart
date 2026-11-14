@@ -68,7 +68,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   _Now(sub: sub),
                 SectionLabel(t.subPlans),
                 for (final o in sub.offers) ...[
-                  _Offer(offer: o, mine: o.plan == sub.plan),
+                  _Offer(offer: o, mine: o.plan == sub.plan, quote: sub.quotes[o.plan]),
                   const SizedBox(height: 10),
                 ],
                 if (playBuild) Note(kind: NoteKind.info, child: Text(t.subOnWebsite)),
@@ -98,13 +98,21 @@ class _Now extends StatelessWidget {
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t.subNow, style: TextStyle(fontSize: 13, color: c.soft)),
-        const SizedBox(height: 2),
-        Row(children: [
-          Icon(Icons.workspace_premium_rounded, color: c.primary, size: 26),
-          const SizedBox(width: 8),
-          Text(planName(t, sub.plan), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text)),
-        ]),
+        if (planLook(sub.plan) case (final color, final icon)) ...[
+          Text(t.subNow, style: TextStyle(fontSize: 13, color: c.soft)),
+          const SizedBox(height: 2),
+          Row(children: [
+            Icon(icon, color: planTint(context, color), size: 26),
+            const SizedBox(width: 8),
+            Text(planName(t, sub.plan),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: planTint(context, color))),
+          ]),
+        ] else
+          Row(children: [
+            Icon(Icons.spellcheck_rounded, color: c.primary, size: 24),
+            const SizedBox(width: 8),
+            Expanded(child: Text(t.modeMemorizeTitle, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text))),
+          ]),
         if (line != null) ...[
           const SizedBox(height: 6),
           Text(line, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
@@ -173,7 +181,8 @@ class _Left extends StatelessWidget {
 class _Offer extends StatelessWidget {
   final PlanOffer offer;
   final bool mine;
-  const _Offer({required this.offer, required this.mine});
+  final Quote? quote; // what it costs this reader now (signed in; else the plan's price)
+  const _Offer({required this.offer, required this.mine, this.quote});
 
   @override
   Widget build(BuildContext context) {
@@ -189,13 +198,17 @@ class _Offer extends StatelessWidget {
       if (o.features.contains(Feature.mistakeStats)) t.featMistakeStats,
       if (o.plan != 'basic') t.featFirst,
     ];
+    final look = planLook(o.plan);
+    final tint = look == null ? c.text : planTint(context, look.$1);
+    final q = quote;
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      borderColor: mine ? c.primary.withValues(alpha: 0.6) : null,
+      borderColor: mine ? tint.withValues(alpha: 0.7) : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
+          if (look != null) ...[Icon(look.$2, color: tint, size: 22), const SizedBox(width: 6)],
           Expanded(
-            child: Text(planName(t, o.plan), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
+            child: Text(planName(t, o.plan), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tint)),
           ),
           if (mine)
             Pill(background: c.primarySoft, foreground: c.primaryText, child: Text(t.subYours))
@@ -218,9 +231,32 @@ class _Offer extends StatelessWidget {
               Expanded(child: Text(l, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5))),
             ]),
           ),
-        if (!playBuild && !mine) ...[
+        if (!playBuild) ...[
+          // this reader's price now: an upgrade takes the unused days of their plan off it; their own plan, 30 days more
+          if (q != null && q.kind != 'new') ...[
+            const SizedBox(height: 8),
+            Text(
+                switch (q.kind) {
+                  'upgrade' => q.credit > 0 ? t.subCredit(q.credit) : t.subUpgradeHelp,
+                  'extend' => t.subExtendHelp,
+                  _ => t.subLaterHelp,
+                },
+                style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+          ],
           const SizedBox(height: 10),
-          FilledButton(onPressed: () => subscribe(context, o.plan), child: Text(t.subSubscribe)),
+          FilledButton(
+            style: look == null ? null : FilledButton.styleFrom(backgroundColor: look.$1, foregroundColor: Colors.white),
+            onPressed: () => subscribe(context, o.plan),
+            child: Text([
+              switch (q?.kind ?? (mine ? 'extend' : 'new')) {
+                'upgrade' => t.subUpgrade,
+                'extend' => t.subExtend,
+                'later' => t.subLater,
+                _ => t.subSubscribe,
+              },
+              if (q != null) t.subPay(q.price), // what is paid now, once (not a monthly price)
+            ].join(' · ')),
+          ),
         ],
       ]),
     );

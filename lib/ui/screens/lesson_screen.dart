@@ -10,7 +10,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict;
+import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict, WordVerdict;
 
 import '../../data/plans.dart';
 import '../../data/reciters.dart';
@@ -24,11 +24,13 @@ import '../../services.dart';
 import '../badges.dart';
 import '../errors.dart';
 import '../mushaf/mushaf_page.dart' show markerWord;
+import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart';
 import '../widgets/mic_button.dart';
 import '../widgets/player_bar.dart';
+import '../word_sheet.dart';
 
 enum _Step { listen, repeat, recite }
 
@@ -63,6 +65,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   final Set<int> _peeked = {};
   final Set<int> _heard = {}; // the words heard: in this pass (repeating), or so far (from memory), across pauses
   final Set<int> _skipped = {}; // ...and those heard left out (until said again)
+  final Map<int, WordVerdict> _judged = {}; // reciting from memory with mistakes checked: each word's verdict
   int _lastHeard = -1; // repeating: the last word heard in this pass
   bool _paused = false; // the reader paused: the microphone goes on from where they stopped
   bool _done = false;
@@ -158,6 +161,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (_mine && _r.error is QuietStop && _r.status != Status.mic && !_paused) _paused = true;
     if (_mine && !_done && _step != _Step.listen) {
       final before = (_heard.length, _skipped.length);
+      if (_r.mode == Mode.memorize) {
+        for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
+          if (w >= _first && w <= _last && v.v != Verdict.missing) _judged[w] = v;
+        }
+      }
       for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
         if (w < _first || w > _last) continue;
         if (v.v == Verdict.missing) {
@@ -273,13 +281,32 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       _fresh();
       from = _first;
     }
+    final check = _checks;
+    if (check && (!mounted || !await mayCheck(context))) return; // signed in, a plan, something left
     _paused = false;
     _mine = true;
     // only the lesson's ayahs are searched (from the surah's basmala when it starts at ayah 1, so that a basmala said
     // first is taken for the basmala, not for alike words of the lesson): the reciter is never taken elsewhere
     final l = _lesson!;
-    await _r.start(from, Mode.follow, within: (s.library.index!.startWord(l.sura, l.from) ?? _first, _last));
+    await _r.start(from, check ? Mode.memorize : Mode.follow,
+        within: (s.library.index!.startWord(l.sura, l.from) ?? _first, _last));
     _redraw();
+  }
+
+  /// Mistakes checked as the reader recites from memory: the option on, and the server can (the plan decides).
+  bool get _checks => _step == _Step.recite && s.settings.checkMistakes && s.library.mistakes;
+
+  /// The option shown at all: reciting from memory, with a plan that checks mistakes.
+  bool get _canCheck => _step == _Step.recite && s.library.mistakes && s.subscription.checks;
+
+  /// The mistakes judged in this step (an unsure word is not one).
+  int get _mistakes => _judged.values.where((v) => v.v == Verdict.tashkeel || v.v == Verdict.letter).length;
+
+  /// A word judged: its sheet (what was expected and heard; its sound only from this recitation's audio).
+  void _onWord(int w) {
+    final v = _judged[w];
+    if (v == null) return;
+    showWordSheet(context, _r, WordOf(v, s.library.index!.q.text[w]), playable: identical(_r.verdicts[w], v));
   }
 
   /// Nothing heard yet in this step (the words peeked at stay shown: the stars they cost are spent).
@@ -287,6 +314,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _passCounted = false;
     _heard.clear();
     _skipped.clear();
+    _judged.clear();
     _lastHeard = _first - 1;
     _reach = _first - 1;
   }
@@ -353,13 +381,15 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         ? await s.plans.reviewed(_plan!, _lesson, _stars, index: index, stats: stats)
         : await s.plans.learned(_plan!, _lesson, _stars, index: index, stats: stats);
     if (!mounted) return;
+    final checked = _judged.isNotEmpty, mistakes = _mistakes;
     await celebrate(context,
         title: widget.review != null ? t.reviewDone(title) : t.lessonDone(title),
         stars: _stars,
         points: s.plans.points(stats) - before,
         badges: badges,
-        note: t.lessonNoMistakes); // it only follows, for now
-    if (mounted) context.pop();
+        note: !checked ? t.lessonNotChecked : (mistakes == 0 ? t.lessonClean : t.lessonMistakes(mistakes)));
+    // with mistakes the page stays: they show on the text (a tap on one: what was expected and heard)
+    if (mounted && mistakes == 0) context.pop();
   }
 
   @override
@@ -377,7 +407,16 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
           _Step.listen => WordLook.plain,
           _ when _skipped.contains(w) => WordLook.skipped,
           _Step.repeat => _heard.contains(w) ? WordLook.heard : WordLook.plain,
-          _Step.recite => _peeked.contains(w) ? WordLook.peeked : (_heard.contains(w) ? WordLook.heard : WordLook.hidden),
+          _Step.recite => _peeked.contains(w)
+              ? WordLook.peeked
+              : _heard.contains(w) || _done
+                  ? switch (_judged[w]?.v) {
+                      Verdict.tashkeel => WordLook.tashkeel,
+                      Verdict.letter => WordLook.letter,
+                      Verdict.unsure => WordLook.unsure,
+                      _ => WordLook.heard,
+                    }
+                  : WordLook.hidden,
         };
     final idle = _r.status == Status.idle;
     // reciting, or a tap on the page: no title and steps (more room for the text), the controls smaller; a tap hides
@@ -434,6 +473,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                                     if (s.settings.haptics) buzz(Buzz.light);
                                   }
                                 : null,
+                            onWord: step == _Step.recite ? _onWord : null,
                           );
                         },
                       ),
@@ -461,10 +501,20 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       const SizedBox(height: 12),
                       Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
                     ],
-                    if (step == _Step.recite) ...[
-                      // reciting from memory (a lesson or a review): only followed, mistakes are not found yet
+                    if (_mine && _r.queue != null) ...[
                       const SizedBox(height: 12),
-                      Note(kind: NoteKind.info, child: Text(t.lessonNoMistakes)),
+                      Note(
+                          kind: NoteKind.info,
+                          icon: Icons.hourglass_top_rounded,
+                          child: Text(t.lineQueue(_r.queue!.$1, waitText(t, _r.queue!.$2)))),
+                    ],
+                    if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
+                      const SizedBox(height: 12),
+                      Note(
+                          kind: NoteKind.warn,
+                          icon: Icons.spellcheck_rounded,
+                          onClose: _r.hideCheckOff,
+                          child: Text(checkOffText(context, _r.checkOff!))),
                     ],
                     if (step == _Step.listen && _player.error != null) ...[
                       const SizedBox(height: 12),
@@ -500,6 +550,14 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 onCount: _repeated,
                 onNext: () => _go(),
                 onBack: () => _go(back: true),
+                // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice
+                mistakes: _canCheck ? s.settings.checkMistakes : null,
+                onMistakes: () async {
+                  final on = !s.settings.checkMistakes;
+                  if (on && !await mayCheck(context)) return;
+                  s.settings.checkMistakes = on;
+                  _redraw();
+                },
               ),
           ]),
         ),
@@ -592,6 +650,8 @@ class _Dock extends StatelessWidget {
   final bool paused;
   final VoidCallback onListen, onMic, onRestart, onCount, onNext, onBack;
   final bool compact; // reciting, or the bars hidden: smaller, without the steps before and after
+  final bool? mistakes; // reciting from memory: mistakes checked (null: not offered)
+  final VoidCallback? onMistakes;
 
   const _Dock({
     required this.compact,
@@ -608,6 +668,8 @@ class _Dock extends StatelessWidget {
     required this.onCount,
     required this.onNext,
     required this.onBack,
+    this.mistakes,
+    this.onMistakes,
   });
 
   @override
@@ -687,7 +749,20 @@ class _Dock extends StatelessWidget {
             const SizedBox(width: 6),
             IconButton.filledTonal(onPressed: onCount, tooltip: t.countPass, icon: const Icon(Icons.exposure_plus_1_rounded)),
           ]),
-        _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
+        _ => Row(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+                child:
+                    Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4))),
+            if (mistakes != null) ...[
+              const SizedBox(width: 6),
+              DockOption(
+                  icon: Icons.spellcheck_rounded,
+                  label: t.optionMistakes,
+                  tooltip: t.modeMemorizeTitle,
+                  on: mistakes!,
+                  onTap: r.busy ? null : onMistakes),
+            ],
+          ]),
       };
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [

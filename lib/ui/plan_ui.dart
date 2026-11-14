@@ -18,6 +18,39 @@ import 'widgets/sheet.dart';
 /// A build for Google Play: no price, no buy button and no link to buy anywhere (--dart-define=TALQIN_PLAY=true).
 const playBuild = bool.fromEnvironment('TALQIN_PLAY');
 
+/// Each plan's colour and icon (the trial's too); Free has none: no badge, no ring.
+(Color, IconData)? planLook(String plan) => switch (plan) {
+      'basic' => (const Color(0xFF2563EB), Icons.verified_rounded),
+      'medium' => (const Color(0xFF7C3AED), Icons.star_rounded),
+      'pro' => (const Color(0xFFD97706), Icons.workspace_premium_rounded),
+      'trial' => (const Color(0xFF0D9488), Icons.hourglass_top_rounded),
+      _ => null,
+    };
+
+/// A plan's colour as text and lines in this theme (lighter in the dark one).
+Color planTint(BuildContext context, Color c) =>
+    Theme.of(context).brightness == Brightness.dark ? Color.lerp(c, Colors.white, 0.35)! : c;
+
+/// The reader's plan as a badge: its icon and name in its colour. Nothing for Free.
+class PlanBadge extends StatelessWidget {
+  final String plan;
+  const PlanBadge({super.key, required this.plan});
+
+  @override
+  Widget build(BuildContext context) {
+    final look = planLook(plan);
+    if (look == null) return const SizedBox.shrink();
+    final fg = planTint(context, look.$1);
+    return Pill(
+      background: look.$1.withValues(alpha: 0.14),
+      foreground: fg,
+      leading: Icon(look.$2),
+      child: Text(planName(AppLocalizations.of(context), plan),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+    );
+  }
+}
+
 String planName(AppLocalizations t, String plan) => switch (plan) {
       'trial' => t.planTrial,
       'basic' => t.planBasic,
@@ -73,6 +106,18 @@ String? leftText(AppLocalizations t, Subscription sub, Recitation r) {
   return null;
 }
 
+/// The plan's words or hours nearly used up (a fifth or less left, some still): what to tell the reader; else null.
+String? quotaLow(AppLocalizations t, Subscription sub, Recitation r) {
+  if (sub.wordsDay != null && sub.wordsLeft != null) {
+    final left = sub.wordsLeft! - r.judgedWords;
+    if (left > 0 && left <= math.max(10, sub.wordsDay! / 5)) return t.quotaLow(t.subWordsLeft(left));
+  } else if (sub.hoursWeek != null && sub.hoursLeft != null) {
+    final left = sub.hoursLeft! - r.sentS / 3600;
+    if (left > 0 && left <= sub.hoursWeek! / 5) return t.quotaLow(t.subHoursLeft(hoursText(left)));
+  }
+  return null;
+}
+
 /// Before a recitation that checks mistakes: signed in, a plan with checking (or the trial still to start), and
 /// something left. True: check. False: the reader was told why, with the way on (sign in, the plans).
 Future<bool> mayCheck(BuildContext context) async {
@@ -123,22 +168,49 @@ Future<void> _ask(BuildContext context, IconData icon, String title, String text
       );
     });
 
-/// On the dashboard, for a signed-in reader whose plan does not open it: what it is, and the way to the plans.
+/// On the dashboard, for a signed-in reader whose plan does not open it: what it is, locked, and the way to the plans
+/// ([plan]: the first plan that opens it).
 class LockedCard extends StatelessWidget {
   final IconData icon;
   final String title;
-  final double bottom;
-  const LockedCard({super.key, required this.icon, required this.title, this.bottom = 12});
+  final String plan;
+  const LockedCard({super.key, required this.icon, required this.title, this.plan = 'basic'});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return StartCard(
-        icon: icon,
+    return DashTile(
+        leading: TileIcon(icon, locked: true),
         title: title,
-        subtitle: t.lockedFrom(t.planBasic),
-        bottom: bottom,
+        subtitle: Text(t.lockedFrom(planName(t, plan))),
+        locked: true,
         onTap: () => context.push('/plan'));
+  }
+}
+
+/// On the dashboard: the saved mistakes and their statistics (Pro), locked for the other plans.
+class MistakesCard extends StatelessWidget {
+  const MistakesCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.account, s.subscription]),
+      builder: (context, _) {
+        if (!s.subscription.has(Feature.voiceHistory)) {
+          return LockedCard(icon: Icons.history_rounded, title: t.mistakesTitle, plan: 'pro');
+        }
+        final pro = planLook('pro')!;
+        return DashTile(
+          leading: TileIcon(Icons.history_rounded, background: pro.$1.withValues(alpha: 0.14), color: planTint(context, pro.$1)),
+          title: t.mistakesTitle,
+          subtitle: Text(t.mistakesCardHelp),
+          onTap: () => context.push('/mistakes'),
+        );
+      },
+    );
   }
 }
 
