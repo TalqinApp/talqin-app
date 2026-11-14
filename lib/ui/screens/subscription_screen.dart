@@ -1,12 +1,14 @@
 // The reader's plan: which one, until when (or the trial), how much mistake checking is left and when it comes back;
 // then the plans and what each opens, with their prices and Subscribe (not in the Google Play build: there, the plans
-// are chosen on talqin.app, said without a link). Pro: the way to the saved mistakes.
+// are chosen on talqin.app, said without a link). Subscribe opens Chargily's payment page (talqin-api billing.py);
+// back in the app, the plan is asked again. Pro: the way to the saved mistakes.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../links.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -218,14 +220,39 @@ class _Offer extends StatelessWidget {
           ),
         if (!playBuild && !mine) ...[
           const SizedBox(height: 10),
-          FilledButton(
-            onPressed: () => ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(t.subPaySoon))),
-            child: Text(t.subSubscribe),
-          ),
+          FilledButton(onPressed: () => subscribe(context, o.plan), child: Text(t.subSubscribe)),
         ],
       ]),
     );
+  }
+}
+
+
+/// Chargily's payment page for [plan] (signed in first); before payments open, says so.
+Future<void> subscribe(BuildContext context, String plan) async {
+  final t = AppLocalizations.of(context);
+  final s = context.talqin;
+  void say(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+  if (!s.account.signedIn) {
+    context.push('/account');
+    return;
+  }
+  final token = await s.account.token();
+  if (!context.mounted || token == null) return;
+  try {
+    final (status, json) = await s.library.api.send('POST', '/v1/billing/checkout',
+        token: token,
+        body: {'plan': plan, 'back': 'https://talqin.app/plans', 'locale': Localizations.localeOf(context).languageCode});
+    if (!context.mounted) return;
+    final url = json is Map ? json['url'] : null;
+    if (status == 200 && url is String) {
+      await openLink(context, url); // back in the app, its plan is asked again (services.dart)
+    } else {
+      say(t.subPaySoon);
+    }
+  } on Object {
+    if (context.mounted) say(t.errorConnect);
   }
 }

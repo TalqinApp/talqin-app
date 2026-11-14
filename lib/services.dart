@@ -57,6 +57,8 @@ class Services {
       : player = ReciterPlayer(audio, settings) {
     // checking mistakes: who recites (their sign-in, this app, this phone for the trial), and what it used
     recitation.whoAmI = () async {
+      // the trial starts with this recitation: what it has left shows a moment later
+      if (subscription.trialAvailable) Timer(const Duration(seconds: 4), subscription.refresh);
       final token = await account.token();
       return {'app': appVersion, 'auth': ?token, 'phone': _phone ??= await phoneId() ?? settings.deviceId};
     };
