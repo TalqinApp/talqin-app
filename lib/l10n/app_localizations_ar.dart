@@ -2132,4 +2132,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String subPay(int price) {
     return '$price دج';
   }
+
+  @override
+  String get launchTitle => 'تلقين ينطلق: الباقة الاحترافية مجانًا حتى 2027';
+
+  @override
+  String get launchBody =>
+      'بمناسبة الإطلاق نمنح الباقة الاحترافية مجانًا حتى بداية 2027 لكل قارئ يطلبها، ليجرّب كل شيء: كشف الأخطاء في التلاوة، وسماع صوتك عند لمس الكلمة، وأخطاءك المحفوظة وإحصائياتها، وخطط الحفظ والإحصائيات.';
+
+  @override
+  String get launchHow =>
+      'اطلبها من موقعنا talqin.app/free بحساب Google نفسه الذي تستعمله في التطبيق، ثم ارجع إلى هنا.';
+
+  @override
+  String get launchAsk => 'اطلبها الآن';
+
+  @override
+  String get launchLater => 'لاحقًا';
+
+  @override
+  String get launchOk => 'حسنًا';
+
+  @override
+  String get launchCardTitle => 'الاحترافية مجانًا حتى 2027';
+
+  @override
+  String get launchCardBody =>
+      'اطلبها من talqin.app/free بحساب Google نفسه، ثم اضغط «تحديث» هنا.';
+
+  @override
+  String get launchYours => 'مجانًا بمناسبة الإطلاق';
+
+  @override
+  String get subPayFrom =>
+      'يبدأ الدفع في 2027 إن شاء الله، والمدفوعات لتغطية تكاليف الخوادم ومواصلة تطوير المشروع.';
+
+  @override
+  String get offFullLaunch =>
+      'تلقين مجاني في فترة الإطلاق، والخادم ممتلئ الآن بكثرة القرّاء. التتبّع مستمر؛ حاول بعد دقائق.';
+
+  @override
+  String get offBusyLaunch =>
+      'تلقين مجاني في فترة الإطلاق، وقائمة الانتظار طويلة الآن. التتبّع مستمر؛ حاول بعد قليل.';
+
+  @override
+  String lineQueueLaunch(int position, String wait) {
+    return 'تلقين مجاني في فترة الإطلاق والقرّاء كثيرون: أنت رقم $position في قائمة الانتظار، حوالي $wait. التتبّع مستمر، وتُكشف أخطاء ما تتلوه حين يأتي دورك.';
+  }
 }

@@ -14,6 +14,10 @@ import '../widgets/common.dart';
 class MistakesScreen extends StatefulWidget {
   const MistakesScreen({super.key});
 
+  /// For the screen pictures: the mistakes and statistics shown instead of the server's (none: the server's).
+  @visibleForTesting
+  static (List<Map<String, dynamic>>, Map<String, dynamic>)? debugData;
+
   @override
   State<MistakesScreen> createState() => _MistakesScreenState();
 }
@@ -23,7 +27,8 @@ class _MistakesScreenState extends State<MistakesScreen> {
   Map<String, dynamic>? _stats;
   bool _more = false, _loading = true, _failed = false;
 
-  Services get s => context.talqin;
+  Services? _services; // kept from the first use: never looked up again while closing (dispose)
+  Services get s => _services ??= context.talqin;
 
   @override
   void initState() {
@@ -33,7 +38,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
 
   @override
   void dispose() {
-    s.recitation.playback.stop();
+    _services?.recitation.playback.stop();
     super.dispose();
   }
 
@@ -45,6 +50,13 @@ class _MistakesScreenState extends State<MistakesScreen> {
 
   Future<void> _load({bool more = false}) async {
     if (!mounted || !s.subscription.has(Feature.voiceHistory)) return setState(() => _loading = false);
+    if (MistakesScreen.debugData case (final items, final stats)) {
+      _items
+        ..clear()
+        ..addAll(items);
+      _stats = stats;
+      return setState(() => _loading = false);
+    }
     setState(() {
       _loading = true;
       _failed = false;
@@ -272,8 +284,20 @@ class _Mistake extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     child: Text(kind, style: const TextStyle(fontSize: 12))),
               ]),
-              Text('${m['expected'] ?? ''}  ←  ${m['heard'] ?? ''}',
-                  textDirection: TextDirection.rtl, style: TextStyle(fontSize: 15, color: c.text)),
+              Text.rich( // the words in the Mushaf's font (its marks drawn), and an arrow between
+                  TextSpan(children: [
+                    TextSpan(text: '${m['expected'] ?? ''}'),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Icon(Icons.west_rounded, size: 16, color: c.soft), // from the expected to the heard
+                      ),
+                    ),
+                    TextSpan(text: '${m['heard'] ?? ''}'),
+                  ]),
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(fontFamily: quranFont, fontSize: 20, height: 1.7, color: c.text)),
               Text(
                   '${w < index.length ? '${context.surahName(index.q.sura[w])} ${index.q.ayah[w]} · ' : ''}$when',
                   style: TextStyle(fontSize: 12, color: c.soft)),

@@ -506,7 +506,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       Note(
                           kind: NoteKind.info,
                           icon: Icons.hourglass_top_rounded,
-                          child: Text(t.lineQueue(_r.queue!.$1, waitText(t, _r.queue!.$2)))),
+                          child: Text(queueText(context, _r.queue!))),
                     ],
                     if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
                       const SizedBox(height: 12),

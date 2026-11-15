@@ -31,10 +31,12 @@ import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/badges.dart';
+import 'package:talqin/ui/launch_sheet.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/nudge_sheet.dart' show debugShowSignInReminder;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
+import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
@@ -58,6 +60,61 @@ List<(bool, Message)> _events(String name) {
     for (final e in jsonDecode(f.readAsStringSync()) as List)
       if (Message.fromJson((e as Map)['msg'] as Map<String, dynamic>) case final m?) (e['from'] == 'server', m)
   ];
+}
+
+/// Pro's saved mistakes, for the pictures (made up, as the reader's progress): letters and marks mistaken in Al-Baqarah,
+/// Al-Kahf and Al-Mulk these last weeks, and their statistics.
+(List<Map<String, dynamic>>, Map<String, dynamic>) _mistakes(QuranIndex index) {
+  final q = index.q, now = DateTime.now();
+  const letters = {'ص': 'س', 'ض': 'د', 'ث': 'س', 'ذ': 'ز', 'ظ': 'ض', 'ق': 'ك', 'ط': 'ت', 'ح': 'ه'};
+  const marks = {'\u064E': '\u0650', '\u064F': '\u064E', '\u0650': '\u064F'}; // a fatha heard as a kasra, ...
+  int find(int sura, int ayah, bool Function(String) ok) {
+    var w = index.firstWord(sura, ayah)!;
+    while (!ok(q.text[w]) && q.ayah[w] == ayah && w < q.text.length - 1) {
+      w++;
+    }
+    return w;
+  }
+
+  String swap(String word, Map<String, String> by, {bool last = false}) {
+    final chars = word.split('');
+    final at = last ? chars.lastIndexWhere(by.containsKey) : chars.indexWhere(by.containsKey);
+    if (at < 0) return word;
+    chars[at] = by[chars[at]]!;
+    return chars.join();
+  }
+
+  bool hasLetter(String w) => w.split('').any(letters.containsKey);
+  bool hasMark(String w) => w.split('').any(marks.containsKey);
+  final picks = [
+    (2, 7, 'letter'), (2, 10, 'tashkeel'), (18, 1, 'letter'), (67, 2, 'unsure'), (18, 3, 'tashkeel'), (2, 17, 'letter'),
+    (67, 3, 'tashkeel'), (2, 20, 'letter'),
+  ];
+  final items = <Map<String, dynamic>>[];
+  for (final (i, (sura, ayah, verdict)) in picks.indexed) {
+    final letter = verdict != 'tashkeel';
+    final w = find(sura, ayah, letter ? hasLetter : hasMark);
+    final heard = letter ? swap(q.text[w], letters) : swap(q.text[w], marks, last: true);
+    items.add({
+      'id': 100 - i, 'at': now.subtract(Duration(hours: 5 + i * 19)).toIso8601String(), 'riwayah': 'warsh', 'word': w,
+      'verdict': verdict, 'expected': q.text[w], 'heard': heard, 'kind': letter ? 'letter' : 'tashkeel',
+    });
+  }
+  final sunday = now.subtract(Duration(days: now.weekday % 7));
+  final per100 = [6.4, 5.6, 4.9, 4.1, 3.6, 2.8];
+  return (items, {
+    'words': [for (final (i, m) in items.take(5).indexed) {'word': m['word'], 'count': 5 - i}],
+    'kinds': {'letter': 14, 'tashkeel': 9, 'unsure': 5},
+    'letters': [
+      {'letter': 'ص', 'count': 6}, {'letter': 'ض', 'count': 4}, {'letter': '\u064E', 'count': 4},
+      {'letter': 'ق', 'count': 3}, {'letter': '\u0650', 'count': 2},
+    ],
+    'weeks': [
+      for (final (i, x) in per100.indexed)
+        {'week': DateTime(sunday.year, sunday.month, sunday.day - 7 * (per100.length - 1 - i)).toIso8601String().substring(0, 10),
+         'mistakes': (x * 3).round(), 'per_100_words': x},
+    ],
+  });
 }
 
 /// A reader's last 8 weeks, for the statistics' pictures: Al-Baqarah a few ayahs a day (with yesterday's again),
@@ -150,6 +207,7 @@ void main() {
     await take('00b_welcome'); // the first time: language, theme, server (it does not answer in tests)
     s.settings.setupDone = true;
     s.settings.aiNoteHidden = true; // the AI warning: once, below
+    s.settings.launchSeen = true; // the launch's free Pro: told once, pictured below (16a)
     // then the dashboard, and the guest asked whether to share their recitations: "not now" (asked again at sign-in)
     router.go('/');
     await tester.pump(const Duration(seconds: 1));
@@ -815,10 +873,115 @@ void main() {
         'resets': midnight,
         'checking_now': true,
       });
+      sub.payOpen = true; // from 2027: payments taken
       router.go('/plan');
       await tester.pump(const Duration(seconds: 1));
       await tester.dragFrom(const Offset(180, 600), const Offset(0, -420)); // down to the upgrades
       await take('15h_plan_upgrade_$tag');
+      sub.payOpen = false;
+      sub.quotes = {};
+
+      // the launch (until 2027): told once over the dashboard; the plan page of a Free reader (ask for it on the
+      // website), then of one who has it; the line full while it is free; and Pro's saved mistakes
+      const launch = {'plan': 'pro', 'until': '2027-01-01T00:00:00+01:00', 'open': true};
+      sub.apply({'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': [], 'checking_now': true,
+        'launch': {...launch, 'given': false}});
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      final nav3 = router.routerDelegate.navigatorKey;
+      showLaunch(nav3.currentContext!);
+      await take('16a_launch_ask_$tag');
+      nav3.currentState!.pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      router.go('/plan');
+      await tester.pump(const Duration(seconds: 1));
+      await take('16b_plan_launch_$tag');
+      final sunday = today.add(Duration(days: 7 - today.weekday % 7));
+      sub.apply({
+        'plan': 'pro',
+        'source': 'launch',
+        'ends': '2027-01-01T00:00:00+01:00',
+        'features': ['memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
+        'limits': {'hours_week': 12.0},
+        'used': {'hours_week': 1.5},
+        'left': {'hours': 10.5},
+        'resets': DateTime(sunday.year, sunday.month, sunday.day).toIso8601String(),
+        'checking_now': true,
+        'launch': {...launch, 'given': true},
+      });
+      await tester.pump(const Duration(seconds: 1));
+      await take('16c_plan_launch_pro_$tag');
+      router.go(quranAddress(word: index.startWord(2, 1)));
+      await tester.pump(const Duration(seconds: 1));
+      s.recitation.debugToServer = true;
+      s.recitation.debugState(Status.mic, Tracking.device);
+      s.recitation.debugLine({'type': 'following', 'why': 'full'});
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('16d_full_launch_$tag');
+      s.recitation.debugState(Status.idle);
+      s.recitation.debugToServer = false;
+      s.recitation.clear();
+      MistakesScreen.debugData = _mistakes(index);
+      router.go('/mistakes');
+      await tester.pump(const Duration(seconds: 1));
+      await take('16e_mistakes_$tag');
+      await tester.dragFrom(const Offset(180, 600), const Offset(0, -460)); // down to the mistakes themselves
+      await take('16f_mistakes_list_$tag');
+      MistakesScreen.debugData = null;
+      // for the website: Al-Fatiha recited from memory and checked (made up, as the reader's progress): a letter heard as
+      // another (the ض of ٱلضَّآلِّينَ as a د), a fatha heard as a damma (أَنْعَمْتَ), a word it is not sure of; the
+      // result, then the word's sheet: what was expected, and what was heard
+      s.settings.checkMistakes = true;
+      final f0 = index.startWord(1, 1)!;
+      router.go(quranAddress(word: f0));
+      await tester.pump(const Duration(seconds: 1));
+      String bare(String w) => w.replaceAll(RegExp('[\u064B-\u065F\u0670\u06D6-\u06ED]'), '').replaceAll('ٱ', 'ا');
+      final fatiha = [for (var w = f0; w < index.q.text.length && index.q.sura[w] == 1; w++) w];
+      int word(String b) => fatiha.firstWhere((w) => bare(index.q.text[w]).contains(b));
+      final dal = word('الضالين'), an = word('نعمت'), nasta = word('نستعين');
+      String last(String w, String from, String to) {
+        final i = w.lastIndexOf(from);
+        return i < 0 ? w : w.replaceRange(i, i + 1, to);
+      }
+      Map<String, dynamic> verdict(int w, double t) => switch (w) {
+            _ when w == dal => {'w': w, 'v': 'letter', 'kind': 'letter', 'exp': index.q.text[w],
+                'got': index.q.text[w].replaceFirst('ض', 'د'), 'conf': 91, 't0': t, 't1': t + 0.7},
+            _ when w == an => {'w': w, 'v': 'tashkeel', 'kind': 'tashkeel', 'exp': index.q.text[w],
+                'got': last(index.q.text[w], '\u064E', '\u064F'), 'conf': 84, 't0': t, 't1': t + 0.6},
+            _ when w == nasta => {'w': w, 'v': 'unsure', 'kind': 'tashkeel', 'exp': index.q.text[w],
+                'got': last(index.q.text[w], '\u064F', '\u064E'), 'conf': 55, 't0': t, 't1': t + 0.6},
+            _ => {'w': w, 'v': 'ok', 't0': t, 't1': t + 0.5},
+          };
+      s.recitation.mode = Mode.memorize;
+      s.recitation.debugToServer = true;
+      s.recitation.debugState(Status.mic, Tracking.device);
+      var at = 0.0;
+      for (final ayah in {for (final w in fatiha) index.q.ayah[w]}) {
+        final ws = fatiha.where((w) => index.q.ayah[w] == ayah).toList();
+        s.recitation.debugTake(Message.fromJson({
+          'type': 'piece', 't0': at, 't1': at + ws.length * 0.6, 'w0': ws.first, 'w1': ws.last,
+          'words': [for (final (i, w) in ws.indexed) verdict(w, at + i * 0.6)],
+        })!);
+        at += ws.length * 0.6 + 0.8;
+      }
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('16g_check_page_$tag');
+      s.recitation.debugState(Status.idle); // it ends: the result comes up
+      await tester.pump(const Duration(seconds: 1));
+      await take('16h_check_result_$tag');
+      final nav4 = router.routerDelegate.navigatorKey;
+      showWordSheet(nav4.currentContext!, s.recitation, WordOf(s.recitation.verdicts[dal]!, index.q.text[dal]));
+      await take('16i_check_word_$tag');
+      nav4.currentState!.pop(); // the word's sheet
+      await tester.pump(const Duration(milliseconds: 500));
+      nav4.currentState!.pop(); // the result
+      await tester.pump(const Duration(milliseconds: 500));
+      s.recitation.mode = Mode.follow;
+      s.recitation.debugToServer = false;
+      s.recitation.clear();
+      s.settings.checkMistakes = false;
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
       sub.debugUnknown();
 
       s.account.debugProfile = null;

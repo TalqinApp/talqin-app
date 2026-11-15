@@ -63,7 +63,8 @@ computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. The API'
 settings only in builds for trying (`--dart-define=TALQIN_DEV=true`, or debug builds); other builds always use
 `https://core.talqin.app`.
 
-Google Play: `flutter build appbundle --release` (`build/app/outputs/bundle/release/app-release.aab`). The version is
+Google Play: `flutter build appbundle --release --dart-define=TALQIN_PLAY=true` (`build/app/outputs/bundle/release/app-release.aab`;
+without `TALQIN_PLAY` the store's build would show the plans' prices and links to pay or ask on the website). The version is
 in `pubspec.yaml` (and `appVersion` in `about_screen.dart`); its build number started at 3000, above the GitHub
 APKs'. The store's texts, answers and pictures are in `store/` (`store/listing.md`; the pictures from
 `flutter test tool/store_test.dart`).
@@ -78,6 +79,7 @@ When building, with `--dart-define=NAME=value`:
 | ---------------- | -------------------------------------------------------------------------------- |
 | `TALQIN_API`     | The API's address (default `http://localhost:8000`); the reader can change it in the app |
 | `TALQIN_RIWAYAH` | The riwayah to recite (`warsh`, the default)                                     |
+| `TALQIN_PLAY`    | `true`: the Google Play build (no prices or links to pay or ask on the website: talqin.app is only named) |
 
 For testing on a phone:
 

@@ -215,7 +215,11 @@ class _Said extends StatelessWidget {
       child: Column(children: [
         Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
         const SizedBox(height: 4),
-        Text(text, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: TextStyle(fontSize: 24, color: fg, height: 1.6)),
+        // in the Mushaf's font: its marks (and a waqf sign) are drawn, not left as boxes
+        Text(text,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: quranFont, fontSize: 28, color: fg, height: 1.8)),
       ]),
     );
   }

@@ -1,7 +1,8 @@
 // The reader's plan: which one, until when (or the trial), how much mistake checking is left and when it comes back;
 // then the plans and what each opens, with their prices and Subscribe (not in the Google Play build: there, the plans
 // are chosen on talqin.app, said without a link). Subscribe opens Chargily's payment page (talqin-api billing.py);
-// back in the app, the plan is asked again. Pro: the way to the saved mistakes.
+// back in the app, the plan is asked again. Pro: the way to the saved mistakes. During the launch (until 2027): Pro
+// free for those who ask on talqin.app/free, and no payment yet (Subscribe hidden; what payments will be for).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -58,6 +59,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             return ListView(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
+                if (sub.launchOn && !sub.onLaunch && !sub.launchGiven) ...[
+                  const _Launch(),
+                  const SizedBox(height: 12),
+                ],
                 if (!s.account.signedIn)
                   StartCard(
                       icon: Icons.person_rounded,
@@ -68,15 +73,54 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   _Now(sub: sub),
                 SectionLabel(t.subPlans),
                 for (final o in sub.offers) ...[
-                  _Offer(offer: o, mine: o.plan == sub.plan, quote: sub.quotes[o.plan]),
+                  _Offer(offer: o, mine: o.plan == sub.plan, quote: sub.quotes[o.plan], pay: sub.payOpen),
                   const SizedBox(height: 10),
                 ],
-                if (playBuild) Note(kind: NoteKind.info, child: Text(t.subOnWebsite)),
+                // payments start in 2027: what they are for; then, in the Google Play build, where plans are chosen
+                if (!sub.payOpen) Note(kind: NoteKind.info, child: Text(t.subPayFrom))
+                else if (playBuild) Note(kind: NoteKind.info, child: Text(t.subOnWebsite)),
               ],
             );
           },
         ),
       ),
+    );
+  }
+}
+
+/// The launch: Pro free until 2027 for the readers who ask for it on talqin.app/free (named without a link in the
+/// Google Play build).
+class _Launch extends StatelessWidget {
+  const _Launch();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final (color, icon) = planLook('pro')!;
+    final tint = planTint(context, color);
+    return SoftCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      borderColor: tint.withValues(alpha: 0.7),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(icon, color: tint, size: 26),
+          const SizedBox(width: 8),
+          Expanded(child: Text(t.launchCardTitle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tint))),
+        ]),
+        const SizedBox(height: 8),
+        Text(t.launchBody, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6)),
+        const SizedBox(height: 8),
+        Text(t.launchCardBody, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.6)),
+        if (!playBuild) ...[
+          const SizedBox(height: 12),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
+            onPressed: () => openLink(context, launchPage),
+            child: Text(t.launchAsk),
+          ),
+        ],
+      ]),
     );
   }
 }
@@ -106,6 +150,16 @@ class _Now extends StatelessWidget {
             const SizedBox(width: 8),
             Text(planName(t, sub.plan),
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: planTint(context, color))),
+            if (sub.onLaunch) ...[
+              const SizedBox(width: 10),
+              Flexible(
+                child: Pill(
+                  background: c.primarySoft,
+                  foreground: c.primaryText,
+                  child: Text(t.launchYours, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ],
           ]),
         ] else
           Row(children: [
@@ -182,7 +236,8 @@ class _Offer extends StatelessWidget {
   final PlanOffer offer;
   final bool mine;
   final Quote? quote; // what it costs this reader now (signed in; else the plan's price)
-  const _Offer({required this.offer, required this.mine, this.quote});
+  final bool pay; // payments are taken now (from 2027): Subscribe shown
+  const _Offer({required this.offer, required this.mine, this.quote, this.pay = false});
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +286,7 @@ class _Offer extends StatelessWidget {
               Expanded(child: Text(l, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5))),
             ]),
           ),
-        if (!playBuild) ...[
+        if (!playBuild && pay) ...[
           // this reader's price now: an upgrade takes the unused days of their plan off it; their own plan, 30 days more
           if (q != null && q.kind != 'new') ...[
             const SizedBox(height: 8),

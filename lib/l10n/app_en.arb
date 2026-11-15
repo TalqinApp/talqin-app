@@ -575,5 +575,18 @@
   "subUpgradeHelp": "This plan starts today, for 30 days.",
   "subExtendHelp": "30 days added after your current ones.",
   "subLaterHelp": "It starts when your current plan ends.",
-  "subPay": "{price} DA"
+  "subPay": "{price} DA",
+  "launchTitle": "Talqin is launching: Pro is free until 2027",
+  "launchBody": "For the launch, every reader who asks gets the Pro plan free until 1 January 2027, to try everything: mistake checking, hearing your own voice on a tapped word, your saved mistakes and their statistics, memorization plans and statistics.",
+  "launchHow": "Ask for it on our website, talqin.app/free, with the same Google account you use in the app, then come back here.",
+  "launchAsk": "Ask for it",
+  "launchLater": "Later",
+  "launchOk": "OK",
+  "launchCardTitle": "Pro free until 2027",
+  "launchCardBody": "Ask for it on talqin.app/free with the same Google account, then tap Refresh here.",
+  "launchYours": "Free for the launch",
+  "subPayFrom": "Payments start in 2027, God willing. They pay for the servers and the project's continued development.",
+  "offFullLaunch": "Talqin is free during the launch, and many readers are checking now: the server is full. Following goes on; try again in a few minutes.",
+  "offBusyLaunch": "Talqin is free during the launch, and the waiting line is long now. Following goes on; try again in a little while.",
+  "lineQueueLaunch": "Talqin is free during the launch and many readers are checking: you are number {position} in line, about {wait}. Following goes on; what you recite is checked when your turn comes."
 }

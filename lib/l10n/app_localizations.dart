@@ -3409,6 +3409,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{price} دج'**
   String subPay(int price);
+
+  /// No description provided for @launchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين ينطلق: الباقة الاحترافية مجانًا حتى 2027'**
+  String get launchTitle;
+
+  /// No description provided for @launchBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بمناسبة الإطلاق نمنح الباقة الاحترافية مجانًا حتى بداية 2027 لكل قارئ يطلبها، ليجرّب كل شيء: كشف الأخطاء في التلاوة، وسماع صوتك عند لمس الكلمة، وأخطاءك المحفوظة وإحصائياتها، وخطط الحفظ والإحصائيات.'**
+  String get launchBody;
+
+  /// No description provided for @launchHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبها من موقعنا talqin.app/free بحساب Google نفسه الذي تستعمله في التطبيق، ثم ارجع إلى هنا.'**
+  String get launchHow;
+
+  /// No description provided for @launchAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبها الآن'**
+  String get launchAsk;
+
+  /// No description provided for @launchLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get launchLater;
+
+  /// No description provided for @launchOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا'**
+  String get launchOk;
+
+  /// No description provided for @launchCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاحترافية مجانًا حتى 2027'**
+  String get launchCardTitle;
+
+  /// No description provided for @launchCardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبها من talqin.app/free بحساب Google نفسه، ثم اضغط «تحديث» هنا.'**
+  String get launchCardBody;
+
+  /// No description provided for @launchYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجانًا بمناسبة الإطلاق'**
+  String get launchYours;
+
+  /// No description provided for @subPayFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ الدفع في 2027 إن شاء الله، والمدفوعات لتغطية تكاليف الخوادم ومواصلة تطوير المشروع.'**
+  String get subPayFrom;
+
+  /// No description provided for @offFullLaunch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين مجاني في فترة الإطلاق، والخادم ممتلئ الآن بكثرة القرّاء. التتبّع مستمر؛ حاول بعد دقائق.'**
+  String get offFullLaunch;
+
+  /// No description provided for @offBusyLaunch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين مجاني في فترة الإطلاق، وقائمة الانتظار طويلة الآن. التتبّع مستمر؛ حاول بعد قليل.'**
+  String get offBusyLaunch;
+
+  /// No description provided for @lineQueueLaunch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين مجاني في فترة الإطلاق والقرّاء كثيرون: أنت رقم {position} في قائمة الانتظار، حوالي {wait}. التتبّع مستمر، وتُكشف أخطاء ما تتلوه حين يأتي دورك.'**
+  String lineQueueLaunch(int position, String wait);
 }
 
 class _AppLocalizationsDelegate

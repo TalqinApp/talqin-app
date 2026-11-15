@@ -2091,4 +2091,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String subPay(int price) {
     return '$price DA';
   }
+
+  @override
+  String get launchTitle => 'Talqin is launching: Pro is free until 2027';
+
+  @override
+  String get launchBody =>
+      'For the launch, every reader who asks gets the Pro plan free until 1 January 2027, to try everything: mistake checking, hearing your own voice on a tapped word, your saved mistakes and their statistics, memorization plans and statistics.';
+
+  @override
+  String get launchHow =>
+      'Ask for it on our website, talqin.app/free, with the same Google account you use in the app, then come back here.';
+
+  @override
+  String get launchAsk => 'Ask for it';
+
+  @override
+  String get launchLater => 'Later';
+
+  @override
+  String get launchOk => 'OK';
+
+  @override
+  String get launchCardTitle => 'Pro free until 2027';
+
+  @override
+  String get launchCardBody =>
+      'Ask for it on talqin.app/free with the same Google account, then tap Refresh here.';
+
+  @override
+  String get launchYours => 'Free for the launch';
+
+  @override
+  String get subPayFrom =>
+      'Payments start in 2027, God willing. They pay for the servers and the project\'s continued development.';
+
+  @override
+  String get offFullLaunch =>
+      'Talqin is free during the launch, and many readers are checking now: the server is full. Following goes on; try again in a few minutes.';
+
+  @override
+  String get offBusyLaunch =>
+      'Talqin is free during the launch, and the waiting line is long now. Following goes on; try again in a little while.';
+
+  @override
+  String lineQueueLaunch(int position, String wait) {
+    return 'Talqin is free during the launch and many readers are checking: you are number $position in line, about $wait. Following goes on; what you recite is checked when your turn comes.';
+  }
 }

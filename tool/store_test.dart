@@ -122,6 +122,7 @@ void main() {
       s.settings.locale = Locale(lang);
       await tester.runAsync(() async {
         s.settings.setShareOf('debug', true); // asked already: no question over the pictures
+        s.settings.launchSeen = true; // the launch's free Pro: told already
         s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
         await s.activity.ready;
         await s.plans.ready;

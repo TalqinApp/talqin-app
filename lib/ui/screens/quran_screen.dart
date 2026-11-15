@@ -898,7 +898,7 @@ class _Banners extends StatelessWidget {
           key: const ValueKey('queue'),
           kind: NoteKind.info,
           icon: Icons.hourglass_top_rounded,
-          child: Text(t.lineQueue(q.$1, waitText(t, q.$2)))));
+          child: Text(queueText(context, q))));
     }
     final off = r.checkOff;
     if (off != null && !r.checkOffHidden) {

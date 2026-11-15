@@ -12,7 +12,7 @@ import 'reciters.dart';
 /// The API's address unless the reader changes it in the settings: the production server, or
 /// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
 /// `adb reverse tcp:8000 tcp:8000`).
-const appVersion = '1.3.1'; // as pubspec.yaml
+const appVersion = '1.3.2'; // as pubspec.yaml
 
 const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://core.talqin.app');
 
@@ -102,6 +102,10 @@ class Settings extends ChangeNotifier {
   /// Asked before a new recitation clears the last one's result (unless the reader said not to ask again).
   bool get askBeforeNew => _p.getBool('askBeforeNew') ?? true;
   set askBeforeNew(bool v) => _set('askBeforeNew', v);
+
+  /// The launch's free Pro was told over the dashboard (once).
+  bool get launchSeen => _p.getBool('launchSeen') ?? false;
+  set launchSeen(bool v) => _set('launchSeen', v);
 
   /// The reciter to listen to on the Quran page (reciters.dart).
   String get reciter => _p.getString('reciter') ?? reciters.first.id;

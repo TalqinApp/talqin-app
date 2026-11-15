@@ -83,12 +83,20 @@ String dayText(BuildContext context, DateTime d, {bool year = false, bool time =
 String waitText(AppLocalizations t, int seconds) =>
     seconds < 90 ? t.waitSeconds(math.max(5, seconds)) : t.waitMinutes((seconds / 60).round());
 
+/// The reader's place in the waiting line ([q]: position, seconds); during the launch, why the line is long (it is free).
+String queueText(BuildContext context, (int, int) q) {
+  final t = AppLocalizations.of(context);
+  final wait = waitText(t, q.$2);
+  return context.talqin.subscription.launchOn ? t.lineQueueLaunch(q.$1, wait) : t.lineQueue(q.$1, wait);
+}
+
 /// Why checking stopped (or never started), and that following goes on.
 String checkOffText(BuildContext context, CheckOff off) {
   final t = AppLocalizations.of(context);
   final sub = context.talqin.subscription;
+  final launch = sub.launchOn; // free for everyone who asks: the server fills up, and says why
   return switch (off.why) {
-    'full' => t.offFull,
+    'full' => launch ? t.offFullLaunch : t.offFull,
     'down' => t.offDown,
     'plan' => t.offPlan,
     'sign-in' => t.offSignIn,
@@ -96,7 +104,7 @@ String checkOffText(BuildContext context, CheckOff off) {
     'limit' => sub.hoursWeek != null
         ? t.offHours(resetsText(context, off.resets ?? sub.resets))
         : t.offWords(resetsText(context, off.resets ?? sub.resets)),
-    _ => t.offBusy,
+    _ => launch ? t.offBusyLaunch : t.offBusy,
   };
 }
 

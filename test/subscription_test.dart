@@ -68,6 +68,27 @@ void main() {
     expect(sub.usedUp, isTrue);
   });
 
+  test('the launch: Pro free for those who ask, until it ends; no payment before', () {
+    final sub = Subscription(Account.off(), () => api, enabled: false);
+    expect(sub.payOpen, isFalse);
+    expect(sub.launchOn, DateTime.now().isBefore(DateTime(2027))); // until the server says otherwise
+    sub.apply({
+      'plan': 'pro',
+      'source': 'launch',
+      'ends': '2099-01-01T00:00:00+01:00',
+      'features': ['checking', 'voice_history'],
+      'launch': {'plan': 'pro', 'until': '2099-01-01T00:00:00+01:00', 'open': true, 'given': true},
+    });
+    expect((sub.onLaunch, sub.launchGiven, sub.launchOn), (true, true, true));
+    sub.apply({
+      'plan': 'pro',
+      'source': 'staff',
+      'features': ['checking'],
+      'launch': {'plan': 'pro', 'until': '2020-01-01T00:00:00+01:00', 'open': true, 'given': false},
+    });
+    expect((sub.onLaunch, sub.launchGiven, sub.launchOn), (false, false, false)); // given by the staff; the launch over
+  });
+
   test('what a plan costs this reader now', () {
     final q = Quote.fromJson({'plan': 'pro', 'kind': 'upgrade', 'price': 350, 'credit': 500,
       'starts': '2026-11-14T10:00:00+01:00', 'ends': '2026-12-14T10:00:00+01:00'});

@@ -3,6 +3,7 @@
 // checking is left (words today, or hours this week) and when it comes back. The server decides; the app shows and
 // locks what it says. Asked at sign-in, at each start, back in the app, after a checking recitation and on "refresh";
 // the last answer is kept for the next start (with no internet). Not signed in: Free, without the trial.
+// The launch (until 2027): Pro is free for the readers who ask for it on talqin.app/free; payments start in 2027.
 import 'dart:async';
 import 'dart:convert';
 
@@ -54,6 +55,10 @@ class Quote {
       DateTime.tryParse(j['ends'] as String? ?? '')?.toLocal());
 }
 
+/// The launch's end, and the page where readers ask for its free Pro, when the server cannot be asked yet.
+final launchEnds = DateTime(2027);
+const launchPage = 'https://talqin.app/free';
+
 /// What the plans are when the server cannot be asked yet (the same as its settings).
 const defaultOffers = [
   PlanOffer('basic', 300, 100, null, [Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking]),
@@ -73,6 +78,7 @@ class Subscription extends ChangeNotifier {
   final bool enabled; // false: never asked (the screen tests)
 
   String plan = 'free'; // free, trial, basic, medium, pro
+  String? source; // a paid or given plan's: chargily, staff, launch (the launch's free Pro, nothing else giving it)
   DateTime? ends; // a paid or given plan's end; the trial's end on the trial
   bool trialAvailable = false; // never tried: the trial starts with the first checking recitation
   int trialDaysLeft = 0;
@@ -90,6 +96,10 @@ class Subscription extends ChangeNotifier {
   Map<String, Quote> quotes = {}; // each plan's price for this reader now (signed in)
   int trialDays = 7;
   int? trialWords = 100;
+  DateTime launchUntil = launchEnds; // the launch: Pro free for those who ask, until then (GET /v1/plans)
+  bool launchOpen = true; // still given to those who ask
+  bool launchGiven = false; // this reader asked for it (and has it until launchUntil)
+  bool payOpen = false; // payments taken now (from 2027)
 
   String? _uid;
   Future<void>? _asking;
@@ -101,6 +111,12 @@ class Subscription extends ChangeNotifier {
 
   bool has(String feature) => features.contains(feature);
   bool get checks => has(Feature.checking);
+
+  /// The launch now: Pro free for those who ask (and the line full more often: it is free).
+  bool get launchOn => launchOpen && DateTime.now().isBefore(launchUntil);
+
+  /// The reader's plan is the launch's free Pro.
+  bool get onLaunch => source == 'launch' && plan != 'free';
 
   /// Checking used up until [resets] (words today, or hours this week).
   bool get usedUp => (wordsLeft != null && wordsLeft! <= 0) || (hoursLeft != null && hoursLeft! <= 0.001);
@@ -121,6 +137,8 @@ class Subscription extends ChangeNotifier {
   void _clear() {
     quotes = {};
     plan = 'free';
+    source = null;
+    launchGiven = false;
     ends = null;
     trialAvailable = false;
     trialDaysLeft = 0;
@@ -169,6 +187,8 @@ class Subscription extends ChangeNotifier {
       final trial = j['trial'] as Map<String, dynamic>?;
       trialDays = (trial?['days'] as num?)?.toInt() ?? trialDays;
       trialWords = (trial?['words_day'] as num?)?.toInt() ?? trialWords;
+      _launch(j['launch']);
+      payOpen = (j['payments'] as Map?)?['open'] == true;
       notifyListeners();
     } on Object catch (e) {
       debugPrint('plans: not asked now ($e)');
@@ -184,7 +204,10 @@ class Subscription extends ChangeNotifier {
     final used = j['used'] as Map<String, dynamic>? ?? const {};
     final left = j['left'] as Map<String, dynamic>?;
     plan = j['plan'] as String? ?? 'free';
+    source = j['source'] as String?;
     ends = time(j['ends']);
+    _launch(j['launch']);
+    launchGiven = (j['launch'] as Map?)?['given'] == true;
     trialAvailable = trial['available'] == true;
     trialDaysLeft = (trial['days_left'] as num?)?.toInt() ?? 0;
     features = {...(j['features'] as List? ?? const []).cast<String>()};
@@ -198,6 +221,13 @@ class Subscription extends ChangeNotifier {
     checkingNow = j['checking_now'] == true;
     known = true;
     notifyListeners();
+  }
+
+  /// The launch as the server says it: {plan, until, open}.
+  void _launch(Object? l) {
+    if (l is! Map) return;
+    launchUntil = DateTime.tryParse(l['until'] as String? ?? '')?.toLocal() ?? launchUntil;
+    launchOpen = l['open'] != false;
   }
 
   /// For the screen pictures: not known again (as before any answer).
