@@ -1878,6 +1878,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offDown => 'Mistake checking stopped for now. Following goes on.';
 
   @override
+  String get offElsewhere =>
+      'Mistake checking moved to your newer recitation on the same account. Following goes on.';
+
+  @override
   String offWords(String when) {
     return 'Today\'s words are used up; they come back $when. Following goes on.';
   }

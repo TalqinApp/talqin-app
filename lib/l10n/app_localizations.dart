@@ -3080,6 +3080,12 @@ abstract class AppLocalizations {
   /// **'توقف كشف الأخطاء الآن. التتبّع مستمر.'**
   String get offDown;
 
+  /// No description provided for @offElsewhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل كشف الأخطاء إلى تلاوتك الأحدث على الحساب نفسه. التتبّع مستمر.'**
+  String get offElsewhere;
+
   /// No description provided for @offWords.
   ///
   /// In ar, this message translates to:

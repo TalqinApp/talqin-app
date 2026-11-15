@@ -92,6 +92,7 @@ String checkOffText(BuildContext context, CheckOff off) {
     'down' => t.offDown,
     'plan' => t.offPlan,
     'sign-in' => t.offSignIn,
+    'elsewhere' => t.offElsewhere, // the same account began a checking recitation elsewhere (one at a time)
     'limit' => sub.hoursWeek != null
         ? t.offHours(resetsText(context, off.resets ?? sub.resets))
         : t.offWords(resetsText(context, off.resets ?? sub.resets)),

@@ -4,11 +4,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 const privacyPage = 'https://talqin.app/terms'; // the privacy policy, with the terms of use
 
-/// Opens [address] in the browser; when there is none, shows the address to copy.
+/// Opens [address] in the browser (https only: an address from a server never opens anything else on the phone);
+/// when there is none, shows the address to copy.
 Future<void> openLink(BuildContext context, String address) async {
   var ok = false;
   try {
-    ok = await launchUrl(Uri.parse(address), mode: LaunchMode.externalApplication);
+    final uri = Uri.parse(address);
+    if (uri.scheme == 'https') ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
   } on Object catch (e) {
     debugPrint('link: $e');
   }

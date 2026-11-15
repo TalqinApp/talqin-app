@@ -1920,6 +1920,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offDown => 'توقف كشف الأخطاء الآن. التتبّع مستمر.';
 
   @override
+  String get offElsewhere =>
+      'انتقل كشف الأخطاء إلى تلاوتك الأحدث على الحساب نفسه. التتبّع مستمر.';
+
+  @override
   String offWords(String when) {
     return 'انتهت كلماتك لهذا اليوم، وتتجدد $when. التتبّع مستمر.';
   }

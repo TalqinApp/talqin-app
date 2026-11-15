@@ -521,6 +521,7 @@
   "offBusy": "Mistake checking is busy right now. Following goes on; try again soon.",
   "offFull": "Mistake checking is full right now. Following goes on; try again in a few minutes.",
   "offDown": "Mistake checking stopped for now. Following goes on.",
+  "offElsewhere": "Mistake checking moved to your newer recitation on the same account. Following goes on.",
   "offWords": "Today's words are used up; they come back {when}. Following goes on.",
   "offHours": "This week's hours are used up; they come back {when}. Following goes on.",
   "offPlan": "Your plan has no mistake checking. Following goes on.",
