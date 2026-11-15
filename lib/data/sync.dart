@@ -117,6 +117,7 @@ class Sync {
   Future<void>? _running;
   bool _again = false;
   bool _applying = false; // this phone's stores taking the server's: no copying back of it
+  String? _deleting; // the account being deleted: nothing more copied for it (a copy after would make it again)
   DateTime? lastDone; // the last time all was copied
 
   Sync({required this.account, required this.activity, required this.plans, required this.wird, required this.server,
@@ -134,6 +135,7 @@ class Sync {
     final uid = account.uid;
     if (uid == _uid) return;
     _uid = uid;
+    _deleting = null;
     _sent = {};
     _after = 0;
     _versions = {};
@@ -172,11 +174,11 @@ class Sync {
 
   Future<void> _copy() async {
     final uid = _uid;
-    if (uid == null) return;
+    if (uid == null || uid == _deleting) return;
     await Future.wait([activity.ready, plans.ready, ?bookmarks?.ready]);
     await _readState(uid);
     final token = await account.token();
-    if (token == null || _uid != uid) return;
+    if (token == null || _uid != uid || uid == _deleting) return;
     try {
       // this phone's recitations the server has not, then the server's this phone has not
       await _part('statistics', () async {
@@ -276,12 +278,16 @@ class Sync {
     final uid = _uid;
     final token = await account.token();
     if (uid == null || token == null) return false;
+    _deleting = uid; // no copy from now on, and the one going on ends first
+    _soon?.cancel();
+    await _running;
     await _readState(uid);
     try {
       await server.forget(token, keepRecordings: keepRecordings);
       return true;
     } on Object catch (e) {
       debugPrint('sync: forget: $e');
+      if (_reached) _deleting = null; // the account stays (to be deleted again later): copied as before
       return !_reached; // nothing ever kept there: nothing to delete
     }
   }

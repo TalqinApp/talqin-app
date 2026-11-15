@@ -227,13 +227,21 @@ void main() {
     final a = Phone(Directory('${dir.path}/a'), settings, server);
     await a.signIn();
     expect(await a.sync.forgetOnServer(), isTrue); // nothing ever kept there
-
     await a.activity.add(recitation(1));
     await a.sync.now();
+    expect(server.kept, isEmpty); // nothing copied once the deletion began (it would make the account again)
+
+    final c = Phone(Directory('${dir.path}/c'), settings, server);
+    await c.signIn();
+    await c.activity.add(recitation(1));
+    await c.sync.now();
     server.down = true;
-    expect(await a.sync.forgetOnServer(), isFalse); // kept there, and cannot be reached: the account must stay
+    expect(await c.sync.forgetOnServer(), isFalse); // kept there, and cannot be reached: the account must stay
     server.down = false;
-    expect(await a.sync.forgetOnServer(), isTrue);
+    await c.activity.add(recitation(2));
+    await c.sync.now();
+    expect(server.kept, hasLength(2)); // ...and copied as before
+    expect(await c.sync.forgetOnServer(), isTrue);
     expect(server.kept, isEmpty);
 
     final b = Phone(Directory('${dir.path}/b'), settings, server); // signed in with nothing anywhere: nothing written

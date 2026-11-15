@@ -814,7 +814,7 @@ void main() {
       final nav2 = router.routerDelegate.navigatorKey;
       showWordSheet(nav2.currentContext!, s.recitation, WordOf(v, index.q.text[a2 + 1]));
       await take('15f_word_report_$tag');
-      await tester.tap(find.text(lang == 'ar' ? 'الإبلاغ عن هذا الحكم' : 'Report this verdict').last);
+      await tester.tap(find.text(lang == 'ar' ? 'أخطأ تلقين هنا؟' : 'Report this verdict').last);
       await take('15g_report_form_$tag');
       nav2.currentState!.pop();
       await tester.pump(const Duration(milliseconds: 500));
