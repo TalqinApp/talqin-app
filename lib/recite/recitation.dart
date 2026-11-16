@@ -337,17 +337,26 @@ class Recitation extends ChangeNotifier {
       },
       onDone: () {
         if (_ws == sock) _ws = null;
-        if (_toServer && busy) {
-          // the server went away: the recitation ends here
-          _stopMic();
-          _onDevice = false;
-          ear.end();
-          if (status != Status.finishing) error = const ConnectError();
-          _finished();
-        }
+        _serverGone();
       },
     );
     return sock;
+  }
+
+  /// The connection to the server is gone (the network, or the server restarting).
+  void _serverGone() {
+    if (!_toServer || !busy) return;
+    if (_onDevice && status == Status.mic && mode == Mode.memorize) {
+      // the phone follows the reciter itself: only the checking is lost, the recitation goes on as following
+      _toFollowing('down', null);
+      return;
+    }
+    // the server followed this recitation: it ends here
+    _stopMic();
+    _onDevice = false;
+    ear.end();
+    if (status != Status.finishing) error = const ConnectError();
+    _finished();
   }
 
   /// The production server's own messages for a checking recitation: its waiting line, and why it stopped checking.
@@ -795,6 +804,13 @@ class Recitation extends ChangeNotifier {
   /// For the tests: the recitation's audio goes to the server (its messages are taken).
   @visibleForTesting
   set debugToServer(bool on) => _toServer = on;
+
+  /// The server's connection lost, with the phone following itself or not.
+  @visibleForTesting
+  void debugServerGone({required bool onDevice}) {
+    _onDevice = onDevice;
+    _serverGone();
+  }
 
   /// For the screen tests: the recitation's state, as if reciting.
   @visibleForTesting

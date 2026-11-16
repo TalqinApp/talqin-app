@@ -132,6 +132,26 @@ void main() {
       expect(r.said, containsAll([13, 14, 15]));
     });
 
+    test('the server lost while the phone follows itself: checking stops, the recitation goes on', () {
+      r.status = Status.mic;
+      r.debugServerGone(onDevice: true);
+      expect(r.checkOff?.why, 'down');
+      expect(r.status, Status.mic); // still reciting
+      expect(r.error, isNull);
+      r.debugTake(Message.fromJson(piece(13, 15))!, fromServer: false);
+      expect(r.said, containsAll([13, 14, 15])); // followed on the phone
+      r.status = Status.idle;
+      r.clear();
+    });
+
+    test('the server lost while it followed the recitation: the recitation ends', () {
+      r.status = Status.mic;
+      r.debugServerGone(onDevice: false);
+      expect(r.status, Status.idle);
+      expect(r.error, isA<ConnectError>());
+      r.clear();
+    });
+
     test('what is left, live', () {
       final t = lookupAppLocalizations(const Locale('en'));
       final sub = Subscription(Account.off(), () => api, enabled: false)

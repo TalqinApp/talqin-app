@@ -257,6 +257,15 @@ function go() {
     final web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0x00000000))
+      // only the check's own page lives in this small view: a link in it (Cloudflare's "Privacy", "Terms") would
+      // replace the check with a web page 70 pixels high; it opens in the browser instead
+      ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) {
+        if (!r.isMainFrame || r.url == turnstileHost || r.url.startsWith('about:') || r.url.startsWith('data:')) {
+          return NavigationDecision.navigate;
+        }
+        if (mounted) openLink(context, r.url);
+        return NavigationDecision.prevent;
+      }))
       ..addJavaScriptChannel('Captcha', onMessageReceived: _said);
     _web = web;
     _load(web, html);
