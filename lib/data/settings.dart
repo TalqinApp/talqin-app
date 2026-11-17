@@ -145,6 +145,11 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// When those choices (share, publish, about them) last changed on this phone (ms; 0: never), so the newer of this
+  /// phone's and the account's copy is kept (sync.dart's "reader" document).
+  int readerAtOf(String uid) => _p.getInt('readerAt:$uid') ?? 0;
+  void setReaderAtOf(String uid, int? ms) => ms == null ? _p.remove('readerAt:$uid') : _p.setInt('readerAt:$uid', ms);
+
   /// This install's own random id, made the first time (devices.dart): not one of the phone's ids.
   String get deviceId {
     final have = _p.getString('deviceId');

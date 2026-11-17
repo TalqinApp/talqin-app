@@ -21,6 +21,7 @@ import 'account.dart';
 import 'activity.dart';
 import 'api.dart';
 import 'settings.dart';
+import 'sync.dart' show ReaderChoices;
 
 const maxPartS = 10 * 60.0; // seconds of audio in one part (the server takes up to 12 minutes)
 const restS = 30.0; // a longer silence between phrases ends a part (the silence is not sent)
@@ -122,11 +123,16 @@ List<(double, double, List<Piece>)> partsOf(List<Piece> phrases, double start, d
   ];
 }
 
-class Recordings extends ChangeNotifier {
+class Recordings extends ChangeNotifier implements ReaderChoices {
   final Settings settings;
   final Account account;
   final RecordingsServer server;
   final Directory? dir; // tests: here, instead of the app's folder
+  // the signed-in reader's choices are kept with their account too (sync.dart's "reader" document): read once after
+  // signing in, and until then not asked (another install of theirs may have the answers); false: never waited for
+  final bool fromAccount;
+  String? _readFor; // the account whose kept choices were read (or found to be none)
+  final _choices = ValueNotifier<int>(0); // a choice made here: to be copied
   final Future<bool> Function() onWifi;
   late final _Parts _parts = kIsWeb ? _MemoryParts() : _FileParts(dir);
   int waiting = 0; // parts kept here, not sent yet: the guest's, and the signed-in reader's
@@ -142,6 +148,7 @@ class Recordings extends ChangeNotifier {
     required this.account,
     required this.server,
     this.dir,
+    this.fromAccount = true,
     Future<bool> Function()? onWifi,
   }) : onWifi = onWifi ?? (kIsWeb ? _always : _wifi) {
     account.addListener(_onAccount);
@@ -169,6 +176,7 @@ class Recordings extends ChangeNotifier {
       settings.setShareOf(uid, true);
       if (settings.readerOf(uid) == null) settings.setReaderOf(uid, settings.readerOf(guest));
       if (settings.publishOf(uid) == null) settings.setPublishOf(uid, settings.publishOf(guest));
+      _touch(uid, 1); // the oldest there is: what the account kept from before (another install) comes first
     }
     _count().then((_) {
       if (waiting > 0) soon(); // what waited goes (a reader's, once they are signed in)
@@ -185,6 +193,7 @@ class Recordings extends ChangeNotifier {
     final who = _who;
     settings.setShareOf(who, on);
     settings.setShareOffOf(who, !on && !notNow);
+    _touch(who);
     if (!on) {
       await _clear(who);
       if (who != guest) await _clear(guest);
@@ -202,6 +211,7 @@ class Recordings extends ChangeNotifier {
     final who = _who;
     settings.setPublishOf(who, on);
     if (!on && who != guest && settings.publishOf(guest) == true) settings.setPublishOf(guest, false);
+    _touch(who);
     notifyListeners();
     await _syncPublish();
   }
@@ -243,8 +253,8 @@ class Recordings extends ChangeNotifier {
   /// tajweed: knows, unknown; country: its ISO code), sent with each recording. Nothing until they choose.
   Map<String, String> get details => _said()..removeWhere((_, v) => v.isEmpty);
 
-  Map<String, String> _said() {
-    final json = settings.readerOf(_who);
+  Map<String, String> _said([String? who]) {
+    final json = settings.readerOf(who ?? _who);
     if (json == null) return {};
     try {
       return (jsonDecode(json) as Map).cast<String, String>();
@@ -258,6 +268,73 @@ class Recordings extends ChangeNotifier {
     final d = _said();
     value == null ? d.remove(key) : d[key] = value;
     settings.setReaderOf(_who, d.isEmpty ? null : jsonEncode(d));
+    _touch(_who);
+    notifyListeners();
+  }
+
+  /// A choice made here by a signed-in reader: when (or [at]), and to be copied to their account.
+  void _touch(String who, [int? at]) {
+    if (who == guest) return;
+    settings.setReaderAtOf(who, at ?? DateTime.now().millisecondsSinceEpoch);
+    _choices.value++;
+  }
+
+  /// Whether the signed-in reader's choices kept with the account were read (a guest's, or with none to wait for: yes).
+  bool get choicesKnown => !fromAccount || account.uid == null || _readFor == account.uid;
+
+  /// Until those choices were read, or [most] went by (no internet: asked anyway).
+  Future<void> untilKnown(Duration most) {
+    if (choicesKnown) return Future.value();
+    final done = Completer<void>();
+    void check() {
+      if (choicesKnown && !done.isCompleted) done.complete();
+    }
+    addListener(check);
+    return done.future.timeout(most, onTimeout: () {}).whenComplete(() => removeListener(check));
+  }
+
+  @override
+  Listenable get changed => _choices;
+
+  @override
+  Map<String, dynamic> toDoc() {
+    final uid = account.uid;
+    if (uid == null) return {'updated': 0};
+    return {
+      'share': settings.shareOf(uid),
+      'off': settings.shareOffOf(uid),
+      'publish': settings.publishOf(uid),
+      'details': _said(uid),
+      'updated': settings.readerAtOf(uid),
+    };
+  }
+
+  /// The account's kept choices, newer than this phone's: taken here (sharing off: what waits here goes).
+  @override
+  Future<void> applyDoc(Map<String, dynamic> d) async {
+    final uid = account.uid;
+    if (uid == null) return;
+    final share = d['share'] is bool ? d['share'] as bool : null;
+    final said = <String, String>{
+      if (d['details'] is Map)
+        for (final MapEntry(:key, :value) in (d['details'] as Map).entries)
+          if (value is String && value.isNotEmpty) '$key': value,
+    };
+    settings
+      ..setShareOf(uid, share)
+      ..setShareOffOf(uid, d['off'] == true)
+      ..setPublishOf(uid, d['publish'] is bool ? d['publish'] as bool : null)
+      ..setReaderOf(uid, said.isEmpty ? null : jsonEncode(said))
+      ..setReaderAtOf(uid, d['updated'] is int ? d['updated'] as int : 0);
+    if (share != true) await _clear(uid);
+    _readFor = uid;
+    notifyListeners();
+  }
+
+  @override
+  void accountRead(String uid) {
+    if (_readFor == uid) return;
+    _readFor = uid;
     notifyListeners();
   }
 
@@ -400,6 +477,7 @@ class Recordings extends ChangeNotifier {
       ..setReaderOf(uid, null)
       ..setPublishOf(uid, null)
       ..setPublishSentOf(uid, null)
+      ..setReaderAtOf(uid, null)
       ..setSharedAny(uid, false);
     if (!keepOnDelete || settings.shareOf(guest) == null) settings.setShareOf(guest, false);
     if (!keepOnDelete) settings.setPublishOf(guest, null);

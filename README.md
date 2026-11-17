@@ -163,7 +163,9 @@ For testing on a phone:
 - Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): asked once, a
   guest after the first start and a reader when they sign in (only a tap on "Share" says yes; `share_sheet.dart`), on
   or off in the account page; after a yes, what they say about themselves (optional) and whether their recordings
-  may be published in an open dataset (a change is told to the server for all they shared). A guest's yes carries
+  may be published in an open dataset (a change is told to the server for all they shared). A signed-in reader's
+  answers are kept with the account (sync.dart's "reader" document, the newer copy kept): a new install asks nothing
+  they answered before, and waits a moment after sign-in for them before asking. A guest's yes carries
   over when they sign in; a "not now" is asked again then, and a reader's "not now" a few more times, further apart
   (`nudges.dart`, `nudge_sheet.dart`: one reminder at most each time the app opens, only after they recited again;
   never once they turned sharing off themselves). Guests are reminded to sign in the same way. A guest's

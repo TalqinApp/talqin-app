@@ -1,7 +1,7 @@
 // The signed-in reader's progress, copied to the server (talqin-api's accounts.py: docs/protocol.md), so it is there
 // on a new phone and goes with the account: the recitations (each sent once; another phone's brought here), and the
-// plans, the daily wird and the bookmarks (documents: the server keeps a version, a phone writes only over the version it read, else
-// merges the newer one and writes again). Done when the reader signs in or the app comes back, and a few seconds
+// plans, the daily wird, the bookmarks and their choices about their recitations (documents: the server keeps a
+// version, a phone writes only over the version it read, else merges the newer one and writes again). Done when the reader signs in or the app comes back, and a few seconds
 // after a change; when the server cannot be reached, quietly again the next time. Kept for each account in
 // sync/<uid>.json: which recitations the server has, how far its recitations were read, the documents' versions.
 import 'dart:async';
@@ -17,6 +17,15 @@ import 'bookmarks.dart';
 import 'api.dart';
 import 'plans.dart';
 import 'wird.dart';
+
+/// The reader's own choices kept with the account (recordings.dart: whether they share their recitations, publish them,
+/// and what they said about themselves), as the "reader" document: the newer of this phone's and the server's is kept.
+abstract class ReaderChoices {
+  Listenable get changed; // a choice made on this phone
+  Map<String, dynamic> toDoc();
+  Future<void> applyDoc(Map<String, dynamic> doc);
+  void accountRead(String uid); // the account's kept choices were read (or there were none)
+}
 
 /// The server's side of it (HttpSyncServer; the tests have their own).
 abstract class SyncServer {
@@ -101,6 +110,7 @@ class Sync {
   final Plans plans;
   final Wird wird;
   final Bookmarks? bookmarks; // copied too, when given (the tests of the other documents go without)
+  final ReaderChoices? reader; // ...and the reader's choices about their recitations
   final SyncServer server;
   final Directory? dir; // the tests' folder (else the app's own)
   late final Store _store = dir != null ? Store.at(dir!) : Store.app('sync');
@@ -121,13 +131,15 @@ class Sync {
   DateTime? lastDone; // the last time all was copied
 
   Sync({required this.account, required this.activity, required this.plans, required this.wird, required this.server,
-      this.bookmarks, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true, bool Function(String)? allowed})
+      this.bookmarks, this.reader, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true,
+      bool Function(String)? allowed})
       : allowed = allowed ?? _everything {
     account.addListener(_follow);
     activity.addListener(_changed);
     plans.addListener(_changed);
     wird.addListener(_changed);
     bookmarks?.addListener(_changed);
+    reader?.changed.addListener(_changed);
     _follow();
   }
 
@@ -179,6 +191,19 @@ class Sync {
     await _readState(uid);
     final token = await account.token();
     if (token == null || _uid != uid || uid == _deleting) return;
+    // first, alone: the reader's choices (a new install asks nothing they answered on another one)
+    final choices = reader;
+    if (choices != null) {
+      try {
+        await _doc(token, 'reader', choices.toDoc, (server, mine) {
+          final s = server == null ? 0 : server['updated'] as int? ?? 0;
+          return s > (mine['updated'] as int? ?? 0) ? server! : mine;
+        }, choices.applyDoc, empty: (d) => (d['updated'] as int? ?? 0) == 0);
+        if (_uid == uid) choices.accountRead(uid);
+      } on Object catch (e) {
+        debugPrint('sync: reader: $e'); // no server, no internet: next time (asked here meanwhile, after a wait)
+      }
+    }
     try {
       // this phone's recitations the server has not, then the server's this phone has not
       await _part('statistics', () async {

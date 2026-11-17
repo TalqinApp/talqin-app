@@ -24,8 +24,13 @@ Future<void> askToShare(BuildContext context, {bool again = false, VoidCallback?
   final recordings = s.recordings;
   if (_asking || (again ? recordings.sharing == true : recordings.sharing != null)) return;
   _asking = true;
-  askedOnce();
   try {
+    // signed in: the answers kept with the account (given on another install) come first; asked only without them
+    if (!recordings.choicesKnown) {
+      await recordings.untilKnown(const Duration(seconds: 8));
+      if (!context.mounted || (again ? recordings.sharing == true : recordings.sharing != null)) return;
+    }
+    askedOnce();
     // a question: answered with its buttons (yes, or not now), not closed by a tap beside it
     await showSheet<void>(context, mustAnswer: true, builder: (context) => _ShareSheet(noMore: noMore));
     if (recordings.sharing == null) await recordings.setSharing(false, notNow: true); // closed without a yes: not now

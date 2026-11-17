@@ -1,10 +1,12 @@
 // The reader's progress copied to the server (lib/data/sync.dart), with two phones of one account and a server that
 // keeps what talqin-api's accounts.py keeps (each recitation once; documents written only over the version read):
 // a new phone gets everything; lessons learned on both phones, one of them offline, are all kept; a plan deleted
-// stays deleted; the later wird wins; bookmarks of both phones are kept, a deleted one stays deleted; deleting the
-// account empties the server, and waits when it cannot be reached.
+// stays deleted; the later wird wins; bookmarks of both phones are kept, a deleted one stays deleted; the answers about
+// sharing their recitations and about them reach a new install; deleting the account empties the server, and waits
+// when it cannot be reached.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,7 @@ import 'package:talqin/data/api.dart';
 import 'package:talqin/data/bookmarks.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/plans.dart';
+import 'package:talqin/data/recordings.dart';
 import 'package:talqin/data/reminders.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/sync.dart';
@@ -71,6 +74,18 @@ class FakeServer implements SyncServer {
   }
 }
 
+/// Nothing shared is sent in these tests.
+class NoUploads implements RecordingsServer {
+  @override
+  Future<void> upload(String? token, String device, String id, String meta, Uint8List wav) async {}
+  @override
+  Future<int> deleteAll(String token) async => 0;
+  @override
+  Future<int> deleteGuest(String device) async => 0;
+  @override
+  Future<void> setPublish(String? token, String device, bool publish) async {}
+}
+
 class Phone {
   final Account account = Account.off();
   late final Activity activity;
@@ -79,14 +94,14 @@ class Phone {
   late final Bookmarks bookmarks;
   late final Sync sync;
 
-  Phone(Directory dir, Settings settings, FakeServer server) {
+  Phone(Directory dir, Settings settings, FakeServer server, {ReaderChoices Function(Account account)? reader}) {
     activity = Activity(account, dir: Directory('${dir.path}/activity'));
     plans = Plans(account, dir: Directory('${dir.path}/plans'));
     wird = Wird(settings, account, activity, Library(Api('http://localhost:9'), 'warsh', dir: dir), Reminders.off());
     bookmarks = Bookmarks(account, dir: Directory('${dir.path}/bookmarks'));
     sync = Sync(
         account: account, activity: activity, plans: plans, wird: wird, bookmarks: bookmarks, server: server,
-        dir: Directory('${dir.path}/sync'), wait: const Duration(days: 1)); // copied when the test says
+        reader: reader?.call(account), dir: Directory('${dir.path}/sync'), wait: const Duration(days: 1)); // copied when the test says
   }
 
   Future<void> signIn() async {
@@ -199,6 +214,48 @@ void main() {
     await a.sync.now();
     expect(a.wird.goal!.amount, 20);
     expect(server.docs['wird']!.$2['amount'], 20); // and this phone's, the later, written back
+  });
+
+  test('the answers about sharing and about them reach a new install of the account (not asked again)', () async {
+    late Recordings mine;
+    final a = Phone(Directory('${dir.path}/a'), settings, server,
+        reader: (account) => mine = Recordings(
+            settings: settings, account: account, server: NoUploads(), dir: Directory('${dir.path}/a/rec')));
+    await a.signIn();
+    await mine.setSharing(true);
+    mine.setDetail('sex', 'M');
+    mine.setDetail('country', 'DZ');
+    await mine.setPublishing(true);
+    await a.sync.now();
+    expect(server.docs['reader']!.$2['share'], true);
+    // the app deleted and installed again: nothing on the phone, the same account
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    final fresh = await Settings.load();
+    late Recordings again;
+    final b = Phone(Directory('${dir.path}/b'), fresh, server,
+        reader: (account) => again = Recordings(
+            settings: fresh, account: account, server: NoUploads(), dir: Directory('${dir.path}/b/rec')));
+    await b.signIn();
+    await b.sync.now();
+    expect(again.choicesKnown, isTrue);
+    expect((again.sharing, again.publishing), (true, true));
+    expect(again.details, {'sex': 'M', 'country': 'DZ'});
+    // a change there is the newer one: kept with the account
+    await tick();
+    again.setDetail('age', '18_25');
+    await b.sync.now();
+    expect(server.docs['reader']!.$2['details'], {'sex': 'M', 'country': 'DZ', 'age': '18_25'});
+    // an account with nothing kept: read, nothing to take (then asked)
+    server.docs.remove('reader');
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    final empty = await Settings.load();
+    late Recordings none;
+    final c = Phone(Directory('${dir.path}/c'), empty, server,
+        reader: (account) => none = Recordings(
+            settings: empty, account: account, server: NoUploads(), dir: Directory('${dir.path}/c/rec')));
+    await c.signIn();
+    await c.sync.now();
+    expect((none.choicesKnown, none.sharing), (true, null));
   });
 
   test('bookmarks: those of both phones kept, one deleted on either stays deleted', () async {

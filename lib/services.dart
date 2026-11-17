@@ -135,18 +135,23 @@ class Services {
     final wird = Wird(settings, a, activity, library, rem);
     final bookmarks = Bookmarks(a, dir: sub('bookmarks'));
     final subscription = Subscription(a, () => library.api, enabled: sync, store: dataDir == null ? null : Store.at(sub('plan')!));
+    final recordings = Recordings(
+        settings: settings,
+        account: a,
+        server: HttpRecordingsServer(() => library.api),
+        dir: sub('recordings'),
+        fromAccount: sync);
     final copy = Sync(
         account: a,
         activity: activity,
         plans: plans,
         wird: wird,
         bookmarks: bookmarks,
+        reader: recordings, // whether they share their recitations, and what they said about themselves
         server: HttpSyncServer(() => library.api),
         dir: sub('sync'),
         enabled: sync,
         allowed: (feature) => !subscription.known || subscription.has(feature));
-    final recordings = Recordings(
-        settings: settings, account: a, server: HttpRecordingsServer(() => library.api), dir: sub('recordings'));
     final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
     return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
         copy, recordings, devices, bookmarks, subscription);
