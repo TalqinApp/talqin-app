@@ -61,6 +61,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       : (widget.review != null && widget.review! < _plan.lessons.length ? _plan.lessons[widget.review!] : _plan.current);
   late final (int, int) _words = lessonWords(s.library.index!, _lesson!);
   bool _passCounted = false; // repeating: this pass reached the end (until following starts again from the top)
+  final Set<int> _passSeen = {}; // repeating: the words the marker went through in this pass
+  _Step? _recStep; // the step the microphone was started in: a recitation's late news is never another step's
   int _reach = -1; // reciting from memory: the furthest word heard
   final Set<int> _peeked = {};
   final Set<int> _heard = {}; // the words heard: in this pass (repeating), or so far (from memory), across pauses
@@ -159,7 +161,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     }
     // stopped by itself (no recitation heard for a while): a pause, on from where the reader stopped
     if (_mine && _r.error is QuietStop && _r.status != Status.mic && !_paused) _paused = true;
-    if (_mine && !_done && _step != _Step.listen) {
+    // the words of the recitation started in this step only: the repeat step's last pass, still ending as the step
+    // turns to reciting from memory, shows none of its words there
+    if (_mine && !_done && _step != _Step.listen && _recStep == _step) {
       final before = (_heard.length, _skipped.length);
       if (_r.mode == Mode.memorize) {
         for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
@@ -224,15 +228,22 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// Where the reciter is: a pass counted (repeating), words shown (reciting from memory), the lesson done.
   void _onMarker() {
     final m = _r.marker.value;
-    if (!_mine || _r.status != Status.mic || _done || m.current == null || m.before) {
-      if (m.before) _passCounted = false; // following starts again from the top
+    if (!_mine || _r.status != Status.mic || _done || m.current == null || m.before || _recStep != _step) {
+      // following starts again (from the top, or on from a pause: the words seen before it still count)
+      if (m.before) _passCounted = false;
       return;
     }
     final at = m.current!;
     switch (_step) {
       case _Step.repeat:
-        if (at >= _first && at <= _last) _lastHeard = at;
-        if (at >= _last && !_passCounted && at <= _last + 3) {
+        if (at >= _first && at <= _last) {
+          _lastHeard = at;
+          _passSeen.add(at);
+        }
+        // a pass: the end reached after going through at least half the words (the follower, sent back to the first
+        // word, may still tell the last one once: not a second pass)
+        final n = _last - _first + 1, need = n <= 2 ? n : (n / 2).ceil();
+        if (at >= _last && !_passCounted && at <= _last + 3 && _passSeen.length >= need) {
           _passCounted = true;
           _repeated();
         }
@@ -246,7 +257,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     }
   }
 
-  /// One more pass with the text (heard to the end, or counted by hand).
+  /// One more pass with the text (heard to the end).
   Future<void> _repeated() async {
     final p = _plan!;
     if (s.settings.haptics) buzz(Buzz.medium);
@@ -254,6 +265,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (!mounted) return;
     _heard.clear(); // a new pass (or the next step): nothing heard yet
     _skipped.clear();
+    _passSeen.clear();
     _lastHeard = _first - 1;
     if (p.repeated >= p.repeats) {
       _paused = false;
@@ -285,6 +297,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (check && (!mounted || !await mayCheck(context))) return; // signed in, a plan, something left
     _paused = false;
     _mine = true;
+    _recStep = _step; // what this recitation hears is this step's
     // only the lesson's ayahs are searched (from the surah's basmala when it starts at ayah 1, so that a basmala said
     // first is taken for the basmala, not for alike words of the lesson): the reciter is never taken elsewhere
     final l = _lesson!;
@@ -312,6 +325,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// Nothing heard yet in this step (the words peeked at stay shown: the stars they cost are spent).
   void _fresh() {
     _passCounted = false;
+    _passSeen.clear();
     _heard.clear();
     _skipped.clear();
     _judged.clear();
