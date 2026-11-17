@@ -121,7 +121,7 @@ class Recitation extends ChangeNotifier {
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
-  int _deaf = 0; // the reader is looking at a word (its sheet open): the microphone's sound reaches nothing
+  int _deaf = 0; // sheets open where the reader looks at a word: the microphone's sound reaches nothing (theirs alone)
   double _deafUntil = 0; // ...nor for a moment after (seconds of the recitation): what was played may still echo
   final QuietWatch _watch = QuietWatch(); // no recitation heard for a while: it stops by itself
   double _watchedAt = 0;
@@ -582,16 +582,11 @@ class Recitation extends ChangeNotifier {
       if (check) hello.addAll(await whoAmI?.call() ?? const {}); // who checks: the production server asks
       _send(hello);
       _heardS = 0;
-      _deaf = 0;
-      _deafUntil = 0;
+      _deafUntil = 0; // (a sheet open now stays muted: _deaf is the sheets' own)
       _watch.reset();
       _watchedAt = 0;
-      await mic.start((pcm) {
-        // looking at a word: silence in place of what the microphone hears (their own voice played, the word said to
-        // themselves), so the recording keeps its time and nothing is taken as recited
-        final deaf = _deaf > 0 || _heardS < _deafUntil;
-        if (deaf) pcm = Float32List(pcm.length);
-        _heardS += pcm.length / sr;
+      await mic.start((block) {
+        final (pcm, deaf) = _hear(block);
         voice.value = _loudness(pcm);
         if (!deaf && _heardS - _watchedAt >= 0.5) {
           _watchedAt = _heardS;
@@ -624,6 +619,19 @@ class Recitation extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// A block from the microphone, as it is taken: silence in its place while the reader looks at a word (their own
+  /// voice played, the word said to themselves) and half a second after, so nothing of it is taken as recited and
+  /// the recording keeps its time; and whether it was muted.
+  (Float32List, bool) _hear(Float32List block) {
+    final deaf = _deaf > 0 || _heardS < _deafUntil;
+    _heardS += block.length / sr;
+    return (deaf ? Float32List(block.length) : block, deaf);
+  }
+
+  /// The tests: a block taken as the microphone's would be.
+  @visibleForTesting
+  Float32List debugHear(Float32List block) => _hear(block).$1;
 
   /// The reader looks at a word while reciting (its sheet: their voice may play, they may say the word): until the
   /// returned function is called, the microphone's sound reaches nothing (silence in its place), and the recitation
