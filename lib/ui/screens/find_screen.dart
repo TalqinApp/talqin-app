@@ -358,7 +358,7 @@ class _PlaceCard extends StatelessWidget {
           textDirection: TextDirection.rtl,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontFamily: quranFont, fontSize: 22, height: 2, color: c.quranText),
+          style: TextStyle(fontFamily: quranFont, fontSize: 25, height: 2, color: c.quranText),
         ),
       ]),
     );

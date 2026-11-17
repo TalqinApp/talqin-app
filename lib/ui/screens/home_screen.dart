@@ -172,10 +172,7 @@ class _ContinueCard extends StatelessWidget {
             end: AlignmentDirectional.bottomEnd,
             colors: [c.primary, deep],
           ),
-          // a soft shadow in the light; none in the dark, where a green glow showed around its corners
-          boxShadow: Theme.of(context).brightness == Brightness.dark
-              ? null
-              : [BoxShadow(color: c.primary.withValues(alpha: 0.25), blurRadius: 22, offset: const Offset(0, 8))],
+          // no shadow: a green glow showed around its corners
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
