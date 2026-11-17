@@ -1651,17 +1651,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not send it. Check your internet connection, then try again.';
 
   @override
-  String get contactCheckFirst =>
-      'Wait for the check above to finish, then send.';
-
-  @override
-  String get contactCheckFailed =>
-      'The check could not load. Check your internet connection.';
-
-  @override
-  String get contactOnWebsite => 'Write to us on our website';
-
-  @override
   String get errorQuiet => 'Session stopped because of inactivity.';
 
   @override
@@ -2049,6 +2038,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportOther => 'Something else';
+
+  @override
+  String get reportMissed => 'I read it wrong, but it was marked correct';
 
   @override
   String get reportNote => 'A note (optional)';

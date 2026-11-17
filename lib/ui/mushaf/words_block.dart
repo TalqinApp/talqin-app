@@ -1,6 +1,6 @@
 // One paragraph of the Mushaf (an ayah run, or the basmala on its own line): the words laid out once as one text, each
-// with its own colour, and a rounded box behind the words that need one (a mistake, a hidden word). It knows where
-// every word is, for the marker and for taps.
+// with its own colour, a rounded box behind the words that need one (a mistake), and a line where a hidden word is.
+// It knows where every word is, for the marker, the box behind the ayah being recited, and taps.
 import 'package:flutter/material.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -15,11 +15,12 @@ class Run {
   final Extra? extra; // the "+" of words heard that are not in the ayah
   final Color? fill; // a rounded box behind it
   final Color? ring; // a rounded outline around it
+  final Color? line; // a line where it is (a hidden word: its place, to recite)
   final int? ayah; // an ayah's end: its number, drawn in its ornament (ornaments.dart)...
   final Color? ornament; // ...in this colour
   final int? endOf; // ...and the ayah's last word (a tap on the ornament is a tap on the ayah)
 
-  const Run(this.text, this.style, {this.word, this.extra, this.fill, this.ring})
+  const Run(this.text, this.style, {this.word, this.extra, this.fill, this.ring, this.line})
       : ayah = null,
         ornament = null,
         endOf = null;
@@ -35,7 +36,8 @@ class Run {
         word = null,
         extra = null,
         fill = null,
-        ring = null;
+        ring = null,
+        line = null;
 
   bool get boxed => word != null || extra != null;
 }
@@ -108,7 +110,7 @@ class RenderWordsBlock extends RenderBox {
   static bool _sameBoxes(List<Run> a, List<Run> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      if (a[i].fill != b[i].fill || a[i].ring != b[i].ring) return false;
+      if (a[i].fill != b[i].fill || a[i].ring != b[i].ring || a[i].line != b[i].line) return false;
       if (a[i].ayah != b[i].ayah || a[i].ornament != b[i].ornament) return false;
     }
     return true;
@@ -174,6 +176,32 @@ class RenderWordsBlock extends RenderBox {
 
   bool hasWord(int w) => _wordRun.containsKey(w);
 
+  /// Where words [first]..[last] are in this block (with their ayah's end), line by line: one rectangle per line.
+  List<Rect> linesOf(int first, int last) {
+    if (!hasSize) return const [];
+    final rs = rects;
+    final fs = _fontSize;
+    final lines = <Rect>[];
+    for (var i = 0; i < _runs.length; i++) {
+      final run = _runs[i];
+      final w = run.word ?? run.endOf;
+      if (w == null || w < first || w > last) continue;
+      Rect? r = rs[i];
+      if (r == null && run.endOf != null) {
+        final at = _spanOf(i);
+        if (at != null) r = Rect.fromLTRB(at.$1, at.$3 - fs * 0.78, at.$2, at.$3 + fs * 0.72);
+      }
+      if (r == null) continue;
+      final k = lines.indexWhere((l) => (l.center.dy - r!.center.dy).abs() < fs * 0.5);
+      if (k < 0) {
+        lines.add(r);
+      } else {
+        lines[k] = lines[k].expandToInclude(r);
+      }
+    }
+    return lines;
+  }
+
   /// Where word w is in this block (null: not here).
   Rect? wordRect(int w) {
     final i = _wordRun[w];
@@ -222,6 +250,17 @@ class RenderWordsBlock extends RenderBox {
               ..color = run.ring!
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.5);
+      }
+      if (run.line != null) {
+        // under where the letters would be, from the word's first letter to its last
+        final fs = _fontSize, y = r.bottom - fs * 0.17;
+        canvas.drawLine(
+            offset + Offset(r.left + fs * 0.12, y),
+            offset + Offset(r.right - fs * 0.12, y),
+            Paint()
+              ..color = run.line!
+              ..strokeWidth = fs * 0.08 < 2 ? 2 : fs * 0.08
+              ..strokeCap = StrokeCap.round);
       }
     }
     _tp.paint(canvas, offset);

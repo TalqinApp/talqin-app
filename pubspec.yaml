@@ -1,7 +1,7 @@
 name: talqin
 description: "Talqin: follow, find and recite the Quran from memory, with AI"
 publish_to: 'none'
-version: 1.3.2+3009 # the store's numbers above the GitHub APKs' (2002)
+version: 1.3.2+3010 # the store's numbers above the GitHub APKs' (2002)
 
 environment:
   sdk: ^3.13.2
@@ -38,8 +38,6 @@ dependencies:
   url_launcher: ^6.3.3
   wakelock_plus: ^1.8.2
   web: ^1.1.2
-  webview_flutter: ^4.14.1
-  webview_flutter_android: ^4.14.1 # third-party cookies on (Cloudflare's check needs them: contact_screen.dart)
 
 dev_dependencies:
   flutter_test:

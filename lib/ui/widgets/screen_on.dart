@@ -1,0 +1,65 @@
+// The screen kept on while a page that needs it is shown (the Quran page, a lesson: reading, listening, reciting),
+// and only then: another page over it, or the app's other pages, let it sleep as the phone is set to.
+import 'package:flutter/widgets.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+/// The app's pages coming and going (the router's observer): a page under another one knows it is covered.
+final screenRoutes = RouteObserver<PageRoute<dynamic>>();
+
+class ScreenOn extends StatefulWidget {
+  final Widget child;
+  const ScreenOn({super.key, required this.child});
+
+  @override
+  State<ScreenOn> createState() => _ScreenOnState();
+}
+
+class _ScreenOnState extends State<ScreenOn> with RouteAware {
+  static var _held = 0; // pages shown now that keep the screen on
+  static AppLifecycleListener? _life;
+  bool _holding = false;
+
+  static void _apply() {
+    (_held > 0 ? WakelockPlus.enable() : WakelockPlus.disable()).catchError((Object _) {}); // none in the tests
+  }
+
+  void _hold(bool on) {
+    if (on == _holding) return;
+    _holding = on;
+    _held += on ? 1 : -1;
+    _apply();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // back in the app: on again (a browser lets it go when the page is hidden)
+    _life ??= AppLifecycleListener(onResume: () {
+      if (_held > 0) _apply();
+    });
+    _hold(true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) screenRoutes.subscribe(this, route);
+  }
+
+  @override
+  void didPushNext() => _hold(false); // another page over this one
+
+  @override
+  void didPopNext() => _hold(true); // this one shown again
+
+  @override
+  void dispose() {
+    screenRoutes.unsubscribe(this);
+    _hold(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

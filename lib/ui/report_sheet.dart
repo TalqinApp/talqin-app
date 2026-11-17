@@ -1,6 +1,6 @@
-// Reporting a verdict (Medium and Pro): a word the reader thinks was judged wrong, why (from a list), and a note; its
-// sound and all the judge said of it go with it (talqin-api reports.py), so the team can listen and see. Once per word:
-// the button says "reported" after.
+// Reporting a verdict (Medium and Pro): a word the reader thinks was judged wrong (a mistake that was none, or a
+// mistake judged correct), why (from a list), and a note; its sound and all the judge said of it go with it (talqin-api
+// reports.py), so the team can listen and see. Once per word: the button says "reported" after.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -13,6 +13,7 @@ import 'theme.dart';
 import 'widgets/sheet.dart';
 
 const _reasons = ['heard_wrong', 'waqf', 'another_way', 'wrong_word', 'noise', 'other'];
+const _reasonsCorrect = ['missed', 'wrong_word', 'other']; // a word judged correct
 
 String reasonText(AppLocalizations t, String r) => switch (r) {
       'heard_wrong' => t.reportHeardWrong,
@@ -20,17 +21,21 @@ String reasonText(AppLocalizations t, String r) => switch (r) {
       'another_way' => t.reportAnotherWay,
       'wrong_word' => t.reportWrongWord,
       'noise' => t.reportNoise,
+      'missed' => t.reportMissed,
       _ => t.reportOther,
     };
 
 /// The report's button: "report this verdict", or "reported" once sent. [reportKey]: the word's (`recitation:word`,
 /// or `m:id` for a saved mistake); [data]: what the judge said of it (word, verdict, kind, expected, heard, conf,
-/// details, and session or mistake); [sound]: its WAV (none for a saved mistake: the server has its clip).
+/// details, and session or mistake); [sound]: its WAV (none for a saved mistake: the server has its clip); [correct]:
+/// the word was judged correct.
 class ReportButton extends StatelessWidget {
   final String reportKey, text;
   final Map<String, Object?> data;
   final Uint8List Function()? sound;
-  const ReportButton({super.key, required this.reportKey, required this.text, required this.data, this.sound});
+  final bool correct;
+  const ReportButton(
+      {super.key, required this.reportKey, required this.text, required this.data, this.sound, this.correct = false});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +60,8 @@ class ReportButton extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final s = context.talqin;
     final messenger = ScaffoldMessenger.of(context);
-    final picked = await showSheet<(String, String)>(context, builder: (_) => _ReportForm(text: text));
+    final picked = await showSheet<(String, String)>(context,
+        builder: (_) => _ReportForm(text: text, reasons: correct ? _reasonsCorrect : _reasons));
     if (picked == null) return;
     final token = await s.account.token();
     if (token == null) return;
@@ -84,7 +90,8 @@ class ReportButton extends StatelessWidget {
 /// Why, from the list, and a note: (reason, note), or null.
 class _ReportForm extends StatefulWidget {
   final String text;
-  const _ReportForm({required this.text});
+  final List<String> reasons;
+  const _ReportForm({required this.text, required this.reasons});
 
   @override
   State<_ReportForm> createState() => _ReportFormState();
@@ -117,7 +124,7 @@ class _ReportFormState extends State<_ReportForm> {
           groupValue: _reason,
           onChanged: (v) => setState(() => _reason = v),
           child: Column(children: [
-            for (final r in _reasons)
+            for (final r in widget.reasons)
               RadioListTile<String>(
                 value: r,
                 title: Text(reasonText(t, r), style: const TextStyle(fontSize: 14.5)),

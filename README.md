@@ -101,7 +101,10 @@ For testing on a phone:
   settings, the result.
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
   once with its own colour, and the marker box behind the text (it goes to its word at once; the only thing that
-  moves while reciting is the list scrolling gently to keep it in view, so a slow phone keeps its time for the model). `ornaments.dart`: the surah title's frame
+  moves while reciting is the list scrolling gently to keep it in view, so a slow phone keeps its time for the model),
+  with a light box under it behind the marker's ayah, line by line; a hidden word is a line where it is (a lesson's
+  text the same, `lesson_text.dart`). The screen stays on only on the Quran page and in a lesson
+  (`lib/ui/widgets/screen_on.dart`), not on the app's other pages. `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - The dashboard's top bar: the mark in one corner; the bookmarks, contact us, the settings and the account in the
   other.
@@ -170,8 +173,8 @@ For testing on a phone:
   NewRecordings. Deleting the account asks whether to delete them too (`test/recordings_test.dart`).
 - Contact us (`contact_screen.dart`, `contact.dart`; in the settings and the about page): a question, a problem or an
   idea, sent to backend.talqin.app's contact messages as the website's contact form does (the team answers by email
-  from the dashboard), with the website's Cloudflare Turnstile check in a small web view shown as from talqin.app.
-  The browser build opens the website's contact page instead (the backend takes messages from talqin.app only).
+  from the dashboard). A page of the app's own, in the browser build too; no outside check (the backend limits how
+  many messages come from one address).
 - The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
   measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
   next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The
@@ -229,5 +232,4 @@ bash tool/deploy_web.sh       # to Cloudflare Pages (the script says which token
 - The basmala of the loading screen: "Bismillah.svg" by Frater5, Wikimedia Commons, CC BY-SA 3.0:
   https://commons.wikimedia.org/wiki/File:Bismillah.svg
 - sherpa-onnx by k2-fsa (Apache License 2.0), with ONNX Runtime (MIT License), to run the streaming model on the phone
-- Flutter, go_router, record, audioplayers, shared_preferences, path_provider, wakelock_plus, path_drawing,
-  webview_flutter
+- Flutter, go_router, record, audioplayers, shared_preferences, path_provider, wakelock_plus, path_drawing

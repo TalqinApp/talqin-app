@@ -8,7 +8,6 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'data/account.dart';
 import 'data/activity.dart';
@@ -108,6 +107,12 @@ class Services {
     };
   }
 
+  /// A place opened from a search (by name or number, or found by reciting): mistakes checked at once when the plan
+  /// has checking with something left, else only followed; the plan not known yet (no internet): as the reader left it.
+  void checkAsPlanAllows() {
+    if (subscription.known) settings.checkMistakes = subscription.checks && !subscription.usedUp;
+  }
+
   /// Mistake checking follows the plan: on when it has checking with something left (as when it is bought, or comes
   /// back after the limit), off when not; only at each change, so the reader's own choice in between stays.
   void _checkingFollowsPlan() {
@@ -159,10 +164,9 @@ class Services {
   Future<void> start() async {
     settings.firstOpened; // kept the first time (the in-app reminders wait some days from it)
     reminders.start().then((_) => wird.replan()); // the notifications, while the texts load
-    // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter)
-    WakelockPlus.enable(); // the screen stays on while the app is open (reading, listening, reciting)
+    // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter); the screen
+    // stays on only on the Quran page and in a lesson (ScreenOn)
     AppLifecycleListener(onResume: () {
-      WakelockPlus.enable();
       sync.soon(Duration.zero);
       recordings.soon();
       subscription.refresh(); // a plan bought on the website meanwhile

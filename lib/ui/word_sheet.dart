@@ -149,12 +149,14 @@ class _WordSheet extends StatelessWidget {
           const SizedBox(height: 14),
           Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
         ],
-        // judged wrong, the reader thinks: reported with its sound and all the judge said (Medium and Pro)
-        if (v != null && !ok && popup is WordOf && r.id != null && context.talqin.subscription.has(Feature.voiceSession))
+        // judged wrong (or judged correct, said wrong), the reader thinks: reported with its sound and all the judge
+        // said (Medium and Pro)
+        if (v != null && popup is WordOf && r.id != null && context.talqin.subscription.has(Feature.voiceSession))
           Center(
             child: ReportButton(
               reportKey: '${r.id}:${v.w}',
               text: (popup as WordOf).text,
+              correct: ok,
               sound: playable && t1 > t0 ? () => wav(r.clip(t0 - 0.15, t1 + 0.1)) : null,
               data: {
                 'word': v.w,

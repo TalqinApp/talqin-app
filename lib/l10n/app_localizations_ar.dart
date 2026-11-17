@@ -1668,15 +1668,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الإرسال. تحقّق من الإنترنت وأعد المحاولة.';
 
   @override
-  String get contactCheckFirst => 'انتظر حتى يكتمل التحقق أعلاه، ثم أرسل.';
-
-  @override
-  String get contactCheckFailed => 'تعذّر تحميل التحقق. تأكّد من الإنترنت.';
-
-  @override
-  String get contactOnWebsite => 'راسلنا من موقعنا';
-
-  @override
   String get errorQuiet => 'توقفنا لأننا لم نسمع شيئًا منذ مدة.';
 
   @override
@@ -2067,6 +2058,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportOther => 'سبب آخر';
+
+  @override
+  String get reportMissed => 'قرأتها خطأ لكنه عدّها صحيحة';
 
   @override
   String get reportNote => 'ملاحظة (اختيارية)';

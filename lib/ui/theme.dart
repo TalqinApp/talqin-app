@@ -72,7 +72,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
   final Color marker, markerSoft, markerLine;
   final Color quranText, quranHeard, quranUpcoming, ayahMark, surahBg, surahText;
   final Color tashkeelBg, tashkeelText, tashkeelRing, letterBg, letterText, letterRing;
-  final Color missingBg, missingText, missingLine, unsureBg, unsureText, unsureLine, hiddenBg, extra;
+  final Color missingBg, missingText, missingLine, unsureBg, unsureText, unsureLine, hiddenLine, ayahBox, extra;
   final Color warnBg, warnLine, warnText, warnIcon, dangerBg, dangerText, danger, infoBg, infoText;
 
   const TalqinColors({
@@ -110,7 +110,8 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     required this.unsureBg,
     required this.unsureText,
     required this.unsureLine,
-    required this.hiddenBg,
+    required this.hiddenLine,
+    required this.ayahBox,
     required this.extra,
     required this.warnBg,
     required this.warnLine,
@@ -158,7 +159,8 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     unsureBg: Palette.amber100,
     unsureText: Palette.amber900,
     unsureLine: Palette.amber500,
-    hiddenBg: Palette.gray200,
+    hiddenLine: Palette.gray300, // a hidden word: a line where it is
+    ayahBox: Color(0x0D111827), // the ayah being recited: a light grey box behind it
     extra: Palette.orange500,
     warnBg: Palette.amber50,
     warnLine: Palette.amber200,
@@ -206,7 +208,8 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     unsureBg: Color(0x33FBBF24),
     unsureText: Palette.amber200,
     unsureLine: Palette.amber400,
-    hiddenBg: Color(0xFF1E2321),
+    hiddenLine: Color(0xFF3A4540),
+    ayahBox: Color(0x0FFFFFFF),
     extra: Palette.orange500,
     warnBg: Color(0xFF241D0B),
     warnLine: Color(0xFF4A3A12),
@@ -261,7 +264,8 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
       unsureBg: l(unsureBg, other.unsureBg),
       unsureText: l(unsureText, other.unsureText),
       unsureLine: l(unsureLine, other.unsureLine),
-      hiddenBg: l(hiddenBg, other.hiddenBg),
+      hiddenLine: l(hiddenLine, other.hiddenLine),
+      ayahBox: l(ayahBox, other.ayahBox),
       extra: l(extra, other.extra),
       warnBg: l(warnBg, other.warnBg),
       warnLine: l(warnLine, other.warnLine),

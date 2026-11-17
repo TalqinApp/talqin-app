@@ -2756,24 +2756,6 @@ abstract class AppLocalizations {
   /// **'تعذّر الإرسال. تحقّق من الإنترنت وأعد المحاولة.'**
   String get contactNoConnection;
 
-  /// No description provided for @contactCheckFirst.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتظر حتى يكتمل التحقق أعلاه، ثم أرسل.'**
-  String get contactCheckFirst;
-
-  /// No description provided for @contactCheckFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر تحميل التحقق. تأكّد من الإنترنت.'**
-  String get contactCheckFailed;
-
-  /// No description provided for @contactOnWebsite.
-  ///
-  /// In ar, this message translates to:
-  /// **'راسلنا من موقعنا'**
-  String get contactOnWebsite;
-
   /// No description provided for @errorQuiet.
   ///
   /// In ar, this message translates to:
@@ -3337,6 +3319,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سبب آخر'**
   String get reportOther;
+
+  /// No description provided for @reportMissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأتها خطأ لكنه عدّها صحيحة'**
+  String get reportMissed;
 
   /// No description provided for @reportNote.
   ///

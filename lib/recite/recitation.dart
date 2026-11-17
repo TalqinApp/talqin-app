@@ -12,7 +12,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/activity.dart';
 import '../data/library.dart';
@@ -601,7 +600,6 @@ class Recitation extends ChangeNotifier {
       status = Status.mic;
       _began = DateTime.now();
       _kept = false;
-      WakelockPlus.enable();
       _haptic(Buzz.medium);
       _onEar(); // ready while the microphone opened
     } on MicDenied {

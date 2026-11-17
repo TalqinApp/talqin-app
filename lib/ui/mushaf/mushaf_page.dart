@@ -4,7 +4,8 @@
 // marker in view: a page just begun comes to the top of the screen, further down the list moves as the marker goes
 // lower, scrolling gently (the one thing that moves while reciting: a jump is hard to read on from). The marker is not
 // painted on the word: it is one box behind the text, in a layer of its own, that goes to the word at once (no glide:
-// a slow phone keeps its time for the model, and the marker is on the word as soon as it is heard).
+// a slow phone keeps its time for the model, and the marker is on the word as soon as it is heard); under it, a light
+// box behind the ayah it is in, line by line (where the reader is, at a glance).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -63,12 +64,21 @@ int? markerWord(Marker m, Mode mode) =>
 /// to the word being read). Not the marker's guess ahead.
 int? shownBefore(Marker m, {bool playing = false}) => m.current == null ? null : m.current! + 1 + (playing ? 1 : 0);
 
-/// Where the marker box is, and how it looks: the painter listens to it.
+/// Where the marker box is, and how it looks: the painter listens to it. With the box behind its ayah.
 class _MarkerBox extends ChangeNotifier {
   Rect? rect;
   Color color = Colors.transparent;
   Color? dash; // a guess: a dashed outline
   double radius = 6;
+  List<Rect> ayah = const []; // the marker's ayah on this page: one rectangle per line
+  Color ayahColor = Colors.transparent;
+
+  void setAyah(List<Rect> lines, Color c) {
+    if (listEquals(lines, ayah) && c == ayahColor) return;
+    ayah = lines;
+    ayahColor = c;
+    notifyListeners();
+  }
 
   void set(Rect? r, Color c, Color? d, double rad) {
     if (r == rect && c == color && d == dash && rad == radius) return;
@@ -86,6 +96,9 @@ class _MarkerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    for (final a in box.ayah) {
+      canvas.drawRRect(RRect.fromRectAndRadius(a, Radius.circular(box.radius * 1.4)), Paint()..color = box.ayahColor);
+    }
     final r = box.rect;
     if (r == null) return;
     final rr = RRect.fromRectAndRadius(r, Radius.circular(box.radius));
@@ -244,10 +257,42 @@ class _MushafPageState extends State<MushafPage> {
     _box.set(_to, color, dash, widget.fontSize * 0.22);
   }
 
+  /// The box behind the ayah word [at] is in: its words on this page, line by line (an ayah may go on to the next
+  /// page). Not the basmala.
+  void _placeAyah(int? at) {
+    final q = widget.index.q;
+    var lines = const <Rect>[];
+    if (at != null && at >= 0 && at < widget.index.length && q.ayah[at] != 0) {
+      var a = at, b = at;
+      while (a > 0 && q.sura[a - 1] == q.sura[at] && q.ayah[a - 1] == q.ayah[at]) {
+        a--;
+      }
+      while (b + 1 < widget.index.length && q.sura[b + 1] == q.sura[at] && q.ayah[b + 1] == q.ayah[at]) {
+        b++;
+      }
+      if (a <= _last && b >= _first) lines = _linesOf(a < _first ? _first : a, b > _last ? _last : b);
+    }
+    _box.setAyah(lines, context.colors.ayahBox);
+  }
+
+  /// Where words [a]..[b] of this page are, line by line, in the page's own place (a little wider than the words).
+  List<Rect> _linesOf(int a, int b) {
+    final stack = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stack == null || !stack.hasSize) return const [];
+    final pad = widget.fontSize * 0.12;
+    return [
+      for (final k in _blockKeys)
+        if (k.currentContext?.findRenderObject() case final RenderWordsBlock ro when ro.hasSize)
+          for (final r in ro.linesOf(a, b))
+            Rect.fromLTRB(r.left - pad, r.top, r.right + pad, r.bottom).shift(ro.localToGlobal(Offset.zero, ancestor: stack)),
+    ];
+  }
+
   /// The marker to its word, at once (and the list moved to keep it in view).
   void _place() {
     if (!mounted) return;
     final at = markerWord(widget.marker.value, widget.look.mode);
+    _placeAyah(at);
     if (at == null || at < _first || at > _last) {
       _shown = _to = null;
       _paintMarker();
@@ -405,10 +450,11 @@ class _MushafPageState extends State<MushafPage> {
     );
   }
 
-  /// A hidden word: a grey box; or, once the reader tapped it to peek, in a soft colour (seen, not said).
+  /// A hidden word: a line where it is (the marker on it: its box only); or, once the reader tapped it to peek, in a
+  /// soft colour (seen, not said).
   Run _hiddenRun(int w, String text, bool here, PageLook look, TalqinColors c) => look.revealed.contains(w)
       ? Run(text, TextStyle(color: c.soft), word: w, ring: here ? null : c.line)
-      : Run(text, const TextStyle(color: Colors.transparent), word: w, fill: here ? null : c.hiddenBg);
+      : Run(text, const TextStyle(color: Colors.transparent), word: w, line: here ? null : c.hiddenLine);
 
   /// A word's own look (classOf on the web page); [hide]: PageLook.hides.
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {

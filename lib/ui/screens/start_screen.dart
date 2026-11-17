@@ -31,10 +31,14 @@ class StartScreen extends StatefulWidget {
 class _StartScreenState extends State<StartScreen> {
   String _query = '';
 
-  /// To the Quran page at that word, with the card's option.
+  /// To the Quran page at that word, with the card's option (the search: mistakes checked if the plan has it).
   void _go(int word) {
     final mode = widget.mode;
-    if (mode != null) context.talqin.settings.checkMistakes = mode == Mode.memorize;
+    if (mode != null) {
+      context.talqin.settings.checkMistakes = mode == Mode.memorize;
+    } else {
+      context.talqin.checkAsPlanAllows();
+    }
     context.go(quranAddress(word: word));
   }
 

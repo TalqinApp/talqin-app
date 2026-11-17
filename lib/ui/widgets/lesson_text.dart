@@ -1,9 +1,11 @@
-// A lesson's ayahs in the Mushaf's font, each word shown as the step wants it: plain, heard, hidden (its place kept,
+// A lesson's ayahs in the Mushaf's font, each word shown as the step wants it: plain, heard, hidden (a line where it is,
 // so the lines never move), peeked at, skipped (left out of what was recited: in red), judged a mistake (its tashkeel,
 // a letter, or unsure: coloured as on the Quran page; a tap shows it); each ayah's end with its
 // number. The marker is a green box behind the text, as on the Quran page: on the word the reciter reads (listening),
 // or where the reader is (reciting, the text hidden or not, a repeat too); a guess as the voice comes back is a soft
-// box with a dashed edge. It goes to the word at once (nothing moves for nothing).
+// box with a dashed edge. It goes to the word at once (nothing moves for nothing). Under it, a light box behind the
+// marker's ayah, line by line.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -52,28 +54,50 @@ class LessonText extends StatefulWidget {
 class _LessonTextState extends State<LessonText> {
   final _stack = GlobalKey();
   final _keys = <int, GlobalKey>{};
+  final _ends = <int, GlobalKey>{}; // each ayah's number, by its last word
   Rect? _box; // where the marker is drawn
+  List<Rect> _ayah = const []; // the marker's ayah, line by line
 
-  /// Where the marker's word is (after this frame's layout): the box goes there.
+  /// Where the marker's word is (after this frame's layout): the box goes there; and where its ayah is.
   void _measure() {
     if (!mounted) return;
     final w = widget.marker;
     final stack = _stack.currentContext?.findRenderObject() as RenderBox?;
-    final word = w == null ? null : _keys[w]?.currentContext?.findRenderObject() as RenderBox?;
-    Rect? r;
-    if (stack != null && stack.hasSize && word != null && word.hasSize && word.attached) {
-      r = word.localToGlobal(Offset.zero, ancestor: stack) & word.size;
+    Rect? at(GlobalKey? k) {
+      final ro = k?.currentContext?.findRenderObject() as RenderBox?;
+      if (stack == null || !stack.hasSize || ro == null || !ro.hasSize || !ro.attached) return null;
+      return ro.localToGlobal(Offset.zero, ancestor: stack) & ro.size;
+    }
+    final r = w == null ? null : at(_keys[w]);
+    final lines = <Rect>[];
+    if (w != null) {
+      final q = widget.index.q;
+      final (first, last) = lessonWords(widget.index, widget.lesson);
+      for (var x = first; x <= last; x++) {
+        if (q.sura[x] != q.sura[w] || q.ayah[x] != q.ayah[w]) continue;
+        for (final b in [at(_keys[x]), at(_ends[x])]) {
+          if (b == null) continue;
+          final i = lines.indexWhere((l) => (l.center.dy - b.center.dy).abs() < 14);
+          if (i < 0) {
+            lines.add(b);
+          } else {
+            lines[i] = lines[i].expandToInclude(b);
+          }
+        }
+      }
     }
     final old = _box;
-    if (r == old ||
+    final same = r == old ||
         (r != null &&
             old != null &&
             (r.topLeft - old.topLeft).distance < 0.5 &&
             (r.width - old.width).abs() < 0.5 &&
-            (r.height - old.height).abs() < 0.5)) {
-      return;
-    }
-    setState(() => _box = r);
+            (r.height - old.height).abs() < 0.5);
+    if (same && listEquals(lines, _ayah)) return;
+    setState(() {
+      _box = r;
+      _ayah = lines;
+    });
   }
 
   @override
@@ -86,7 +110,7 @@ class _LessonTextState extends State<LessonText> {
     for (var w = first; w <= last; w++) {
       final l = widget.look(w);
       final here = w == widget.marker;
-      final text = Text(q.text[w],
+      final shown = Text(q.text[w],
           style: TextStyle(
             fontFamily: quranFont,
             fontSize: size,
@@ -102,6 +126,19 @@ class _LessonTextState extends State<LessonText> {
               WordLook.unsure => c.unsureText,
             },
           ));
+      // a hidden word: a line where it is (the marker on it: its box only)
+      final text = l == WordLook.hidden && !here
+          ? Stack(children: [
+              shown,
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 9,
+                child: Container(
+                    height: 2.5, decoration: BoxDecoration(color: c.hiddenLine, borderRadius: BorderRadius.circular(2))),
+              ),
+            ])
+          : shown;
       children.add(GestureDetector(
         onTap: l == WordLook.hidden
             ? (widget.onTap == null ? null : () => widget.onTap!(w))
@@ -116,7 +153,6 @@ class _LessonTextState extends State<LessonText> {
               color: here
                   ? null
                   : switch (l) {
-                      WordLook.hidden => c.hiddenBg,
                       WordLook.skipped => c.missingBg,
                       WordLook.tashkeel => c.tashkeelBg,
                       WordLook.letter => c.letterBg,
@@ -131,6 +167,7 @@ class _LessonTextState extends State<LessonText> {
       ));
       if (w == last || q.ayah[w + 1] != q.ayah[w]) {
         children.add(Padding(
+          key: _ends.putIfAbsent(w, GlobalKey.new),
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: NumberBadge(q.ayah[w], size: 30),
         ));
@@ -141,6 +178,8 @@ class _LessonTextState extends State<LessonText> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Stack(key: _stack, children: [
+        if (widget.marker != null && _ayah.isNotEmpty)
+          Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Lines(_ayah, c.ayahBox)))),
         if (box != null)
           Positioned.fromRect(
             rect: box,
@@ -157,6 +196,23 @@ class _LessonTextState extends State<LessonText> {
       ]),
     );
   }
+}
+
+/// The box behind the marker's ayah: a rounded rectangle on each of its lines.
+class _Lines extends CustomPainter {
+  final List<Rect> lines;
+  final Color color;
+  const _Lines(this.lines, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final r in lines) {
+      canvas.drawRRect(RRect.fromRectAndRadius(r.inflate(2), const Radius.circular(10)), Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Lines old) => !listEquals(old.lines, lines) || old.color != color;
 }
 
 /// The marker box: filled, and a dashed edge when it is a guess.

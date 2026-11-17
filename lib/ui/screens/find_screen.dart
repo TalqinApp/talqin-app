@@ -151,15 +151,15 @@ class _FindScreenState extends State<FindScreen> {
     return (out, unsure);
   }
 
-  /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there (only
-  /// following: mistakes off).
+  /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there (mistakes
+  /// checked if the plan has it).
   Future<void> _open(int w) async {
     if (r.status == Status.mic) await r.stop();
     for (var i = 0; i < 20 && r.busy; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     if (!mounted) return;
-    context.talqin.settings.checkMistakes = false;
+    context.talqin.checkAsPlanAllows();
     context.go(quranAddress(word: w));
   }
 

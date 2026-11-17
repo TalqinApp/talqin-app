@@ -32,6 +32,7 @@ import 'ui/screens/welcome_screen.dart';
 import 'ui/screens/wird_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets/basmala_loader.dart';
+import 'ui/widgets/screen_on.dart';
 
 Mode _mode(String? s) => Mode.values.asNameMap()[s] ?? Mode.follow;
 
@@ -77,6 +78,7 @@ String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(pa
     }).toString();
 
 final router = GoRouter(
+  observers: [screenRoutes], // the Quran page and a lesson keep the screen on while shown (ScreenOn)
   redirect: (context, state) {
     if (state.matchedLocation != '/') return null;
     if (autoStart.isNotEmpty) return quranAddress(); // phone tests: straight to the Quran page, which starts by itself
@@ -94,11 +96,13 @@ final router = GoRouter(
           path: 'quran',
           pageBuilder: (_, s) => _page(
             s,
-            QuranScreen(
-              key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
-              start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
-              auto: s.uri.queryParameters['auto'] == '1',
-              live: s.uri.queryParameters['live'] == '1',
+            ScreenOn(
+              child: QuranScreen(
+                key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
+                start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
+                auto: s.uri.queryParameters['auto'] == '1',
+                live: s.uri.queryParameters['live'] == '1',
+              ),
             ),
           ),
         ),
@@ -120,15 +124,18 @@ final router = GoRouter(
           GoRoute(path: ':id/edit', pageBuilder: (_, s) => _page(s, NewPlanScreen(planId: s.pathParameters['id']!))),
           GoRoute(
               path: ':id/lesson',
-              pageBuilder: (_, s) => _page(s, LessonScreen(key: ValueKey(s.uri.toString()), planId: s.pathParameters['id']!))),
+              pageBuilder: (_, s) =>
+                  _page(s, ScreenOn(child: LessonScreen(key: ValueKey(s.uri.toString()), planId: s.pathParameters['id']!)))),
           GoRoute(
               path: ':id/review/:lesson',
               pageBuilder: (_, s) => _page(
                   s,
-                  LessonScreen(
-                      key: ValueKey(s.uri.toString()),
-                      planId: s.pathParameters['id']!,
-                      review: int.tryParse(s.pathParameters['lesson'] ?? '') ?? 0))),
+                  ScreenOn(
+                    child: LessonScreen(
+                        key: ValueKey(s.uri.toString()),
+                        planId: s.pathParameters['id']!,
+                        review: int.tryParse(s.pathParameters['lesson'] ?? '') ?? 0),
+                  ))),
         ]),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
