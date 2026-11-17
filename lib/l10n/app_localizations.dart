@@ -2093,14 +2093,20 @@ abstract class AppLocalizations {
   /// No description provided for @shareBody.
   ///
   /// In ar, this message translates to:
-  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُحفظ مع حسابك ويراجعها فريقنا، ويمكنك إيقاف المشاركة أو حذفها متى شئت من صفحة حسابك.'**
+  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُحفظ مع حسابك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة حسابك، وطلب حذف ما شاركته عبر «تواصل معنا».'**
   String get shareBody;
 
   /// No description provided for @shareBodyGuest.
   ///
   /// In ar, this message translates to:
-  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُرسل بلا اسمك ويراجعها فريقنا، ويمكنك إيقاف المشاركة أو حذفها متى شئت من صفحة الحساب.'**
+  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُرسل بلا اسمك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة الحساب، وطلب حذف ما شاركته عبر «تواصل معنا».'**
   String get shareBodyGuest;
+
+  /// No description provided for @shareKeptNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما استُعمل منها في تدريب نموذج أو نُشر في نسخة سابقة من مجموعة البيانات لا يمكن سحبه.'**
+  String get shareKeptNote;
 
   /// No description provided for @shareWifiNote.
   ///
@@ -2267,32 +2273,14 @@ abstract class AppLocalizations {
   /// No description provided for @deleteShared.
   ///
   /// In ar, this message translates to:
-  /// **'حذف التلاوات التي شاركتها'**
+  /// **'اطلب حذف التلاوات التي شاركتها'**
   String get deleteShared;
 
-  /// No description provided for @deleteSharedTitle.
+  /// No description provided for @contactDeleteShared.
   ///
   /// In ar, this message translates to:
-  /// **'حذف تلاواتك المشاركة؟'**
-  String get deleteSharedTitle;
-
-  /// No description provided for @deleteSharedBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستُحذف كل تلاواتك المشاركة من خوادمنا، ولا رجعة في ذلك.'**
-  String get deleteSharedBody;
-
-  /// No description provided for @sharedDeleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُذفت تلاواتك المشاركة.'**
-  String get sharedDeleted;
-
-  /// No description provided for @deleteSharedFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر الحذف. تحقّق من الإنترنت وأعد المحاولة.'**
-  String get deleteSharedFailed;
+  /// **'أريد حذف التلاوات التي شاركتها مع تلقين.\n\nمعرّف نسخة التطبيق: {id}'**
+  String contactDeleteShared(String id);
 
   /// No description provided for @deleteAlsoShared.
   ///

@@ -139,7 +139,9 @@ final router = GoRouter(
         ]),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
-          GoRoute(path: 'contact', pageBuilder: (_, s) => _page(s, const ContactScreen())),
+          GoRoute(
+              path: 'contact',
+              pageBuilder: (_, s) => _page(s, ContactScreen(deleteShared: s.uri.queryParameters['about'] == 'delete-shared'))),
           GoRoute(path: 'about', pageBuilder: (_, s) => _page(s, const AboutScreen()), routes: [
             GoRoute(path: 'licenses', pageBuilder: (_, s) => _page(s, const LicensesScreen()), routes: [
               GoRoute(

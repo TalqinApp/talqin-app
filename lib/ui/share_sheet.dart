@@ -89,6 +89,8 @@ class _ShareSheetState extends State<_ShareSheet> {
               const SizedBox(width: 6),
               Flexible(child: Text(t.shareWifiNote, style: TextStyle(fontSize: 13, color: c.soft))),
             ]),
+          const SizedBox(height: 8),
+          Text(t.shareKeptNote, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
           const SizedBox(height: 18),
           main(t.shareYes, Icons.handshake_rounded, () async {
             await r.setSharing(true);

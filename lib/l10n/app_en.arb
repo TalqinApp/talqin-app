@@ -332,8 +332,9 @@
   "reciteFromHere": "Recite from this word yourself",
   "deleteServerFailed": "The server could not be reached to delete the progress it keeps, so nothing was deleted. Check your internet connection, then try again.",
   "shareTitle": "Help improve Talqin",
-  "shareBody": "Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account and reviewed by the Talqin team. You can stop sharing, or delete what you shared, at any time from your account page.",
-  "shareBodyGuest": "Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are sent anonymously and reviewed by the Talqin team. You can stop sharing, or delete what you shared, at any time from the account page.",
+  "shareBody": "Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account and reviewed by the Talqin team. You can stop sharing at any time from your account page, and ask us to delete what you shared through Contact us.",
+  "shareBodyGuest": "Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are sent anonymously and reviewed by the Talqin team. You can stop sharing at any time from the account page, and ask us to delete what you shared through Contact us.",
+  "shareKeptNote": "What was already used to train a model, or published in an earlier version of the dataset, cannot be withdrawn.",
   "shareWifiNote": "Sent on Wi-Fi only. Nothing is sent unless you agree.",
   "shareYes": "Share my recitations",
   "shareNo": "Not now",
@@ -361,11 +362,15 @@
   "tajweedKnows": "I know its rules",
   "tajweedUnknown": "I don't",
   "notSaid": "Not said",
-  "deleteShared": "Delete the recitations I shared",
-  "deleteSharedTitle": "Delete your shared recitations?",
-  "deleteSharedBody": "All the recitations you shared are deleted from Talqin's servers. This cannot be undone.",
-  "sharedDeleted": "Your shared recitations were deleted.",
-  "deleteSharedFailed": "Could not delete them. Check your internet connection, then try again.",
+  "deleteShared": "Ask us to delete the recitations I shared",
+  "contactDeleteShared": "Please delete the recitations I shared with Talqin.\n\nApp install id: {id}",
+  "@contactDeleteShared": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAlsoShared": "Also delete the recitations I shared",
   "deleteAlsoSharedHelp": "If you keep them, they stay to train Talqin without your name or email, and can no longer be deleted afterwards.",
   "bookmarks": "Bookmarks",

@@ -273,12 +273,13 @@ class _Recitations extends StatelessWidget {
               Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
               const AboutYou(),
             ],
+            // deleting what was shared: asked for through the contact page (the team deletes it on the server)
             if (r.sharedAny) ...[
               const SizedBox(height: 6),
               TextButton.icon(
-                onPressed: () => _deleteShared(context),
-                style: TextButton.styleFrom(foregroundColor: c.dangerText),
-                icon: const Icon(Icons.delete_outline_rounded, size: 19),
+                onPressed: () => context.push('/settings/contact?about=delete-shared'),
+                style: TextButton.styleFrom(foregroundColor: c.soft),
+                icon: const Icon(Icons.mail_outline_rounded, size: 19),
                 label: Text(t.deleteShared),
               ),
             ],
@@ -286,37 +287,6 @@ class _Recitations extends StatelessWidget {
         );
       },
     );
-  }
-
-  Future<void> _deleteShared(BuildContext context) async {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final messenger = ScaffoldMessenger.of(context);
-    final recordings = context.talqin.recordings;
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: Icon(Icons.delete_outline_rounded, color: c.danger),
-        title: Text(t.deleteSharedTitle),
-        content: Text(t.deleteSharedBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(t.deleteAction),
-          ),
-        ],
-      ),
-    );
-    if (yes != true) return;
-    try {
-      await recordings.deleteShared();
-      messenger.showSnackBar(SnackBar(content: Text(t.sharedDeleted)));
-    } on Object catch (e) {
-      debugPrint('recordings: delete failed: $e');
-      messenger.showSnackBar(SnackBar(content: Text(t.deleteSharedFailed)));
-    }
   }
 }
 

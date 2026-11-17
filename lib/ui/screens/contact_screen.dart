@@ -13,7 +13,8 @@ import '../widgets/common.dart';
 void openContact(BuildContext context) => context.push('/settings/contact');
 
 class ContactScreen extends StatefulWidget {
-  const ContactScreen({super.key});
+  final bool deleteShared; // asking to delete the recitations they shared: the message written for them
+  const ContactScreen({super.key, this.deleteShared = false});
 
   @override
   State<ContactScreen> createState() => _ContactScreenState();
@@ -23,8 +24,10 @@ class _ContactScreenState extends State<ContactScreen> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: context.talqin.account.name ?? '');
   late final _email = TextEditingController(text: context.talqin.account.email ?? '');
-  final _message = TextEditingController();
-  ContactKind _kind = ContactKind.question;
+  // asking to delete what they shared: with the install's random id (a guest's recordings are found by it)
+  late final _message = TextEditingController(
+      text: widget.deleteShared ? AppLocalizations.of(context).contactDeleteShared(context.talqin.settings.deviceId) : '');
+  late ContactKind _kind = widget.deleteShared ? ContactKind.problem : ContactKind.question;
   bool _busy = false, _sent = false;
   String? _error;
 

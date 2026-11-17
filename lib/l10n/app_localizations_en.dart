@@ -1272,11 +1272,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareBody =>
-      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account and reviewed by the Talqin team. You can stop sharing, or delete what you shared, at any time from your account page.';
+      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are kept with your account and reviewed by the Talqin team. You can stop sharing at any time from your account page, and ask us to delete what you shared through Contact us.';
 
   @override
   String get shareBodyGuest =>
-      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are sent anonymously and reviewed by the Talqin team. You can stop sharing, or delete what you shared, at any time from the account page.';
+      'Share your recitations so Talqin learns from many voices and follows recitation more accurately. They are sent anonymously and reviewed by the Talqin team. You can stop sharing at any time from the account page, and ask us to delete what you shared through Contact us.';
+
+  @override
+  String get shareKeptNote =>
+      'What was already used to train a model, or published in an earlier version of the dataset, cannot be withdrawn.';
 
   @override
   String get shareWifiNote =>
@@ -1366,21 +1370,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notSaid => 'Not said';
 
   @override
-  String get deleteShared => 'Delete the recitations I shared';
+  String get deleteShared => 'Ask us to delete the recitations I shared';
 
   @override
-  String get deleteSharedTitle => 'Delete your shared recitations?';
-
-  @override
-  String get deleteSharedBody =>
-      'All the recitations you shared are deleted from Talqin\'s servers. This cannot be undone.';
-
-  @override
-  String get sharedDeleted => 'Your shared recitations were deleted.';
-
-  @override
-  String get deleteSharedFailed =>
-      'Could not delete them. Check your internet connection, then try again.';
+  String contactDeleteShared(String id) {
+    return 'Please delete the recitations I shared with Talqin.\n\nApp install id: $id';
+  }
 
   @override
   String get deleteAlsoShared => 'Also delete the recitations I shared';

@@ -1293,11 +1293,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareBody =>
-      'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُحفظ مع حسابك ويراجعها فريقنا، ويمكنك إيقاف المشاركة أو حذفها متى شئت من صفحة حسابك.';
+      'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُحفظ مع حسابك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة حسابك، وطلب حذف ما شاركته عبر «تواصل معنا».';
 
   @override
   String get shareBodyGuest =>
-      'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُرسل بلا اسمك ويراجعها فريقنا، ويمكنك إيقاف المشاركة أو حذفها متى شئت من صفحة الحساب.';
+      'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُرسل بلا اسمك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة الحساب، وطلب حذف ما شاركته عبر «تواصل معنا».';
+
+  @override
+  String get shareKeptNote =>
+      'ما استُعمل منها في تدريب نموذج أو نُشر في نسخة سابقة من مجموعة البيانات لا يمكن سحبه.';
 
   @override
   String get shareWifiNote => 'تُرسل عبر Wi-Fi فقط، ولا يُرسل شيء دون موافقتك.';
@@ -1382,21 +1386,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notSaid => 'دون تحديد';
 
   @override
-  String get deleteShared => 'حذف التلاوات التي شاركتها';
+  String get deleteShared => 'اطلب حذف التلاوات التي شاركتها';
 
   @override
-  String get deleteSharedTitle => 'حذف تلاواتك المشاركة؟';
-
-  @override
-  String get deleteSharedBody =>
-      'ستُحذف كل تلاواتك المشاركة من خوادمنا، ولا رجعة في ذلك.';
-
-  @override
-  String get sharedDeleted => 'حُذفت تلاواتك المشاركة.';
-
-  @override
-  String get deleteSharedFailed =>
-      'تعذّر الحذف. تحقّق من الإنترنت وأعد المحاولة.';
+  String contactDeleteShared(String id) {
+    return 'أريد حذف التلاوات التي شاركتها مع تلقين.\n\nمعرّف نسخة التطبيق: $id';
+  }
 
   @override
   String get deleteAlsoShared => 'احذف أيضًا التلاوات التي شاركتها';

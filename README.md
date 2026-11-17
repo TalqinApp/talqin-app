@@ -165,7 +165,10 @@ For testing on a phone:
   or off in the account page; after a yes, what they say about themselves (optional) and whether their recordings
   may be published in an open dataset (a change is told to the server for all they shared). A signed-in reader's
   answers are kept with the account (sync.dart's "reader" document, the newer copy kept): a new install asks nothing
-  they answered before, and waits a moment after sign-in for them before asking. A guest's yes carries
+  they answered before, and waits a moment after sign-in for them before asking. Deleting what was shared is asked
+  for through the contact page (the account page's link fills the message, with the install's random id); the team
+  deletes it with talqin-api's `python -m talqin.core.recordings delete-reader <email>` or `delete-guest <id>`;
+  what was already used to train a model or published cannot be withdrawn (said in the question). A guest's yes carries
   over when they sign in; a "not now" is asked again then, and a reader's "not now" a few more times, further apart
   (`nudges.dart`, `nudge_sheet.dart`: one reminder at most each time the app opens, only after they recited again;
   never once they turned sharing off themselves). Guests are reminded to sign in the same way. A guest's
