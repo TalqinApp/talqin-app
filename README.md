@@ -102,7 +102,9 @@ For testing on a phone:
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
   once with its own colour, and the marker box behind the text (it goes to its word at once; the only thing that
   moves while reciting is the list scrolling gently to keep it in view, so a slow phone keeps its time for the model),
-  with a light box under it behind the marker's ayah, line by line; a hidden word is a line where it is (a lesson's
+  with a light box under it behind the marker's ayah, line by line (lit only once a word is heard, or for a word the
+  reader chose: tapped while reciting, "recite from here", on from their own recitation, where a reciter stopped;
+  nothing lit on a page just opened, and never the basmala); a hidden word is a line where it is (a lesson's
   text the same, `lesson_text.dart`). The screen stays on only on the Quran page and in a lesson
   (`lib/ui/widgets/screen_on.dart`), not on the app's other pages. `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).

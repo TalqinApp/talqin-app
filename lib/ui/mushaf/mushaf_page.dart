@@ -123,6 +123,7 @@ class MushafPage extends StatefulWidget {
   final int page;
   final PageLook look;
   final ValueListenable<Marker> marker;
+  final bool waiting; // before anything is heard: the word to say lit (the reader chose it), else nothing lit
   final double fontSize;
   final bool follows; // the page the reciter is on: the marker is kept in view
   final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
@@ -139,6 +140,7 @@ class MushafPage extends StatefulWidget {
     required this.page,
     required this.look,
     required this.marker,
+    this.waiting = true,
     required this.fontSize,
     required this.follows,
     this.mayScroll,
@@ -178,6 +180,9 @@ class _MushafPageState extends State<MushafPage> {
       old.marker.removeListener(_onMarker);
       widget.marker.addListener(_onMarker);
     }
+    if (widget.waiting != old.waiting) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _place()); // lit now, or no longer
+    }
     if (widget.follows && !old.follows) {
       // the reciter came to this page (its marker may be placed already): into view
       SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -191,6 +196,16 @@ class _MushafPageState extends State<MushafPage> {
     widget.marker.removeListener(_onMarker);
     _box.dispose();
     super.dispose();
+  }
+
+  /// The word lit: the marker's (markerWord), not before anything is heard unless [MushafPage.waiting], and never a
+  /// word of the basmala.
+  int? _litWord() {
+    final m = widget.marker.value;
+    if (m.before && m.next == null && !widget.waiting) return null;
+    final at = markerWord(m, widget.look.mode);
+    if (at == null || at < 0 || at >= widget.index.length || widget.index.q.ayah[at] == 0) return null;
+    return at;
   }
 
   void _onMarker() {
@@ -291,7 +306,7 @@ class _MushafPageState extends State<MushafPage> {
   /// The marker to its word, at once (and the list moved to keep it in view).
   void _place() {
     if (!mounted) return;
-    final at = markerWord(widget.marker.value, widget.look.mode);
+    final at = _litWord();
     _placeAyah(at);
     if (at == null || at < _first || at > _last) {
       _shown = _to = null;
@@ -352,7 +367,7 @@ class _MushafPageState extends State<MushafPage> {
       leadingDistribution: TextLeadingDistribution.even,
       color: c.quranText,
     );
-    final at = markerWord(widget.marker.value, look.mode);
+    final at = _litWord();
     final before = _before = look.hidden ? shownBefore(widget.marker.value, playing: look.playing) : null;
     final extrasAfter = <int, List<Extra>>{};
     if (memorize) {
