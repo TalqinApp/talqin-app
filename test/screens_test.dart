@@ -456,7 +456,30 @@ void main() {
         showWordSheet(nav.currentContext!, s.recitation, WordOf(flagged, index.q.text[flagged.w]));
         await take('06_word_$tag');
         nav.currentState!.pop();
+        await tester.pump(const Duration(milliseconds: 500));
       }
+      // an unsure word with the checker's why and its correct ways: the Quran's words in the Mushaf's font
+      final w = index.startWord(2, 7) ?? 0;
+      showWordSheet(
+          nav.currentContext!,
+          s.recitation,
+          WordOf(
+              WordVerdict(
+                  w: w,
+                  v: Verdict.unsure,
+                  t0: 0,
+                  t1: 0,
+                  exp: 'وَلَهُمْ',
+                  got: 'وَلَهُمْ',
+                  conf: 75,
+                  why: 'صحيحة إن وقفتَ على «غِشَٰوَةٌ» ثم ابتدأتَ بها، ولم نسمع وقفًا واضحًا قبلها.',
+                  ways: [
+                    (got: 'وَلْهُمْ', when: 'بعد الوقف على «غِشَٰوَةٌ»'),
+                    (got: 'وَّلَهُمْ', when: 'بعد «غِشَٰوَةٌ» دون وقف'),
+                  ]),
+              index.q.text[w]));
+      await take('06b_word_ways_$tag');
+      nav.currentState!.pop();
       await tester.pump(const Duration(milliseconds: 500));
       if (ms.isNotEmpty) nav.currentState!.pop(); // the result (shown only with a recitation's verdicts)
       await tester.pump(const Duration(milliseconds: 500));

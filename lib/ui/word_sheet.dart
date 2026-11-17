@@ -108,7 +108,7 @@ class _WordSheet extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (v?.why != null && v!.why!.isNotEmpty)
-          Note(kind: NoteKind.info, child: Text(v.why!))
+          Note(kind: NoteKind.info, child: QuranWords(v.why!))
         else if (help.isNotEmpty)
           Text(help, textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14)),
         if (!ok) ...[
@@ -133,9 +133,11 @@ class _WordSheet extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    Text(w.got, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 20, color: c.primaryText)),
+                    Text(w.got,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.7, color: c.primaryText)),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(w.when, style: TextStyle(fontSize: 12.5, color: c.soft))),
+                    Expanded(child: QuranWords(w.when, style: TextStyle(fontSize: 12.5, color: c.soft))),
                   ]),
                 ),
             ]),
@@ -276,5 +278,29 @@ class _PlayButton extends StatelessWidget {
         ]);
       },
     );
+  }
+}
+
+/// A line of the checker's (why a word may be right, after what a way of reading it is right): the Quran's words in
+/// it, between «», in the Mushaf's font (a little larger, as the Mushaf's letters are smaller than the app's).
+class QuranWords extends StatelessWidget {
+  final String text;
+  final TextStyle? style;
+  const QuranWords(this.text, {super.key, this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = style?.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? 14;
+    final quran = TextStyle(fontFamily: quranFont, fontSize: size * 1.35);
+    final spans = <InlineSpan>[];
+    var at = 0;
+    for (final m in RegExp('«([^»]+)»').allMatches(text)) {
+      spans.add(TextSpan(text: '${text.substring(at, m.start)}«'));
+      spans.add(TextSpan(text: m[1], style: quran));
+      spans.add(const TextSpan(text: '»'));
+      at = m.end;
+    }
+    spans.add(TextSpan(text: text.substring(at)));
+    return Text.rich(TextSpan(style: style, children: spans));
   }
 }
