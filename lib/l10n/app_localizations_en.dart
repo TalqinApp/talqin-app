@@ -958,9 +958,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepBack => 'Previous step';
 
   @override
-  String get countPass => 'Count one';
-
-  @override
   String get peekCost => 'Tap a word to see it, for a star';
 
   @override

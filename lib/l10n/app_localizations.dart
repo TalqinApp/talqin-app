@@ -1610,12 +1610,6 @@ abstract class AppLocalizations {
   /// **'المرحلة السابقة'**
   String get stepBack;
 
-  /// No description provided for @countPass.
-  ///
-  /// In ar, this message translates to:
-  /// **'احسب مرة'**
-  String get countPass;
-
   /// No description provided for @peekCost.
   ///
   /// In ar, this message translates to:

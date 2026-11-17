@@ -111,7 +111,7 @@ For testing on a phone:
 - The Quran page's top bar: the text size, the bookmarks (`bookmarks.dart`, `bookmarks_sheet.dart`: ayahs from their
   sheet, whole pages from the list; kept for each account and synced as its "bookmarks" document, a guest's joining
   the account at sign-in), the search and the settings. A tap on the page hides the bars (only the page, and the
-  microphone while reciting; the system bars hidden on a phone, the browser's full screen on the web:
+  microphone while reciting; a phone's system bars always stay, the browser's full screen on the web:
   `lib/platform/fullscreen.dart`). Sheets and dialogs close by a tap beside them, but for the question about sharing
   recitations (and what is shared with them) and the AI warning. The
   dashboard's "continue" opens wherever the reader last was: a page turned to, the reciter's word, or their own

@@ -547,7 +547,6 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 onListen: _listen,
                 onMic: _mic,
                 onRestart: _restart,
-                onCount: _repeated,
                 onNext: () => _go(),
                 onBack: () => _go(back: true),
                 // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice
@@ -648,7 +647,7 @@ class _Dock extends StatelessWidget {
   final Recitation recitation;
   final int stars;
   final bool paused;
-  final VoidCallback onListen, onMic, onRestart, onCount, onNext, onBack;
+  final VoidCallback onListen, onMic, onRestart, onNext, onBack;
   final bool compact; // reciting, or the bars hidden: smaller, without the steps before and after
   final bool? mistakes; // reciting from memory: mistakes checked (null: not offered)
   final VoidCallback? onMistakes;
@@ -665,7 +664,6 @@ class _Dock extends StatelessWidget {
     required this.onListen,
     required this.onMic,
     required this.onRestart,
-    required this.onCount,
     required this.onNext,
     required this.onBack,
     this.mistakes,
@@ -743,12 +741,9 @@ class _Dock extends StatelessWidget {
           ]),
       };
       final Widget end = switch (step) {
-        _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('${min(plan.repeated, plan.repeats)}/${plan.repeats}',
-                textDirection: TextDirection.ltr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-            const SizedBox(width: 6),
-            IconButton.filledTonal(onPressed: onCount, tooltip: t.countPass, icon: const Icon(Icons.exposure_plus_1_rounded)),
-          ]),
+        // each pass the microphone hears to the end counts (no counting by hand)
+        _Step.repeat => Text('${min(plan.repeated, plan.repeats)}/${plan.repeats}',
+            textDirection: TextDirection.ltr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
         _ => Row(mainAxisSize: MainAxisSize.min, children: [
             Flexible(
                 child:

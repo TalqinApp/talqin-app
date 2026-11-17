@@ -69,57 +69,61 @@ class _Home extends StatelessWidget {
     final index = s.library.index!;
     var n = 0;
     Duration d() => Duration(milliseconds: 50 * n++);
-    return ListView(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 84 + MediaQuery.paddingOf(context).bottom), // room for contact us
-      children: [
-        FadeIn(delay: d(), child: const _Header()),
-        const SizedBox(height: 22),
-        FadeIn(
-          delay: d(),
-          child: Text(t.homeHeadline,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 23, height: 1.45, color: c.text)),
-        ),
-        const SizedBox(height: 16),
-        FadeIn(
-          delay: d(),
-          child: ValueListenableBuilder<int?>(
-            valueListenable: s.settings.lastWordChanged, // where the reader last was, as it changes
-            builder: (context, last, _) =>
-                _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
+    // more below: a fade and a round arrow that scrolls on (as on the plans' list)
+    return MoreBelow(
+      builder: (scroll) => ListView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 84 + MediaQuery.paddingOf(context).bottom), // room for contact us
+        children: [
+          FadeIn(delay: d(), child: const _Header()),
+          const SizedBox(height: 22),
+          FadeIn(
+            delay: d(),
+            child: Text(t.homeHeadline,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 23, height: 1.45, color: c.text)),
           ),
-        ),
-        const SizedBox(height: 12),
-        // signed in: today's lesson and reviews, and today's wird (each with its own space below)
-        FadeIn(delay: d(), child: const _Pair(PlanCard(), WirdCard())),
-        const SizedBox(height: 12),
-        FadeIn(delay: d(), child: const _Pair(StatsSummary(), MistakesCard())),
-        const SizedBox(height: 12),
-        FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
-        FadeIn(
-          delay: d(),
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(
-                child: _Tile(
-                  icon: Icons.menu_book_rounded,
-                  title: t.tileSurahTitle,
-                  help: t.tileSurahHelp,
-                  onTap: () => context.push('/search'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Tile(
-                  icon: Icons.manage_search_rounded,
-                  title: t.modeFindTitle,
-                  help: t.tileFindHelp,
-                  onTap: () => context.push('/find'),
-                ),
-              ),
-            ]),
+          const SizedBox(height: 16),
+          FadeIn(
+            delay: d(),
+            child: ValueListenableBuilder<int?>(
+              valueListenable: s.settings.lastWordChanged, // where the reader last was, as it changes
+              builder: (context, last, _) =>
+                  _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          // signed in: today's lesson and reviews, and today's wird (each with its own space below)
+          FadeIn(delay: d(), child: const _Pair(PlanCard(), WirdCard())),
+          const SizedBox(height: 12),
+          FadeIn(delay: d(), child: const _Pair(StatsSummary(), MistakesCard())),
+          const SizedBox(height: 12),
+          FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
+          FadeIn(
+            delay: d(),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(
+                  child: _Tile(
+                    icon: Icons.menu_book_rounded,
+                    title: t.tileSurahTitle,
+                    help: t.tileSurahHelp,
+                    onTap: () => context.push('/search'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _Tile(
+                    icon: Icons.manage_search_rounded,
+                    title: t.modeFindTitle,
+                    help: t.tileFindHelp,
+                    onTap: () => context.push('/find'),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -168,7 +172,10 @@ class _ContinueCard extends StatelessWidget {
             end: AlignmentDirectional.bottomEnd,
             colors: [c.primary, deep],
           ),
-          boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.25), blurRadius: 22, offset: const Offset(0, 8))],
+          // a soft shadow in the light; none in the dark, where a green glow showed around its corners
+          boxShadow: Theme.of(context).brightness == Brightness.dark
+              ? null
+              : [BoxShadow(color: c.primary.withValues(alpha: 0.25), blurRadius: 22, offset: const Offset(0, 8))],
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),

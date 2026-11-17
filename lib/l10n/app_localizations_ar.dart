@@ -962,9 +962,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepBack => 'المرحلة السابقة';
 
   @override
-  String get countPass => 'احسب مرة';
-
-  @override
   String get peekCost => 'اضغط على كلمة لتراها، لكنك تخسر نجمة';
 
   @override

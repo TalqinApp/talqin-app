@@ -138,8 +138,8 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     primarySoft: Palette.emerald50,
     primaryText: Palette.emerald800,
     onPrimary: Colors.white,
-    marker: Palette.emerald200,
-    markerSoft: Palette.emerald100,
+    marker: Color(0xFF94EEC8), // a little darker than emerald200, to see the word at a glance
+    markerSoft: Color(0xFFC2F6DC), // a guess, a reciter reading: a little darker than emerald100, lighter than marker
     markerLine: Palette.emerald500,
     quranText: Palette.gray900,
     quranHeard: Palette.emerald800,
