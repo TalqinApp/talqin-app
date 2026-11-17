@@ -2150,18 +2150,6 @@ abstract class AppLocalizations {
   /// **'عبر Wi-Fi فقط'**
   String get wifiOnly;
 
-  /// No description provided for @shareWaiting.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =1{تلاوة واحدة تنتظر الإرسال} =2{تلاوتان تنتظران الإرسال} few{{count} تلاوات تنتظر الإرسال} other{{count} تلاوة تنتظر الإرسال}}'**
-  String shareWaiting(int count);
-
-  /// No description provided for @shareSending.
-  ///
-  /// In ar, this message translates to:
-  /// **'جارٍ الإرسال…'**
-  String get shareSending;
-
   /// No description provided for @aboutYouTitle.
   ///
   /// In ar, this message translates to:

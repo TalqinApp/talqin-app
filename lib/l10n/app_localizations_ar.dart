@@ -1324,22 +1324,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wifiOnly => 'عبر Wi-Fi فقط';
 
   @override
-  String shareWaiting(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تلاوة تنتظر الإرسال',
-      few: '$count تلاوات تنتظر الإرسال',
-      two: 'تلاوتان تنتظران الإرسال',
-      one: 'تلاوة واحدة تنتظر الإرسال',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get shareSending => 'جارٍ الإرسال…';
-
-  @override
   String get aboutYouTitle => 'عنك (اختياري)';
 
   @override

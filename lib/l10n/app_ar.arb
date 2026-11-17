@@ -748,15 +748,6 @@
   "shareSwitchHelp": "تُحفظ مع حسابك ويراجعها فريقنا.",
   "shareSwitchHelpGuest": "تُرسل بلا اسمك ويراجعها فريقنا.",
   "wifiOnly": "عبر Wi-Fi فقط",
-  "shareWaiting": "{count, plural, =1{تلاوة واحدة تنتظر الإرسال} =2{تلاوتان تنتظران الإرسال} few{{count} تلاوات تنتظر الإرسال} other{{count} تلاوة تنتظر الإرسال}}",
-  "@shareWaiting": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shareSending": "جارٍ الإرسال…",
   "aboutYouTitle": "عنك (اختياري)",
   "aboutYouHelp": "يساعدنا هذا على أن يفهم تلقين كل الأصوات جيدًا.",
   "aboutYouNext": "التالي",

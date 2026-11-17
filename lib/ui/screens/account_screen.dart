@@ -267,16 +267,7 @@ class _Recitations extends StatelessWidget {
                 subtitle: Text(t.publishSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
               ),
             if (on) ...[
-              if (r.waiting > 0 || r.sending)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(children: [
-                    Icon(r.sending ? Icons.cloud_upload_outlined : Icons.schedule_rounded, size: 17, color: c.soft),
-                    const SizedBox(width: 6),
-                    Text(r.sending ? t.shareSending : t.shareWaiting(r.waiting),
-                        style: TextStyle(fontSize: 13, color: c.soft)),
-                  ]),
-                ),
+              // what is being sent, or waits for Wi-Fi, goes on quietly: not shown
               Divider(color: c.line, height: 20),
               Text(t.aboutYouTitle, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
               Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),

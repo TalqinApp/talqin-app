@@ -342,8 +342,6 @@
   "shareSwitchHelp": "Kept with your account and reviewed by the Talqin team.",
   "shareSwitchHelpGuest": "Sent anonymously and reviewed by the Talqin team.",
   "wifiOnly": "Send on Wi-Fi only",
-  "shareWaiting": "{count, plural, =1{One recitation waiting to be sent} other{{count} recitations waiting to be sent}}",
-  "shareSending": "Sending…",
   "aboutYouTitle": "About you (optional)",
   "aboutYouHelp": "This is important for us: it helps us improve the model so it follows every voice well.",
   "aboutYouNext": "Next",
