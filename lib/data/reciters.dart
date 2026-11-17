@@ -1,6 +1,7 @@
 // The reciters to listen to (the Quran page, the memorization plans): one audio file per ayah (and per basmala) on the
 // audio server, cut from their recitations by the training repo's scripts/reciters_audio/cut_ayahs.py, and when each
-// word starts in them (word_times.py, one file per surah); kept on the phone once heard.
+// word starts in them (word_times.py, one file per surah); kept on the phone once heard, up to [AyahAudio.keepBytes]
+// (the ayahs heard longest ago go first: a reader listening all through the Quran never keeps all of it).
 import 'dart:convert';
 import 'dart:io';
 
@@ -38,9 +39,12 @@ class AudioUnavailable implements Exception {
 
 class AyahAudio {
   final Directory? dir; // the tests' folder (else the app's own)
+  final int keepBytes; // the ayahs' files kept on the phone, at most (an ayah is 20 to 300 KB)
   late final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 10); // phones only
   final Map<String, Map<int, List<double>>> _words = {}; // riwayah/reciter/sura -> ayah -> word starts
-  AyahAudio({this.dir});
+  int? _total; // bytes of the ayahs' files kept (counted the first time, then kept up to date)
+  bool _trimming = false;
+  AyahAudio({this.dir, this.keepBytes = 150 * 1024 * 1024});
 
   Future<Directory> _folder() async => dir ?? Directory('${(await getApplicationSupportDirectory()).path}/audio');
 
@@ -95,16 +99,67 @@ class AyahAudio {
   Uri address(String riwayah, String reciter, int sura, int ayah) =>
       Uri.parse('$audioBase/$riwayah/$reciter/${name(sura, ayah)}');
 
-  /// The ayah's file on the phone (ayah 0: the basmala), downloaded the first time.
+  /// The ayah's file on the phone (ayah 0: the basmala), downloaded the first time; heard now, so kept longest.
   Future<File> file(String riwayah, String reciter, int sura, int ayah) async {
     final f = File('${(await _folder()).path}/$riwayah/$reciter/${name(sura, ayah)}');
-    if (await f.exists()) return f;
+    if (await f.exists()) {
+      f.setLastModified(DateTime.now()).catchError((Object _) {}); // the trim keeps the ones heard last
+      return f;
+    }
     try {
       await _download(address(riwayah, reciter, sura, ayah), f, min: 512); // smaller: not an audio file
-      return f;
     } on Object catch (e) {
       debugPrint('audio: ${address(riwayah, reciter, sura, ayah)}: $e');
       throw AudioUnavailable(e);
     }
+    _added(f);
+    return f;
   }
+
+  /// A file downloaded: counted; past [keepBytes], the ones heard longest ago go (down to 80% of it, so it is not
+  /// done again at every ayah). Never in the way of playing: quietly, after.
+  Future<void> _added(File f) async {
+    try {
+      final known = _total;
+      _total = known == null ? await _sizeOfAll() : known + await f.length();
+      if (_total! > keepBytes && !_trimming) await _trim();
+    } on Object catch (e) {
+      debugPrint('audio: trim: $e');
+    }
+  }
+
+  Future<List<(File, FileStat)>> _files() async {
+    final root = await _folder();
+    if (!await root.exists()) return const [];
+    return [
+      await for (final e in root.list(recursive: true))
+        if (e is File && e.path.endsWith('.mp3')) (e, await e.stat()),
+    ];
+  }
+
+  Future<int> _sizeOfAll() async => (await _files()).fold<int>(0, (s, f) => s + f.$2.size);
+
+  Future<void> _trim() async {
+    _trimming = true;
+    try {
+      final files = await _files()..sort((a, b) => a.$2.modified.compareTo(b.$2.modified)); // heard longest ago first
+      var total = files.fold<int>(0, (s, f) => s + f.$2.size);
+      for (final (f, stat) in files) {
+        if (total <= keepBytes * 0.8) break;
+        try {
+          await f.delete();
+          total -= stat.size;
+        } on Object {
+          // being played or already gone: the next one
+        }
+      }
+      _total = total;
+    } finally {
+      _trimming = false;
+    }
+  }
+
+  /// The tests: a file as if just downloaded (counted, and the oldest let go past [keepBytes]).
+  @visibleForTesting
+  Future<void> debugAdded(File f) => _added(f);
 }

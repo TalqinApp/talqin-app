@@ -567,7 +567,7 @@
   "reportMissed": "I read it wrong, but it was marked correct",
   "reportNote": "A note (optional)",
   "reportSend": "Send the report",
-  "reportWhat": "The word's sound and what Talqin heard of it go with the report, for the team to look at.",
+  "reportWhat": "The sound of the phrase you said the word in, and what Talqin heard, go with the report, for the team to look at.",
   "reportThanks": "Thank you: your report was sent, and we will look at it.",
   "subExtend": "30 more days",
   "subUpgrade": "Upgrade",

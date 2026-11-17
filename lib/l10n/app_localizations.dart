@@ -3317,7 +3317,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportWhat.
   ///
   /// In ar, this message translates to:
-  /// **'سنرسل معه صوت الكلمة وما سمعه تلقين، ليراجعه فريقنا.'**
+  /// **'سنرسل معه صوت العبارة التي قلت فيها الكلمة، وما سمعه تلقين، ليراجعه فريقنا.'**
   String get reportWhat;
 
   /// No description provided for @reportThanks.

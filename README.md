@@ -154,6 +154,8 @@ For testing on a phone:
   (ReciterPlayer, shared with the lessons) plays the files and tells the word being read, which the Mushaf page shows
   with its marker; the word times are `words/<sss>.json` beside the audio (the training repo's `word_times.py`: the
   streaming model hears each file, lined up with the ayah's sounds). Without them each word gets a share of the time.
+  On a phone each ayah is downloaded once and kept, up to 150 MB (`AyahAudio.keepBytes`): past it the ayahs heard
+  longest ago go, so listening through the whole Quran never keeps all of it.
 - The signed-in reader's progress on the server (`sync.dart`; talqin-api's `talqin/core/accounts.py`): the
   recitations (each sent once, another phone's brought here), the plans and the wird (documents with a version: a
   phone writes only over the version it read, else merges the newer one, plan by plan and lesson by lesson, and

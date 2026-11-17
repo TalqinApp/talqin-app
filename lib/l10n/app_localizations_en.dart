@@ -2032,7 +2032,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportWhat =>
-      'The word\'s sound and what Talqin heard of it go with the report, for the team to look at.';
+      'The sound of the phrase you said the word in, and what Talqin heard, go with the report, for the team to look at.';
 
   @override
   String get reportThanks =>

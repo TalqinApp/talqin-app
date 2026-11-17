@@ -2050,7 +2050,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportWhat =>
-      'سنرسل معه صوت الكلمة وما سمعه تلقين، ليراجعه فريقنا.';
+      'سنرسل معه صوت العبارة التي قلت فيها الكلمة، وما سمعه تلقين، ليراجعه فريقنا.';
 
   @override
   String get reportThanks => 'شكرًا، وصلنا بلاغك وسنراجعه.';

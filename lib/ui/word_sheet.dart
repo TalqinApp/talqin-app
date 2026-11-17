@@ -1,5 +1,6 @@
 // Tap a word: your own recitation of it, and for a mistake what was expected and what was heard (MistakePopup on the
 // web page), in a sheet from the bottom.
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -92,6 +93,7 @@ class _WordSheet extends StatelessWidget {
 
   Widget _content(BuildContext context, AppLocalizations t, TalqinColors c, WordVerdict? v, Extra? x, Verdict? kind,
       String title, String help, bool ok, double t0, double t1, String exp, String got, Color chipBg, Color chipFg) {
+    final clip = reportSpan(v?.piece, t0, t1);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -167,7 +169,7 @@ class _WordSheet extends StatelessWidget {
               reportKey: '${r.id}:${v.w}',
               text: (popup as WordOf).text,
               correct: ok,
-              sound: playable && t1 > t0 ? () => wav(r.clip(t0 - 0.15, t1 + 0.1)) : null,
+              sound: playable && t1 > t0 ? () => wav(r.clip(clip.$1, clip.$2)) : null,
               data: {
                 'word': v.w,
                 'verdict': v.v.name,
@@ -181,6 +183,8 @@ class _WordSheet extends StatelessWidget {
                   'ways': [for (final w in v.ways ?? const <Way>[]) {'got': w.got, 'when': w.when}],
                   't0': t0,
                   't1': t1,
+                  'clip': [clip.$1, clip.$2], // the sound sent: the phrase (seconds of the recitation)
+                  'word_at': double.parse((t0 - clip.$1).toStringAsFixed(2)), // where the word starts in it
                   'mode': r.mode.name,
                   'where': '${context.talqin.library.index!.q.sura[v.w]}:${context.talqin.library.index!.q.ayah[v.w]}',
                 },
@@ -311,4 +315,21 @@ class QuranWords extends StatelessWidget {
     spans.add(TextSpan(text: text.substring(at)));
     return Text.rich(TextSpan(style: style, children: spans));
   }
+}
+
+/// A report's sound longest: the phrase, around the word, up to this (core takes about a minute).
+const reportMaxS = 25.0;
+
+/// The stretch of the recitation a report sends (seconds): the phrase the word was said in (the word alone is often
+/// not enough to judge), never the whole recitation; a phrase longer than [reportMaxS], that much around the word;
+/// no phrase known, the word with a second either side.
+(double, double) reportSpan((double, double)? piece, double t0, double t1) {
+  var a = math.min(piece?.$1 ?? t0 - 1, t0 - 0.15), b = math.max(piece?.$2 ?? t1 + 1, t1 + 0.1);
+  if (b - a > reportMaxS) {
+    final lo = a, hi = b, pad = math.max(0.0, (reportMaxS - (t1 - t0)) / 2);
+    a = math.max(lo, t0 - pad);
+    b = math.min(hi, a + reportMaxS);
+    a = math.max(lo, b - reportMaxS);
+  }
+  return (math.max(0.0, a), b);
 }
