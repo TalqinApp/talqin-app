@@ -71,6 +71,16 @@ void main() {
     expect(w.quiet(51), isTrue); // the first two left the window
   });
 
+  test('back from looking at a word (nothing heard meanwhile): a whole window again before stopping', () {
+    final w = QuietWatch();
+    w.take(said(10, 12), 5);
+    expect(w.quiet(40), isTrue); // 35 s with the sheet open and nothing heard: would stop
+    w.reset(40.5); // the sheet closed at 40 s
+    expect(w.quiet(60), isFalse);
+    expect(w.quiet(65.4), isFalse);
+    expect(w.quiet(65.5), isTrue); // a whole window after it, still nothing
+  });
+
   test('what counts: words followed or placed, here or elsewhere, found, a sure likely ayah', () {
     final cand = Candidate(w0: 1, w1: 4, sura: 1, ayah: 1, ayahEnd: 2, score: 0.8);
     final weak = Candidate(w0: 1, w1: 4, sura: 1, ayah: 1, ayahEnd: 2, score: 0.5);

@@ -121,6 +121,8 @@ class Recitation extends ChangeNotifier {
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
+  int _deaf = 0; // the reader is looking at a word (its sheet open): the microphone's sound reaches nothing
+  double _deafUntil = 0; // ...nor for a moment after (seconds of the recitation): what was played may still echo
   final QuietWatch _watch = QuietWatch(); // no recitation heard for a while: it stops by itself
   double _watchedAt = 0;
   Link? _ws;
@@ -580,12 +582,18 @@ class Recitation extends ChangeNotifier {
       if (check) hello.addAll(await whoAmI?.call() ?? const {}); // who checks: the production server asks
       _send(hello);
       _heardS = 0;
+      _deaf = 0;
+      _deafUntil = 0;
       _watch.reset();
       _watchedAt = 0;
       await mic.start((pcm) {
+        // looking at a word: silence in place of what the microphone hears (their own voice played, the word said to
+        // themselves), so the recording keeps its time and nothing is taken as recited
+        final deaf = _deaf > 0 || _heardS < _deafUntil;
+        if (deaf) pcm = Float32List(pcm.length);
         _heardS += pcm.length / sr;
         voice.value = _loudness(pcm);
-        if (_heardS - _watchedAt >= 0.5) {
+        if (!deaf && _heardS - _watchedAt >= 0.5) {
           _watchedAt = _heardS;
           if (status == Status.mic && _watch.quiet(_heardS)) scheduleMicrotask(_quietStop);
         }
@@ -615,6 +623,25 @@ class Recitation extends ChangeNotifier {
       _abort();
     }
     notifyListeners();
+  }
+
+  /// The reader looks at a word while reciting (its sheet: their voice may play, they may say the word): until the
+  /// returned function is called, the microphone's sound reaches nothing (silence in its place), and the recitation
+  /// does not stop for quiet; then it hears again half a second later (the sound played may still echo), the quiet
+  /// counted afresh from there.
+  VoidCallback deafen() {
+    _deaf++;
+    var done = false;
+    return () {
+      if (done) return;
+      done = true;
+      if (_deaf > 0) _deaf--;
+      if (_deaf == 0) {
+        _deafUntil = _heardS + 0.5;
+        _watch.reset(_deafUntil);
+        _watchedAt = _deafUntil;
+      }
+    };
   }
 
   void _abort() {

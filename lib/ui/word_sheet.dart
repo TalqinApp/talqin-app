@@ -32,9 +32,16 @@ class ExtraOf extends WordPopup {
 }
 
 /// [playable]: the recitation's audio is still there to play the word from (a lesson's earlier recitation: no).
+/// Opened while reciting: the recitation hears nothing until it closes (Recitation.deafen: the voice played back, or
+/// the word said to oneself, is not taken as recited), then goes on as it was.
 Future<void> showWordSheet(BuildContext context, Recitation r, WordPopup popup, {bool playable = true}) async {
-  await showSheet<void>(context, builder: (_) => _WordSheet(r: r, popup: popup, playable: playable));
-  await r.playback.stop(); // closing the sheet stops what it was playing
+  final hear = r.status == Status.mic ? r.deafen() : null;
+  try {
+    await showSheet<void>(context, builder: (_) => _WordSheet(r: r, popup: popup, playable: playable));
+    await r.playback.stop(); // closing the sheet stops what it was playing
+  } finally {
+    hear?.call();
+  }
 }
 
 class _WordSheet extends StatelessWidget {

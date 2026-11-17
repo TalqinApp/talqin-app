@@ -13,8 +13,12 @@ class QuietWatch {
   static const double sureScore = 0.7; // a likely ayah this sure (the place still unknown) is the Quran heard
 
   final List<(double, int, int)> _heard = []; // when (seconds of the recitation), first word, last word
+  double _from = 0; // counted from here: the start, or when the reader came back from looking at a word
 
-  void reset() => _heard.clear();
+  void reset([double from = 0]) {
+    _heard.clear();
+    _from = from;
+  }
 
   /// What the tracker (the phone's or the server's) said at [t] seconds of the recitation.
   void take(Message m, double t) {
@@ -38,7 +42,7 @@ class QuietWatch {
 
   /// At [t] seconds: the last [windowS] seconds had (almost) none of the Quran.
   bool quiet(double t) {
-    if (t < windowS) return false;
+    if (t - _from < windowS) return false;
     _heard.removeWhere((h) => h.$1 <= t - windowS);
     final words = <int>{};
     for (final (_, w0, w1) in _heard) {

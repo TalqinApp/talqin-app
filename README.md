@@ -126,7 +126,9 @@ For testing on a phone:
   what came back. While the model loads (or downloads), the server follows, and the phone takes over at the next
   pause, starting in the quiet after the server's last phrase; with no server then, the reader waits for the model. It
   stops by itself when fewer than 3 words of the Quran were heard in the last 25 s (silence, talk, noise:
-  `quiet.dart`), and says so. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
+  `quiet.dart`), and says so. While a word's sheet is open during a recitation (the reader may play their voice or
+  say the word), the microphone's sound is replaced by silence (`Recitation.deafen`): nothing is taken as recited,
+  the recording keeps its time, and the quiet is counted afresh once it closes. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
   isolate (the marker held steady, and the card asking to go to another surah heard in the recitation, come from
   `talqin_tracker`). `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`), the reader's
