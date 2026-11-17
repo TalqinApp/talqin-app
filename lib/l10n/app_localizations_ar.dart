@@ -1961,6 +1961,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mistakesMore => 'المزيد';
 
   @override
+  String get mistakesClipFailed =>
+      'تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.';
+
+  @override
   String mistakesWeekOf(String date) {
     return 'أسبوع $date';
   }

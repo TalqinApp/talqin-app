@@ -1,6 +1,8 @@
 // Pro: the reader's saved mistakes (talqin-api mistakes.py): the statistics (mistakes per 100 words, week by week; the
 // words and the letters or marks mistaken most), then each mistake, newest first, with what was expected and heard,
 // and its clip to hear again. Everything can be deleted.
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../data/subscription.dart';
@@ -26,6 +28,8 @@ class _MistakesScreenState extends State<MistakesScreen> {
   final List<Map<String, dynamic>> _items = [];
   Map<String, dynamic>? _stats;
   bool _more = false, _loading = true, _failed = false;
+  int? _fetching; // the clip coming from the server: its button turns a spinner
+  final Map<int, Uint8List> _clips = {}; // each clip fetched once: played again at once
 
   Services? _services; // kept from the first use: never looked up again while closing (dispose)
   Services get s => _services ??= context.talqin;
@@ -80,10 +84,29 @@ class _MistakesScreenState extends State<MistakesScreen> {
     if (mounted) setState(() => _loading = false);
   }
 
+  /// A clip played: fetched first (a spinner meanwhile, it may take a moment), unless it was already.
   Future<void> _play(int id) async {
+    if (_fetching == id) return;
+    var bytes = _clips[id];
+    if (bytes == null) {
+      final messenger = ScaffoldMessenger.of(context);
+      final failed = AppLocalizations.of(context).mistakesClipFailed;
+      setState(() => _fetching = id);
+      try {
+        final token = await s.account.token();
+        bytes = _clips[id] = await s.library.api.bytes('/v1/me/mistakes/$id.flac', token: token);
+      } on Object catch (e) {
+        debugPrint('mistakes: clip $id: $e');
+        if (mounted && _fetching == id) {
+          setState(() => _fetching = null);
+          messenger.showSnackBar(SnackBar(content: Text(failed)));
+        }
+        return;
+      }
+      if (!mounted || _fetching != id) return; // another one tapped meanwhile: that one plays
+      setState(() => _fetching = null);
+    }
     try {
-      final token = await s.account.token();
-      final bytes = await s.library.api.bytes('/v1/me/mistakes/$id.flac', token: token);
       await s.recitation.playback.playBytes('mistake-$id', bytes);
     } on Object catch (e) {
       debugPrint('mistakes: clip $id: $e');
@@ -144,7 +167,8 @@ class _MistakesScreenState extends State<MistakesScreen> {
                         ),
                       if (_stats != null && _items.isNotEmpty) ..._statsPart(context, _stats!),
                       if (_items.isNotEmpty) SectionLabel(t.mistakesHistory),
-                      for (final m in _items) _Mistake(m: m, onPlay: () => _play(m['id'] as int)),
+                      for (final m in _items)
+                        _Mistake(m: m, loading: _fetching == m['id'], onPlay: () => _play(m['id'] as int)),
                       if (_more)
                         Center(
                           child: TextButton(onPressed: _loading ? null : () => _load(more: true), child: Text(t.mistakesMore)),
@@ -251,8 +275,9 @@ class _MistakesScreenState extends State<MistakesScreen> {
 /// One saved mistake: the word, its kind, what was expected and heard, when, and its clip.
 class _Mistake extends StatelessWidget {
   final Map<String, dynamic> m;
+  final bool loading; // its clip is being fetched
   final VoidCallback onPlay;
-  const _Mistake({required this.m, required this.onPlay});
+  const _Mistake({required this.m, required this.onPlay, this.loading = false});
 
   @override
   Widget build(BuildContext context) {
@@ -327,8 +352,11 @@ class _Mistake extends StatelessWidget {
               final playing = s.recitation.playback.key == 'mistake-${m['id']}';
               return IconButton.filledTonal(
                 tooltip: t.playWord,
-                onPressed: playing ? s.recitation.playback.stop : onPlay,
-                icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                onPressed: loading ? null : (playing ? s.recitation.playback.stop : onPlay),
+                icon: loading
+                    ? SizedBox(
+                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: c.primary))
+                    : Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
               );
             },
           ),

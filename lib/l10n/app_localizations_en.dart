@@ -1939,6 +1939,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mistakesMore => 'More';
 
   @override
+  String get mistakesClipFailed =>
+      'Could not load the sound. Check your internet connection, then try again.';
+
+  @override
   String mistakesWeekOf(String date) {
     return 'Week of $date';
   }

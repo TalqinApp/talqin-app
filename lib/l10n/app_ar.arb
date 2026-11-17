@@ -1116,6 +1116,7 @@
   "mistakesDeleteSure": "ستُحذف كل التسجيلات المحفوظة نهائيًا.",
   "mistakesLocked": "حفظ أخطائك وسماعها وإحصائياتها متاح في الباقة الاحترافية.",
   "mistakesMore": "المزيد",
+  "mistakesClipFailed": "تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.",
   "mistakesWeekOf": "أسبوع {date}",
   "@mistakesWeekOf": {
     "placeholders": {

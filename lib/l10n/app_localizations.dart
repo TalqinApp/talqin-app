@@ -3170,6 +3170,12 @@ abstract class AppLocalizations {
   /// **'المزيد'**
   String get mistakesMore;
 
+  /// No description provided for @mistakesClipFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.'**
+  String get mistakesClipFailed;
+
   /// No description provided for @mistakesWeekOf.
   ///
   /// In ar, this message translates to:

@@ -543,6 +543,7 @@
   "mistakesDeleteSure": "All the saved clips are deleted for good.",
   "mistakesLocked": "Saving, hearing and counting your mistakes comes with Pro.",
   "mistakesMore": "More",
+  "mistakesClipFailed": "Could not load the sound. Check your internet connection, then try again.",
   "mistakesWeekOf": "Week of {date}",
   "mistakesNeedInternet": "Mistake checking on: it needs the internet, connect to check your mistakes",
   "quotaLow": "Mistake checking: {left}",
