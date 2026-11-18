@@ -176,7 +176,8 @@ class _ContinueCard extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () => context.go(quranAddress(word: word)),
+          // lit there when the reader recited there, or chose to recite from there
+          onTap: () => context.go(quranAddress(word: word, lit: !first && context.talqin.settings.lastLit)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -333,15 +334,8 @@ class SetupFailed extends StatelessWidget {
           Icon(Icons.cloud_off_rounded, size: 34, color: c.soft),
           const SizedBox(height: 12),
           Text(t.errorFirstLoad, textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, color: c.text, height: 1.7)),
-          const SizedBox(height: 6),
-          Text(s.settings.api, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12.5, color: c.faint)),
           const SizedBox(height: 22),
           FilledButton.icon(onPressed: s.library.open, icon: const Icon(Icons.refresh_rounded), label: Text(t.retry)),
-          const SizedBox(height: 8),
-          TextButton.icon(
-              onPressed: () => context.push('/settings'),
-              icon: const Icon(Icons.settings_outlined),
-              label: Text(t.openSettings)),
         ]),
       ),
     );

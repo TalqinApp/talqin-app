@@ -53,9 +53,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeMemorizeTitle => 'كشف الأخطاء';
 
   @override
-  String get modeMemorizeShort => 'التسميع';
-
-  @override
   String get modeMemorizeHelp =>
       'اتلُ من حفظك أو من المصحف، وستظهر أخطاؤك ملوّنة.';
 
@@ -64,10 +61,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يكشف أخطاء الحروف والحركات، والكلمات المتروكة أو الزائدة.';
 
   @override
-  String get modeFollowTitle => 'تتبّع التلاوة';
-
-  @override
-  String get modeFollowShort => 'تتبّع';
+  String get modeFollowTitle => 'التتبّع فقط';
 
   @override
   String get modeFollowHelp =>
@@ -78,9 +72,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeFindTitle => 'ابحث عن آية';
-
-  @override
-  String get modeFindShort => 'ابحث';
 
   @override
   String get modeFindHelp => 'اتلُ بضع كلمات من آية، ثم اختر موضعها.';
@@ -355,6 +346,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playPhrase => 'المقطع كاملًا';
 
   @override
+  String get reciterUnavailable =>
+      'صوت القارئ غير متاح الآن. تحقّق من اتصالك بالإنترنت.';
+
+  @override
   String get pause => 'إيقاف مؤقت';
 
   @override
@@ -388,7 +383,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorConnect =>
-      'تعذّر الاتصال بالخادم. تحقّق من الإنترنت ومن عنوان الخادم في الإعدادات.';
+      'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت.';
 
   @override
   String errorServer(String message) {
@@ -407,9 +402,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'أعد المحاولة';
-
-  @override
-  String get openSettings => 'الإعدادات';
 
   @override
   String get settingsTitle => 'الإعدادات';
@@ -459,27 +451,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get sectionServer => 'الخادم';
-
-  @override
-  String get serverAddress => 'عنوان الخادم';
-
-  @override
-  String get serverAddressHelp =>
-      'عنوان خادم تلقين، مثل http://192.168.1.10:8000';
-
-  @override
-  String get testConnection => 'اختبار الاتصال';
-
-  @override
-  String connectionOk(String name) {
-    return 'متصل: $name';
-  }
-
-  @override
-  String get connectionFailed => 'تعذّر الاتصال';
-
-  @override
   String get save => 'حفظ';
 
   @override
@@ -515,31 +486,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get welcomeTitle => 'أهلًا بك في تلقين';
 
   @override
-  String get setupChecking => 'يتصل بالخادم…';
-
-  @override
-  String get setupServerOk => 'متصل بالخادم';
-
-  @override
-  String get setupServerFailed =>
-      'الخادم غير متاح. التتبّع والبحث يعملان بدونه، أما كشف الأخطاء فيحتاجه. أدخل عنوانه إن كان لديك.';
-
-  @override
   String get setupStart => 'ابدأ';
 
   @override
-  String get setupStartsMemorize => 'ستبدأ بسورة الفاتحة مع كشف الأخطاء.';
-
-  @override
-  String get setupStartsFollow =>
-      'ستبدأ بسورة الفاتحة مع التتبّع، لأن كشف الأخطاء يحتاج إلى الخادم.';
-
-  @override
   String get errorNeedsServer =>
-      'تعذّر الوصول إلى خادم كشف الأخطاء. يمكنك التلاوة بالتتبّع، فهو يعمل بدونه.';
+      'تعذّر الوصول إلى خادم كشف الأخطاء. تحقّق من اتصالك بالإنترنت، أو اتلُ بالتتبّع فقط فهو يعمل بدونه.';
 
   @override
-  String get followInstead => 'تتبّع التلاوة';
+  String get followInstead => 'التتبّع فقط';
 
   @override
   String errorEarLoading(int percent) {
@@ -579,7 +533,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mistakesOffHint => 'كشف الأخطاء متوقف، تتبّع فقط';
 
   @override
-  String get memorizeTapHint => 'اضغط على الميكروفون وسمّع من حفظك';
+  String get memorizeTapHint =>
+      'اضغط على الميكروفون واتلُ، وتظهر أخطاؤك ملوّنة';
 
   @override
   String get peekHint => 'اضغط على كلمة مخفية لتراها';
@@ -2017,6 +1972,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportDone => 'تم الإبلاغ';
+
+  @override
+  String get reportSending => 'جارٍ إرسال البلاغ…';
 
   @override
   String get reportWhy => 'ما الذي حدث؟';

@@ -182,12 +182,6 @@ abstract class AppLocalizations {
   /// **'كشف الأخطاء'**
   String get modeMemorizeTitle;
 
-  /// No description provided for @modeMemorizeShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'التسميع'**
-  String get modeMemorizeShort;
-
   /// No description provided for @modeMemorizeHelp.
   ///
   /// In ar, this message translates to:
@@ -203,14 +197,8 @@ abstract class AppLocalizations {
   /// No description provided for @modeFollowTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تتبّع التلاوة'**
+  /// **'التتبّع فقط'**
   String get modeFollowTitle;
-
-  /// No description provided for @modeFollowShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'تتبّع'**
-  String get modeFollowShort;
 
   /// No description provided for @modeFollowHelp.
   ///
@@ -229,12 +217,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابحث عن آية'**
   String get modeFindTitle;
-
-  /// No description provided for @modeFindShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث'**
-  String get modeFindShort;
 
   /// No description provided for @modeFindHelp.
   ///
@@ -692,6 +674,12 @@ abstract class AppLocalizations {
   /// **'المقطع كاملًا'**
   String get playPhrase;
 
+  /// No description provided for @reciterUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت القارئ غير متاح الآن. تحقّق من اتصالك بالإنترنت.'**
+  String get reciterUnavailable;
+
   /// No description provided for @pause.
   ///
   /// In ar, this message translates to:
@@ -737,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorConnect.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر الاتصال بالخادم. تحقّق من الإنترنت ومن عنوان الخادم في الإعدادات.'**
+  /// **'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت.'**
   String get errorConnect;
 
   /// No description provided for @errorServer.
@@ -769,12 +757,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أعد المحاولة'**
   String get retry;
-
-  /// No description provided for @openSettings.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإعدادات'**
-  String get openSettings;
 
   /// No description provided for @settingsTitle.
   ///
@@ -866,42 +848,6 @@ abstract class AppLocalizations {
   /// **'جاهز · الأداء {score}'**
   String deviceSpeed(String score);
 
-  /// No description provided for @sectionServer.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخادم'**
-  String get sectionServer;
-
-  /// No description provided for @serverAddress.
-  ///
-  /// In ar, this message translates to:
-  /// **'عنوان الخادم'**
-  String get serverAddress;
-
-  /// No description provided for @serverAddressHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'عنوان خادم تلقين، مثل http://192.168.1.10:8000'**
-  String get serverAddressHelp;
-
-  /// No description provided for @testConnection.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختبار الاتصال'**
-  String get testConnection;
-
-  /// No description provided for @connectionOk.
-  ///
-  /// In ar, this message translates to:
-  /// **'متصل: {name}'**
-  String connectionOk(String name);
-
-  /// No description provided for @connectionFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر الاتصال'**
-  String get connectionFailed;
-
   /// No description provided for @save.
   ///
   /// In ar, this message translates to:
@@ -968,52 +914,22 @@ abstract class AppLocalizations {
   /// **'أهلًا بك في تلقين'**
   String get welcomeTitle;
 
-  /// No description provided for @setupChecking.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتصل بالخادم…'**
-  String get setupChecking;
-
-  /// No description provided for @setupServerOk.
-  ///
-  /// In ar, this message translates to:
-  /// **'متصل بالخادم'**
-  String get setupServerOk;
-
-  /// No description provided for @setupServerFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخادم غير متاح. التتبّع والبحث يعملان بدونه، أما كشف الأخطاء فيحتاجه. أدخل عنوانه إن كان لديك.'**
-  String get setupServerFailed;
-
   /// No description provided for @setupStart.
   ///
   /// In ar, this message translates to:
   /// **'ابدأ'**
   String get setupStart;
 
-  /// No description provided for @setupStartsMemorize.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستبدأ بسورة الفاتحة مع كشف الأخطاء.'**
-  String get setupStartsMemorize;
-
-  /// No description provided for @setupStartsFollow.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستبدأ بسورة الفاتحة مع التتبّع، لأن كشف الأخطاء يحتاج إلى الخادم.'**
-  String get setupStartsFollow;
-
   /// No description provided for @errorNeedsServer.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر الوصول إلى خادم كشف الأخطاء. يمكنك التلاوة بالتتبّع، فهو يعمل بدونه.'**
+  /// **'تعذّر الوصول إلى خادم كشف الأخطاء. تحقّق من اتصالك بالإنترنت، أو اتلُ بالتتبّع فقط فهو يعمل بدونه.'**
   String get errorNeedsServer;
 
   /// No description provided for @followInstead.
   ///
   /// In ar, this message translates to:
-  /// **'تتبّع التلاوة'**
+  /// **'التتبّع فقط'**
   String get followInstead;
 
   /// No description provided for @errorEarLoading.
@@ -1085,7 +1001,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorizeTapHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على الميكروفون وسمّع من حفظك'**
+  /// **'اضغط على الميكروفون واتلُ، وتظهر أخطاؤك ملوّنة'**
   String get memorizeTapHint;
 
   /// No description provided for @peekHint.
@@ -3253,6 +3169,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم الإبلاغ'**
   String get reportDone;
+
+  /// No description provided for @reportSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ إرسال البلاغ…'**
+  String get reportSending;
 
   /// No description provided for @reportWhy.
   ///

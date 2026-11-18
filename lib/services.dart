@@ -159,7 +159,7 @@ class Services {
 
   static Future<Services> create() async {
     final (settings, account) = await (Settings.load(), Account.create()).wait;
-    final library = Library(Api(settings.api), settings.riwayah);
+    final library = Library(Api(defaultApi), settings.riwayah);
     final ear = Ear();
     return Services(settings, library, ear, Recitation(settings, library, ear),
         account: account, reminders: kIsWeb ? null : Reminders()); // a browser cannot remind at a set time
@@ -179,25 +179,13 @@ class Services {
     if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
     devices.start();
     findUpdate().then((r) => update.value = r); // each time the app opens (not in the browser)
-    _api = settings.api;
     library.addListener(_prepareEar);
-    settings.addListener(_onSettings);
     await library.open();
     _prepareEar();
   }
 
   void _prepareEar() {
     if (library.state == LibraryState.ready) ear.prepare(library, settings);
-  }
-
-  String _api = '';
-
-  void _onSettings() {
-    if (settings.api != _api) {
-      _api = settings.api;
-      library.useApi(Api(_api));
-      library.state == LibraryState.ready ? library.refresh() : library.open();
-    }
   }
 }
 

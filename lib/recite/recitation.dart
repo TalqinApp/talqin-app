@@ -692,8 +692,8 @@ class Recitation extends ChangeNotifier {
       _checkedTold = true;
       onChecked?.call(judgedWords, sentS);
     }
-    final w = marker.value.current;
-    if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastWord(w + 1);
+    final m = marker.value, w = m.current;
+    if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastWord(w + 1, lit: !m.before); // heard: lit
     _keep();
     notifyListeners();
   }

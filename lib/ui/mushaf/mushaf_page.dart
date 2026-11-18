@@ -162,6 +162,7 @@ class _MushafPageState extends State<MushafPage> {
   final _box = _MarkerBox();
   Rect? _to; // where the marker is
   int? _shown; // the word it is on
+  Rect? _aim; // where the list is kept in view: the marker, else (nothing lit yet) the word the page opened at
   int? _before; // the text hidden: the words before this one show, as last built
 
   int get _first => widget.index.pageFirst[widget.page - 1];
@@ -186,7 +187,7 @@ class _MushafPageState extends State<MushafPage> {
     if (widget.follows && !old.follows) {
       // the reciter came to this page (its marker may be placed already): into view
       SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _to != null) _keepInView(_to!);
+        if (mounted && _aim != null) _keepInView(_aim!);
       });
     }
   }
@@ -311,6 +312,7 @@ class _MushafPageState extends State<MushafPage> {
     if (at == null || at < _first || at > _last) {
       _shown = _to = null;
       _paintMarker();
+      _aimAt(at == null ? _openedAt() : null);
       return;
     }
     final rect = _rectOf(at);
@@ -319,10 +321,24 @@ class _MushafPageState extends State<MushafPage> {
       _paintMarker(); // the same place (its look may have changed)
       return;
     }
-    _to = rect;
+    _to = _aim = rect;
     _shown = at;
     _paintMarker();
     if (widget.follows) _keepInView(rect);
+  }
+
+  /// The word the marker is at, lit or not (a place opened, found, or "continue": not lit until it is heard).
+  int? _openedAt() {
+    final at = markerWord(widget.marker.value, widget.look.mode);
+    return at == null || at < 0 || at >= widget.index.length ? null : at;
+  }
+
+  /// Nothing lit: the word the page opened at still comes into view (an ayah low on its page), once each time it moves.
+  void _aimAt(int? w) {
+    final rect = w == null || w < _first || w > _last ? null : _rectOf(w);
+    final was = _aim;
+    _aim = rect;
+    if (rect != null && widget.follows && (was == null || (rect.topLeft - was.topLeft).distance >= 0.5)) _keepInView(rect);
   }
 
   /// Keeps the marker (rectangle [r] on this page) in view, by moving the list: while it is on the page's first part,

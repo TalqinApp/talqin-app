@@ -85,7 +85,7 @@ class _StartScreenState extends State<StartScreen> {
                     // or find it by reciting it (the find page)
                     suffixIcon: IconButton(
                       tooltip: t.modeFindTitle,
-                      onPressed: () => context.push('/find?mic=1'),
+                      onPressed: () => context.push('/find'),
                       icon: Icon(Icons.mic_rounded, color: c.primary),
                     ),
                   ),

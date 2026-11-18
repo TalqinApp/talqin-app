@@ -1,6 +1,6 @@
 // Find an ayah by reciting it: the likely places come up as you recite, and the microphone stops by itself at a pause
 // (a word or two may be all the reader is looking for). Every place written with the words heard is shown, in the
-// Quran's order, and the reader opens the one they want. From the search's microphone it listens at once.
+// Quran's order, and the reader opens the one they want. It listens only once the microphone is pressed.
 import 'dart:async';
 import 'dart:math';
 
@@ -32,8 +32,7 @@ const _minScore = 0.5, _belowBest = 0.1;
 const _sureScore = 0.85;
 
 class FindScreen extends StatefulWidget {
-  final bool listen; // from the search's microphone: listening at once
-  const FindScreen({super.key, this.listen = false});
+  const FindScreen({super.key});
 
   @override
   State<FindScreen> createState() => _FindScreenState();
@@ -60,7 +59,6 @@ class _FindScreenState extends State<FindScreen> {
       r.mode = Mode.find;
       _cleared = true;
       if (mounted) setState(() {});
-      if (widget.listen && r.status == Status.idle) _start();
     });
   }
 
@@ -151,8 +149,8 @@ class _FindScreenState extends State<FindScreen> {
     return (out, unsure);
   }
 
-  /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there (mistakes
-  /// checked if the plan has it).
+  /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there, its first
+  /// word lit (chosen, as "recite from here"; mistakes checked if the plan has it).
   Future<void> _open(int w) async {
     if (r.status == Status.mic) await r.stop();
     for (var i = 0; i < 20 && r.busy; i++) {
@@ -160,7 +158,7 @@ class _FindScreenState extends State<FindScreen> {
     }
     if (!mounted) return;
     context.talqin.checkAsPlanAllows();
-    context.go(quranAddress(word: w));
+    context.go(quranAddress(word: w, lit: true));
   }
 
   @override

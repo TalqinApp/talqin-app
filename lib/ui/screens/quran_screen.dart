@@ -45,10 +45,11 @@ const autoStopS = int.fromEnvironment('TALQIN_AUTOSTOP');
 
 class QuranScreen extends StatefulWidget {
   final int? start; // a word to open at (a surah chosen); null: where the reader was
+  final bool lit; // ...lit before anything is heard ("continue" where the reader recited, or chose to recite from)
   final bool auto; // the place is not given: found from the recitation
   final bool live; // the recitation is already going on (found on the find screen)
 
-  const QuranScreen({super.key, this.start, this.auto = false, this.live = false});
+  const QuranScreen({super.key, this.start, this.lit = false, this.auto = false, this.live = false});
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
@@ -77,9 +78,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _lastWhere; // the word the page follows, at the last marker change
   int? _tapped; // following, not reciting: a word tapped to start from
   // the word to say is lit before anything is heard only when the reader chose it (a word tapped while reciting,
-  // "recite from here", on from their own recitation, where the reciter stopped); a page opened, a surah, a place
-  // found, "continue", a page turned to: nothing lit until the first word is heard
+  // "recite from here", an ayah found and opened, on from their own recitation, where the reciter stopped, "continue"
+  // to such a word); a page opened, a surah, "continue" to a page only turned to: nothing lit until a word is heard
   bool _chosen = false;
+  bool _openedLit = false; // opened at such a word: still lit when the microphone starts there
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
   int? _readLast; // the text hidden: the word the reciter read last, still shown while the marker waits on it
   PageLook? _pageLook; // as the pages were last built
@@ -92,6 +94,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   final ValueNotifier<Marker> _played = ValueNotifier(const Marker(null, null)); // the word the reciter reads
   int? _playPage; // ...its page
   int? _lastPlace; // where the reader last was: a page turned to, the reciter's word, their recitation's next word
+  bool _lastLit = false; // ...lit there (recited, or chosen), as "continue" opens it
   bool _full = false; // a tap on the page hid the bars: only the page (and the microphone while reciting)
   Object? _playError; // the last one told
 
@@ -111,6 +114,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (_ready || !mounted || s.library.index == null) return;
     _start = widget.auto ? null : widget.start ?? s.settings.lastWord ?? index.startWord(1, 1);
     if (_start != null) _start = _start!.clamp(0, index.length - 1);
+    final fromLast = widget.start == null && !widget.auto && s.settings.lastWord != null;
+    _chosen = _openedLit = _start != null && !widget.live && (widget.lit || (fromLast && s.settings.lastLit));
     if (!widget.live) {
       r.clear();
       _foundShown = r.found; // a place found before this page (on the find page): not announced here
@@ -254,6 +259,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     setState(() => _manualPage = p == _followPage ? null : p);
     if (_manualPage != null) {
       _lastPlace = index.pageFirst[p - 1];
+      _lastLit = false; // a page only turned to: opened unlit
       _savePlace();
     }
   }
@@ -263,7 +269,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _savePlace() {
     if (s.library.index == null || r.busy) return;
     final w = _lastPlace ?? _where();
-    if (w != null) s.settings.setLastWord(w);
+    if (w != null) s.settings.setLastWord(w, lit: _lastPlace != null && _lastLit);
   }
 
   void _onMarker() {
@@ -275,6 +281,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (moved && w != null) {
       // after reciting: on from the word after the last one heard (as the recitation keeps it); else where it opened
       _lastPlace = (r.busy || r.pieces.isNotEmpty) && cur != null ? (cur + 1).clamp(0, index.length - 1) : w;
+      _lastLit = _chosen || !r.marker.value.before; // chosen, or heard
     }
     if (page == null) {
       if (_followPage == null) setState(() {});
@@ -303,7 +310,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _onPlayed() {
     final w = s.player.word.value;
     _played.value = w == null ? const Marker(null, null) : Marker(w - 1, null, before: true);
-    if (w != null) _lastPlace = w;
+    if (w != null) {
+      _lastPlace = w;
+      _lastLit = true; // the reciter's word: lit where they stop
+    }
     final page = w == null ? null : index.pageOf(w);
     if (page == null) return;
     final moved = page != _playPage;
@@ -492,7 +502,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       _chosen = true; // on from their own recitation
     } else {
       from = _at() ?? _start;
-      _chosen = _chosen && _readLast != null; // where the reciter stopped stays lit; a place opened, once heard
+      // where the reciter stopped, or "continue" to a word recited: stays lit; a place opened: lit once heard
+      _chosen = _chosen && (_readLast != null || _openedLit);
     }
     _tapped = null;
     if (!mounted || (_wanted == Mode.memorize && !await mayCheck(context))) return; // signed in, a plan, something left
@@ -888,20 +899,12 @@ class _Banners extends StatelessWidget {
         kind: e is QuietStop ? NoteKind.info : NoteKind.danger, // stopped by itself: not a fault
         icon: e is QuietStop ? Icons.mic_off_rounded : null,
         onClose: e is QuietStop ? r.dismissError : null,
-        action: e is ConnectError
-            ? Wrap(spacing: 4, children: [
-                if (r.mode == Mode.memorize)
-                  TextButton.icon(
-                    onPressed: onFollowInstead,
-                    icon: const Icon(Icons.menu_book_rounded, size: 18),
-                    label: Text(t.followInstead),
-                  ),
-                TextButton.icon(
-                  onPressed: () => context.push('/settings'),
-                  icon: const Icon(Icons.settings_outlined, size: 18),
-                  label: Text(t.openSettings),
-                ),
-              ])
+        action: e is ConnectError && r.mode == Mode.memorize
+            ? TextButton.icon(
+                onPressed: onFollowInstead,
+                icon: const Icon(Icons.menu_book_rounded, size: 18),
+                label: Text(t.followInstead),
+              )
             : null,
         child: Text(errorText(context, e, r.mode)),
       ));

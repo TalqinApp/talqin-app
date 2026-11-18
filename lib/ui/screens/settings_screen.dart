@@ -1,11 +1,9 @@
-// The settings: the account, language, look and text size, vibration, the server, and contacting the team, about the
-// app and the privacy policy.
+// The settings: the account, language, look and text size, vibration, and contacting the team, about the app and the
+// privacy policy.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/api.dart';
-import '../../data/settings.dart' show devBuild;
 import '../../l10n/app_localizations.dart';
 import '../../recite/haptics.dart';
 import '../../services.dart';
@@ -35,7 +33,6 @@ class SettingsScreen extends StatelessWidget {
               _Account(), // ignore: prefer_const_constructors
               _Appearance(), // ignore: prefer_const_constructors
               _Reciting(), // ignore: prefer_const_constructors
-              if (devBuild) const _Server(), // the API's address: builds for trying only
               const _About(),
             ],
           ),
@@ -227,91 +224,6 @@ class _Reciting extends StatelessWidget {
               s.haptics = v;
               if (v) buzz(Buzz.medium); // to feel it is on
             }),
-      ),
-    ]);
-  }
-}
-
-class _Server extends StatefulWidget {
-  const _Server();
-
-  @override
-  State<_Server> createState() => _ServerState();
-}
-
-class _ServerState extends State<_Server> {
-  late final TextEditingController _text = TextEditingController(text: context.talqin.settings.api);
-  String? _result;
-  bool _ok = false;
-  bool _testing = false;
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  Future<void> _test() async {
-    final t = AppLocalizations.of(context);
-    setState(() => _testing = true);
-    final api = Api(_text.text.trim().replaceAll(RegExp(r'/+$'), ''));
-    try {
-      final list = await api.getJson('/v1/riwayat') as List;
-      _ok = true;
-      _result = t.connectionOk(list.map((r) => (r as Map)['short']).join('، '));
-    } on Object {
-      _ok = false;
-      _result = t.connectionFailed;
-    } finally {
-      api.close();
-    }
-    if (mounted) setState(() => _testing = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final s = context.talqin.settings;
-    final changed = _text.text.trim().replaceAll(RegExp(r'/+$'), '') != s.api;
-    return _Group(t.sectionServer, [
-      _Row(
-        icon: Icons.dns_rounded,
-        title: t.serverAddress,
-        subtitle: t.serverAddressHelp,
-        below: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TextField(
-            controller: _text,
-            textDirection: TextDirection.ltr,
-            keyboardType: TextInputType.url,
-            autocorrect: false,
-            onChanged: (_) => setState(() => _result = null),
-            decoration: const InputDecoration(hintText: 'http://192.168.1.10:8000'),
-          ),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _testing ? null : _test,
-                icon: _testing
-                    ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.wifi_tethering_rounded, size: 18),
-                label: Text(t.testConnection),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FilledButton(
-                onPressed: changed ? () => setState(() => s.api = _text.text) : null,
-                child: Text(t.save),
-              ),
-            ),
-          ]),
-          if (_result != null) ...[
-            const SizedBox(height: 8),
-            Text(_result!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _ok ? c.primaryText : c.dangerText)),
-          ],
-        ]),
       ),
     ]);
   }

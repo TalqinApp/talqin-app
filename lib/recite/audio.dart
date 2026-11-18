@@ -188,6 +188,7 @@ class Playback extends ChangeNotifier {
   String? key;
   bool paused = false;
   int _n = 0;
+  int _run = 0; // a stop ends a file still getting ready
 
   Future<AudioPlayer> _get() async {
     if (_player != null) return _player!;
@@ -209,6 +210,20 @@ class Playback extends ChangeNotifier {
     key = null;
     paused = false;
     notifyListeners();
+  }
+
+  /// Plays a sound file (a reciter's ayah), unless stopped while it gets ready.
+  Future<void> playSource(String k, Source source) async {
+    await stop();
+    final run = ++_run;
+    final p = await _get();
+    if (run != _run) return;
+    key = k;
+    paused = false;
+    notifyListeners();
+    await p.setSource(source);
+    if (run != _run) return; // stopped meanwhile
+    await p.resume();
   }
 
   Future<void> play(String k, Int16List pcm) async {
@@ -263,6 +278,7 @@ class Playback extends ChangeNotifier {
   }
 
   Future<void> stop() async {
+    _run++;
     if (key == null) return;
     await _player?.stop();
     _clear();

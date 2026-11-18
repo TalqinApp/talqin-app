@@ -3,10 +3,13 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:audioplayers/audioplayers.dart' show DeviceFileSource, Source, UrlSource;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
+import '../data/reciters.dart' show reciterOf;
 import '../data/subscription.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/recitation.dart';
@@ -169,7 +172,16 @@ class _WordSheet extends StatelessWidget {
               reportKey: '${r.id}:${v.w}',
               text: (popup as WordOf).text,
               correct: ok,
-              sound: playable && t1 > t0 ? () => wav(r.clip(clip.$1, clip.$2)) : null,
+              clip: playable && t1 > t0
+                  ? ReportClip(
+                      recitation: r.id!,
+                      a: clip.$1,
+                      b: clip.$2,
+                      t0: t0,
+                      t1: t1,
+                      sound: (a, b) => wav(r.clip(a, b)),
+                      words: (a, b) => wordsIn(r.verdicts.values, r.extras, context.talqin.library.index!.q.text, a, b))
+                  : null,
               data: {
                 'word': v.w,
                 'verdict': v.v.name,
@@ -183,8 +195,6 @@ class _WordSheet extends StatelessWidget {
                   'ways': [for (final w in v.ways ?? const <Way>[]) {'got': w.got, 'when': w.when}],
                   't0': t0,
                   't1': t1,
-                  'clip': [clip.$1, clip.$2], // the sound sent: the phrase (seconds of the recitation)
-                  'word_at': double.parse((t0 - clip.$1).toStringAsFixed(2)), // where the word starts in it
                   'mode': r.mode.name,
                   'where': '${context.talqin.library.index!.q.sura[v.w]}:${context.talqin.library.index!.q.ayah[v.w]}',
                 },
@@ -211,7 +221,100 @@ class _WordSheet extends StatelessWidget {
             _PlayButton(r: r, id: 'sheet-piece', label: t.playPhrase, clip: () => r.clip(v!.piece!.$1, v.piece!.$2)),
           ],
         ],
+        // the reciter reading the word's ayah: how it is said (every word, the correct ones too). The whole ayah, not
+        // the word alone: a word is said differently after a stop or without one
+        if (popup is WordOf && v != null) ...[
+          const SizedBox(height: 12),
+          _ReciterButton(
+              r: r,
+              word: v.w,
+              label: t.listenAyah,
+              reciter: reciterOf(context.talqin.settings.reciter).name(Localizations.localeOf(context).languageCode)),
+        ],
       ]),
+    );
+  }
+}
+
+/// The reciter (the Quran page's) reading the ayah of [word]: played as the reader's own voice is (one sound at a time,
+/// stopped when the sheet closes, the microphone muted meanwhile); a spinner while its file comes (downloaded once,
+/// then kept).
+class _ReciterButton extends StatefulWidget {
+  final Recitation r;
+  final int word;
+  final String label, reciter;
+  const _ReciterButton({required this.r, required this.word, required this.label, required this.reciter});
+
+  @override
+  State<_ReciterButton> createState() => _ReciterButtonState();
+}
+
+class _ReciterButtonState extends State<_ReciterButton> {
+  bool _loading = false;
+
+  static const _id = 'sheet-reciter-ayah';
+
+  Future<void> _play() async {
+    final s = context.talqin;
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final route = ModalRoute.of(context);
+    final index = s.library.index!, q = index.q, w = widget.word;
+    final sura = q.sura[w], ayah = q.ayah[w], riwayah = s.library.riwayah, reciter = s.settings.reciter;
+    setState(() => _loading = true);
+    try {
+      if (s.player.active) await s.player.stop(); // the Quran page's reciter: quiet
+      final Source source = kIsWeb
+          ? UrlSource(s.audio.address(riwayah, reciter, sura, ayah).toString())
+          : DeviceFileSource((await s.audio.file(riwayah, reciter, sura, ayah)).path);
+      if (!mounted || !(route?.isActive ?? false)) return; // the sheet closed meanwhile: nothing plays
+      await widget.r.playback.playSource(_id, source);
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(t.reciterUnavailable)));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// "Listen to the ayah", the reciter's name under it (smaller).
+  Widget _label(Color soft) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(widget.label, textAlign: TextAlign.center),
+          Text(widget.reciter, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400, color: soft)),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ListenableBuilder(
+      listenable: widget.r.playback,
+      builder: (context, _) {
+        final p = widget.r.playback;
+        if (p.key == _id && !_loading) {
+          return FilledButton.tonal(
+            onPressed: p.stop,
+            style: FilledButton.styleFrom(backgroundColor: c.warnBg, foregroundColor: c.warnText, minimumSize: const Size(48, 48)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.stop_rounded),
+              const SizedBox(width: 8),
+              Flexible(child: _label(c.warnText)),
+            ]),
+          );
+        }
+        return OutlinedButton(
+          onPressed: _loading ? null : _play,
+          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            _loading
+                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.headphones_rounded, size: 20),
+            const SizedBox(width: 8),
+            Flexible(child: _label(c.soft)),
+          ]),
+        );
+      },
     );
   }
 }
@@ -315,6 +418,21 @@ class QuranWords extends StatelessWidget {
     spans.add(TextSpan(text: text.substring(at)));
     return Text.rich(TextSpan(style: style, children: spans));
   }
+}
+
+/// The words said in the stretch [a]..[b] of a recitation (seconds), in the order said, with their times in it (from
+/// [a]): sent with a report, so the team sees the whole phrase and which word was reported. Extra words too (heard,
+/// not in the Mushaf: `got` and the word they came `after`).
+List<Map<String, Object?>> wordsIn(Iterable<WordVerdict> verdicts, List<Extra> extras, List<String> text, double a, double b) {
+  double at(double t) => double.parse((t.clamp(a, b) - a).toStringAsFixed(2));
+  final said = <(double, double, Map<String, Object?>)>[
+    for (final v in verdicts)
+      if (v.t1 >= a && v.t0 <= b && v.w < text.length)
+        (v.t0, v.w.toDouble(), {'w': v.w, 'text': text[v.w], 'v': v.v.name, 't0': at(v.t0), 't1': at(v.t1)}),
+    for (final x in extras)
+      if (x.t1 >= a && x.t0 <= b) (x.t0, x.after + 0.5, {'after': x.after, 'got': x.got, 't0': at(x.t0), 't1': at(x.t1)}),
+  ]..sort((p, q) => p.$1 != q.$1 ? p.$1.compareTo(q.$1) : p.$2.compareTo(q.$2));
+  return [for (final x in said.take(150)) x.$3];
 }
 
 /// A report's sound longest: the phrase, around the word, up to this (core takes about a minute).

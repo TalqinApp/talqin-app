@@ -1,24 +1,18 @@
-// The reader's choices, kept on the phone: language, theme, text size, vibration, on-device following, the API's
-// address, where they last stopped, and each account's daily wird.
+// The reader's choices, kept on the phone: language, theme, text size, vibration, on-device following, where they last
+// stopped, and each account's daily wird.
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'reciters.dart';
 
-/// The API's address unless the reader changes it in the settings: the production server, or
-/// `--dart-define=TALQIN_API=http://localhost:8000` when building (a phone on USB reaches this computer's API after
-/// `adb reverse tcp:8000 tcp:8000`).
 const appVersion = '1.3.2'; // as pubspec.yaml
 
+/// The API's address: the production server, or `--dart-define=TALQIN_API=http://localhost:8000` when building (a
+/// phone on USB reaches this computer's API after `adb reverse tcp:8000 tcp:8000`). The reader cannot change it.
 const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://core.talqin.app');
-
-/// A build for trying (`--dart-define=TALQIN_DEV=true`, or a debug build): the API's address can be changed in the
-/// settings. Other builds always use [defaultApi].
-const devBuild = bool.fromEnvironment('TALQIN_DEV') || kDebugMode;
 
 /// The riwayah to recite (`--dart-define=TALQIN_RIWAYAH=...`).
 const defaultRiwayah = String.fromEnvironment('TALQIN_RIWAYAH', defaultValue: 'warsh');
@@ -47,7 +41,7 @@ class Settings extends ChangeNotifier {
   set quranSize(double v) => _set('quranSize', v.clamp(minQuranSize, maxQuranSize));
   static const double minQuranSize = 18, maxQuranSize = 44;
 
-  /// The first-run page was done (language, theme, server): the app then opens on its home.
+  /// The first-run page was done (language, theme): the app then opens on its home.
   bool get setupDone => _p.getBool('setupDone') ?? false;
   set setupDone(bool v) => _set('setupDone', v);
 
@@ -57,9 +51,6 @@ class Settings extends ChangeNotifier {
   /// The text hidden (reciting from memory or following): each word shows as it is said. Shown at first.
   bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);
-
-  String get api => devBuild ? _p.getString('api') ?? defaultApi : defaultApi;
-  set api(String v) => _set('api', v.trim().replaceAll(RegExp(r'/+$'), ''));
 
   String get riwayah => _p.getString('riwayah') ?? defaultRiwayah;
 
@@ -73,8 +64,13 @@ class Settings extends ChangeNotifier {
   /// Told apart (only the dashboard's "continue" redraws for it, not the whole app as for the other settings).
   late final ValueNotifier<int?> lastWordChanged = ValueNotifier(lastWord);
 
-  void setLastWord(int word) {
+  /// The word kept was recited, or chosen to recite from ("recite from here", where the reciter stopped): "continue"
+  /// opens there with it lit. A page only turned to, or a place only opened: not lit.
+  bool get lastLit => _p.getBool('lastLit') ?? false;
+
+  void setLastWord(int word, {bool lit = false}) {
     _p.setInt('lastWord', word);
+    _p.setBool('lastLit', lit);
     scheduleMicrotask(() => lastWordChanged.value = word); // after the frame (a page saves it as it closes)
   }
 

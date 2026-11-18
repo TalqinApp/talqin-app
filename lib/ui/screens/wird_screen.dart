@@ -126,7 +126,8 @@ class _Today extends StatelessWidget {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: done ? c.primaryText : c.text)),
         const SizedBox(height: 16),
         FilledButton.icon(
-          onPressed: () => context.go(quranAddress(word: s.settings.lastWord ?? s.library.index?.startWord(1, 1))),
+          onPressed: () => context.go(quranAddress(
+              word: s.settings.lastWord ?? s.library.index?.startWord(1, 1), lit: s.settings.lastWord != null && s.settings.lastLit)),
           icon: const Icon(Icons.menu_book_rounded),
           label: Text(t.wirdContinue),
         ),

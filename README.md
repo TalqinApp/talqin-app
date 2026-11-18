@@ -8,12 +8,12 @@ The phone app of Talqin: AI Quran recitation recognition and mistake detection, 
 
 ## What it does
 
-- **The first time**: one page to choose the language and the look, and the server's address if it cannot be
-  reached; then straight into Al-Fatihah (reciting from memory, or following when the server does not answer).
-- **Recite from memory** (التسميع): the text can be hidden, and each word appears as you recite it. Missed words,
-  wrong letters and wrong tashkeel are marked. Tap a word to see the correct form and hear your own recitation of it.
-  At the end, a result: how many words were right, and every word to look at again.
-- **Follow a recitation** (تتبّع): the Mushaf page follows you word by word, the marker going from word to word
+- **The first time**: one page to choose the language and the look; then the dashboard.
+- **Mistake detection** (كشف الأخطاء): the text can be hidden, and each word appears as you recite it. Missed words,
+  wrong letters and wrong tashkeel are marked. Tap a word to see the correct form, hear your own recitation of it,
+  and hear the reciter read its ayah. At the end, a result: how many words were right, and every word to look at
+  again.
+- **Follow only** (التتبّع فقط): the Mushaf page follows you word by word, the marker going from word to word
   and the pages turning by themselves; the words keep their colour (only mistakes are coloured, reciting from memory).
   While reciting, tap a word to continue from it. Not reciting, hold a word (or an ayah's number) to listen to its
   ayah, bookmark it or recite from it; a tap on the page hides the bars (and the phone's own), another shows them.
@@ -39,8 +39,8 @@ adb reverse tcp:8000 tcp:8000      # the phone reaches the API on this computer 
 flutter run --profile               # --profile: full speed (debug builds are much slower)
 ```
 
-Over Wi-Fi instead: start the API with `./run.sh --network`, then in the app's settings set the server address to
-this computer's address (like `http://192.168.1.10:8000`).
+The API's address is not a setting in the app: another one is built in with
+`--dart-define=TALQIN_API=http://localhost:8000` (as above, through `adb reverse`).
 
 Building the app to install it: `flutter build apk --release --target-platform android-arm,android-arm64 --split-per-abi`
 (one APK per kind of phone, in `build/app/outputs/flutter-apk/`), or `flutter build appbundle` for Google Play. Releases
@@ -59,9 +59,8 @@ upload (Play Console, Test and release, App integrity). iPhones will need `ios/R
 Sign in with Apple beside Google.
 
 Builds use https only, but for `localhost` (`network_security_config.xml`): to try an API or audio served by this
-computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. The API's address can be changed in the
-settings only in builds for trying (`--dart-define=TALQIN_DEV=true`, or debug builds); other builds always use
-`https://core.talqin.app`.
+computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. Builds use `https://core.talqin.app` unless
+built with `--dart-define=TALQIN_API=...`; the reader cannot change it.
 
 Google Play: `flutter build appbundle --release --dart-define=TALQIN_PLAY=true` (`build/app/outputs/bundle/release/app-release.aab`;
 without `TALQIN_PLAY` the store's build would show the plans' prices and links to pay or ask on the website). The version is
@@ -97,15 +96,22 @@ For testing on a phone:
 - `lib/app.dart`: the screens and their addresses (go_router), the languages, the themes, the basmala loader.
 - `lib/ui/screens/`: one file per screen. `home_screen.dart` is the dashboard, where the app opens: where the reader
   stopped, the ways to start, what comes next. `quran_screen.dart` is the Quran page (with the options as the reader
-  left them: checking mistakes, hiding the text); its search opens the surah list (`start_screen.dart`); also finding,
-  settings, the result.
+  left them: checking mistakes, hiding the text); its search opens the surah list (`start_screen.dart`, its
+  microphone the find page, which listens once its own microphone is pressed); also finding, settings, the result.
+- `lib/ui/word_sheet.dart`: a word's sheet (every judged word, the correct ones too): the correct form, what was
+  heard, the reader's own voice (Medium and Pro), and the reciter reading the word's ayah (the whole ayah, not the
+  word alone: a word is said differently after a stop or without one). Its report (`report_sheet.dart`, Medium and
+  Pro) sends the phrase the word was said in (25 s at most) with every word said in it and their times; the button
+  turns while it is sent (still turning if the sheet is closed and opened again), once per word; another word of a
+  phrase already sent points to that sound (`audio_of`) rather than sending it again.
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
   once with its own colour, and the marker box behind the text (it goes to its word at once; the only thing that
   moves while reciting is the list scrolling gently to keep it in view, so a slow phone keeps its time for the model),
   with a light box under it behind the marker's ayah, line by line (lit only once a word is heard, or for a word the
-  reader chose: tapped while reciting, "recite from here", on from their own recitation, where a reciter stopped;
-  nothing lit on a page just opened, and never the basmala); a hidden word is a line where it is (a lesson's
-  text the same, `lesson_text.dart`). The screen stays on only on the Quran page and in a lesson
+  reader chose: tapped while reciting, "recite from here", an ayah found (the find page) and opened, on from their own
+  recitation, where a reciter stopped; nothing lit on a page just opened, though the place opened at, low on its page,
+  is scrolled into view; never the basmala); a hidden word is a line where it is (a lesson's text the same,
+  `lesson_text.dart`). The screen stays on only on the Quran page and in a lesson
   (`lib/ui/widgets/screen_on.dart`), not on the app's other pages. `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - The dashboard's top bar: the mark in one corner; the bookmarks, contact us, the settings and the account in the
@@ -117,7 +123,8 @@ For testing on a phone:
   `lib/platform/fullscreen.dart`). Sheets and dialogs close by a tap beside them, but for the question about sharing
   recitations (and what is shared with them) and the AI warning. The
   dashboard's "continue" opens wherever the reader last was: a page turned to, the reciter's word, or their own
-  recitation's next word. With the text hidden, what was recited stays shown when reciting starts again.
+  recitation's next word; lit there when they recited there or chose to recite from there (`Settings.lastLit`), not
+  for a page only turned to or opened. With the text hidden, what was recited stays shown when reciting starts again.
 - A newer version (`updates.dart`, `update_sheet.dart`): at each start the app asks backend.talqin.app
   (`/api/app/latest/`, the dashboard's "تحديثات التطبيق" page) for the newest active release; when it is newer than
   `appVersion` (settings.dart: raise it with pubspec.yaml's version), the dashboard shows its message and what it

@@ -340,6 +340,37 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect((downTo, index.pageOf(s.settings.lastWord!)), (6, 6), reason: 'scrolled down to the next page');
+      if (tag == 'ar_light') {
+        // a place opened low on its page (an ayah found, a surah from the middle of a page): brought into view, unlit
+        final low = index.pageLast[99];
+        MushafPage pageOf100() => tester.widget<MushafPage>(find.byWidgetPredicate((w) => w is MushafPage && w.page == 100));
+        router.go(quranAddress(word: low));
+        for (var i = 0; i < 15; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        final list = tester.getRect(find.byType(CustomScrollView));
+        expect(wordAt(low).dy, inExclusiveRange(list.top, list.bottom), reason: 'the word opened at is on the screen');
+        expect(pageOf100().waiting, isFalse, reason: 'only opened: not lit');
+        router.go('/');
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect((s.settings.lastWord, s.settings.lastLit), (low, false), reason: 'kept as it was: only opened');
+        // "continue" to where the reader recited (or chose to recite from): lit there
+        s.settings.setLastWord(low, lit: true);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(find.text('تابع من حيث توقفت'));
+        for (var i = 0; i < 15; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(pageOf100().waiting, isTrue, reason: 'continue to a word recited: lit');
+        expect(wordAt(low).dy, inExclusiveRange(list.top, list.bottom));
+        router.go('/');
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect((s.settings.lastWord, s.settings.lastLit), (low, true), reason: 'left as it was: still lit next time');
+      }
       s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: shown from its start
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
@@ -479,6 +510,12 @@ void main() {
                   ]),
               index.q.text[w]));
       await take('06b_word_ways_$tag');
+      // at its end: the reciter reading the word's ayah (every word, the correct ones too)
+      await tester.drag(find.descendant(of: find.byType(BottomSheet), matching: find.byType(SingleChildScrollView)),
+          const Offset(0, -900));
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('06c_word_reciter_$tag');
+      expect(find.byIcon(Icons.headphones_rounded), findsOneWidget);
       nav.currentState!.pop();
       await tester.pump(const Duration(milliseconds: 500));
       if (ms.isNotEmpty) nav.currentState!.pop(); // the result (shown only with a recitation's verdicts)
@@ -533,6 +570,17 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('07c_find_unsure_$tag');
       expect(find.byIcon(Icons.hearing_rounded), findsOneWidget);
+      if (tag == 'ar_light') {
+        // an ayah found, opened: its first word lit (the reader chose it), and on the screen
+        await tester.tap(find.byType(SoftCard).first);
+        for (var i = 0; i < 15; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await take('07d_found_opened_$tag');
+        expect(tester.widgetList<MushafPage>(find.byType(MushafPage)).first.waiting, isTrue, reason: 'found: lit');
+        final list = tester.getRect(find.byType(CustomScrollView));
+        expect(wordAt(s.recitation.marker.value.current! + 1).dy, inExclusiveRange(list.top, list.bottom));
+      }
       s.recitation.debugState(Status.idle);
       s.recitation.clear();
 

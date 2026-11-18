@@ -70,8 +70,10 @@ class _DragAll extends MaterialScrollBehavior {
 
 const maxAppWidth = 720.0; // wider screens show the app at this width, in the middle
 
-String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(path: '/quran', queryParameters: {
+/// The Quran page at [word] ([lit]: that word lit before anything is heard, as "continue" after reciting there).
+String quranAddress({int? word, bool lit = false, bool auto = false, bool live = false}) => Uri(path: '/quran', queryParameters: {
       if (word != null) 'word': '$word',
+      if (lit) 'lit': '1',
       if (auto) 'auto': '1',
       if (live) 'live': '1',
       'visit': '${++_visits}',
@@ -100,6 +102,7 @@ final router = GoRouter(
               child: QuranScreen(
                 key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
                 start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
+                lit: s.uri.queryParameters['lit'] == '1',
                 auto: s.uri.queryParameters['auto'] == '1',
                 live: s.uri.queryParameters['live'] == '1',
               ),
@@ -110,7 +113,7 @@ final router = GoRouter(
             path: 'start/:mode',
             pageBuilder: (_, s) =>
                 _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
-        GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, FindScreen(listen: s.uri.queryParameters['mic'] == '1'))),
+        GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
         GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
         GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
         GoRoute(path: 'wird', pageBuilder: (_, s) => _page(s, const WirdScreen())),
@@ -175,7 +178,10 @@ class _TalqinAppState extends State<TalqinApp> {
     super.initState();
     // a wird reminder tapped: the Quran page, where the reader stopped
     final reminders = widget.services.reminders;
-    reminders.onOpen = () => router.go(quranAddress(word: widget.services.settings.lastWord));
+    reminders.onOpen = () {
+      final settings = widget.services.settings;
+      router.go(quranAddress(word: settings.lastWord, lit: settings.lastLit));
+    };
     if (reminders.openedByReminder) reminders.onOpen!();
   }
 

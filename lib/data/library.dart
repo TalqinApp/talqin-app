@@ -141,7 +141,7 @@ class ModelSource {
 }
 
 class Library extends ChangeNotifier {
-  Api api;
+  final Api api;
   final String riwayah;
   LibraryState state = LibraryState.loading;
   Object? error;
@@ -313,9 +313,4 @@ class Library extends ChangeNotifier {
   /// The 2.6 MB Mushaf text is read and indexed in a background isolate, so the loader keeps drawing smoothly.
   static Future<QuranIndex> _parse(String path) => Isolate.run(
       () => QuranIndex(QuranData.fromJson(jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>)));
-
-  void useApi(Api a) {
-    api.close();
-    api = a;
-  }
 }

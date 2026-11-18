@@ -43,17 +43,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Soon';
 
   @override
-  String get mistakesSoonTitle => 'Mistake checking is not available right now';
+  String get mistakesSoonTitle =>
+      'Mistake detection is not available right now';
 
   @override
   String get mistakesSoonBody =>
-      'The mistake checking server is not answering right now. Follow your recitation meanwhile, and try again in a little while.';
+      'The mistake detection server is not answering right now. Use Follow only meanwhile, and try again in a little while.';
 
   @override
   String get modeMemorizeTitle => 'Mistake detection';
-
-  @override
-  String get modeMemorizeShort => 'Memorize';
 
   @override
   String get modeMemorizeHelp =>
@@ -64,23 +62,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finds mistakes in letters and tashkeel, and missed or extra words.';
 
   @override
-  String get modeFollowTitle => 'Follow a recitation';
-
-  @override
-  String get modeFollowShort => 'Follow';
+  String get modeFollowTitle => 'Follow only';
 
   @override
   String get modeFollowHelp =>
       'Recite from memory or from the page: the text follows you word by word.';
 
   @override
-  String get modeFollowNote => 'Following only, without checking mistakes.';
+  String get modeFollowNote => 'Follow only, without mistake detection.';
 
   @override
   String get modeFindTitle => 'Find an ayah';
-
-  @override
-  String get modeFindShort => 'Find';
 
   @override
   String get modeFindHelp =>
@@ -358,6 +350,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playPhrase => 'The whole phrase';
 
   @override
+  String get reciterUnavailable =>
+      'The reciter\'s audio cannot be had now. Check your internet connection.';
+
+  @override
   String get pause => 'Pause';
 
   @override
@@ -391,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorConnect =>
-      'Could not reach the server. Check your internet connection and the server address in Settings.';
+      'Could not reach the server. Check your internet connection.';
 
   @override
   String errorServer(String message) {
@@ -411,9 +407,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Try again';
-
-  @override
-  String get openSettings => 'Settings';
 
   @override
   String get settingsTitle => 'Settings';
@@ -463,27 +456,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sectionServer => 'Server';
-
-  @override
-  String get serverAddress => 'Server address';
-
-  @override
-  String get serverAddressHelp =>
-      'The Talqin API\'s address, like http://192.168.1.10:8000';
-
-  @override
-  String get testConnection => 'Test the connection';
-
-  @override
-  String connectionOk(String name) {
-    return 'Connected: $name';
-  }
-
-  @override
-  String get connectionFailed => 'Could not connect';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -520,32 +492,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTitle => 'Welcome to Talqin';
 
   @override
-  String get setupChecking => 'Connecting to the server…';
-
-  @override
-  String get setupServerOk => 'Connected to the server';
-
-  @override
-  String get setupServerFailed =>
-      'No server is available, so following and finding work without it. Reciting from memory with mistakes checked needs the server: enter its address if you have one.';
-
-  @override
   String get setupStart => 'Start';
 
   @override
-  String get setupStartsMemorize =>
-      'You start with Al-Fatihah, reciting from memory with mistakes checked.';
-
-  @override
-  String get setupStartsFollow =>
-      'You start with Al-Fatihah, following your recitation: checking mistakes needs the server.';
-
-  @override
   String get errorNeedsServer =>
-      'Reciting from memory with mistakes checked needs the server, which cannot be reached. Following works without it.';
+      'Could not reach the mistake detection server. Check your internet connection, or recite with Follow only: it works without the server.';
 
   @override
-  String get followInstead => 'Follow instead';
+  String get followInstead => 'Follow only';
 
   @override
   String errorEarLoading(int percent) {
@@ -580,13 +534,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optionHide => 'Hide';
 
   @override
-  String get mistakesOnHint => 'Mistake checking on';
+  String get mistakesOnHint => 'Mistake detection on';
 
   @override
-  String get mistakesOffHint => 'Mistake checking off: following only';
+  String get mistakesOffHint => 'Mistake detection off: Follow only';
 
   @override
-  String get memorizeTapHint => 'Press the mic and recite from memory';
+  String get memorizeTapHint =>
+      'Press the mic and recite: mistakes show in colour';
 
   @override
   String get peekHint => 'Tap a hidden word to see it';
@@ -1687,7 +1642,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String subTrialOffer(int days, int words) {
-    return 'Try mistake checking free for $days days, about $words words a day. The trial starts with your first checked recitation.';
+    return 'Try mistake detection free for $days days, about $words words a day. The trial starts with your first checked recitation.';
   }
 
   @override
@@ -1734,7 +1689,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subSignIn =>
-      'Sign in to see your plan, and try mistake checking free.';
+      'Sign in to see your plan, and try mistake detection free.';
 
   @override
   String subPrice(int price) {
@@ -1757,7 +1712,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subCheckingDown =>
-      'Mistake checking is not working right now; it will be back soon.';
+      'Mistake detection is not working right now; it will be back soon.';
 
   @override
   String get featFollow => 'Recitation following';
@@ -1767,12 +1722,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String featWordsDay(int count) {
-    return 'Mistake checking: $count words a day';
+    return 'Mistake detection: $count words a day';
   }
 
   @override
   String featHoursWeek(String hours) {
-    return 'Mistake checking: $hours hours a week';
+    return 'Mistake detection: $hours hours a week';
   }
 
   @override
@@ -1835,18 +1790,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offBusy =>
-      'Mistake checking is busy right now. Following goes on; try again soon.';
+      'Mistake detection is busy right now. Following goes on; try again soon.';
 
   @override
   String get offFull =>
-      'Mistake checking is full right now. Following goes on; try again in a few minutes.';
+      'Mistake detection is full right now. Following goes on; try again in a few minutes.';
 
   @override
-  String get offDown => 'Mistake checking stopped for now. Following goes on.';
+  String get offDown => 'Mistake detection stopped for now. Following goes on.';
 
   @override
   String get offElsewhere =>
-      'Mistake checking moved to your newer recitation on the same account. Following goes on.';
+      'Mistake detection moved to your newer recitation on the same account. Following goes on.';
 
   @override
   String offWords(String when) {
@@ -1859,10 +1814,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get offPlan => 'Your plan has no mistake checking. Following goes on.';
+  String get offPlan =>
+      'Your plan has no mistake detection. Following goes on.';
 
   @override
-  String get offSignIn => 'Sign in to check mistakes. Following goes on.';
+  String get offSignIn => 'Sign in for mistake detection. Following goes on.';
 
   @override
   String leftWordsShort(int count) {
@@ -1875,15 +1831,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get needSignIn => 'Sign in to check mistakes';
+  String get needSignIn => 'Sign in for mistake detection';
 
   @override
   String needSignInHelp(int days) {
-    return 'With your account, try mistake checking free for $days days.';
+    return 'With your account, try mistake detection free for $days days.';
   }
 
   @override
-  String get needPlan => 'Mistake checking comes with a plan';
+  String get needPlan => 'Mistake detection comes with a plan';
 
   @override
   String get mistakesTitle => 'My mistakes';
@@ -1949,11 +1905,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mistakesNeedInternet =>
-      'Mistake checking on: it needs the internet, connect to check your mistakes';
+      'Mistake detection on: it needs the internet, connect to check your mistakes';
 
   @override
   String quotaLow(String left) {
-    return 'Mistake checking: $left';
+    return 'Mistake detection: $left';
   }
 
   @override
@@ -1975,7 +1931,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonNotChecked =>
-      'Mistakes were not checked in this recitation: turn on Mistakes while you recite, if your plan has it.';
+      'Mistake detection was off in this recitation: turn on Mistakes while you recite, if your plan has it.';
 
   @override
   String get lessonClean => 'You recited with no mistakes, maa shaa Allah.';
@@ -1997,6 +1953,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportDone => 'Reported';
+
+  @override
+  String get reportSending => 'Sending the report…';
 
   @override
   String get reportWhy => 'What happened?';
@@ -2071,7 +2030,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get launchBody =>
-      'For the launch, every reader who asks gets the Pro plan free until 1 January 2027, to try everything: mistake checking, hearing your own voice on a tapped word, your saved mistakes and their statistics, memorization plans and statistics.';
+      'For the launch, every reader who asks gets the Pro plan free until 1 January 2027, to try everything: mistake detection, hearing your own voice on a tapped word, your saved mistakes and their statistics, memorization plans and statistics.';
 
   @override
   String get launchHow =>
