@@ -39,6 +39,7 @@ class ImageMushafPage extends StatefulWidget {
   final void Function(int word)? onHold; // a word held (an ayah's number: its last word)
   final VoidCallback? onTap; // a tap beside the words
   final PageImageBuilder? image; // null: the downloaded page
+  final bool edge; // the page the screen's whole width (turned sideways, one at a time), else a card in the list
 
   const ImageMushafPage({
     super.key,
@@ -56,6 +57,7 @@ class ImageMushafPage extends StatefulWidget {
     this.onHold,
     this.onTap,
     this.image,
+    this.edge = false,
   });
 
   @override
@@ -114,7 +116,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     final r = _scaled(widget.boxes.tap(w), scale);
     if (r == _aimed) return;
     _aimed = r;
-    keepInView(context, page, r, _pad.top);
+    keepInView(context, page, r, widget.edge ? 0 : _pad.top);
   }
 
   static Rect _scaled(Rect r, double s) => Rect.fromLTRB(r.left * s, r.top * s, r.right * s, r.bottom * s);
@@ -164,14 +166,14 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     final image = widget.image ?? (context, p) => _DownloadedPage(page: p);
     SchedulerBinding.instance.addPostFrameCallback((_) => _keep()); // after this frame's layout
     return Padding(
-      padding: _pad,
+      padding: widget.edge ? EdgeInsets.zero : _pad,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         RepaintBoundary(
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: Colors.white, // the page's paper, in the dark theme too
-              borderRadius: BorderRadius.circular(6),
-              boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
+              borderRadius: widget.edge ? null : BorderRadius.circular(6),
+              boxShadow: widget.edge ? null : const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
             ),
             child: AspectRatio(
               key: _pageKey,
@@ -247,7 +249,10 @@ class _Marks extends CustomPainter {
           continue;
         }
         canvas.drawRect(px(b.tap(x).expandToInclude(b.ink(x)).inflate(2)), paper); // its marks over the line too
-        if (x != at) canvas.drawLine(Offset(ink.left, ink.bottom - 2), Offset(ink.right, ink.bottom - 2), line);
+        if (x == at) continue; // the marker's box there
+        // every line of a line of text at the same height: a fixed part of the line's box, under its words' ink
+        final box = px(b.tap(x)), y = box.top + box.height * 0.8;
+        canvas.drawLine(Offset(ink.left + 2, y), Offset(ink.right - 2, y), line);
       }
     }
     // the marker's ayah: one box per line it is on in this page, from its first word's edge to its last's

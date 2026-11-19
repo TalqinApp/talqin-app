@@ -66,6 +66,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int _anchor = 1;
   int _builds = 0; // times the list was built around a page: each time a new list, at its offset 0
   ScrollController _scroll = ScrollController(keepScrollOffset: false);
+  PageController _turn = PageController(); // the page images: turned sideways, one page at a time
   final Map<int, GlobalKey> _pageKeys = {}; // each page built, to find the one in view
   final _listKey = GlobalKey();
   int? _inView; // the page in view (the top bar's title, the bookmarks)
@@ -157,6 +158,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _foundTimer?.cancel();
     _hintTimer?.cancel();
     _scroll.dispose();
+    _turn.dispose();
     super.dispose();
   }
 
@@ -237,17 +239,41 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   /// The list built again around [page], its top at the top of the screen (in a setState): far pages at once.
   void _reanchor(int page) {
-    final old = _scroll;
+    final old = _scroll, oldTurn = _turn;
     _anchor = page.clamp(1, index.pageCount);
     _builds++;
     _scroll = ScrollController(keepScrollOffset: false);
+    _turn = PageController(initialPage: _anchor - 1);
     _pageKeys.clear();
     _inView = _anchor;
-    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      old.dispose();
+      oldTurn.dispose();
+    });
+  }
+
+  /// The page images are read (turned sideways), not the font Mushaf's text (scrolled down).
+  bool get _sideways => s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
+
+  /// The page images turned to [page]: the next or the one before as a page turns, further at once.
+  void _turnTo(int page) {
+    if (!_turn.hasClients) return setState(() => _reanchor(page));
+    final now = (_turn.page ?? _anchor - 1.0).round() + 1;
+    if (now == page) return;
+    if ((now - page).abs() <= 2) {
+      _turn.animateToPage(page - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic);
+    } else {
+      _turn.jumpToPage(page - 1);
+    }
   }
 
   /// The page in the middle of the screen (the one that fills most of it: the one being read).
   void _findInView() {
+    if (_sideways) {
+      final p = _turn.hasClients ? (_turn.page ?? 0).round() + 1 : _anchor;
+      if (p != _inView) setState(() => _inView = p);
+      return;
+    }
     final list = _listKey.currentContext?.findRenderObject();
     if (list is! RenderBox || !list.hasSize) return;
     final y = list.size.height * 0.5;
@@ -306,6 +332,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       return;
     }
     if (changed) _manualPage = null;
+    if (_sideways) {
+      // the page images: turned to the reciter's page (unless the reader is turning them by hand)
+      if ((changed || (moved && r.status == Status.mic)) && _mayScroll()) _turnTo(page);
+      if (changed) setState(() {});
+      return;
+    }
     // a page near the one in view moves the list itself (mushaf_page.dart); one further away (a place found
     // elsewhere, or the list moved far by hand while reciting): there at once, once the reader leaves the list alone
     if ((changed || (moved && r.status == Status.mic)) && !_isBuilt(page) && _mayScroll()) {
@@ -329,6 +361,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (page == null) return;
     final moved = page != _playPage;
     _playPage = page;
+    if (_sideways) {
+      if (_mayScroll()) _turnTo(page);
+      if (moved) setState(() {});
+      return;
+    }
     if (!_isBuilt(page) && _mayScroll()) {
       setState(() => _reanchor(page));
     } else if (moved) {
@@ -779,6 +816,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         return KeyedSubtree(
           key: _pageKeys[p] ??= GlobalKey(),
           child: ImageMushafPage(
+            edge: true,
             index: index,
             boxes: boxes,
             page: p,
@@ -816,6 +854,39 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       );
     }
 
+    if (boxes != null) {
+      // the page images: turned sideways as a book's pages (the next one from the left), each the screen's width; a
+      // page taller than the screen scrolls down
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.depth != 0) return false; // a page's own scrolling down
+            if (n is ScrollStartNotification && n.dragDetails != null) _dragging = true;
+            if (_dragging) _manualAt = DateTime.now();
+            if (n is ScrollEndNotification && _dragging) {
+              _dragging = false;
+              _movedByHand();
+            }
+            return false;
+          },
+          child: PageView.builder(
+            key: ValueKey(('sideways', _builds)),
+            controller: _turn,
+            itemCount: index.pageCount,
+            onPageChanged: (i) => setState(() => _inView = i + 1),
+            itemBuilder: (context, i) => LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [page(i + 1)]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final list = Directionality(
       textDirection: TextDirection.rtl, // a Mushaf's text, whatever the app's language
       child: NotificationListener<ScrollNotification>(

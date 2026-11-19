@@ -2,8 +2,6 @@
 // ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it is). The font
 // Mushaf comes first and is the default; the Dar Al-Maarifah page images only when they are offered (mushafs.dart),
 // with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in the settings.
-import 'dart:io' show File;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -29,26 +27,22 @@ class MushafLook extends StatelessWidget {
       listenable: Listenable.merge([s.settings, s.mushafs]),
       builder: (context, _) {
         final images = s.mushafs.chosen == MushafKind.maarifah;
-        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _Choice(
-            chosen: !images,
-            onTap: () => s.settings.mushaf = MushafKind.font.name,
-            title: t.mushafWarsh,
-            subtitle: t.mushafFont,
-            footer: t.mushafPages(index.fontPages.pageCount),
-            child: SizedBox(
-              height: 210,
-              child: SingleChildScrollView(
-                child: QuranLines(
-                    index: index,
-                    from: index.startWord(1, 1)!,
-                    to: index.firstWord(1, 5)! - 1,
-                    size: s.settings.quranSize),
-              ),
+        final font = _Choice(
+          chosen: !images,
+          onTap: () => s.settings.mushaf = MushafKind.font.name,
+          title: t.mushafWarsh,
+          subtitle: t.mushafFont,
+          footer: t.mushafPages(index.fontPages.pageCount),
+          child: SizedBox(
+            height: 210,
+            child: SingleChildScrollView(
+              child: QuranLines(
+                  index: index, from: index.startWord(1, 1)!, to: index.firstWord(1, 5)! - 1, size: s.settings.quranSize),
             ),
           ),
+        );
+        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (maarifahOn) ...[
-            const SizedBox(height: 16),
             _Choice(
               chosen: images,
               onTap: () => s.settings.mushaf = MushafKind.maarifah.name,
@@ -57,7 +51,9 @@ class MushafLook extends StatelessWidget {
               footer: t.mushafPages(604),
               child: const _PageSight(),
             ),
+            const SizedBox(height: 16),
           ],
+          font,
           const SizedBox(height: 18),
           if (!images) ...[
             Text(t.quranTextSize, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
@@ -139,44 +135,22 @@ class _Choice extends StatelessWidget {
   }
 }
 
-/// The page-image Mushaf's first page, its top part (Al-Fatihah), on white paper.
-class _PageSight extends StatefulWidget {
+/// The page-image Mushaf's last page (inside the app: no download), its top part, on white paper.
+class _PageSight extends StatelessWidget {
   const _PageSight();
 
   @override
-  State<_PageSight> createState() => _PageSightState();
-}
-
-class _PageSightState extends State<_PageSight> {
-  late final Future<File>? _first = kIsWeb ? null : context.talqin.mushafs.images.page(1);
-
-  @override
-  Widget build(BuildContext context) {
-    Widget page(ImageProvider p) => Image(
-          image: p,
-          fit: BoxFit.fitWidth,
-          alignment: Alignment.topCenter,
-          errorBuilder: (context, e, _) => const Center(child: Icon(Icons.image_not_supported_outlined)),
-        );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: ColoredBox(
-        color: Colors.white,
-        child: SizedBox(
-          height: 210,
-          width: double.infinity,
-          child: kIsWeb
-              ? page(NetworkImage(maarifahPage(1), webHtmlElementStrategy: WebHtmlElementStrategy.fallback))
-              : FutureBuilder<File>(
-                  future: _first,
-                  builder: (context, got) => got.hasData
-                      ? page(FileImage(got.data!))
-                      : Center(child: got.hasError ? const Icon(Icons.cloud_off_rounded) : const LoadingDot(size: 10)),
-                ),
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: ColoredBox(
+          color: Colors.white,
+          child: SizedBox(
+            height: 210,
+            width: double.infinity,
+            child: Image.asset(maarifahSample, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// The whole page-image Mushaf on the phone: how much of it is there, downloading it all (with its progress, and
@@ -196,7 +170,7 @@ class _WholeMushafState extends State<_WholeMushaf> {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await images.downloadAll(604);
+      await images.downloadAll(604); // false: stopped
     } on Object catch (e) {
       debugPrint('mushaf: the whole Mushaf: $e');
       messenger.showSnackBar(SnackBar(content: Text(t.mushafDownloadFailed)));

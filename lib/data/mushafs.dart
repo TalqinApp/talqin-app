@@ -26,6 +26,10 @@ String maarifahPage(int page) => '$maarifahImages/page${page.toString().padLeft(
 
 const maarifahBoxes = 'assets/mushafs/maarifah/boxes.bin';
 
+/// One page comes inside the app: the first-run steps show it, and it needs no download.
+const maarifahInside = 604;
+const maarifahSample = 'assets/mushafs/maarifah/page604.webp';
+
 enum MushafKind { font, maarifah }
 
 /// Every word's boxes on its page, in the page image's pixels: where a tap finds it and the marker is drawn (boxes on
@@ -80,16 +84,25 @@ class WordBoxes {
   }
 }
 
-/// The page images on the phone: each downloaded once (through a .part file: whole or not at all), and kept.
+/// The page images on the phone: each downloaded once (through a .part file: whole or not at all), and kept. A
+/// download that goes quiet for [idle] is given up and tried once more (a slow or lossy network can stall one
+/// without an error); [stopAll] cuts the ones going on at once. Page 604 comes inside the app (the first-run steps
+/// show it).
 class MushafImages {
   final Directory? dir; // the tests' folder (else the app's own)
-  late final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  final String base; // where the pages are (the tests': a server of their own)
+  final Duration idle; // a download quiet this long is given up
+  late final HttpClient _http = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 15)
+    ..idleTimeout = const Duration(seconds: 20);
   final Map<int, Future<File>> _getting = {};
+  final Set<HttpClientRequest> _requests = {}; // asked now: cut by [stopAll]
+  final Set<void Function(Object)> _cuts = {}; // ...and their answers coming
   String? _path; // the folder, once known: a page already there shows at once
   final ValueNotifier<int?> downloading = ValueNotifier(null); // the whole Mushaf: pages there so far (null: not)
   bool _stop = false;
 
-  MushafImages({this.dir});
+  MushafImages({this.dir, this.base = maarifahImages, this.idle = const Duration(seconds: 20)});
 
   Future<Directory> _folder() async {
     final d = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/mushafs/maarifah');
@@ -107,24 +120,88 @@ class MushafImages {
     return f.existsSync() ? f : null;
   }
 
-  /// The page's file, downloaded the first time.
-  Future<File> page(int page) => _getting[page] ??= _get(page).whenComplete(() => _getting.remove(page));
+  /// The page's file, downloaded the first time (asked again meanwhile: the same download).
+  Future<File> page(int page) => _getting[page] ??= _get(page).whenComplete(() {
+        _getting.remove(page); // not returned: whenComplete would wait for this very future
+      });
 
   Future<File> _get(int page) async {
     final d = await _folder();
     final f = File('${d.path}/${_name(page)}');
     if (await f.exists()) return f;
-    final req = await _http.getUrl(Uri.parse(maarifahPage(page)));
-    final res = await req.close().timeout(const Duration(seconds: 40));
-    if (res.statusCode != 200) {
-      await res.drain<void>();
-      throw HttpException('${res.statusCode}');
-    }
     await d.create(recursive: true);
-    final tmp = File('${f.path}.part');
-    await res.pipe(tmp.openWrite());
-    if (await tmp.length() < 1024) throw const HttpException('too small');
-    return tmp.rename(f.path);
+    if (page == maarifahInside) {
+      final data = await rootBundle.load(maarifahSample);
+      await f.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+      return f;
+    }
+    for (var attempt = 1;; attempt++) {
+      try {
+        return await _download(page, f);
+      } on Object catch (e) {
+        debugPrint('mushaf: page $page, attempt $attempt: $e');
+        if (attempt >= 2 || _stop) rethrow;
+      }
+    }
+  }
+
+  Future<File> _download(int page, File f) async {
+    final watch = Stopwatch()..start();
+    final req = await _http.getUrl(Uri.parse('$base/${_name(page)}'));
+    _requests.add(req);
+    try {
+      final res = await req.close().timeout(idle);
+      if (res.statusCode != 200) {
+        await res.drain<void>();
+        throw HttpException('${res.statusCode}');
+      }
+      final bytes = await _body(res);
+      if (bytes.length < 1024) throw const HttpException('too small');
+      final tmp = File('${f.path}.part');
+      await tmp.writeAsBytes(bytes, flush: true);
+      final done = await tmp.rename(f.path);
+      debugPrint('mushaf: page $page in ${watch.elapsedMilliseconds} ms');
+      return done;
+    } on Object {
+      req.abort();
+      rethrow;
+    } finally {
+      _requests.remove(req);
+    }
+  }
+
+  /// The answer's bytes (a page is a few hundred KB): given up when nothing comes for [idle], or cut by [stopAll].
+  Future<Uint8List> _body(HttpClientResponse res) {
+    final done = Completer<Uint8List>();
+    final bytes = BytesBuilder(copy: false);
+    late final StreamSubscription<List<int>> sub;
+    Timer? quiet;
+    late final void Function(Object) fail;
+    void end() {
+      quiet?.cancel();
+      _cuts.remove(fail);
+    }
+
+    fail = (e) {
+      end();
+      sub.cancel();
+      if (!done.isCompleted) done.completeError(e);
+    };
+    void wait() {
+      quiet?.cancel();
+      quiet = Timer(idle, () => fail(TimeoutException('nothing came', idle)));
+    }
+
+    sub = res.listen((chunk) {
+      bytes.add(chunk);
+      wait();
+    }, onError: fail, onDone: () {
+      end();
+      if (!done.isCompleted) done.complete(bytes.takeBytes());
+    }, cancelOnError: true);
+    _cuts.add(fail);
+    wait();
+    return done.future;
   }
 
   /// The page downloaded now if it is not there (the pages around the one read), quietly.
@@ -153,25 +230,45 @@ class MushafImages {
     return (n, bytes);
   }
 
-  /// Every page, one after the other ([downloading] counts them); stopped by [stopAll] or a failure (thrown).
-  Future<void> downloadAll(int pages) async {
-    if (downloading.value != null) return;
+  /// Every page, three at a time ([downloading] counts them); stopped by [stopAll] (false), or a page that could
+  /// not be had (thrown).
+  Future<bool> downloadAll(int pages) async {
+    if (downloading.value != null) return false;
     _stop = false;
-    var done = 0;
+    var next = 1, done = 0;
     downloading.value = 0;
-    try {
-      for (var p = 1; p <= pages && !_stop; p++) {
-        await page(p);
-        downloading.value = ++done;
+    Future<void> worker() async {
+      while (!_stop && next <= pages) {
+        await page(next++);
+        if (!_stop) downloading.value = ++done;
       }
+    }
+
+    try {
+      await Future.wait([worker(), worker(), worker()], eagerError: true);
+      return !_stop;
+    } on Object {
+      final stopped = _stop;
+      stopAll(); // a page could not be had: the others stop too
+      if (stopped) return false; // stopped by the reader: the downloads cut
+      rethrow;
     } finally {
       downloading.value = null;
     }
   }
 
-  void stopAll() => _stop = true;
+  /// The whole Mushaf's download stopped now: what is going on is cut (the pages already there stay).
+  void stopAll() {
+    _stop = true;
+    for (final cut in _cuts.toList()) {
+      cut(const HttpException('stopped'));
+    }
+    for (final r in _requests.toList()) {
+      r.abort();
+    }
+  }
 
-  /// Every page let go (the settings): each is downloaded again when read.
+  /// Every page let go (the settings): each is downloaded again when read (but page 604, inside the app).
   Future<void> clear() async {
     final d = await _folder();
     if (await d.exists()) await d.delete(recursive: true);
@@ -194,9 +291,9 @@ class Mushafs extends ChangeNotifier {
     _apply();
   }
 
-  /// The reader's choice (the font Mushaf unless they chose the other one).
+  /// The reader's choice: the page-image Mushaf when it is offered, unless they chose the font one.
   MushafKind get chosen =>
-      maarifahOn && settings.mushaf == MushafKind.maarifah.name ? MushafKind.maarifah : MushafKind.font;
+      maarifahOn && settings.mushaf != MushafKind.font.name ? MushafKind.maarifah : MushafKind.font;
 
   /// The Mushaf being read now: the page-image one once its boxes are read.
   MushafKind get current => chosen == MushafKind.maarifah && boxes != null ? MushafKind.maarifah : MushafKind.font;
