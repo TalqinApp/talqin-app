@@ -1,6 +1,6 @@
-// The reader's account: signing in with Google (Firebase Authentication), only so their own progress can be kept
-// (memorization plans, the daily wird, statistics). Guests use everything else. Firebase comes from the platform's
-// file (android/app/google-services.json, from the Firebase console); without it the app runs signed out.
+// The reader's account: signing in with Google (Firebase Authentication). The app asks for one from its first start
+// (app.dart); only a phone where Google cannot sign in goes on without it. Firebase comes from the platform's file
+// (android/app/google-services.json, from the Firebase console); without it the app runs signed out.
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,13 +18,15 @@ class Account extends ChangeNotifier {
   void Function(String uid)? onDeleted; // what is kept for the account on this phone goes with it
   Future<bool> Function()? beforeDelete; // what is kept on the server goes first (false: it could not)
   bool _googleReady = false;
+  bool _known; // whether the reader is signed in is known (a browser restores the sign-in a moment after the start)
   StreamSubscription<User?>? _sub;
 
-  Account._(this._available) {
+  Account._(this._available) : _known = !kIsWeb || !_available {
     if (!_available) return;
     _user = FirebaseAuth.instance.currentUser;
     _sub = FirebaseAuth.instance.authStateChanges().listen((u) {
       _user = u;
+      _known = true;
       notifyListeners();
     });
   }
@@ -55,6 +57,12 @@ class Account extends ChangeNotifier {
   String? get email => _fake?.$2 ?? _user?.email;
   String? get photo => _user?.photoURL;
   String? get uid => _fake != null ? 'debug' : _user?.uid;
+
+  /// Whether [signedIn] can be trusted yet: in a browser, not until Firebase has restored the last sign-in.
+  bool get known => _known;
+
+  /// When the account was made.
+  DateTime? get joined => _user?.metadata.creationTime;
 
   /// The reader's Firebase ID token, for the server (renewed when old); null when signed out.
   Future<String?> token() async {

@@ -1,16 +1,28 @@
-// The first time the app opens: one page to choose the language and the look, then the dashboard.
+// The first run, step by step: welcome (and the language), following tried for real on Al-Ikhlas, mistake detection
+// shown by an example, keeping a wird, the account (Google), the Mushaf's look and text size; then Al-Fatiha opens,
+// following only (mistake detection comes with a plan). Signed out later, the account step comes back alone.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/library.dart';
+import '../../app.dart' show quranAddress;
+import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../links.dart';
+import '../mushaf_look.dart';
+import '../onboarding/follow_demo.dart';
+import '../onboarding/mistake_demo.dart';
+import '../onboarding/wird_demo.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
+import 'account_screen.dart' show AccountAvatar, GoogleButton;
+
+enum _Step { intro, follow, mistakes, wird, account, mushaf }
 
 class WelcomeScreen extends StatefulWidget {
-  const WelcomeScreen({super.key});
+  final bool signInOnly; // the account step alone (signed out after the first run)
+  const WelcomeScreen({super.key, this.signInOnly = false});
 
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -18,146 +30,443 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   late final Services s = context.talqin;
-  void _start() {
-    if (s.library.index == null) return;
+  late final List<_Step> _steps = widget.signInOnly ? const [_Step.account] : _Step.values;
+  final _follow = GlobalKey<FollowDemoState>();
+  int _i = 0;
+  bool _heard = false; // Al-Ikhlas: words were heard
+  bool _signInFailed = false; // Google could not sign in here: the reader may go on without an account
+
+  _Step get _step => _steps[_i];
+
+  Future<void> _leaveStep() async {
+    if (_step == _Step.follow) await _follow.currentState?.leave();
+  }
+
+  Future<void> _next() async {
+    await _leaveStep();
+    if (!mounted) return;
+    if (widget.signInOnly) return context.go('/');
+    if (_step == _Step.mushaf) return _finish();
+    setState(() => _i++);
+  }
+
+  Future<void> _back() async {
+    if (_i == 0) return;
+    await _leaveStep();
+    if (mounted) setState(() => _i--);
+  }
+
+  /// Done: Al-Fatiha opens (following only), the dashboard under it.
+  void _finish() {
     s.settings.setupDone = true;
-    s.settings.checkMistakes = false; // following: checking mistakes needs the judging server
-    context.go('/'); // the dashboard: where the reader chooses what to do
+    s.settings.checkMistakes = false;
+    context.go(quranAddress(word: s.library.index!.startWord(1, 1)));
+  }
+
+  Future<void> _signIn() async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (await s.account.signIn() && mounted) await _next();
+    } on Object catch (e) {
+      debugPrint('welcome: sign-in failed: $e');
+      if (mounted) setState(() => _signInFailed = true);
+      messenger.showSnackBar(SnackBar(content: Text('${t.signInFailed} (${Account.reason(e)})')));
+    }
+  }
+
+  void _withoutAccount() {
+    s.settings.guestOk = true;
+    _next();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final c = context.colors;
-    var n = 0;
-    Duration d() => Duration(milliseconds: 70 * n++);
-    return Backdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: ListenableBuilder(
-            listenable: Listenable.merge([s.settings, s.library]),
-            builder: (context, _) {
-              final ready = s.library.state == LibraryState.ready;
-              return Column(children: [
+    return PopScope(
+      canPop: _i == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Backdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([s.library, s.account, s.settings]),
+              builder: (context, _) => Column(children: [
+                if (_step != _Step.intro && !widget.signInOnly) _TopBar(at: _i, of: _steps.length - 1, onBack: _back),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-                    children: [
-                      FadeIn(delay: d(), child: const Center(child: LogoTile(size: 76))),
-                      const SizedBox(height: 18),
-                      FadeIn(
-                        delay: d(),
-                        child: Text(t.welcomeTitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
-                      ),
-                      const SizedBox(height: 6),
-                      FadeIn(
-                        delay: d(),
-                        child: Text(t.homeHeadline,
-                            textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6)),
-                      ),
-                      const SizedBox(height: 26),
-                      FadeIn(delay: d(), child: SectionLabel(t.language)),
-                      FadeIn(
-                        delay: d(),
-                        // the same places in both languages (Arabic on the right): nothing moves under the finger
-                        child: Row(textDirection: TextDirection.rtl, children: [
-                          Expanded(child: _languageTile('ar', 'العربية')),
-                          const SizedBox(width: 10),
-                          Expanded(child: _languageTile('en', 'English')),
-                        ]),
-                      ),
-                      FadeIn(delay: d(), child: SectionLabel(t.theme)),
-                      FadeIn(
-                        delay: d(),
-                        child: Row(children: [
-                          Expanded(child: _themeTile(ThemeMode.system, Icons.brightness_auto_rounded, t.themeSystem)),
-                          const SizedBox(width: 10),
-                          Expanded(child: _themeTile(ThemeMode.light, Icons.light_mode_rounded, t.themeLight)),
-                          const SizedBox(width: 10),
-                          Expanded(child: _themeTile(ThemeMode.dark, Icons.dark_mode_rounded, t.themeDark)),
-                        ]),
-                      ),
-                    ],
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 280),
+                    switchInCurve: Curves.easeOutCubic,
+                    transitionBuilder: (child, a) => FadeTransition(
+                      opacity: a,
+                      child: SlideTransition(
+                          position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(a), child: child),
+                    ),
+                    child: KeyedSubtree(key: ValueKey(_step), child: _body(t)),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: ready ? _start : null,
-                        icon: const Icon(Icons.arrow_forward_rounded),
-                        label: Text(t.setupStart),
-                      ),
-                    ),
-                  ]),
-                ),
-              ]);
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _languageTile(String code, String label) {
-    final current = s.settings.locale.languageCode;
-    return _Choice(
-      selected: current == code,
-      onTap: () => s.settings.locale = Locale(code),
-      child: Text(label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-    );
-  }
-
-  Widget _themeTile(ThemeMode mode, IconData icon, String label) => _Choice(
-        selected: s.settings.themeMode == mode,
-        onTap: () => s.settings.themeMode = mode,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 22),
-          const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-        ]),
-      );
-}
-
-/// A choice in a row of choices: the selected one is tinted emerald, with a border.
-class _Choice extends StatelessWidget {
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-  const _Choice({required this.selected, required this.onTap, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      decoration: BoxDecoration(
-        color: selected ? c.primarySoft : c.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: selected ? c.primary : c.line, width: selected ? 1.6 : 1),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: selected ? c.primaryText : c.text),
-              child: IconTheme.merge(
-                data: IconThemeData(color: selected ? c.primary : c.soft),
-                child: Center(child: child),
-              ),
+              ]),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _body(AppLocalizations t) => switch (_step) {
+        _Step.intro => _Intro(onStart: s.library.index == null ? null : _next),
+        _Step.follow => _Page(
+            visual: FollowDemo(key: _follow, onHeard: (v) => setState(() => _heard = v)),
+            title: t.demoFollowTitle,
+            body: t.demoFollowBody,
+            action: t.next,
+            onAction: _heard ? _next : null,
+            other: t.demoCantRecite,
+            onOther: _next,
+          ),
+        _Step.mistakes => _Page(
+            visual: const MistakeDemo(),
+            title: t.demoMistakesTitle,
+            body: t.demoMistakesBody,
+            note: t.demoTajweedSoon,
+            action: t.next,
+            onAction: _next,
+          ),
+        _Step.wird => _Page(
+            visual: const WirdDemo(),
+            caption: t.demoWirdNote,
+            title: t.demoWirdTitle,
+            body: t.demoWirdBody,
+            action: t.next,
+            onAction: _next,
+          ),
+        _Step.account => _AccountStep(
+            failed: _signInFailed,
+            onSignIn: _signIn,
+            onNext: _next,
+            onWithoutAccount: _withoutAccount,
+          ),
+        _Step.mushaf => _Page(
+            top: true,
+            visual: const MushafLook(),
+            title: t.mushafTitle,
+            body: t.mushafBody,
+            action: t.mushafStart,
+            onAction: _next,
+          ),
+      };
+}
+
+/// The back arrow and how far along the steps the reader is.
+class _TopBar extends StatelessWidget {
+  final int at, of;
+  final VoidCallback onBack;
+  const _TopBar({required this.at, required this.of, required this.onBack});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 20, 0),
+      child: Row(children: [
+        IconButton(
+          onPressed: onBack,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          icon: const BackButtonIcon(),
+        ),
+        const SizedBox(width: 4),
+        for (var i = 1; i <= of; i++)
+          Expanded(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              height: 5,
+              margin: const EdgeInsets.symmetric(horizontal: 2.5),
+              decoration: BoxDecoration(color: i <= at ? c.primary : c.line, borderRadius: BorderRadius.circular(99)),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// A step: what it shows (above, or at the top for a long one), a line, its title and text, a note, and its buttons.
+class _Page extends StatelessWidget {
+  final Widget visual;
+  final String? caption;
+  final String title, body;
+  final String? note;
+  final String action;
+  final VoidCallback? onAction;
+  final String? other;
+  final VoidCallback? onOther;
+  final bool top; // the visual first and the title above it (a step the reader works in)
+
+  const _Page({
+    required this.visual,
+    this.caption,
+    required this.title,
+    required this.body,
+    this.note,
+    required this.action,
+    required this.onAction,
+    this.other,
+    this.onOther,
+    this.top = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final words = [
+      Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
+      const SizedBox(height: 8),
+      Text(body, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.soft, height: 1.7)),
+      if (note != null) ...[
+        const SizedBox(height: 10),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(Icons.info_outline_rounded, size: 16, color: c.soft),
+          const SizedBox(width: 6),
+          Flexible(child: Text(note!, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5))),
+        ]),
+      ],
+    ];
+    final shown = [
+      FadeIn(child: visual),
+      if (caption != null) ...[
+        const SizedBox(height: 10),
+        Text(caption!, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+      ],
+    ];
+    return Column(children: [
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
+          children: top
+              ? [...words, const SizedBox(height: 18), ...shown]
+              : [...shown, Divider(height: 36, color: c.line), ...words],
+        ),
+      ),
+      _Buttons(action: action, onAction: onAction, other: other, onOther: onOther),
+    ]);
+  }
+}
+
+class _Buttons extends StatelessWidget {
+  final String action;
+  final VoidCallback? onAction;
+  final String? other;
+  final VoidCallback? onOther;
+  const _Buttons({required this.action, required this.onAction, this.other, this.onOther});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 14),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(height: 52, child: FilledButton(onPressed: onAction, child: Text(action))),
+        if (other != null)
+          TextButton(onPressed: onOther, style: TextButton.styleFrom(foregroundColor: c.soft), child: Text(other!)),
+      ]),
+    );
+  }
+}
+
+/// Welcome: the name, what Talqin does, the language.
+class _Intro extends StatelessWidget {
+  final VoidCallback? onStart; // null until the Mushaf text is ready
+  const _Intro({required this.onStart});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final settings = context.talqin.settings;
+    final arabic = settings.locale.languageCode == 'ar';
+    var n = 0;
+    Duration d() => Duration(milliseconds: 90 * n++);
+    return Stack(children: [
+      // the mark, large and faint, behind everything
+      PositionedDirectional(
+        top: 100,
+        end: -70,
+        child: IgnorePointer(child: TalqinMark(size: 250, color: c.primary.withValues(alpha: 0.06))),
+      ),
+      // all of it on the screen, the room shared between the gaps; scrolled when it does not fit (large text)
+      LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: IntrinsicHeight(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  child: Row(children: [
+                    const LogoMark(size: 30),
+                    const SizedBox(width: 8),
+                    Text(t.appShortName, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
+                    const Spacer(),
+                    // the other language, a tap away (both say their own name)
+                    OutlinedButton.icon(
+                      onPressed: () => settings.locale = Locale(arabic ? 'en' : 'ar'),
+                      style: OutlinedButton.styleFrom(
+                        shape: const StadiumBorder(),
+                        foregroundColor: c.text,
+                        side: BorderSide(color: c.line),
+                        backgroundColor: c.card,
+                      ),
+                      icon: const Icon(Icons.language_rounded, size: 19),
+                      label: Text(arabic ? 'English' : 'العربية'),
+                    ),
+                  ]),
+                ),
+                const Spacer(flex: 3),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    FadeIn(delay: d(), child: const LogoTile(size: 72)),
+                    const SizedBox(height: 22),
+                    FadeIn(
+                      delay: d(),
+                      child: Text(t.introTitle,
+                          style: TextStyle(fontSize: 31, fontWeight: FontWeight.w700, color: c.text, height: 1.45)),
+                    ),
+                    const SizedBox(height: 12),
+                    FadeIn(
+                      delay: d(),
+                      child: Text(t.introBody, style: TextStyle(fontSize: 16, color: c.soft, height: 1.75)),
+                    ),
+                    const SizedBox(height: 18),
+                    FadeIn(
+                      delay: d(),
+                      child: Wrap(spacing: 8, runSpacing: 8, children: [
+                        _Chip(Icons.graphic_eq_rounded, t.introFollow),
+                        _Chip(Icons.spellcheck_rounded, t.introMistakes),
+                        _Chip(Icons.auto_stories_rounded, t.introWird),
+                      ]),
+                    ),
+                  ]),
+                ),
+                const Spacer(flex: 2),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+                  child: SizedBox(
+                    height: 54,
+                    child: FilledButton.icon(
+                      onPressed: onStart,
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      label: Text(t.setupStart),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _Chip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _Chip(this.icon, this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pill(
+      background: c.primarySoft,
+      foreground: c.primaryText,
+      leading: Icon(icon),
+      child: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+/// The account: Google (more ways later), the terms, and that recitations are shared (it can be turned off).
+class _AccountStep extends StatelessWidget {
+  final bool failed;
+  final VoidCallback onSignIn, onNext, onWithoutAccount;
+  const _AccountStep({required this.failed, required this.onSignIn, required this.onNext, required this.onWithoutAccount});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final a = context.talqin.account;
+    final name = a.name?.trim() ?? '';
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+      children: [
+        const Center(child: LogoTile(size: 84)),
+        const SizedBox(height: 22),
+        Text(t.signUpTitle,
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
+        const SizedBox(height: 8),
+        Text(t.signUpBody, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.soft, height: 1.7)),
+        const SizedBox(height: 28),
+        if (a.signedIn) ...[
+          // signed in already (back from a later step): who, and on
+          SoftCard(
+            child: Row(children: [
+              const AccountAvatar(size: 40),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name.isNotEmpty ? name : (a.email ?? ''),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                  if (a.email != null) Text(a.email!, style: TextStyle(fontSize: 12.5, color: c.soft)),
+                ]),
+              ),
+              Icon(Icons.check_circle_rounded, color: c.primary),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(height: 52, child: FilledButton(onPressed: onNext, child: Text(t.next))),
+        ] else if (a.available)
+          GoogleButton(busy: a.busy, onPressed: onSignIn)
+        else
+          Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
+        // Google could not sign in on this phone (or there is no sign-in here): on without an account
+        if (!a.signedIn && (failed || !a.available)) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: onWithoutAccount,
+            style: TextButton.styleFrom(foregroundColor: c.soft),
+            child: Text(t.signUpWithout),
+          ),
+        ],
+        const SizedBox(height: 26),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.record_voice_over_rounded, size: 18, color: c.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(t.signUpSharing, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6))),
+        ]),
+        const SizedBox(height: 12),
+        // the terms, a tap away, in the same sentence
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: '${t.signUpTerms} '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: GestureDetector(
+                onTap: () => openLink(context, privacyPage),
+                child: Text(t.signUpTermsLink,
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.6)),
+              ),
+            ),
+            const TextSpan(text: '.'),
+          ]),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6),
+        ),
+      ],
     );
   }
 }

@@ -31,10 +31,8 @@ import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/badges.dart';
-import 'package:talqin/ui/launch_sheet.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
-import 'package:talqin/ui/nudge_sheet.dart' show debugShowSignInReminder;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
@@ -204,18 +202,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1100));
     await take('00_loader');
     await tester.pump(const Duration(seconds: 3));
-    await take('00b_welcome'); // the first time: language, theme, server (it does not answer in tests)
-    s.settings.setupDone = true;
-    s.settings.aiNoteHidden = true; // the AI warning: once, below
-    s.settings.launchSeen = true; // the launch's free Pro: told once, pictured below (16a)
-    // then the dashboard, and the guest asked whether to share their recitations: "not now" (asked again at sign-in)
-    router.go('/');
-    await tester.pump(const Duration(seconds: 1));
-    await take('00c_share_ask_guest');
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.textContaining(RegExp(r'^(Not now|ليس الآن)$'))));
+    await take('00b_welcome'); // the first time: welcome and the language, then the steps
+    await tester.tap(find.text('English')); // the other language, a tap away
+    await take('00b_welcome_en');
+    await tester.tap(find.text('العربية'));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the answer kept
-    expect(s.recordings.sharing, isFalse);
+    Future<void> tapText(String text) async {
+      await tester.tap(find.text(text));
+      await tester.pump(const Duration(milliseconds: 700));
+    }
+
+    await tapText('ابدأ');
+    await take('00b1_follow'); // following, tried on Al-Ikhlas (not recited here)
+    await tapText('لا أستطيع التلاوة جهرًا الآن');
+    await tester.pump(const Duration(seconds: 4)); // the example: recited, checked, the mistake shown
+    await take('00b2_mistakes');
+    await tapText('متابعة');
+    await tester.pump(const Duration(seconds: 2));
+    await take('00b3_wird');
+    await tapText('متابعة');
+    await take('00b4_account'); // no sign-in in the tests: on without an account
+    await tapText('المتابعة بلا حساب');
+    await take('00b5_mushaf');
+    s.settings.aiNoteHidden = true; // the AI warning: once, below
+    await tapText('ابدأ بسورة الفاتحة');
+    await tester.pump(const Duration(seconds: 1));
+    expect(s.settings.setupDone, isTrue);
+    await take('00c_fatiha'); // Al-Fatihah opens, following only
+    s.settings.launchSeen = true; // the launch's gift: opened once by itself, pictured below (16a)
+    // then the dashboard: sharing recitations is on from the start (the account step said so)
+    router.go('/');
+    await tester.pump(const Duration(seconds: 9)); // the account's choices waited for (none in the tests)
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the choice kept
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(s.recordings.sharing, isTrue);
 
     final index = s.library.index!;
     // the Mushaf page in the middle of the list (the one being read)
@@ -386,11 +406,6 @@ void main() {
         Navigator.of(tester.element(find.byType(AlertDialog))).pop();
         await tester.pump(const Duration(milliseconds: 500));
       }
-      // a guest reminded to sign in (now and then, further apart each time), as the second time: "no more" too
-      debugShowSignInReminder(tester.element(find.byType(Scaffold).last));
-      await take('01j_sign_in_reminder_$tag');
-      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
-      await tester.pump(const Duration(milliseconds: 500));
       // the bookmarks from the dashboard's top bar: to open one (no page on the screen to mark here)
       await tester.tap(find.byIcon(Icons.bookmarks_outlined));
       await take('01l_home_bookmarks_$tag');
@@ -606,12 +621,15 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('09c_license_$tag');
 
-      // the account: signed out (Google's button), then signed in (on the dashboard and in the settings too)
+      // signed out: the account step comes back alone (Google's button); then signed in: the profile, the dashboard
+      // (sharing on from the start) and the settings, down to privacy
       s.account.debugAvailable = true;
+      s.settings.guestOk = false;
       router.go('/account');
       await tester.pump(const Duration(seconds: 1));
+      expect(router.state.matchedLocation, '/welcome');
       await take('10_account_$tag');
-      s.settings.setShareOf('debug', null); // not asked yet: asked right after signing in
+      s.settings.setShareOf('debug', null); // never chosen: set on over the dashboard
       await tester.runAsync(() async {
         // signed in: the reader's recitations are read from the file (real reading, outside the test's own clock)
         s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
@@ -628,35 +646,39 @@ void main() {
         }
       });
       await tester.pump(const Duration(seconds: 1));
-      await take('10a_share_ask_$tag'); // whether to share their recitations, once
-      Future<void> tapInSheet(String ar, String en) async {
-        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(lang == 'ar' ? ar : en)));
-        await tester.pump(const Duration(milliseconds: 500));
-        // the answer is kept by the code that asked, which runs on the real clock (it began while signing in, above)
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-      }
-
-      await tapInSheet('شارك تلاواتي', 'Share my recitations');
+      router.go('/account');
+      await tester.pump(const Duration(seconds: 1));
+      await take('10b_account_in_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
+      await take('10b2_account_end_$tag');
+      router.go('/');
+      await tester.pump(const Duration(seconds: 9));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(seconds: 1));
       expect(s.recordings.sharing, isTrue);
-      await take('10a2_share_about_you_$tag'); // then about them (each optional, none chosen for them)
+      await take('10c_home_signed_in_$tag');
+      router.go('/settings');
+      await tester.pump(const Duration(seconds: 1));
+      await take('10d_settings_signed_in_$tag');
+      final aboutYou = find.text(lang == 'ar' ? 'عنك (اختياري)' : 'About you (optional)');
+      await tester.scrollUntilVisible(aboutYou, 300, scrollable: find.byType(Scrollable).last);
+      await take('10d2_settings_privacy_$tag');
+      await tester.tap(aboutYou);
+      await take('10a2_share_about_you_$tag'); // what they say about themselves (each optional, none chosen for them)
       if (lang == 'ar') {
         await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('البلد')));
         await take('10a2b_country_$tag'); // every country, to search
         Navigator.of(tester.element(find.text('ابحث عن بلد'))).pop();
         await tester.pump(const Duration(milliseconds: 500));
       }
-      await tapInSheet('التالي', 'Next');
-      await take('10a3_share_publish_$tag'); // then whether they may be published in an open dataset
-      await tapInSheet('نعم، أوافق', 'Yes, I agree');
-      expect(s.recordings.publishing, isTrue);
+      Navigator.of(tester.element(find.byType(BottomSheet).first)).pop(); // the about-you sheet
       await tester.pump(const Duration(seconds: 1));
-      await take('10b_account_in_$tag');
-      router.go('/');
+      router.go('/settings/mushaf');
       await tester.pump(const Duration(seconds: 1));
-      await take('10c_home_signed_in_$tag');
-      router.go('/settings');
+      await take('10g_settings_mushaf_$tag');
+      router.go('/settings/listening');
       await tester.pump(const Duration(seconds: 1));
-      await take('10d_settings_signed_in_$tag');
+      await take('10h_settings_listening_$tag');
 
       // the statistics, from the test reader's weeks; then a guest's
       router.go('/stats');
@@ -959,11 +981,10 @@ void main() {
         'launch': {...launch, 'given': false}});
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
-      final nav3 = router.routerDelegate.navigatorKey;
-      showLaunch(nav3.currentContext!);
-      await take('16a_launch_ask_$tag');
-      nav3.currentState!.pop();
-      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byIcon(Icons.redeem_rounded), findsOneWidget); // the gift in the top bar
+      router.go('/gift');
+      await tester.pump(const Duration(seconds: 1));
+      await take('16a_launch_gift_$tag');
       router.go('/plan');
       await tester.pump(const Duration(seconds: 1));
       await take('16b_plan_launch_$tag');
@@ -1056,6 +1077,7 @@ void main() {
       sub.debugUnknown();
 
       s.account.debugProfile = null;
+      s.settings.guestOk = true; // a guest: Google could not sign in on their phone
       router.go('/stats');
       await tester.pump(const Duration(seconds: 1));
       await take('11d_stats_guest_$tag');

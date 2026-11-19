@@ -167,7 +167,6 @@ class Services {
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
-    settings.firstOpened; // kept the first time (the in-app reminders wait some days from it)
     reminders.start().then((_) => wird.replan()); // the notifications, while the texts load
     // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter); the screen
     // stays on only on the Quran page and in a lesson (ScreenOn)

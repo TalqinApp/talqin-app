@@ -252,11 +252,9 @@
       }
     }
   },
-  "aboutSubtitle": "الإصدار، الرواية، التراخيص",
   "licenses": "التراخيص",
   "licensesHelp": "الخطوط والرسم والبرامج المفتوحة المصدر في تلقين",
   "countsTitle": "ما سمعناه حتى الآن",
-  "welcomeTitle": "أهلًا بك في تلقين",
   "setupStart": "ابدأ",
   "errorNeedsServer": "تعذّر الوصول إلى خادم كشف الأخطاء. تحقّق من اتصالك بالإنترنت، أو اتلُ بالتتبّع فقط فهو يعمل بدونه.",
   "followInstead": "التتبّع فقط",
@@ -280,17 +278,12 @@
   "mistakesOffHint": "كشف الأخطاء متوقف، تتبّع فقط",
   "memorizeTapHint": "اضغط على الميكروفون واتلُ، وتظهر أخطاؤك ملوّنة",
   "peekHint": "اضغط على كلمة مخفية لتراها",
-  "sectionAccount": "الحساب",
   "accountTitle": "حسابك",
-  "accountKeepTitle": "احفظ تقدّمك",
-  "accountWhy": "تلقين يعمل بلا حساب، والحساب يحفظ تقدّمك.",
   "signIn": "سجّل الدخول",
-  "signInHelp": "ليُحفظ تقدّمك في الحفظ والورد والإحصائيات",
   "signInGoogle": "المتابعة باستخدام Google",
   "signingIn": "جارٍ تسجيل الدخول…",
   "signInFailed": "تعذّر تسجيل الدخول. تحقّق من الإنترنت وأعد المحاولة.",
   "signInUnavailable": "تسجيل الدخول غير متاح في هذه النسخة.",
-  "accountSignedInWith": "دخلت بحساب Google",
   "signOut": "تسجيل الخروج",
   "deleteAccount": "حذف الحساب",
   "deleteAccountHelp": "يحذف حسابك وكل ما فيه نهائيًا.",
@@ -299,8 +292,6 @@
   "deleteAction": "احذف",
   "accountDeleted": "حُذف حسابك.",
   "deleteFailed": "تعذّر حذف الحساب. تحقّق من الإنترنت وأعد المحاولة.",
-  "privacyPolicy": "سياسة الخصوصية",
-  "privacyHelp": "ما نجمعه وكيف نستعمله، على موقعنا",
   "statsTitle": "إحصائياتك",
   "statsSignIn": "سجّل الدخول لنحسب وقت تلاوتك وآياتك وأيامك.",
   "streakCaption": "{count, plural, =1{يوم على التوالي} =2{يومان على التوالي} few{أيام على التوالي} many{يومًا على التوالي} other{يوم على التوالي}}",
@@ -716,25 +707,12 @@
   "listenFromHere": "استمع من هنا",
   "reciteFromHere": "اتلُ من هذه الكلمة",
   "deleteServerFailed": "تعذّر الوصول إلى الخادم، فلم يُحذف شيء. تحقّق من الإنترنت وأعد المحاولة.",
-  "shareTitle": "ساعد في تحسين تلقين",
-  "shareBody": "شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُحفظ مع حسابك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة حسابك، وطلب حذف ما شاركته عبر «تواصل معنا».",
-  "shareBodyGuest": "شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُرسل بلا اسمك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة الحساب، وطلب حذف ما شاركته عبر «تواصل معنا».",
-  "shareKeptNote": "ما استُعمل منها في تدريب نموذج أو نُشر في نسخة سابقة من مجموعة البيانات لا يمكن سحبه.",
-  "shareWifiNote": "تُرسل عبر Wi-Fi فقط، ولا يُرسل شيء دون موافقتك.",
-  "shareYes": "شارك تلاواتي",
-  "shareNo": "ليس الآن",
-  "recitationsTitle": "تلاواتك",
   "shareSwitch": "مشاركة تلاواتي",
   "shareSwitchHelp": "تُحفظ مع حسابك ويراجعها فريقنا.",
   "shareSwitchHelpGuest": "تُرسل بلا اسمك ويراجعها فريقنا.",
   "wifiOnly": "عبر Wi-Fi فقط",
   "aboutYouTitle": "عنك (اختياري)",
   "aboutYouHelp": "يساعدنا هذا على أن يفهم تلقين كل الأصوات جيدًا.",
-  "aboutYouNext": "التالي",
-  "publishTitle": "هل ننشرها في مجموعة بيانات مفتوحة؟",
-  "publishBody": "نودّ نشر تسجيلاتك بلا اسمك في مجموعة بيانات مفتوحة، ليستفيد منها كل من يعمل على تلاوة القرآن. يمكنك تغيير رأيك متى شئت من صفحة الحساب.",
-  "publishYes": "نعم، أوافق",
-  "publishNo": "لا",
   "publishSwitch": "النشر في مجموعة بيانات مفتوحة",
   "publishSwitchHelp": "بلا اسمك، لكل من يعمل على تلاوة القرآن.",
   "sexLabel": "الجنس",
@@ -769,7 +747,6 @@
   "aiNoteOk": "حسنًا",
   "aiNoteIcon": "عن كشف الأخطاء",
   "streakGuestHelp": "اتلُ كل يوم، ونحسب لك أيامك ووقت تلاوتك",
-  "accountFree": "مجاني",
   "licensesCount": "{count, plural, =1{ترخيص واحد} =2{ترخيصان} few{{count} تراخيص} many{{count} ترخيصًا} other{{count} ترخيص}}",
   "@licensesCount": {
     "placeholders": {
@@ -862,9 +839,6 @@
   "contactAnother": "أرسل رسالة أخرى",
   "contactNoConnection": "تعذّر الإرسال. تحقّق من الإنترنت وأعد المحاولة.",
   "errorQuiet": "توقفنا لأننا لم نسمع شيئًا منذ مدة.",
-  "nudgeSignInBody": "سجّل الدخول بحساب Google مجانًا، ليُحفظ تقدّمك وتجده على كل أجهزتك.",
-  "nudgeLater": "لاحقًا",
-  "nudgeNoMore": "لا تذكّرني بعد الآن",
   "shareNoMore": "لا تسألني مرة أخرى",
   "planFree": "المجانية",
   "planTrial": "التجربة المجانية",
@@ -1165,12 +1139,9 @@
       }
     }
   },
-  "launchTitle": "الباقة الاحترافية مجانًا حتى 2027",
   "launchBody": "بمناسبة إطلاق تلقين، الباقة الاحترافية مجانية لكل من يطلبها حتى بداية 2027. جرّب كشف الأخطاء وكل ما في التطبيق.",
   "launchHow": "اطلبها من talqin.app/free بنفس حساب Google الذي في التطبيق.",
   "launchAsk": "اطلبها الآن",
-  "launchLater": "لاحقًا",
-  "launchOk": "حسنًا",
   "launchCardTitle": "الاحترافية مجانًا حتى 2027",
   "launchCardBody": "اطلبها من talqin.app/free بنفس حسابك، ثم اضغط «تحديث» هنا.",
   "launchYours": "مجانًا بمناسبة الإطلاق",
@@ -1184,6 +1155,153 @@
         "type": "int"
       },
       "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "appShortName": "تلقين",
+  "next": "متابعة",
+  "introTitle": "اتلُ القرآن بثقة، وتلقين معك كلمة بكلمة",
+  "introBody": "يتابع تلاوتك وأنت تتلو، ويكشف أخطاءك بعد كل وقفة، ويعينك على وردك وحفظك.",
+  "introFollow": "يتابعك",
+  "introMistakes": "يكشف أخطاءك",
+  "introWird": "وردك وحفظك",
+  "demoFollowPrompt": "اضغط على الميكروفون واتلُ سورة الإخلاص:",
+  "demoFollowReady": "لحظة، نجهّز الاستماع…",
+  "demoFollowDone": "أحسنت! هكذا يتابعك تلقين في المصحف كله.",
+  "demoFollowTitle": "تلقين يتابع تلاوتك",
+  "demoFollowBody": "اتلُ من حفظك أو من المصحف، وتضيء الكلمات كلما تلوتها. جرّب الآن!",
+  "demoCantRecite": "لا أستطيع التلاوة جهرًا الآن",
+  "demoChecking": "يراجع تلاوتك",
+  "demoExample": "مثال على خطأ، وليس من تلاوتك",
+  "demoWritten": "المكتوب",
+  "demoSaid": "ما تلوته",
+  "demoMistakesTitle": "أخطاؤك بعد كل وقفة",
+  "demoMistakesBody": "اتلُ آية أو مقطعًا، وعند وقفتك يراجع تلقين ما تلوته ثم يلوّن الكلمات التي أخطأت فيها: حرف أو حركة تغيّرت، أو كلمة تُركت أو زيدت. كشف الأخطاء من مزايا الخطط.",
+  "demoTajweedSoon": "أخطاء التجويد (طريقة نطق الحروف) لا تُكشف بعد، ونحن نعمل عليها.",
+  "demoStreak": "{days} أيام متتالية",
+  "@demoStreak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "demoBestStreak": "أطول مداومة: {days} يومًا",
+  "@demoBestStreak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "demoWirdToday": "ورد اليوم",
+  "demoWirdPages": "{done} من {total} صفحات",
+  "@demoWirdPages": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "demoPlan": "خطة الحفظ: سورة الملك",
+  "demoReview": "مراجعة اليوم",
+  "demoWirdTitle": "حافظ على وردك",
+  "demoWirdBody": "ورد يومي مع تذكير، وخطط حفظ تعيد إليك مراجعاتك في وقتها، وإحصاءات ومداومة تشجعك على الاستمرار.",
+  "demoWirdNote": "كل ما تتلوه يُحسب في إحصاءاتك تلقائيًا.",
+  "signUpTitle": "أنشئ حسابك المجاني",
+  "signUpBody": "حسابك يحفظ وردك وخططك وإحصاءاتك وتقدّمك، على كل أجهزتك.",
+  "signUpWithout": "المتابعة بلا حساب",
+  "signUpSharing": "تلاواتك تُشارك مع فريق تلقين ليتعلّم منها ويتابع التلاوة بدقة أكبر. يمكنك إيقاف ذلك في أي وقت من الإعدادات.",
+  "signUpTerms": "بالمتابعة، أنت توافق على",
+  "signUpTermsLink": "شروط الاستخدام وسياسة الخصوصية",
+  "termsAndPrivacy": "الشروط والخصوصية",
+  "mushafTitle": "إعدادات المصحف",
+  "mushafBody": "اختر حجم الخط الذي يريح عينيك في التلاوة.",
+  "mushafStart": "ابدأ بسورة الفاتحة",
+  "mushafWarsh": "مصحف ورش",
+  "mushafFont": "بخط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف",
+  "mushafPages": "{pages} صفحة",
+  "@mushafPages": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "settingAskNew": "السؤال قبل تلاوة جديدة",
+  "settingAskNewHelp": "قبل أن تمسح التلاوةُ الجديدة نتيجةَ السابقة",
+  "settingAiNote": "تنبيه الذكاء الاصطناعي",
+  "settingAiNoteHelp": "يذكّرك بأن كشف الأخطاء بالذكاء الاصطناعي قد يخطئ",
+  "settingListening": "الاستماع",
+  "settingSpeed": "سرعة التلاوة",
+  "sectionQuranLook": "مظهر القرآن",
+  "settingMushaf": "المصحف وحجم الخط",
+  "settingHideHelp": "تظهر كل كلمة حين تتلوها",
+  "sectionNotifications": "الإشعارات",
+  "settingRemindHelp": "تذكير يومي بوردك",
+  "settingRemindSignIn": "سجّل الدخول لتضبط تذكير وردك",
+  "sectionDownloads": "التنزيلات",
+  "settingAudio": "تلاوات القرّاء على هاتفك",
+  "settingAudioSize": "{size} ميغابايت",
+  "@settingAudioSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingAudioHelp": "تُحفظ الآيات التي تسمعها لتُسمع بلا إنترنت",
+  "settingAudioClear": "حذف",
+  "settingAudioClearTitle": "حذف تلاوات القرّاء؟",
+  "settingAudioClearBody": "تُحذف الآيات المحفوظة على هاتفك، وتُنزَّل من جديد حين تسمعها.",
+  "sectionPrivacy": "الخصوصية",
+  "giftTitle": "هدية الإطلاق لك",
+  "giftBody": "بمناسبة إطلاق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.",
+  "giftUntil": "مجانًا حتى {date}",
+  "@giftUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFree": "مجانًا",
+  "giftMistakes": "كشف الأخطاء",
+  "giftVoice": "سماع صوتك على الكلمة التي تلمسها",
+  "giftSaved": "أخطاؤك المحفوظة وإحصاءاتها",
+  "giftPlans": "خطط الحفظ والإحصاءات",
+  "giftFrom": "مع خالص الدعاء، فريق تلقين",
+  "giftAsk": "اطلبها من talqin.app/free",
+  "giftSameAccount": "بحساب Google نفسه الذي تستعمله في التطبيق، ثم عد إلى هنا.",
+  "profileTitle": "الملف الشخصي",
+  "aboutTalqin": "عن تلقين",
+  "shareApp": "شارك التطبيق",
+  "shareAppText": "تلقين: اتلُ القرآن، وتلقين يتابعك كلمة بكلمة ويكشف أخطاءك. {link}",
+  "@shareAppText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "rateApp": "قيّم التطبيق",
+  "rateAppHelp": "على Google Play",
+  "joinedOn": "انضممت في {date}",
+  "@joinedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSoon": "صفحتنا على {name} قريبًا",
+  "@socialSoon": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

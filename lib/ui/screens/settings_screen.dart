@@ -1,17 +1,20 @@
-// The settings: the account, language, look and text size, vibration, and contacting the team, about the app and the
-// privacy policy.
+// The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, downloads, and at the
+// bottom privacy (sharing recitations, on from the start: turned off here, and what was shared deleted). The account,
+// the team and the app's pages are on the profile (account_screen.dart).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/reciters.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/haptics.dart';
+import '../../recite/listen.dart' show reciterSpeeds;
 import '../../services.dart';
-import '../links.dart';
+import '../mushaf_look.dart';
+import '../share_sheet.dart' show AboutYou;
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'account_screen.dart';
-import 'contact_screen.dart';
+import '../widgets/sheet.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -25,15 +28,17 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.settingsTitle)),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.settings, s.library, s.account]),
+          listenable: Listenable.merge([s.settings, s.library, s.account, s.recordings]),
           builder: (context, _) => ListView(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
-            // not const: each section reads the settings, so it must be built again when one changes
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+            // not const: each group reads the settings, so it must be built again when one changes
             children: [
-              _Account(), // ignore: prefer_const_constructors
-              _Appearance(), // ignore: prefer_const_constructors
               _Reciting(), // ignore: prefer_const_constructors
-              const _About(),
+              _QuranLook(), // ignore: prefer_const_constructors
+              _AppLook(), // ignore: prefer_const_constructors
+              if (!kIsWeb) _Notifications(), // ignore: prefer_const_constructors
+              if (!kIsWeb) const _Downloads(),
+              _Privacy(), // ignore: prefer_const_constructors
             ],
           ),
         ),
@@ -42,167 +47,95 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-class _Group extends StatelessWidget {
+/// A group: a card with its title at the top and its rows under a line.
+class Group extends StatelessWidget {
   final String title;
   final List<Widget> children;
-  const _Group(this.title, this.children);
+  const Group(this.title, this.children, {super.key});
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionLabel(title),
-        SoftCard(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-        ),
-      ]);
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final rows = <Widget>[];
+    for (final r in children) {
+      if (rows.isNotEmpty) rows.add(Divider(height: 1, indent: 62, color: c.line));
+      rows.add(r);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: SoftCard(
+        padding: EdgeInsets.zero,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
+          ),
+          Divider(height: 1, color: c.line),
+          ...rows,
+          const SizedBox(height: 4),
+        ]),
+      ),
+    );
+  }
 }
 
-class _Row extends StatelessWidget {
+/// A row: its icon, its name (and a line under it), then a switch, a value or an arrow; a tap does [onTap].
+class SettingRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
-  final Widget? below;
-  const _Row({required this.icon, required this.title, this.subtitle, this.trailing, this.below});
+  final VoidCallback? onTap;
+  final bool danger;
+  const SettingRow(
+      {super.key, required this.icon, required this.title, this.subtitle, this.trailing, this.onTap, this.danger = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        child: Row(children: [
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, size: 19, color: c.primary),
+            decoration: BoxDecoration(color: danger ? c.dangerBg : c.primarySoft, borderRadius: BorderRadius.circular(11)),
+            child: Icon(icon, size: 19, color: danger ? c.danger : c.primary),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.text)),
+              Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: danger ? c.dangerText : c.text)),
               if (subtitle != null) Text(subtitle!, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
             ]),
           ),
-          ?trailing,
+          if (trailing != null) trailing! else if (onTap != null) Icon(Icons.chevron_right_rounded, color: c.faint),
         ]),
-        if (below != null) ...[const SizedBox(height: 10), below!],
-      ]),
+      ),
     );
   }
 }
 
-/// Who is signed in (or a way to sign in), to the account's page.
-class _Account extends StatelessWidget {
-  const _Account();
+/// A row with a switch (the whole row turns it).
+class SwitchRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  const SwitchRow(
+      {super.key, required this.icon, required this.title, this.subtitle, required this.value, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final a = context.talqin.account;
-    final name = a.name?.trim() ?? '';
-    return _Group(t.sectionAccount, [
-      InkWell(
-        onTap: () => context.push('/account'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(children: [
-            const AccountAvatar(size: 36),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(
-                    child: Text(a.signedIn ? (name.isNotEmpty ? name : a.email ?? '') : t.signIn,
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.text)),
-                  ),
-                  if (!a.signedIn) ...[
-                    // an account costs nothing
-                    const SizedBox(width: 8),
-                    Pill(
-                      background: c.primarySoft,
-                      foreground: c.primaryText,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      leading: const Icon(Icons.verified_rounded),
-                      child: Text(t.accountFree, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
-                    ),
-                  ],
-                ]),
-                Text(a.signedIn ? a.email ?? t.accountSignedInWith : t.signInHelp,
-                    style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-              ]),
-            ),
-            Icon(Icons.chevron_right_rounded, color: c.faint),
-          ]),
-        ),
-      ),
-    ]);
-  }
-}
-
-class _Appearance extends StatelessWidget {
-  const _Appearance();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final s = context.talqin.settings;
-    final c = context.colors;
-    return _Group(t.sectionAppearance, [
-      _Row(
-        icon: Icons.translate_rounded,
-        title: t.language,
-        // the same places in both languages (Arabic on the right): nothing moves under the finger
-        below: Directionality(
-          textDirection: TextDirection.rtl,
-          child: SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: 'ar', label: Text('العربية')),
-              ButtonSegment(value: 'en', label: Text('English')),
-            ],
-            selected: {s.locale.languageCode},
-            onSelectionChanged: (v) => s.locale = Locale(v.first),
-          ),
-        ),
-      ),
-      Divider(indent: 62, color: c.line),
-      _Row(
-        icon: Icons.dark_mode_rounded,
-        title: t.theme,
-        below: SegmentedButton<ThemeMode>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
-            ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
-            ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
-          ],
-          selected: {s.themeMode},
-          onSelectionChanged: (v) => s.themeMode = v.first,
-        ),
-      ),
-      Divider(indent: 62, color: c.line),
-      _Row(
-        icon: Icons.format_size_rounded,
-        title: t.quranTextSize,
-        below: Column(children: [
-          Text('بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ',
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: quranFont, fontSize: s.quranSize, height: 2, color: c.quranText)),
-          Slider(
-            value: s.quranSize,
-            min: 18,
-            max: 44,
-            divisions: 13,
-            onChanged: (v) => s.quranSize = v,
-          ),
-        ]),
-      ),
-    ]);
-  }
+  Widget build(BuildContext context) => SettingRow(
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        onTap: () => onChanged(!value),
+        trailing: Switch(value: value, onChanged: onChanged),
+      );
 }
 
 class _Reciting extends StatelessWidget {
@@ -212,61 +145,334 @@ class _Reciting extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final s = context.talqin.settings;
-    if (kIsWeb) return const SizedBox.shrink(); // no vibration in a browser
-    return _Group(t.sectionReciting, [
-      _Row(
-        icon: Icons.vibration_rounded,
-        title: t.haptics,
-        subtitle: t.hapticsHelp,
-        trailing: Switch(
-            value: s.haptics,
-            onChanged: (v) {
-              s.haptics = v;
-              if (v) buzz(Buzz.medium); // to feel it is on
-            }),
+    final lang = Localizations.localeOf(context).languageCode;
+    return Group(t.sectionReciting, [
+      if (!kIsWeb) // no vibration in a browser
+        SwitchRow(
+          icon: Icons.vibration_rounded,
+          title: t.haptics,
+          subtitle: t.hapticsHelp,
+          value: s.haptics,
+          onChanged: (v) {
+            s.haptics = v;
+            if (v) buzz(Buzz.medium); // to feel it is on
+          },
+        ),
+      SwitchRow(
+        icon: Icons.restart_alt_rounded,
+        title: t.settingAskNew,
+        subtitle: t.settingAskNewHelp,
+        value: s.askBeforeNew,
+        onChanged: (v) => s.askBeforeNew = v,
+      ),
+      SwitchRow(
+        icon: Icons.auto_awesome_rounded,
+        title: t.settingAiNote,
+        subtitle: t.settingAiNoteHelp,
+        value: !s.aiNoteHidden,
+        onChanged: (v) => s.aiNoteHidden = !v,
+      ),
+      SettingRow(
+        icon: Icons.headphones_rounded,
+        title: t.settingListening,
+        subtitle: '${reciterOf(s.reciter).name(lang)} · ×${_speed(s.reciterSpeed)}',
+        onTap: () => context.push('/settings/listening'),
       ),
     ]);
   }
 }
 
-class _About extends StatelessWidget {
-  const _About();
+String _speed(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+
+class _QuranLook extends StatelessWidget {
+  const _QuranLook();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    return Group(t.sectionQuranLook, [
+      SettingRow(
+        icon: Icons.menu_book_rounded,
+        title: t.settingMushaf,
+        subtitle: s.library.info?.name ?? t.mushafWarsh,
+        onTap: () => context.push('/settings/mushaf'),
+      ),
+      SwitchRow(
+        icon: Icons.visibility_off_outlined,
+        title: t.hideText,
+        subtitle: t.settingHideHelp,
+        value: s.settings.hideText,
+        onChanged: (v) => s.settings.hideText = v,
+      ),
+    ]);
+  }
+}
+
+class _AppLook extends StatelessWidget {
+  const _AppLook();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin.settings;
+    final themeName = switch (s.themeMode) {
+      ThemeMode.light => t.themeLight,
+      ThemeMode.dark => t.themeDark,
+      ThemeMode.system => t.themeSystem,
+    };
+    return Group(t.sectionAppearance, [
+      SettingRow(
+        icon: Icons.language_rounded,
+        title: t.language,
+        subtitle: s.locale.languageCode == 'ar' ? 'العربية' : 'English',
+        onTap: () => _choose<String>(context, t.language, s.locale.languageCode, const [('ar', 'العربية'), ('en', 'English')],
+            (v) => s.locale = Locale(v)),
+      ),
+      SettingRow(
+        icon: Icons.contrast_rounded,
+        title: t.theme,
+        subtitle: themeName,
+        onTap: () => _choose<ThemeMode>(
+            context,
+            t.theme,
+            s.themeMode,
+            [(ThemeMode.system, t.themeSystem), (ThemeMode.light, t.themeLight), (ThemeMode.dark, t.themeDark)],
+            (v) => s.themeMode = v),
+      ),
+    ]);
+  }
+}
+
+/// One of a few choices, in a sheet; the sheet closes on a choice.
+Future<void> _choose<T>(BuildContext context, String title, T now, List<(T, String)> all, ValueChanged<T> set) =>
+    showSheet<void>(context, scrollControlled: false, builder: (sheet) {
+      final c = sheet.colors;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + MediaQuery.paddingOf(sheet).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
+          ),
+          for (final (v, label) in all)
+            ListTile(
+              title: Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: c.text)),
+              trailing: v == now ? Icon(Icons.check_circle_rounded, color: c.primary) : null,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              selected: v == now,
+              selectedTileColor: c.primarySoft,
+              onTap: () {
+                set(v);
+                Navigator.pop(sheet);
+              },
+            ),
+        ]),
+      );
+    });
+
+class _Notifications extends StatelessWidget {
+  const _Notifications();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final a = context.talqin.account;
+    return Group(t.sectionNotifications, [
+      SettingRow(
+        icon: Icons.notifications_active_outlined,
+        title: t.wirdRemind,
+        subtitle: a.signedIn ? t.settingRemindHelp : t.settingRemindSignIn,
+        onTap: a.signedIn ? () => context.push('/wird') : null,
+      ),
+    ]);
+  }
+}
+
+/// The reciters' ayahs kept on the phone: how much, and letting them go.
+class _Downloads extends StatefulWidget {
+  const _Downloads();
+
+  @override
+  State<_Downloads> createState() => _DownloadsState();
+}
+
+class _DownloadsState extends State<_Downloads> {
+  late Future<int> _size = context.talqin.audio.size();
+
+  Future<void> _clear() async {
+    final t = AppLocalizations.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.settingAudioClearTitle),
+        content: Text(t.settingAudioClearBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.settingAudioClear)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final audio = context.talqin.audio;
+    await audio.clear();
+    if (mounted) setState(() => _size = audio.size());
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    return _Group(t.sectionAbout, [
-      InkWell(
-        onTap: () => openContact(context),
-        child: _Row(
-          icon: Icons.mail_outline_rounded,
-          title: t.contactTitle,
-          subtitle: t.contactSubtitle,
-          trailing: Icon(kIsWeb ? Icons.open_in_new_rounded : Icons.chevron_right_rounded, size: kIsWeb ? 19 : null, color: c.faint),
-        ),
-      ),
-      Divider(indent: 62, color: c.line),
-      InkWell(
-        onTap: () => context.push('/settings/about'),
-        child: _Row(
-          icon: Icons.info_outline_rounded,
-          title: t.sectionAbout,
-          subtitle: t.aboutSubtitle,
-          trailing: Icon(Icons.chevron_right_rounded, color: c.faint),
-        ),
-      ),
-      Divider(indent: 62, color: c.line),
-      InkWell(
-        onTap: () => openLink(context, privacyPage),
-        child: _Row(
-          icon: Icons.privacy_tip_outlined,
-          title: t.privacyPolicy,
-          subtitle: t.privacyHelp,
-          trailing: Icon(Icons.open_in_new_rounded, size: 19, color: c.faint),
-        ),
+    return Group(t.sectionDownloads, [
+      FutureBuilder<int>(
+        future: _size,
+        builder: (context, got) {
+          final mb = (got.data ?? 0) / (1024 * 1024);
+          return SettingRow(
+            icon: Icons.download_done_rounded,
+            title: t.settingAudio,
+            subtitle: got.hasData ? t.settingAudioSize(mb < 10 ? mb.toStringAsFixed(1) : mb.round().toString()) : t.settingAudioHelp,
+            trailing: TextButton(
+              onPressed: (got.data ?? 0) > 0 ? _clear : null,
+              style: TextButton.styleFrom(foregroundColor: c.dangerText),
+              child: Text(t.settingAudioClear),
+            ),
+          );
+        },
       ),
     ]);
   }
 }
 
+/// Sharing their recitations (on from the start, for the reader or the guest): off here, on Wi-Fi only, publishing
+/// in an open dataset, what they say about themselves (optional), and deleting what they shared.
+class _Privacy extends StatelessWidget {
+  const _Privacy();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    final r = s.recordings;
+    final on = r.sharing != false; // on from the start: off only when turned off
+    return Group(t.sectionPrivacy, [
+      SwitchRow(
+        icon: Icons.record_voice_over_rounded,
+        title: t.shareSwitch,
+        subtitle: s.account.signedIn ? t.shareSwitchHelp : t.shareSwitchHelpGuest,
+        value: on,
+        onChanged: (v) => r.setSharing(v),
+      ),
+      if (on && !kIsWeb) // a browser sends right away (it cannot tell Wi-Fi from mobile data)
+        SwitchRow(
+          icon: Icons.wifi_rounded,
+          title: t.wifiOnly,
+          value: s.settings.wifiOnly,
+          onChanged: (v) => s.settings.wifiOnly = v,
+        ),
+      if (on || r.sharedAny) // what was shared stays until deleted: its publishing too can change
+        SwitchRow(
+          icon: Icons.public_rounded,
+          title: t.publishSwitch,
+          subtitle: t.publishSwitchHelp,
+          value: r.publishing,
+          onChanged: (v) => r.setPublishing(v),
+        ),
+      if (on)
+        SettingRow(
+          icon: Icons.person_outline_rounded,
+          title: t.aboutYouTitle,
+          subtitle: t.aboutYouHelp,
+          onTap: () => showSheet<void>(
+            context,
+            builder: (sheet) => SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(sheet).bottom),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(t.aboutYouTitle,
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: sheet.colors.text)),
+                Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: sheet.colors.soft, height: 1.5)),
+                const AboutYou(),
+              ]),
+            ),
+          ),
+        ),
+      // deleting what was shared: asked for through the contact page (the team deletes it on the server)
+      if (r.sharedAny)
+        SettingRow(
+          icon: Icons.delete_outline_rounded,
+          title: t.deleteShared,
+          danger: true,
+          onTap: () => context.push('/settings/contact?about=delete-shared'),
+        ),
+    ]);
+  }
+}
+
+/// The Mushaf's look and its text's size.
+class MushafSettingsScreen extends StatelessWidget {
+  const MushafSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(t.settingMushaf)),
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(18, 14, 18, 28 + MediaQuery.paddingOf(context).bottom),
+          children: const [MushafLook()],
+        ),
+      ),
+    );
+  }
+}
+
+/// The reciter to listen to, and how fast.
+class ListeningScreen extends StatelessWidget {
+  const ListeningScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final lang = Localizations.localeOf(context).languageCode;
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(t.settingListening)),
+        body: ListenableBuilder(
+          listenable: Listenable.merge([s.settings, s.player]),
+          builder: (context, _) => ListView(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+            children: [
+              Group(t.planReciter, [
+                for (final r in reciters)
+                  SettingRow(
+                    icon: Icons.record_voice_over_rounded,
+                    title: r.name(lang),
+                    onTap: () => s.settings.reciter = r.id,
+                    trailing: Icon(
+                        reciterOf(s.settings.reciter).id == r.id ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                        color: reciterOf(s.settings.reciter).id == r.id ? c.primary : c.faint),
+                  ),
+              ]),
+              Group(t.settingSpeed, [
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: SegmentedButton<double>(
+                    showSelectedIcon: false,
+                    segments: [for (final v in reciterSpeeds) ButtonSegment(value: v, label: Text('×${_speed(v)}'))],
+                    selected: {s.player.speed},
+                    onSelectionChanged: (v) => s.player.setSpeed(v.first),
+                  ),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

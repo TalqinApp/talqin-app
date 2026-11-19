@@ -16,6 +16,7 @@ import 'ui/screens/achievements_screen.dart';
 import 'ui/screens/account_screen.dart';
 import 'ui/screens/contact_screen.dart';
 import 'ui/screens/find_screen.dart';
+import 'ui/screens/gift_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/licenses_screen.dart';
 import 'ui/screens/mistakes_screen.dart';
@@ -79,16 +80,26 @@ String quranAddress({int? word, bool lit = false, bool auto = false, bool live =
       'visit': '${++_visits}',
     }).toString();
 
+/// An account is asked for (signed out, where Google can sign in), unless the reader went on without one because
+/// Google could not sign in on their phone.
+bool needsAccount(Services s) => s.account.available && s.account.known && !s.account.signedIn && !s.settings.guestOk;
+
 final router = GoRouter(
   observers: [screenRoutes], // the Quran page and a lesson keep the screen on while shown (ScreenOn)
   redirect: (context, state) {
-    if (state.matchedLocation != '/') return null;
-    if (autoStart.isNotEmpty) return quranAddress(); // phone tests: straight to the Quran page, which starts by itself
-    // the first time: the welcome page (language, theme) before anything else
-    return TalqinScope.of(context).settings.setupDone ? null : '/welcome';
+    final at = state.matchedLocation;
+    if (autoStart.isNotEmpty) return at == '/' ? quranAddress() : null; // phone tests: straight to the Quran page
+    final s = TalqinScope.of(context);
+    // the first time: the welcome steps before anything else; signed out later: the account step alone
+    if (!s.settings.setupDone) return at == '/welcome' ? null : '/welcome';
+    if (needsAccount(s)) return at == '/welcome' ? null : '/welcome?only=account';
+    return at == '/welcome' ? '/' : null;
   },
   routes: [
-    GoRoute(path: '/welcome', pageBuilder: (_, s) => _page(s, const WelcomeScreen())),
+    GoRoute(
+        path: '/welcome',
+        pageBuilder: (_, s) => _page(
+            s, WelcomeScreen(key: ValueKey(s.uri.toString()), signInOnly: s.uri.queryParameters['only'] == 'account'))),
     // the app opens on the dashboard; the Quran page and the rest open over it
     GoRoute(
       path: '/',
@@ -119,6 +130,7 @@ final router = GoRouter(
         GoRoute(path: 'wird', pageBuilder: (_, s) => _page(s, const WirdScreen())),
         GoRoute(path: 'achievements', pageBuilder: (_, s) => _page(s, const AchievementsScreen())),
         GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
+        GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
         GoRoute(path: 'plans', pageBuilder: (_, s) => _page(s, const PlansScreen()), routes: [
           GoRoute(path: 'new', pageBuilder: (_, s) => _page(s, const NewPlanScreen()), routes: [
@@ -142,6 +154,8 @@ final router = GoRouter(
         ]),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
+          GoRoute(path: 'mushaf', pageBuilder: (_, s) => _page(s, const MushafSettingsScreen())),
+          GoRoute(path: 'listening', pageBuilder: (_, s) => _page(s, const ListeningScreen())),
           GoRoute(
               path: 'contact',
               pageBuilder: (_, s) => _page(s, ContactScreen(deleteShared: s.uri.queryParameters['about'] == 'delete-shared'))),
@@ -177,12 +191,20 @@ class _TalqinAppState extends State<TalqinApp> {
   void initState() {
     super.initState();
     // a wird reminder tapped: the Quran page, where the reader stopped
+    // signed in or out: the router looks again (an account is asked for, or the steps are done)
+    widget.services.account.addListener(router.refresh);
     final reminders = widget.services.reminders;
     reminders.onOpen = () {
       final settings = widget.services.settings;
       router.go(quranAddress(word: settings.lastWord, lit: settings.lastLit));
     };
     if (reminders.openedByReminder) reminders.onOpen!();
+  }
+
+  @override
+  void dispose() {
+    widget.services.account.removeListener(router.refresh);
+    super.dispose();
   }
 
   @override

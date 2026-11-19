@@ -1,5 +1,7 @@
 // The dashboard, where the app opens: where the reader stopped, today's lesson and reviews, today's wird, their
 // streak, the ways to start, and whether this phone follows the reciter itself.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,8 +10,6 @@ import '../../l10n/app_localizations.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../bookmarks_sheet.dart';
-import '../launch_sheet.dart';
-import '../nudge_sheet.dart';
 import '../plan_ui.dart';
 import '../widgets/contact_button.dart';
 import '../share_sheet.dart';
@@ -18,6 +18,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
+import 'gift_screen.dart';
 import 'plans_screen.dart';
 import 'stats_screen.dart';
 import 'wird_screen.dart';
@@ -28,26 +29,24 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    // asked over the dashboard: whether to share recitations (once), the launch's free Pro (once), then a newer version
-    // if there is one, else now and then a reminder (to sign in, or to answer the share question)
-    return ShareAsk(
-      child: LaunchAsk(
+    // over the dashboard: sharing recitations set on (unless the reader chose), the launch's gift (once), then a newer
+    // version if there is one
+    return ShareOn(
+      child: GiftOnce(
         child: UpdateAsk(
-          child: NudgeAsk(
-            child: Backdrop(
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                floatingActionButton: const ContactButton(), // contact us, floating (no longer in the top bar)
-                body: SafeArea(
-                  bottom: false,
-                  child: ListenableBuilder(
-                    listenable: Listenable.merge([s.library, s.settings]),
-                    builder: (context, _) => switch (s.library.state) {
-                      LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
-                      LibraryState.failed => const SetupFailed(),
-                      LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
-                    },
-                  ),
+          child: Backdrop(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              floatingActionButton: const ContactButton(), // contact us, floating (no longer in the top bar)
+              body: SafeArea(
+                bottom: false,
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([s.library, s.settings]),
+                  builder: (context, _) => switch (s.library.state) {
+                    LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
+                    LibraryState.failed => const SetupFailed(),
+                    LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
+                  },
                 ),
               ),
             ),
@@ -272,6 +271,17 @@ class _Header extends StatelessWidget {
         child: Semantics(label: t.appName, child: const LogoMark(size: 28)),
       ),
       const Spacer(),
+      // the launch's gift, while it is there to ask for
+      ListenableBuilder(
+        listenable: context.talqin.subscription,
+        builder: (context, _) => giftOpen(context.talqin.subscription)
+            ? Padding(
+                padding: const EdgeInsetsDirectional.only(end: 4),
+                child: _GiftButton(onPressed: () => context.push('/gift')),
+              )
+            : const SizedBox.shrink(),
+      ),
+      action(t.subPlans, Icons.workspace_premium_outlined, () => context.push('/plan')),
       action(t.bookmarks, Icons.bookmarks_outlined, () {
         showBookmarks(context, index: context.talqin.library.index!, onOpen: (w) => context.go(quranAddress(word: w)));
       }),
@@ -313,6 +323,53 @@ class _Header extends StatelessWidget {
         },
       ),
     ]);
+  }
+}
+
+/// The gift in the top bar: gold, swaying a little now and then.
+class _GiftButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const _GiftButton({required this.onPressed});
+
+  @override
+  State<_GiftButton> createState() => _GiftButtonState();
+}
+
+class _GiftButtonState extends State<_GiftButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat();
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final (gold, _) = planLook('pro')!;
+    return IconButton.filledTonal(
+      onPressed: widget.onPressed,
+      tooltip: t.giftTitle,
+      iconSize: 19,
+      style: IconButton.styleFrom(
+        backgroundColor: gold.withValues(alpha: 0.14),
+        foregroundColor: planTint(context, gold),
+        padding: EdgeInsets.zero,
+        minimumSize: const Size.square(36),
+        fixedSize: const Size.square(36),
+      ),
+      // a short sway at the start of each turn, then still
+      icon: AnimatedBuilder(
+        animation: _a,
+        builder: (context, child) {
+          final v = _a.value;
+          final sway = v < 0.2 ? math.sin(v / 0.2 * 3 * math.pi) * 0.22 * (1 - v / 0.2) : 0.0;
+          return Transform.rotate(angle: sway, child: child);
+        },
+        child: const Icon(Icons.redeem_rounded),
+      ),
+    );
   }
 }
 

@@ -114,14 +114,27 @@ For testing on a phone:
   `lesson_text.dart`). The screen stays on only on the Quran page and in a lesson
   (`lib/ui/widgets/screen_on.dart`), not on the app's other pages. `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
-- The dashboard's top bar: the mark in one corner; the bookmarks, contact us, the settings and the account in the
-  other.
+- The first run (`welcome_screen.dart`, `lib/ui/onboarding/`), step by step: welcome and the language; following
+  tried for real on Al-Ikhlas (the same recitation as the Quran page, kept to the surah, let go after); mistake
+  detection shown by an example played over (after each pause, not live; tajweed not checked yet); keeping a wird; the
+  account (Google; sharing recitations and the terms said there); the Mushaf's look and text size (`mushaf_look.dart`,
+  also in the settings); then Al-Fatihah opens, following only. An account is asked for from the first start
+  (`app.dart`'s `needsAccount`): signed out later, the account step comes back alone; only where Google cannot sign in
+  (no Google Play services) the reader may go on without one (`Settings.guestOk`).
+- The dashboard's top bar: the mark in one corner; the launch's gift (while it can be asked for: `gift_screen.dart`,
+  opened by itself once), the plans, the bookmarks, the settings and the profile in the other; contact us floats.
+- The settings (`settings_screen.dart`), in groups: reciting (vibration, asking before a new recitation, the AI
+  reminder, listening: the reciter and its speed), the Quran's look (the Mushaf and its size, the text hidden), the
+  app's look (language, theme), notifications (the wird reminder), downloads (the reciters' ayahs kept, to delete),
+  and privacy at the bottom (sharing recitations, Wi-Fi only, publishing, about you, deleting what was shared).
+- The profile (`account_screen.dart`): the reader, since when, their plan and the plans, signing out, Talqin's social
+  media (`lib/ui/widgets/social.dart`: no pages yet), about, contact us, sharing the app, rating it on Google Play,
+  the terms and privacy, and deleting the account.
 - The Quran page's top bar: the text size, the bookmarks (`bookmarks.dart`, `bookmarks_sheet.dart`: ayahs from their
   sheet, whole pages from the list; kept for each account and synced as its "bookmarks" document, a guest's joining
   the account at sign-in), the search and the settings. A tap on the page hides the bars (only the page, and the
   microphone while reciting; a phone's system bars always stay, the browser's full screen on the web:
-  `lib/platform/fullscreen.dart`). Sheets and dialogs close by a tap beside them, but for the question about sharing
-  recitations (and what is shared with them) and the AI warning. The
+  `lib/platform/fullscreen.dart`). Sheets and dialogs close by a tap beside them, but for the AI warning. The
   dashboard's "continue" opens wherever the reader last was: a page turned to, the reciter's word, or their own
   recitation's next word; lit there when they recited there or chose to recite from there (`Settings.lastLit`), not
   for a page only turned to or opened. With the text hidden, what was recited stays shown when reciting starts again.
@@ -139,8 +152,7 @@ For testing on a phone:
   isolate (the marker held steady, and the card asking to go to another surah heard in the recitation, come from
   `talqin_tracker`). `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`), the reader's
-  account (`account.dart`: Google sign-in through Firebase, sign out, delete the account). The account page is
-  `account_screen.dart`; guests use everything there is today.
+  account (`account.dart`: Google sign-in through Firebase, sign out, delete the account).
 - Statistics, for a signed-in reader: each recitation is kept on the phone for their account (`activity.dart`: one
   line per recitation in `activity/<uid>.jsonl`, deleted with the account); `stats.dart` works out the days, the
   ayahs recited whole, the streak and how much of the Quran was recited; `stats_screen.dart` and
@@ -173,23 +185,20 @@ For testing on a phone:
   whether the device itself or the server follows, the model's speed, how many recitations each followed and the
   minutes recited, with a random id for the install (and the account, when signed in). Shown in the dashboard's App
   readers page, guests too.
-- Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): asked once, a
-  guest after the first start and a reader when they sign in (only a tap on "Share" says yes; `share_sheet.dart`), on
-  or off in the account page; after a yes, what they say about themselves (optional) and whether their recordings
-  may be published in an open dataset (a change is told to the server for all they shared). A signed-in reader's
-  answers are kept with the account (sync.dart's "reader" document, the newer copy kept): a new install asks nothing
-  they answered before, and waits a moment after sign-in for them before asking. Deleting what was shared is asked
-  for through the contact page (the account page's link fills the message, with the install's random id); the team
-  deletes it with talqin-api's `python -m talqin.core.recordings delete-reader <email>` or `delete-guest <id>`;
-  what was already used to train a model or published cannot be withdrawn (said in the question). A guest's yes carries
-  over when they sign in; a "not now" is asked again then, and a reader's "not now" a few more times, further apart
-  (`nudges.dart`, `nudge_sheet.dart`: one reminder at most each time the app opens, only after they recited again;
-  never once they turned sharing off themselves). Guests are reminded to sign in the same way. A guest's
-  recitations go with the install's random id only. Each recitation is kept on the phone as it ends (WAV
+- Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): on from the start
+  (the first run's account step says so; set over the dashboard by `share_sheet.dart`'s `ShareOn`), off in the
+  settings (privacy); a reader who turned it off, or answered "not now" to an older version's question, keeps that.
+  There too: what they say about themselves (optional) and whether their recordings may be published in an open
+  dataset (off until they turn it on; a change is told to the server for all they shared). A signed-in reader's
+  choices are kept with the account (sync.dart's "reader" document, the newer copy kept): a new install waits a moment
+  after sign-in for them before setting sharing on. Deleting what was shared is asked for through the contact page
+  (the settings' link fills the message, with the install's random id); the team deletes it with talqin-api's
+  `python -m talqin.core.recordings delete-reader <email>` or `delete-guest <id>`; what was already used to train a
+  model or published cannot be withdrawn. A guest's recitations go with the install's random id only. Each recitation is kept on the phone as it ends (WAV
   parts of at most 10 minutes, with the phrases the tracker heard) and sent on Wi-Fi, then deleted here; the server
   cuts the phrases at their pauses and times each word, and the dashboard (dashboard.talqin.app) reviews them as
   NewRecordings. Deleting the account asks whether to delete them too (`test/recordings_test.dart`).
-- Contact us (`contact_screen.dart`, `contact.dart`; in the settings and the about page): a question, a problem or an
+- Contact us (`contact_screen.dart`, `contact.dart`; on the profile, the dashboard and the about page): a question, a problem or an
   idea, sent to backend.talqin.app's contact messages as the website's contact form does (the team answers by email
   from the dashboard). A page of the app's own, in the browser build too; no outside check (the backend limits how
   many messages come from one address).
@@ -237,7 +246,7 @@ bash tool/deploy_web.sh       # to Cloudflare Pages (the script says which token
 - Stopping by itself (`test/quiet_test.dart`); with traces of talqin-api's `npm run test:trace`, also on real
   recitations (never stopped while reciting) and on talk and noise (each stopped):
   `TALQIN_TRACE=<trace.jsonl>` or `TALQIN_NOISE_TRACE=<trace.jsonl> flutter test test/quiet_test.dart`.
-- The reminders' days (`test/nudges_test.dart`).
+- The reciters' ayahs kept on the phone, trimmed and deleted (`test/audio_keep_test.dart`).
 - The screens, as pictures (Arabic and English, light and dark, with real recitations' messages):
   `python tool/make_test_data.py <talqin-api> <folder> <vocab.json>` with talqin-api's Python environment, then
   `TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<pictures folder> flutter test test/screens_test.dart`. With

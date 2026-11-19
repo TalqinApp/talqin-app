@@ -139,6 +139,21 @@ class AyahAudio {
 
   Future<int> _sizeOfAll() async => (await _files()).fold<int>(0, (s, f) => s + f.$2.size);
 
+  /// Bytes of the ayahs' files kept on the phone (the settings show it).
+  Future<int> size() async => _total ??= await _sizeOfAll();
+
+  /// Every ayah's file let go (the reader's choice, in the settings): each is downloaded again when heard.
+  Future<void> clear() async {
+    for (final (f, _) in await _files()) {
+      try {
+        await f.delete();
+      } on Object {
+        // being played: it goes at the next trim
+      }
+    }
+    _total = await _sizeOfAll();
+  }
+
   Future<void> _trim() async {
     _trimming = true;
     try {

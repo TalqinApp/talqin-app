@@ -7,7 +7,6 @@ import '../data/updates.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'links.dart';
-import 'nudge_sheet.dart' show askedOnce;
 import 'theme.dart';
 import 'widgets/common.dart';
 
@@ -105,7 +104,6 @@ class _UpdateAskState extends State<UpdateAsk> {
     if (_told || !mounted || s == null || r == null || s.library.state != LibraryState.ready) return;
     if (ModalRoute.of(context)?.isCurrent == false) return;
     _told = true;
-    askedOnce(); // no reminder after it this time
     showUpdate(context, r);
   }
 

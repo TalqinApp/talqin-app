@@ -471,9 +471,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get aboutSubtitle => 'الإصدار، الرواية، التراخيص';
-
-  @override
   String get licenses => 'التراخيص';
 
   @override
@@ -481,9 +478,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countsTitle => 'ما سمعناه حتى الآن';
-
-  @override
-  String get welcomeTitle => 'أهلًا بك في تلقين';
 
   @override
   String get setupStart => 'ابدأ';
@@ -540,22 +534,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get peekHint => 'اضغط على كلمة مخفية لتراها';
 
   @override
-  String get sectionAccount => 'الحساب';
-
-  @override
   String get accountTitle => 'حسابك';
 
   @override
-  String get accountKeepTitle => 'احفظ تقدّمك';
-
-  @override
-  String get accountWhy => 'تلقين يعمل بلا حساب، والحساب يحفظ تقدّمك.';
-
-  @override
   String get signIn => 'سجّل الدخول';
-
-  @override
-  String get signInHelp => 'ليُحفظ تقدّمك في الحفظ والورد والإحصائيات';
 
   @override
   String get signInGoogle => 'المتابعة باستخدام Google';
@@ -569,9 +551,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signInUnavailable => 'تسجيل الدخول غير متاح في هذه النسخة.';
-
-  @override
-  String get accountSignedInWith => 'دخلت بحساب Google';
 
   @override
   String get signOut => 'تسجيل الخروج';
@@ -598,12 +577,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get deleteFailed =>
       'تعذّر حذف الحساب. تحقّق من الإنترنت وأعد المحاولة.';
-
-  @override
-  String get privacyPolicy => 'سياسة الخصوصية';
-
-  @override
-  String get privacyHelp => 'ما نجمعه وكيف نستعمله، على موقعنا';
 
   @override
   String get statsTitle => 'إحصائياتك';
@@ -1244,33 +1217,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الوصول إلى الخادم، فلم يُحذف شيء. تحقّق من الإنترنت وأعد المحاولة.';
 
   @override
-  String get shareTitle => 'ساعد في تحسين تلقين';
-
-  @override
-  String get shareBody =>
-      'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُحفظ مع حسابك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة حسابك، وطلب حذف ما شاركته عبر «تواصل معنا».';
-
-  @override
-  String get shareBodyGuest =>
-      'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُرسل بلا اسمك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة الحساب، وطلب حذف ما شاركته عبر «تواصل معنا».';
-
-  @override
-  String get shareKeptNote =>
-      'ما استُعمل منها في تدريب نموذج أو نُشر في نسخة سابقة من مجموعة البيانات لا يمكن سحبه.';
-
-  @override
-  String get shareWifiNote => 'تُرسل عبر Wi-Fi فقط، ولا يُرسل شيء دون موافقتك.';
-
-  @override
-  String get shareYes => 'شارك تلاواتي';
-
-  @override
-  String get shareNo => 'ليس الآن';
-
-  @override
-  String get recitationsTitle => 'تلاواتك';
-
-  @override
   String get shareSwitch => 'مشاركة تلاواتي';
 
   @override
@@ -1287,22 +1233,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutYouHelp => 'يساعدنا هذا على أن يفهم تلقين كل الأصوات جيدًا.';
-
-  @override
-  String get aboutYouNext => 'التالي';
-
-  @override
-  String get publishTitle => 'هل ننشرها في مجموعة بيانات مفتوحة؟';
-
-  @override
-  String get publishBody =>
-      'نودّ نشر تسجيلاتك بلا اسمك في مجموعة بيانات مفتوحة، ليستفيد منها كل من يعمل على تلاوة القرآن. يمكنك تغيير رأيك متى شئت من صفحة الحساب.';
-
-  @override
-  String get publishYes => 'نعم، أوافق';
-
-  @override
-  String get publishNo => 'لا';
 
   @override
   String get publishSwitch => 'النشر في مجموعة بيانات مفتوحة';
@@ -1387,9 +1317,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get streakGuestHelp => 'اتلُ كل يوم، ونحسب لك أيامك ووقت تلاوتك';
-
-  @override
-  String get accountFree => 'مجاني';
 
   @override
   String licensesCount(int count) {
@@ -1600,16 +1527,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorQuiet => 'توقفنا لأننا لم نسمع شيئًا منذ مدة.';
-
-  @override
-  String get nudgeSignInBody =>
-      'سجّل الدخول بحساب Google مجانًا، ليُحفظ تقدّمك وتجده على كل أجهزتك.';
-
-  @override
-  String get nudgeLater => 'لاحقًا';
-
-  @override
-  String get nudgeNoMore => 'لا تذكّرني بعد الآن';
 
   @override
   String get shareNoMore => 'لا تسألني مرة أخرى';
@@ -2042,9 +1959,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get launchTitle => 'الباقة الاحترافية مجانًا حتى 2027';
-
-  @override
   String get launchBody =>
       'بمناسبة إطلاق تلقين، الباقة الاحترافية مجانية لكل من يطلبها حتى بداية 2027. جرّب كشف الأخطاء وكل ما في التطبيق.';
 
@@ -2054,12 +1968,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get launchAsk => 'اطلبها الآن';
-
-  @override
-  String get launchLater => 'لاحقًا';
-
-  @override
-  String get launchOk => 'حسنًا';
 
   @override
   String get launchCardTitle => 'الاحترافية مجانًا حتى 2027';
@@ -2086,5 +1994,277 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String lineQueueLaunch(int position, String wait) {
     return 'تلقين مجاني هذه الفترة والقرّاء كثيرون: أنت رقم $position في الانتظار، نحو $wait. تابع تلاوتك، وسنكشف أخطاءك حين يأتي دورك.';
+  }
+
+  @override
+  String get appShortName => 'تلقين';
+
+  @override
+  String get next => 'متابعة';
+
+  @override
+  String get introTitle => 'اتلُ القرآن بثقة، وتلقين معك كلمة بكلمة';
+
+  @override
+  String get introBody =>
+      'يتابع تلاوتك وأنت تتلو، ويكشف أخطاءك بعد كل وقفة، ويعينك على وردك وحفظك.';
+
+  @override
+  String get introFollow => 'يتابعك';
+
+  @override
+  String get introMistakes => 'يكشف أخطاءك';
+
+  @override
+  String get introWird => 'وردك وحفظك';
+
+  @override
+  String get demoFollowPrompt => 'اضغط على الميكروفون واتلُ سورة الإخلاص:';
+
+  @override
+  String get demoFollowReady => 'لحظة، نجهّز الاستماع…';
+
+  @override
+  String get demoFollowDone => 'أحسنت! هكذا يتابعك تلقين في المصحف كله.';
+
+  @override
+  String get demoFollowTitle => 'تلقين يتابع تلاوتك';
+
+  @override
+  String get demoFollowBody =>
+      'اتلُ من حفظك أو من المصحف، وتضيء الكلمات كلما تلوتها. جرّب الآن!';
+
+  @override
+  String get demoCantRecite => 'لا أستطيع التلاوة جهرًا الآن';
+
+  @override
+  String get demoChecking => 'يراجع تلاوتك';
+
+  @override
+  String get demoExample => 'مثال على خطأ، وليس من تلاوتك';
+
+  @override
+  String get demoWritten => 'المكتوب';
+
+  @override
+  String get demoSaid => 'ما تلوته';
+
+  @override
+  String get demoMistakesTitle => 'أخطاؤك بعد كل وقفة';
+
+  @override
+  String get demoMistakesBody =>
+      'اتلُ آية أو مقطعًا، وعند وقفتك يراجع تلقين ما تلوته ثم يلوّن الكلمات التي أخطأت فيها: حرف أو حركة تغيّرت، أو كلمة تُركت أو زيدت. كشف الأخطاء من مزايا الخطط.';
+
+  @override
+  String get demoTajweedSoon =>
+      'أخطاء التجويد (طريقة نطق الحروف) لا تُكشف بعد، ونحن نعمل عليها.';
+
+  @override
+  String demoStreak(int days) {
+    return '$days أيام متتالية';
+  }
+
+  @override
+  String demoBestStreak(int days) {
+    return 'أطول مداومة: $days يومًا';
+  }
+
+  @override
+  String get demoWirdToday => 'ورد اليوم';
+
+  @override
+  String demoWirdPages(int done, int total) {
+    return '$done من $total صفحات';
+  }
+
+  @override
+  String get demoPlan => 'خطة الحفظ: سورة الملك';
+
+  @override
+  String get demoReview => 'مراجعة اليوم';
+
+  @override
+  String get demoWirdTitle => 'حافظ على وردك';
+
+  @override
+  String get demoWirdBody =>
+      'ورد يومي مع تذكير، وخطط حفظ تعيد إليك مراجعاتك في وقتها، وإحصاءات ومداومة تشجعك على الاستمرار.';
+
+  @override
+  String get demoWirdNote => 'كل ما تتلوه يُحسب في إحصاءاتك تلقائيًا.';
+
+  @override
+  String get signUpTitle => 'أنشئ حسابك المجاني';
+
+  @override
+  String get signUpBody =>
+      'حسابك يحفظ وردك وخططك وإحصاءاتك وتقدّمك، على كل أجهزتك.';
+
+  @override
+  String get signUpWithout => 'المتابعة بلا حساب';
+
+  @override
+  String get signUpSharing =>
+      'تلاواتك تُشارك مع فريق تلقين ليتعلّم منها ويتابع التلاوة بدقة أكبر. يمكنك إيقاف ذلك في أي وقت من الإعدادات.';
+
+  @override
+  String get signUpTerms => 'بالمتابعة، أنت توافق على';
+
+  @override
+  String get signUpTermsLink => 'شروط الاستخدام وسياسة الخصوصية';
+
+  @override
+  String get termsAndPrivacy => 'الشروط والخصوصية';
+
+  @override
+  String get mushafTitle => 'إعدادات المصحف';
+
+  @override
+  String get mushafBody => 'اختر حجم الخط الذي يريح عينيك في التلاوة.';
+
+  @override
+  String get mushafStart => 'ابدأ بسورة الفاتحة';
+
+  @override
+  String get mushafWarsh => 'مصحف ورش';
+
+  @override
+  String get mushafFont => 'بخط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف';
+
+  @override
+  String mushafPages(int pages) {
+    return '$pages صفحة';
+  }
+
+  @override
+  String get settingAskNew => 'السؤال قبل تلاوة جديدة';
+
+  @override
+  String get settingAskNewHelp => 'قبل أن تمسح التلاوةُ الجديدة نتيجةَ السابقة';
+
+  @override
+  String get settingAiNote => 'تنبيه الذكاء الاصطناعي';
+
+  @override
+  String get settingAiNoteHelp =>
+      'يذكّرك بأن كشف الأخطاء بالذكاء الاصطناعي قد يخطئ';
+
+  @override
+  String get settingListening => 'الاستماع';
+
+  @override
+  String get settingSpeed => 'سرعة التلاوة';
+
+  @override
+  String get sectionQuranLook => 'مظهر القرآن';
+
+  @override
+  String get settingMushaf => 'المصحف وحجم الخط';
+
+  @override
+  String get settingHideHelp => 'تظهر كل كلمة حين تتلوها';
+
+  @override
+  String get sectionNotifications => 'الإشعارات';
+
+  @override
+  String get settingRemindHelp => 'تذكير يومي بوردك';
+
+  @override
+  String get settingRemindSignIn => 'سجّل الدخول لتضبط تذكير وردك';
+
+  @override
+  String get sectionDownloads => 'التنزيلات';
+
+  @override
+  String get settingAudio => 'تلاوات القرّاء على هاتفك';
+
+  @override
+  String settingAudioSize(String size) {
+    return '$size ميغابايت';
+  }
+
+  @override
+  String get settingAudioHelp => 'تُحفظ الآيات التي تسمعها لتُسمع بلا إنترنت';
+
+  @override
+  String get settingAudioClear => 'حذف';
+
+  @override
+  String get settingAudioClearTitle => 'حذف تلاوات القرّاء؟';
+
+  @override
+  String get settingAudioClearBody =>
+      'تُحذف الآيات المحفوظة على هاتفك، وتُنزَّل من جديد حين تسمعها.';
+
+  @override
+  String get sectionPrivacy => 'الخصوصية';
+
+  @override
+  String get giftTitle => 'هدية الإطلاق لك';
+
+  @override
+  String get giftBody =>
+      'بمناسبة إطلاق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.';
+
+  @override
+  String giftUntil(String date) {
+    return 'مجانًا حتى $date';
+  }
+
+  @override
+  String get giftFree => 'مجانًا';
+
+  @override
+  String get giftMistakes => 'كشف الأخطاء';
+
+  @override
+  String get giftVoice => 'سماع صوتك على الكلمة التي تلمسها';
+
+  @override
+  String get giftSaved => 'أخطاؤك المحفوظة وإحصاءاتها';
+
+  @override
+  String get giftPlans => 'خطط الحفظ والإحصاءات';
+
+  @override
+  String get giftFrom => 'مع خالص الدعاء، فريق تلقين';
+
+  @override
+  String get giftAsk => 'اطلبها من talqin.app/free';
+
+  @override
+  String get giftSameAccount =>
+      'بحساب Google نفسه الذي تستعمله في التطبيق، ثم عد إلى هنا.';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get aboutTalqin => 'عن تلقين';
+
+  @override
+  String get shareApp => 'شارك التطبيق';
+
+  @override
+  String shareAppText(String link) {
+    return 'تلقين: اتلُ القرآن، وتلقين يتابعك كلمة بكلمة ويكشف أخطاءك. $link';
+  }
+
+  @override
+  String get rateApp => 'قيّم التطبيق';
+
+  @override
+  String get rateAppHelp => 'على Google Play';
+
+  @override
+  String joinedOn(String date) {
+    return 'انضممت في $date';
+  }
+
+  @override
+  String socialSoon(String name) {
+    return 'صفحتنا على $name قريبًا';
   }
 }

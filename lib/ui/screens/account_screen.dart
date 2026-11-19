@@ -1,19 +1,21 @@
-// The reader's account: signing in with Google so their progress is kept (memorization plans, the daily wird,
-// statistics and streaks), sharing their recitations (with an account or as a guest), signing out, and deleting the
-// account. Everything else works without one.
-import 'package:flutter/foundation.dart';
+// The reader's profile: who they are (Google), since when, their plan and the plans, signing out; Talqin's pages
+// (about, contact, sharing the app, rating it, the terms and privacy), its social media, and deleting the account.
+// Sharing recitations is in the settings (privacy).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../links.dart';
 import '../plan_ui.dart';
-import '../share_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/social.dart';
+import 'contact_screen.dart';
+import 'settings_screen.dart' show SettingRow;
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -21,135 +23,88 @@ class AccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final a = context.talqin.account;
-    return ShareAsk(
-        child: Backdrop(
+    final s = context.talqin;
+    final a = s.account;
+    return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.accountTitle)),
+        appBar: AppBar(title: Text(t.profileTitle)),
         body: ListenableBuilder(
-          listenable: a,
+          listenable: Listenable.merge([a, s.subscription]),
           builder: (context, _) => ListView(
-            padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + MediaQuery.paddingOf(context).bottom),
             children: [
-              const SizedBox(height: 8),
-              const Center(child: AccountAvatar(size: 88)),
-              const SizedBox(height: 16),
-              ...a.signedIn ? _signedIn(context, a) : _signedOut(context, a),
-              const SizedBox(height: 10),
-              Center(
-                child: TextButton.icon(
-                  onPressed: () => openLink(context, privacyPage),
-                  icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-                  label: Text(t.privacyPolicy),
+              _Who(onSignIn: () => _signIn(context)),
+              const SizedBox(height: 18),
+              const _Plan(),
+              if (a.signedIn) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: SizedBox(
+                    height: 46,
+                    child: OutlinedButton.icon(
+                      onPressed: a.busy ? null : a.signOut,
+                      style: OutlinedButton.styleFrom(shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 26)),
+                      icon: const Icon(Icons.logout_rounded, size: 19),
+                      label: Text(t.signOut),
+                    ),
+                  ),
                 ),
+              ],
+              const SizedBox(height: 24),
+              const SocialRow(),
+              const SizedBox(height: 18),
+              SoftCard(
+                padding: EdgeInsets.zero,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _pages(context)),
               ),
             ],
           ),
         ),
       ),
-    ));
+    );
   }
 
-  List<Widget> _signedOut(BuildContext context, Account a) {
+  List<Widget> _pages(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    return [
-      // an account costs nothing: said where it is seen first
-      Center(
-        child: Pill(
-          background: c.primarySoft,
-          foreground: c.primaryText,
-          leading: const Icon(Icons.verified_rounded),
-          child: Text(t.accountFree, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-        ),
+    final a = context.talqin.account;
+    final rows = [
+      SettingRow(icon: Icons.info_outline_rounded, title: t.aboutTalqin, onTap: () => context.push('/settings/about')),
+      SettingRow(
+        icon: Icons.mail_outline_rounded,
+        title: t.contactTitle,
+        subtitle: t.contactSubtitle,
+        onTap: () => openContact(context),
       ),
-      const SizedBox(height: 10),
-      Text(t.accountKeepTitle,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22, color: c.text)),
-      const SizedBox(height: 6),
-      Text(t.accountWhy, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
-      const SizedBox(height: 22),
-      if (a.available)
-        GoogleButton(busy: a.busy, onPressed: () => _signIn(context))
-      else
-        Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
-      const SizedBox(height: 22),
-      const _Recitations(),
+      SettingRow(
+        icon: Icons.share_rounded,
+        title: t.shareApp,
+        onTap: () => SharePlus.instance.share(ShareParams(text: t.shareAppText(storePage), subject: t.appName)),
+      ),
+      SettingRow(
+        icon: Icons.star_outline_rounded,
+        title: t.rateApp,
+        subtitle: t.rateAppHelp,
+        onTap: () => openLink(context, storePage),
+      ),
+      SettingRow(
+        icon: Icons.privacy_tip_outlined,
+        title: t.termsAndPrivacy,
+        onTap: () => openLink(context, privacyPage),
+        trailing: Icon(Icons.open_in_new_rounded, size: 19, color: c.faint),
+      ),
+      if (a.signedIn)
+        SettingRow(
+          icon: a.busy ? Icons.hourglass_top_rounded : Icons.delete_outline_rounded,
+          title: t.deleteAccount,
+          subtitle: t.deleteAccountHelp,
+          danger: true,
+          onTap: a.busy ? null : () => _delete(context),
+        ),
     ];
-  }
-
-  List<Widget> _signedIn(BuildContext context, Account a) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final name = a.name?.trim() ?? '';
     return [
-      if (name.isNotEmpty)
-        Text(name, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text)),
-      if (a.email != null)
-        Text(a.email!, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 13.5, color: c.soft)),
-      const SizedBox(height: 10),
-      Center(
-        child: ListenableBuilder(
-          listenable: context.talqin.subscription,
-          builder: (context, _) => Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-            Pill(
-              background: c.primarySoft,
-              foreground: c.primaryText,
-              leading: const Icon(Icons.verified_user_rounded),
-              child: Text(t.accountSignedInWith, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-            ),
-            PlanBadge(plan: context.talqin.subscription.plan), // nothing for Free
-          ]),
-        ),
-      ),
-      const SizedBox(height: 22),
-      ListenableBuilder(
-        listenable: context.talqin.subscription,
-        builder: (context, _) {
-          final plan = context.talqin.subscription.plan;
-          return StartCard(
-            icon: planLook(plan)?.$2 ?? Icons.workspace_premium_rounded,
-            title: planLook(plan) == null ? t.subPlans : '${t.subTitle}: ${planName(t, plan)}',
-            subtitle: planLook(plan) == null ? t.lockedSee : t.subPlans,
-            onTap: () => context.push('/plan'),
-          );
-        },
-      ),
-      const _Recitations(),
-      const SizedBox(height: 16),
-      SizedBox(
-        height: 48,
-        child: OutlinedButton.icon(
-          onPressed: a.busy ? null : a.signOut,
-          icon: const Icon(Icons.logout_rounded, size: 19),
-          label: Text(t.signOut),
-        ),
-      ),
-      const SizedBox(height: 16),
-      SoftCard(
-        onTap: a.busy ? null : () => _delete(context),
-        padding: const EdgeInsets.all(14),
-        child: Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: c.dangerBg, borderRadius: BorderRadius.circular(11)),
-            child: a.busy
-                ? Padding(padding: const EdgeInsets.all(9), child: CircularProgressIndicator(strokeWidth: 2, color: c.danger))
-                : Icon(Icons.delete_outline_rounded, size: 19, color: c.danger),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.deleteAccount, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.dangerText)),
-              Text(t.deleteAccountHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-            ]),
-          ),
-          Icon(Icons.chevron_right_rounded, color: c.faint),
-        ]),
-      ),
+      for (var i = 0; i < rows.length; i++) ...[if (i > 0) Divider(height: 1, indent: 62, color: c.line), rows[i]],
     ];
   }
 
@@ -217,75 +172,84 @@ class AccountScreen extends StatelessWidget {
   }
 }
 
-/// Sharing their recitations (a guest's, or the reader's): on or off, on Wi-Fi only, publishing in an open dataset,
-/// what they say about themselves (optional), and deleting what they shared.
-class _Recitations extends StatelessWidget {
-  const _Recitations();
+/// Who: their picture, name and email, and since when (signed out, after Google could not sign in here: a way to try
+/// again).
+class _Who extends StatelessWidget {
+  final VoidCallback onSignIn;
+  const _Who({required this.onSignIn});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final s = context.talqin;
-    final r = s.recordings;
-    return ListenableBuilder(
-      listenable: Listenable.merge([r, s.settings, s.account]),
-      builder: (context, _) {
-        final on = r.sharing == true;
-        return SoftCard(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+    final a = context.talqin.account;
+    if (!a.signedIn) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Center(child: AccountAvatar(size: 84)),
+        const SizedBox(height: 14),
+        Text(t.signUpBody, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
+        const SizedBox(height: 16),
+        if (a.available) GoogleButton(busy: a.busy, onPressed: onSignIn) else Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
+      ]);
+    }
+    final name = a.name?.trim() ?? '';
+    final joined = a.joined;
+    return Row(children: [
+      const AccountAvatar(size: 76),
+      const SizedBox(width: 16),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (name.isNotEmpty) Text(name, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text)),
+          if (a.email != null)
+            Text(a.email!, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 13.5, color: c.soft)),
+          if (joined != null) ...[
+            const SizedBox(height: 4),
+            Text(t.joinedOn(dayText(context, joined, year: true)),
+                style: TextStyle(fontSize: 12.5, color: c.faint)),
+          ],
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Their plan, and the plans.
+class _Plan extends StatelessWidget {
+  const _Plan();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final plan = context.talqin.subscription.plan;
+    final look = planLook(plan);
+    return SoftCard(
+      onTap: () => context.push('/plan'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      child: Row(children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: look == null ? c.primarySoft : look.$1.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(look?.$2 ?? Icons.workspace_premium_outlined,
+              color: look == null ? c.primary : planTint(context, look.$1), size: 23),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(Icons.record_voice_over_rounded, size: 20, color: c.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(t.recitationsTitle,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
-              ),
-            ]),
-            SwitchListTile(
-              value: on,
-              onChanged: (v) => r.setSharing(v),
-              contentPadding: EdgeInsets.zero,
-              title: Text(t.shareSwitch, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
-              subtitle: Text(s.account.signedIn ? t.shareSwitchHelp : t.shareSwitchHelpGuest,
-                  style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-            ),
-            if (on && !kIsWeb) // a browser sends right away (it cannot tell Wi-Fi from mobile data)
-              SwitchListTile(
-                value: s.settings.wifiOnly,
-                onChanged: (v) => s.settings.wifiOnly = v,
-                contentPadding: EdgeInsets.zero,
-                title: Text(t.wifiOnly, style: TextStyle(fontSize: 14.5, color: c.text)),
-              ),
-            if (on || r.sharedAny) // what was shared stays until deleted: its publishing too can change
-              SwitchListTile(
-                value: r.publishing,
-                onChanged: (v) => r.setPublishing(v),
-                contentPadding: EdgeInsets.zero,
-                title: Text(t.publishSwitch, style: TextStyle(fontSize: 14.5, color: c.text)),
-                subtitle: Text(t.publishSwitchHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-              ),
-            if (on) ...[
-              // what is being sent, or waits for Wi-Fi, goes on quietly: not shown
-              Divider(color: c.line, height: 20),
-              Text(t.aboutYouTitle, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
-              Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-              const AboutYou(),
-            ],
-            // deleting what was shared: asked for through the contact page (the team deletes it on the server)
-            if (r.sharedAny) ...[
-              const SizedBox(height: 6),
-              TextButton.icon(
-                onPressed: () => context.push('/settings/contact?about=delete-shared'),
-                style: TextButton.styleFrom(foregroundColor: c.soft),
-                icon: const Icon(Icons.mail_outline_rounded, size: 19),
-                label: Text(t.deleteShared),
-              ),
-            ],
+            Text(t.subTitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
+            Text(planName(t, plan), style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text)),
           ]),
-        );
-      },
+        ),
+        FilledButton.tonal(
+          onPressed: () => context.push('/plan'),
+          style: FilledButton.styleFrom(shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 16)),
+          child: Text(t.subPlans),
+        ),
+      ]),
     );
   }
 }

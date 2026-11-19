@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const privacyPage = 'https://talqin.app/terms'; // the privacy policy, with the terms of use
+const storePage = 'https://play.google.com/store/apps/details?id=app.talqin.mobile'; // the app on Google Play
 
 /// Opens [address] in the browser (https only: an address from a server never opens anything else on the phone);
 /// when there is none, shows the address to copy.

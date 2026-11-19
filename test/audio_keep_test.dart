@@ -1,5 +1,6 @@
 // The reciters' ayahs kept on the phone (reciters.dart's AyahAudio): past keepBytes, the ones heard longest ago go,
 // down to 80% of it; one heard again lately stays. A reader listening all through the Quran never keeps all of it.
+// The settings show how much is kept and let it all go.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,18 @@ void main() {
     final third = ayah('003003', 20);
     await audio.debugAdded(ayah('003004', 0));
     expect([again.existsSync(), other.existsSync(), third.existsSync()], [true, false, false]);
+  });
+
+  test('the settings: how much is kept, and all of it let go (the words files stay)', () async {
+    final audio = AyahAudio(dir: dir, keepBytes: 10000);
+    final words = File('${dir.path}/warsh/mahmoud_khalil_hussary/words/001.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{}');
+    final a = ayah('001001', 10), b = ayah('001002', 0);
+    expect(await audio.size(), 800);
+    await audio.clear();
+    expect([a.existsSync(), b.existsSync(), words.existsSync()], [false, false, true]);
+    expect(await audio.size(), 0);
   });
 
   test('under the limit, nothing goes', () async {

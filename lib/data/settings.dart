@@ -41,9 +41,13 @@ class Settings extends ChangeNotifier {
   set quranSize(double v) => _set('quranSize', v.clamp(minQuranSize, maxQuranSize));
   static const double minQuranSize = 18, maxQuranSize = 44;
 
-  /// The first-run page was done (language, theme): the app then opens on its home.
+  /// The first-run steps were done (welcome_screen.dart): the app then opens on its home.
   bool get setupDone => _p.getBool('setupDone') ?? false;
   set setupDone(bool v) => _set('setupDone', v);
+
+  /// Google could not sign in on this phone and the reader went on without an account (else the app asks for one).
+  bool get guestOk => _p.getBool('guestOk') ?? false;
+  set guestOk(bool v) => _set('guestOk', v);
 
   bool get haptics => _p.getBool('haptics') ?? true;
   set haptics(bool v) => _set('haptics', v);
@@ -170,33 +174,6 @@ class Settings extends ChangeNotifier {
   /// The reader turned sharing off themselves (not a "not now" to the question): never asked again.
   bool shareOffOf(String uid) => _p.getBool('shareOff:$uid') ?? false;
   void setShareOffOf(String uid, bool v) => v ? _p.setBool('shareOff:$uid', true) : _p.remove('shareOff:$uid');
-
-  /// When this install was first opened (for an older one: this version's first start). Reminders wait some days.
-  DateTime get firstOpened {
-    final have = _p.getInt('firstOpened');
-    if (have != null) return DateTime.fromMillisecondsSinceEpoch(have);
-    final now = DateTime.now();
-    _p.setInt('firstOpened', now.millisecondsSinceEpoch);
-    return now;
-  }
-
-  /// The reminders of [kind] (nudges.dart): how many were shown, when the last one was, how many recitations the
-  /// reader had then, and whether they asked for no more. Kept quietly.
-  int nudgesOf(String kind) => _p.getInt('nudges:$kind') ?? 0;
-  DateTime? nudgedAt(String kind) {
-    final ms = _p.getInt('nudgedAt:$kind');
-    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
-  }
-
-  int nudgeRecitedOf(String kind) => _p.getInt('nudgeRecited:$kind') ?? 0;
-  bool nudgesOff(String kind) => _p.getBool('nudgesOff:$kind') ?? false;
-  void setNudged(String kind, DateTime at, int recited) {
-    _p.setInt('nudges:$kind', nudgesOf(kind) + 1);
-    _p.setInt('nudgedAt:$kind', at.millisecondsSinceEpoch);
-    _p.setInt('nudgeRecited:$kind', recited);
-  }
-
-  void setNudgesOff(String kind) => _p.setBool('nudgesOff:$kind', true);
 
   /// Some of their recitations reached the server (so there is something there to delete).
   bool sharedAny(String uid) => _p.getBool('shared:$uid') ?? false;

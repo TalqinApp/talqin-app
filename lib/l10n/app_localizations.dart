@@ -884,12 +884,6 @@ abstract class AppLocalizations {
   /// **'الإصدار {version}'**
   String versionN(String version);
 
-  /// No description provided for @aboutSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإصدار، الرواية، التراخيص'**
-  String get aboutSubtitle;
-
   /// No description provided for @licenses.
   ///
   /// In ar, this message translates to:
@@ -907,12 +901,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما سمعناه حتى الآن'**
   String get countsTitle;
-
-  /// No description provided for @welcomeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أهلًا بك في تلقين'**
-  String get welcomeTitle;
 
   /// No description provided for @setupStart.
   ///
@@ -1010,41 +998,17 @@ abstract class AppLocalizations {
   /// **'اضغط على كلمة مخفية لتراها'**
   String get peekHint;
 
-  /// No description provided for @sectionAccount.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحساب'**
-  String get sectionAccount;
-
   /// No description provided for @accountTitle.
   ///
   /// In ar, this message translates to:
   /// **'حسابك'**
   String get accountTitle;
 
-  /// No description provided for @accountKeepTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'احفظ تقدّمك'**
-  String get accountKeepTitle;
-
-  /// No description provided for @accountWhy.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلقين يعمل بلا حساب، والحساب يحفظ تقدّمك.'**
-  String get accountWhy;
-
   /// No description provided for @signIn.
   ///
   /// In ar, this message translates to:
   /// **'سجّل الدخول'**
   String get signIn;
-
-  /// No description provided for @signInHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'ليُحفظ تقدّمك في الحفظ والورد والإحصائيات'**
-  String get signInHelp;
 
   /// No description provided for @signInGoogle.
   ///
@@ -1069,12 +1033,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل الدخول غير متاح في هذه النسخة.'**
   String get signInUnavailable;
-
-  /// No description provided for @accountSignedInWith.
-  ///
-  /// In ar, this message translates to:
-  /// **'دخلت بحساب Google'**
-  String get accountSignedInWith;
 
   /// No description provided for @signOut.
   ///
@@ -1123,18 +1081,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر حذف الحساب. تحقّق من الإنترنت وأعد المحاولة.'**
   String get deleteFailed;
-
-  /// No description provided for @privacyPolicy.
-  ///
-  /// In ar, this message translates to:
-  /// **'سياسة الخصوصية'**
-  String get privacyPolicy;
-
-  /// No description provided for @privacyHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'ما نجمعه وكيف نستعمله، على موقعنا'**
-  String get privacyHelp;
 
   /// No description provided for @statsTitle.
   ///
@@ -2000,54 +1946,6 @@ abstract class AppLocalizations {
   /// **'تعذّر الوصول إلى الخادم، فلم يُحذف شيء. تحقّق من الإنترنت وأعد المحاولة.'**
   String get deleteServerFailed;
 
-  /// No description provided for @shareTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد في تحسين تلقين'**
-  String get shareTitle;
-
-  /// No description provided for @shareBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُحفظ مع حسابك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة حسابك، وطلب حذف ما شاركته عبر «تواصل معنا».'**
-  String get shareBody;
-
-  /// No description provided for @shareBodyGuest.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك تلاواتك ليتعلّم تلقين من أصوات أكثر ويصبح أدق. تُرسل بلا اسمك ويراجعها فريقنا. يمكنك إيقاف المشاركة متى شئت من صفحة الحساب، وطلب حذف ما شاركته عبر «تواصل معنا».'**
-  String get shareBodyGuest;
-
-  /// No description provided for @shareKeptNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'ما استُعمل منها في تدريب نموذج أو نُشر في نسخة سابقة من مجموعة البيانات لا يمكن سحبه.'**
-  String get shareKeptNote;
-
-  /// No description provided for @shareWifiNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'تُرسل عبر Wi-Fi فقط، ولا يُرسل شيء دون موافقتك.'**
-  String get shareWifiNote;
-
-  /// No description provided for @shareYes.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك تلاواتي'**
-  String get shareYes;
-
-  /// No description provided for @shareNo.
-  ///
-  /// In ar, this message translates to:
-  /// **'ليس الآن'**
-  String get shareNo;
-
-  /// No description provided for @recitationsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلاواتك'**
-  String get recitationsTitle;
-
   /// No description provided for @shareSwitch.
   ///
   /// In ar, this message translates to:
@@ -2083,36 +1981,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يساعدنا هذا على أن يفهم تلقين كل الأصوات جيدًا.'**
   String get aboutYouHelp;
-
-  /// No description provided for @aboutYouNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'التالي'**
-  String get aboutYouNext;
-
-  /// No description provided for @publishTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'هل ننشرها في مجموعة بيانات مفتوحة؟'**
-  String get publishTitle;
-
-  /// No description provided for @publishBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'نودّ نشر تسجيلاتك بلا اسمك في مجموعة بيانات مفتوحة، ليستفيد منها كل من يعمل على تلاوة القرآن. يمكنك تغيير رأيك متى شئت من صفحة الحساب.'**
-  String get publishBody;
-
-  /// No description provided for @publishYes.
-  ///
-  /// In ar, this message translates to:
-  /// **'نعم، أوافق'**
-  String get publishYes;
-
-  /// No description provided for @publishNo.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا'**
-  String get publishNo;
 
   /// No description provided for @publishSwitch.
   ///
@@ -2275,12 +2143,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتلُ كل يوم، ونحسب لك أيامك ووقت تلاوتك'**
   String get streakGuestHelp;
-
-  /// No description provided for @accountFree.
-  ///
-  /// In ar, this message translates to:
-  /// **'مجاني'**
-  String get accountFree;
 
   /// No description provided for @licensesCount.
   ///
@@ -2647,24 +2509,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'توقفنا لأننا لم نسمع شيئًا منذ مدة.'**
   String get errorQuiet;
-
-  /// No description provided for @nudgeSignInBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول بحساب Google مجانًا، ليُحفظ تقدّمك وتجده على كل أجهزتك.'**
-  String get nudgeSignInBody;
-
-  /// No description provided for @nudgeLater.
-  ///
-  /// In ar, this message translates to:
-  /// **'لاحقًا'**
-  String get nudgeLater;
-
-  /// No description provided for @nudgeNoMore.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا تذكّرني بعد الآن'**
-  String get nudgeNoMore;
 
   /// No description provided for @shareNoMore.
   ///
@@ -3296,12 +3140,6 @@ abstract class AppLocalizations {
   /// **'{price} دج'**
   String subPay(int price);
 
-  /// No description provided for @launchTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الباقة الاحترافية مجانًا حتى 2027'**
-  String get launchTitle;
-
   /// No description provided for @launchBody.
   ///
   /// In ar, this message translates to:
@@ -3319,18 +3157,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اطلبها الآن'**
   String get launchAsk;
-
-  /// No description provided for @launchLater.
-  ///
-  /// In ar, this message translates to:
-  /// **'لاحقًا'**
-  String get launchLater;
-
-  /// No description provided for @launchOk.
-  ///
-  /// In ar, this message translates to:
-  /// **'حسنًا'**
-  String get launchOk;
 
   /// No description provided for @launchCardTitle.
   ///
@@ -3373,6 +3199,492 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تلقين مجاني هذه الفترة والقرّاء كثيرون: أنت رقم {position} في الانتظار، نحو {wait}. تابع تلاوتك، وسنكشف أخطاءك حين يأتي دورك.'**
   String lineQueueLaunch(int position, String wait);
+
+  /// No description provided for @appShortName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين'**
+  String get appShortName;
+
+  /// No description provided for @next.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get next;
+
+  /// No description provided for @introTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ القرآن بثقة، وتلقين معك كلمة بكلمة'**
+  String get introTitle;
+
+  /// No description provided for @introBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتابع تلاوتك وأنت تتلو، ويكشف أخطاءك بعد كل وقفة، ويعينك على وردك وحفظك.'**
+  String get introBody;
+
+  /// No description provided for @introFollow.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتابعك'**
+  String get introFollow;
+
+  /// No description provided for @introMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكشف أخطاءك'**
+  String get introMistakes;
+
+  /// No description provided for @introWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك وحفظك'**
+  String get introWird;
+
+  /// No description provided for @demoFollowPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الميكروفون واتلُ سورة الإخلاص:'**
+  String get demoFollowPrompt;
+
+  /// No description provided for @demoFollowReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحظة، نجهّز الاستماع…'**
+  String get demoFollowReady;
+
+  /// No description provided for @demoFollowDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت! هكذا يتابعك تلقين في المصحف كله.'**
+  String get demoFollowDone;
+
+  /// No description provided for @demoFollowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين يتابع تلاوتك'**
+  String get demoFollowTitle;
+
+  /// No description provided for @demoFollowBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ من حفظك أو من المصحف، وتضيء الكلمات كلما تلوتها. جرّب الآن!'**
+  String get demoFollowBody;
+
+  /// No description provided for @demoCantRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أستطيع التلاوة جهرًا الآن'**
+  String get demoCantRecite;
+
+  /// No description provided for @demoChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراجع تلاوتك'**
+  String get demoChecking;
+
+  /// No description provided for @demoExample.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال على خطأ، وليس من تلاوتك'**
+  String get demoExample;
+
+  /// No description provided for @demoWritten.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتوب'**
+  String get demoWritten;
+
+  /// No description provided for @demoSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تلوته'**
+  String get demoSaid;
+
+  /// No description provided for @demoMistakesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاؤك بعد كل وقفة'**
+  String get demoMistakesTitle;
+
+  /// No description provided for @demoMistakesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ آية أو مقطعًا، وعند وقفتك يراجع تلقين ما تلوته ثم يلوّن الكلمات التي أخطأت فيها: حرف أو حركة تغيّرت، أو كلمة تُركت أو زيدت. كشف الأخطاء من مزايا الخطط.'**
+  String get demoMistakesBody;
+
+  /// No description provided for @demoTajweedSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاء التجويد (طريقة نطق الحروف) لا تُكشف بعد، ونحن نعمل عليها.'**
+  String get demoTajweedSoon;
+
+  /// No description provided for @demoStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} أيام متتالية'**
+  String demoStreak(int days);
+
+  /// No description provided for @demoBestStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول مداومة: {days} يومًا'**
+  String demoBestStreak(int days);
+
+  /// No description provided for @demoWirdToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get demoWirdToday;
+
+  /// No description provided for @demoWirdPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} صفحات'**
+  String demoWirdPages(int done, int total);
+
+  /// No description provided for @demoPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة الحفظ: سورة الملك'**
+  String get demoPlan;
+
+  /// No description provided for @demoReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة اليوم'**
+  String get demoReview;
+
+  /// No description provided for @demoWirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حافظ على وردك'**
+  String get demoWirdTitle;
+
+  /// No description provided for @demoWirdBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد يومي مع تذكير، وخطط حفظ تعيد إليك مراجعاتك في وقتها، وإحصاءات ومداومة تشجعك على الاستمرار.'**
+  String get demoWirdBody;
+
+  /// No description provided for @demoWirdNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما تتلوه يُحسب في إحصاءاتك تلقائيًا.'**
+  String get demoWirdNote;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ حسابك المجاني'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك يحفظ وردك وخططك وإحصاءاتك وتقدّمك، على كل أجهزتك.'**
+  String get signUpBody;
+
+  /// No description provided for @signUpWithout.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة بلا حساب'**
+  String get signUpWithout;
+
+  /// No description provided for @signUpSharing.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاواتك تُشارك مع فريق تلقين ليتعلّم منها ويتابع التلاوة بدقة أكبر. يمكنك إيقاف ذلك في أي وقت من الإعدادات.'**
+  String get signUpSharing;
+
+  /// No description provided for @signUpTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالمتابعة، أنت توافق على'**
+  String get signUpTerms;
+
+  /// No description provided for @signUpTermsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام وسياسة الخصوصية'**
+  String get signUpTermsLink;
+
+  /// No description provided for @termsAndPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والخصوصية'**
+  String get termsAndPrivacy;
+
+  /// No description provided for @mushafTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المصحف'**
+  String get mushafTitle;
+
+  /// No description provided for @mushafBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر حجم الخط الذي يريح عينيك في التلاوة.'**
+  String get mushafBody;
+
+  /// No description provided for @mushafStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بسورة الفاتحة'**
+  String get mushafStart;
+
+  /// No description provided for @mushafWarsh.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف ورش'**
+  String get mushafWarsh;
+
+  /// No description provided for @mushafFont.
+  ///
+  /// In ar, this message translates to:
+  /// **'بخط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف'**
+  String get mushafFont;
+
+  /// No description provided for @mushafPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} صفحة'**
+  String mushafPages(int pages);
+
+  /// No description provided for @settingAskNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال قبل تلاوة جديدة'**
+  String get settingAskNew;
+
+  /// No description provided for @settingAskNewHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل أن تمسح التلاوةُ الجديدة نتيجةَ السابقة'**
+  String get settingAskNewHelp;
+
+  /// No description provided for @settingAiNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه الذكاء الاصطناعي'**
+  String get settingAiNote;
+
+  /// No description provided for @settingAiNoteHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يذكّرك بأن كشف الأخطاء بالذكاء الاصطناعي قد يخطئ'**
+  String get settingAiNoteHelp;
+
+  /// No description provided for @settingListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستماع'**
+  String get settingListening;
+
+  /// No description provided for @settingSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة التلاوة'**
+  String get settingSpeed;
+
+  /// No description provided for @sectionQuranLook.
+  ///
+  /// In ar, this message translates to:
+  /// **'مظهر القرآن'**
+  String get sectionQuranLook;
+
+  /// No description provided for @settingMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف وحجم الخط'**
+  String get settingMushaf;
+
+  /// No description provided for @settingHideHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر كل كلمة حين تتلوها'**
+  String get settingHideHelp;
+
+  /// No description provided for @sectionNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get sectionNotifications;
+
+  /// No description provided for @settingRemindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير يومي بوردك'**
+  String get settingRemindHelp;
+
+  /// No description provided for @settingRemindSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتضبط تذكير وردك'**
+  String get settingRemindSignIn;
+
+  /// No description provided for @sectionDownloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيلات'**
+  String get sectionDownloads;
+
+  /// No description provided for @settingAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوات القرّاء على هاتفك'**
+  String get settingAudio;
+
+  /// No description provided for @settingAudioSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} ميغابايت'**
+  String settingAudioSize(String size);
+
+  /// No description provided for @settingAudioHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحفظ الآيات التي تسمعها لتُسمع بلا إنترنت'**
+  String get settingAudioHelp;
+
+  /// No description provided for @settingAudioClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get settingAudioClear;
+
+  /// No description provided for @settingAudioClearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تلاوات القرّاء؟'**
+  String get settingAudioClearTitle;
+
+  /// No description provided for @settingAudioClearBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف الآيات المحفوظة على هاتفك، وتُنزَّل من جديد حين تسمعها.'**
+  String get settingAudioClearBody;
+
+  /// No description provided for @sectionPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية'**
+  String get sectionPrivacy;
+
+  /// No description provided for @giftTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدية الإطلاق لك'**
+  String get giftTitle;
+
+  /// No description provided for @giftBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بمناسبة إطلاق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.'**
+  String get giftBody;
+
+  /// No description provided for @giftUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجانًا حتى {date}'**
+  String giftUntil(String date);
+
+  /// No description provided for @giftFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجانًا'**
+  String get giftFree;
+
+  /// No description provided for @giftMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء'**
+  String get giftMistakes;
+
+  /// No description provided for @giftVoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سماع صوتك على الكلمة التي تلمسها'**
+  String get giftVoice;
+
+  /// No description provided for @giftSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاؤك المحفوظة وإحصاءاتها'**
+  String get giftSaved;
+
+  /// No description provided for @giftPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط الحفظ والإحصاءات'**
+  String get giftPlans;
+
+  /// No description provided for @giftFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع خالص الدعاء، فريق تلقين'**
+  String get giftFrom;
+
+  /// No description provided for @giftAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبها من talqin.app/free'**
+  String get giftAsk;
+
+  /// No description provided for @giftSameAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحساب Google نفسه الذي تستعمله في التطبيق، ثم عد إلى هنا.'**
+  String get giftSameAccount;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get profileTitle;
+
+  /// No description provided for @aboutTalqin.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن تلقين'**
+  String get aboutTalqin;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك التطبيق'**
+  String get shareApp;
+
+  /// No description provided for @shareAppText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين: اتلُ القرآن، وتلقين يتابعك كلمة بكلمة ويكشف أخطاءك. {link}'**
+  String shareAppText(String link);
+
+  /// No description provided for @rateApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم التطبيق'**
+  String get rateApp;
+
+  /// No description provided for @rateAppHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'على Google Play'**
+  String get rateAppHelp;
+
+  /// No description provided for @joinedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضممت في {date}'**
+  String joinedOn(String date);
+
+  /// No description provided for @socialSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحتنا على {name} قريبًا'**
+  String socialSoon(String name);
 }
 
 class _AppLocalizationsDelegate
