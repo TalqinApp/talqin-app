@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/mushafs.dart';
 import '../../data/reciters.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/haptics.dart';
@@ -195,7 +196,7 @@ class _QuranLook extends StatelessWidget {
       SettingRow(
         icon: Icons.menu_book_rounded,
         title: t.settingMushaf,
-        subtitle: t.mushafWarsh,
+        subtitle: s.mushafs.chosen == MushafKind.maarifah ? t.mushafMaarifah : t.mushafWarsh,
         onTap: () => context.push('/settings/mushaf'),
       ),
       SwitchRow(
@@ -475,7 +476,7 @@ class MushafSettingsScreen extends StatelessWidget {
         appBar: AppBar(title: Text(t.settingMushaf)),
         body: ListView(
           padding: EdgeInsets.fromLTRB(18, 14, 18, 28 + MediaQuery.paddingOf(context).bottom),
-          children: const [MushafLook()],
+          children: const [MushafLook(downloads: true)],
         ),
       ),
     );

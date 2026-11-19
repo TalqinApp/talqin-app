@@ -1,0 +1,391 @@
+// One page of the page-image Mushaf (mushafs.dart), in the Quran page's list as the font Mushaf's pages are: the
+// scanned page scaled to the width, and one painter over it for what the font page colours, from every word's box
+// (WordBoxes, in the image's pixels): the marker on the word's box (at once, no glide), the light box behind its ayah
+// line by line, a mistake's tint over the word's ink, a hidden word covered with the paper's white (a line where it
+// is), an extra word's "+". Tints multiply with the page, so the ink and the tajweed colours stay as printed. The page
+// stays white in the dark theme (its colours are the light theme's). Taps find the word under the finger by its box;
+// the marker is kept in view as on the font page.
+import 'dart:io' show File;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:path_drawing/path_drawing.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+
+import '../../data/library.dart';
+import '../../data/mushafs.dart';
+import '../../data/settings.dart';
+import '../../services.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import 'mushaf_page.dart';
+
+/// The page's image: from the phone (downloaded the first time), or for the tests anything of its size.
+typedef PageImageBuilder = Widget Function(BuildContext context, int page);
+
+class ImageMushafPage extends StatefulWidget {
+  final QuranIndex index;
+  final WordBoxes boxes;
+  final int page;
+  final PageLook look;
+  final ValueListenable<Marker> marker;
+  final bool waiting; // before anything is heard: the word to say lit (the reader chose it), else nothing lit
+  final bool follows; // the page the reciter is on: the marker is kept in view
+  final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
+  final String pageLabel;
+  final void Function(int word) onWord; // a word tapped
+  final void Function(Extra extra) onExtra;
+  final void Function(int word)? onHold; // a word held (an ayah's number: its last word)
+  final VoidCallback? onTap; // a tap beside the words
+  final PageImageBuilder? image; // null: the downloaded page
+
+  const ImageMushafPage({
+    super.key,
+    required this.index,
+    required this.boxes,
+    required this.page,
+    required this.look,
+    required this.marker,
+    this.waiting = true,
+    required this.follows,
+    this.mayScroll,
+    required this.pageLabel,
+    required this.onWord,
+    required this.onExtra,
+    this.onHold,
+    this.onTap,
+    this.image,
+  });
+
+  @override
+  State<ImageMushafPage> createState() => _ImageMushafPageState();
+}
+
+class _ImageMushafPageState extends State<ImageMushafPage> {
+  final _pageKey = GlobalKey();
+  Rect? _aimed; // where the list was last kept in view for
+
+  static const _pad = EdgeInsets.fromLTRB(10, 12, 10, 0);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.marker.addListener(_onMarker);
+  }
+
+  @override
+  void didUpdateWidget(ImageMushafPage old) {
+    super.didUpdateWidget(old);
+    if (old.marker != widget.marker) {
+      old.marker.removeListener(_onMarker);
+      widget.marker.addListener(_onMarker);
+    }
+    if (widget.follows != old.follows || widget.waiting != old.waiting) {
+      _aimed = null;
+      SchedulerBinding.instance.addPostFrameCallback((_) => _keep());
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.marker.removeListener(_onMarker);
+    super.dispose();
+  }
+
+  void _onMarker() {
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      _keep();
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _keep());
+    }
+  }
+
+  /// The marker kept in view (nothing lit yet: the word the page opened at), once each time it moves.
+  void _keep() {
+    if (!mounted || !widget.follows || !(widget.mayScroll?.call() ?? true)) return;
+    final m = widget.marker.value;
+    final w = litWord(m, widget.look, widget.index, waiting: widget.waiting) ?? markerWord(m, widget.look.mode);
+    final page = _pageKey.currentContext?.findRenderObject();
+    if (w == null || w < 0 || w >= widget.index.length || !widget.boxes.has(w)) return;
+    if (page is! RenderBox || !page.hasSize) return;
+    if (widget.index.pageOf(w) != widget.page) return;
+    final scale = page.size.width / widget.boxes.width;
+    final r = _scaled(widget.boxes.tap(w), scale);
+    if (r == _aimed) return;
+    _aimed = r;
+    keepInView(context, page, r, _pad.top);
+  }
+
+  static Rect _scaled(Rect r, double s) => Rect.fromLTRB(r.left * s, r.top * s, r.right * s, r.bottom * s);
+
+  /// The word whose box holds [at] (in the image's pixels), else null.
+  int? _wordAt(Offset at) {
+    for (final w in widget.boxes.pageWords[widget.page - 1]) {
+      if (widget.boxes.tap(w).contains(at)) return w;
+    }
+    return null;
+  }
+
+  /// Between two words of a line, on an ayah's number: that ayah's last word (the word just before it, on its right).
+  int? _ayahEndAt(Offset at) {
+    final b = widget.boxes, q = widget.index.q;
+    int? best;
+    for (final w in b.pageWords[widget.page - 1]) {
+      final r = b.tap(w);
+      if (at.dy < r.top || at.dy > r.bottom || r.left < at.dx) continue;
+      if (best == null || r.left < b.tap(best).left) best = w;
+    }
+    if (best == null) return null;
+    final last = best + 1 >= q.length || q.ayah[best + 1] != q.ayah[best] || q.sura[best + 1] != q.sura[best];
+    return last ? best : null;
+  }
+
+  Extra? _extraAt(Offset at) {
+    if (widget.look.mode != Mode.memorize) return null;
+    for (final x in widget.look.extras) {
+      final c = _plusAt(x.after);
+      if (c != null && (c - at).distance <= _plusR * 1.6) return x;
+    }
+    return null;
+  }
+
+  /// Where an extra word's "+" is drawn: after the word (on its left), on its line (image pixels).
+  Offset? _plusAt(int w) {
+    if (w < 0 || w >= widget.index.length || !widget.boxes.has(w) || widget.index.pageOf(w) != widget.page) return null;
+    final r = widget.boxes.tap(w);
+    return Offset(r.left, r.center.dy);
+  }
+
+  static const _plusR = 20.0; // image pixels
+
+  @override
+  Widget build(BuildContext context) {
+    final image = widget.image ?? (context, p) => _DownloadedPage(page: p);
+    SchedulerBinding.instance.addPostFrameCallback((_) => _keep()); // after this frame's layout
+    return Padding(
+      padding: _pad,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        RepaintBoundary(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white, // the page's paper, in the dark theme too
+              borderRadius: BorderRadius.circular(6),
+              boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
+            ),
+            child: AspectRatio(
+              key: _pageKey,
+              aspectRatio: widget.boxes.width / widget.boxes.height,
+              child: LayoutBuilder(builder: (context, box) {
+                final scale = box.maxWidth / widget.boxes.width;
+                Offset inImage(Offset local) => local / scale;
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) {
+                    final at = inImage(d.localPosition);
+                    final x = _extraAt(at);
+                    if (x != null) return widget.onExtra(x);
+                    final w = _wordAt(at);
+                    if (w != null) return widget.onWord(w);
+                    widget.onTap?.call();
+                  },
+                  onLongPressStart: (d) {
+                    final at = inImage(d.localPosition);
+                    final w = _wordAt(at) ?? _ayahEndAt(at);
+                    if (w != null) widget.onHold?.call(w);
+                  },
+                  // the image and the tints in one layer: the tints multiply with the page
+                  child: CustomPaint(
+                    foregroundPainter: _Marks(this, scale, widget.marker),
+                    child: SizedBox.expand(child: image(context, widget.page)),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
+        PageEnd(widget.pageLabel),
+      ]),
+    );
+  }
+}
+
+/// What the font page colours, over the image: the hidden words covered, the ayah's box, the mistakes, the marker,
+/// the extra words. Painted again as the marker moves (nothing is built for it).
+class _Marks extends CustomPainter {
+  final _ImageMushafPageState s;
+  final double scale;
+  final ValueListenable<Marker> marker;
+  _Marks(this.s, this.scale, this.marker) : super(repaint: marker);
+
+  static const c = TalqinColors.light; // the page is white in both themes
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = s.widget, b = w.boxes, look = w.look, q = w.index.q;
+    final words = b.pageWords[w.page - 1];
+    final m = marker.value;
+    final at = litWord(m, look, w.index, waiting: w.waiting);
+    final before = look.hidden ? shownBefore(m, playing: look.playing) : null;
+    Rect px(Rect r) => _ImageMushafPageState._scaled(r, scale);
+    final multiply = Paint()..blendMode = BlendMode.multiply;
+
+    // the hidden words: covered with the paper, a line where each is (peeked at: shown, ringed)
+    if (look.hidden) {
+      final paper = Paint()..color = Colors.white;
+      final line = Paint()
+        ..color = c.hiddenLine
+        ..strokeWidth = 2 * scale.clamp(0.6, 2.0);
+      for (final x in words) {
+        if (!look.hides(x, q.ayah[x], before)) continue;
+        final ink = px(b.ink(x));
+        if (look.revealed.contains(x)) {
+          canvas.drawRRect(RRect.fromRectAndRadius(ink.inflate(3), const Radius.circular(4)),
+              Paint()
+                ..color = c.line
+                ..style = PaintingStyle.stroke);
+          continue;
+        }
+        canvas.drawRect(px(b.tap(x).expandToInclude(b.ink(x)).inflate(2)), paper); // its marks over the line too
+        if (x != at) canvas.drawLine(Offset(ink.left, ink.bottom - 2), Offset(ink.right, ink.bottom - 2), line);
+      }
+    }
+    // the marker's ayah: one box per line it is on in this page, from its first word's edge to its last's
+    if (at != null && b.has(at) && w.index.pageOf(at) == w.page) {
+      final lines = <int, Rect>{};
+      for (final x in words) {
+        if (q.sura[x] != q.sura[at] || q.ayah[x] != q.ayah[at]) continue;
+        final r = px(b.tap(x));
+        lines[b.line[x]] = lines[b.line[x]]?.expandToInclude(r) ?? r;
+      }
+      for (final r in lines.values) {
+        canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(8 * scale)), multiply..color = c.ayahBox);
+      }
+    }
+    // the mistakes (reciting from memory): the word's ink tinted, and ringed
+    if (look.mode == Mode.memorize) {
+      for (final x in words) {
+        final v = look.verdicts[x];
+        if (v == null || v.v == Verdict.ok) continue;
+        final (fill, ring) = switch (v.v) {
+          Verdict.tashkeel => (c.tashkeelBg, c.tashkeelRing),
+          Verdict.letter => (c.letterBg, c.letterRing),
+          Verdict.missing => (c.missingBg, c.missingLine),
+          _ => (c.unsureBg, c.unsureLine),
+        };
+        final r = RRect.fromRectAndRadius(px(b.ink(x)).inflate(5 * scale + 2), Radius.circular(6 * scale + 2));
+        canvas.drawRRect(r, multiply..color = fill);
+        canvas.drawRRect(r,
+            Paint()
+              ..color = ring
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4
+              ..blendMode = BlendMode.multiply);
+      }
+    }
+    // the marker, on the word's box (a dashed outline for a guess)
+    if (at != null && b.has(at) && w.index.pageOf(at) == w.page) {
+      final (color, dash) = markerColors(m, look, at, q.ayah[at], before, c);
+      final r = RRect.fromRectAndRadius(px(b.tap(at)).deflate(1), Radius.circular(6 * scale + 2));
+      canvas.drawRRect(r, multiply..color = color);
+      if (dash != null) {
+        canvas.drawPath(
+            dashPath(Path()..addRRect(r.deflate(0.5)), dashArray: CircularIntervalList([4.0, 3.0])),
+            Paint()
+              ..color = dash
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2);
+      }
+    }
+    // an extra word: a "+" after the word it follows
+    if (look.mode == Mode.memorize) {
+      for (final x in look.extras) {
+        final p = s._plusAt(x.after);
+        if (p == null) continue;
+        final o = p * scale, r = _ImageMushafPageState._plusR * scale;
+        canvas.drawCircle(o, r, Paint()..color = c.extra);
+        final bar = Paint()
+          ..color = Colors.white
+          ..strokeWidth = r * 0.28
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(o.translate(-r * 0.5, 0), o.translate(r * 0.5, 0), bar);
+        canvas.drawLine(o.translate(0, -r * 0.5), o.translate(0, r * 0.5), bar);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Marks old) => true; // the page's look changed (a new frame of the list)
+}
+
+/// The page's image from the phone: there already, at once; else downloaded (a placeholder of the page's size
+/// meanwhile, and a retry if it fails). The pages before and after are made ready too. In a browser, from its address
+/// (the browser keeps it).
+class _DownloadedPage extends StatefulWidget {
+  final int page;
+  const _DownloadedPage({required this.page});
+
+  @override
+  State<_DownloadedPage> createState() => _DownloadedPageState();
+}
+
+class _DownloadedPageState extends State<_DownloadedPage> {
+  late final MushafImages images = context.talqin.mushafs.images;
+  Future<File>? _file;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) return;
+    final pages = context.talqin.library.index!.pageCount;
+    _load();
+    images.warm(widget.page + 1, pages);
+    images.warm(widget.page - 1, pages);
+  }
+
+  void _load() {
+    final kept = images.kept(widget.page);
+    _file = kept != null ? Future.value(kept) : images.page(widget.page);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return Image.network(maarifahPage(widget.page),
+          fit: BoxFit.fill,
+          webHtmlElementStrategy: WebHtmlElementStrategy.fallback, // without CORS on the images' server: as an <img>
+          loadingBuilder: (context, child, progress) => progress == null ? child : const _Waiting(),
+          errorBuilder: (context, e, _) => const _Waiting(failed: true));
+    }
+    final kept = images.kept(widget.page);
+    if (kept != null) return Image.file(kept, fit: BoxFit.fill, gaplessPlayback: true);
+    return FutureBuilder<File>(
+      future: _file,
+      builder: (context, got) {
+        if (got.hasError) {
+          return _Waiting(failed: true, onRetry: () => setState(_load));
+        }
+        final f = got.data;
+        return f == null ? const _Waiting() : Image.file(f, fit: BoxFit.fill, gaplessPlayback: true);
+      },
+    );
+  }
+}
+
+/// The page while its image comes: blank paper with a dot (or, failed, a way to try again).
+class _Waiting extends StatelessWidget {
+  final bool failed;
+  final VoidCallback? onRetry;
+  const _Waiting({this.failed = false, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: failed
+            ? IconButton(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, color: Palette.gray500),
+                tooltip: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+              )
+            : const LoadingDot(size: 10),
+      );
+}

@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../data/library.dart';
+import '../../data/mushafs.dart';
 import '../../data/settings.dart';
 import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
@@ -27,6 +28,7 @@ import '../ayah_sheet.dart';
 import '../bookmarks_sheet.dart';
 import '../errors.dart';
 import '../mistakes_soon.dart';
+import '../mushaf/image_page.dart';
 import '../mushaf/mushaf_page.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
@@ -105,6 +107,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       s.settings.addListener(_onSettings);
       s.library.addListener(_setUp);
+      s.mushafs.addListener(_onMushaf);
       _setUp();
     });
   }
@@ -140,6 +143,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     s.settings.removeListener(_onSettings);
     s.library.removeListener(_setUp);
+    s.mushafs.removeListener(_onMushaf);
     if (_ready) {
       _savePlace();
       r.removeListener(_onChange);
@@ -178,6 +182,13 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _aiNoteCheck();
     if (!s.settings.hideText) _revealed.clear(); // hidden again later: a new test
     setState(() {});
+  }
+
+  /// Another Mushaf (its pages differ a little): the list built again around where the reader was, in its pages.
+  void _onMushaf() {
+    if (!mounted || !_ready) return;
+    final w = _lastPlace ?? index.pageFirst[(_inView ?? _anchor).clamp(1, index.pageCount) - 1];
+    setState(() => _reanchor(index.pageOf(w)));
   }
 
   @override
@@ -760,8 +771,30 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       readLast: _readLast,
     );
     final follows = s.player.active ? _playPage : _followPage;
+    final boxes = s.mushafs.current == MushafKind.maarifah ? s.mushafs.boxes : null; // the page images
     Widget page(int p) {
       final first = index.pageFirst[p - 1];
+      final label = '${t.pageN(p)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}';
+      if (boxes != null) {
+        return KeyedSubtree(
+          key: _pageKeys[p] ??= GlobalKey(),
+          child: ImageMushafPage(
+            index: index,
+            boxes: boxes,
+            page: p,
+            look: look,
+            marker: s.player.active ? _played : r.marker,
+            waiting: s.player.active || _chosen,
+            follows: p == follows,
+            mayScroll: _mayScroll,
+            pageLabel: label,
+            onWord: _onWord,
+            onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
+            onHold: _onHold,
+            onTap: _toggleBars,
+          ),
+        );
+      }
       return KeyedSubtree(
         key: _pageKeys[p] ??= GlobalKey(),
         child: MushafPage(
@@ -774,7 +807,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           follows: p == follows,
           mayScroll: _mayScroll,
           surahTitle: (sura) => t.surahName(context.surahName(sura)),
-          pageLabel: '${t.pageN(p)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}',
+          pageLabel: label,
           onWord: _onWord,
           onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
           onHold: _onHold,

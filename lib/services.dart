@@ -14,6 +14,7 @@ import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/bookmarks.dart';
 import 'data/library.dart';
+import 'data/mushafs.dart';
 import 'data/plans.dart';
 import 'data/devices.dart';
 import 'data/reciters.dart';
@@ -48,12 +49,14 @@ class Services {
   final DeviceReport devices; // this device and how it follows, for the statistics
   final Bookmarks bookmarks; // the ayahs and pages the reader marked
   final Subscription subscription; // the reader's plan: what it opens, how much checking is left
+  final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
   String? _phone;
   String _features = '';
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
-      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.subscription)
+      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.subscription,
+      this.mushafs)
       : player = ReciterPlayer(audio, settings) {
     // checking mistakes: who recites (their sign-in, this app, this phone for the trial), and what it used
     recitation.whoAmI = () async {
@@ -154,7 +157,8 @@ class Services {
         allowed: (feature) => !subscription.known || subscription.has(feature));
     final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
     return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
-        copy, recordings, devices, bookmarks, subscription);
+        copy, recordings, devices, bookmarks, subscription,
+        Mushafs(settings, library, images: MushafImages(dir: sub('mushaf'))));
   }
 
   static Future<Services> create() async {

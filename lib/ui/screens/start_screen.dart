@@ -169,7 +169,7 @@ class _SurahRow extends StatelessWidget {
     final index = context.talqin.library.index!;
     final arabic = index.surahName(sura);
     final name = context.surahName(sura);
-    final page = index.pageJuz(sura, 1).$1;
+    final page = index.pageOf(index.firstWord(sura, 1)!); // the Mushaf being read's page
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,

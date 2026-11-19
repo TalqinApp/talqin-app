@@ -198,7 +198,7 @@ class _Ayahs {
   int coverable = 0;
 
   static final _made = Expando<_Ayahs>();
-  static _Ayahs of(QuranIndex index) => _made[index] ??= _Ayahs._(index);
+  static _Ayahs of(QuranIndex index) => _made[index.pages] ??= _Ayahs._(index); // per Mushaf: its own pages
 
   _Ayahs._(QuranIndex index)
       : id = Int32List(index.length),

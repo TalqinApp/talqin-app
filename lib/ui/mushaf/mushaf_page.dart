@@ -64,6 +64,47 @@ int? markerWord(Marker m, Mode mode) =>
 /// to the word being read). Not the marker's guess ahead.
 int? shownBefore(Marker m, {bool playing = false}) => m.current == null ? null : m.current! + 1 + (playing ? 1 : 0);
 
+/// The word lit: the marker's (markerWord), not before anything is heard unless [waiting] (the reader chose it), and
+/// never a word of the basmala.
+int? litWord(Marker m, PageLook look, QuranIndex index, {required bool waiting}) {
+  if (m.before && m.next == null && !waiting) return null;
+  final at = markerWord(m, look.mode);
+  if (at == null || at < 0 || at >= index.length || index.q.ayah[at] == 0) return null;
+  return at;
+}
+
+/// The marker box's look on word [w] of ayah [ayah] (lookOf on the web page): its colour, and a dashed outline for a
+/// guess; [before]: the text hidden, the words before it show (shownBefore).
+(Color, Color?) markerColors(Marker m, PageLook look, int w, int ayah, int? before, TalqinColors c) {
+  if (look.mode != Mode.memorize) return m.next != null ? (c.markerSoft, c.markerLine) : (c.marker, null);
+  return (look.hides(w, ayah, before) ? c.marker : c.markerSoft, null); // waiting on a hidden word: the stronger
+}
+
+/// Keeps the marker (rectangle [r] on [page], whose content starts [top] below its edge) in view, by moving the list
+/// [context] is in: while it is on the page's first part, the page's top at the top of the screen (a page just begun
+/// is placed there); further down, when it leaves the middle of the screen, back to a little above the middle.
+void keepInView(BuildContext context, RenderBox page, Rect r, double top) {
+  if (!page.attached) return;
+  final viewport = RenderAbstractViewport.maybeOf(page);
+  final scrollable = Scrollable.maybeOf(context);
+  if (viewport == null || scrollable == null) return;
+  final pos = scrollable.position;
+  if (pos.isScrollingNotifier.value) return; // the reader is scrolling (or it is moving there already)
+  final h = pos.viewportDimension;
+  final double target;
+  if (r.bottom + top <= 0.75 * h) {
+    target = viewport.getOffsetToReveal(page, 0).offset - top; // the page's top at the top
+  } else {
+    final at = viewport.getOffsetToReveal(page, 0, rect: r).offset; // the list's offset with the marker at the top
+    final above = at - pos.pixels;
+    if (above >= 0.15 * h && above + r.height <= 0.75 * h) return;
+    target = at - h * 0.38;
+  }
+  final to = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
+  if ((to - pos.pixels).abs() < 4) return;
+  pos.animateTo(to, duration: const Duration(milliseconds: 400), curve: Curves.easeInOutCubic);
+}
+
 /// Where the marker box is, and how it looks: the painter listens to it. With the box behind its ayah.
 class _MarkerBox extends ChangeNotifier {
   Rect? rect;
@@ -199,15 +240,7 @@ class _MushafPageState extends State<MushafPage> {
     super.dispose();
   }
 
-  /// The word lit: the marker's (markerWord), not before anything is heard unless [MushafPage.waiting], and never a
-  /// word of the basmala.
-  int? _litWord() {
-    final m = widget.marker.value;
-    if (m.before && m.next == null && !widget.waiting) return null;
-    final at = markerWord(m, widget.look.mode);
-    if (at == null || at < 0 || at >= widget.index.length || widget.index.q.ayah[at] == 0) return null;
-    return at;
-  }
+  int? _litWord() => litWord(widget.marker.value, widget.look, widget.index, waiting: widget.waiting);
 
   void _onMarker() {
     final phase = SchedulerBinding.instance.schedulerPhase;
@@ -254,16 +287,8 @@ class _MushafPageState extends State<MushafPage> {
     return null;
   }
 
-  /// The marker box's look on the word it is on (lookOf on the web page).
-  (Color, Color?) _look(int w, TalqinColors c) {
-    final look = widget.look;
-    if (look.mode != Mode.memorize) {
-      final guess = widget.marker.value.next != null;
-      return guess ? (c.markerSoft, c.markerLine) : (c.marker, null);
-    }
-    final waiting = look.hides(w, widget.index.q.ayah[w], _before);
-    return (waiting ? c.marker : c.markerSoft, null); // waiting on a hidden word: the stronger colour
-  }
+  (Color, Color?) _look(int w, TalqinColors c) =>
+      markerColors(widget.marker.value, widget.look, w, widget.index.q.ayah[w], _before, c);
 
   void _paintMarker() {
     if (!mounted) return;
@@ -347,25 +372,7 @@ class _MushafPageState extends State<MushafPage> {
   void _keepInView(Rect r) {
     if (!widget.follows || !(widget.mayScroll?.call() ?? true)) return;
     final page = _stackKey.currentContext?.findRenderObject();
-    if (page is! RenderBox || !page.attached) return;
-    final viewport = RenderAbstractViewport.maybeOf(page);
-    final scrollable = Scrollable.maybeOf(context);
-    if (viewport == null || scrollable == null) return;
-    final pos = scrollable.position;
-    if (pos.isScrollingNotifier.value) return; // the reader is scrolling (or it is moving there already)
-    final h = pos.viewportDimension;
-    final double target;
-    if (r.bottom + _pad.top <= 0.75 * h) {
-      target = viewport.getOffsetToReveal(page, 0).offset - _pad.top; // the page's top at the top
-    } else {
-      final at = viewport.getOffsetToReveal(page, 0, rect: r).offset; // the list's offset with the marker at the top
-      final top = at - pos.pixels;
-      if (top >= 0.15 * h && top + r.height <= 0.75 * h) return;
-      target = at - h * 0.38;
-    }
-    final to = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
-    if ((to - pos.pixels).abs() < 4) return;
-    pos.animateTo(to, duration: const Duration(milliseconds: 400), curve: Curves.easeInOutCubic);
+    if (page is RenderBox) keepInView(context, page, r, _pad.top);
   }
 
   static const _pad = EdgeInsets.fromLTRB(18, 14, 18, 0);
@@ -459,24 +466,7 @@ class _MushafPageState extends State<MushafPage> {
           Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _MarkerPainter(_box)))),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
         ]),
-        // the page's end: its number and juz between two lines, the next page under it
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 18, 4, 6),
-          child: Row(children: [
-            Expanded(child: Divider(color: c.line, thickness: 1)),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: c.line),
-              ),
-              child: Text(widget.pageLabel, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w700)),
-            ),
-            Expanded(child: Divider(color: c.line, thickness: 1)),
-          ]),
-        ),
+        PageEnd(widget.pageLabel),
       ]),
     );
   }
@@ -520,5 +510,33 @@ class _MushafPageState extends State<MushafPage> {
       };
     }
     return Run(text, TextStyle(color: c.quranText), word: w); // said: its verdict comes at the pause
+  }
+}
+
+/// A page's end: its number and juz between two lines, the next page under it.
+class PageEnd extends StatelessWidget {
+  final String label;
+  const PageEnd(this.label, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 6),
+      child: Row(children: [
+        Expanded(child: Divider(color: c.line, thickness: 1)),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: c.card,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: c.line),
+          ),
+          child: Text(label, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w700)),
+        ),
+        Expanded(child: Divider(color: c.line, thickness: 1)),
+      ]),
+    );
   }
 }

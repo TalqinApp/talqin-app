@@ -3733,6 +3733,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أخفِ النص بزرّ «إخفاء» واتلُ من حفظك: تظهر كل كلمة حين تتلوها، فتعرف أين أنت دون أن ترى ما بعدها.'**
   String get demoHideBody;
+
+  /// No description provided for @mushafMaarifah.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف دار المعرفة المجوّد'**
+  String get mushafMaarifah;
+
+  /// No description provided for @mushafMaarifahHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحاته المصوّرة بألوان التجويد، برواية ورش. تُنزَّل كل صفحة حين تقرؤها.'**
+  String get mushafMaarifahHelp;
+
+  /// No description provided for @mushafDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف على هاتفك'**
+  String get mushafDownload;
+
+  /// No description provided for @mushafDownloadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل الكل'**
+  String get mushafDownloadAll;
+
+  /// No description provided for @mushafDownloadStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get mushafDownloadStop;
+
+  /// No description provided for @mushafDownloadHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل صفحاته كلها (نحو 150 ميغابايت) لتقرأه بلا إنترنت.'**
+  String get mushafDownloadHelp;
+
+  /// No description provided for @mushafDownloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُنزَّل: {done} من {total} صفحة'**
+  String mushafDownloading(int done, int total);
+
+  /// No description provided for @mushafOnPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} صفحة'**
+  String mushafOnPhone(int done, int total);
+
+  /// No description provided for @mushafDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقّف التنزيل. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.'**
+  String get mushafDownloadFailed;
 }
 
 class _AppLocalizationsDelegate

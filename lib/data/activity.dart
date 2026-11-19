@@ -99,12 +99,12 @@ class Activity extends ChangeNotifier {
   List<Session> _sessions = const [];
   Future<void> _loading = Future.value();
   int _version = 0; // goes up with every change, for the statistics worked out from them
-  (int, String, QuranIndex, String)? _statsOf;
+  (int, String, PageMap, String)? _statsOf; // the Mushaf's pages (its text, and the Mushaf being read)
   Stats? _stats;
   int _list = 0; // goes up when [_sessions] is another list (another account, read from the phone), not just grown
   Tally? _tally; // [_sessions] added up, for _tallyOf's list, Mushaf text and riwayah
-  (int, QuranIndex, String)? _tallyOf;
-  (int, QuranIndex, String)? _making; // ...being added up in the background
+  (int, PageMap, String)? _tallyOf;
+  (int, PageMap, String)? _making; // ...being added up in the background
 
   /// Up to this many words recited in all, a history is added up at once (a few tens of milliseconds on a slow
   /// phone); a longer one in the background, its statistics empty for that moment.
@@ -128,7 +128,7 @@ class Activity extends ChangeNotifier {
   /// Empty while a long history is being added up in the background: listeners are told once it is there.
   Stats stats(QuranIndex index, String riwayah, {DateTime? now}) {
     final t = now ?? DateTime.now();
-    final key = (_version, dayOf(t), index, riwayah);
+    final key = (_version, dayOf(t), index.pages, riwayah);
     if (_stats == null || _statsOf != key) {
       _stats = _tallyFor(index, riwayah)?.stats(t) ?? Stats.of(const [], index, riwayah, t);
       _statsOf = key;
@@ -141,7 +141,7 @@ class Activity extends ChangeNotifier {
 
   /// The recitations added up, the new ones too; null while a long history is added up in the background.
   Tally? _tallyFor(QuranIndex index, String riwayah) {
-    final key = (_list, index, riwayah);
+    final key = (_list, index.pages, riwayah);
     final t = _tally;
     if (t != null && _tallyOf == key) return t..catchUp(_sessions);
     if (_making == key) return null;
@@ -160,7 +160,7 @@ class Activity extends ChangeNotifier {
     return null;
   }
 
-  Future<void> _make((int, QuranIndex, String) key, QuranIndex index, String riwayah) async {
+  Future<void> _make((int, PageMap, String) key, QuranIndex index, String riwayah) async {
     _making = key;
     final list = _sessions;
     Tally t;

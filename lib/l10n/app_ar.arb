@@ -1313,5 +1313,34 @@
   "shareStop": "إيقاف",
   "shareThanks": "جزاك الله خيرًا! تلاواتك تساعد تلقين على التحسّن.",
   "demoHideTitle": "اتلُ من حفظك",
-  "demoHideBody": "أخفِ النص بزرّ «إخفاء» واتلُ من حفظك: تظهر كل كلمة حين تتلوها، فتعرف أين أنت دون أن ترى ما بعدها."
+  "demoHideBody": "أخفِ النص بزرّ «إخفاء» واتلُ من حفظك: تظهر كل كلمة حين تتلوها، فتعرف أين أنت دون أن ترى ما بعدها.",
+  "mushafMaarifah": "مصحف دار المعرفة المجوّد",
+  "mushafMaarifahHelp": "صفحاته المصوّرة بألوان التجويد، برواية ورش. تُنزَّل كل صفحة حين تقرؤها.",
+  "mushafDownload": "المصحف على هاتفك",
+  "mushafDownloadAll": "تنزيل الكل",
+  "mushafDownloadStop": "إيقاف",
+  "mushafDownloadHelp": "نزّل صفحاته كلها (نحو 150 ميغابايت) لتقرأه بلا إنترنت.",
+  "mushafDownloading": "يُنزَّل: {done} من {total} صفحة",
+  "@mushafDownloading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafOnPhone": "{done} من {total} صفحة",
+  "@mushafOnPhone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafDownloadFailed": "توقّف التنزيل. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة."
 }

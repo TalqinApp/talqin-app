@@ -41,6 +41,10 @@ class Settings extends ChangeNotifier {
   set quranSize(double v) => _set('quranSize', v.clamp(minQuranSize, maxQuranSize));
   static const double minQuranSize = 18, maxQuranSize = 44;
 
+  /// The Mushaf to read in (mushafs.dart's MushafKind): the font one unless the reader chose another.
+  String get mushaf => _p.getString('mushaf') ?? 'font';
+  set mushaf(String v) => _set('mushaf', v);
+
   /// The first-run steps were done (welcome_screen.dart): the app then opens on its home.
   bool get setupDone => _p.getBool('setupDone') ?? false;
   set setupDone(bool v) => _set('setupDone', v);

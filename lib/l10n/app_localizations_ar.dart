@@ -2294,4 +2294,38 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get demoHideBody =>
       'أخفِ النص بزرّ «إخفاء» واتلُ من حفظك: تظهر كل كلمة حين تتلوها، فتعرف أين أنت دون أن ترى ما بعدها.';
+
+  @override
+  String get mushafMaarifah => 'مصحف دار المعرفة المجوّد';
+
+  @override
+  String get mushafMaarifahHelp =>
+      'صفحاته المصوّرة بألوان التجويد، برواية ورش. تُنزَّل كل صفحة حين تقرؤها.';
+
+  @override
+  String get mushafDownload => 'المصحف على هاتفك';
+
+  @override
+  String get mushafDownloadAll => 'تنزيل الكل';
+
+  @override
+  String get mushafDownloadStop => 'إيقاف';
+
+  @override
+  String get mushafDownloadHelp =>
+      'نزّل صفحاته كلها (نحو 150 ميغابايت) لتقرأه بلا إنترنت.';
+
+  @override
+  String mushafDownloading(int done, int total) {
+    return 'يُنزَّل: $done من $total صفحة';
+  }
+
+  @override
+  String mushafOnPhone(int done, int total) {
+    return '$done من $total صفحة';
+  }
+
+  @override
+  String get mushafDownloadFailed =>
+      'توقّف التنزيل. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.';
 }

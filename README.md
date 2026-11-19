@@ -114,6 +114,19 @@ For testing on a phone:
   `lesson_text.dart`). The screen stays on only on the Quran page and in a lesson
   (`lib/ui/widgets/screen_on.dart`), not on the app's other pages. `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
+- Two Mushafs (`lib/data/mushafs.dart`): the font Mushaf (the default) and the Dar Al-Maarifah Warsh tajweed Mushaf as
+  its scanned pages, offered only in a build with `--dart-define=TALQIN_MAARIFAH=true` (until the publisher's written
+  permission). Every word's box on its page is in `assets/mushafs/maarifah/boxes.bin` (1.9 MB), made by
+  `python tool/make_maarifah_boxes.py <wordinfo.db>` from the table that came with the images (not shipped): it stops
+  unless every ayah word has a box with the same text (72:16's «وَأَن لَّوِ», one word in the app, gets both boxes
+  joined). The pages (page001.webp ... page604.webp, 1260 x 1929) are downloaded from `maarifahImages` when read and
+  kept on the phone, the pages around made ready too, or all at once from the settings (about 150 MB); in a browser,
+  from their address (the images' server needs CORS for web.talqin.app, as the reciters' audio). The Mushaf being read
+  decides the pages everywhere (`QuranIndex.usePages`: its pages differ from the font Mushaf's on 58 ayat).
+  `lib/ui/mushaf/image_page.dart` draws a page as `mushaf_page.dart` draws the font one: the marker on the word's box,
+  the ayah's box line by line, a mistake's tint over the word's ink (multiplied with the page: the ink and the tajweed
+  colours stay), a hidden word covered with white and a line, an extra word's "+"; taps find the word by its box;
+  the page stays white in the dark theme (`test/maarifah_test.dart`).
 - The first run (`welcome_screen.dart`, `lib/ui/onboarding/`), step by step: welcome and the language; following
   tried for real on Al-Ikhlas (the same recitation as the Quran page, kept to the surah, let go after); reciting with
   the text hidden and mistake detection, each shown by an example played over (mistakes after each pause, not live;

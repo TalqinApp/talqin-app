@@ -1,0 +1,159 @@
+// The page-image Mushaf (mushafs.dart, image_page.dart): every word's box from assets/mushafs/maarifah/boxes.bin
+// fits the app's own text (tool/make_maarifah_boxes.py), its pages are the ones used everywhere once it is chosen, and
+// a tap on its page image finds the word under the finger.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:talqin/data/library.dart';
+import 'package:talqin/data/mushafs.dart';
+import 'package:talqin/data/settings.dart';
+import 'package:talqin/ui/mushaf/image_page.dart';
+import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/theme.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+
+void main() {
+  final index = QuranIndex(QuranData.fromJson(
+      jsonDecode(File('assets/riwayat/warsh/quran.json').readAsStringSync()) as Map<String, dynamic>));
+  final boxes = WordBoxes.parse(ByteData.sublistView(File(maarifahBoxes).readAsBytesSync()), index)!;
+  final q = index.q;
+
+  group('the boxes', () {
+    test('every ayah word has its box; the basmala words none, on their surah\'s page', () {
+      var missing = 0;
+      for (var w = 0; w < index.length; w++) {
+        if (q.ayah[w] != 0 && !boxes.has(w)) missing++;
+        if (q.ayah[w] == 0) {
+          expect(boxes.has(w), isFalse);
+          expect(boxes.pages.wordPage[w], boxes.pages.wordPage[index.firstWord(q.sura[w], 1)!]);
+        }
+      }
+      expect(missing, 0);
+      expect(boxes.pages.pageCount, 604);
+    });
+
+    test('1:1 word 1 is on page 1, its box 850-1007 x 647-756', () {
+      final w = index.firstWord(1, 1)!;
+      expect(boxes.pages.wordPage[w], 1);
+      expect(boxes.tap(w), const Rect.fromLTRB(850, 647, 1007, 756));
+      expect(boxes.ink(w), const Rect.fromLTRB(862, 667, 1003, 734));
+    });
+
+    test('72:16: «وَأَن لَّوِ», one word in the app, has both words\' boxes joined; the next word is the third', () {
+      final w = index.firstWord(72, 16)!;
+      expect((q.text[w].startsWith('وَأَن '), q.text[w].split(' ').length), (true, 2)); // its marks in the text's order
+      expect((boxes.pages.wordPage[w], boxes.line[w]), (573, 3));
+      expect(boxes.tap(w), const Rect.fromLTRB(1086, 312, 1212, 412));
+      expect(boxes.tap(w + 1), const Rect.fromLTRB(887, 312, 1086, 412)); // اِ۪سْتَقَٰمُواْ
+    });
+
+    test('its pages, once chosen, are the pages everywhere; they differ from the font Mushaf\'s on 58 ayat', () {
+      var differ = 0;
+      for (var s = 1; s <= index.surahCount; s++) {
+        for (var a = 1; a <= index.ayahCount(s); a++) {
+          final w = index.firstWord(s, a)!;
+          if (boxes.pages.wordPage[w] != index.fontPages.wordPage[w]) differ++;
+        }
+      }
+      expect(differ, 58);
+      final w = index.firstWord(2, 6)!;
+      index.usePages(boxes.pages);
+      expect(index.pageOf(w), boxes.pages.wordPage[w]);
+      expect(index.pageFirst[0], 0); // page 1 starts with Al-Fatihah's basmala
+      index.usePages(null);
+      expect(index.pageOf(w), index.fontPages.wordPage[w]);
+    });
+
+    test('boxes made for another text are not used', () {
+      final other = QuranIndex(QuranData.fromJson({
+        'surahs': [[1, 'الفاتحة', 1]],
+        'markers': <String, String>{},
+        'pages': {'1:1': [1, 1]},
+        'words': [['بِسْمِ', 1, 1]],
+        'istiadha': <String>[],
+      }));
+      expect(WordBoxes.parse(ByteData.sublistView(File(maarifahBoxes).readAsBytesSync()), other), isNull);
+    });
+  });
+
+  group('a page image', () {
+    final marker = ValueNotifier(const Marker(null, null));
+    const look = PageLook(mode: Mode.follow, verdicts: {}, said: {}, extras: [], hidden: false, basmalaHeard: false);
+
+    Future<List<String>> pagePumped(WidgetTester tester, {PageLook look = look, bool waiting = false}) async {
+      final calls = <String>[];
+      await tester.pumpWidget(MaterialApp(
+        theme: talqinTheme(Brightness.light),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ImageMushafPage(
+              index: index,
+              boxes: boxes,
+              page: 1,
+              look: look,
+              marker: marker,
+              waiting: waiting,
+              follows: false,
+              pageLabel: 'page 1',
+              onWord: (w) => calls.add('word $w'),
+              onExtra: (x) => calls.add('extra ${x.after}'),
+              onHold: (w) => calls.add('hold $w'),
+              onTap: () => calls.add('tap'),
+              image: (context, page) => const ColoredBox(color: Colors.white), // a fake page image
+            ),
+          ),
+        ),
+      ));
+      return calls;
+    }
+
+    // a point of the page image (in its pixels) on the screen
+    Offset at(WidgetTester tester, double x, double y) {
+      final page = tester.getRect(find.byType(AspectRatio));
+      final scale = page.width / boxes.width;
+      return page.topLeft + Offset(x, y) * scale;
+    }
+
+    testWidgets('a tap on a word is that word, beside the words the bars, held on an ayah\'s number its last word',
+        (tester) async {
+      final calls = await pagePumped(tester);
+      await tester.tapAt(at(tester, 930, 700));
+      await tester.tapAt(at(tester, 600, 700));
+      await tester.tapAt(at(tester, 640, 300)); // the surah's title: no word there
+      await tester.longPressAt(at(tester, 450, 700)); // between 1:1's last word and 1:2's first: 1:1's number
+      final w = index.firstWord(1, 1)!;
+      expect(calls, ['word $w', 'word ${w + 3}', 'tap', 'hold ${w + 3}']);
+    });
+
+    testWidgets('the marker on the basmala, the text hidden and a mistake: drawn, nothing breaks', (tester) async {
+      marker.value = const Marker(0, null); // Al-Fatihah's basmala: no box
+      await pagePumped(tester, waiting: true);
+      expect(tester.takeException(), isNull);
+      final w = index.firstWord(1, 1)!;
+      marker.value = Marker(w + 2, null);
+      await pagePumped(tester,
+          look: PageLook(
+              mode: Mode.memorize,
+              verdicts: {w: WordVerdict(w: w, v: Verdict.tashkeel, t0: 0, t1: 1)},
+              said: const {},
+              extras: [Extra(after: w + 1, got: 'x', t0: 0, t1: 1)],
+              hidden: true,
+              basmalaHeard: false));
+      expect(tester.takeException(), isNull);
+      final calls = await pagePumped(tester,
+          look: PageLook(
+              mode: Mode.memorize,
+              verdicts: const {},
+              said: const {},
+              extras: [Extra(after: w + 1, got: 'x', t0: 0, t1: 1)],
+              hidden: false,
+              basmalaHeard: false));
+      final second = boxes.tap(w + 1);
+      await tester.tapAt(at(tester, second.left, second.center.dy)); // its "+"
+      expect(calls, ['extra ${w + 1}']);
+    });
+  });
+}

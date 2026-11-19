@@ -2279,4 +2279,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get demoHideBody =>
       'Hide the text with the “Hide” button and recite from memory: each word shows as you say it, so you know where you are without seeing what comes next.';
+
+  @override
+  String get mushafMaarifah => 'Dar Al-Maarifah tajweed Mushaf';
+
+  @override
+  String get mushafMaarifahHelp =>
+      'Its scanned pages with the tajweed colours, in Warsh. Each page is downloaded when you read it.';
+
+  @override
+  String get mushafDownload => 'The Mushaf on your phone';
+
+  @override
+  String get mushafDownloadAll => 'Download all';
+
+  @override
+  String get mushafDownloadStop => 'Stop';
+
+  @override
+  String get mushafDownloadHelp =>
+      'Download all its pages (about 150 MB) to read it without internet.';
+
+  @override
+  String mushafDownloading(int done, int total) {
+    return 'Downloading: $done of $total pages';
+  }
+
+  @override
+  String mushafOnPhone(int done, int total) {
+    return '$done of $total pages';
+  }
+
+  @override
+  String get mushafDownloadFailed =>
+      'The download stopped. Check your internet connection, then try again.';
 }

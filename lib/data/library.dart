@@ -14,41 +14,66 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 
 import 'api.dart';
 
-/// The Mushaf text with what the screens look up: the first word of every ayah, the words of every page.
-class QuranIndex {
-  final QuranData q;
-  final Map<String, int> _first = {}; // "sura:ayah" -> its first word (ayah 0: the basmala)
-  late final Int16List wordPage; // the Mushaf page of every word
+/// Where every word is in a Mushaf's pages: the page of every word, the first and last word of every page.
+class PageMap {
+  final Int16List wordPage; // the page of every word
   late final Int32List pageFirst; // the first word of every page (index page - 1)
   late final Int32List pageLast;
   late final int pageCount;
 
-  QuranIndex(this.q) {
-    final n = q.length;
-    wordPage = Int16List(n);
+  PageMap(this.wordPage) {
     var pages = 0;
-    for (var w = 0; w < n; w++) {
-      _first.putIfAbsent('${q.sura[w]}:${q.ayah[w]}', () => w);
-      final p = pageJuz(q.sura[w], q.ayah[w]).$1;
-      wordPage[w] = p;
+    for (final p in wordPage) {
       if (p > pages) pages = p;
     }
     pageCount = pages;
     pageFirst = Int32List(pages)..fillRange(0, pages, -1);
     pageLast = Int32List(pages);
-    for (var w = 0; w < n; w++) {
+    for (var w = 0; w < wordPage.length; w++) {
       final i = wordPage[w] - 1;
       if (pageFirst[i] < 0) pageFirst[i] = w;
       pageLast[i] = w;
     }
   }
+}
+
+/// The Mushaf text with what the screens look up: the first word of every ayah, the words of every page. The pages
+/// are the Mushaf being read's ([pages]): the text's own (the font Mushaf), or a page-image Mushaf's (mushafs.dart),
+/// whose pages differ on a few ayat. Everything that goes from a word to a page asks here.
+class QuranIndex {
+  final QuranData q;
+  final Map<String, int> _first = {}; // "sura:ayah" -> its first word (ayah 0: the basmala)
+  late final PageMap fontPages; // the text's own pages
+  late PageMap _pages;
+
+  QuranIndex(this.q) {
+    final n = q.length;
+    final wordPage = Int16List(n);
+    for (var w = 0; w < n; w++) {
+      _first.putIfAbsent('${q.sura[w]}:${q.ayah[w]}', () => w);
+      wordPage[w] = pageJuz(q.sura[w], q.ayah[w]).$1;
+    }
+    _pages = fontPages = PageMap(wordPage);
+  }
+
+  /// The pages of the Mushaf being read.
+  PageMap get pages => _pages;
+
+  /// Another Mushaf's pages (null: the text's own).
+  void usePages(PageMap? map) => _pages = map ?? fontPages;
+
+  Int16List get wordPage => _pages.wordPage;
+  Int32List get pageFirst => _pages.pageFirst;
+  Int32List get pageLast => _pages.pageLast;
+  int get pageCount => _pages.pageCount;
 
   int get length => q.length;
 
-  /// Mushaf page and juz of an ayah (a basmala is on its surah's page).
+  /// The text's own page (the font Mushaf's) and juz of an ayah (a basmala is on its surah's page). The page of the
+  /// Mushaf being read is [pageOf].
   (int, int) pageJuz(int sura, int ayah) => q.pages['$sura:${ayah == 0 ? 1 : ayah}'] ?? (1, 1);
 
-  int pageOf(int w) => wordPage[w];
+  int pageOf(int w) => _pages.wordPage[w];
   int juzOf(int w) => pageJuz(q.sura[w], q.ayah[w]).$2;
 
   int? firstWord(int sura, int ayah) => _first['$sura:$ayah'];
