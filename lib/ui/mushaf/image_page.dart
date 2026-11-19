@@ -1,5 +1,6 @@
 // One page of the page-image Mushaf (mushafs.dart), in the Quran page's list as the font Mushaf's pages are: the
-// scanned page scaled to the width, and one painter over it for what the font page colours, from every word's box
+// scanned page (scaled to the width in the list, or filling the screen when the pages turn sideways, stretched to
+// it as a printed page on a phone), and one painter over it for what the font page colours, from every word's box
 // (WordBoxes, in the image's pixels): the marker on the word's box (at once, no glide), the light box behind its ayah
 // line by line, a mistake's tint over the word's ink, a hidden word covered with the paper's white (a line where it
 // is), an extra word's "+". Tints multiply with the page, so the ink and the tajweed colours stay as printed. The page
@@ -39,7 +40,7 @@ class ImageMushafPage extends StatefulWidget {
   final void Function(int word)? onHold; // a word held (an ayah's number: its last word)
   final VoidCallback? onTap; // a tap beside the words
   final PageImageBuilder? image; // null: the downloaded page
-  final bool edge; // the page the screen's whole width (turned sideways, one at a time), else a card in the list
+  final bool fill; // the page fills the space it is given, stretched to it (turned sideways), else a card in the list
 
   const ImageMushafPage({
     super.key,
@@ -57,7 +58,7 @@ class ImageMushafPage extends StatefulWidget {
     this.onHold,
     this.onTap,
     this.image,
-    this.edge = false,
+    this.fill = false,
   });
 
   @override
@@ -105,7 +106,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
 
   /// The marker kept in view (nothing lit yet: the word the page opened at), once each time it moves.
   void _keep() {
-    if (!mounted || !widget.follows || !(widget.mayScroll?.call() ?? true)) return;
+    if (!mounted || widget.fill || !widget.follows || !(widget.mayScroll?.call() ?? true)) return; // filling: all seen
     final m = widget.marker.value;
     final w = litWord(m, widget.look, widget.index, waiting: widget.waiting) ?? markerWord(m, widget.look.mode);
     final page = _pageKey.currentContext?.findRenderObject();
@@ -113,13 +114,13 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     if (page is! RenderBox || !page.hasSize) return;
     if (widget.index.pageOf(w) != widget.page) return;
     final scale = page.size.width / widget.boxes.width;
-    final r = _scaled(widget.boxes.tap(w), scale);
+    final r = _scaled(widget.boxes.tap(w), scale, scale);
     if (r == _aimed) return;
     _aimed = r;
-    keepInView(context, page, r, widget.edge ? 0 : _pad.top);
+    keepInView(context, page, r, _pad.top);
   }
 
-  static Rect _scaled(Rect r, double s) => Rect.fromLTRB(r.left * s, r.top * s, r.right * s, r.bottom * s);
+  static Rect _scaled(Rect r, double sx, double sy) => Rect.fromLTRB(r.left * sx, r.top * sy, r.right * sx, r.bottom * sy);
 
   /// The word whose box holds [at] (in the image's pixels), else null.
   int? _wordAt(Offset at) {
@@ -165,49 +166,47 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
   Widget build(BuildContext context) {
     final image = widget.image ?? (context, p) => _DownloadedPage(page: p);
     SchedulerBinding.instance.addPostFrameCallback((_) => _keep()); // after this frame's layout
-    return Padding(
-      padding: widget.edge ? EdgeInsets.zero : _pad,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        RepaintBoundary(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white, // the page's paper, in the dark theme too
-              borderRadius: widget.edge ? null : BorderRadius.circular(6),
-              boxShadow: widget.edge ? null : const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
-            ),
-            child: AspectRatio(
-              key: _pageKey,
-              aspectRatio: widget.boxes.width / widget.boxes.height,
-              child: LayoutBuilder(builder: (context, box) {
-                final scale = box.maxWidth / widget.boxes.width;
-                Offset inImage(Offset local) => local / scale;
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) {
-                    final at = inImage(d.localPosition);
-                    final x = _extraAt(at);
-                    if (x != null) return widget.onExtra(x);
-                    final w = _wordAt(at);
-                    if (w != null) return widget.onWord(w);
-                    widget.onTap?.call();
-                  },
-                  onLongPressStart: (d) {
-                    final at = inImage(d.localPosition);
-                    final w = _wordAt(at) ?? _ayahEndAt(at);
-                    if (w != null) widget.onHold?.call(w);
-                  },
-                  // the image and the tints in one layer: the tints multiply with the page
-                  child: CustomPaint(
-                    foregroundPainter: _Marks(this, scale, widget.marker),
-                    child: SizedBox.expand(child: image(context, widget.page)),
-                  ),
-                );
-              }),
-            ),
-          ),
+    final marks = LayoutBuilder(builder: (context, box) {
+      final sx = box.maxWidth / widget.boxes.width, sy = box.maxHeight / widget.boxes.height;
+      Offset inImage(Offset local) => Offset(local.dx / sx, local.dy / sy);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) {
+          final at = inImage(d.localPosition);
+          final x = _extraAt(at);
+          if (x != null) return widget.onExtra(x);
+          final w = _wordAt(at);
+          if (w != null) return widget.onWord(w);
+          widget.onTap?.call();
+        },
+        onLongPressStart: (d) {
+          final at = inImage(d.localPosition);
+          final w = _wordAt(at) ?? _ayahEndAt(at);
+          if (w != null) widget.onHold?.call(w);
+        },
+        // the image and the tints in one layer: the tints multiply with the page
+        child: CustomPaint(
+          foregroundPainter: _Marks(this, sx, sy, widget.marker),
+          child: SizedBox.expand(child: image(context, widget.page)),
         ),
-        PageEnd(widget.pageLabel),
-      ]),
+      );
+    });
+    final page = RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white, // the page's paper, in the dark theme too
+          borderRadius: widget.fill ? null : BorderRadius.circular(6),
+          boxShadow: widget.fill ? null : const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
+        ),
+        child: widget.fill
+            ? SizedBox.expand(key: _pageKey, child: marks)
+            : AspectRatio(key: _pageKey, aspectRatio: widget.boxes.width / widget.boxes.height, child: marks),
+      ),
+    );
+    if (widget.fill) return page;
+    return Padding(
+      padding: _pad,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [page, PageEnd(widget.pageLabel)]),
     );
   }
 }
@@ -216,9 +215,11 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
 /// the extra words. Painted again as the marker moves (nothing is built for it).
 class _Marks extends CustomPainter {
   final _ImageMushafPageState s;
-  final double scale;
+  final double sx, sy; // image pixels to the screen's, across and down (filling the screen: not the same)
   final ValueListenable<Marker> marker;
-  _Marks(this.s, this.scale, this.marker) : super(repaint: marker);
+  _Marks(this.s, this.sx, this.sy, this.marker) : super(repaint: marker);
+
+  double get scale => sx < sy ? sx : sy; // for widths and corners
 
   static const c = TalqinColors.light; // the page is white in both themes
 
@@ -229,7 +230,7 @@ class _Marks extends CustomPainter {
     final m = marker.value;
     final at = litWord(m, look, w.index, waiting: w.waiting);
     final before = look.hidden ? shownBefore(m, playing: look.playing) : null;
-    Rect px(Rect r) => _ImageMushafPageState._scaled(r, scale);
+    Rect px(Rect r) => _ImageMushafPageState._scaled(r, sx, sy);
     final multiply = Paint()..blendMode = BlendMode.multiply;
 
     // the hidden words: covered with the paper, a line where each is (peeked at: shown, ringed)
@@ -307,7 +308,7 @@ class _Marks extends CustomPainter {
       for (final x in look.extras) {
         final p = s._plusAt(x.after);
         if (p == null) continue;
-        final o = p * scale, r = _ImageMushafPageState._plusR * scale;
+        final o = Offset(p.dx * sx, p.dy * sy), r = _ImageMushafPageState._plusR * scale;
         canvas.drawCircle(o, r, Paint()..color = c.extra);
         final bar = Paint()
           ..color = Colors.white

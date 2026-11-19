@@ -122,8 +122,9 @@ For testing on a phone:
   joined). The pages (page001.webp ... page604.webp, 1260 x 1929) are downloaded from `maarifahImages` when read and
   kept on the phone, the pages around made ready too, or all at once from the settings (about 150 MB, three at a
   time; stopped at once); a download quiet for 20 s is given up and tried once more (`test/mushaf_images_test.dart`).
-  Page 604 is inside the app (the choice shows it). The page images turn sideways, one page the screen's width at a
-  time (the next from the left); the font Mushaf's pages scroll down. In a browser,
+  Page 604 is inside the app (the choice shows it). The page images turn sideways, one at a time (the next from the left),
+  each filling the space between the bars (the whole screen without them), stretched to it as printed-page apps do;
+  the font Mushaf's pages scroll down. In a browser,
   from their address (the images' server needs CORS for web.talqin.app, as the reciters' audio). The Mushaf being read
   decides the pages everywhere (`QuranIndex.usePages`: its pages differ from the font Mushaf's on 58 ayat).
   `lib/ui/mushaf/image_page.dart` draws a page as `mushaf_page.dart` draws the font one: the marker on the word's box,

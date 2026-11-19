@@ -816,7 +816,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         return KeyedSubtree(
           key: _pageKeys[p] ??= GlobalKey(),
           child: ImageMushafPage(
-            edge: true,
+            fill: true,
             index: index,
             boxes: boxes,
             page: p,
@@ -855,33 +855,31 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
 
     if (boxes != null) {
-      // the page images: turned sideways as a book's pages (the next one from the left), each the screen's width; a
-      // page taller than the screen scrolls down
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (n) {
-            if (n.depth != 0) return false; // a page's own scrolling down
-            if (n is ScrollStartNotification && n.dragDetails != null) _dragging = true;
-            if (_dragging) _manualAt = DateTime.now();
-            if (n is ScrollEndNotification && _dragging) {
-              _dragging = false;
-              _movedByHand();
-            }
-            return false;
-          },
-          child: PageView.builder(
-            key: ValueKey(('sideways', _builds)),
-            controller: _turn,
-            itemCount: index.pageCount,
-            onPageChanged: (i) => setState(() => _inView = i + 1),
-            itemBuilder: (context, i) => LayoutBuilder(
-              builder: (context, box) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: box.maxHeight),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [page(i + 1)]),
-                ),
-              ),
+      // the page images: turned sideways as a book's pages (the next one from the left), each filling the space
+      // between the bars (the whole screen without them), stretched to it as a printed page on a phone
+      // nothing under the pages (the bars hidden, no reciter playing): they stop above the phone's own bar
+      final below = _full && !r.busy && !s.player.active ? MediaQuery.paddingOf(context).bottom : 0.0;
+      return Padding(
+        padding: EdgeInsets.only(bottom: below),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.depth != 0) return false; // a page's own scrolling down
+              if (n is ScrollStartNotification && n.dragDetails != null) _dragging = true;
+              if (_dragging) _manualAt = DateTime.now();
+              if (n is ScrollEndNotification && _dragging) {
+                _dragging = false;
+                _movedByHand();
+              }
+              return false;
+            },
+            child: PageView.builder(
+              key: ValueKey(('sideways', _builds)),
+              controller: _turn,
+              itemCount: index.pageCount,
+              onPageChanged: (i) => setState(() => _inView = i + 1),
+              itemBuilder: (context, i) => page(i + 1), // the whole space, as the page fills it
             ),
           ),
         ),
