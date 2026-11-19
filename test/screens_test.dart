@@ -215,7 +215,12 @@ void main() {
     await tapText('ابدأ');
     await take('00b1_follow'); // following, tried on Al-Ikhlas (not recited here)
     await tapText('لا أستطيع التلاوة جهرًا الآن');
-    await tester.pump(const Duration(seconds: 4)); // the example: recited, checked, the mistake shown
+    await tester.pump(const Duration(seconds: 3)); // the text hidden: the words said so far show
+    await take('00b1b_hide');
+    await tapText('متابعة');
+    await tester.pump(const Duration(milliseconds: 500)); // the example: recited (the marker going on), checked,
+    await take('00b2a_mistakes_reciting'); // then the mistake and its sheet
+    await tester.pump(const Duration(seconds: 3));
     await take('00b2_mistakes');
     await tapText('متابعة');
     await tester.pump(const Duration(seconds: 2));
@@ -225,7 +230,7 @@ void main() {
     await tapText('المتابعة بلا حساب');
     await take('00b5_mushaf');
     s.settings.aiNoteHidden = true; // the AI warning: once, below
-    await tapText('ابدأ بسورة الفاتحة');
+    await tapText('ابدأ الآن');
     await tester.pump(const Duration(seconds: 1));
     expect(s.settings.setupDone, isTrue);
     await take('00c_fatiha'); // Al-Fatihah opens, following only
@@ -646,6 +651,16 @@ void main() {
         }
       });
       await tester.pump(const Duration(seconds: 1));
+      // signed in on the account step: on to what they say about themselves (never said), then the dashboard
+      expect(router.state.matchedLocation, '/welcome');
+      await take('10a_account_signed_in_$tag');
+      await tester.tap(find.text(lang == 'ar' ? 'متابعة' : 'Continue'));
+      await tester.pump(const Duration(seconds: 6)); // the account's kept choices waited for (none in the tests)
+      await tester.pump(const Duration(milliseconds: 600));
+      await take('10a1_about_you_step_$tag');
+      await tester.tap(find.text(lang == 'ar' ? 'متابعة' : 'Continue'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(router.state.matchedLocation, '/');
       router.go('/account');
       await tester.pump(const Duration(seconds: 1));
       await take('10b_account_in_$tag');
@@ -660,19 +675,26 @@ void main() {
       router.go('/settings');
       await tester.pump(const Duration(seconds: 1));
       await take('10d_settings_signed_in_$tag');
-      final aboutYou = find.text(lang == 'ar' ? 'عنك (اختياري)' : 'About you (optional)');
-      await tester.scrollUntilVisible(aboutYou, 300, scrollable: find.byType(Scrollable).last);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await tester.pump(const Duration(milliseconds: 500));
       await take('10d2_settings_privacy_$tag');
-      await tester.tap(aboutYou);
-      await take('10a2_share_about_you_$tag'); // what they say about themselves (each optional, none chosen for them)
+      // sharing, on its own page: why, on or off, publishing, about them (each optional), deleting what was shared
+      router.go('/settings/sharing');
+      await tester.pump(const Duration(seconds: 1));
+      await take('10a2_sharing_$tag');
       if (lang == 'ar') {
-        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('البلد')));
+        await tester.tap(find.text('البلد'));
         await take('10a2b_country_$tag'); // every country, to search
         Navigator.of(tester.element(find.text('ابحث عن بلد'))).pop();
         await tester.pump(const Duration(milliseconds: 500));
       }
-      Navigator.of(tester.element(find.byType(BottomSheet).first)).pop(); // the about-you sheet
-      await tester.pump(const Duration(seconds: 1));
+      // turning it off is asked once more (why it helps); kept on
+      await tester.tap(find.byType(Switch).first);
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('10a3_sharing_off_ask_$tag');
+      await tester.tap(find.text(lang == 'ar' ? 'أبقِ المشاركة' : 'Keep sharing'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(s.recordings.sharing, isTrue);
       router.go('/settings/mushaf');
       await tester.pump(const Duration(seconds: 1));
       await take('10g_settings_mushaf_$tag');

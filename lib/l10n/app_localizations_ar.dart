@@ -1226,9 +1226,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareSwitchHelpGuest => 'تُرسل بلا اسمك ويراجعها فريقنا.';
 
   @override
-  String get wifiOnly => 'عبر Wi-Fi فقط';
-
-  @override
   String get aboutYouTitle => 'عنك (اختياري)';
 
   @override
@@ -2003,9 +2000,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get next => 'متابعة';
 
   @override
-  String get introTitle => 'اتلُ القرآن بثقة، وتلقين معك كلمة بكلمة';
-
-  @override
   String get introBody =>
       'يتابع تلاوتك وأنت تتلو، ويكشف أخطاءك بعد كل وقفة، ويعينك على وردك وحفظك.';
 
@@ -2032,7 +2026,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoFollowBody =>
-      'اتلُ من حفظك أو من المصحف، وتضيء الكلمات كلما تلوتها. جرّب الآن!';
+      'اتلُ من حفظك أو من المصحف، وتلقين يتابعك كلمة بكلمة. جرّب الآن!';
 
   @override
   String get demoCantRecite => 'لا أستطيع التلاوة جهرًا الآن';
@@ -2041,7 +2035,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoChecking => 'يراجع تلاوتك';
 
   @override
-  String get demoExample => 'مثال على خطأ، وليس من تلاوتك';
+  String get demoExample => 'مثال على اكتشاف الأخطاء';
 
   @override
   String get demoWritten => 'المكتوب';
@@ -2124,10 +2118,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafBody => 'اختر حجم الخط الذي يريح عينيك في التلاوة.';
 
   @override
-  String get mushafStart => 'ابدأ بسورة الفاتحة';
+  String get mushafStart => 'ابدأ الآن';
 
   @override
-  String get mushafWarsh => 'مصحف ورش';
+  String get mushafWarsh => 'رواية ورش عن نافع';
 
   @override
   String get mushafFont => 'بخط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف';
@@ -2267,4 +2261,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String socialSoon(String name) {
     return 'صفحتنا على $name قريبًا';
   }
+
+  @override
+  String get shareIsOn => 'مفعّلة: شكرًا لك';
+
+  @override
+  String get shareIsOff => 'متوقفة';
+
+  @override
+  String get shareWhy =>
+      'تلاواتك تساعد نموذج تلقين على أن يسمع كل الأصوات ويتابعها بدقة أكبر، وتساعدنا على تطويره لكل القرّاء، فتعمّ الفائدة بإذن الله.';
+
+  @override
+  String get shareOffTitle => 'إيقاف مشاركة تلاواتك؟';
+
+  @override
+  String get shareOffBody =>
+      'تلاواتك تساعد نموذج تلقين على التحسّن، وتساعدنا على تطويره لكل القرّاء، فتعمّ الفائدة. ما شاركته من قبل يبقى حتى تطلب حذفه.';
+
+  @override
+  String get shareKeep => 'أبقِ المشاركة';
+
+  @override
+  String get shareStop => 'إيقاف';
+
+  @override
+  String get shareThanks => 'جزاك الله خيرًا! تلاواتك تساعد تلقين على التحسّن.';
+
+  @override
+  String get demoHideTitle => 'اتلُ من حفظك';
+
+  @override
+  String get demoHideBody =>
+      'أخفِ النص بزرّ «إخفاء» واتلُ من حفظك: تظهر كل كلمة حين تتلوها، فتعرف أين أنت دون أن ترى ما بعدها.';
 }

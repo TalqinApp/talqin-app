@@ -1964,12 +1964,6 @@ abstract class AppLocalizations {
   /// **'تُرسل بلا اسمك ويراجعها فريقنا.'**
   String get shareSwitchHelpGuest;
 
-  /// No description provided for @wifiOnly.
-  ///
-  /// In ar, this message translates to:
-  /// **'عبر Wi-Fi فقط'**
-  String get wifiOnly;
-
   /// No description provided for @aboutYouTitle.
   ///
   /// In ar, this message translates to:
@@ -3212,12 +3206,6 @@ abstract class AppLocalizations {
   /// **'متابعة'**
   String get next;
 
-  /// No description provided for @introTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتلُ القرآن بثقة، وتلقين معك كلمة بكلمة'**
-  String get introTitle;
-
   /// No description provided for @introBody.
   ///
   /// In ar, this message translates to:
@@ -3269,7 +3257,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoFollowBody.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ من حفظك أو من المصحف، وتضيء الكلمات كلما تلوتها. جرّب الآن!'**
+  /// **'اتلُ من حفظك أو من المصحف، وتلقين يتابعك كلمة بكلمة. جرّب الآن!'**
   String get demoFollowBody;
 
   /// No description provided for @demoCantRecite.
@@ -3287,7 +3275,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoExample.
   ///
   /// In ar, this message translates to:
-  /// **'مثال على خطأ، وليس من تلاوتك'**
+  /// **'مثال على اكتشاف الأخطاء'**
   String get demoExample;
 
   /// No description provided for @demoWritten.
@@ -3431,13 +3419,13 @@ abstract class AppLocalizations {
   /// No description provided for @mushafStart.
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ بسورة الفاتحة'**
+  /// **'ابدأ الآن'**
   String get mushafStart;
 
   /// No description provided for @mushafWarsh.
   ///
   /// In ar, this message translates to:
-  /// **'مصحف ورش'**
+  /// **'رواية ورش عن نافع'**
   String get mushafWarsh;
 
   /// No description provided for @mushafFont.
@@ -3685,6 +3673,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صفحتنا على {name} قريبًا'**
   String socialSoon(String name);
+
+  /// No description provided for @shareIsOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّلة: شكرًا لك'**
+  String get shareIsOn;
+
+  /// No description provided for @shareIsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقفة'**
+  String get shareIsOff;
+
+  /// No description provided for @shareWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاواتك تساعد نموذج تلقين على أن يسمع كل الأصوات ويتابعها بدقة أكبر، وتساعدنا على تطويره لكل القرّاء، فتعمّ الفائدة بإذن الله.'**
+  String get shareWhy;
+
+  /// No description provided for @shareOffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مشاركة تلاواتك؟'**
+  String get shareOffTitle;
+
+  /// No description provided for @shareOffBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاواتك تساعد نموذج تلقين على التحسّن، وتساعدنا على تطويره لكل القرّاء، فتعمّ الفائدة. ما شاركته من قبل يبقى حتى تطلب حذفه.'**
+  String get shareOffBody;
+
+  /// No description provided for @shareKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبقِ المشاركة'**
+  String get shareKeep;
+
+  /// No description provided for @shareStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get shareStop;
+
+  /// No description provided for @shareThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزاك الله خيرًا! تلاواتك تساعد تلقين على التحسّن.'**
+  String get shareThanks;
+
+  /// No description provided for @demoHideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ من حفظك'**
+  String get demoHideTitle;
+
+  /// No description provided for @demoHideBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخفِ النص بزرّ «إخفاء» واتلُ من حفظك: تظهر كل كلمة حين تتلوها، فتعرف أين أنت دون أن ترى ما بعدها.'**
+  String get demoHideBody;
 }
 
 class _AppLocalizationsDelegate

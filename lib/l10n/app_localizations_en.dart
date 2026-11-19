@@ -1204,9 +1204,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sent anonymously and reviewed by the Talqin team.';
 
   @override
-  String get wifiOnly => 'Send on Wi-Fi only';
-
-  @override
   String get aboutYouTitle => 'About you (optional)';
 
   @override
@@ -1983,10 +1980,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Continue';
 
   @override
-  String get introTitle =>
-      'Recite the Quran with confidence, with Talqin by your side word by word';
-
-  @override
   String get introBody =>
       'It follows you as you recite, finds your mistakes after each pause, and helps you keep your wird and your memorization.';
 
@@ -2014,7 +2007,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoFollowBody =>
-      'Recite from memory or from the Mushaf, and the words light up as you say them. Try it now!';
+      'Recite from memory or from the Mushaf, and Talqin follows you word by word. Try it now!';
 
   @override
   String get demoCantRecite => 'I can\'t recite aloud right now';
@@ -2023,7 +2016,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoChecking => 'Checking your recitation';
 
   @override
-  String get demoExample => 'An example of a mistake, not from your recitation';
+  String get demoExample => 'An example of mistake detection';
 
   @override
   String get demoWritten => 'Written';
@@ -2108,10 +2101,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the text size that is easy on your eyes while you recite.';
 
   @override
-  String get mushafStart => 'Start with Al-Fatihah';
+  String get mushafStart => 'Start now';
 
   @override
-  String get mushafWarsh => 'Warsh Mushaf';
+  String get mushafWarsh => 'Warsh from Nafi\'';
 
   @override
   String get mushafFont => 'In the King Fahd Complex\'s Warsh Mushaf font';
@@ -2253,4 +2246,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String socialSoon(String name) {
     return 'Our $name page is coming soon';
   }
+
+  @override
+  String get shareIsOn => 'On: thank you';
+
+  @override
+  String get shareIsOff => 'Off';
+
+  @override
+  String get shareWhy =>
+      'Your recitations help Talqin\'s model hear every voice and follow it more accurately, and help us improve it for every reader, so that the benefit reaches everyone.';
+
+  @override
+  String get shareOffTitle => 'Stop sharing your recitations?';
+
+  @override
+  String get shareOffBody =>
+      'Your recitations help Talqin\'s model improve and help us develop it for every reader, so that the benefit reaches everyone. What you shared before stays until you ask for it to be deleted.';
+
+  @override
+  String get shareKeep => 'Keep sharing';
+
+  @override
+  String get shareStop => 'Stop';
+
+  @override
+  String get shareThanks => 'Thank you! Your recitations help Talqin improve.';
+
+  @override
+  String get demoHideTitle => 'Recite from memory';
+
+  @override
+  String get demoHideBody =>
+      'Hide the text with the “Hide” button and recite from memory: each word shows as you say it, so you know where you are without seeing what comes next.';
 }

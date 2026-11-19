@@ -175,7 +175,7 @@ class Services {
       recordings.soon();
       subscription.refresh(); // a plan bought on the website meanwhile
     });
-    if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // on Wi-Fi again
+    if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // back on a network
     devices.start();
     findUpdate().then((r) => update.value = r); // each time the app opens (not in the browser)
     library.addListener(_prepareEar);

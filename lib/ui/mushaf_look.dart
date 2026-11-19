@@ -1,5 +1,6 @@
 // The Mushaf's look: its text (the riwayah's Mushaf font, the only one for now) with a few ayahs to see it by, and the
-// text's size. In the first-run steps and in the settings.
+// text's size. The ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it
+// is. In the first-run steps and in the settings.
 import 'package:flutter/material.dart';
 
 import '../data/settings.dart';
@@ -30,12 +31,18 @@ class MushafLook extends StatelessWidget {
               border: Border.all(color: c.primary, width: 1.8),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(s.library.info?.name ?? t.mushafWarsh,
+              Text(t.mushafWarsh,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
               const SizedBox(height: 2),
               Text(t.mushafFont, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
               Divider(height: 18, color: c.line),
-              QuranLines(index: index, from: index.startWord(1, 1)!, to: index.firstWord(1, 4)! - 1, size: s.settings.quranSize),
+              SizedBox(
+                height: 210,
+                child: SingleChildScrollView(
+                  child: QuranLines(
+                      index: index, from: index.startWord(1, 1)!, to: index.firstWord(1, 5)! - 1, size: s.settings.quranSize),
+                ),
+              ),
               const SizedBox(height: 6),
               Text(t.mushafPages(index.pageCount), style: TextStyle(fontSize: 12, color: c.soft)),
             ]),

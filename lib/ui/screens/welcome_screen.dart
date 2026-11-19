@@ -1,6 +1,7 @@
-// The first run, step by step: welcome (and the language), following tried for real on Al-Ikhlas, mistake detection
-// shown by an example, keeping a wird, the account (Google), the Mushaf's look and text size; then Al-Fatiha opens,
-// following only (mistake detection comes with a plan). Signed out later, the account step comes back alone.
+// The first run, step by step: welcome (and the language), following tried for real on Al-Ikhlas, reciting with the
+// text hidden and mistake detection each shown by an example, keeping a wird, the account (Google), about the reader (for their shared recitations: only a
+// reader who never said), the Mushaf's look and text size; then Al-Fatiha opens, mistake detection on when the
+// reader's plan has it (else following only). Signed out later, the account step comes back alone (and about them, the same way).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,14 +12,16 @@ import '../../services.dart';
 import '../links.dart';
 import '../mushaf_look.dart';
 import '../onboarding/follow_demo.dart';
+import '../onboarding/hide_demo.dart';
 import '../onboarding/mistake_demo.dart';
 import '../onboarding/wird_demo.dart';
+import '../share_sheet.dart' show AboutYou;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart' show AccountAvatar, GoogleButton;
 
-enum _Step { intro, follow, mistakes, wird, account, mushaf }
+enum _Step { intro, follow, hide, mistakes, wird, account, aboutYou, mushaf }
 
 class WelcomeScreen extends StatefulWidget {
   final bool signInOnly; // the account step alone (signed out after the first run)
@@ -30,11 +33,13 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   late final Services s = context.talqin;
-  late final List<_Step> _steps = widget.signInOnly ? const [_Step.account] : _Step.values;
+  late final List<_Step> _steps = widget.signInOnly ? const [_Step.account, _Step.aboutYou] : _Step.values;
   final _follow = GlobalKey<FollowDemoState>();
   int _i = 0;
   bool _heard = false; // Al-Ikhlas: words were heard
   bool _signInFailed = false; // Google could not sign in here: the reader may go on without an account
+  bool _aboutYou = false; // the step about the reader is among the steps (decided as the account step is left)
+  bool _finishing = false; // the plan asked for, before Al-Fatiha opens
 
   _Step get _step => _steps[_i];
 
@@ -45,21 +50,46 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Future<void> _next() async {
     await _leaveStep();
     if (!mounted) return;
+    if (_step == _Step.account) {
+      // about them: a signed-in reader who shares and never said anything (what the account kept is read first)
+      final r = s.recordings;
+      if (s.account.signedIn) await r.untilKnown(const Duration(seconds: 5));
+      if (!mounted) return;
+      _aboutYou = s.account.signedIn && r.sharing != false && r.details.isEmpty;
+    }
+    var i = _i + 1;
+    if (i < _steps.length && _steps[i] == _Step.aboutYou && !_aboutYou) i++;
+    if (i < _steps.length) return setState(() => _i = i);
     if (widget.signInOnly) return context.go('/');
-    if (_step == _Step.mushaf) return _finish();
-    setState(() => _i++);
+    _finish();
   }
 
   Future<void> _back() async {
     if (_i == 0) return;
     await _leaveStep();
-    if (mounted) setState(() => _i--);
+    var i = _i - 1;
+    if (i > 0 && _steps[i] == _Step.aboutYou && !_aboutYou) i--;
+    if (mounted) setState(() => _i = i);
   }
 
-  /// Done: Al-Fatiha opens (following only), the dashboard under it.
-  void _finish() {
+  /// Done: Al-Fatiha opens, the dashboard under it; mistake detection on when the reader's plan has it (and some of
+  /// it is left), else following only. The plan asked for first when it is not known yet (a few seconds at most);
+  /// not known even then (no internet), it turns on by itself once it is (services.dart).
+  Future<void> _finish() async {
+    final sub = s.subscription;
+    if (s.account.signedIn && !sub.known) {
+      setState(() => _finishing = true);
+      try {
+        await sub.refresh().timeout(const Duration(seconds: 4));
+      } on Object catch (e) {
+        debugPrint('welcome: the plan not known now: $e');
+      }
+      if (!mounted) return;
+    }
+    final can = sub.known && sub.checks && !sub.usedUp;
+    if (sub.known) s.settings.checkByPlan = can;
+    s.settings.checkMistakes = can;
     s.settings.setupDone = true;
-    s.settings.checkMistakes = false;
     context.go(quranAddress(word: s.library.index!.startWord(1, 1)));
   }
 
@@ -127,6 +157,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             other: t.demoCantRecite,
             onOther: _next,
           ),
+        _Step.hide => _Page(
+            visual: const HideDemo(),
+            title: t.demoHideTitle,
+            body: t.demoHideBody,
+            action: t.next,
+            onAction: _next,
+          ),
         _Step.mistakes => _Page(
             visual: const MistakeDemo(),
             title: t.demoMistakesTitle,
@@ -149,13 +186,22 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             onNext: _next,
             onWithoutAccount: _withoutAccount,
           ),
+        _Step.aboutYou => _Page(
+            top: true,
+            visual: const SoftCard(padding: EdgeInsets.fromLTRB(16, 6, 12, 14), child: AboutYou()),
+            title: t.aboutYouTitle,
+            body: t.aboutYouHelp,
+            action: t.next,
+            onAction: _next,
+          ),
         _Step.mushaf => _Page(
             top: true,
             visual: const MushafLook(),
             title: t.mushafTitle,
             body: t.mushafBody,
             action: t.mushafStart,
-            onAction: _next,
+            onAction: _finishing ? null : _next,
+            busy: _finishing,
           ),
       };
 }
@@ -203,6 +249,7 @@ class _Page extends StatelessWidget {
   final String? other;
   final VoidCallback? onOther;
   final bool top; // the visual first and the title above it (a step the reader works in)
+  final bool busy; // the main button turns (waiting)
 
   const _Page({
     required this.visual,
@@ -215,6 +262,7 @@ class _Page extends StatelessWidget {
     this.other,
     this.onOther,
     this.top = false,
+    this.busy = false,
   });
 
   @override
@@ -242,14 +290,18 @@ class _Page extends StatelessWidget {
     ];
     return Column(children: [
       Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
-          children: top
-              ? [...words, const SizedBox(height: 18), ...shown]
-              : [...shown, Divider(height: 36, color: c.line), ...words],
+        // more below (a small phone, large text): a fade and a round arrow that scrolls on, as on the dashboard
+        child: MoreBelow(
+          builder: (scroll) => ListView(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
+            children: top
+                ? [...words, const SizedBox(height: 18), ...shown]
+                : [...shown, Divider(height: 36, color: c.line), ...words],
+          ),
         ),
       ),
-      _Buttons(action: action, onAction: onAction, other: other, onOther: onOther),
+      _Buttons(action: action, onAction: onAction, other: other, onOther: onOther, busy: busy),
     ]);
   }
 }
@@ -259,7 +311,8 @@ class _Buttons extends StatelessWidget {
   final VoidCallback? onAction;
   final String? other;
   final VoidCallback? onOther;
-  const _Buttons({required this.action, required this.onAction, this.other, this.onOther});
+  final bool busy;
+  const _Buttons({required this.action, required this.onAction, this.other, this.onOther, this.busy = false});
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +320,15 @@ class _Buttons extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 4, 22, 14),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(height: 52, child: FilledButton(onPressed: onAction, child: Text(action))),
+        SizedBox(
+          height: 52,
+          child: FilledButton(
+            onPressed: onAction,
+            child: busy
+                ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: c.soft))
+                : Text(action),
+          ),
+        ),
         if (other != null)
           TextButton(onPressed: onOther, style: TextButton.styleFrom(foregroundColor: c.soft), child: Text(other!)),
       ]),
@@ -331,7 +392,7 @@ class _Intro extends StatelessWidget {
                     const SizedBox(height: 22),
                     FadeIn(
                       delay: d(),
-                      child: Text(t.introTitle,
+                      child: Text(t.homeHeadline,
                           style: TextStyle(fontSize: 31, fontWeight: FontWeight.w700, color: c.text, height: 1.45)),
                     ),
                     const SizedBox(height: 12),
@@ -400,73 +461,76 @@ class _AccountStep extends StatelessWidget {
     final c = context.colors;
     final a = context.talqin.account;
     final name = a.name?.trim() ?? '';
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-      children: [
-        const Center(child: LogoTile(size: 84)),
-        const SizedBox(height: 22),
-        Text(t.signUpTitle,
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
-        const SizedBox(height: 8),
-        Text(t.signUpBody, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.soft, height: 1.7)),
-        const SizedBox(height: 28),
-        if (a.signedIn) ...[
-          // signed in already (back from a later step): who, and on
-          SoftCard(
-            child: Row(children: [
-              const AccountAvatar(size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(name.isNotEmpty ? name : (a.email ?? ''),
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-                  if (a.email != null) Text(a.email!, style: TextStyle(fontSize: 12.5, color: c.soft)),
-                ]),
-              ),
-              Icon(Icons.check_circle_rounded, color: c.primary),
-            ]),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(height: 52, child: FilledButton(onPressed: onNext, child: Text(t.next))),
-        ] else if (a.available)
-          GoogleButton(busy: a.busy, onPressed: onSignIn)
-        else
-          Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
-        // Google could not sign in on this phone (or there is no sign-in here): on without an account
-        if (!a.signedIn && (failed || !a.available)) ...[
+    return MoreBelow(
+      builder: (scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        children: [
+          const Center(child: LogoTile(size: 84)),
+          const SizedBox(height: 22),
+          Text(t.signUpTitle,
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: onWithoutAccount,
-            style: TextButton.styleFrom(foregroundColor: c.soft),
-            child: Text(t.signUpWithout),
+          Text(t.signUpBody, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.soft, height: 1.7)),
+          const SizedBox(height: 28),
+          if (a.signedIn) ...[
+            // signed in already (back from a later step): who, and on
+            SoftCard(
+              child: Row(children: [
+                const AccountAvatar(size: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(name.isNotEmpty ? name : (a.email ?? ''),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                    if (a.email != null) Text(a.email!, style: TextStyle(fontSize: 12.5, color: c.soft)),
+                  ]),
+                ),
+                Icon(Icons.check_circle_rounded, color: c.primary),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(height: 52, child: FilledButton(onPressed: onNext, child: Text(t.next))),
+          ] else if (a.available)
+            GoogleButton(busy: a.busy, onPressed: onSignIn)
+          else
+            Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
+          // Google could not sign in on this phone (or there is no sign-in here): on without an account
+          if (!a.signedIn && (failed || !a.available)) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: onWithoutAccount,
+              style: TextButton.styleFrom(foregroundColor: c.soft),
+              child: Text(t.signUpWithout),
+            ),
+          ],
+          const SizedBox(height: 26),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.record_voice_over_rounded, size: 18, color: c.primary),
+            const SizedBox(width: 8),
+            Expanded(child: Text(t.signUpSharing, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6))),
+          ]),
+          const SizedBox(height: 12),
+          // the terms, a tap away, in the same sentence
+          Text.rich(
+            TextSpan(children: [
+              TextSpan(text: '${t.signUpTerms} '),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: GestureDetector(
+                  onTap: () => openLink(context, privacyPage),
+                  child: Text(t.signUpTermsLink,
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.6)),
+                ),
+              ),
+              const TextSpan(text: '.'),
+            ]),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6),
           ),
         ],
-        const SizedBox(height: 26),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.record_voice_over_rounded, size: 18, color: c.primary),
-          const SizedBox(width: 8),
-          Expanded(child: Text(t.signUpSharing, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6))),
-        ]),
-        const SizedBox(height: 12),
-        // the terms, a tap away, in the same sentence
-        Text.rich(
-          TextSpan(children: [
-            TextSpan(text: '${t.signUpTerms} '),
-            WidgetSpan(
-              alignment: PlaceholderAlignment.baseline,
-              baseline: TextBaseline.alphabetic,
-              child: GestureDetector(
-                onTap: () => openLink(context, privacyPage),
-                child: Text(t.signUpTermsLink,
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.6)),
-              ),
-            ),
-            const TextSpan(text: '.'),
-          ]),
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6),
-        ),
-      ],
+      ),
     );
   }
 }

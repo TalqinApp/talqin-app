@@ -1,6 +1,7 @@
-// The first-run step that shows mistake detection, as an example played over and over: two ayahs of Al-Ikhlas are
-// recited (their words lit one by one), a moment for the check after the pause, then a vowel said wrong is marked
-// and its card shows what is written and what was said. Mistakes come after each pause, not live.
+// The first-run step that shows mistake detection, as an example played over and over, drawn as the app draws a real
+// one: two ayahs of Al-Ikhlas recited (the marker going word by word, the light box behind its ayah), a moment for
+// the check after the pause, then the word said wrong coloured as on the Quran page, and its sheet as a tap on it
+// opens it (the word, the kind of mistake, what is correct and what was heard). Mistakes come after each pause.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,8 @@ import '../../services.dart';
 import '../mushaf/words_block.dart';
 import '../quran_lines.dart';
 import '../theme.dart';
+import '../widgets/common.dart';
+import '../word_sheet.dart' show SaidBox;
 
 class MistakeDemo extends StatefulWidget {
   const MistakeDemo({super.key});
@@ -19,10 +22,10 @@ class MistakeDemo extends StatefulWidget {
 }
 
 class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStateMixin {
-  // one turn: reciting (to 0.34), checking (to 0.48), the mistake shown (to the end)
-  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 7600))
+  // one turn: reciting (to 0.34), checking (to 0.46), the mistake shown (to the end)
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 8000))
     ..repeat();
-  static const _recited = 0.34, _checked = 0.48;
+  static const _recited = 0.34, _checked = 0.46;
 
   @override
   void dispose() {
@@ -51,50 +54,42 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
       animation: _a,
       builder: (context, _) {
         final v = _a.value;
-        final heardUpTo = from + ((to - from + 1) * math.min(1.0, v / _recited)).floor() - 1;
+        final reciting = v < _recited;
         final checking = v >= _recited && v < _checked;
-        final shown = v >= _checked;
-        final card = Curves.easeOutCubic.transform(((v - _checked) / 0.08).clamp(0.0, 1.0));
+        final at = from + ((to - from + 1) * v / _recited).floor(); // the word being said
+        final sheet = Curves.easeOutCubic.transform(((v - _checked - 0.04) / 0.08).clamp(0.0, 1.0));
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           QuranLines(
             index: index,
             from: from,
             to: to,
             size: 27,
-            look: (w, text) {
-              if (shown && w == wrong) {
-                return Run(text, TextStyle(color: c.tashkeelText), word: w, fill: c.tashkeelBg, ring: c.tashkeelRing);
-              }
-              if (!shown && !checking && w == heardUpTo + 1) {
-                return Run(text, TextStyle(color: c.quranText), word: w, fill: c.marker); // where the reciter is
-              }
-              return Run(text, TextStyle(color: w <= heardUpTo && !shown ? c.primary : c.quranText), word: w);
-            },
+            marker: reciting ? math.min(at, to) : null,
+            soft: true, // reciting from memory: the marker's lighter colour
+            look: (w, text) => !reciting && !checking && w == wrong
+                ? Run(text, TextStyle(color: c.tashkeelText), word: w, fill: c.tashkeelBg, ring: c.tashkeelRing)
+                : Run(text, TextStyle(color: c.quranText), word: w),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+          // the room the sheet takes, kept the same all through (nothing below jumps)
           SizedBox(
-            height: 150,
+            height: 262,
             child: checking
                 ? Center(child: _Checking(t.demoChecking))
-                : shown
-                    ? Align(
-                        alignment: Alignment.topCenter,
+                : reciting
+                    ? null
+                    : Align(
+                        alignment: Alignment.bottomCenter,
                         child: Opacity(
-                          opacity: card,
+                          opacity: sheet,
                           child: Transform.translate(
-                            offset: Offset(0, 16 * (1 - card)),
-                            child: _Result(
-                              where: '112:2',
-                              kind: t.verdictTashkeel,
-                              written: q.text[wrong],
-                              said: _saidWrong(q.text[wrong]),
-                            ),
+                            offset: Offset(0, 40 * (1 - sheet)),
+                            child: _Sheet(word: q.text[wrong], said: _saidWrong(q.text[wrong])),
                           ),
                         ),
-                      )
-                    : null,
+                      ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(t.demoExample, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
         ]);
       },
@@ -102,7 +97,7 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
   }
 }
 
-/// "Checking…", with three dots that rise in turn.
+/// "Checking your recitation", with three dots that rise in turn.
 class _Checking extends StatefulWidget {
   final String label;
   const _Checking(this.label);
@@ -145,52 +140,53 @@ class _CheckingState extends State<_Checking> with SingleTickerProviderStateMixi
   }
 }
 
-/// The mistake's card: where, what kind, what is written and what was said.
-class _Result extends StatelessWidget {
-  final String where, kind, written, said;
-  const _Result({required this.where, required this.kind, required this.written, required this.said});
+/// The word's sheet, as a tap on a mistake opens it (word_sheet.dart), drawn in place: the word, the kind of mistake,
+/// what it means, then what is correct and what was heard.
+class _Sheet extends StatelessWidget {
+  final String word, said;
+  const _Sheet({required this.word, required this.said});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    Widget row(String label, String text, Color color) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          child: Row(children: [
-            Expanded(
-              child: Text(text,
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.start,
-                  style: TextStyle(fontFamily: quranFont, fontSize: 24, height: 1.6, color: color)),
-            ),
-            Text(label, style: TextStyle(fontSize: 12.5, color: c.soft)),
-          ]),
-        );
-    return DecoratedBox(
+    return Container(
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: c.line),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, 6))],
       ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-          child: Row(children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
-              child: Text(where, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12, color: c.soft)),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.circle, size: 9, color: c.tashkeelRing),
-            const SizedBox(width: 6),
-            Text(kind, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text)),
-          ]),
+        Center(
+          child: Container(
+            width: 36,
+            height: 4,
+            decoration: BoxDecoration(color: c.line, borderRadius: BorderRadius.circular(99)),
+          ),
         ),
-        row(t.demoWritten, written, c.quranText),
-        Divider(height: 1, indent: 14, endIndent: 14, color: c.line),
-        row(t.demoSaid, said, c.tashkeelText),
-        const SizedBox(height: 4),
+        Text(word,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: quranFont, fontSize: 36, height: 1.8, color: c.quranText)),
+        Center(
+          child: Pill(
+            background: c.dangerBg,
+            foreground: c.dangerText,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            child: Text(t.verdictTashkeel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(t.helpTashkeel,
+            textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: c.soft, fontSize: 12.5, height: 1.5)),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: SaidBox(label: t.expected, text: word, good: true)),
+          const SizedBox(width: 10),
+          Expanded(child: SaidBox(label: t.heardFromYou, text: said, good: false)),
+        ]),
       ]),
     );
   }

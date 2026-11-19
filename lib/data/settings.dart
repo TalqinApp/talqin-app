@@ -134,9 +134,6 @@ class Settings extends ChangeNotifier {
   bool? publishSentOf(String uid) => _p.getBool('publishSent:$uid');
   void setPublishSentOf(String uid, bool? v) => v == null ? _p.remove('publishSent:$uid') : _p.setBool('publishSent:$uid', v);
 
-  /// Their recitations are sent on Wi-Fi only (not on mobile data).
-  bool get wifiOnly => _p.getBool('wifiOnly') ?? true;
-  set wifiOnly(bool v) => _set('wifiOnly', v);
 
   /// What the reader chose to say about themselves for their shared recitations (sex, age, tajweed), as JSON.
   String? readerOf(String uid) => _p.getString('reader:$uid');

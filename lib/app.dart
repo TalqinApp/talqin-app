@@ -93,7 +93,8 @@ final router = GoRouter(
     // the first time: the welcome steps before anything else; signed out later: the account step alone
     if (!s.settings.setupDone) return at == '/welcome' ? null : '/welcome';
     if (needsAccount(s)) return at == '/welcome' ? null : '/welcome?only=account';
-    return at == '/welcome' ? '/' : null;
+    // signed in: the account step's own next step (about them) before the dashboard, which it goes to itself
+    return at == '/welcome' && state.uri.queryParameters['only'] != 'account' ? '/' : null;
   },
   routes: [
     GoRoute(
@@ -156,6 +157,7 @@ final router = GoRouter(
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
           GoRoute(path: 'mushaf', pageBuilder: (_, s) => _page(s, const MushafSettingsScreen())),
           GoRoute(path: 'listening', pageBuilder: (_, s) => _page(s, const ListeningScreen())),
+          GoRoute(path: 'sharing', pageBuilder: (_, s) => _page(s, const SharingScreen())),
           GoRoute(
               path: 'contact',
               pageBuilder: (_, s) => _page(s, ContactScreen(deleteShared: s.uri.queryParameters['about'] == 'delete-shared'))),

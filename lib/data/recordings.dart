@@ -1,16 +1,15 @@
 // The reader's recitations, shared by their choice to train Talqin (talqin-api's recordings.py; the dashboard's
 // NewRecordings): with their account, or as a guest (then linked to this install's random id, not to a person).
-// Asked once (then what they say about themselves, and whether their recordings may be published in an open dataset);
-// a guest's yes carries over when they sign in, a "not now" is asked again then. Each recitation is kept
-// here as it ends (its audio, in parts of at most 10 minutes, with the phrases the tracker heard), sent on Wi-Fi (or
-// any network, if the reader allows), and deleted here once the server has it. In the browser, sent right away (no
-// Wi-Fi to wait for). The server cuts the phrases at their pauses and times each word.
+// On from the start (share_sheet.dart), off in the settings; what they say about themselves and whether their
+// recordings may be published in an open dataset are theirs to choose there. A guest's yes carries over when they
+// sign in. Each recitation is kept here as it ends (its audio, in parts of at most 10 minutes, with the phrases the
+// tracker heard), sent on any network, and deleted here once the server has it (kept until then when there is no
+// internet, or the server is away). The server cuts the phrases at their pauses and times each word.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory, File;
 import 'dart:math' as math;
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -133,7 +132,6 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   final bool fromAccount;
   String? _readFor; // the account whose kept choices were read (or found to be none)
   final _choices = ValueNotifier<int>(0); // a choice made here: to be copied
-  final Future<bool> Function() onWifi;
   late final _Parts _parts = kIsWeb ? _MemoryParts() : _FileParts(dir);
   int waiting = 0; // parts kept here, not sent yet: the guest's, and the signed-in reader's
   bool sending = false;
@@ -149,17 +147,9 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     required this.server,
     this.dir,
     this.fromAccount = true,
-    Future<bool> Function()? onWifi,
-  }) : onWifi = onWifi ?? (kIsWeb ? _always : _wifi) {
+  }) {
     account.addListener(_onAccount);
     _onAccount();
-  }
-
-  static Future<bool> _always() async => true; // a browser cannot tell Wi-Fi from mobile data
-
-  static Future<bool> _wifi() async {
-    final r = await Connectivity().checkConnectivity();
-    return r.contains(ConnectivityResult.wifi) || r.contains(ConnectivityResult.ethernet);
   }
 
   /// Whose choices and parts: the signed-in reader's, else the guest's.
@@ -386,13 +376,13 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     soon();
   }
 
-  /// Sends what waits, a little later (after a recitation, back in the app, on Wi-Fi again, signed in).
+  /// Sends what waits, a little later (after a recitation, back in the app, back on a network, signed in).
   void soon([Duration wait = const Duration(seconds: 3)]) {
     _soon?.cancel();
     _soon = Timer(wait, send);
   }
 
-  /// Sends the parts waiting, oldest first, on Wi-Fi (unless the reader allows mobile data): the guest's and the
+  /// Sends the parts waiting, oldest first, on any network: the guest's and the
   /// signed-in reader's, each with its own yes; the guest's, while a reader is signed in, with theirs too.
   Future<void> send() async {
     await _syncPublish();
@@ -406,7 +396,6 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     sending = true;
     notifyListeners();
     try {
-      if (settings.wifiOnly && !await onWifi()) return;
       for (final who in whose) {
         for (final id in await _parts.ids(who)) {
           if (!go(who)) break;
@@ -516,7 +505,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   }
 }
 
-/// Where the parts wait to be sent: files on a phone (they wait for Wi-Fi, even across restarts), memory in the
+/// Where the parts wait to be sent: files on a phone (they wait for a network, even across restarts), memory in the
 /// browser (sent right away; one not sent before the page closes is lost).
 abstract class _Parts {
   Future<void> put(String who, String id, Uint8List wav, String meta);

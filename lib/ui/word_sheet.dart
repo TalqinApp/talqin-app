@@ -128,10 +128,10 @@ class _WordSheet extends StatelessWidget {
           const SizedBox(height: 16),
           Row(children: [
             if (popup is WordOf) ...[
-              Expanded(child: _Said(label: t.expected, text: exp, good: true)),
+              Expanded(child: SaidBox(label: t.expected, text: exp, good: true)),
               const SizedBox(width: 12),
             ],
-            Expanded(child: _Said(label: t.heardFromYou, text: got, good: false)),
+            Expanded(child: SaidBox(label: t.heardFromYou, text: got, good: false)),
           ]),
         ],
         if ((v?.ways?.length ?? 0) > 1) ...[
@@ -319,10 +319,11 @@ class _ReciterButtonState extends State<_ReciterButton> {
   }
 }
 
-class _Said extends StatelessWidget {
+/// What is written (good) or what was heard, in its box: green or red (the word's sheet; the first run's example).
+class SaidBox extends StatelessWidget {
   final String label, text;
   final bool good;
-  const _Said({required this.label, required this.text, required this.good});
+  const SaidBox({super.key, required this.label, required this.text, required this.good});
 
   @override
   Widget build(BuildContext context) {

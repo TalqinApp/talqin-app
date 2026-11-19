@@ -1,6 +1,6 @@
 // The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, downloads, and at the
-// bottom privacy (sharing recitations, on from the start: turned off here, and what was shared deleted). The account,
-// the team and the app's pages are on the profile (account_screen.dart).
+// bottom privacy (sharing recitations, on from the start, on its own page: turned off there, and what was shared
+// deleted). The account, the team and the app's pages are on the profile (account_screen.dart).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -195,7 +195,7 @@ class _QuranLook extends StatelessWidget {
       SettingRow(
         icon: Icons.menu_book_rounded,
         title: t.settingMushaf,
-        subtitle: s.library.info?.name ?? t.mushafWarsh,
+        subtitle: t.mushafWarsh,
         onTap: () => context.push('/settings/mushaf'),
       ),
       SwitchRow(
@@ -344,67 +344,121 @@ class _DownloadsState extends State<_Downloads> {
   }
 }
 
-/// Sharing their recitations (on from the start, for the reader or the guest): off here, on Wi-Fi only, publishing
-/// in an open dataset, what they say about themselves (optional), and deleting what they shared.
+/// Privacy: sharing their recitations, on its own page (on or off, at a glance).
 class _Privacy extends StatelessWidget {
   const _Privacy();
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final s = context.talqin;
-    final r = s.recordings;
-    final on = r.sharing != false; // on from the start: off only when turned off
+    final on = context.talqin.recordings.sharing != false; // on from the start: off only when turned off
     return Group(t.sectionPrivacy, [
-      SwitchRow(
+      SettingRow(
         icon: Icons.record_voice_over_rounded,
         title: t.shareSwitch,
-        subtitle: s.account.signedIn ? t.shareSwitchHelp : t.shareSwitchHelpGuest,
-        value: on,
-        onChanged: (v) => r.setSharing(v),
+        subtitle: on ? t.shareIsOn : t.shareIsOff,
+        onTap: () => context.push('/settings/sharing'),
       ),
-      if (on && !kIsWeb) // a browser sends right away (it cannot tell Wi-Fi from mobile data)
-        SwitchRow(
-          icon: Icons.wifi_rounded,
-          title: t.wifiOnly,
-          value: s.settings.wifiOnly,
-          onChanged: (v) => s.settings.wifiOnly = v,
-        ),
-      if (on || r.sharedAny) // what was shared stays until deleted: its publishing too can change
-        SwitchRow(
-          icon: Icons.public_rounded,
-          title: t.publishSwitch,
-          subtitle: t.publishSwitchHelp,
-          value: r.publishing,
-          onChanged: (v) => r.setPublishing(v),
-        ),
-      if (on)
-        SettingRow(
-          icon: Icons.person_outline_rounded,
-          title: t.aboutYouTitle,
-          subtitle: t.aboutYouHelp,
-          onTap: () => showSheet<void>(
-            context,
-            builder: (sheet) => SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(sheet).bottom),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(t.aboutYouTitle,
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: sheet.colors.text)),
-                Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: sheet.colors.soft, height: 1.5)),
-                const AboutYou(),
-              ]),
-            ),
-          ),
-        ),
-      // deleting what was shared: asked for through the contact page (the team deletes it on the server)
-      if (r.sharedAny)
-        SettingRow(
-          icon: Icons.delete_outline_rounded,
-          title: t.deleteShared,
-          danger: true,
-          onTap: () => context.push('/settings/contact?about=delete-shared'),
-        ),
     ]);
+  }
+}
+
+/// Sharing their recitations (on from the start, for the reader or the guest): why it helps, on or off (off asked
+/// once more), publishing in an open dataset, what they say about themselves (optional), and deleting what they shared.
+class SharingScreen extends StatelessWidget {
+  const SharingScreen({super.key});
+
+  Future<void> _set(BuildContext context, bool on) async {
+    final t = AppLocalizations.of(context);
+    final r = context.talqin.recordings;
+    final messenger = ScaffoldMessenger.of(context);
+    if (!on) {
+      final stop = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          icon: Icon(Icons.volunteer_activism_rounded, color: context.colors.primary, size: 34),
+          title: Text(t.shareOffTitle, textAlign: TextAlign.center),
+          content: Text(t.shareOffBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t.shareStop)),
+            FilledButton(onPressed: () => Navigator.pop(context, false), child: Text(t.shareKeep)),
+          ],
+        ),
+      );
+      if (stop != true) return;
+    }
+    await r.setSharing(on);
+    if (on) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(t.shareThanks)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final r = s.recordings;
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(t.shareSwitch)),
+        body: ListenableBuilder(
+          listenable: Listenable.merge([r, s.account]),
+          builder: (context, _) {
+            final on = r.sharing != false;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
+                  child: Text(t.shareWhy, style: TextStyle(fontSize: 14, color: c.soft, height: 1.7)),
+                ),
+                Group(t.sectionPrivacy, [
+                  SwitchRow(
+                    icon: Icons.record_voice_over_rounded,
+                    title: t.shareSwitch,
+                    subtitle: s.account.signedIn ? t.shareSwitchHelp : t.shareSwitchHelpGuest,
+                    value: on,
+                    onChanged: (v) => _set(context, v),
+                  ),
+                  if (on || r.sharedAny) // what was shared stays until deleted: its publishing too can change
+                    SwitchRow(
+                      icon: Icons.public_rounded,
+                      title: t.publishSwitch,
+                      subtitle: t.publishSwitchHelp,
+                      value: r.publishing,
+                      onChanged: (v) => r.setPublishing(v),
+                    ),
+                ]),
+                if (on)
+                  Group(t.aboutYouTitle, [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 12, 10),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Text(t.aboutYouHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                        const AboutYou(),
+                      ]),
+                    ),
+                  ]),
+                // deleting what was shared: asked for through the contact page (the team deletes it on the server)
+                if (r.sharedAny)
+                  Group(t.deleteShared, [
+                    SettingRow(
+                      icon: Icons.delete_outline_rounded,
+                      title: t.deleteShared,
+                      danger: true,
+                      onTap: () => context.push('/settings/contact?about=delete-shared'),
+                    ),
+                  ]),
+              ],
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 

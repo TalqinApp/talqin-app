@@ -1,6 +1,6 @@
-// The first-run step that shows following, for real: the reader recites Al-Ikhlas and its words light up as they are
-// said (the same recitation as on the Quran page, kept to this surah). Nothing of it is kept: it is let go when the
-// step is left.
+// The first-run step that shows following, for real: the reader recites Al-Ikhlas and the marker goes with them,
+// as on the Quran page (its box on the word, a light box behind the ayah; the same recitation, kept to this surah,
+// its basmala allowed but not shown). Nothing of it is kept: it is let go when the step is left.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,7 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../errors.dart';
-import '../mushaf/words_block.dart';
+import '../mushaf/mushaf_page.dart' show markerWord;
 import '../quran_lines.dart';
 import '../theme.dart';
 import '../widgets/mic_button.dart';
@@ -27,7 +27,8 @@ class FollowDemo extends StatefulWidget {
 class FollowDemoState extends State<FollowDemo> {
   late final Services s = context.talqin;
   late final Recitation r = s.recitation;
-  late final int from = s.library.index!.startWord(112, 1)!; // its basmala
+  late final int start = s.library.index!.startWord(112, 1)!; // its basmala (said or not)
+  late final int from = s.library.index!.firstWord(112, 1)!; // what is shown
   late final int to = s.library.index!.startWord(113, 1)! - 1;
   int? _reach; // the furthest word heard
   bool _done = false;
@@ -40,7 +41,7 @@ class FollowDemoState extends State<FollowDemo> {
 
   void _moved() {
     final at = r.marker.value.last;
-    if (at == null || at < from || at > to || (_reach != null && at <= _reach!)) return;
+    if (at == null || at < start || at > to || (_reach != null && at <= _reach!)) return;
     setState(() => _reach = at);
     widget.onHeard(true);
     if (at >= to && !_done) {
@@ -64,7 +65,7 @@ class FollowDemoState extends State<FollowDemo> {
       _reach = null;
       _done = false;
     });
-    await r.start(from, Mode.follow, within: (from, to));
+    await r.start(start, Mode.follow, within: (start, to));
   }
 
   @override
@@ -104,11 +105,8 @@ class FollowDemoState extends State<FollowDemo> {
               from: from,
               to: to,
               size: 25,
-              look: (w, text) {
-                final heard = _reach != null && w <= _reach!;
-                if (r.busy && w == m.on) return Run(text, TextStyle(color: c.quranText), word: w, fill: c.marker);
-                return Run(text, TextStyle(color: heard ? c.primary : c.quranText), word: w);
-              },
+              marker: r.busy && !(m.before && m.next == null) ? markerWord(m, Mode.follow) : null,
+              guess: m.next != null,
             ),
           ),
           const SizedBox(height: 16),

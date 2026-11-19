@@ -99,7 +99,6 @@ void main() {
     late Account account;
     late FakeServer server;
     late Recordings r;
-    var wifi = true;
 
     setUp(() async {
       dir = Directory.systemTemp.createTempSync('talqin_recordings');
@@ -107,8 +106,7 @@ void main() {
       settings = await Settings.load();
       account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
       server = FakeServer();
-      wifi = true;
-      r = Recordings(settings: settings, account: account, server: server, dir: dir, onWifi: () async => wifi);
+      r = Recordings(settings: settings, account: account, server: server, dir: dir);
     });
     tearDown(() => dir.deleteSync(recursive: true));
 
@@ -136,18 +134,18 @@ void main() {
       expect(settings.shareOffOf(account.uid!), isFalse);
     });
 
-    test('sent on Wi-Fi, oldest first, each once; what it is goes with it', () async {
+    test('sent on any network, oldest first, each once; what it is goes with it', () async {
       await r.setSharing(true);
       r.setDetail('sex', 'F');
       r.setDetail('age', '26_35');
-      wifi = false;
+      server.down = true; // no internet now: they wait
       final s1 = await recite([phrase(2, 6, 10, 14), phrase(7.5, 11, 15, 18), Piece(t0: 0.5, t1: 1.5, heard: 'x')], 14);
       await Future<void>.delayed(const Duration(milliseconds: 5));
       final s2 = await recite([phrase(1, 4, 19, 21), phrase(70, 74, 22, 25)], 80); // a rest of 66 s: two parts
       expect(r.waiting, 3);
       await r.send();
-      expect(server.got, isEmpty); // mobile data: waits for Wi-Fi
-      settings.wifiOnly = false;
+      expect(server.got, isEmpty);
+      server.down = false;
       await r.send();
       expect(server.got.map((g) => g.$1), ['${s1.id}-0', '${s2.id}-0', '${s2.id}-1']);
       expect(r.waiting, 0);
@@ -191,14 +189,14 @@ void main() {
 
     test('nothing left here when sharing stops, what was shared is deleted, or the account goes', () async {
       await r.setSharing(true);
-      wifi = false;
+      server.down = true;
       await recite([phrase(1, 4, 1, 3)], 6);
       expect(r.waiting, 1);
       await r.setSharing(false); // not sent: deleted
       expect(r.waiting, 0);
 
       await r.setSharing(true);
-      wifi = true;
+      server.down = false;
       await recite([phrase(1, 4, 1, 3)], 6);
       await r.send();
       expect(server.got.length, 1);
@@ -220,7 +218,6 @@ void main() {
     late Account account;
     late FakeServer server;
     late Recordings r;
-    var wifi = true;
 
     setUp(() async {
       dir = Directory.systemTemp.createTempSync('talqin_recordings');
@@ -228,8 +225,7 @@ void main() {
       settings = await Settings.load();
       account = Account.off(); // not signed in
       server = FakeServer();
-      wifi = true;
-      r = Recordings(settings: settings, account: account, server: server, dir: dir, onWifi: () async => wifi);
+      r = Recordings(settings: settings, account: account, server: server, dir: dir);
     });
     tearDown(() => dir.deleteSync(recursive: true));
 
@@ -275,7 +271,7 @@ void main() {
 
     test('a reader turning sharing off: what the guest left waiting goes too', () async {
       await r.setSharing(true);
-      wifi = false;
+      server.down = true;
       await recite();
       signIn();
       await r.setSharing(true);
@@ -283,7 +279,7 @@ void main() {
       expect(r.waiting, 2); // the guest's and theirs
       await r.setSharing(false);
       expect(r.waiting, 0);
-      wifi = true;
+      server.down = false;
       await r.send();
       expect(server.got, isEmpty);
     });
@@ -329,11 +325,11 @@ void main() {
 
     test('published only as they agree: the choice when each recording is sent goes with it', () async {
       await r.setSharing(true);
-      wifi = false;
+      server.down = true;
       await recite(); // kept before they agreed
       expect(r.publishing, isFalse);
       await r.setPublishing(true);
-      wifi = true;
+      server.down = false;
       await r.send();
       expect(server.got.single.$2['publish'], isTrue);
       expect(server.published, isEmpty); // nothing there before: the recording said it
