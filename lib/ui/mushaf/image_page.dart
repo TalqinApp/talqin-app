@@ -266,8 +266,14 @@ class _Marks extends CustomPainter {
         final r = px(b.tap(x));
         lines[b.line[x]] = lines[b.line[x]]?.expandToInclude(r) ?? r;
       }
+      final outline = Paint()
+        ..color = c.ayahLine
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4;
       for (final r in lines.values) {
-        canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(8 * scale)), multiply..color = c.ayahBox);
+        final rr = RRect.fromRectAndRadius(r, Radius.circular(8 * scale));
+        canvas.drawRRect(rr, multiply..color = c.ayahBox); // a faint tint: the letters keep their colours
+        canvas.drawRRect(rr.deflate(0.7), outline);
       }
     }
     // the mistakes (reciting from memory): the word's ink tinted, and ringed

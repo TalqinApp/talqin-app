@@ -1,6 +1,6 @@
 // A few ayahs in the Mushaf's font, drawn as on the Quran page: the basmala on its own line, each ayah's number in its
 // ornament, the words in the look the caller gives them, and the marker as the page draws it (its box on the word,
-// a light box behind its ayah, line by line). For the first-run steps and the Mushaf's look in the settings.
+// a faint outlined box behind its ayah, line by line). For the first-run steps and the Mushaf's look in the settings.
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -108,7 +108,7 @@ class _QuranLinesState extends State<QuranLines> {
       _keys.add(GlobalKey());
     }
     _box.look(widget.soft || widget.guess ? c.markerSoft : c.marker, widget.guess ? c.markerLine : null, c.ayahBox,
-        widget.size * 0.22);
+        c.ayahLine, widget.size * 0.22);
     SchedulerBinding.instance.addPostFrameCallback((_) => _place()); // after the words are laid out
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -126,15 +126,16 @@ class _QuranLinesState extends State<QuranLines> {
 class _Box extends ChangeNotifier {
   Rect? rect;
   List<Rect> ayah = const [];
-  Color color = Colors.transparent, ayahColor = Colors.transparent;
+  Color color = Colors.transparent, ayahColor = Colors.transparent, ayahLine = Colors.transparent;
   Color? dash;
   double radius = 6;
 
-  void look(Color c, Color? d, Color a, double rad) {
-    if (c == color && d == dash && a == ayahColor && rad == radius) return;
+  void look(Color c, Color? d, Color a, Color line, double rad) {
+    if (c == color && d == dash && a == ayahColor && line == ayahLine && rad == radius) return;
     color = c;
     dash = d;
     ayahColor = a;
+    ayahLine = line;
     radius = rad;
     notifyListeners(); // painted again (nothing is built for it)
   }
@@ -162,8 +163,14 @@ class _Painter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final outline = Paint()
+      ..color = box.ayahLine
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
     for (final a in box.ayah) {
-      canvas.drawRRect(RRect.fromRectAndRadius(a, Radius.circular(box.radius * 1.4)), Paint()..color = box.ayahColor);
+      final rr = RRect.fromRectAndRadius(a, Radius.circular(box.radius * 1.4));
+      canvas.drawRRect(rr, Paint()..color = box.ayahColor);
+      canvas.drawRRect(rr.deflate(0.65), outline);
     }
     final r = box.rect;
     if (r == null) return;

@@ -121,12 +121,13 @@ class _MarkerBox extends ChangeNotifier {
   Color? dash; // a guess: a dashed outline
   double radius = 6;
   List<Rect> ayah = const []; // the marker's ayah on this page: one rectangle per line
-  Color ayahColor = Colors.transparent;
+  Color ayahColor = Colors.transparent, ayahLine = Colors.transparent; // its fill and outline
 
-  void setAyah(List<Rect> lines, Color c) {
-    if (listEquals(lines, ayah) && c == ayahColor) return;
+  void setAyah(List<Rect> lines, Color c, Color line) {
+    if (listEquals(lines, ayah) && c == ayahColor && line == ayahLine) return;
     ayah = lines;
     ayahColor = c;
+    ayahLine = line;
     notifyListeners();
   }
 
@@ -146,8 +147,14 @@ class _MarkerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final outline = Paint()
+      ..color = box.ayahLine
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
     for (final a in box.ayah) {
-      canvas.drawRRect(RRect.fromRectAndRadius(a, Radius.circular(box.radius * 1.4)), Paint()..color = box.ayahColor);
+      final rr = RRect.fromRectAndRadius(a, Radius.circular(box.radius * 1.4));
+      canvas.drawRRect(rr, Paint()..color = box.ayahColor);
+      canvas.drawRRect(rr.deflate(0.65), outline);
     }
     final r = box.rect;
     if (r == null) return;
@@ -322,7 +329,7 @@ class _MushafPageState extends State<MushafPage> {
       }
       if (a <= _last && b >= _first) lines = _linesOf(a < _first ? _first : a, b > _last ? _last : b);
     }
-    _box.setAyah(lines, context.colors.ayahBox);
+    _box.setAyah(lines, context.colors.ayahBox, context.colors.ayahLine);
   }
 
   /// Where words [a]..[b] of this page are, line by line, in the page's own place (a little wider than the words).

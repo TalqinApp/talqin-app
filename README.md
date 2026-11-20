@@ -107,12 +107,13 @@ For testing on a phone:
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
   once with its own colour, and the marker box behind the text (it goes to its word at once; the only thing that
   moves while reciting is the list scrolling gently to keep it in view, so a slow phone keeps its time for the model),
-  with a light box under it behind the marker's ayah, line by line (a word lit only once it is heard, or as a reciter
-  reads it; never the basmala). Not reciting, the place is an ayah: its box only, no word lit (`QuranIndex.ayahStart`):
-  where the page opened, the first ayah of a page turned to, an ayah held ("recite from this ayah"), where a reciter
-  stopped, or the ayah of the next word to say once a recitation ends (stopped inside an ayah: from its start again);
-  a recitation starts at its first word. A hidden word is a line where it is (a lesson's text the same,
-  `lesson_text.dart`): before reciting, every word; once reciting, the words before the marker show. The screen stays on only on the Quran page and in a lesson
+  with a faint grey box outlined in dark grey behind the marker's ayah, line by line, its letters keeping their colours
+  (a word lit only once it is heard, or as a reciter reads it; never the basmala). Not reciting, the place is an ayah:
+  its box only, no word lit (`QuranIndex.ayahStart`): where the page opened, the first ayah of a page turned to, an
+  ayah held ("recite from this ayah"), where a reciter stopped, or the ayah of the next word to say once a recitation
+  ends (stopped inside an ayah: from its start again); a recitation starts at its first word. A hidden word is a line
+  where it is (a lesson's text the same, `lesson_text.dart`): before reciting, every word; once reciting, the words
+  before the marker show. The screen stays on only on the Quran page and in a lesson
   (`lib/ui/widgets/screen_on.dart`), not on the app's other pages. `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
 - Two Mushafs (`lib/data/mushafs.dart`): the Dar Al-Maarifah Warsh tajweed Mushaf as its scanned pages (the default,
