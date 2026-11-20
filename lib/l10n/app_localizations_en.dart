@@ -1990,7 +1990,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get introWird => 'Wird and memorization';
 
   @override
-  String get demoFollowPrompt => 'Tap the microphone and recite Al-Ikhlas:';
+  String get demoFollowPrompt => 'Tap the microphone and recite this ayah:';
 
   @override
   String get demoFollowReady => 'One moment, getting ready to listen…';
@@ -2076,10 +2076,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpWithout => 'Continue without an account';
-
-  @override
-  String get signUpSharing =>
-      'Your recitations are shared with the Talqin team so it learns from them and follows recitation more accurately. You can turn this off at any time in the settings.';
 
   @override
   String get signUpTerms => 'By continuing, you agree to the';
@@ -2335,4 +2331,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ayahBoxTip => 'A box around the ayah you recite';
+
+  @override
+  String get pageLoading => 'Loading the page…';
+
+  @override
+  String get pageOffline =>
+      'This page could not be loaded. Check your internet connection.';
+
+  @override
+  String get pageOfflineHelp =>
+      'To read the Mushaf without internet, download all its pages.';
+
+  @override
+  String get pageDownloadAll => 'Download all the pages';
+
+  @override
+  String get mushafDownloadAskTitle => 'Download the whole Mushaf';
+
+  @override
+  String get mushafDownloadAskBody =>
+      'About 150 MB. Keep the app open and the screen on until the download finishes; the screen stays on by itself. If you leave the app, the download goes on when you come back.';
+
+  @override
+  String get mushafDownloadAskGo => 'Download now';
+
+  @override
+  String get pageOrTextA =>
+      'Or read the King Fahd Complex text without internet: tap';
+
+  @override
+  String get pageOrTextB => 'at the top.';
 }

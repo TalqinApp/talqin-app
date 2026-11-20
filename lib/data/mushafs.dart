@@ -86,8 +86,9 @@ class WordBoxes {
 
 /// The page images on the phone: each downloaded once (through a .part file: whole or not at all), and kept. A
 /// download that goes quiet for [idle] is given up and tried once more (a slow or lossy network can stall one
-/// without an error); [stopAll] cuts the ones going on at once. Page 604 comes inside the app (the first-run steps
-/// show it).
+/// without an error); [stopAll] cuts the ones going on at once. The whole Mushaf's download waits while the app is
+/// off the screen (the phone cuts a hidden app's network) and goes on when it is back ([appHidden], [appShown]). Page
+/// 604 comes inside the app (the first-run steps show it).
 class MushafImages {
   final Directory? dir; // the tests' folder (else the app's own)
   final String base; // where the pages are (the tests': a server of their own)
@@ -101,6 +102,24 @@ class MushafImages {
   String? _path; // the folder, once known: a page already there shows at once
   final ValueNotifier<int?> downloading = ValueNotifier(null); // the whole Mushaf: pages there so far (null: not)
   bool _stop = false;
+  bool _shown = true; // the app on the screen
+  int _hidings = 0; // times it left the screen
+  Completer<void>? _back; // ...waited for
+
+  /// The app left the screen (another app, the screen turned off).
+  void appHidden() {
+    _shown = false;
+    _hidings++;
+  }
+
+  /// The app is on the screen again: the whole Mushaf's download goes on.
+  void appShown() {
+    _shown = true;
+    _back?.complete();
+    _back = null;
+  }
+
+  Future<void> _untilShown() => _shown ? Future.value() : (_back ??= Completer<void>()).future;
 
   MushafImages({this.dir, this.base = maarifahImages, this.idle = const Duration(seconds: 20)});
 
@@ -231,7 +250,8 @@ class MushafImages {
   }
 
   /// Every page, three at a time ([downloading] counts them); stopped by [stopAll] (false), or a page that could
-  /// not be had (thrown).
+  /// not be had while the app was on the screen all along (thrown: no internet). A page cut while the app was off the
+  /// screen is asked again once it is back.
   Future<bool> downloadAll(int pages) async {
     if (downloading.value != null) return false;
     _stop = false;
@@ -239,7 +259,18 @@ class MushafImages {
     downloading.value = 0;
     Future<void> worker() async {
       while (!_stop && next <= pages) {
-        await page(next++);
+        final p = next++;
+        for (;;) {
+          final hidings = _hidings;
+          try {
+            await page(p);
+            break;
+          } on Object {
+            if (_stop || (_shown && hidings == _hidings)) rethrow;
+            await _untilShown(); // off the screen meanwhile: that page again once the app is back
+            if (_stop) rethrow;
+          }
+        }
         if (!_stop) downloading.value = ++done;
       }
     }
@@ -260,6 +291,8 @@ class MushafImages {
   /// The whole Mushaf's download stopped now: what is going on is cut (the pages already there stay).
   void stopAll() {
     _stop = true;
+    _back?.complete(); // a download waiting for the app to come back: stopped too
+    _back = null;
     for (final cut in _cuts.toList()) {
       cut(const HttpException('stopped'));
     }

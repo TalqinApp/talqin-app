@@ -153,7 +153,10 @@ final router = GoRouter(
         ]),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
-          GoRoute(path: 'mushaf', pageBuilder: (_, s) => _page(s, const MushafSettingsScreen())),
+          GoRoute(
+              path: 'mushaf',
+              pageBuilder: (_, s) =>
+                  _page(s, MushafSettingsScreen(toDownload: s.uri.queryParameters['download'] == '1'))),
           GoRoute(path: 'listening', pageBuilder: (_, s) => _page(s, const ListeningScreen())),
           GoRoute(path: 'sharing', pageBuilder: (_, s) => _page(s, const SharingScreen())),
           GoRoute(
@@ -186,10 +189,14 @@ class _TalqinAppState extends State<TalqinApp> {
   final _light = talqinTheme(Brightness.light);
   final _dark = talqinTheme(Brightness.dark);
   late bool _loaderGone = !widget.loader;
+  late final AppLifecycleListener _life;
 
   @override
   void initState() {
     super.initState();
+    // the app off the screen and back: the whole Mushaf's download waits, then goes on
+    final images = widget.services.mushafs.images;
+    _life = AppLifecycleListener(onHide: images.appHidden, onShow: images.appShown);
     // a wird reminder tapped: the Quran page, where the reader stopped
     // signed in or out: the router looks again (an account is asked for, or the steps are done)
     widget.services.account.addListener(router.refresh);
@@ -204,6 +211,7 @@ class _TalqinAppState extends State<TalqinApp> {
   @override
   void dispose() {
     widget.services.account.removeListener(router.refresh);
+    _life.dispose();
     super.dispose();
   }
 

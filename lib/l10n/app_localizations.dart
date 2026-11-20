@@ -3227,7 +3227,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoFollowPrompt.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على الميكروفون واتلُ سورة الإخلاص:'**
+  /// **'اضغط على الميكروفون واتلُ هذه الآية:'**
   String get demoFollowPrompt;
 
   /// No description provided for @demoFollowReady.
@@ -3373,12 +3373,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المتابعة بلا حساب'**
   String get signUpWithout;
-
-  /// No description provided for @signUpSharing.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلاواتك تُشارك مع فريق تلقين ليتعلّم منها ويتابع التلاوة بدقة أكبر. يمكنك إيقاف ذلك في أي وقت من الإعدادات.'**
-  String get signUpSharing;
 
   /// No description provided for @signUpTerms.
   ///
@@ -3829,6 +3823,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إطار حول الآية التي تتلوها'**
   String get ayahBoxTip;
+
+  /// No description provided for @pageLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تحميل الصفحة…'**
+  String get pageLoading;
+
+  /// No description provided for @pageOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل هذه الصفحة. تحقّق من اتصالك بالإنترنت.'**
+  String get pageOffline;
+
+  /// No description provided for @pageOfflineHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتقرأ المصحف دون إنترنت، نزّل صفحاته كلها.'**
+  String get pageOfflineHelp;
+
+  /// No description provided for @pageDownloadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل كل الصفحات'**
+  String get pageDownloadAll;
+
+  /// No description provided for @mushafDownloadAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل المصحف كاملًا'**
+  String get mushafDownloadAskTitle;
+
+  /// No description provided for @mushafDownloadAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو 150 ميغابايت. لا تُغلق التطبيق ولا تُطفئ الشاشة حتى يكتمل التنزيل، وستبقى الشاشة مضاءة وحدها. إن خرجت من التطبيق، يكمل التنزيل حين تعود إليه.'**
+  String get mushafDownloadAskBody;
+
+  /// No description provided for @mushafDownloadAskGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل الآن'**
+  String get mushafDownloadAskGo;
+
+  /// No description provided for @pageOrTextA.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اقرأ نص مجمع الملك فهد دون إنترنت: اضغط على'**
+  String get pageOrTextA;
+
+  /// No description provided for @pageOrTextB.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الأعلى.'**
+  String get pageOrTextB;
 }
 
 class _AppLocalizationsDelegate

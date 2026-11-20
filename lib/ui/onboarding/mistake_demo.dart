@@ -1,5 +1,5 @@
 // The first-run step that shows mistake detection, as an example played over and over, drawn as the app draws a real
-// one: two ayahs of Al-Ikhlas recited (the marker going word by word, the light box behind its ayah), a moment for
+// one: Al-Ahzab 56 recited (the marker going word by word, the light box behind its ayah), a moment for
 // the check after the pause, then the word said wrong coloured as on the Quran page, and its sheet as a tap on it
 // opens it (the word, the kind of mistake, what is correct and what was heard). Mistakes come after each pause.
 import 'dart:math' as math;
@@ -33,8 +33,11 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
     super.dispose();
   }
 
-  /// The word as if said with its last vowel changed (a damma said as a fatha, or the other way).
+  /// The word as if said with a vowel changed: وَمَلَٰٓئِكَتَهُۥ with a damma on its taa (a common mistake), else its last
+  /// vowel (a damma said as a fatha, or the other way).
   static String _saidWrong(String word) {
+    final taa = word.indexOf('تَ');
+    if (taa >= 0) return word.replaceRange(taa + 1, taa + 2, 'ُ');
     for (final (from, to) in const [('ُ', 'َ'), ('َ', 'ُ'), ('ِ', 'َ')]) {
       final i = word.lastIndexOf(from);
       if (i >= 0) return word.replaceRange(i, i + 1, to);
@@ -47,8 +50,8 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final index = context.talqin.library.index!;
-    final from = index.firstWord(112, 1)!, to = index.firstWord(112, 3)! - 1;
-    final wrong = to; // ٱلصَّمَدُ
+    final from = index.firstWord(33, 56)!, to = index.firstWord(33, 57)! - 1;
+    final wrong = from + 2; // وَمَلَٰٓئِكَتَهُۥ
     final q = index.q;
     return AnimatedBuilder(
       animation: _a,

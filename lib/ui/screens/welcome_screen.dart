@@ -1,4 +1,4 @@
-// The first run, step by step: welcome (and the language), following tried for real on Al-Ikhlas, reciting with the
+// The first run, step by step: welcome (and the language), following tried for real on Al-Ahzab 56, reciting with the
 // text hidden and mistake detection each shown by an example, keeping a wird, the account (Google), about the reader (for their shared recitations: only a
 // reader who never said), the Mushaf's look and text size; then Al-Fatiha opens, mistake detection on when the
 // reader's plan has it (else following only). Signed out later, the account step comes back alone (and about them, the same way).
@@ -36,7 +36,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   late final List<_Step> _steps = widget.signInOnly ? const [_Step.account, _Step.aboutYou] : _Step.values;
   final _follow = GlobalKey<FollowDemoState>();
   int _i = 0;
-  bool _heard = false; // Al-Ikhlas: words were heard
+  bool _heard = false; // the live step: words were heard
   bool _signInFailed = false; // Google could not sign in here: the reader may go on without an account
   bool _aboutYou = false; // the step about the reader is among the steps (decided as the account step is left)
   bool _finishing = false; // the plan asked for, before Al-Fatiha opens
@@ -506,13 +506,7 @@ class _AccountStep extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 26),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.record_voice_over_rounded, size: 18, color: c.primary),
-            const SizedBox(width: 8),
-            Expanded(child: Text(t.signUpSharing, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6))),
-          ]),
-          const SizedBox(height: 12),
-          // the terms, a tap away, in the same sentence
+          // the terms, a tap away, in the same sentence (sharing recitations is in them)
           Text.rich(
             TextSpan(children: [
               TextSpan(text: '${t.signUpTerms} '),

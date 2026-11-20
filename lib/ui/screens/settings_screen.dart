@@ -464,8 +464,30 @@ class SharingScreen extends StatelessWidget {
 }
 
 /// The Mushaf's look and its text's size.
-class MushafSettingsScreen extends StatelessWidget {
-  const MushafSettingsScreen({super.key});
+class MushafSettingsScreen extends StatefulWidget {
+  final bool toDownload; // opened to download the whole Mushaf (from a page that could not be had): scrolled to it
+  const MushafSettingsScreen({super.key, this.toDownload = false});
+
+  @override
+  State<MushafSettingsScreen> createState() => _MushafSettingsScreenState();
+}
+
+class _MushafSettingsScreenState extends State<MushafSettingsScreen> {
+  final _download = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.toDownload) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final at = _download.currentContext;
+        if (at != null) {
+          Scrollable.ensureVisible(at,
+              alignment: 1, duration: const Duration(milliseconds: 450), curve: Curves.easeInOutCubic);
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -476,7 +498,7 @@ class MushafSettingsScreen extends StatelessWidget {
         appBar: AppBar(title: Text(t.settingMushaf), actions: const [HomeButton()]),
         body: ListView(
           padding: EdgeInsets.fromLTRB(18, 14, 18, 28 + MediaQuery.paddingOf(context).bottom),
-          children: const [MushafLook(downloads: true)],
+          children: [MushafLook(downloads: true, downloadKey: _download)],
         ),
       ),
     );

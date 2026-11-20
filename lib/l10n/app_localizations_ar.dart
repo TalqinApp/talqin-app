@@ -2010,7 +2010,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get introWird => 'وردك وحفظك';
 
   @override
-  String get demoFollowPrompt => 'اضغط على الميكروفون واتلُ سورة الإخلاص:';
+  String get demoFollowPrompt => 'اضغط على الميكروفون واتلُ هذه الآية:';
 
   @override
   String get demoFollowReady => 'لحظة، نجهّز الاستماع…';
@@ -2094,10 +2094,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signUpWithout => 'المتابعة بلا حساب';
-
-  @override
-  String get signUpSharing =>
-      'تلاواتك تُشارك مع فريق تلقين ليتعلّم منها ويتابع التلاوة بدقة أكبر. يمكنك إيقاف ذلك في أي وقت من الإعدادات.';
 
   @override
   String get signUpTerms => 'بالمتابعة، أنت توافق على';
@@ -2349,4 +2345,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ayahBoxTip => 'إطار حول الآية التي تتلوها';
+
+  @override
+  String get pageLoading => 'جاري تحميل الصفحة…';
+
+  @override
+  String get pageOffline =>
+      'تعذّر تحميل هذه الصفحة. تحقّق من اتصالك بالإنترنت.';
+
+  @override
+  String get pageOfflineHelp => 'لتقرأ المصحف دون إنترنت، نزّل صفحاته كلها.';
+
+  @override
+  String get pageDownloadAll => 'نزّل كل الصفحات';
+
+  @override
+  String get mushafDownloadAskTitle => 'تنزيل المصحف كاملًا';
+
+  @override
+  String get mushafDownloadAskBody =>
+      'نحو 150 ميغابايت. لا تُغلق التطبيق ولا تُطفئ الشاشة حتى يكتمل التنزيل، وستبقى الشاشة مضاءة وحدها. إن خرجت من التطبيق، يكمل التنزيل حين تعود إليه.';
+
+  @override
+  String get mushafDownloadAskGo => 'نزّل الآن';
+
+  @override
+  String get pageOrTextA => 'أو اقرأ نص مجمع الملك فهد دون إنترنت: اضغط على';
+
+  @override
+  String get pageOrTextB => 'في الأعلى.';
 }

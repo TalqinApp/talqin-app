@@ -12,10 +12,12 @@ import '../services.dart';
 import 'quran_lines.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/screen_on.dart';
 
 class MushafLook extends StatelessWidget {
   final bool downloads; // the page images: the whole Mushaf to download (the settings)
-  const MushafLook({super.key, this.downloads = false});
+  final Key? downloadKey; // ...its card's (to scroll to it)
+  const MushafLook({super.key, this.downloads = false, this.downloadKey});
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +73,7 @@ class MushafLook extends StatelessWidget {
               Icon(Icons.text_increase_rounded, size: 26, color: c.soft),
             ]),
           ] else if (downloads && !kIsWeb)
-            const _WholeMushaf(),
+            _WholeMushaf(key: downloadKey),
         ]);
       },
     );
@@ -156,7 +158,7 @@ class _PageSight extends StatelessWidget {
 /// The whole page-image Mushaf on the phone: how much of it is there, downloading it all (with its progress, and
 /// stopping), or letting it go.
 class _WholeMushaf extends StatefulWidget {
-  const _WholeMushaf();
+  const _WholeMushaf({super.key});
 
   @override
   State<_WholeMushaf> createState() => _WholeMushafState();
@@ -169,8 +171,22 @@ class _WholeMushafState extends State<_WholeMushaf> {
   Future<void> _download() async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // asked first: the app kept open, the screen on (it stays on by itself while downloading)
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.download_rounded),
+        title: Text(t.mushafDownloadAskTitle),
+        content: Text(t.mushafDownloadAskBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.mushafDownloadAskGo)),
+        ],
+      ),
+    );
+    if (go != true || !mounted) return;
     try {
-      await images.downloadAll(604); // false: stopped
+      await keepScreenOnWhile(images.downloadAll(604)); // false: stopped
     } on Object catch (e) {
       debugPrint('mushaf: the whole Mushaf: $e');
       messenger.showSnackBar(SnackBar(content: Text(t.mushafDownloadFailed)));

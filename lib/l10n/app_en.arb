@@ -552,7 +552,7 @@
   "introFollow": "Follows you",
   "introMistakes": "Finds mistakes",
   "introWird": "Wird and memorization",
-  "demoFollowPrompt": "Tap the microphone and recite Al-Ikhlas:",
+  "demoFollowPrompt": "Tap the microphone and recite this ayah:",
   "demoFollowReady": "One moment, getting ready to listen…",
   "demoFollowDone": "Well done! That is how Talqin follows you through the whole Mushaf.",
   "demoFollowTitle": "Talqin follows your recitation",
@@ -577,7 +577,6 @@
   "signUpTitle": "Create your free account",
   "signUpBody": "Your account keeps your wird, your plans, your statistics and your progress, on all your devices.",
   "signUpWithout": "Continue without an account",
-  "signUpSharing": "Your recitations are shared with the Talqin team so it learns from them and follows recitation more accurately. You can turn this off at any time in the settings.",
   "signUpTerms": "By continuing, you agree to the",
   "signUpTermsLink": "terms of use and privacy policy",
   "termsAndPrivacy": "Terms and privacy",
@@ -652,5 +651,14 @@
   "readingText": "King Fahd Complex text",
   "readingTextHelp": "Quran text",
   "optionAyahBox": "Ayah box",
-  "ayahBoxTip": "A box around the ayah you recite"
+  "ayahBoxTip": "A box around the ayah you recite",
+  "pageLoading": "Loading the page…",
+  "pageOffline": "This page could not be loaded. Check your internet connection.",
+  "pageOfflineHelp": "To read the Mushaf without internet, download all its pages.",
+  "pageDownloadAll": "Download all the pages",
+  "mushafDownloadAskTitle": "Download the whole Mushaf",
+  "mushafDownloadAskBody": "About 150 MB. Keep the app open and the screen on until the download finishes; the screen stays on by itself. If you leave the app, the download goes on when you come back.",
+  "mushafDownloadAskGo": "Download now",
+  "pageOrTextA": "Or read the King Fahd Complex text without internet: tap",
+  "pageOrTextB": "at the top."
 }

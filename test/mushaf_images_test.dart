@@ -1,6 +1,7 @@
 // The page images' downloads (mushafs.dart's MushafImages), from a server of the test's own: a page is downloaded once
 // and kept; one that goes quiet is given up (and tried once more), never waited for forever; the whole Mushaf's
-// download stops at once when asked, the page going on cut.
+// download stops at once when asked, the page going on cut, and waits while the app is off the screen (going on once
+// it is back) rather than failing.
 import 'dart:async';
 import 'dart:io';
 
@@ -69,5 +70,38 @@ void main() {
     expect(await all, isFalse);
     expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
     expect(m.downloading.value, isNull);
+  });
+
+  test('the whole Mushaf: cut while the app is off the screen, it waits, and goes on once the app is back', () async {
+    stall = true; // the phone cuts a hidden app's network: its downloads go quiet
+    final m = images(idle: const Duration(milliseconds: 200));
+    m.appHidden();
+    var ended = false;
+    final all = m.downloadAll(4)..whenComplete(() => ended = true);
+    await Future<void>.delayed(const Duration(seconds: 1)); // every page given up meanwhile, and waiting
+    expect((ended, m.downloading.value), (false, 0));
+    stall = false;
+    m.appShown();
+    expect(await all, isTrue);
+    for (var p = 1; p <= 4; p++) {
+      expect(m.kept(p), isNotNull, reason: 'page $p');
+    }
+  });
+
+  test('the whole Mushaf: on the screen all along, a page that cannot be had ends it (no internet)', () async {
+    stall = true;
+    final m = images(idle: const Duration(milliseconds: 200));
+    await expectLater(m.downloadAll(4), throwsA(isA<TimeoutException>()));
+    expect(m.downloading.value, isNull);
+  });
+
+  test('the whole Mushaf: stopped while it waits for the app to come back', () async {
+    stall = true;
+    final m = images(idle: const Duration(milliseconds: 200));
+    m.appHidden();
+    final all = m.downloadAll(4);
+    await Future<void>.delayed(const Duration(seconds: 1));
+    m.stopAll();
+    expect(await all.timeout(const Duration(seconds: 2)), isFalse);
   });
 }

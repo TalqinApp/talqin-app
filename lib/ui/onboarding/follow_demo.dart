@@ -1,6 +1,7 @@
-// The first-run step that shows following, for real: the reader recites Al-Ikhlas and the marker goes with them,
-// as on the Quran page (its box on the word, a light box behind the ayah; the same recitation, kept to this surah,
-// its basmala allowed but not shown). Nothing of it is kept: it is let go when the step is left.
+// The first-run step that shows following, for real: the reader recites Al-Ahzab 56 (إن الله وملائكته يصلون على
+// النبي) and the marker goes with them, as on the Quran page (its box on the word, a light box behind the ayah; the
+// same recitation, kept to this ayah, the isti'adha or a basmala before it allowed). Nothing of it is kept: it is let
+// go when the step is left.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -27,9 +28,9 @@ class FollowDemo extends StatefulWidget {
 class FollowDemoState extends State<FollowDemo> {
   late final Services s = context.talqin;
   late final Recitation r = s.recitation;
-  late final int start = s.library.index!.startWord(112, 1)!; // its basmala (said or not)
-  late final int from = s.library.index!.firstWord(112, 1)!; // what is shown
-  late final int to = s.library.index!.startWord(113, 1)! - 1;
+  late final int start = s.library.index!.firstWord(33, 56)!;
+  late final int from = start; // what is shown
+  late final int to = s.library.index!.firstWord(33, 57)! - 1;
   int? _reach; // the furthest word heard
   bool _done = false;
 
@@ -45,7 +46,7 @@ class FollowDemoState extends State<FollowDemo> {
     setState(() => _reach = at);
     widget.onHeard(true);
     if (at >= to && !_done) {
-      _done = true; // the whole surah: stopped a moment after its last word
+      _done = true; // the whole ayah: stopped a moment after its last word
       Timer(const Duration(milliseconds: 900), () {
         if (mounted && r.busy) r.stop();
       });

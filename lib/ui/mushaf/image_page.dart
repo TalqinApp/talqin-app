@@ -11,12 +11,14 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../data/settings.dart';
+import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -386,20 +388,81 @@ class _DownloadedPageState extends State<_DownloadedPage> {
   }
 }
 
-/// The page while its image comes: blank paper with a dot (or, failed, a way to try again).
+/// The page while its image comes: blank paper, a dot and "loading the page"; failed (no internet, most likely): said
+/// so, a way to try again, (on a phone) the whole Mushaf to download for reading without internet, or the King Fahd
+/// text instead (which needs none): the top bar's book changes it, or a tap here.
 class _Waiting extends StatelessWidget {
   final bool failed;
   final VoidCallback? onRetry;
   const _Waiting({this.failed = false, this.onRetry});
 
+  static const c = TalqinColors.light; // the page is white in both themes
+
   @override
-  Widget build(BuildContext context) => Center(
-        child: failed
-            ? IconButton(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded, color: Palette.gray500),
-                tooltip: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
-              )
-            : const LoadingDot(size: 10),
-      );
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final soft = TextStyle(fontSize: 13.5, color: c.soft, height: 1.6);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: !failed
+            ? Column(mainAxisSize: MainAxisSize.min, children: [
+                const LoadingDot(size: 10),
+                const SizedBox(height: 12),
+                Text(t.pageLoading, textAlign: TextAlign.center, style: soft),
+              ])
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.wifi_off_rounded, size: 34, color: c.faint),
+                const SizedBox(height: 10),
+                Text(t.pageOffline,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
+                const SizedBox(height: 6),
+                TextButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(t.retry),
+                  style: TextButton.styleFrom(foregroundColor: c.primary),
+                ),
+                if (!kIsWeb) ...[
+                  const SizedBox(height: 14),
+                  Text(t.pageOfflineHelp, textAlign: TextAlign.center, style: soft),
+                  const SizedBox(height: 6),
+                  FilledButton.tonalIcon(
+                    onPressed: () => context.push('/settings/mushaf?download=1'), // its settings, at "download all"
+                    icon: const Icon(Icons.download_rounded, size: 18),
+                    label: Text(t.pageDownloadAll),
+                    style: FilledButton.styleFrom(backgroundColor: c.primarySoft, foregroundColor: c.primaryText),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                // ...or the King Fahd text, which needs no internet: where to change it (the top bar's book), or here
+                InkWell(
+                  onTap: () => context.talqin.settings.mushaf = MushafKind.font.name,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: '${t.pageOrTextA} '),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                                color: c.card, shape: BoxShape.circle, border: Border.all(color: c.line)),
+                            child: Icon(Icons.menu_book_rounded, size: 16, color: c.text),
+                          ),
+                        ),
+                        TextSpan(text: ' ${t.pageOrTextB}'),
+                      ]),
+                      textAlign: TextAlign.center,
+                      style: soft,
+                    ),
+                  ),
+                ),
+              ]),
+      ),
+    );
+  }
 }

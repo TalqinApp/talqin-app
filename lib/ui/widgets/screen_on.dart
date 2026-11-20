@@ -1,10 +1,23 @@
 // The screen kept on while a page that needs it is shown (the Quran page, a lesson: reading, listening, reciting),
-// and only then: another page over it, or the app's other pages, let it sleep as the phone is set to.
+// or a job runs that needs it (the whole Mushaf downloading), and only then: another page over it, or the app's other
+// pages, let it sleep as the phone is set to.
 import 'package:flutter/widgets.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// The app's pages coming and going (the router's observer): a page under another one knows it is covered.
 final screenRoutes = RouteObserver<PageRoute<dynamic>>();
+
+/// The screen kept on while [job] runs (the whole Mushaf downloading), whatever page is shown.
+Future<T> keepScreenOnWhile<T>(Future<T> job) async {
+  _ScreenOnState._held++;
+  _ScreenOnState._apply();
+  try {
+    return await job;
+  } finally {
+    _ScreenOnState._held--;
+    _ScreenOnState._apply();
+  }
+}
 
 class ScreenOn extends StatefulWidget {
   final Widget child;

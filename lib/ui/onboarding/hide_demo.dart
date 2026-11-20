@@ -1,5 +1,5 @@
 // The first-run step that shows reciting with the text hidden, as an example played over and over, drawn as the Quran
-// page draws it: Al-Ikhlas hidden (each word a line where it is), the dock's "hide" on, and as it is recited each word
+// page draws it: Al-Ahzab 56 hidden (each word a line where it is), the dock's "hide" on, and as it is recited each word
 // shows, the marker waiting on the next one; once all of it is said, a moment, and again.
 import 'package:flutter/material.dart';
 
@@ -34,7 +34,7 @@ class _HideDemoState extends State<HideDemo> with SingleTickerProviderStateMixin
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final index = context.talqin.library.index!;
-    final from = index.firstWord(112, 1)!, to = index.startWord(113, 1)! - 1;
+    final from = index.firstWord(33, 56)!, to = index.firstWord(33, 57)! - 1;
     return AnimatedBuilder(
       animation: _a,
       builder: (context, _) {
