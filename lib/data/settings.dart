@@ -49,6 +49,11 @@ class Settings extends ChangeNotifier {
   bool get setupDone => _p.getBool('setupDone') ?? false;
   set setupDone(bool v) => _set('setupDone', v);
 
+  /// The Quran page was the page shown when the app was last left: it opens there again (the dashboard otherwise).
+  /// Not told to anyone (nothing to redraw).
+  bool get reopenQuran => _p.getBool('reopenQuran') ?? false;
+  set reopenQuran(bool v) => _p.setBool('reopenQuran', v);
+
   /// Google could not sign in on this phone and the reader went on without an account (else the app asks for one).
   bool get guestOk => _p.getBool('guestOk') ?? false;
   set guestOk(bool v) => _set('guestOk', v);

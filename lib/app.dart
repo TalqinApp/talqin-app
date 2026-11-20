@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -56,6 +57,7 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTra
     );
 
 var _visits = 0;
+var _opened = false; // the app's first page chosen (the Quran page again, if the app was left on it)
 
 /// The Quran page's address: from [word], or found from the recitation ([auto]), or with the recitation going on
 /// ([live]). Every visit gets its own address, so picking the place the page already has (after the marker moved away
@@ -91,6 +93,11 @@ final router = GoRouter(
     // the first time: the welcome steps before anything else; signed out later: the account step alone
     if (!s.settings.setupDone) return at == '/welcome' ? null : '/welcome';
     if (needsAccount(s)) return at == '/welcome' ? null : '/welcome?only=account';
+    // left on the Quran page last time: it opens there again, over the dashboard (a phone; a browser keeps its address)
+    if (!_opened) {
+      _opened = true;
+      if (at == '/' && !kIsWeb && s.settings.reopenQuran && !s.reminders.openedByReminder) return quranAddress();
+    }
     // signed in: the account step's own next step (about them) before the dashboard, which it goes to itself
     return at == '/welcome' && state.uri.queryParameters['only'] != 'account' ? '/' : null;
   },
@@ -109,11 +116,13 @@ final router = GoRouter(
           pageBuilder: (_, s) => _page(
             s,
             ScreenOn(
-              child: QuranScreen(
-                key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
-                start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
-                auto: s.uri.queryParameters['auto'] == '1',
-                live: s.uri.queryParameters['live'] == '1',
+              child: ReopenHere(
+                child: QuranScreen(
+                  key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
+                  start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
+                  auto: s.uri.queryParameters['auto'] == '1',
+                  live: s.uri.queryParameters['live'] == '1',
+                ),
               ),
             ),
           ),

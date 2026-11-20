@@ -4,6 +4,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../services.dart';
+
 /// The app's pages coming and going (the router's observer): a page under another one knows it is covered.
 final screenRoutes = RouteObserver<PageRoute<dynamic>>();
 
@@ -70,6 +72,58 @@ class _ScreenOnState extends State<ScreenOn> with RouteAware {
   void dispose() {
     screenRoutes.unsubscribe(this);
     _hold(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// The Quran page: while it is the page shown (no other page over it), the app opens on it again next time; anywhere
+/// else (the dashboard, a lesson, the settings), on the dashboard.
+class ReopenHere extends StatefulWidget {
+  final Widget child;
+  const ReopenHere({super.key, required this.child});
+
+  @override
+  State<ReopenHere> createState() => _ReopenHereState();
+}
+
+class _ReopenHereState extends State<ReopenHere> with RouteAware {
+  static var _shown = 0; // such pages shown now (two for a moment: one Quran page making way for another)
+  late final _settings = context.talqin.settings;
+  bool _on = false;
+
+  void _show(bool on) {
+    if (on == _on) return;
+    _on = on;
+    _shown += on ? 1 : -1;
+    _settings.reopenQuran = _shown > 0;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _show(true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) screenRoutes.subscribe(this, route);
+  }
+
+  @override
+  void didPushNext() => _show(false); // another page over this one
+
+  @override
+  void didPopNext() => _show(true); // this one shown again
+
+  @override
+  void dispose() {
+    screenRoutes.unsubscribe(this);
+    _show(false);
     super.dispose();
   }
 
