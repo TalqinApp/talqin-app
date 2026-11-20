@@ -506,7 +506,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                                 marker: marker,
                                 guess: guess,
                                 onTap: peek,
-                                onWord: onWord);
+                                onWord: onWord,
+                                onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
                           }
                           return LessonText(
                             index: index,
@@ -524,18 +525,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         const SizedBox(height: 12),
-                        if (step == _Step.listen) ...[
-                          _ReciterChoice(onChanged: _changeReciter),
-                          const SizedBox(height: 8),
-                        ],
-                        Text(
-                            switch (step) {
-                              _Step.listen => t.listenHint(reciterOf(s.settings.reciter).name(Localizations.localeOf(context).languageCode)),
-                              _Step.repeat => t.repeatHint,
-                              _Step.recite => t.reciteHint,
-                            },
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+                        // listening: the reciter is chosen in the bar at the bottom (its name there says who reads)
+                        if (step != _Step.listen)
+                          Text(step == _Step.repeat ? t.repeatHint : t.reciteHint,
+                              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
                         if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
                           const SizedBox(height: 12),
                           Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
@@ -596,6 +589,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 onRestart: _restart,
                 onNext: () => _go(),
                 onBack: () => _go(back: true),
+                onReciter: _changeReciter,
                 // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice
                 mistakes: _canCheck ? s.settings.checkMistakes : null,
                 onMistakes: () async {
@@ -612,7 +606,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   }
 }
 
-/// The reciter to listen to, from a list.
+/// The reciter to listen to: a small button with their name, the others in its menu.
 class _ReciterChoice extends StatelessWidget {
   final ValueChanged<String> onChanged;
   const _ReciterChoice({required this.onChanged});
@@ -622,17 +616,29 @@ class _ReciterChoice extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final lang = Localizations.localeOf(context).languageCode;
-    return DropdownButtonFormField<String>(
-      initialValue: reciterOf(context.talqin.settings.reciter).id,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: t.planReciter,
-        prefixIcon: Icon(Icons.record_voice_over_rounded, color: c.primary),
+    final now = reciterOf(context.talqin.settings.reciter);
+    return PopupMenuButton<String>(
+      tooltip: t.planReciter,
+      initialValue: now.id,
+      onSelected: onChanged,
+      itemBuilder: (context) => [for (final r in reciters) PopupMenuItem(value: r.id, child: Text(r.name(lang)))],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+            color: c.primarySoft, borderRadius: BorderRadius.circular(99), border: Border.all(color: c.line)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.record_voice_over_rounded, size: 16, color: c.primary),
+          const SizedBox(width: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 110),
+            child: Text(now.shortName(lang),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText)),
+          ),
+          Icon(Icons.arrow_drop_down_rounded, size: 18, color: c.primaryText),
+        ]),
       ),
-      items: [for (final r in reciters) DropdownMenuItem(value: r.id, child: Text(r.name(lang), overflow: TextOverflow.ellipsis))],
-      onChanged: (id) {
-        if (id != null) onChanged(id);
-      },
     );
   }
 }
@@ -695,6 +701,7 @@ class _Dock extends StatelessWidget {
   final int stars;
   final bool paused;
   final VoidCallback onListen, onMic, onRestart, onNext, onBack;
+  final ValueChanged<String> onReciter; // listening: another reciter chosen
   final bool compact; // reciting, or the bars hidden: smaller, without the steps before and after
   final bool? mistakes; // reciting from memory: mistakes checked (null: not offered)
   final VoidCallback? onMistakes;
@@ -713,6 +720,7 @@ class _Dock extends StatelessWidget {
     required this.onRestart,
     required this.onNext,
     required this.onBack,
+    required this.onReciter,
     this.mistakes,
     this.onMistakes,
   });
@@ -745,7 +753,7 @@ class _Dock extends StatelessWidget {
     final Widget body;
     if (step == _Step.listen) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
-        PlayerControls(player: player, onPlay: onListen, big: true),
+        PlayerControls(player: player, onPlay: onListen),
         if (!compact)
           ends([
             Padding(
@@ -753,6 +761,7 @@ class _Dock extends StatelessWidget {
               child: Text('${t.stepListen} ${min(plan.listened, plan.listens)}/${plan.listens}',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
             ),
+            _ReciterChoice(onChanged: onReciter),
             ?next,
           ]),
       ]);
@@ -765,7 +774,7 @@ class _Dock extends StatelessWidget {
           Status.mic => MicState.listening,
           Status.finishing => MicState.finishing,
         },
-        size: compact ? 54 : 64,
+        size: compact ? 48 : 56,
         pause: true,
         tooltip: listening ? t.pause : (paused ? t.resume : t.startReciting),
         onPressed: r.status == Status.idle || listening ? onMic : null,
@@ -825,20 +834,19 @@ class _Dock extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(top: BorderSide(color: c.line)),
       ),
-      padding: EdgeInsets.fromLTRB(14, compact ? 6 : 10, 14, (compact ? 6 : 10) + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(14, compact ? 4 : 6, 14, (compact ? 4 : 6) + MediaQuery.paddingOf(context).bottom),
       child: body,
     );
   }
 }
 
-/// The lesson's ayahs: in a card (the text), or across the screen's whole width on white paper (the page images).
+/// The lesson's ayahs: in a card (the text), or the page images across the screen's whole width.
 class _TextCard extends StatelessWidget {
   final bool wide;
   final Widget child;
   const _TextCard({required this.wide, required this.child});
 
   @override
-  Widget build(BuildContext context) => wide
-      ? ColoredBox(color: Colors.white, child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: child))
-      : SoftCard(padding: const EdgeInsets.fromLTRB(12, 18, 12, 18), child: child);
+  Widget build(BuildContext context) =>
+      wide ? child : SoftCard(padding: const EdgeInsets.fromLTRB(12, 18, 12, 18), child: child);
 }

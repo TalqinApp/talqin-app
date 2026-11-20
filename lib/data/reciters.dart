@@ -11,14 +11,16 @@ import 'package:path_provider/path_provider.dart';
 
 class Reciter {
   final String id, ar, en;
-  const Reciter(this.id, this.ar, this.en);
+  final (String, String) short; // as known, in a few letters (where room is short): Arabic, English
+  const Reciter(this.id, this.ar, this.en, this.short);
 
   String name(String lang) => lang == 'ar' ? ar : en;
+  String shortName(String lang) => lang == 'ar' ? short.$1 : short.$2;
 }
 
 const reciters = [
-  Reciter('mahmoud_khalil_hussary', 'محمود خليل الحصري', 'Mahmoud Khalil Al-Hussary'),
-  Reciter('abdulbasit_abdulsamad', 'عبد الباسط عبد الصمد', 'Abdulbasit Abdulsamad'),
+  Reciter('mahmoud_khalil_hussary', 'محمود خليل الحصري', 'Mahmoud Khalil Al-Hussary', ('الحصري', 'Al-Hussary')),
+  Reciter('abdulbasit_abdulsamad', 'عبد الباسط عبد الصمد', 'Abdulbasit Abdulsamad', ('عبد الباسط', 'Abdulbasit')),
 ];
 
 Reciter reciterOf(String id) => reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);

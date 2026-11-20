@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/settings.dart';
+import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/mushaf/image_page.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/theme.dart';
@@ -195,7 +196,7 @@ void main() {
     });
   });
 
-  testWidgets('a lesson on the page images: its lines only, each word as the step wants it, taps to its words',
+  testWidgets('a lesson on the page images: its whole page (the others greyed), each word as the step wants it, taps',
       (tester) async {
     final w1 = index.firstWord(112, 1)!, last = index.startWord(113, 1)! - 1; // Al-Ikhlas, on page 604
     final bytes = File(maarifahSample).readAsBytesSync();
@@ -204,6 +205,9 @@ void main() {
     await tester.runAsync(() => precacheImage(MemoryImage(bytes), tester.binding.rootElement!));
     await tester.pumpWidget(MaterialApp(
       theme: talqinTheme(Brightness.light),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('ar'),
       home: Scaffold(
         body: RepaintBoundary(
           key: shot,
@@ -224,41 +228,37 @@ void main() {
               marker: w1 + 1,
               onTap: (w) => calls.add('peek $w'),
               onWord: (w) => calls.add('word $w'),
+              onTapPage: () => calls.add('page'),
               image: (context, page) => Image.memory(bytes, fit: BoxFit.fill),
             ),
           ),
         ),
       ),
     ));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(tester.takeException(), isNull);
-    final strip = tester.getRect(find.byType(LessonImages));
-    // the strip: from the lesson's first line (14 pixels above it) to its last, across from the first word's edge to
-    // the last's of those lines (12 pixels beside them): the page's frame left out
-    var top = double.infinity, left = double.infinity, right = 0.0;
-    final lines = {for (var w = w1; w <= last; w++) boxes.line[w]};
-    for (var w = w1; w <= last; w++) {
-      final r = boxes.tap(w).expandToInclude(boxes.ink(w));
-      if (r.top < top) top = r.top;
-    }
+    expect(find.text('صفحة 604 · الجزء 30'), findsOneWidget, reason: 'its number and juz under it');
+    final lesson = tester.getRect(find.byType(LessonImages)), end = tester.getRect(find.byType(PageEnd));
+    final page = Rect.fromLTRB(lesson.left, lesson.top, lesson.right, end.top);
+    // the whole page, across from its first word's edge to its last's (12 pixels beside them): its frame's sides out
+    var left = double.infinity, right = 0.0;
     for (final w in boxes.pageWords[603]) {
-      if (!lines.contains(boxes.line[w])) continue;
       final r = boxes.tap(w).expandToInclude(boxes.ink(w));
       if (r.left < left) left = r.left;
       if (r.right > right) right = r.right;
     }
-    final scale = strip.width / (right - left + 24);
-    expect(right - left, lessThan(boxes.width - 60), reason: 'the frame left out');
-    expect(strip.height, lessThan(boxes.height * scale * 0.6), reason: 'only the lesson\'s lines, not the whole page');
-    Offset at(int w) => strip.topLeft + (boxes.tap(w).center - Offset(left - 12, top - 14)) * scale;
+    final scale = page.width / (right - left + 24);
+    expect(page.height, closeTo(boxes.height * scale, 1), reason: 'the whole page');
+    Offset at(int w) => page.topLeft + (boxes.tap(w).center - Offset(left - 12, 0)) * scale;
     await tester.tapAt(at(w1)); // shown: its verdict
     await tester.tapAt(at(index.firstWord(112, 2)!)); // hidden: a peek
-    expect(calls, ['word $w1', 'peek ${index.firstWord(112, 2)!}']);
+    await tester.tapAt(at(index.firstWord(113, 1)!)); // another surah's word: as a tap on the page
+    expect(calls, ['word $w1', 'peek ${index.firstWord(112, 2)!}', 'page']);
     final dir = Platform.environment['TALQIN_SHOTS'];
     if (dir != null) {
       await tester.runAsync(() async {
         final ro = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final image = await ro.toImage(pixelRatio: 2);
+        final image = await ro.toImage(pixelRatio: 1.5);
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$dir/lesson_images.png').writeAsBytesSync(png!.buffer.asUint8List());
       });
