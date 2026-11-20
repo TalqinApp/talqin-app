@@ -108,8 +108,9 @@ For testing on a phone:
   once with its own colour, and the marker box behind the text (it goes to its word at once; the only thing that
   moves while reciting is the list scrolling gently to keep it in view, so a slow phone keeps its time for the model),
   with a faint grey box outlined in dark grey behind the marker's ayah, line by line, its letters keeping their colours
-  (a word lit only once it is heard, or as a reciter reads it; never the basmala). Not reciting, the place is an ayah:
-  its box only, no word lit (`QuranIndex.ayahStart`): where the page opened, the first ayah of a page turned to, an
+  (a word lit only once it is heard, or as a reciter reads it; never the basmala; the boxes only while reciting, or
+  for the place the page opened at, and only when the reader keeps them on). Not reciting, the place is an ayah, no
+  word lit (`QuranIndex.ayahStart`): where the page opened, the first ayah of a page turned to, an
   ayah held ("recite from this ayah"), where a reciter stopped, or the ayah of the next word to say once a recitation
   ends (stopped inside an ayah: from its start again); a recitation starts at its first word; a page turned back to
   where the last recitation stopped: that ayah again. A hidden word is a line where it is (a lesson's text the same,

@@ -78,9 +78,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _manualPage; // a page scrolled to by hand
   DateTime _manualAt = DateTime(0); // ...when
   int? _lastWhere; // the word the page follows, at the last marker change
-  // Not reciting, the place is an ayah: its box lit, no word (a recitation starts at its first word, the words lit as
-  // they are heard). Opened, a page turned to (its first ayah), an ayah held ("recite from this ayah"), where a
-  // reciter stopped, or where the reader's recitation stopped (the ayah of the next word to say).
+  // Not reciting, the place is an ayah, no word lit (a recitation starts at its first word, the words lit as they are
+  // heard): opened at, a page turned to (its first ayah), an ayah held ("recite from this ayah"), where a reciter
+  // stopped, or where the reader's recitation stopped (the ayah of the next word to say). Its box only as the page
+  // opened at it (_boxPlace).
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
   // The text hidden, not reciting: the words before this one show (where the last recitation got to: what was
   // recited, and all before where it started); null: none, nothing recited since the page opened (or hiding was
@@ -88,6 +89,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   // words before the marker show (from where the recitation starts on, hidden again: said again).
   int? _shownTo;
   bool _hiding = false; // hiding as last seen (turned on again: a new test)
+  // The place's ayah boxed, not reciting: only as the page opened at it ("continue", a bookmark, a surah, an ayah
+  // found); a page turned to, a recitation or a reciter stopping move the place without a box (reciting: always)
+  bool _boxPlace = true;
   PageLook? _pageLook; // as the pages were last built
   int? _foundShown;
   bool _showFound = false;
@@ -301,6 +305,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         // its first ayah boxed at once; the page where the last recitation stopped: that ayah again
         final stop = _shownTo;
         _placeAt(stop != null && stop < index.length && index.pageOf(stop) == p ? stop : index.pageAyah(p));
+        _boxPlace = false; // turned to: no box (it comes once the reader recites)
       } else {
         _lastPlace = index.pageAyah(p);
       }
@@ -521,9 +526,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     if (!s.player.active && _playPage != null) {
       _playPage = null;
-      // where the reciter stopped: its ayah is the place (the list does not move), a recitation starts there
+      // where the reciter stopped: its ayah is the place (the list does not move, no box), a recitation starts there
       final last = _lastPlace;
-      if (!r.busy && last != null) _placeAt(last);
+      if (!r.busy && last != null) {
+        _placeAt(last);
+        _boxPlace = false;
+      }
       _savePlace();
     }
     setState(() {});
@@ -603,6 +611,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           _lastPlace = _shownTo = a;
           r.marker.value = Marker(a - 1, null, before: true);
         }
+        _boxPlace = false; // as the words: no box once it ended
       }
     }
     if (_lastStatus != Status.idle && r.status == Status.idle) {
@@ -626,6 +635,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     r.clear();
     _revealed.clear();
     _shownTo = null; // from the start again: nothing shown
+    _boxPlace = true; // ...and its place boxed, as when the page opened
     if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     _followPage = null;
     _onMarker();
@@ -920,7 +930,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       hiddenFrom: r.busy || s.player.active ? null : _shownTo,
       revealed: _revealed,
       playing: s.player.active,
-      ayahBoxes: s.settings.ayahBoxes,
+      // reciting (or a reciter reading), or the place the page opened at; and only when the reader keeps them on
+      ayahBoxes: s.settings.ayahBoxes && (r.busy || s.player.active || _boxPlace),
     );
     final follows = s.player.active ? _playPage : _followPage;
     final boxes = s.mushafs.current == MushafKind.maarifah ? s.mushafs.boxes : null; // the page images
