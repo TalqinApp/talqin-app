@@ -150,7 +150,7 @@ class _FindScreenState extends State<FindScreen> {
   }
 
   /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there, its first
-  /// word lit (chosen, as "recite from here"; mistakes checked if the plan has it).
+  /// word lit (chosen, as "recite from here"; mistakes checked as the reader left it, if the plan has it).
   Future<void> _open(int w) async {
     if (r.status == Status.mic) await r.stop();
     for (var i = 0; i < 20 && r.busy; i++) {
@@ -185,7 +185,7 @@ class _FindScreenState extends State<FindScreen> {
       child: Backdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(title: Text(t.modeFindTitle)),
+          appBar: AppBar(title: Text(t.modeFindTitle), actions: const [HomeButton()]),
           body: Column(children: [
             if (loading)
               Padding(

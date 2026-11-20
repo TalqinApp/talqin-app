@@ -40,7 +40,7 @@ class PlansScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.plansTitle)),
+        appBar: AppBar(title: Text(t.plansTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.plans, s.activity, s.library, s.subscription]),
           builder: (context, _) {

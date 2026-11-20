@@ -105,12 +105,13 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final index = context.talqin.library.index!;
     final plan = _plan;
     if (widget.planId != null && plan == null) {
-      return Backdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar())); // deleted meanwhile
+      // deleted meanwhile
+      return Backdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(actions: const [HomeButton()])));
     }
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(plan != null ? t.planEdit : t.planNew)),
+        appBar: AppBar(title: Text(plan != null ? t.planEdit : t.planNew), actions: const [HomeButton()]),
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
           children: [

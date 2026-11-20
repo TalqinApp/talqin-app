@@ -18,7 +18,8 @@ Future<void> showSummary(BuildContext context, Recitation r, {required VoidCallb
         initialChildSize: 0.62,
         maxChildSize: 0.94,
         minChildSize: 0.4,
-        builder: (context, scroll) => _Summary(r: r, scroll: scroll, onAgain: onAgain),
+        builder: (context, scroll) => MoreBelow(
+            controller: scroll, inSheet: true, builder: (scroll) => _Summary(r: r, scroll: scroll, onAgain: onAgain)),
       ),
     );
 

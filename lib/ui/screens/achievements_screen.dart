@@ -24,7 +24,7 @@ class AchievementsScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.achievementsTitle)),
+        appBar: AppBar(title: Text(t.achievementsTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.plans, s.activity, s.library, s.subscription]),
           builder: (context, _) {

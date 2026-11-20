@@ -644,5 +644,11 @@
   "mushafDownloadHelp": "Download all its pages (about 150 MB) to read it without internet.",
   "mushafDownloading": "Downloading: {done} of {total} pages",
   "mushafOnPhone": "{done} of {total} pages",
-  "mushafDownloadFailed": "The download stopped. Check your internet connection, then try again."
+  "mushafDownloadFailed": "The download stopped. Check your internet connection, then try again.",
+  "readingMode": "Reading mode",
+  "readingModeHelp": "Choose how you want to read the Quran",
+  "readingImages": "Dar Al-Maarifah Mushaf",
+  "readingImagesHelp": "The Mushaf's scanned pages, with the tajweed colours",
+  "readingText": "King Fahd Complex text",
+  "readingTextHelp": "Quran text you can make bigger or smaller"
 }

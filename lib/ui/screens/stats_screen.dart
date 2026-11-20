@@ -23,7 +23,7 @@ class StatsScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.statsTitle)),
+        appBar: AppBar(title: Text(t.statsTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.activity, s.library, s.subscription]),
           builder: (context, _) {

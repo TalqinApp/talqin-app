@@ -110,20 +110,27 @@ class Services {
     };
   }
 
-  /// A place opened from a search (by name or number, or found by reciting): mistakes checked at once when the plan
-  /// has checking with something left, else only followed; the plan not known yet (no internet): as the reader left it.
+  /// A place opened from a search (by name or number, or found by reciting): as the reader left checking, off when
+  /// the plan has no checking left (the plan not known yet, no internet: as the reader left it).
   void checkAsPlanAllows() {
-    if (subscription.known) settings.checkMistakes = subscription.checks && !subscription.usedUp;
+    if (subscription.known && !(subscription.checks && !subscription.usedUp)) settings.checkMistakes = false;
+  }
+
+  /// The reader's own choice: checking on or off, and kept so (see [Settings.checkOffByReader]).
+  void chooseChecking(bool on) {
+    settings.checkMistakes = on;
+    settings.checkOffByReader = !on;
   }
 
   /// Mistake checking follows the plan: on when it has checking with something left (as when it is bought, or comes
-  /// back after the limit), off when not; only at each change, so the reader's own choice in between stays.
+  /// back after the limit) unless the reader turned it off, off when not; only at each change, so the reader's own
+  /// choice in between stays.
   void _checkingFollowsPlan() {
     if (!subscription.known) return;
     final can = subscription.checks && !subscription.usedUp;
     if (settings.checkByPlan == can) return;
     settings.checkByPlan = can;
-    settings.checkMistakes = can;
+    settings.checkMistakes = can && !settings.checkOffByReader;
   }
 
   /// Without [account], never signed in (the screen tests, which keep what the reader does in [dataDir]); without

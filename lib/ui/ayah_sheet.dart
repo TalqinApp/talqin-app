@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../recite/listen.dart';
 import '../services.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
 Future<void> showAyahSheet(BuildContext context, {required QuranIndex index, required int word, required VoidCallback onFromHere}) =>
@@ -53,75 +54,78 @@ class _AyahSheetState extends State<_AyahSheet> {
       listenTo(s, widget.index, sura, ayah, on: on);
     }
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
-        const SizedBox(height: 6),
-        Directionality(
-          textDirection: TextDirection.rtl,
-          child: Text(
-            [for (final w in words) q.text[w]].join(' '),
-            textAlign: TextAlign.center,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.9, color: c.quranText),
+    return MoreBelow(
+      inSheet: true,
+      builder: (scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
+          const SizedBox(height: 6),
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text(
+              [for (final w in words) q.text[w]].join(' '),
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.9, color: c.quranText),
+            ),
           ),
-        ),
-        const SizedBox(height: 14),
-        // the reciter, from a list (kept for the next time)
-        DropdownButtonFormField<String>(
-          initialValue: reciterOf(s.settings.reciter).id,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: t.planReciter,
-            prefixIcon: Icon(Icons.record_voice_over_rounded, color: c.primary),
-          ),
-          items: [
+          const SizedBox(height: 14),
+          // the reciter, each one in sight (kept for the next time)
+          Row(children: [
+            Icon(Icons.record_voice_over_rounded, size: 18, color: c.primary),
+            const SizedBox(width: 6),
+            Text(t.planReciter, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.soft)),
+          ]),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 6, children: [
             for (final r in reciters)
-              DropdownMenuItem(value: r.id, child: Text(r.name(lang), overflow: TextOverflow.ellipsis)),
-          ],
-          onChanged: (id) {
-            if (id != null) setState(() => s.settings.reciter = id);
-          },
-        ),
-        const SizedBox(height: 16),
-        FilledButton.icon(
-          onPressed: listen,
-          icon: const Icon(Icons.play_arrow_rounded),
-          label: Text(ayah == 0 ? t.listenBasmala : t.listenAyah),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () => listen(on: true),
-          icon: const Icon(Icons.playlist_play_rounded),
-          label: Text(t.listenFromHere),
-        ),
-        const SizedBox(height: 8),
-        ListenableBuilder(
-          listenable: s.bookmarks,
-          builder: (context, _) {
-            final first = widget.index.firstWord(sura, ayah) ?? widget.word;
-            final marked = s.bookmarks.ofAyah(first) != null;
-            return OutlinedButton.icon(
-              onPressed: () => s.bookmarks.toggle(first, page: false),
-              style: marked ? OutlinedButton.styleFrom(backgroundColor: c.primarySoft, side: BorderSide(color: c.primary)) : null,
-              icon: Icon(marked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined),
-              label: Text(marked ? t.bookmarkedAyah : t.bookmarkAyah),
-            );
-          },
-        ),
-        const SizedBox(height: 6),
-        TextButton.icon(
-          onPressed: () {
-            Navigator.pop(context);
-            widget.onFromHere();
-          },
-          icon: const Icon(Icons.mic_rounded, size: 19),
-          label: Text(t.reciteFromHere),
-        ),
-      ]),
+              ChoiceChip(
+                label: Text(r.name(lang)),
+                selected: reciterOf(s.settings.reciter).id == r.id,
+                onSelected: (_) => setState(() => s.settings.reciter = r.id),
+              ),
+          ]),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: listen,
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(ayah == 0 ? t.listenBasmala : t.listenAyah),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => listen(on: true),
+            icon: const Icon(Icons.playlist_play_rounded),
+            label: Text(t.listenFromHere),
+          ),
+          const SizedBox(height: 8),
+          ListenableBuilder(
+            listenable: s.bookmarks,
+            builder: (context, _) {
+              final first = widget.index.firstWord(sura, ayah) ?? widget.word;
+              final marked = s.bookmarks.ofAyah(first) != null;
+              return OutlinedButton.icon(
+                onPressed: () => s.bookmarks.toggle(first, page: false),
+                style: marked ? OutlinedButton.styleFrom(backgroundColor: c.primarySoft, side: BorderSide(color: c.primary)) : null,
+                icon: Icon(marked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined),
+                label: Text(marked ? t.bookmarkedAyah : t.bookmarkAyah),
+              );
+            },
+          ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onFromHere();
+            },
+            icon: const Icon(Icons.mic_rounded, size: 19),
+            label: Text(t.reciteFromHere),
+          ),
+        ]),
+      ),
     );
   }
 }

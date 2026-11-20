@@ -32,7 +32,7 @@ class WirdScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.wirdTitle)),
+        appBar: AppBar(title: Text(t.wirdTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.wird, s.activity, s.library, s.subscription]),
           builder: (context, _) {

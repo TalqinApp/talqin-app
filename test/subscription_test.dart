@@ -12,6 +12,7 @@ import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/subscription.dart';
 import 'package:talqin/l10n/app_localizations.dart';
+import 'package:talqin/services.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/ui/plan_ui.dart';
@@ -171,5 +172,36 @@ void main() {
       });
       expect(leftText(t, sub, r), '4.5 h left');
     });
+  });
+
+  test('checking: on when the plan brings it; turned off by the reader, it stays off (a search, the plan again)',
+      () async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    final settings = await Settings.load();
+    final dir = Directory.systemTemp.createTempSync('talqin_check');
+    final library = Library(api, 'warsh', dir: dir), ear = Ear();
+    final s = Services(settings, library, ear, Recitation(settings, library, ear),
+        dataDir: Directory('${dir.path}/data'), sync: false);
+    Map<String, dynamic> plan(int left) => {
+          'plan': 'basic',
+          'features': ['checking'],
+          'limits': {'words_day': 100, 'hours_week': null},
+          'used': {'words_today': 100 - left, 'hours_week': 0},
+          'left': {'words': left, 'hours': null},
+        };
+    s.subscription.apply(plan(60));
+    expect(settings.checkMistakes, isTrue); // the plan brought it
+    s.chooseChecking(false);
+    s.checkAsPlanAllows(); // a place opened from a search
+    expect(settings.checkMistakes, isFalse);
+    s.subscription.apply(plan(0)); // the day's words used up...
+    s.subscription.apply(plan(100)); // ...and back the next day
+    expect(settings.checkMistakes, isFalse); // still as the reader left it
+    s.chooseChecking(true);
+    s.subscription.apply(plan(0));
+    expect(settings.checkMistakes, isFalse); // nothing left
+    s.subscription.apply(plan(100));
+    s.checkAsPlanAllows();
+    expect(settings.checkMistakes, isTrue); // back with the plan
   });
 }

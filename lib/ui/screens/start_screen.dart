@@ -31,11 +31,11 @@ class StartScreen extends StatefulWidget {
 class _StartScreenState extends State<StartScreen> {
   String _query = '';
 
-  /// To the Quran page at that word, with the card's option (the search: mistakes checked if the plan has it).
+  /// To the Quran page at that word, with the card's option (the search: checking as the reader left it).
   void _go(int word) {
     final mode = widget.mode;
     if (mode != null) {
-      context.talqin.settings.checkMistakes = mode == Mode.memorize;
+      context.talqin.chooseChecking(mode == Mode.memorize); // the card chosen
     } else {
       context.talqin.checkAsPlanAllows();
     }
@@ -69,6 +69,7 @@ class _StartScreenState extends State<StartScreen> {
                   Text(widget.mode == Mode.memorize ? t.modeMemorizeTitle : t.modeFollowTitle,
                       style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
                 ]),
+          actions: const [HomeButton()],
         ),
         body: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

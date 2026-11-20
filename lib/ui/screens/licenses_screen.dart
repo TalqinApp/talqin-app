@@ -46,7 +46,7 @@ class LicensesScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.licenses)),
+        appBar: AppBar(title: Text(t.licenses), actions: const [HomeButton()]),
         body: FutureBuilder(
           future: _licenses,
           builder: (context, got) {
@@ -97,7 +97,7 @@ class LicenseScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(name, textDirection: TextDirection.ltr)),
+        appBar: AppBar(title: Text(name, textDirection: TextDirection.ltr), actions: const [HomeButton()]),
         body: FutureBuilder(
           future: _licenses,
           builder: (context, got) {

@@ -150,6 +150,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
         appBar: AppBar(title: Text(t.mistakesTitle), actions: [
           if (pro && _items.isNotEmpty)
             IconButton(tooltip: t.mistakesDelete, onPressed: _deleteAll, icon: const Icon(Icons.delete_outline_rounded)),
+          const HomeButton(),
         ]),
         body: !pro
             ? LockedPage(icon: Icons.history_rounded, title: t.mistakesTitle, text: t.mistakesLocked)

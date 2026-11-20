@@ -56,7 +56,7 @@ class ReadyPlansScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.planReady)),
+        appBar: AppBar(title: Text(t.planReady), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: s.plans,
           builder: (context, _) => ListView(

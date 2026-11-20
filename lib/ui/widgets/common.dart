@@ -1,6 +1,7 @@
 // Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes, a dot for
 // numbers on their way, and a list that says there is more of it below.
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -463,18 +464,33 @@ class TileIcon extends StatelessWidget {
   }
 }
 
+/// Home, from a page's top bar.
+class HomeButton extends StatelessWidget {
+  const HomeButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: AppLocalizations.of(context).homeTitle,
+        onPressed: () => context.go('/'),
+        icon: const Icon(Icons.home_rounded),
+      );
+}
+
 /// A list ([builder], with its controller) that shows, while more of it is below, a fade at its bottom and a round
-/// arrow that scrolls on: the reader sees there is more.
+/// arrow that scrolls on: the reader sees there is more. As tall as it is given, or (given room to spare, as in a
+/// sheet) as its list.
 class MoreBelow extends StatefulWidget {
   final Widget Function(ScrollController scroll) builder;
-  const MoreBelow({super.key, required this.builder});
+  final ScrollController? controller; // the list's own (a sheet dragged up): else one made here
+  final bool inSheet; // on a sheet's colour (the fade into it), not the page's
+  const MoreBelow({super.key, required this.builder, this.controller, this.inSheet = false});
 
   @override
   State<MoreBelow> createState() => _MoreBelowState();
 }
 
 class _MoreBelowState extends State<MoreBelow> {
-  final _scroll = ScrollController();
+  late final _scroll = widget.controller ?? ScrollController();
   bool _more = false;
 
   @override
@@ -485,7 +501,7 @@ class _MoreBelowState extends State<MoreBelow> {
 
   @override
   void dispose() {
-    _scroll.dispose();
+    if (widget.controller == null) _scroll.dispose();
     super.dispose();
   }
 
@@ -505,13 +521,14 @@ class _MoreBelowState extends State<MoreBelow> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final bg = widget.inSheet ? c.card : c.page;
     return NotificationListener<Notification>(
       onNotification: (n) {
         if (n is ScrollNotification || n is ScrollMetricsNotification) _check();
         return false;
       },
-      child: Stack(children: [
-        Positioned.fill(child: widget.builder(_scroll)),
+      child: Stack(fit: StackFit.passthrough, children: [
+        widget.builder(_scroll),
         if (_more) ...[
           Positioned(
             left: 0,
@@ -524,7 +541,7 @@ class _MoreBelowState extends State<MoreBelow> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [c.page.withValues(alpha: 0), c.page],
+                    colors: [bg.withValues(alpha: 0), bg],
                   ),
                 ),
               ),
@@ -559,7 +576,7 @@ class DockOption extends StatelessWidget {
   final String label, tooltip;
   final bool on;
   final VoidCallback? onTap; // null: cannot change now
-  final (String, VoidCallback)? badge; // a small amber "!" on its corner, and what it opens (even while reciting)
+  final (String, VoidCallback)? badge; // a small amber "!" beside it, and what it opens (even while reciting)
   const DockOption(
       {super.key,
       required this.icon, required this.label, required this.tooltip, required this.on, required this.onTap, this.badge});
@@ -602,11 +619,10 @@ class DockOption extends StatelessWidget {
     );
     final b = badge;
     if (b == null) return option;
-    return Stack(clipBehavior: Clip.none, children: [
+    return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       option,
-      PositionedDirectional(
-        top: -4,
-        end: -6,
+      Padding(
+        padding: const EdgeInsets.only(top: 7), // level with the round icon
         child: Tooltip(
           message: b.$1,
           child: InkResponse(
@@ -615,11 +631,11 @@ class DockOption extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(4), // a larger place to tap than the badge
               child: Container(
-                width: 18,
-                height: 18,
+                width: 20,
+                height: 20,
                 decoration: BoxDecoration(
                     color: c.warnBg, shape: BoxShape.circle, border: Border.all(color: c.warnIcon, width: 1.2)),
-                child: Icon(Icons.priority_high_rounded, size: 12, color: c.warnIcon),
+                child: Icon(Icons.priority_high_rounded, size: 13, color: c.warnIcon),
               ),
             ),
           ),

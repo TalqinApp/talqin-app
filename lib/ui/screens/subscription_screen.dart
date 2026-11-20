@@ -51,6 +51,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               onPressed: _asking ? null : _refresh,
               icon: _asking ? const LoadingDot(size: 10) : const Icon(Icons.refresh_rounded),
             ),
+          const HomeButton(),
         ]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.subscription]),

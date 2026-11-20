@@ -22,7 +22,7 @@ class AboutScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.sectionAbout)),
+        appBar: AppBar(title: Text(t.sectionAbout), actions: const [HomeButton()]),
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 28 + MediaQuery.paddingOf(context).bottom),
           children: [

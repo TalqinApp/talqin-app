@@ -98,7 +98,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _playPage; // ...its page
   int? _lastPlace; // where the reader last was: a page turned to, the reciter's word, their recitation's next word
   bool _lastLit = false; // ...lit there (recited, or chosen), as "continue" opens it
-  bool _full = false; // a tap on the page hid the bars: only the page (and the microphone while reciting)
+  bool _full = false; // a tap on the page hid the bars: only the page
+  final _closed = <String>{}; // notes the reader closed in this recitation
   Object? _playError; // the last one told
 
   @override
@@ -373,8 +374,71 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves.
+  /// The Mushaf to read in, from the top bar: the Dar Al-Maarifah page images, or the King Fahd Complex's text (its
+  /// size can change). Not while reciting.
+  void _readingMode() {
+    if (r.busy) return;
+    final t = AppLocalizations.of(context);
+    showSheet<void>(
+      context,
+      scrollControlled: false,
+      builder: (context) => ListenableBuilder(
+        listenable: s.settings,
+        builder: (context, _) {
+          final c = context.colors;
+          final chosen = s.mushafs.chosen;
+          Widget option(MushafKind kind, IconData icon, String title, String help) {
+            final on = chosen == kind;
+            return Material(
+              color: c.card,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: on ? c.text : c.line, width: on ? 1.6 : 1),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  s.settings.mushaf = kind.name;
+                  Navigator.pop(context);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+                  child: Row(children: [
+                    Icon(icon, size: 28, color: c.text),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
+                        Text(help, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.4)),
+                      ]),
+                    ),
+                    Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                        color: on ? c.text : c.faint),
+                  ]),
+                ),
+              ),
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(t.readingMode, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
+              Text(t.readingModeHelp, style: TextStyle(fontSize: 13, color: c.soft)),
+              const SizedBox(height: 14),
+              option(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages, t.readingImagesHelp),
+              const SizedBox(height: 10),
+              option(MushafKind.font, Icons.article_rounded, t.readingText, t.readingTextHelp),
+            ]),
+          );
+        },
+      ),
+    );
+  }
+
+  /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves. Not while reciting.
   void _textSize() {
+    if (r.busy) return;
     final t = AppLocalizations.of(context);
     showSheet<void>(
       context,
@@ -453,9 +517,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     showBookmarks(context, index: index, page: page, onOpen: (w) => context.go(quranAddress(word: w)));
   }
 
-  /// A tap on the page (not reciting): the bars hide, the phone's own too (full screen); another tap shows them again.
+  /// A tap on the page: the bars hide (reciting: the one at the bottom), the phone's own too (full screen); another tap
+  /// shows them again.
   void _toggleBars() {
-    if (r.busy) return; // reciting: the top bar is out of the way already, the microphone stays
     if (_full) return _leaveFull();
     setState(() => _full = true);
     enterFullscreen(() {
@@ -497,9 +561,13 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           ..showSnackBar(SnackBar(content: Text(low), duration: const Duration(seconds: 4)));
       }
     }
-    if (r.busy && _full) {
-      leaveFullscreen(); // a recitation started (from an ayah's sheet): the bars come back when it ends
-      _full = false;
+    if ((r.status == Status.idle) != (_lastStatus == Status.idle)) {
+      // a recitation started (from an ayah's sheet: the microphone in sight) or ended: the bars back
+      if (_full) {
+        leaveFullscreen();
+        _full = false;
+      }
+      if (r.busy) _closed.clear(); // a new recitation: its notes shown again
     }
     if (_lastStatus != Status.idle && r.status == Status.idle) {
       _savePlace();
@@ -593,7 +661,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   Future<void> _setMistakes(bool on) async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    s.settings.checkMistakes = on;
+    s.chooseChecking(on);
     r.dismissError();
     // on: said simply, unless there is no internet now (checking needs it)
     final offline = on && (await Connectivity().checkConnectivity()).every((c) => c == ConnectivityResult.none);
@@ -684,6 +752,14 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               guess: _guess,
               showFound: _showFound,
               over: _sideways,
+              closed: _closed,
+              onClose: (note) => setState(() {
+                if (note == 'found') {
+                  _showFound = false;
+                } else {
+                  _closed.add(note);
+                }
+              }),
               // no server to check the words: follow from the same place instead
               onFollowInstead: () => _setMistakes(false),
             ),
@@ -737,7 +813,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     ),
                 ]),
                 actions: [
-                  action(t.quranTextSize, Icons.format_size_rounded, _textSize),
+                  if (maarifahOn) action(t.readingMode, Icons.menu_book_rounded, _readingMode),
+                  if (s.mushafs.current == MushafKind.font) action(t.quranTextSize, Icons.format_size_rounded, _textSize),
                   action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
                   action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
                   action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
@@ -759,7 +836,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
             ),
             // the reciter reading (the bars hidden too): which ayah, the speed, the ayah before and after, pause, stop
             if (s.player.active) KeyedSubtree(key: const ValueKey('playing'), child: PlayerBar(player: s.player)),
-            if (!_full || r.busy) // the bars hidden: the microphone only while reciting
+            if (!_full) // a tap hides it, reciting too (another shows it)
               _Dock(
                 key: const ValueKey('dock'),
                 r: r,
@@ -863,7 +940,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       // the page images: turned sideways as a book's pages (the next one from the left), each filling the space
       // between the bars (the whole screen without them), stretched to it as a printed page on a phone
       // nothing under the pages (the bars hidden, no reciter playing): they stop above the phone's own bar
-      final below = _full && !r.busy && !s.player.active ? MediaQuery.paddingOf(context).bottom : 0.0;
+      final below = _full && !s.player.active ? MediaQuery.paddingOf(context).bottom : 0.0;
       return Padding(
         padding: EdgeInsets.only(bottom: below),
         child: Directionality(
@@ -985,19 +1062,28 @@ class _Banners extends StatelessWidget {
   final Candidate? guess;
   final bool showFound;
   final bool over; // over the page: a shadow sets them apart from it
+  final Set<String> closed; // notes closed by the reader in this recitation
+  final ValueChanged<String> onClose;
   final VoidCallback onFollowInstead;
   const _Banners(
-      {required this.r, required this.guess, required this.showFound, required this.over, required this.onFollowInstead});
+      {required this.r,
+      required this.guess,
+      required this.showFound,
+      required this.over,
+      required this.closed,
+      required this.onClose,
+      required this.onFollowInstead});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final notes = <Widget>[];
-    if (r.loadingModel) {
+    if (r.loadingModel && !closed.contains('loading')) {
       notes.add(Note(
           key: const ValueKey('loading'),
           kind: NoteKind.info,
           icon: Icons.hourglass_top_rounded,
+          onClose: () => onClose('loading'),
           child: Text(t.loadingModelHint)));
     }
     final e = r.error;
@@ -1006,7 +1092,7 @@ class _Banners extends StatelessWidget {
         key: const ValueKey('error'),
         kind: e is QuietStop ? NoteKind.info : NoteKind.danger, // stopped by itself: not a fault
         icon: e is QuietStop ? Icons.mic_off_rounded : null,
-        onClose: e is QuietStop ? r.dismissError : null,
+        onClose: r.dismissError,
         action: e is ConnectError && r.mode == Mode.memorize
             ? TextButton.icon(
                 onPressed: onFollowInstead,
@@ -1018,12 +1104,13 @@ class _Banners extends StatelessWidget {
       ));
     }
     final q = r.queue;
-    if (q != null) {
+    if (q != null && !closed.contains('queue')) {
       // waiting for a place at the judge: following goes on meanwhile
       notes.add(Note(
           key: const ValueKey('queue'),
           kind: NoteKind.info,
           icon: Icons.hourglass_top_rounded,
+          onClose: () => onClose('queue'),
           child: Text(queueText(context, q))));
     }
     final off = r.checkOff;
@@ -1049,6 +1136,7 @@ class _Banners extends StatelessWidget {
         key: const ValueKey('elsewhere'),
         kind: NoteKind.warn,
         icon: Icons.swap_horiz_rounded,
+        onClose: r.stayHere,
         action: Wrap(spacing: 8, children: [
           FilledButton.tonal(onPressed: r.goElsewhere, child: Text(t.goThere)),
           TextButton(onPressed: r.stayHere, child: Text(t.stayHere)),
@@ -1062,15 +1150,17 @@ class _Banners extends StatelessWidget {
       notes.add(Note(
         key: const ValueKey('found'),
         kind: NoteKind.success,
+        onClose: () => onClose('found'),
         child: Text('${t.placeFound}: ${t.surahName(context.surahName(q.sura[found]))} · ${t.ayahN(q.ayah[found] == 0 ? 1 : q.ayah[found])}'),
       ));
     }
     final g = guess;
-    if (g != null && r.busy) {
+    if (g != null && r.busy && !closed.contains('guess')) {
       notes.add(Note(
         key: const ValueKey('guess'),
         kind: NoteKind.warn,
         icon: Icons.manage_search_rounded,
+        onClose: () => onClose('guess'),
         child: Text('${t.surahName(context.surahName(g.sura))} · ${g.ayah == 0 ? t.basmala : t.ayahN(g.ayah)}\n'
             '${t.placeGuess((g.score * 100).round())}'),
       ));

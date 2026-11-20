@@ -2310,4 +2310,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mushafDownloadFailed =>
       'The download stopped. Check your internet connection, then try again.';
+
+  @override
+  String get readingMode => 'Reading mode';
+
+  @override
+  String get readingModeHelp => 'Choose how you want to read the Quran';
+
+  @override
+  String get readingImages => 'Dar Al-Maarifah Mushaf';
+
+  @override
+  String get readingImagesHelp =>
+      'The Mushaf\'s scanned pages, with the tajweed colours';
+
+  @override
+  String get readingText => 'King Fahd Complex text';
+
+  @override
+  String get readingTextHelp => 'Quran text you can make bigger or smaller';
 }

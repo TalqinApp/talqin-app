@@ -11,6 +11,7 @@ import '../data/library.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
 /// [page]: the page on the screen (none on the dashboard); [onOpen]: go to a bookmark's word.
@@ -172,10 +173,14 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
               )
             else
               Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.fromLTRB(8, 4, 8, 16 + MediaQuery.paddingOf(context).bottom),
-                  children: [for (final m in shown) _row(context, m)],
+                child: MoreBelow(
+                  inSheet: true,
+                  builder: (scroll) => ListView(
+                    controller: scroll,
+                    shrinkWrap: true,
+                    padding: EdgeInsets.fromLTRB(8, 4, 8, 16 + MediaQuery.paddingOf(context).bottom),
+                    children: [for (final m in shown) _row(context, m)],
+                  ),
                 ),
               ),
           ]),

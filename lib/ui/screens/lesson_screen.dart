@@ -412,7 +412,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final c = context.colors;
     final p = _plan, l = _lesson;
     if (p == null || l == null) {
-      return Backdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar()));
+      return Backdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(actions: const [HomeButton()])));
     }
     final index = s.library.index!;
     final step = _step;
@@ -452,6 +452,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     Text(lessonTitle(context, l),
                         style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
                   ]),
+                  actions: const [HomeButton()],
                 )
               : null,
           body: Column(children: [
@@ -568,7 +569,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 onMistakes: () async {
                   final on = !s.settings.checkMistakes;
                   if (on && !await mayCheck(context)) return;
-                  s.settings.checkMistakes = on;
+                  s.chooseChecking(on);
                   _redraw();
                 },
               ),

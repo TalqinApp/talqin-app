@@ -90,6 +90,10 @@ class Settings extends ChangeNotifier {
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
 
+  /// The reader turned checking off themselves: it stays off (a plan, a search never turn it on) until they turn it on.
+  bool get checkOffByReader => _p.getBool('checkOffByReader') ?? false;
+  set checkOffByReader(bool v) => _set('checkOffByReader', v);
+
   /// Whether the reader's plan could check mistakes, as last known (null: never known): checking turns on or off with
   /// it, at each change only (the reader's own choice in between stays). services.dart.
   bool? get checkByPlan => _p.getBool('checkByPlan');

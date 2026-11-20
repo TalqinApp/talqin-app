@@ -88,7 +88,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     }
     final can = sub.known && sub.checks && !sub.usedUp;
     if (sub.known) s.settings.checkByPlan = can;
-    s.settings.checkMistakes = can;
+    s.settings.checkMistakes = can; // on from the start with a plan that has it; the reader's choice from now on
+    s.settings.checkOffByReader = false;
     s.settings.setupDone = true;
     context.go(quranAddress(word: s.library.index!.startWord(1, 1)));
   }

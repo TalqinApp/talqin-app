@@ -28,7 +28,7 @@ class AccountScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.profileTitle)),
+        appBar: AppBar(title: Text(t.profileTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([a, s.subscription]),
           builder: (context, _) => ListView(

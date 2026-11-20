@@ -97,141 +97,145 @@ class _WordSheet extends StatelessWidget {
   Widget _content(BuildContext context, AppLocalizations t, TalqinColors c, WordVerdict? v, Extra? x, Verdict? kind,
       String title, String help, bool ok, double t0, double t1, String exp, String got, Color chipBg, Color chipFg) {
     final clip = reportSpan(v?.piece, t0, t1);
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (popup is WordOf)
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: Text((popup as WordOf).text,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: quranFont, fontSize: 52, height: 1.9, color: c.quranText)),
-          ),
-        Center(
-          child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
-            Pill(
-              background: chipBg,
-              foreground: chipFg,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+    return MoreBelow(
+      inSheet: true,
+      builder: (scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (popup is WordOf)
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Text((popup as WordOf).text,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: quranFont, fontSize: 52, height: 1.9, color: c.quranText)),
             ),
-            if (v?.v == Verdict.unsure && kind != Verdict.unsure)
-              Text('(${t.modelUnsure})', style: TextStyle(fontSize: 13, color: c.warnText)),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        if (v?.why != null && v!.why!.isNotEmpty)
-          Note(kind: NoteKind.info, child: QuranWords(v.why!))
-        else if (help.isNotEmpty)
-          Text(help, textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14)),
-        if (!ok) ...[
-          const SizedBox(height: 16),
-          Row(children: [
-            if (popup is WordOf) ...[
-              Expanded(child: SaidBox(label: t.expected, text: exp, good: true)),
-              const SizedBox(width: 12),
-            ],
-            Expanded(child: SaidBox(label: t.heardFromYou, text: got, good: false)),
-          ]),
-        ],
-        if ((v?.ways?.length ?? 0) > 1) ...[
-          const SizedBox(height: 14),
-          SoftCard(
-            padding: const EdgeInsets.all(14),
-            borderColor: c.primary.withValues(alpha: 0.2),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.correctWays, style: TextStyle(fontWeight: FontWeight.w700, color: c.primaryText)),
-              const SizedBox(height: 6),
-              for (final w in v!.ways!)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    Text(w.got,
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.7, color: c.primaryText)),
-                    const SizedBox(width: 12),
-                    Expanded(child: QuranWords(w.when, style: TextStyle(fontSize: 12.5, color: c.soft))),
-                  ]),
-                ),
+          Center(
+            child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+              Pill(
+                background: chipBg,
+                foreground: chipFg,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              ),
+              if (v?.v == Verdict.unsure && kind != Verdict.unsure)
+                Text('(${t.modelUnsure})', style: TextStyle(fontSize: 13, color: c.warnText)),
             ]),
           ),
-        ],
-        if (v?.conf != null) ...[
-          const SizedBox(height: 10),
-          Text(t.confidence('${v!.conf}'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
-        ],
-        if (!ok) ...[
-          const SizedBox(height: 14),
-          Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
-        ],
-        // judged wrong (or judged correct, said wrong), the reader thinks: reported with its sound and all the judge
-        // said (Medium and Pro)
-        if (v != null && popup is WordOf && r.id != null && context.talqin.subscription.has(Feature.voiceSession))
-          Center(
-            child: ReportButton(
-              reportKey: '${r.id}:${v.w}',
-              text: (popup as WordOf).text,
-              correct: ok,
-              clip: playable && t1 > t0
-                  ? ReportClip(
-                      recitation: r.id!,
-                      a: clip.$1,
-                      b: clip.$2,
-                      t0: t0,
-                      t1: t1,
-                      sound: (a, b) => wav(r.clip(a, b)),
-                      words: (a, b) => wordsIn(r.verdicts.values, r.extras, context.talqin.library.index!.q.text, a, b))
-                  : null,
-              data: {
-                'word': v.w,
-                'verdict': v.v.name,
-                'kind': v.kind?.name,
-                'expected': v.exp,
-                'heard': v.got,
-                'conf': v.conf,
-                'session': '${r.id}:${v.w}',
-                'details': {
-                  'why': v.why,
-                  'ways': [for (final w in v.ways ?? const <Way>[]) {'got': w.got, 'when': w.when}],
-                  't0': t0,
-                  't1': t1,
-                  'mode': r.mode.name,
-                  'where': '${context.talqin.library.index!.q.sura[v.w]}:${context.talqin.library.index!.q.ayah[v.w]}',
-                },
-              },
-            ),
-          ),
-        const SizedBox(height: 16),
-        // your own voice: from Medium (signed in: as the plan says; a guest: none)
-        if (!playable)
-          const SizedBox.shrink()
-        else if (!context.talqin.subscription.has(Feature.voiceSession))
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.of(context).pop();
-              GoRouter.of(context).push('/plan');
-            },
-            icon: const Icon(Icons.lock_rounded, size: 18),
-            label: Text(t.lockedVoice),
-          )
-        else ...[
-          if (t1 > t0) _PlayButton(r: r, id: 'sheet-word', label: t.playWord, main: true, clip: () => r.clip(t0 - 0.15, t1 + 0.1)),
-          if (v?.piece != null) ...[
-            const SizedBox(height: 10),
-            _PlayButton(r: r, id: 'sheet-piece', label: t.playPhrase, clip: () => r.clip(v!.piece!.$1, v.piece!.$2)),
-          ],
-        ],
-        // the reciter reading the word's ayah: how it is said (every word, the correct ones too). The whole ayah, not
-        // the word alone: a word is said differently after a stop or without one
-        if (popup is WordOf && v != null) ...[
           const SizedBox(height: 12),
-          _ReciterButton(
-              r: r,
-              word: v.w,
-              label: t.listenAyah,
-              reciter: reciterOf(context.talqin.settings.reciter).name(Localizations.localeOf(context).languageCode)),
-        ],
-      ]),
+          if (v?.why != null && v!.why!.isNotEmpty)
+            Note(kind: NoteKind.info, child: QuranWords(v.why!))
+          else if (help.isNotEmpty)
+            Text(help, textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14)),
+          if (!ok) ...[
+            const SizedBox(height: 16),
+            Row(children: [
+              if (popup is WordOf) ...[
+                Expanded(child: SaidBox(label: t.expected, text: exp, good: true)),
+                const SizedBox(width: 12),
+              ],
+              Expanded(child: SaidBox(label: t.heardFromYou, text: got, good: false)),
+            ]),
+          ],
+          if ((v?.ways?.length ?? 0) > 1) ...[
+            const SizedBox(height: 14),
+            SoftCard(
+              padding: const EdgeInsets.all(14),
+              borderColor: c.primary.withValues(alpha: 0.2),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t.correctWays, style: TextStyle(fontWeight: FontWeight.w700, color: c.primaryText)),
+                const SizedBox(height: 6),
+                for (final w in v!.ways!)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                      Text(w.got,
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.7, color: c.primaryText)),
+                      const SizedBox(width: 12),
+                      Expanded(child: QuranWords(w.when, style: TextStyle(fontSize: 12.5, color: c.soft))),
+                    ]),
+                  ),
+              ]),
+            ),
+          ],
+          if (v?.conf != null) ...[
+            const SizedBox(height: 10),
+            Text(t.confidence('${v!.conf}'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+          ],
+          if (!ok) ...[
+            const SizedBox(height: 14),
+            Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
+          ],
+          // judged wrong (or judged correct, said wrong), the reader thinks: reported with its sound and all the judge
+          // said (Medium and Pro)
+          if (v != null && popup is WordOf && r.id != null && context.talqin.subscription.has(Feature.voiceSession))
+            Center(
+              child: ReportButton(
+                reportKey: '${r.id}:${v.w}',
+                text: (popup as WordOf).text,
+                correct: ok,
+                clip: playable && t1 > t0
+                    ? ReportClip(
+                        recitation: r.id!,
+                        a: clip.$1,
+                        b: clip.$2,
+                        t0: t0,
+                        t1: t1,
+                        sound: (a, b) => wav(r.clip(a, b)),
+                        words: (a, b) => wordsIn(r.verdicts.values, r.extras, context.talqin.library.index!.q.text, a, b))
+                    : null,
+                data: {
+                  'word': v.w,
+                  'verdict': v.v.name,
+                  'kind': v.kind?.name,
+                  'expected': v.exp,
+                  'heard': v.got,
+                  'conf': v.conf,
+                  'session': '${r.id}:${v.w}',
+                  'details': {
+                    'why': v.why,
+                    'ways': [for (final w in v.ways ?? const <Way>[]) {'got': w.got, 'when': w.when}],
+                    't0': t0,
+                    't1': t1,
+                    'mode': r.mode.name,
+                    'where': '${context.talqin.library.index!.q.sura[v.w]}:${context.talqin.library.index!.q.ayah[v.w]}',
+                  },
+                },
+              ),
+            ),
+          const SizedBox(height: 16),
+          // your own voice: from Medium (signed in: as the plan says; a guest: none)
+          if (!playable)
+            const SizedBox.shrink()
+          else if (!context.talqin.subscription.has(Feature.voiceSession))
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                GoRouter.of(context).push('/plan');
+              },
+              icon: const Icon(Icons.lock_rounded, size: 18),
+              label: Text(t.lockedVoice),
+            )
+          else ...[
+            if (t1 > t0) _PlayButton(r: r, id: 'sheet-word', label: t.playWord, main: true, clip: () => r.clip(t0 - 0.15, t1 + 0.1)),
+            if (v?.piece != null) ...[
+              const SizedBox(height: 10),
+              _PlayButton(r: r, id: 'sheet-piece', label: t.playPhrase, clip: () => r.clip(v!.piece!.$1, v.piece!.$2)),
+            ],
+          ],
+          // the reciter reading the word's ayah: how it is said (every word, the correct ones too). The whole ayah, not
+          // the word alone: a word is said differently after a stop or without one
+          if (popup is WordOf && v != null) ...[
+            const SizedBox(height: 12),
+            _ReciterButton(
+                r: r,
+                word: v.w,
+                label: t.listenAyah,
+                reciter: reciterOf(context.talqin.settings.reciter).name(Localizations.localeOf(context).languageCode)),
+          ],
+        ]),
+      ),
     );
   }
 }

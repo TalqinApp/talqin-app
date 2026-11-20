@@ -27,7 +27,7 @@ class SettingsScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.settingsTitle)),
+        appBar: AppBar(title: Text(t.settingsTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.settings, s.library, s.account, s.recordings]),
           builder: (context, _) => ListView(
@@ -405,7 +405,7 @@ class SharingScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.shareSwitch)),
+        appBar: AppBar(title: Text(t.shareSwitch), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([r, s.account]),
           builder: (context, _) {
@@ -473,7 +473,7 @@ class MushafSettingsScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.settingMushaf)),
+        appBar: AppBar(title: Text(t.settingMushaf), actions: const [HomeButton()]),
         body: ListView(
           padding: EdgeInsets.fromLTRB(18, 14, 18, 28 + MediaQuery.paddingOf(context).bottom),
           children: const [MushafLook(downloads: true)],
@@ -496,7 +496,7 @@ class ListeningScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.settingListening)),
+        appBar: AppBar(title: Text(t.settingListening), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.settings, s.player]),
           builder: (context, _) => ListView(

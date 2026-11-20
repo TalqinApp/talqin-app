@@ -3781,6 +3781,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'توقّف التنزيل. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.'**
   String get mushafDownloadFailed;
+
+  /// No description provided for @readingMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع القراءة'**
+  String get readingMode;
+
+  /// No description provided for @readingModeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر كيف تريد قراءة القرآن'**
+  String get readingModeHelp;
+
+  /// No description provided for @readingImages.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف دار المعرفة'**
+  String get readingImages;
+
+  /// No description provided for @readingImagesHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات المصحف المصوّرة بألوان التجويد'**
+  String get readingImagesHelp;
+
+  /// No description provided for @readingText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص مجمع الملك فهد'**
+  String get readingText;
+
+  /// No description provided for @readingTextHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص قرآني يتغيّر حجمه'**
+  String get readingTextHelp;
 }
 
 class _AppLocalizationsDelegate

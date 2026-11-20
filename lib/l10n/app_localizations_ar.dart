@@ -2325,4 +2325,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mushafDownloadFailed =>
       'توقّف التنزيل. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.';
+
+  @override
+  String get readingMode => 'وضع القراءة';
+
+  @override
+  String get readingModeHelp => 'اختر كيف تريد قراءة القرآن';
+
+  @override
+  String get readingImages => 'مصحف دار المعرفة';
+
+  @override
+  String get readingImagesHelp => 'صفحات المصحف المصوّرة بألوان التجويد';
+
+  @override
+  String get readingText => 'نص مجمع الملك فهد';
+
+  @override
+  String get readingTextHelp => 'نص قرآني يتغيّر حجمه';
 }

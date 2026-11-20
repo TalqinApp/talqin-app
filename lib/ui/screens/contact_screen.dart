@@ -68,7 +68,7 @@ class _ContactScreenState extends State<ContactScreen> {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.contactTitle)),
+        appBar: AppBar(title: Text(t.contactTitle), actions: const [HomeButton()]),
         body: _sent ? _done(t, c) : _formView(t, c),
       ),
     );
