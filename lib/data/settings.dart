@@ -60,6 +60,10 @@ class Settings extends ChangeNotifier {
   bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);
 
+  /// A box around the ayah being recited (or to recite from) on the Quran page; off: only the word lit.
+  bool get ayahBoxes => _p.getBool('ayahBoxes') ?? true;
+  set ayahBoxes(bool v) => _set('ayahBoxes', v);
+
   String get riwayah => _p.getString('riwayah') ?? defaultRiwayah;
 
   /// How many times faster than real time this phone ran the streaming model of [version] (0: not measured).

@@ -650,5 +650,7 @@
   "readingImages": "Dar Al-Maarifah Mushaf",
   "readingImagesHelp": "The Mushaf's pages, with the tajweed colours",
   "readingText": "King Fahd Complex text",
-  "readingTextHelp": "Quran text"
+  "readingTextHelp": "Quran text",
+  "optionAyahBox": "Ayah box",
+  "ayahBoxTip": "A box around the ayah you recite"
 }

@@ -2329,4 +2329,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readingTextHelp => 'Quran text';
+
+  @override
+  String get optionAyahBox => 'Ayah box';
+
+  @override
+  String get ayahBoxTip => 'A box around the ayah you recite';
 }

@@ -863,6 +863,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 mode: _mode,
                 mistakes: _mistakes,
                 hide: s.settings.hideText,
+                boxes: s.settings.ayahBoxes,
                 peek: s.settings.hideText,
                 onMistakes: () async {
                   if (!s.library.mistakes) return showMistakesSoon(context);
@@ -871,6 +872,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                   _setMistakes(on);
                 },
                 onHide: () => s.settings.hideText = !s.settings.hideText,
+                onBoxes: () => s.settings.ayahBoxes = !s.settings.ayahBoxes,
                 onMic: _toggle,
                 onResult: () => showSummary(context, r, onAgain: _again),
                 onAiNote: () => showAiNote(context),
@@ -908,6 +910,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       hideAll: _hideAll && !r.busy && !s.player.active,
       revealed: _revealed,
       playing: s.player.active,
+      ayahBoxes: s.settings.ayahBoxes,
     );
     final follows = s.player.active ? _playPage : _followPage;
     final boxes = s.mushafs.current == MushafKind.maarifah ? s.mushafs.boxes : null; // the page images
@@ -1235,17 +1238,20 @@ class _Dock extends StatelessWidget {
   final Recitation r;
   final Mode mode;
   final bool mistakes, hide;
+  final bool boxes; // a box around the ayah being recited
   final bool peek; // the text is hidden: say that a tap shows a word
-  final VoidCallback onMistakes, onHide, onMic, onResult, onAiNote;
+  final VoidCallback onMistakes, onHide, onBoxes, onMic, onResult, onAiNote;
   const _Dock(
       {super.key,
       required this.r,
       required this.mode,
       required this.mistakes,
       required this.hide,
+      required this.boxes,
       required this.peek,
       required this.onMistakes,
       required this.onHide,
+      required this.onBoxes,
       required this.onMic,
       required this.onResult,
       required this.onAiNote});
@@ -1314,24 +1320,37 @@ class _Dock extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                // checking mistakes is chosen before reciting: the server is told when the recitation starts
-                DockOption(
-                    icon: Icons.spellcheck_rounded,
-                    label: t.optionMistakes,
-                    tooltip: t.modeMemorizeTitle,
-                    on: mistakes,
-                    onTap: r.busy ? null : onMistakes,
-                    // mistakes are found by AI: the warning again, from an amber badge on it
-                    badge: mistakes ? (t.aiNoteIcon, onAiNote) : null),
-                const SizedBox(width: 6),
-                DockOption(
-                    icon: Icons.visibility_off_rounded,
-                    label: t.optionHide,
-                    tooltip: t.hideText,
-                    on: hide,
-                    onTap: onHide),
-              ]),
+              // on a narrow phone, a little smaller rather than cut
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  // checking mistakes is chosen before reciting: the server is told when the recitation starts
+                  DockOption(
+                      icon: Icons.spellcheck_rounded,
+                      label: t.optionMistakes,
+                      tooltip: t.modeMemorizeTitle,
+                      on: mistakes,
+                      onTap: r.busy ? null : onMistakes,
+                      // mistakes are found by AI: the warning again, from an amber badge beside it
+                      badge: mistakes ? (t.aiNoteIcon, onAiNote) : null),
+                  const SizedBox(width: 4),
+                  DockOption(
+                      icon: Icons.visibility_off_rounded,
+                      label: t.optionHide,
+                      tooltip: t.hideText,
+                      on: hide,
+                      onTap: onHide),
+                  const SizedBox(width: 4),
+                  // the box around the ayah, or only the word lit (some readers prefer it)
+                  DockOption(
+                      icon: Icons.highlight_alt_rounded,
+                      label: t.optionAyahBox,
+                      tooltip: t.ayahBoxTip,
+                      on: boxes,
+                      onTap: onBoxes),
+                ]),
+              ),
             ),
           ),
           MicButton(

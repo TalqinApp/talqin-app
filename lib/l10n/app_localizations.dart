@@ -3817,6 +3817,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نص قرآني'**
   String get readingTextHelp;
+
+  /// No description provided for @optionAyahBox.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطار الآية'**
+  String get optionAyahBox;
+
+  /// No description provided for @ayahBoxTip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطار حول الآية التي تتلوها'**
+  String get ayahBoxTip;
 }
 
 class _AppLocalizationsDelegate

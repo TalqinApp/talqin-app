@@ -2343,4 +2343,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readingTextHelp => 'نص قرآني';
+
+  @override
+  String get optionAyahBox => 'إطار الآية';
+
+  @override
+  String get ayahBoxTip => 'إطار حول الآية التي تتلوها';
 }

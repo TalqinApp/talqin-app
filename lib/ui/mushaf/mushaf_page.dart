@@ -31,6 +31,7 @@ class PageLook {
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
   final Set<int> revealed; // hidden words the reader tapped to peek at
   final bool playing; // a reciter reads (the marker on their word): hidden, the word being read shows too
+  final bool ayahBoxes; // a box around the marker's ayah; off: only the words lit as they are heard
 
   const PageLook(
       {required this.mode,
@@ -41,7 +42,8 @@ class PageLook {
       this.hideAll = false,
       required this.basmalaHeard,
       this.revealed = const {},
-      this.playing = false});
+      this.playing = false,
+      this.ayahBoxes = true});
 
   /// Whether word [w] (of ayah [ayah]) is hidden now, the words before [before] showing (shownBefore): all the words
   /// from the marker on, even those said or judged before (the reader went back to say them again); before reciting
@@ -75,8 +77,9 @@ int? litWord(Marker m, PageLook look, QuranIndex index, {required bool waiting})
 }
 
 /// The word whose ayah is boxed: the lit one ([lit]); nothing lit yet, the next word to say (the place: the reader
-/// recites from its ayah's first word). Never the basmala.
+/// recites from its ayah's first word). Never the basmala; none when the reader turned the boxes off.
 int? boxedWord(Marker m, PageLook look, QuranIndex index, int? lit) {
+  if (!look.ayahBoxes) return null;
   final at = lit ?? markerWord(m, look.mode);
   if (at == null || at < 0 || at >= index.length || index.q.ayah[at] == 0) return null;
   return at;

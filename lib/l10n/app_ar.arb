@@ -1347,5 +1347,7 @@
   "readingImages": "مصحف دار المعرفة",
   "readingImagesHelp": "صفحات المصحف بألوان التجويد",
   "readingText": "نص مجمع الملك فهد",
-  "readingTextHelp": "نص قرآني"
+  "readingTextHelp": "نص قرآني",
+  "optionAyahBox": "إطار الآية",
+  "ayahBoxTip": "إطار حول الآية التي تتلوها"
 }
