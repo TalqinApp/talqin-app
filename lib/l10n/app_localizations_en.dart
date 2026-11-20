@@ -2127,9 +2127,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingMushaf => 'Mushaf and text size';
 
   @override
-  String get settingHideHelp => 'Each word shows as you say it';
-
-  @override
   String get sectionNotifications => 'Notifications';
 
   @override

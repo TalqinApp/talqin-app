@@ -3464,12 +3464,6 @@ abstract class AppLocalizations {
   /// **'المصحف وحجم الخط'**
   String get settingMushaf;
 
-  /// No description provided for @settingHideHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'تظهر كل كلمة حين تتلوها'**
-  String get settingHideHelp;
-
   /// No description provided for @sectionNotifications.
   ///
   /// In ar, this message translates to:

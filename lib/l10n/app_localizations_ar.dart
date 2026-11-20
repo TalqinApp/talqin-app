@@ -2143,9 +2143,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingMushaf => 'المصحف وحجم الخط';
 
   @override
-  String get settingHideHelp => 'تظهر كل كلمة حين تتلوها';
-
-  @override
   String get sectionNotifications => 'الإشعارات';
 
   @override

@@ -125,7 +125,9 @@ final router = GoRouter(
         GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
         GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
         GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
-        GoRoute(path: 'wird', pageBuilder: (_, s) => _page(s, const WirdScreen())),
+        GoRoute(
+            path: 'wird',
+            pageBuilder: (_, s) => _page(s, WirdScreen(toReminder: s.uri.queryParameters['remind'] == '1'))),
         GoRoute(path: 'achievements', pageBuilder: (_, s) => _page(s, const AchievementsScreen())),
         GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
         GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),

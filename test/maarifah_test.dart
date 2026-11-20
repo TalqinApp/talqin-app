@@ -233,15 +233,24 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     final strip = tester.getRect(find.byType(LessonImages));
-    final scale = strip.width / boxes.width;
-    expect(strip.height, lessThan(boxes.height * scale * 0.6), reason: 'only the lesson\'s lines, not the whole page');
-    // a word's place on the screen: the strip starts at the lesson's first line (14 pixels above it)
-    var top = double.infinity;
+    // the strip: from the lesson's first line (14 pixels above it) to its last, across from the first word's edge to
+    // the last's of those lines (12 pixels beside them): the page's frame left out
+    var top = double.infinity, left = double.infinity, right = 0.0;
+    final lines = {for (var w = w1; w <= last; w++) boxes.line[w]};
     for (var w = w1; w <= last; w++) {
-      top = top < boxes.tap(w).top ? top : boxes.tap(w).top;
-      top = top < boxes.ink(w).top ? top : boxes.ink(w).top;
+      final r = boxes.tap(w).expandToInclude(boxes.ink(w));
+      if (r.top < top) top = r.top;
     }
-    Offset at(int w) => strip.topLeft + (boxes.tap(w).center - Offset(0, top - 14)) * scale;
+    for (final w in boxes.pageWords[603]) {
+      if (!lines.contains(boxes.line[w])) continue;
+      final r = boxes.tap(w).expandToInclude(boxes.ink(w));
+      if (r.left < left) left = r.left;
+      if (r.right > right) right = r.right;
+    }
+    final scale = strip.width / (right - left + 24);
+    expect(right - left, lessThan(boxes.width - 60), reason: 'the frame left out');
+    expect(strip.height, lessThan(boxes.height * scale * 0.6), reason: 'only the lesson\'s lines, not the whole page');
+    Offset at(int w) => strip.topLeft + (boxes.tap(w).center - Offset(left - 12, top - 14)) * scale;
     await tester.tapAt(at(w1)); // shown: its verdict
     await tester.tapAt(at(index.firstWord(112, 2)!)); // hidden: a peek
     expect(calls, ['word $w1', 'peek ${index.firstWord(112, 2)!}']);

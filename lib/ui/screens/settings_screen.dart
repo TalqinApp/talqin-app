@@ -192,13 +192,6 @@ class _QuranLook extends StatelessWidget {
         subtitle: s.mushafs.chosen == MushafKind.maarifah ? t.mushafMaarifah : t.mushafWarsh,
         onTap: () => context.push('/settings/mushaf'),
       ),
-      SwitchRow(
-        icon: Icons.visibility_off_outlined,
-        title: t.hideText,
-        subtitle: t.settingHideHelp,
-        value: s.settings.hideText,
-        onChanged: (v) => s.settings.hideText = v,
-      ),
     ]);
   }
 }
@@ -277,7 +270,7 @@ class _Notifications extends StatelessWidget {
         icon: Icons.notifications_active_outlined,
         title: t.wirdRemind,
         subtitle: a.signedIn ? t.settingRemindHelp : t.settingRemindSignIn,
-        onTap: a.signedIn ? () => context.push('/wird') : null,
+        onTap: a.signedIn ? () => context.push('/wird?remind=1') : null, // the wird, at its reminder
       ),
       // the plans, at their reminder
       SettingRow(

@@ -559,16 +559,27 @@ class _LessonStripState extends State<_LessonStrip> {
       for (final w in b.pageWords[page - 1])
         if (w >= l.first && w <= l.last) w
     ];
-    // from the lesson's first line to its last on this page (the image's full width: its frame's edges too)
-    var top = double.infinity, bottom = 0.0;
+    // from the lesson's first line to its last on this page, and across: from the first word's edge to the last's of
+    // those lines (the page's frame left out: its words as big as the screen allows)
+    if (mine.isEmpty) return const SizedBox.shrink();
+    var top = double.infinity, bottom = 0.0, left = double.infinity, right = 0.0;
     for (final w in mine) {
       final r = b.tap(w).expandToInclude(b.ink(w));
       if (r.top < top) top = r.top;
       if (r.bottom > bottom) bottom = r.bottom;
     }
-    if (mine.isEmpty) return const SizedBox.shrink();
+    final lines = {for (final w in mine) b.line[w]};
+    for (final w in b.pageWords[page - 1]) {
+      if (!lines.contains(b.line[w])) continue;
+      final r = b.tap(w).expandToInclude(b.ink(w));
+      if (r.left < left) left = r.left;
+      if (r.right > right) right = r.right;
+    }
     top = (top - 14).clamp(0, b.height.toDouble());
     bottom = (bottom + 14).clamp(0, b.height.toDouble());
+    left = (left - 12).clamp(0, b.width.toDouble());
+    right = (right + 12).clamp(0, b.width.toDouble());
+    final crop = Rect.fromLTRB(left, top, right, bottom);
     // not on the phone yet: a dot while it comes, or (no internet) a way to try again, in the strip itself
     if (!kIsWeb && !_own && images.kept(page) == null) {
       return FutureBuilder<File>(
@@ -577,20 +588,21 @@ class _LessonStripState extends State<_LessonStrip> {
             ? _Waiting(failed: true, onRetry: () => setState(_load))
             : got.data == null
                 ? const SizedBox(height: 120, child: _Waiting())
-                : _strip(l, b, mine, top, bottom),
+                : _strip(l, b, mine, crop),
       );
     }
-    return _strip(l, b, mine, top, bottom);
+    return _strip(l, b, mine, crop);
   }
 
-  Widget _strip(LessonImages l, WordBoxes b, List<int> mine, double top, double bottom) {
+  /// The page's image, [crop] of it (in its pixels) as wide as the room there is.
+  Widget _strip(LessonImages l, WordBoxes b, List<int> mine, Rect crop) {
     final page = widget.page;
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: LayoutBuilder(builder: (context, box) {
-        final scale = box.maxWidth / b.width;
+        final scale = box.maxWidth / crop.width;
         int? wordAt(Offset local) {
-          final at = Offset(local.dx / scale, local.dy / scale + top);
+          final at = Offset(local.dx / scale + crop.left, local.dy / scale + crop.top);
           for (final w in mine) {
             if (b.tap(w).inflate(4).contains(at)) return w;
           }
@@ -605,12 +617,12 @@ class _LessonStripState extends State<_LessonStrip> {
             (l.look(w) == WordLook.hidden ? l.onTap : l.onWord)?.call(w);
           },
           child: SizedBox(
-            height: (bottom - top) * scale,
+            height: crop.height * scale,
             child: Stack(clipBehavior: Clip.hardEdge, children: [
               Positioned(
-                top: -top * scale,
-                left: 0,
-                width: box.maxWidth,
+                top: -crop.top * scale,
+                left: -crop.left * scale,
+                width: b.width * scale,
                 height: b.height * scale,
                 child: CustomPaint(
                   foregroundPainter: _LessonMarks(l, page, mine, scale),

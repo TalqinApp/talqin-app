@@ -23,8 +23,44 @@ String timeText(BuildContext context, int minute) {
   return s.replaceAllMapped(RegExp('[٠-٩]'), (m) => '${m[0]!.codeUnitAt(0) - 0x0660}');
 }
 
-class WirdScreen extends StatelessWidget {
-  const WirdScreen({super.key});
+class WirdScreen extends StatefulWidget {
+  final bool toReminder; // opened for the wird's reminder (from the settings): scrolled to it
+  const WirdScreen({super.key, this.toReminder = false});
+
+  @override
+  State<WirdScreen> createState() => _WirdScreenState();
+}
+
+class _WirdScreenState extends State<WirdScreen> {
+  final _reminder = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.toReminder) WidgetsBinding.instance.addPostFrameCallback((_) => _toReminder());
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// To the reminder (near the page's end): built only once near, so the list goes to its end first.
+  Future<void> _toReminder() async {
+    if (!mounted || !_scroll.hasClients) return;
+    if (_reminder.currentContext == null) {
+      await _scroll.animateTo(_scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 400), curve: Curves.easeInOutCubic);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    final at = _reminder.currentContext;
+    if (at != null && at.mounted) {
+      await Scrollable.ensureVisible(at,
+          alignment: 1, duration: const Duration(milliseconds: 350), curve: Curves.easeInOutCubic);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +84,7 @@ class WirdScreen extends StatelessWidget {
             final ready = s.activity.statsReady; // a long history being added up: a dot for today's part meanwhile
             final g = s.wird.goal;
             return ListView(
+              controller: _scroll,
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 if (g != null && !ready)
@@ -71,6 +108,7 @@ class WirdScreen extends StatelessWidget {
                     // a browser cannot remind
                     SectionLabel(t.wirdRemind),
                     RemindCard(
+                      key: _reminder,
                       listenable: s.wird,
                       at: () => s.wird.remindAt,
                       defaultAt: Wird.defaultRemindAt,

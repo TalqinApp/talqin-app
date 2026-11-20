@@ -471,10 +471,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 behavior: HitTestBehavior.opaque,
                 onTap: _toggleBars,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  // the page images: the screen's whole width (their words as big as can be); the rest as usual
+                  padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, 16),
                   children: [
-                    SoftCard(
-                      padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
+                    _TextCard(
+                      wide: _boxes != null,
                       child: ValueListenableBuilder<Marker>(
                         valueListenable: _r.marker,
                         builder: (context, m, _) {
@@ -519,58 +520,63 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                         },
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    if (step == _Step.listen) ...[
-                      _ReciterChoice(onChanged: _changeReciter),
-                      const SizedBox(height: 8),
-                    ],
-                    Text(
-                        switch (step) {
-                          _Step.listen => t.listenHint(reciterOf(s.settings.reciter).name(Localizations.localeOf(context).languageCode)),
-                          _Step.repeat => t.repeatHint,
-                          _Step.recite => t.reciteHint,
-                        },
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-                    if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
-                      const SizedBox(height: 12),
-                      Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
-                    ],
-                    if (step != _Step.listen && (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
-                      // words left out (in red), or the end reached with an ayah skipped: not done until they are
-                      // recited
-                      const SizedBox(height: 12),
-                      Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
-                    ],
-                    if (_mine && _r.queue != null) ...[
-                      const SizedBox(height: 12),
-                      Note(
-                          kind: NoteKind.info,
-                          icon: Icons.hourglass_top_rounded,
-                          child: Text(queueText(context, _r.queue!))),
-                    ],
-                    if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
-                      const SizedBox(height: 12),
-                      Note(
-                          kind: NoteKind.warn,
-                          icon: Icons.spellcheck_rounded,
-                          onClose: _r.hideCheckOff,
-                          child: Text(checkOffText(context, _r.checkOff!))),
-                    ],
-                    if (step == _Step.listen && _player.error != null) ...[
-                      const SizedBox(height: 12),
-                      Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
-                    ],
-                    if (_r.error != null && step != _Step.listen) ...[
-                      const SizedBox(height: 12),
-                      _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
-                          ? Note(
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        const SizedBox(height: 12),
+                        if (step == _Step.listen) ...[
+                          _ReciterChoice(onChanged: _changeReciter),
+                          const SizedBox(height: 8),
+                        ],
+                        Text(
+                            switch (step) {
+                              _Step.listen => t.listenHint(reciterOf(s.settings.reciter).name(Localizations.localeOf(context).languageCode)),
+                              _Step.repeat => t.repeatHint,
+                              _Step.recite => t.reciteHint,
+                            },
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+                        if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
+                          const SizedBox(height: 12),
+                          Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
+                        ],
+                        if (step != _Step.listen && (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
+                          // words left out (in red), or the end reached with an ayah skipped: not done until they are
+                          // recited
+                          const SizedBox(height: 12),
+                          Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
+                        ],
+                        if (_mine && _r.queue != null) ...[
+                          const SizedBox(height: 12),
+                          Note(
                               kind: NoteKind.info,
-                              icon: Icons.mic_off_rounded,
-                              onClose: _r.dismissError,
-                              child: Text(errorText(context, _r.error!, Mode.follow)))
-                          : Note(kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
-                    ],
+                              icon: Icons.hourglass_top_rounded,
+                              child: Text(queueText(context, _r.queue!))),
+                        ],
+                        if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
+                          const SizedBox(height: 12),
+                          Note(
+                              kind: NoteKind.warn,
+                              icon: Icons.spellcheck_rounded,
+                              onClose: _r.hideCheckOff,
+                              child: Text(checkOffText(context, _r.checkOff!))),
+                        ],
+                        if (step == _Step.listen && _player.error != null) ...[
+                          const SizedBox(height: 12),
+                          Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
+                        ],
+                        if (_r.error != null && step != _Step.listen) ...[
+                          const SizedBox(height: 12),
+                          _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
+                              ? Note(
+                                  kind: NoteKind.info,
+                                  icon: Icons.mic_off_rounded,
+                                  onClose: _r.dismissError,
+                                  child: Text(errorText(context, _r.error!, Mode.follow)))
+                              : Note(kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
+                        ],
+                      ]),
+                    ),
                   ],
                 ),
               ),
@@ -823,4 +829,16 @@ class _Dock extends StatelessWidget {
       child: body,
     );
   }
+}
+
+/// The lesson's ayahs: in a card (the text), or across the screen's whole width on white paper (the page images).
+class _TextCard extends StatelessWidget {
+  final bool wide;
+  final Widget child;
+  const _TextCard({required this.wide, required this.child});
+
+  @override
+  Widget build(BuildContext context) => wide
+      ? ColoredBox(color: Colors.white, child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: child))
+      : SoftCard(padding: const EdgeInsets.fromLTRB(12, 18, 12, 18), child: child);
 }
