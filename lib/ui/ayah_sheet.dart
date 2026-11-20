@@ -74,21 +74,22 @@ class _AyahSheetState extends State<_AyahSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          // the reciter, each one in sight (kept for the next time)
-          Row(children: [
-            Icon(Icons.record_voice_over_rounded, size: 18, color: c.primary),
-            const SizedBox(width: 6),
-            Text(t.planReciter, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.soft)),
-          ]),
-          const SizedBox(height: 6),
-          Wrap(spacing: 8, runSpacing: 6, children: [
-            for (final r in reciters)
-              ChoiceChip(
-                label: Text(r.name(lang)),
-                selected: reciterOf(s.settings.reciter).id == r.id,
-                onSelected: (_) => setState(() => s.settings.reciter = r.id),
-              ),
-          ]),
+          // the reciter, from a list (kept for the next time)
+          DropdownButtonFormField<String>(
+            initialValue: reciterOf(s.settings.reciter).id,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: t.planReciter,
+              prefixIcon: Icon(Icons.record_voice_over_rounded, color: c.primary),
+            ),
+            items: [
+              for (final r in reciters)
+                DropdownMenuItem(value: r.id, child: Text(r.name(lang), overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (id) {
+              if (id != null) setState(() => s.settings.reciter = id);
+            },
+          ),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: listen,

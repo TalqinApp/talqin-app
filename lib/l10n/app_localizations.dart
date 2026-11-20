@@ -3803,7 +3803,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingImagesHelp.
   ///
   /// In ar, this message translates to:
-  /// **'صفحات المصحف المصوّرة بألوان التجويد'**
+  /// **'صفحات المصحف بألوان التجويد'**
   String get readingImagesHelp;
 
   /// No description provided for @readingText.
@@ -3815,7 +3815,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingTextHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نص قرآني يتغيّر حجمه'**
+  /// **'نص قرآني'**
   String get readingTextHelp;
 }
 

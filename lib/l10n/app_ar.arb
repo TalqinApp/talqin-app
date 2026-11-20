@@ -1345,7 +1345,7 @@
   "readingMode": "وضع القراءة",
   "readingModeHelp": "اختر كيف تريد قراءة القرآن",
   "readingImages": "مصحف دار المعرفة",
-  "readingImagesHelp": "صفحات المصحف المصوّرة بألوان التجويد",
+  "readingImagesHelp": "صفحات المصحف بألوان التجويد",
   "readingText": "نص مجمع الملك فهد",
-  "readingTextHelp": "نص قرآني يتغيّر حجمه"
+  "readingTextHelp": "نص قرآني"
 }

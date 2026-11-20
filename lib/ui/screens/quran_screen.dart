@@ -387,48 +387,70 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         builder: (context, _) {
           final c = context.colors;
           final chosen = s.mushafs.chosen;
+          // a tile for each, side by side: the chosen one tinted, with its green border and tick (as in the first-run
+          // steps and the settings)
           Widget option(MushafKind kind, IconData icon, String title, String help) {
             final on = chosen == kind;
-            return Material(
-              color: c.card,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: on ? c.text : c.line, width: on ? 1.6 : 1),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () {
-                  s.settings.mushaf = kind.name;
-                  Navigator.pop(context);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-                  child: Row(children: [
-                    Icon(icon, size: 28, color: c.text),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
-                        Text(help, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.4)),
-                      ]),
-                    ),
-                    Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                        color: on ? c.text : c.faint),
-                  ]),
+            return Stack(clipBehavior: Clip.none, children: [
+              Material(
+                color: on ? c.primarySoft : c.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.8 : 1),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () {
+                    s.settings.mushaf = kind.name;
+                    Navigator.pop(context);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
+                    child: Column(children: [
+                      TileIcon(icon, background: on ? c.card : c.primarySoft),
+                      const SizedBox(height: 10),
+                      Text(title,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
+                      const SizedBox(height: 3),
+                      Text(help,
+                          textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.soft, height: 1.4)),
+                    ]),
+                  ),
                 ),
               ),
-            );
+              if (on)
+                PositionedDirectional(
+                  top: -8,
+                  start: -6,
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                        color: c.primary, shape: BoxShape.circle, border: Border.all(color: c.card, width: 2.5)),
+                    child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                  ),
+                ),
+            ]);
           }
 
           return Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(t.readingMode, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
-              Text(t.readingModeHelp, style: TextStyle(fontSize: 13, color: c.soft)),
-              const SizedBox(height: 14),
-              option(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages, t.readingImagesHelp),
-              const SizedBox(height: 10),
-              option(MushafKind.font, Icons.article_rounded, t.readingText, t.readingTextHelp),
+              Text(t.readingMode,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
+              const SizedBox(height: 2),
+              Text(t.readingModeHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
+              const SizedBox(height: 18),
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(
+                      child: option(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages, t.readingImagesHelp)),
+                  const SizedBox(width: 12),
+                  Expanded(child: option(MushafKind.font, Icons.article_rounded, t.readingText, t.readingTextHelp)),
+                ]),
+              ),
             ]),
           );
         },
@@ -769,7 +791,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     Widget action(String tip, IconData icon, VoidCallback onPressed) => IconButton(
           tooltip: tip,
           onPressed: onPressed,
-          icon: Icon(icon),
+          icon: Icon(icon, size: 21),
           visualDensity: VisualDensity.compact,
           constraints: const BoxConstraints.tightFor(width: 40, height: 40),
           padding: EdgeInsets.zero,

@@ -2336,11 +2336,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingImages => 'مصحف دار المعرفة';
 
   @override
-  String get readingImagesHelp => 'صفحات المصحف المصوّرة بألوان التجويد';
+  String get readingImagesHelp => 'صفحات المصحف بألوان التجويد';
 
   @override
   String get readingText => 'نص مجمع الملك فهد';
 
   @override
-  String get readingTextHelp => 'نص قرآني يتغيّر حجمه';
+  String get readingTextHelp => 'نص قرآني';
 }
