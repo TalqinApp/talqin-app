@@ -231,7 +231,7 @@ class _Marks extends CustomPainter {
     final words = b.pageWords[w.page - 1];
     final m = marker.value;
     final at = litWord(m, look, w.index, waiting: w.waiting);
-    final before = look.hidden ? shownBefore(m, playing: look.playing) : null;
+    final before = hiddenStart(look, m);
     Rect px(Rect r) => _ImageMushafPageState._scaled(r, sx, sy);
     final multiply = Paint()..blendMode = BlendMode.multiply;
 

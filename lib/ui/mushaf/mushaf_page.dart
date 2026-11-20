@@ -27,7 +27,8 @@ class PageLook {
   final Set<int> said; // heard live, not judged yet (memorize: shown at once)
   final List<Extra> extras;
   final bool hidden; // the text hidden: only the words before the marker show (hides)
-  final bool hideAll; // ...none of them: not reciting yet (the words before show once the reader starts)
+  final bool hideAll; // ...none of them: nothing recited yet (the words before show once the reader starts)
+  final int? hiddenFrom; // ...those before this word, not reciting (as the last recitation left it): else the marker's
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
   final Set<int> revealed; // hidden words the reader tapped to peek at
   final bool playing; // a reciter reads (the marker on their word): hidden, the word being read shows too
@@ -40,6 +41,7 @@ class PageLook {
       required this.extras,
       required this.hidden,
       this.hideAll = false,
+      this.hiddenFrom,
       required this.basmalaHeard,
       this.revealed = const {},
       this.playing = false,
@@ -66,6 +68,11 @@ int? markerWord(Marker m, Mode mode) =>
 /// The text hidden: the words before this one show, those the reader is past (the last heard; a reciter [playing]: up
 /// to the word being read). Not the marker's guess ahead.
 int? shownBefore(Marker m, {bool playing = false}) => m.current == null ? null : m.current! + 1 + (playing ? 1 : 0);
+
+/// The text hidden: the words before this one show, as the page is drawn now (null: not hidden, or the place unknown):
+/// the reader's own (not reciting: where their last recitation got to), else the marker's (shownBefore).
+int? hiddenStart(PageLook look, Marker m) =>
+    !look.hidden ? null : look.hiddenFrom ?? shownBefore(m, playing: look.playing);
 
 /// The word lit: the marker's (markerWord), not before anything is heard unless [waiting] (a reciter reads), and
 /// never a word of the basmala.
@@ -286,7 +293,7 @@ class _MushafPageState extends State<MushafPage> {
   /// before it showed from, and now).
   bool _wordsChange() {
     if (!widget.look.hidden || widget.look.hideAll) return false;
-    final a = _before, b = shownBefore(widget.marker.value, playing: widget.look.playing);
+    final a = _before, b = hiddenStart(widget.look, widget.marker.value);
     if (a == b) return false;
     if (a == null || b == null) return true;
     final lo = a < b ? a : b, hi = a < b ? b : a;
@@ -410,7 +417,7 @@ class _MushafPageState extends State<MushafPage> {
       color: c.quranText,
     );
     final at = _litWord();
-    final before = _before = look.hidden ? shownBefore(widget.marker.value, playing: look.playing) : null;
+    final before = _before = hiddenStart(look, widget.marker.value);
     final extrasAfter = <int, List<Extra>>{};
     if (memorize) {
       for (final x in look.extras) {

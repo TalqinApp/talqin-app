@@ -530,6 +530,48 @@ void main() {
       if (ms.isNotEmpty) nav.currentState!.pop(); // the result (shown only with a recitation's verdicts)
       await tester.pump(const Duration(milliseconds: 500));
 
+      if (tag == 'ar_light') {
+        // the text hidden: what a recitation said stays shown when the reader turns back a page (only the box moves),
+        // and back on the page where it stopped, its place is where it stopped
+        s.recitation.clear();
+        s.settings.checkMistakes = false;
+        router.go(quranAddress(word: index.startWord(2, 1)));
+        await tester.pump(const Duration(seconds: 1));
+        s.settings.hideText = true;
+        await tester.pump(const Duration(milliseconds: 300));
+        final a1 = index.firstWord(2, 1)!, a3 = index.firstWord(2, 3)!;
+        bool hidden(int w) {
+          final p = tester.widget<MushafPage>(
+              find.byWidgetPredicate((x) => x is MushafPage && x.page == index.pageOf(w), skipOffstage: false));
+          return p.look.hides(w, index.q.ayah[w], hiddenStart(p.look, p.marker.value));
+        }
+
+        expect((hidden(a1), hidden(a3)), (true, true), reason: 'nothing recited yet: all hidden');
+        s.recitation.debugState(Status.mic, Tracking.device);
+        s.recitation.debugTake(Interim(word: a3 - 1, hasSaid: true, said: (a1, a3 - 1)), fromServer: false);
+        await tester.pump(const Duration(milliseconds: 300));
+        s.recitation.debugState(Status.idle);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect((hidden(a1), hidden(a3)), (false, true), reason: 'recited: shown; the next ayah: hidden');
+        await tester.timedDrag(find.byType(CustomScrollView), const Offset(0, 900), const Duration(seconds: 1));
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(index.pageOf(s.recitation.marker.value.current! + 1), 1, reason: 'turned back: the box on its page');
+        expect((hidden(a1), hidden(a3)), (false, true), reason: 'turned back: what was recited still shown');
+        await tester.timedDrag(find.byType(CustomScrollView), const Offset(0, -450), const Duration(seconds: 1));
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        final place = s.recitation.marker.value.current! + 1, page = index.pageOf(place);
+        expect(place, page == index.pageOf(a3) ? a3 : index.pageAyah(page),
+            reason: 'back on the page where it stopped: its place there (else the first ayah of the page turned to)');
+        expect(page, index.pageOf(a3), reason: 'turned forward to the page where it stopped');
+        s.settings.hideText = false;
+        s.recitation.clear();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
       router.go('/find');
       await tester.pump(const Duration(seconds: 1));
       final q = index.q;
