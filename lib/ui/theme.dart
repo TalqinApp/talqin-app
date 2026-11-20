@@ -160,7 +160,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     unsureText: Palette.amber900,
     unsureLine: Palette.amber500,
     hiddenLine: Palette.gray300, // a hidden word: a line where it is
-    ayahBox: Color(0x0D111827), // the ayah being recited: a light grey box behind it
+    ayahBox: Color(0x1F111827), // the ayah being recited (or to recite from): a grey box behind it
     extra: Palette.orange500,
     warnBg: Palette.amber50,
     warnLine: Palette.amber200,
@@ -209,7 +209,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     unsureText: Palette.amber200,
     unsureLine: Palette.amber400,
     hiddenLine: Color(0xFF3A4540),
-    ayahBox: Color(0x0FFFFFFF),
+    ayahBox: Color(0x1CFFFFFF),
     extra: Palette.orange500,
     warnBg: Color(0xFF241D0B),
     warnLine: Color(0xFF4A3A12),

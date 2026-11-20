@@ -776,7 +776,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           onPressed: onPressed,
           icon: Icon(icon, size: 21),
           visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+          constraints: const BoxConstraints.tightFor(width: 36, height: 38),
           padding: EdgeInsets.zero,
         );
     return PopScope(
@@ -818,12 +818,23 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     ),
                 ]),
                 actions: [
-                  if (maarifahOn) action(t.readingMode, Icons.menu_book_rounded, _readingMode),
-                  if (s.mushafs.current == MushafKind.font) action(t.quranTextSize, Icons.format_size_rounded, _textSize),
-                  action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
-                  action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
-                  action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
-                  const SizedBox(width: 6),
+                  // together on one background: they read as buttons
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      decoration: BoxDecoration(
+                          color: c.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: c.line)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (maarifahOn) action(t.readingMode, Icons.menu_book_rounded, _readingMode),
+                        if (s.mushafs.current == MushafKind.font)
+                          action(t.quranTextSize, Icons.format_size_rounded, _textSize),
+                        action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
+                        action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
+                        action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                 ],
               ),
             // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its page
