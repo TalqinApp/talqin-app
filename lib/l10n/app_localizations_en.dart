@@ -1389,7 +1389,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planPracticeHelp =>
-      'In each lesson: how many times you listen to the reciter, and how many times you repeat with the text showing.';
+      'How many times you listen to the reciter, how many times he says each ayah, and how many times you repeat, in each lesson.';
 
   @override
   String get planReadyHelp => 'Plans made for you, started with one tap.';
@@ -2396,8 +2396,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planMushaf => 'Memorize from';
 
   @override
-  String planPracticeNow(int listens, int repeats) {
-    return 'Listen $listens · Repeat $repeats';
+  String planPracticeNow(int listens, int ayahRepeats, int repeats) {
+    return 'Listen $listens · each ayah ×$ayahRepeats · Repeat $repeats';
   }
 
   @override
@@ -2426,4 +2426,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingLessonRemindHelp =>
       'A daily reminder of your memorization lessons';
+
+  @override
+  String get planAyahRepeats => 'Each ayah said, while listening';
 }

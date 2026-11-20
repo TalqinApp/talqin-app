@@ -31,7 +31,7 @@ class NewPlanScreen extends StatefulWidget {
 
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
-  int _listens = 3, _repeats = 10;
+  int _listens = 3, _repeats = 10, _ayahRepeats = 1;
   int _sura = 67;
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
   bool _byDays = false;
@@ -47,6 +47,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     // as the plan is now: its pace, a challenge's days left (today too)
     _listens = p.listens;
     _repeats = p.repeats;
+    _ayahRepeats = p.ayahRepeats;
     if (p.parts.length == 1) {
       _sura = p.parts.first.sura;
       _ayahs = RangeValues(p.parts.first.from.toDouble(), p.parts.first.to.toDouble());
@@ -82,6 +83,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       listens: _listens,
       repeats: _repeats,
       mushaf: _mushaf,
+      ayahRepeats: _ayahRepeats,
     );
     if (mounted) context.pop();
   }
@@ -97,6 +99,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       listens: _listens,
       repeats: _repeats,
       mushaf: _mushaf,
+      ayahRepeats: _ayahRepeats,
     );
     if (p != null && mounted) context.go('/plans');
   }
@@ -140,7 +143,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                     key: const ValueKey('practice'),
                     icon: Icons.tune_rounded,
                     title: t.planPractice,
-                    subtitle: t.planPracticeNow(_listens, _repeats),
+                    subtitle: t.planPracticeNow(_listens, _ayahRepeats, _repeats),
                     children: [
                       Text(t.planPracticeHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
                       _Count(
@@ -150,6 +153,13 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                           min: 1,
                           max: 10,
                           onChanged: (v) => setState(() => _listens = v)),
+                      _Count(
+                          key: const ValueKey('ayahRepeats'),
+                          label: t.planAyahRepeats,
+                          value: _ayahRepeats,
+                          min: 1,
+                          max: 10,
+                          onChanged: (v) => setState(() => _ayahRepeats = v)),
                       _Count(
                           key: const ValueKey('repeats'),
                           label: t.planRepeats,
@@ -239,7 +249,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       icon: Icons.auto_awesome_rounded,
                       title: t.planReady,
                       subtitle: t.planReadyHelp,
-                      children: [ReadyPlans(mushaf: _mushaf, listens: _listens, repeats: _repeats)],
+                      children: [
+                        ReadyPlans(mushaf: _mushaf, listens: _listens, repeats: _repeats, ayahRepeats: _ayahRepeats),
+                      ],
                     ),
                   ],
                 ],

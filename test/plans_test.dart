@@ -167,7 +167,7 @@ void main() {
     expect(again.byId(p.id)!.repeated, 5);
   });
 
-  test('a plan\'s Mushaf: kept, read back (the King Fahd text for a plan kept before it had one), changed', () async {
+  test('a plan\'s Mushaf and each ayah\'s repeats: kept, read back (as before for an older plan), changed', () async {
     final dir = Directory.systemTemp.createTempSync('talqin_plans');
     addTearDown(() => dir.deleteSync(recursive: true));
     final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
@@ -178,6 +178,8 @@ void main() {
     await again.ready;
     expect(again.byId(p.id)!.mushaf, 'maarifah');
     expect(Plan.fromJson(p.toJson()..remove('mushaf')).mushaf, 'font');
+    expect((p.ayahRepeats, Plan.fromJson(p.toJson()..remove('ayahRepeats')).ayahRepeats), (1, 1)); // each ayah once
+    expect((await plans.edit(p, perDay: 5, listens: 3, repeats: 5, ayahRepeats: 3))!.ayahRepeats, 3);
     final q = (await plans.edit(p, perDay: 5, listens: 3, repeats: 5, mushaf: 'font'))!;
     expect(q.mushaf, 'font');
     expect((await plans.edit(q, perDay: 4, listens: 3, repeats: 5))!.mushaf, 'font'); // kept when not changed

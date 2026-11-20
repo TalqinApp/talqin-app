@@ -75,6 +75,7 @@ class Plan {
   final int perDay; // ayahs a lesson
   final String reciter;
   final int listens, repeats; // each lesson: times to listen, times to repeat with the text
+  final int ayahRepeats; // listening: each ayah said this many times running
   final String started; // the day it began
   final String? deadline; // a challenge: the day it must be done by
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
@@ -103,6 +104,7 @@ class Plan {
     Map<int, (int, String)>? reviews,
     this.kept = const [],
     this.mushaf = 'font',
+    this.ayahRepeats = 1,
   })  : done = done ?? {},
         reviews = reviews ?? {};
 
@@ -144,6 +146,7 @@ class Plan {
         'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2]},
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
         'mushaf': mushaf,
+        'ayahRepeats': ayahRepeats,
         'listened': listened,
         'repeated': repeated,
         'updated': updated,
@@ -167,6 +170,7 @@ class Plan {
         },
         kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
         mushaf: j['mushaf'] as String? ?? 'font',
+        ayahRepeats: j['ayahRepeats'] as int? ?? 1,
       )
         ..listened = j['listened'] as int? ?? 0
         ..repeated = j['repeated'] as int? ?? 0
@@ -313,6 +317,7 @@ class Plans extends ChangeNotifier {
     int repeats = 10,
     int? days,
     String mushaf = 'font',
+    int ayahRepeats = 1,
     DateTime? now,
   }) async {
     if (_uid == null || parts.isEmpty) return null;
@@ -331,6 +336,7 @@ class Plans extends ChangeNotifier {
       started: today,
       deadline: days != null ? addDays(today, days - 1) : null,
       mushaf: mushaf,
+      ayahRepeats: max(1, ayahRepeats),
     )..updated = _now();
     _plans = [..._plans, p];
     await _save();
@@ -350,6 +356,7 @@ class Plans extends ChangeNotifier {
     required int listens,
     required int repeats,
     String? mushaf,
+    int? ayahRepeats,
     DateTime? now,
   }) async {
     final i = _plans.indexWhere((x) => x.id == p.id);
@@ -373,6 +380,7 @@ class Plans extends ChangeNotifier {
       reviews: p.reviews,
       kept: kept,
       mushaf: mushaf ?? p.mushaf,
+      ayahRepeats: max(1, ayahRepeats ?? p.ayahRepeats),
     );
     // the lesson being learned is another now: its steps start again
     final (was, will) = (p.current, q.current);

@@ -389,7 +389,7 @@
   "undo": "Undo",
   "more": "More",
   "planPractice": "Practice settings",
-  "planPracticeHelp": "In each lesson: how many times you listen to the reciter, and how many times you repeat with the text showing.",
+  "planPracticeHelp": "How many times you listen to the reciter, how many times he says each ayah, and how many times you repeat, in each lesson.",
   "planReadyHelp": "Plans made for you, started with one tap.",
   "planReadyOpen": "Browse the ready plans",
   "planReadyList": "Juz Amma, Al-Mulk in a week, Al-Kahf in a month, and more.",
@@ -670,7 +670,7 @@
   "howPoints": "Every lesson and review earns points and badges, and Talqin can remind you of your lessons.",
   "howPlansOk": "Got it",
   "planMushaf": "Memorize from",
-  "planPracticeNow": "Listen {listens} · Repeat {repeats}",
+  "planPracticeNow": "Listen {listens} · each ayah ×{ayahRepeats} · Repeat {repeats}",
   "lessonRemind": "Remind me of my lessons",
   "lessonRemindHelp": "We remind you of your lessons every day at {time}",
   "lessonReminderTitle": "Memorization lessons",
@@ -678,5 +678,6 @@
   "lessonChannel": "Lesson reminders",
   "openNotificationSettings": "Open notification settings",
   "openBatterySettings": "Battery settings",
-  "settingLessonRemindHelp": "A daily reminder of your memorization lessons"
+  "settingLessonRemindHelp": "A daily reminder of your memorization lessons",
+  "planAyahRepeats": "Each ayah said, while listening"
 }

@@ -360,7 +360,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       reciter: s.settings.reciter, // the reader's reciter (changed in the listen step, as on the Quran page)
       ayahs: [
         if (l.from == 1 && index.firstWord(l.sura, 0) != null) (l.sura, 0),
-        for (var a = l.from; a <= l.to; a++) (l.sura, a),
+        // each ayah as many times running as the plan wants (the basmala once)
+        for (var a = l.from; a <= l.to; a++)
+          for (var k = 0; k < p.ayahRepeats; k++) (l.sura, a),
       ],
       times: max(1, p.listens - p.listened),
       onRound: () => s.plans.listened(p).then((_) => _redraw()),

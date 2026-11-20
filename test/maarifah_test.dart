@@ -237,19 +237,12 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.takeException(), isNull);
-    expect(find.text('صفحة 604 · الجزء 30'), findsOneWidget, reason: 'its number and juz under it');
-    final lesson = tester.getRect(find.byType(LessonImages)), end = tester.getRect(find.byType(PageEnd));
-    final page = Rect.fromLTRB(lesson.left, lesson.top, lesson.right, end.top);
-    // the whole page, across from its first word's edge to its last's (12 pixels beside them): its frame's sides out
-    var left = double.infinity, right = 0.0;
-    for (final w in boxes.pageWords[603]) {
-      final r = boxes.tap(w).expandToInclude(boxes.ink(w));
-      if (r.left < left) left = r.left;
-      if (r.right > right) right = r.right;
-    }
-    final scale = page.width / (right - left + 24);
+    // the whole page, its frame too (its own number on it: nothing under it)
+    final page = tester.getRect(find.byType(LessonImages));
+    final scale = page.width / boxes.width;
     expect(page.height, closeTo(boxes.height * scale, 1), reason: 'the whole page');
-    Offset at(int w) => page.topLeft + (boxes.tap(w).center - Offset(left - 12, 0)) * scale;
+    expect(find.byType(PageEnd), findsNothing);
+    Offset at(int w) => page.topLeft + boxes.tap(w).center * scale;
     await tester.tapAt(at(w1)); // shown: its verdict
     await tester.tapAt(at(index.firstWord(112, 2)!)); // hidden: a peek
     await tester.tapAt(at(index.firstWord(113, 1)!)); // another surah's word: as a tap on the page

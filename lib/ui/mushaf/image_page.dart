@@ -469,9 +469,9 @@ class _Waiting extends StatelessWidget {
 }
 
 /// A lesson's ayahs on the page-image Mushaf (lesson_text.dart's twin, the same inputs): each page they are on, whole
-/// (its frame's sides left out: its words as big as the screen allows), the page's other words greyed, its number and
-/// juz under it; each word as the step wants it ([look]: hidden, peeked at, skipped, judged), the marker on its word and
-/// a box behind its ayah, kept in view (the lesson's first words at first). A tap on a hidden word is [onTap] (to peek),
+/// (its own number on it), the page's other words greyed, a line between two pages; each word as the step wants it
+/// ([look]: hidden, peeked at, skipped, judged), the marker on its word and a box behind its ayah, kept in view (the
+/// lesson's first words at first). A tap on a hidden word is [onTap] (to peek),
 /// on a word shown [onWord] (its verdict); beside the words (or with nothing to do with one), [onTapPage].
 class LessonImages extends StatelessWidget {
   final QuranIndex index;
@@ -500,16 +500,16 @@ class LessonImages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final c = context.colors;
     final pages = <int>{
       for (var w = first; w <= last; w++)
         if (boxes.has(w)) boxes.pages.wordPage[w],
     }.toList()
       ..sort();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (final p in pages) ...[
+      for (final (i, p) in pages.indexed) ...[
+        if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
         _LessonStrip(lesson: this, page: p),
-        PageEnd('${t.pageN(p)} · ${t.juzN(index.juzOf(boxes.pageWords[p - 1].first))}'),
       ],
     ]);
   }
@@ -567,15 +567,7 @@ class _LessonStripState extends State<_LessonStrip> {
         if (w >= l.first && w <= l.last) w
     ];
     if (mine.isEmpty) return const SizedBox.shrink();
-    // the whole page, across from its lines' first word's edge to their last's (the page's frame left out)
-    var left = double.infinity, right = 0.0;
-    for (final w in words) {
-      final r = b.tap(w).expandToInclude(b.ink(w));
-      if (r.left < left) left = r.left;
-      if (r.right > right) right = r.right;
-    }
-    final crop = Rect.fromLTRB(
-        (left - 12).clamp(0, b.width.toDouble()), 0, (right + 12).clamp(0, b.width.toDouble()), b.height.toDouble());
+    final crop = Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble()); // the whole page, its frame too
     // not on the phone yet: a dot while it comes, or (no internet) a way to try again
     if (!kIsWeb && !_own && images.kept(page) == null) {
       return FutureBuilder<File>(

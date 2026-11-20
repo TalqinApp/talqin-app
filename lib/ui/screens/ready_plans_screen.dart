@@ -33,8 +33,8 @@ String presetAbout(AppLocalizations t, String id) => switch (id) {
 /// already, goes to the reader's plans.
 class ReadyPlans extends StatelessWidget {
   final String mushaf;
-  final int listens, repeats;
-  const ReadyPlans({super.key, required this.mushaf, this.listens = 3, this.repeats = 10});
+  final int listens, repeats, ayahRepeats;
+  const ReadyPlans({super.key, required this.mushaf, this.listens = 3, this.repeats = 10, this.ayahRepeats = 1});
 
   Future<void> _start(BuildContext context, String id, List<Part> parts, int perDay, int? days) async {
     final s = context.talqin;
@@ -47,6 +47,7 @@ class ReadyPlans extends StatelessWidget {
       listens: listens,
       repeats: repeats,
       mushaf: mushaf,
+      ayahRepeats: ayahRepeats,
     );
     if (p != null && context.mounted) context.go('/plans');
   }

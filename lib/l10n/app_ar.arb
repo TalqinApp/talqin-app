@@ -795,7 +795,7 @@
   "undo": "تراجع",
   "more": "المزيد",
   "planPractice": "إعدادات التمرين",
-  "planPracticeHelp": "كم مرة تستمع إلى القارئ، وكم مرة تردّد، في كل درس.",
+  "planPracticeHelp": "كم مرة تستمع إلى القارئ، وكم مرة يكرّر كل آية، وكم مرة تردّد، في كل درس.",
   "planReadyHelp": "خطط جاهزة، ابدأ بضغطة واحدة.",
   "planReadyOpen": "تصفّح الخطط الجاهزة",
   "planReadyList": "جزء عمّ، وسورة الملك في أسبوع، والكهف في شهر، وغيرها.",
@@ -1367,8 +1367,8 @@
   "howPoints": "كل درس ومراجعة يكسبك نقاطًا وأوسمة، ويذكّرك تلقين بدروسك إن شئت.",
   "howPlansOk": "فهمت",
   "planMushaf": "تحفظ من",
-  "planPracticeNow": "استماع {listens} · ترديد {repeats}",
-  "@planPracticeNow": {"placeholders": {"listens": {"type": "int"}, "repeats": {"type": "int"}}},
+  "planPracticeNow": "استماع {listens} · كل آية ×{ayahRepeats} · ترديد {repeats}",
+  "@planPracticeNow": {"placeholders": {"listens": {"type": "int"}, "ayahRepeats": {"type": "int"}, "repeats": {"type": "int"}}},
   "lessonRemind": "ذكّرني بدروسي",
   "lessonRemindHelp": "نذكّرك بدروسك كل يوم {time}",
   "@lessonRemindHelp": {"placeholders": {"time": {"type": "String"}}},
@@ -1377,5 +1377,6 @@
   "lessonChannel": "تذكير الدروس",
   "openNotificationSettings": "افتح إعدادات الإشعارات",
   "openBatterySettings": "إعدادات البطارية",
-  "settingLessonRemindHelp": "تذكير يومي بدروس الحفظ"
+  "settingLessonRemindHelp": "تذكير يومي بدروس الحفظ",
+  "planAyahRepeats": "تكرار كل آية عند الاستماع"
 }

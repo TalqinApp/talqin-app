@@ -189,26 +189,50 @@ class ReciterPlayer extends ChangeNotifier {
 
   /// There is an ayah to go back to, or on to.
   bool get canPrev => active && (_at > 0 || (_free && _ayahs.isNotEmpty && _before(_ayahs[_at]) != null));
-  bool get canNext => active && (_at + 1 < _ayahs.length || (_free && _ayahs.isNotEmpty && _after(_ayahs[_at]) != null));
+  bool get canNext {
+    if (!active || _ayahs.isEmpty) return false;
+    var i = _at + 1; // past this ayah's repeats
+    while (i < _ayahs.length && _ayahs[i] == _ayahs[_at]) {
+      i++;
+    }
+    return i < _ayahs.length || (_free && _after(_ayahs[_at]) != null);
+  }
 
-  /// The ayah before (a lesson: the first one again from its start, at the first).
+  /// The first of the repeats of the ayah at [i] (a lesson can say each ayah a few times running).
+  int _runStart(int i) {
+    while (i > 0 && _ayahs[i - 1] == _ayahs[i]) {
+      i--;
+    }
+    return i;
+  }
+
+  /// The ayah before, from its first repeat (a lesson: the first one again from its start, at the first).
   void prev() {
     if (!active || _ayahs.isEmpty) return;
-    if (_at > 0) return _skipTo(_at - 1);
+    final start = _runStart(_at);
+    if (start > 0) return _skipTo(_runStart(start - 1));
     final b = _free ? _before(_ayahs[_at]) : null;
     if (b != null) {
       _ayahs = [b, ..._ayahs];
       _at++;
       return _skipTo(0);
     }
-    _skipTo(_at); // again from its start
+    _skipTo(start); // again from its start (its first repeat)
   }
 
-  /// The ayah after.
+  /// The ayah after (past the repeats of this one).
   void next() {
     if (!canNext) return;
-    if (_at + 1 >= _ayahs.length) _ayahs = [..._ayahs, _after(_ayahs[_at])!];
-    _skipTo(_at + 1);
+    var i = _at + 1;
+    while (i < _ayahs.length && _ayahs[i] == _ayahs[_at]) {
+      i++;
+    }
+    if (i >= _ayahs.length) {
+      final after = _free ? _after(_ayahs[_at]) : null;
+      if (after == null) return; // the lesson's last ayah: its repeats only
+      _ayahs = [..._ayahs, after];
+    }
+    _skipTo(i);
   }
 
   void _skipTo(int i) {

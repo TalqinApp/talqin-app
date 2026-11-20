@@ -1412,7 +1412,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planPracticeHelp =>
-      'كم مرة تستمع إلى القارئ، وكم مرة تردّد، في كل درس.';
+      'كم مرة تستمع إلى القارئ، وكم مرة يكرّر كل آية، وكم مرة تردّد، في كل درس.';
 
   @override
   String get planReadyHelp => 'خطط جاهزة، ابدأ بضغطة واحدة.';
@@ -2407,8 +2407,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planMushaf => 'تحفظ من';
 
   @override
-  String planPracticeNow(int listens, int repeats) {
-    return 'استماع $listens · ترديد $repeats';
+  String planPracticeNow(int listens, int ayahRepeats, int repeats) {
+    return 'استماع $listens · كل آية ×$ayahRepeats · ترديد $repeats';
   }
 
   @override
@@ -2436,4 +2436,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingLessonRemindHelp => 'تذكير يومي بدروس الحفظ';
+
+  @override
+  String get planAyahRepeats => 'تكرار كل آية عند الاستماع';
 }

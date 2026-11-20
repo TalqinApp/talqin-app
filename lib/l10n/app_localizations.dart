@@ -2291,7 +2291,7 @@ abstract class AppLocalizations {
   /// No description provided for @planPracticeHelp.
   ///
   /// In ar, this message translates to:
-  /// **'كم مرة تستمع إلى القارئ، وكم مرة تردّد، في كل درس.'**
+  /// **'كم مرة تستمع إلى القارئ، وكم مرة يكرّر كل آية، وكم مرة تردّد، في كل درس.'**
   String get planPracticeHelp;
 
   /// No description provided for @planReadyHelp.
@@ -3935,8 +3935,8 @@ abstract class AppLocalizations {
   /// No description provided for @planPracticeNow.
   ///
   /// In ar, this message translates to:
-  /// **'استماع {listens} · ترديد {repeats}'**
-  String planPracticeNow(int listens, int repeats);
+  /// **'استماع {listens} · كل آية ×{ayahRepeats} · ترديد {repeats}'**
+  String planPracticeNow(int listens, int ayahRepeats, int repeats);
 
   /// No description provided for @lessonRemind.
   ///
@@ -3985,6 +3985,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تذكير يومي بدروس الحفظ'**
   String get settingLessonRemindHelp;
+
+  /// No description provided for @planAyahRepeats.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار كل آية عند الاستماع'**
+  String get planAyahRepeats;
 }
 
 class _AppLocalizationsDelegate
