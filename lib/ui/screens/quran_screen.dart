@@ -676,6 +676,19 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       );
     }
     final showPages = _ready && (_followPage != null || _manualPage != null);
+    final banners = !_full || r.busy
+        ? KeyedSubtree(
+            key: const ValueKey('banners'),
+            child: _Banners(
+              r: r,
+              guess: _guess,
+              showFound: _showFound,
+              over: _sideways,
+              // no server to check the words: follow from the same place instead
+              onFollowInstead: () => _setMistakes(false),
+            ),
+          )
+        : null;
     final (title, subtitle) = _pageTitle(t);
     Widget action(String tip, IconData icon, VoidCallback onPressed) => IconButton(
           tooltip: tip,
@@ -732,17 +745,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 ],
               ),
             // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its page
-            if (!_full || r.busy)
-              KeyedSubtree(
-                key: const ValueKey('banners'),
-                child: _Banners(
-                  r: r,
-                  guess: _guess,
-                  showFound: _showFound,
-                  // no server to check the words: follow from the same place instead
-                  onFollowInstead: () => _setMistakes(false),
-                ),
-              ),
+            if (banners != null && !_sideways) banners,
             Expanded(
               key: const ValueKey('pages'),
               child: Stack(children: [
@@ -750,6 +753,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                   key: _listKey,
                   child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
                 ),
+                // the page images keep the whole room: the notes go over them
+                if (banners != null && _sideways) Positioned(top: 0, left: 0, right: 0, child: banners),
               ]),
             ),
             // the reciter reading (the bars hidden too): which ayah, the speed, the ayah before and after, pause, stop
@@ -974,18 +979,19 @@ class _ScrollDownHint extends StatelessWidget {
   }
 }
 
-/// The notes above the text: an error, the place just found, the likely place while unsure, the isti'adha and basmala.
+/// The notes above the text (over the page images): an error, the place just found, the likely place while unsure.
 class _Banners extends StatelessWidget {
   final Recitation r;
   final Candidate? guess;
   final bool showFound;
+  final bool over; // over the page: a shadow sets them apart from it
   final VoidCallback onFollowInstead;
-  const _Banners({required this.r, required this.guess, required this.showFound, required this.onFollowInstead});
+  const _Banners(
+      {required this.r, required this.guess, required this.showFound, required this.over, required this.onFollowInstead});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final c = context.colors;
     final notes = <Widget>[];
     if (r.loadingModel) {
       notes.add(Note(
@@ -1069,19 +1075,23 @@ class _Banners extends StatelessWidget {
             '${t.placeGuess((g.score * 100).round())}'),
       ));
     }
-    final ist = r.pieces.any((p) => p.special == 'istiadha'), bas = r.pieces.any((p) => p.special == 'basmala');
-    if (ist || bas) {
-      notes.add(Wrap(key: const ValueKey('special'), spacing: 8, children: [
-        if (ist) Pill(background: c.primarySoft, foreground: c.primaryText, leading: const Icon(Icons.check_rounded), child: Text(t.istiadha)),
-        if (bas) Pill(background: c.primarySoft, foreground: c.primaryText, leading: const Icon(Icons.check_rounded), child: Text(t.basmala)),
-      ]));
-    }
     return notes.isEmpty
         ? const SizedBox(width: double.infinity)
         : Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (final n in notes) Padding(padding: const EdgeInsets.only(bottom: 6), child: n),
+              for (final n in notes)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: !over
+                      ? n
+                      : DecoratedBox(
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: [
+                            BoxShadow(color: Colors.black.withValues(alpha: 0.14), blurRadius: 12, offset: const Offset(0, 3)),
+                          ]),
+                          child: n,
+                        ),
+                ),
             ]),
           );
   }

@@ -165,9 +165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get basmala => 'Basmala';
 
   @override
-  String get istiadha => 'Isti\'adha';
-
-  @override
   String surahName(String name) {
     return 'Surah $name';
   }

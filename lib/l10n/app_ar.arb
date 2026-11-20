@@ -97,7 +97,6 @@
     }
   },
   "basmala": "البسملة",
-  "istiadha": "الاستعاذة",
   "surahName": "سورة {name}",
   "@surahName": {
     "placeholders": {

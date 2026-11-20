@@ -350,12 +350,6 @@ abstract class AppLocalizations {
   /// **'البسملة'**
   String get basmala;
 
-  /// No description provided for @istiadha.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاستعاذة'**
-  String get istiadha;
-
   /// No description provided for @surahName.
   ///
   /// In ar, this message translates to:
