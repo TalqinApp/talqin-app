@@ -122,7 +122,8 @@ class SignInFirst extends StatelessWidget {
 
 /// On the dashboard: the streak and today's reciting, to the statistics (or, for a guest, why to sign in).
 class StatsSummary extends StatelessWidget {
-  const StatsSummary({super.key});
+  final bool compact; // a small tile (DashTile.compact)
+  const StatsSummary({super.key, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -136,28 +137,37 @@ class StatsSummary extends StatelessWidget {
         if (!s.account.signedIn) {
           // a guest: the streak to come, and the account page (recitations are counted with one)
           return DashTile(
-              leading: TileIcon(Icons.local_fire_department_rounded, background: c.cardHigh, color: c.faint),
-              title: t.streakDays(0),
-              subtitle: Text(t.streakGuestHelp),
+              compact: compact,
+              leading: TileIcon(Icons.local_fire_department_rounded,
+                  background: c.cardHigh, color: c.faint, size: compact ? 36 : 46),
+              title: compact ? t.streakShort(0) : t.streakDays(0),
+              subtitle: Text(compact ? t.streakGuestShort : t.streakGuestHelp),
               onTap: () => context.push('/account'));
         }
         if (isLocked(s, Feature.statistics)) {
-          return LockedCard(icon: Icons.local_fire_department_rounded, title: t.statsTitle);
+          return LockedCard(
+              icon: Icons.local_fire_department_rounded, title: compact ? t.statsShort : t.statsTitle, compact: compact);
         }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
         final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile
         final lit = (st?.streak ?? 0) > 0;
+        // small: the days in a row in a word or two (the flame says the rest), today's time and ayahs under them
+        final today = st?.day(st.today);
         return DashTile(
+          compact: compact,
           onTap: () => context.push(st == null ? '/account' : '/stats'),
           leading: TileIcon(st == null ? Icons.insights_rounded : Icons.local_fire_department_rounded,
               background: st == null ? c.primarySoft : (lit ? c.warnBg : c.cardHigh),
-              color: st == null ? c.primary : (lit ? c.warnIcon : c.faint)),
-          title: st == null ? t.homeSignInTitle : t.streakDays(st.streak),
+              color: st == null ? c.primary : (lit ? c.warnIcon : c.faint),
+              size: compact ? 36 : 46),
+          title: st == null ? (compact ? t.statsShort : t.homeSignInTitle) : (compact ? t.streakShort : t.streakDays)(st.streak),
           subtitle: Pending(
             ready: ready, // a long history being added up: a dot meanwhile
             child: Text(st == null
                 ? t.homeSignInHelp
-                : '${t.statsToday}: ${duration(t, st.day(st.today).seconds)} · ${t.ayahCount(st.day(st.today).ayahs)}'),
+                : compact
+                    ? '${duration(t, today!.seconds)} · ${t.ayahCount(today.ayahs)}'
+                    : '${t.statsToday}: ${duration(t, today!.seconds)} · ${t.ayahCount(today.ayahs)}'),
           ),
         );
       },

@@ -2439,4 +2439,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planAyahRepeats => 'تكرار كل آية عند الاستماع';
+
+  @override
+  String get wirdPickShort => 'اختر وردك';
+
+  @override
+  String get streakGuestShort => 'اتلُ كل يوم';
+
+  @override
+  String streakShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+      zero: 'ابدأ اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wirdShort => 'وردك اليومي';
+
+  @override
+  String get statsShort => 'إحصائياتك';
 }

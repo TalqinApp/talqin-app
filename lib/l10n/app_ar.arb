@@ -1378,5 +1378,11 @@
   "openNotificationSettings": "افتح إعدادات الإشعارات",
   "openBatterySettings": "إعدادات البطارية",
   "settingLessonRemindHelp": "تذكير يومي بدروس الحفظ",
-  "planAyahRepeats": "تكرار كل آية عند الاستماع"
+  "planAyahRepeats": "تكرار كل آية عند الاستماع",
+  "wirdPickShort": "اختر وردك",
+  "streakGuestShort": "اتلُ كل يوم",
+  "streakShort": "{count, plural, =0{ابدأ اليوم} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@streakShort": {"placeholders": {"count": {"type": "int"}}},
+  "wirdShort": "وردك اليومي",
+  "statsShort": "إحصائياتك"
 }

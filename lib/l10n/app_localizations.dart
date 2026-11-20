@@ -3991,6 +3991,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تكرار كل آية عند الاستماع'**
   String get planAyahRepeats;
+
+  /// No description provided for @wirdPickShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وردك'**
+  String get wirdPickShort;
+
+  /// No description provided for @streakGuestShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ كل يوم'**
+  String get streakGuestShort;
+
+  /// No description provided for @streakShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{ابدأ اليوم} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String streakShort(int count);
+
+  /// No description provided for @wirdShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليومي'**
+  String get wirdShort;
+
+  /// No description provided for @statsShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصائياتك'**
+  String get statsShort;
 }
 
 class _AppLocalizationsDelegate

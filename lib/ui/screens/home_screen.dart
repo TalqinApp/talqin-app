@@ -91,10 +91,10 @@ class _Home extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // signed in: today's lesson and reviews, and today's wird (each with its own space below)
-          FadeIn(delay: d(), child: const _Pair(PlanCard(), WirdCard())),
+          // today's wird and the days in a row, small on one line; then today's lesson and the mistakes
+          FadeIn(delay: d(), child: const _Pair(WirdCard(compact: true), StatsSummary(compact: true))),
           const SizedBox(height: 12),
-          FadeIn(delay: d(), child: const _Pair(StatsSummary(), MistakesCard())),
+          FadeIn(delay: d(), child: const _Pair(PlanCard(), MistakesCard())),
           const SizedBox(height: 12),
           FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
           FadeIn(
@@ -166,7 +166,7 @@ class _ContinueCard extends StatelessWidget {
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
           gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
@@ -175,22 +175,22 @@ class _ContinueCard extends StatelessWidget {
           // no shadow: a green glow showed around its corners
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
           // its ayah boxed: the reader recites from its first word
           onTap: () => context.go(quranAddress(word: from)),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded, color: white.withValues(alpha: 0.85), size: 18),
-                const SizedBox(width: 8),
+                Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded, color: white.withValues(alpha: 0.85), size: 16),
+                const SizedBox(width: 7),
                 Text(first ? t.startFatiha : t.continueTitle,
-                    style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 13.5, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w700)),
               ]),
-              const SizedBox(height: 10),
-              Text(t.surahName(context.surahName(sura)),
-                  style: const TextStyle(color: white, fontSize: 22, fontWeight: FontWeight.w700, height: 1.3)),
               const SizedBox(height: 6),
+              Text(t.surahName(context.surahName(sura)),
+                  style: const TextStyle(color: white, fontSize: 19.5, fontWeight: FontWeight.w700, height: 1.3)),
+              const SizedBox(height: 2),
               // wrapped, then one line: its first words show (unwrapped, a right-to-left line too long loses its start)
               Directionality(
                 textDirection: TextDirection.rtl,
@@ -199,10 +199,10 @@ class _ContinueCard extends StatelessWidget {
                   child: Text(words.join(' '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontFamily: quranFont, fontSize: 21, color: white.withValues(alpha: 0.95), height: 1.9)),
+                      style: TextStyle(fontFamily: quranFont, fontSize: 19, color: white.withValues(alpha: 0.95), height: 1.8)),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Row(children: [
                 Expanded(
                   child: Text(
@@ -210,12 +210,12 @@ class _ContinueCard extends StatelessWidget {
                       style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                   decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(99)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 13.5)),
+                    Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, color: c.primary, size: 17),
+                    Icon(Icons.arrow_forward_rounded, color: c.primary, size: 16),
                   ]),
                 ),
               ]),

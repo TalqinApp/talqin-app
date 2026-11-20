@@ -417,12 +417,44 @@ class DashTile extends StatelessWidget {
   final Widget subtitle;
   final VoidCallback onTap;
   final bool locked;
+  final bool compact; // small: its icon beside one line of title and one of subtitle (the lock in the subtitle)
   const DashTile(
-      {super.key, required this.leading, required this.title, required this.subtitle, required this.onTap, this.locked = false});
+      {super.key,
+      required this.leading,
+      required this.title,
+      required this.subtitle,
+      required this.onTap,
+      this.locked = false,
+      this.compact = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (compact) {
+      return SoftCard(
+        onTap: onTap,
+        radius: 18,
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10),
+        child: Row(children: [
+          leading,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: locked ? c.soft : c.text, height: 1.3)),
+              const SizedBox(height: 2),
+              DefaultTextStyle.merge(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: c.soft, height: 1.35),
+                  child: subtitle),
+            ]),
+          ),
+        ]),
+      );
+    }
     return SoftCard(
       onTap: onTap,
       padding: const EdgeInsets.all(14),
@@ -449,17 +481,18 @@ class TileIcon extends StatelessWidget {
   final IconData icon;
   final bool locked;
   final Color? background, color;
-  const TileIcon(this.icon, {super.key, this.locked = false, this.background, this.color});
+  final double size;
+  const TileIcon(this.icon, {super.key, this.locked = false, this.background, this.color, this.size = 46});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      width: 46,
-      height: 46,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-          color: locked ? c.cardHigh : background ?? c.primarySoft, borderRadius: BorderRadius.circular(15)),
-      child: Icon(icon, color: locked ? c.faint : color ?? c.primary, size: 24),
+          color: locked ? c.cardHigh : background ?? c.primarySoft, borderRadius: BorderRadius.circular(size / 3)),
+      child: Icon(icon, color: locked ? c.faint : color ?? c.primary, size: size * 0.52),
     );
   }
 }

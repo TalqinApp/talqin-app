@@ -679,5 +679,10 @@
   "openNotificationSettings": "Open notification settings",
   "openBatterySettings": "Battery settings",
   "settingLessonRemindHelp": "A daily reminder of your memorization lessons",
-  "planAyahRepeats": "Each ayah said, while listening"
+  "planAyahRepeats": "Each ayah said, while listening",
+  "wirdPickShort": "Choose one",
+  "streakGuestShort": "Recite every day",
+  "streakShort": "{count, plural, =0{Start today} =1{1 day} other{{count} days}}",
+  "wirdShort": "Daily wird",
+  "statsShort": "Stats"
 }

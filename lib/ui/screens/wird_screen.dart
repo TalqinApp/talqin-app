@@ -382,7 +382,8 @@ class _RemindCardState extends State<RemindCard> {
 
 /// On the dashboard: today's wird (or a way to choose one), for a signed-in reader; nothing for a guest.
 class WirdCard extends StatelessWidget {
-  const WirdCard({super.key});
+  final bool compact; // a small tile (DashTile.compact)
+  const WirdCard({super.key, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -396,36 +397,41 @@ class WirdCard extends StatelessWidget {
         if (!s.account.signedIn) {
           // a guest: what a wird is, and the account page (a wird needs one)
           return DashTile(
-              leading: const TileIcon(Icons.flag_rounded),
-              title: t.wirdPick,
-              subtitle: Text(t.wirdPickHelp),
+              compact: compact,
+              leading: TileIcon(Icons.flag_rounded, size: compact ? 36 : 46),
+              title: compact ? t.wirdShort : t.wirdPick,
+              subtitle: Text(compact ? t.wirdPickShort : t.wirdPickHelp),
               onTap: () => context.push('/account'));
         }
-        if (isLocked(s, Feature.streaks)) return LockedCard(icon: Icons.flag_rounded, title: t.wirdTitle);
+        if (isLocked(s, Feature.streaks)) {
+          return LockedCard(icon: Icons.flag_rounded, title: compact ? t.wirdShort : t.wirdTitle, compact: compact);
+        }
         final ready = st != null && s.activity.statsReady; // a long history being added up: a dot meanwhile
         final day = st?.day(st.today);
         final done = ready && g != null && g.met(day!);
         return DashTile(
+          compact: compact,
           onTap: () => context.push('/wird'),
           leading: g == null
-              ? const TileIcon(Icons.flag_rounded)
+              ? TileIcon(Icons.flag_rounded, size: compact ? 36 : 46)
               : ProgressRing(
                   share: ready ? g.share(day!) : 0,
-                  size: 46,
-                  stroke: 5,
+                  size: compact ? 38 : 46,
+                  stroke: compact ? 4 : 5,
                   child: !ready
                       ? const LoadingDot()
                       : done
-                          ? Icon(Icons.check_rounded, size: 22, color: c.primary)
-                          : Text(doneNumber(g, day!), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+                          ? Icon(Icons.check_rounded, size: compact ? 19 : 22, color: c.primary)
+                          : Text(doneNumber(g, day!),
+                              style: TextStyle(fontSize: compact ? 11.5 : 13, fontWeight: FontWeight.w700, color: c.text)),
                 ),
-          title: g == null ? t.wirdPick : t.wirdTitle,
+          title: compact ? t.wirdShort : (g == null ? t.wirdPick : t.wirdTitle),
           subtitle: Pending(
             ready: ready || g == null,
             dot: false,
             child: Text(
                 g == null
-                    ? t.wirdPickHelp
+                    ? (compact ? t.wirdPickShort : t.wirdPickHelp)
                     : done
                         ? t.wirdDoneToday
                         : ready

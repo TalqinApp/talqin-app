@@ -2429,4 +2429,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planAyahRepeats => 'Each ayah said, while listening';
+
+  @override
+  String get wirdPickShort => 'Choose one';
+
+  @override
+  String get streakGuestShort => 'Recite every day';
+
+  @override
+  String streakShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+      zero: 'Start today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wirdShort => 'Daily wird';
+
+  @override
+  String get statsShort => 'Stats';
 }

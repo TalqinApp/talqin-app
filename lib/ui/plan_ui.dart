@@ -183,16 +183,26 @@ class LockedCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String plan;
-  const LockedCard({super.key, required this.icon, required this.title, this.plan = 'basic'});
+  final bool compact; // a small tile (DashTile.compact)
+  const LockedCard({super.key, required this.icon, required this.title, this.plan = 'basic', this.compact = false});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final c = context.colors;
     return DashTile(
-        leading: TileIcon(icon, locked: true),
+        leading: TileIcon(icon, locked: true, size: compact ? 36 : 46),
         title: title,
-        subtitle: Text(t.lockedFrom(planName(t, plan))),
+        // small: the lock and the plan's name only
+        subtitle: compact
+            ? Row(children: [
+                Icon(Icons.lock_rounded, size: 13, color: c.faint),
+                const SizedBox(width: 4),
+                Flexible(child: Text(planName(t, plan))),
+              ])
+            : Text(t.lockedFrom(planName(t, plan))),
         locked: true,
+        compact: compact,
         onTap: () => context.push('/plan'));
   }
 }
