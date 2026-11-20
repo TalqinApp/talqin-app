@@ -1931,7 +1931,7 @@ abstract class AppLocalizations {
   /// No description provided for @reciteFromHere.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ من هذه الكلمة'**
+  /// **'اتلُ من هذه الآية'**
   String get reciteFromHere;
 
   /// No description provided for @deleteServerFailed.

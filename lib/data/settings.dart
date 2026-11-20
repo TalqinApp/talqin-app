@@ -72,13 +72,8 @@ class Settings extends ChangeNotifier {
   /// Told apart (only the dashboard's "continue" redraws for it, not the whole app as for the other settings).
   late final ValueNotifier<int?> lastWordChanged = ValueNotifier(lastWord);
 
-  /// The word kept was recited, or chosen to recite from ("recite from here", where the reciter stopped): "continue"
-  /// opens there with it lit. A page only turned to, or a place only opened: not lit.
-  bool get lastLit => _p.getBool('lastLit') ?? false;
-
-  void setLastWord(int word, {bool lit = false}) {
+  void setLastWord(int word) {
     _p.setInt('lastWord', word);
-    _p.setBool('lastLit', lit);
     scheduleMicrotask(() => lastWordChanged.value = word); // after the frame (a page saves it as it closes)
   }
 

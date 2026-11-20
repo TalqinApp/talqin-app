@@ -155,9 +155,10 @@ class _ContinueCard extends StatelessWidget {
     final c = context.colors;
     final index = s.library.index!;
     final q = index.q;
-    final sura = q.sura[word], ayah = q.ayah[word];
-    // the ayah from its first word (the place may be in its middle), as much as one line holds
-    final from = index.firstWord(sura, ayah) ?? word;
+    // the ayah from its first word (the place may be in its middle; a basmala: its surah's first ayah), as much as one
+    // line holds
+    final from = index.ayahStart(word);
+    final sura = q.sura[from], ayah = q.ayah[from];
     final words = [for (var w = from; w < index.length && w < from + 30 && q.ayah[w] == ayah && q.sura[w] == sura; w++) q.text[w]];
     const white = Colors.white;
     final deep = Color.lerp(c.primary, Colors.black, 0.38)!;
@@ -175,8 +176,8 @@ class _ContinueCard extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          // lit there when the reader recited there, or chose to recite from there
-          onTap: () => context.go(quranAddress(word: word, lit: !first && context.talqin.settings.lastLit)),
+          // its ayah boxed: the reader recites from its first word
+          onTap: () => context.go(quranAddress(word: from)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -205,7 +206,7 @@ class _ContinueCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: Text(
-                      '${ayah == 0 ? t.basmala : t.ayahN(ayah)} · ${t.pageN(index.pageOf(word))} · ${t.juzN(index.juzOf(word))}',
+                      '${t.ayahN(ayah)} · ${t.pageN(index.pageOf(from))} · ${t.juzN(index.juzOf(from))}',
                       style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
                 ),
                 Container(

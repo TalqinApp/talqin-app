@@ -1207,7 +1207,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listenFromHere => 'استمع من هنا';
 
   @override
-  String get reciteFromHere => 'اتلُ من هذه الكلمة';
+  String get reciteFromHere => 'اتلُ من هذه الآية';
 
   @override
   String get deleteServerFailed =>

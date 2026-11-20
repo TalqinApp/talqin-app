@@ -71,10 +71,9 @@ class _DragAll extends MaterialScrollBehavior {
 
 const maxAppWidth = 720.0; // wider screens show the app at this width, in the middle
 
-/// The Quran page at [word] ([lit]: that word lit before anything is heard, as "continue" after reciting there).
-String quranAddress({int? word, bool lit = false, bool auto = false, bool live = false}) => Uri(path: '/quran', queryParameters: {
+/// The Quran page at [word]'s ayah (boxed: the reader recites from its first word).
+String quranAddress({int? word, bool auto = false, bool live = false}) => Uri(path: '/quran', queryParameters: {
       if (word != null) 'word': '$word',
-      if (lit) 'lit': '1',
       if (auto) 'auto': '1',
       if (live) 'live': '1',
       'visit': '${++_visits}',
@@ -114,7 +113,6 @@ final router = GoRouter(
               child: QuranScreen(
                 key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
                 start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
-                lit: s.uri.queryParameters['lit'] == '1',
                 auto: s.uri.queryParameters['auto'] == '1',
                 live: s.uri.queryParameters['live'] == '1',
               ),
@@ -198,7 +196,7 @@ class _TalqinAppState extends State<TalqinApp> {
     final reminders = widget.services.reminders;
     reminders.onOpen = () {
       final settings = widget.services.settings;
-      router.go(quranAddress(word: settings.lastWord, lit: settings.lastLit));
+      router.go(quranAddress(word: settings.lastWord));
     };
     if (reminders.openedByReminder) reminders.onOpen!();
   }

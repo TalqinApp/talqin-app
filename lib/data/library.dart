@@ -81,6 +81,26 @@ class QuranIndex {
   /// Where a recitation from this ayah starts: the basmala before ayah 1 when the surah has one.
   int? startWord(int sura, int ayah) => (ayah == 1 ? _first['$sura:0'] : null) ?? _first['$sura:$ayah'];
 
+  /// The place word [w] is in, as the reader keeps it: its ayah, by its first word (a basmala's: its surah's first
+  /// ayah, the basmala said before it).
+  int ayahStart(int w) {
+    final sura = q.sura[w], ayah = q.ayah[w];
+    return firstWord(sura, ayah == 0 ? 1 : ayah) ?? w;
+  }
+
+  /// The first ayah that starts on page [page] (its first word): where a page turned to is read from.
+  int pageAyah(int page) {
+    final first = pageFirst[page - 1], last = pageLast[page - 1];
+    final a = ayahStart(first);
+    if (a >= first) return a;
+    // the page starts inside an ayah begun on the page before: the next one
+    var w = first;
+    while (w < last && ayahStart(w) == a) {
+      w++;
+    }
+    return ayahStart(w) >= first ? ayahStart(w) : a;
+  }
+
   String surahName(int sura) => q.surahs[sura - 1].$2;
   int ayahCount(int sura) => q.surahs[sura - 1].$3;
   int get surahCount => q.surahs.length;

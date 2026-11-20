@@ -305,7 +305,7 @@
   "listenAyah": "Listen to the ayah",
   "listenBasmala": "Listen to the basmala",
   "listenFromHere": "Listen from here",
-  "reciteFromHere": "Recite from this word yourself",
+  "reciteFromHere": "Recite from this ayah yourself",
   "deleteServerFailed": "The server could not be reached to delete the progress it keeps, so nothing was deleted. Check your internet connection, then try again.",
   "shareSwitch": "Share my recitations",
   "shareSwitchHelp": "Kept with your account and reviewed by the Talqin team.",

@@ -27,10 +27,10 @@ class PageLook {
   final Set<int> said; // heard live, not judged yet (memorize: shown at once)
   final List<Extra> extras;
   final bool hidden; // the text hidden: only the words before the marker show (hides)
+  final bool hideAll; // ...none of them: not reciting yet (the words before show once the reader starts)
   final bool basmalaHeard; // said before the place was known, so its words got no verdicts
   final Set<int> revealed; // hidden words the reader tapped to peek at
   final bool playing; // a reciter reads (the marker on their word): hidden, the word being read shows too
-  final int? readLast; // hidden: the word a reciter read last, still shown while the marker waits on it
 
   const PageLook(
       {required this.mode,
@@ -38,17 +38,18 @@ class PageLook {
       required this.said,
       required this.extras,
       required this.hidden,
+      this.hideAll = false,
       required this.basmalaHeard,
       this.revealed = const {},
-      this.playing = false,
-      this.readLast});
+      this.playing = false});
 
   /// Whether word [w] (of ayah [ayah]) is hidden now, the words before [before] showing (shownBefore): all the words
-  /// from the marker on, even those said or judged before (the reader went back to say them again). The basmala is never
-  /// hidden: it is not part of what is memorised.
+  /// from the marker on, even those said or judged before (the reader went back to say them again); before reciting
+  /// ([hideAll]), every word. The basmala is never hidden: it is not part of what is memorised.
   bool hides(int w, int ayah, int? before) {
     if (!hidden || ayah == 0) return false;
-    if (before != null) return w >= before && !(w == before && w == readLast);
+    if (hideAll) return true;
+    if (before != null) return w >= before;
     // the place not known yet: the words heard show
     final v = verdicts[w];
     return !(said.contains(w) || (v != null && (mode == Mode.memorize || v.v != Verdict.missing)));
@@ -64,11 +65,19 @@ int? markerWord(Marker m, Mode mode) =>
 /// to the word being read). Not the marker's guess ahead.
 int? shownBefore(Marker m, {bool playing = false}) => m.current == null ? null : m.current! + 1 + (playing ? 1 : 0);
 
-/// The word lit: the marker's (markerWord), not before anything is heard unless [waiting] (the reader chose it), and
+/// The word lit: the marker's (markerWord), not before anything is heard unless [waiting] (a reciter reads), and
 /// never a word of the basmala.
 int? litWord(Marker m, PageLook look, QuranIndex index, {required bool waiting}) {
   if (m.before && m.next == null && !waiting) return null;
   final at = markerWord(m, look.mode);
+  if (at == null || at < 0 || at >= index.length || index.q.ayah[at] == 0) return null;
+  return at;
+}
+
+/// The word whose ayah is boxed: the lit one ([lit]); nothing lit yet, the next word to say (the place: the reader
+/// recites from its ayah's first word). Never the basmala.
+int? boxedWord(Marker m, PageLook look, QuranIndex index, int? lit) {
+  final at = lit ?? markerWord(m, look.mode);
   if (at == null || at < 0 || at >= index.length || index.q.ayah[at] == 0) return null;
   return at;
 }
@@ -164,7 +173,7 @@ class MushafPage extends StatefulWidget {
   final int page;
   final PageLook look;
   final ValueListenable<Marker> marker;
-  final bool waiting; // before anything is heard: the word to say lit (the reader chose it), else nothing lit
+  final bool waiting; // before anything is heard: the word to say lit (a reciter reads), else its ayah boxed only
   final double fontSize;
   final bool follows; // the page the reciter is on: the marker is kept in view
   final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
@@ -266,7 +275,7 @@ class _MushafPageState extends State<MushafPage> {
   /// The text hidden: whether the marker's move shows or hides words of this page (those between where the words
   /// before it showed from, and now).
   bool _wordsChange() {
-    if (!widget.look.hidden) return false;
+    if (!widget.look.hidden || widget.look.hideAll) return false;
     final a = _before, b = shownBefore(widget.marker.value, playing: widget.look.playing);
     if (a == b) return false;
     if (a == null || b == null) return true;
@@ -333,7 +342,7 @@ class _MushafPageState extends State<MushafPage> {
   void _place() {
     if (!mounted) return;
     final at = _litWord();
-    _placeAyah(at);
+    _placeAyah(boxedWord(widget.marker.value, widget.look, widget.index, at));
     if (at == null || at < _first || at > _last) {
       _shown = _to = null;
       _paintMarker();

@@ -31,7 +31,7 @@ class ImageMushafPage extends StatefulWidget {
   final int page;
   final PageLook look;
   final ValueListenable<Marker> marker;
-  final bool waiting; // before anything is heard: the word to say lit (the reader chose it), else nothing lit
+  final bool waiting; // before anything is heard: the word to say lit (a reciter reads), else its ayah boxed only
   final bool follows; // the page the reciter is on: the marker is kept in view
   final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
   final String pageLabel;
@@ -256,11 +256,13 @@ class _Marks extends CustomPainter {
         canvas.drawLine(Offset(ink.left + 2, y), Offset(ink.right - 2, y), line);
       }
     }
-    // the marker's ayah: one box per line it is on in this page, from its first word's edge to its last's
-    if (at != null && b.has(at) && w.index.pageOf(at) == w.page) {
+    // the marker's ayah (nothing lit yet: the place's): one box per line it is on in this page, from its first word's
+    // edge to its last's
+    final boxed = boxedWord(m, look, w.index, at);
+    if (boxed != null && b.has(boxed)) {
       final lines = <int, Rect>{};
       for (final x in words) {
-        if (q.sura[x] != q.sura[at] || q.ayah[x] != q.ayah[at]) continue;
+        if (q.sura[x] != q.sura[boxed] || q.ayah[x] != q.ayah[boxed]) continue;
         final r = px(b.tap(x));
         lines[b.line[x]] = lines[b.line[x]]?.expandToInclude(r) ?? r;
       }

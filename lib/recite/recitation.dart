@@ -692,8 +692,9 @@ class Recitation extends ChangeNotifier {
       _checkedTold = true;
       onChecked?.call(judgedWords, sentS);
     }
-    final m = marker.value, w = m.current;
-    if (w != null && w + 1 < (library.index?.length ?? 0)) settings.setLastWord(w + 1, lit: !m.before); // heard: lit
+    // where the reader goes on from: the ayah of the next word to say (stopped inside an ayah: from its start again)
+    final index = library.index, w = marker.value.current;
+    if (index != null && w != null && w + 1 < index.length) settings.setLastWord(index.ayahStart(w + 1));
     _keep();
     notifyListeners();
   }

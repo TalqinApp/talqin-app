@@ -1183,7 +1183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listenFromHere => 'Listen from here';
 
   @override
-  String get reciteFromHere => 'Recite from this word yourself';
+  String get reciteFromHere => 'Recite from this ayah yourself';
 
   @override
   String get deleteServerFailed =>
