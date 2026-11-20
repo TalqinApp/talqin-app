@@ -774,9 +774,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     Widget action(String tip, IconData icon, VoidCallback onPressed) => IconButton(
           tooltip: tip,
           onPressed: onPressed,
-          icon: Icon(icon, size: 21),
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 36, height: 38),
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap), // as small as drawn
+          constraints: const BoxConstraints.tightFor(width: 34, height: 34),
           padding: EdgeInsets.zero,
         );
     return PopScope(
@@ -818,12 +818,17 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     ),
                 ]),
                 actions: [
-                  // together on one background: they read as buttons
+                  // together on one background, joined to the screen's edge: they read as buttons
                   Center(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(
-                          color: c.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: c.line)),
+                      padding: const EdgeInsetsDirectional.only(start: 6, end: 8),
+                      decoration: ShapeDecoration(
+                        color: c.card,
+                        shape: RoundedRectangleBorder(
+                          side: BorderSide(color: c.line),
+                          borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(99)),
+                        ),
+                      ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         if (maarifahOn) action(t.readingMode, Icons.menu_book_rounded, _readingMode),
                         if (s.mushafs.current == MushafKind.font)
@@ -834,7 +839,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                       ]),
                     ),
                   ),
-                  const SizedBox(width: 12),
                 ],
               ),
             // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its page
