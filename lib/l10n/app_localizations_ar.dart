@@ -2374,4 +2374,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pageOrTextB => 'في الأعلى.';
+
+  @override
+  String get signInGithub => 'المتابعة باستخدام GitHub';
+
+  @override
+  String get signInOtherWay =>
+      'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub): سجّل الدخول بها.';
 }

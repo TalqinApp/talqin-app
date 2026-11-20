@@ -660,5 +660,7 @@
   "mushafDownloadAskBody": "About 150 MB. Keep the app open and the screen on until the download finishes; the screen stays on by itself. If you leave the app, the download goes on when you come back.",
   "mushafDownloadAskGo": "Download now",
   "pageOrTextA": "Or read the King Fahd Complex text without internet: tap",
-  "pageOrTextB": "at the top."
+  "pageOrTextB": "at the top.",
+  "signInGithub": "Continue with GitHub",
+  "signInOtherWay": "This email already has a Talqin account another way (Google or GitHub): sign in with that."
 }

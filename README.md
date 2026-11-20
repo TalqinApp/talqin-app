@@ -58,6 +58,11 @@ key's for debug builds (`./gradlew signingReport` in `android/`), and Google Pla
 upload (Play Console, Test and release, App integrity). iPhones will need `ios/Runner/GoogleService-Info.plist`, and
 Sign in with Apple beside Google.
 
+GitHub's sign-in (`--dart-define=TALQIN_GITHUB=true`; a page in a browser tab, no SDK): a GitHub OAuth app (GitHub,
+Settings, Developer settings, OAuth Apps) whose callback URL is `https://talqin-signin.firebaseapp.com/__/auth/handler`,
+its client id and secret in the Firebase console (Authentication, Sign-in method, GitHub). An email that already has
+an account the other way (Google, GitHub) is told to sign in that way (Firebase keeps one account per email).
+
 Builds use https only, but for `localhost` (`network_security_config.xml`): to try an API or audio served by this
 computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. Builds use `https://core.talqin.app` unless
 built with `--dart-define=TALQIN_API=...`; the reader cannot change it.
@@ -178,7 +183,7 @@ For testing on a phone:
   isolate (the marker held steady, and the card asking to go to another surah heard in the recitation, come from
   `talqin_tracker`). `audio.dart`: the microphone, the recording, playback.
 - `lib/data/`: the settings, the API's addresses, the Mushaf text kept on the phone (`library.dart`), the reader's
-  account (`account.dart`: Google sign-in through Firebase, sign out, delete the account).
+  account (`account.dart`: Google sign-in through Firebase, or GitHub's, sign out, delete the account).
 - Statistics, for a signed-in reader: each recitation is kept on the phone for their account (`activity.dart`: one
   line per recitation in `activity/<uid>.jsonl`, deleted with the account); `stats.dart` works out the days, the
   ayahs recited whole, the streak and how much of the Quran was recited; `stats_screen.dart` and

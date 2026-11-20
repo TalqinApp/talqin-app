@@ -19,7 +19,7 @@ import '../share_sheet.dart' show AboutYou;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
-import 'account_screen.dart' show AccountAvatar, GoogleButton;
+import 'account_screen.dart' show AccountAvatar, SignInButtons;
 
 enum _Step { intro, follow, hide, mistakes, wird, account, aboutYou, mushaf }
 
@@ -94,15 +94,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     context.go(quranAddress(word: s.library.index!.startWord(1, 1)));
   }
 
-  Future<void> _signIn() async {
+  Future<void> _signIn(SignInWith by) async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      if (await s.account.signIn() && mounted) await _next();
+      if (await s.account.signIn(by) && mounted) await _next();
     } on Object catch (e) {
       debugPrint('welcome: sign-in failed: $e');
-      if (mounted) setState(() => _signInFailed = true);
-      messenger.showSnackBar(SnackBar(content: Text('${t.signInFailed} (${Account.reason(e)})')));
+      final other = Account.otherWay(e); // signed up another way: not a failure of this phone
+      if (mounted && !other) setState(() => _signInFailed = true);
+      messenger.showSnackBar(
+          SnackBar(content: Text(other ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})')));
     }
   }
 
@@ -453,7 +455,8 @@ class _Chip extends StatelessWidget {
 /// The account: Google (more ways later), the terms, and that recitations are shared (it can be turned off).
 class _AccountStep extends StatelessWidget {
   final bool failed;
-  final VoidCallback onSignIn, onNext, onWithoutAccount;
+  final void Function(SignInWith by) onSignIn;
+  final VoidCallback onNext, onWithoutAccount;
   const _AccountStep({required this.failed, required this.onSignIn, required this.onNext, required this.onWithoutAccount});
 
   @override
@@ -493,7 +496,7 @@ class _AccountStep extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(height: 52, child: FilledButton(onPressed: onNext, child: Text(t.next))),
           ] else if (a.available)
-            GoogleButton(busy: a.busy, onPressed: onSignIn)
+            SignInButtons(busy: a.busy, onSignIn: onSignIn)
           else
             Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
           // Google could not sign in on this phone (or there is no sign-in here): on without an account

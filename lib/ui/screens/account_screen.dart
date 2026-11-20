@@ -34,7 +34,7 @@ class AccountScreen extends StatelessWidget {
           builder: (context, _) => ListView(
             padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + MediaQuery.paddingOf(context).bottom),
             children: [
-              _Who(onSignIn: () => _signIn(context)),
+              _Who(onSignIn: (by) => _signIn(context, by)),
               const SizedBox(height: 18),
               const _Plan(),
               if (a.signedIn) ...[
@@ -108,14 +108,15 @@ class AccountScreen extends StatelessWidget {
     ];
   }
 
-  Future<void> _signIn(BuildContext context) async {
+  Future<void> _signIn(BuildContext context, SignInWith by) async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await context.talqin.account.signIn();
+      await context.talqin.account.signIn(by);
     } on Object catch (e) {
       debugPrint('account: sign-in failed: $e');
-      messenger.showSnackBar(SnackBar(content: Text('${t.signInFailed} (${Account.reason(e)})')));
+      messenger.showSnackBar(SnackBar(
+          content: Text(Account.otherWay(e) ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})')));
     }
   }
 
@@ -175,7 +176,7 @@ class AccountScreen extends StatelessWidget {
 /// Who: their picture, name and email, and since when (signed out, after Google could not sign in here: a way to try
 /// again).
 class _Who extends StatelessWidget {
-  final VoidCallback onSignIn;
+  final void Function(SignInWith by) onSignIn;
   const _Who({required this.onSignIn});
 
   @override
@@ -189,7 +190,10 @@ class _Who extends StatelessWidget {
         const SizedBox(height: 14),
         Text(t.signUpBody, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
         const SizedBox(height: 16),
-        if (a.available) GoogleButton(busy: a.busy, onPressed: onSignIn) else Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
+        if (a.available)
+          SignInButtons(busy: a.busy, onSignIn: onSignIn)
+        else
+          Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
       ]);
     }
     final name = a.name?.trim() ?? '';
@@ -281,6 +285,77 @@ class AccountAvatar extends StatelessWidget {
       },
     );
   }
+}
+
+/// The ways to sign in: Google's button, and GitHub's under it in a build that has it ([githubOn]).
+class SignInButtons extends StatelessWidget {
+  final bool busy;
+  final void Function(SignInWith by) onSignIn;
+  const SignInButtons({super.key, required this.busy, required this.onSignIn});
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        GoogleButton(busy: busy, onPressed: () => onSignIn(SignInWith.google)),
+        if (githubOn) ...[
+          const SizedBox(height: 10),
+          GithubButton(busy: busy, onPressed: () => onSignIn(SignInWith.github)),
+        ],
+      ]);
+}
+
+/// GitHub's button: their mark and "Continue with GitHub", dark on a light screen, light on a dark one.
+class GithubButton extends StatelessWidget {
+  final bool busy;
+  final VoidCallback onPressed;
+  const GithubButton({super.key, required this.busy, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final (bg, fg) = dark ? (const Color(0xFFF0F6FC), const Color(0xFF1F2328)) : (const Color(0xFF24292F), Colors.white);
+    return SizedBox(
+      height: 52,
+      child: FilledButton(
+        onPressed: busy ? null : onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: bg,
+          foregroundColor: fg,
+          disabledBackgroundColor: bg.withValues(alpha: 0.7),
+          disabledForegroundColor: fg.withValues(alpha: 0.7),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontFamily: uiFont, fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox.square(dimension: 20, child: CustomPaint(painter: _GithubMark(fg))),
+          const SizedBox(width: 12),
+          Flexible(child: Text(t.signInGithub, overflow: TextOverflow.ellipsis)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// GitHub's mark (their octicon).
+class _GithubMark extends CustomPainter {
+  final Color color;
+  const _GithubMark(this.color);
+
+  static final _path = parseSvgPathData(
+      'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 '
+      '1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27'
+      '-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 '
+      '3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 '
+      '1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z');
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 16, size.height / 16);
+    canvas.drawPath(_path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_GithubMark old) => old.color != color;
 }
 
 /// Google's button: their "G" and "Continue with Google", in their colours for a light or a dark screen.

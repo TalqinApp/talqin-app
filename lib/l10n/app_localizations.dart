@@ -3877,6 +3877,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'في الأعلى.'**
   String get pageOrTextB;
+
+  /// No description provided for @signInGithub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام GitHub'**
+  String get signInGithub;
+
+  /// No description provided for @signInOtherWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub): سجّل الدخول بها.'**
+  String get signInOtherWay;
 }
 
 class _AppLocalizationsDelegate

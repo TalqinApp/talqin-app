@@ -2362,4 +2362,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageOrTextB => 'at the top.';
+
+  @override
+  String get signInGithub => 'Continue with GitHub';
+
+  @override
+  String get signInOtherWay =>
+      'This email already has a Talqin account another way (Google or GitHub): sign in with that.';
 }

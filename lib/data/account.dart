@@ -1,6 +1,7 @@
-// The reader's account: signing in with Google (Firebase Authentication). The app asks for one from its first start
-// (app.dart); only a phone where Google cannot sign in goes on without it. Firebase comes from the platform's file
-// (android/app/google-services.json, from the Firebase console); without it the app runs signed out.
+// The reader's account: signing in with Google, or GitHub in a build that has it (Firebase Authentication). The app
+// asks for one from its first start (app.dart); only a phone where it cannot sign in goes on without it. Firebase comes
+// from the platform's file (android/app/google-services.json, from the Firebase console); without it the app runs
+// signed out.
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -9,6 +10,13 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'firebase_web.dart';
+
+/// GitHub's sign-in, in a build made with `--dart-define=TALQIN_GITHUB=true` (once it is turned on in the Firebase
+/// console, with a GitHub OAuth app: README.md).
+const githubOn = bool.fromEnvironment('TALQIN_GITHUB');
+
+/// Where the reader signs in from.
+enum SignInWith { google, github }
 
 class Account extends ChangeNotifier {
   bool _available; // Firebase is set up here (not in tests, or on a platform without its file)
@@ -95,13 +103,20 @@ class Account extends ChangeNotifier {
     _googleReady = true;
   }
 
-  /// Google's account picker, then Firebase. False when the reader closed the picker; throws when it failed.
-  Future<bool> signIn() async {
+  /// Google's account picker (or GitHub's page), then Firebase. False when the reader closed it; throws when it
+  /// failed (an email with an account from the other one: [otherWay]).
+  Future<bool> signIn([SignInWith by = SignInWith.google]) async {
     if (!available || busy) return false;
     busy = true;
     notifyListeners();
     try {
-      if (kIsWeb) {
+      if (by == SignInWith.github) {
+        // GitHub's page in a browser tab (a window on the web); its primary email even when it is not public
+        final github = GithubAuthProvider()..addScope('user:email');
+        await (kIsWeb
+            ? FirebaseAuth.instance.signInWithPopup(github)
+            : FirebaseAuth.instance.signInWithProvider(github));
+      } else if (kIsWeb) {
         await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider()); // Google's window, in the browser
       } else {
         await FirebaseAuth.instance.signInWithCredential(await _googleCredential());
@@ -128,14 +143,29 @@ class Account extends ChangeNotifier {
   static bool _closed(GoogleSignInException e) =>
       e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted;
 
-  /// The reader closed Google's window in the browser (or opened a second one).
+  /// The reader closed the sign-in window in the browser (or opened a second one), or GitHub's tab on a phone.
   static bool _popupClosed(FirebaseAuthException e) =>
-      kIsWeb && (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request');
+      (kIsWeb && (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request')) ||
+      e.code == 'web-context-canceled' ||
+      e.code == 'web-context-cancelled';
 
-  /// Google again, for deleting the account (Firebase wants a recent sign-in): its window in a browser.
-  Future<void> _reauthenticate(User u) async => kIsWeb
-      ? await u.reauthenticateWithPopup(GoogleAuthProvider())
-      : await u.reauthenticateWithCredential(await _googleCredential());
+  /// The email already has an account from the other way (Google, or GitHub): the reader signs in that way.
+  static bool otherWay(Object e) => e is FirebaseAuthException && e.code == 'account-exists-with-different-credential';
+
+  static bool _withGithub(User u) => u.providerData.any((p) => p.providerId == GithubAuthProvider.PROVIDER_ID);
+
+  /// Signed in again the same way, for deleting the account (Firebase wants a recent sign-in): Google, or GitHub;
+  /// their window in a browser.
+  Future<void> _reauthenticate(User u) async {
+    if (_withGithub(u)) {
+      final github = GithubAuthProvider()..addScope('user:email');
+      await (kIsWeb ? u.reauthenticateWithPopup(github) : u.reauthenticateWithProvider(github));
+      return;
+    }
+    await (kIsWeb
+        ? u.reauthenticateWithPopup(GoogleAuthProvider())
+        : u.reauthenticateWithCredential(await _googleCredential()));
+  }
 
   /// What went wrong, in a word, for the message the reader sees (and can tell us).
   static String reason(Object e) => switch (e) {
@@ -178,7 +208,7 @@ class Account extends ChangeNotifier {
         await _reauthenticate(u);
         await u.delete();
       }
-      if (!kIsWeb) {
+      if (!kIsWeb && !_withGithub(u)) {
         try {
           await _google();
           await GoogleSignIn.instance.disconnect(); // the app's access to the Google account goes too
