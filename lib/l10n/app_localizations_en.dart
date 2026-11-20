@@ -2115,13 +2115,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Before a new recitation clears the last one\'s result';
 
   @override
-  String get settingAiNote => 'The AI reminder';
-
-  @override
-  String get settingAiNoteHelp =>
-      'Reminds you that AI mistake detection can be wrong';
-
-  @override
   String get settingListening => 'Listening';
 
   @override
@@ -2432,4 +2425,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openBatterySettings => 'Battery settings';
+
+  @override
+  String get settingLessonRemindHelp =>
+      'A daily reminder of your memorization lessons';
 }

@@ -588,8 +588,6 @@
   "mushafPages": "{pages} pages",
   "settingAskNew": "Ask before a new recitation",
   "settingAskNewHelp": "Before a new recitation clears the last one's result",
-  "settingAiNote": "The AI reminder",
-  "settingAiNoteHelp": "Reminds you that AI mistake detection can be wrong",
   "settingListening": "Listening",
   "settingSpeed": "Reading speed",
   "sectionQuranLook": "The Quran's look",
@@ -680,5 +678,6 @@
   "lessonReminderBody": "Time for today's lesson and reviews.",
   "lessonChannel": "Lesson reminders",
   "openNotificationSettings": "Open notification settings",
-  "openBatterySettings": "Battery settings"
+  "openBatterySettings": "Battery settings",
+  "settingLessonRemindHelp": "A daily reminder of your memorization lessons"
 }

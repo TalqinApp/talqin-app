@@ -3440,18 +3440,6 @@ abstract class AppLocalizations {
   /// **'قبل أن تمسح التلاوةُ الجديدة نتيجةَ السابقة'**
   String get settingAskNewHelp;
 
-  /// No description provided for @settingAiNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنبيه الذكاء الاصطناعي'**
-  String get settingAiNote;
-
-  /// No description provided for @settingAiNoteHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'يذكّرك بأن كشف الأخطاء بالذكاء الاصطناعي قد يخطئ'**
-  String get settingAiNoteHelp;
-
   /// No description provided for @settingListening.
   ///
   /// In ar, this message translates to:
@@ -3997,6 +3985,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعدادات البطارية'**
   String get openBatterySettings;
+
+  /// No description provided for @settingLessonRemindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير يومي بدروس الحفظ'**
+  String get settingLessonRemindHelp;
 }
 
 class _AppLocalizationsDelegate

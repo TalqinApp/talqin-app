@@ -34,8 +34,44 @@ String planTitle(BuildContext context, Plan p) {
   };
 }
 
-class PlansScreen extends StatelessWidget {
-  const PlansScreen({super.key});
+class PlansScreen extends StatefulWidget {
+  final bool toReminder; // opened for the lessons' reminder (from the settings): scrolled to it
+  const PlansScreen({super.key, this.toReminder = false});
+
+  @override
+  State<PlansScreen> createState() => _PlansScreenState();
+}
+
+class _PlansScreenState extends State<PlansScreen> {
+  final _reminder = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.toReminder) WidgetsBinding.instance.addPostFrameCallback((_) => _toReminder());
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// To the reminder (the list's last card): built only once near, so the list goes to its end first.
+  Future<void> _toReminder() async {
+    if (!mounted || !_scroll.hasClients) return;
+    if (_reminder.currentContext == null) {
+      await _scroll.animateTo(_scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 400), curve: Curves.easeInOutCubic);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    final at = _reminder.currentContext;
+    if (at != null && at.mounted) {
+      await Scrollable.ensureVisible(at,
+          alignment: 1, duration: const Duration(milliseconds: 350), curve: Curves.easeInOutCubic);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +104,7 @@ class PlansScreen extends StatelessWidget {
               Expanded(
                 // more plans below: the reader is shown so
                 child: MoreBelow(
+                  controller: _scroll,
                   builder: (scroll) => ListView(
                     controller: scroll,
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -86,6 +123,7 @@ class PlansScreen extends StatelessWidget {
                         const SizedBox(height: 18),
                         if (!kIsWeb) // a browser cannot remind
                           RemindCard(
+                            key: _reminder,
                             listenable: s.settings,
                             at: () => s.settings.lessonRemindAt,
                             defaultAt: 8 * 60, // in the morning

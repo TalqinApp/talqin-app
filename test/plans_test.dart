@@ -145,7 +145,7 @@ void main() {
     await plans.nextStep(p);
     expect((p.listened, p.repeated), (3, 1)); // listening skipped: repeating, the pass counted kept
     await plans.nextStep(p);
-    expect((p.listened, p.repeated), (3, 5)); // from memory
+    expect((p.listened, p.repeated), (3, 10)); // from memory (10 repeats: the default)
     await plans.previousStep(p);
     expect((p.listened, p.repeated), (3, 0)); // repeating again
     await plans.previousStep(p);

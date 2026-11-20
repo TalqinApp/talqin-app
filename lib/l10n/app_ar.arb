@@ -1230,8 +1230,6 @@
   },
   "settingAskNew": "السؤال قبل تلاوة جديدة",
   "settingAskNewHelp": "قبل أن تمسح التلاوةُ الجديدة نتيجةَ السابقة",
-  "settingAiNote": "تنبيه الذكاء الاصطناعي",
-  "settingAiNoteHelp": "يذكّرك بأن كشف الأخطاء بالذكاء الاصطناعي قد يخطئ",
   "settingListening": "الاستماع",
   "settingSpeed": "سرعة التلاوة",
   "sectionQuranLook": "مظهر القرآن",
@@ -1379,5 +1377,6 @@
   "lessonReminderBody": "حان وقت درسك ومراجعاتك اليوم.",
   "lessonChannel": "تذكير الدروس",
   "openNotificationSettings": "افتح إعدادات الإشعارات",
-  "openBatterySettings": "إعدادات البطارية"
+  "openBatterySettings": "إعدادات البطارية",
+  "settingLessonRemindHelp": "تذكير يومي بدروس الحفظ"
 }

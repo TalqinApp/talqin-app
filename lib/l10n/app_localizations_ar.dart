@@ -2131,13 +2131,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingAskNewHelp => 'قبل أن تمسح التلاوةُ الجديدة نتيجةَ السابقة';
 
   @override
-  String get settingAiNote => 'تنبيه الذكاء الاصطناعي';
-
-  @override
-  String get settingAiNoteHelp =>
-      'يذكّرك بأن كشف الأخطاء بالذكاء الاصطناعي قد يخطئ';
-
-  @override
   String get settingListening => 'الاستماع';
 
   @override
@@ -2443,4 +2436,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openBatterySettings => 'إعدادات البطارية';
+
+  @override
+  String get settingLessonRemindHelp => 'تذكير يومي بدروس الحفظ';
 }

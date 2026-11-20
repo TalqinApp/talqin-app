@@ -34,7 +34,7 @@ String presetAbout(AppLocalizations t, String id) => switch (id) {
 class ReadyPlans extends StatelessWidget {
   final String mushaf;
   final int listens, repeats;
-  const ReadyPlans({super.key, required this.mushaf, this.listens = 3, this.repeats = 5});
+  const ReadyPlans({super.key, required this.mushaf, this.listens = 3, this.repeats = 10});
 
   Future<void> _start(BuildContext context, String id, List<Part> parts, int perDay, int? days) async {
     final s = context.talqin;

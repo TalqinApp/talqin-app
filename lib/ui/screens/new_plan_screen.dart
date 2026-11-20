@@ -1,9 +1,10 @@
-// A new memorization plan: the Mushaf its lessons are learned in (when the page images are offered), the ready plans
-// on top (a tap starts one: ready_plans_screen.dart), or the reader's own plan: a surah and its ayahs, so many a day
-// (never more than the ayahs chosen) or done by a day (a challenge); the practice (how many times to listen and to
-// repeat in each lesson) folded at the bottom. The reciter is chosen in the lesson itself. The same page changes a plan
-// ([NewPlanScreen.planId]): its Mushaf, its practice and its pace (from the next lesson), and the surah and ayahs of the
-// reader's own plan while no lesson of it is done. The numbers can be typed too.
+// A new memorization plan: the practice on top, folded (how many times to listen and to repeat in each lesson), the
+// Mushaf its lessons are learned in (when the page images are offered: Dar Al-Maarifah first), the reader's own plan (a
+// surah and its ayahs, so many a day, never more than the ayahs chosen, or done by a day: a challenge), and the ready
+// plans folded at the bottom (a tap starts one: ready_plans_screen.dart); its button stays at the bottom. The reciter is
+// chosen in the lesson itself. The same page changes a plan ([NewPlanScreen.planId]): its Mushaf, its practice and its
+// pace (from the next lesson), and the surah and ayahs of the reader's own plan while no lesson of it is done. The
+// numbers can be typed too.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -30,12 +31,13 @@ class NewPlanScreen extends StatefulWidget {
 
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
-  int _listens = 3, _repeats = 5;
+  int _listens = 3, _repeats = 10;
   int _sura = 67;
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
   bool _byDays = false;
   int _perDay = 5, _days = 7;
-  late String _mushaf = _plan?.mushaf ?? context.talqin.mushafs.chosen.name; // its lessons' Mushaf
+  // its lessons' Mushaf: Dar Al-Maarifah's page images when they are offered, else the King Fahd text
+  late String _mushaf = _plan?.mushaf ?? (maarifahOn ? MushafKind.maarifah.name : MushafKind.font.name);
 
   @override
   void initState() {
@@ -124,134 +126,191 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
               icon: const Icon(Icons.help_outline_rounded)),
           const HomeButton(),
         ]),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
-          children: [
-            // the Mushaf its lessons are learned in: for a ready plan too, so it comes first
-            if (maarifahOn) ...[
-              const SizedBox(height: 12),
-              Text(t.planMushaf, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
-              const SizedBox(height: 6),
-              SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                      value: MushafKind.maarifah.name,
-                      icon: const Icon(Icons.menu_book_rounded, size: 18),
-                      label: Text(t.readingImages, overflow: TextOverflow.ellipsis)),
-                  ButtonSegment(
-                      value: MushafKind.font.name,
-                      icon: const Icon(Icons.article_rounded, size: 18),
-                      label: Text(t.readingText, overflow: TextOverflow.ellipsis)),
-                ],
-                selected: {_mushaf},
-                onSelectionChanged: (v) => setState(() => _mushaf = v.first),
-              ),
-            ],
-            if (plan == null) ...[
-              PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp),
-              ReadyPlans(mushaf: _mushaf, listens: _listens, repeats: _repeats),
-            ],
-            plan == null
-                ? PlanHeader(icon: Icons.edit_note_rounded, title: t.planOwn, help: t.planOwnHelp)
-                : PlanHeader(
-                    icon: Icons.edit_note_rounded,
-                    title: t.planPace,
-                    help: plan.through > 0 ? t.planPaceKept : t.planPaceHelp),
-            SoftCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (!_free) ...[
-                  // a ready plan, or lessons done: its ayahs stay
-                  Text(planTitle(context, plan!),
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                  const SizedBox(height: 8),
-                ] else ...[
-                  DropdownButtonFormField<int>(
-                    initialValue: _sura,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: t.planSurah),
-                    items: [
-                      for (var su = 1; su <= index.surahCount; su++)
-                        DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
+        // the page scrolls (more of it below: the reader is shown so); its button stays at the bottom, as on the plans
+        // page
+        body: Column(children: [
+          Expanded(
+            child: MoreBelow(
+              builder: (scroll) => ListView(
+                controller: scroll,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                children: [
+                  // the practice: as most readers keep it, folded (for every plan made here)
+                  _Folded(
+                    key: const ValueKey('practice'),
+                    icon: Icons.tune_rounded,
+                    title: t.planPractice,
+                    subtitle: t.planPracticeNow(_listens, _repeats),
+                    children: [
+                      Text(t.planPracticeHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                      _Count(
+                          key: const ValueKey('listens'),
+                          label: t.planListens,
+                          value: _listens,
+                          min: 1,
+                          max: 10,
+                          onChanged: (v) => setState(() => _listens = v)),
+                      _Count(
+                          key: const ValueKey('repeats'),
+                          label: t.planRepeats,
+                          value: _repeats,
+                          min: 1,
+                          max: 20,
+                          onChanged: (v) => setState(() => _repeats = v)),
                     ],
-                    onChanged: (v) {
-                      _sura = v ?? _sura;
-                      _setAyahs(RangeValues(1, _count(_sura).toDouble()));
-                    },
                   ),
-                  const SizedBox(height: 12),
-                  Text(t.planAyahsRange(_ayahs.start.round(), _ayahs.end.round()),
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                  if (_count(_sura) > 1)
-                    RangeSlider(
-                      values: _ayahs,
-                      min: 1,
-                      max: _count(_sura).toDouble(),
-                      divisions: _count(_sura) - 1,
-                      onChanged: (v) => _setAyahs(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
+                  // the Mushaf its lessons are learned in (a ready plan's too)
+                  if (maarifahOn) ...[
+                    PlanHeader(icon: Icons.menu_book_rounded, title: t.planMushaf),
+                    IntrinsicHeight(
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Expanded(child: _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages)),
+                        const SizedBox(width: 10),
+                        Expanded(child: _mushafTile(MushafKind.font, Icons.article_rounded, t.readingText)),
+                      ]),
                     ),
+                  ],
+                  plan == null
+                      ? PlanHeader(icon: Icons.edit_note_rounded, title: t.planOwn, help: t.planOwnHelp)
+                      : PlanHeader(
+                          icon: Icons.edit_note_rounded,
+                          title: t.planPace,
+                          help: plan.through > 0 ? t.planPaceKept : t.planPaceHelp),
+                  SoftCard(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (!_free) ...[
+                        // a ready plan, or lessons done: its ayahs stay
+                        Text(planTitle(context, plan!),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                        const SizedBox(height: 8),
+                      ] else ...[
+                        DropdownButtonFormField<int>(
+                          initialValue: _sura,
+                          isExpanded: true,
+                          decoration: InputDecoration(labelText: t.planSurah),
+                          items: [
+                            for (var su = 1; su <= index.surahCount; su++)
+                              DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
+                          ],
+                          onChanged: (v) {
+                            _sura = v ?? _sura;
+                            _setAyahs(RangeValues(1, _count(_sura).toDouble()));
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        Text(t.planAyahsRange(_ayahs.start.round(), _ayahs.end.round()),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                        if (_count(_sura) > 1)
+                          RangeSlider(
+                            values: _ayahs,
+                            min: 1,
+                            max: _count(_sura).toDouble(),
+                            divisions: _count(_sura) - 1,
+                            onChanged: (v) => _setAyahs(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
+                          ),
+                      ],
+                      const SizedBox(height: 4),
+                      SegmentedButton<bool>(
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(value: false, label: Text(t.planByAyahs)),
+                          ButtonSegment(value: true, label: Text(t.planByDays)),
+                        ],
+                        selected: {_byDays},
+                        onSelectionChanged: (v) => setState(() => _byDays = v.first),
+                      ),
+                      const SizedBox(height: 6),
+                      _byDays
+                          ? _Count(label: t.planDaysLabel, value: _days, min: 1, max: 365, onChanged: (v) => setState(() => _days = v))
+                          // no more ayahs a day than the ayahs chosen
+                          : _Count(
+                              label: t.planAyahsLabel,
+                              value: min(_perDay, _chosen),
+                              min: 1,
+                              max: min(30, _chosen),
+                              onChanged: (v) => setState(() => _perDay = v)),
+                    ]),
+                  ),
+                  // the ready plans, folded at the bottom: a tap starts one
+                  if (plan == null) ...[
+                    const SizedBox(height: 16),
+                    _Folded(
+                      key: const ValueKey('ready'),
+                      icon: Icons.auto_awesome_rounded,
+                      title: t.planReady,
+                      subtitle: t.planReadyHelp,
+                      children: [ReadyPlans(mushaf: _mushaf, listens: _listens, repeats: _repeats)],
+                    ),
+                  ],
                 ],
-                const SizedBox(height: 4),
-                SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(value: false, label: Text(t.planByAyahs)),
-                    ButtonSegment(value: true, label: Text(t.planByDays)),
-                  ],
-                  selected: {_byDays},
-                  onSelectionChanged: (v) => setState(() => _byDays = v.first),
-                ),
-                const SizedBox(height: 6),
-                _byDays
-                    ? _Count(label: t.planDaysLabel, value: _days, min: 1, max: 365, onChanged: (v) => setState(() => _days = v))
-                    // no more ayahs a day than the ayahs chosen
-                    : _Count(
-                        label: t.planAyahsLabel,
-                        value: min(_perDay, _chosen),
-                        min: 1,
-                        max: min(30, _chosen),
-                        onChanged: (v) => setState(() => _perDay = v)),
-                const SizedBox(height: 12),
-                plan != null
-                    ? FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check_rounded), label: Text(t.save))
-                    : FilledButton.icon(
-                        onPressed: _create, icon: const Icon(Icons.play_arrow_rounded), label: Text(t.planCreate)),
-              ]),
-            ),
-            // the practice: as most readers keep it, folded (for every plan made here)
-            const SizedBox(height: 16),
-            SoftCard(
-              padding: EdgeInsets.zero,
-              child: Theme(
-                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  key: const ValueKey('practice'),
-                  shape: const Border(),
-                  leading: Icon(Icons.tune_rounded, color: c.primary),
-                  title: Text(t.planPractice, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-                  subtitle: Text(t.planPracticeNow(_listens, _repeats), style: TextStyle(fontSize: 12.5, color: c.soft)),
-                  childrenPadding: const EdgeInsets.fromLTRB(14, 0, 4, 8),
-                  children: [
-                    Text(t.planPracticeHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-                    _Count(
-                        key: const ValueKey('listens'),
-                        label: t.planListens,
-                        value: _listens,
-                        min: 1,
-                        max: 10,
-                        onChanged: (v) => setState(() => _listens = v)),
-                    _Count(
-                        key: const ValueKey('repeats'),
-                        label: t.planRepeats,
-                        value: _repeats,
-                        min: 1,
-                        max: 20,
-                        onChanged: (v) => setState(() => _repeats = v)),
-                  ],
-                ),
               ),
             ),
-          ],
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(context).bottom),
+            child: SizedBox(
+              width: double.infinity,
+              child: plan != null
+                  ? FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check_rounded), label: Text(t.save))
+                  : FilledButton.icon(
+                      onPressed: _create, icon: const Icon(Icons.play_arrow_rounded), label: Text(t.planCreate)),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  /// A Mushaf to learn in: its icon and name, tinted with a green border when chosen.
+  Widget _mushafTile(MushafKind kind, IconData icon, String title) {
+    final c = context.colors;
+    final on = _mushaf == kind.name;
+    return Material(
+      color: on ? c.primarySoft : c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.6 : 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _mushaf = kind.name),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 26, color: on ? c.primary : c.soft),
+            const SizedBox(height: 6),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text, height: 1.35)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A part of the page folded (opened by a tap): an icon, its name, a line under it, and what it holds.
+class _Folded extends StatelessWidget {
+  final IconData icon;
+  final String title, subtitle;
+  final List<Widget> children;
+  const _Folded({super.key, required this.icon, required this.title, required this.subtitle, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SoftCard(
+      padding: EdgeInsets.zero,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          shape: const Border(),
+          leading: Icon(icon, color: c.primary),
+          title: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+          subtitle: Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 4, 12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
         ),
       ),
     );

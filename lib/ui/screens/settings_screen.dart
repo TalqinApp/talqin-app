@@ -166,13 +166,6 @@ class _Reciting extends StatelessWidget {
         value: s.askBeforeNew,
         onChanged: (v) => s.askBeforeNew = v,
       ),
-      SwitchRow(
-        icon: Icons.auto_awesome_rounded,
-        title: t.settingAiNote,
-        subtitle: t.settingAiNoteHelp,
-        value: !s.aiNoteHidden,
-        onChanged: (v) => s.aiNoteHidden = !v,
-      ),
       SettingRow(
         icon: Icons.headphones_rounded,
         title: t.settingListening,
@@ -285,6 +278,13 @@ class _Notifications extends StatelessWidget {
         title: t.wirdRemind,
         subtitle: a.signedIn ? t.settingRemindHelp : t.settingRemindSignIn,
         onTap: a.signedIn ? () => context.push('/wird') : null,
+      ),
+      // the plans, at their reminder
+      SettingRow(
+        icon: Icons.school_outlined,
+        title: t.lessonRemind,
+        subtitle: a.signedIn ? t.settingLessonRemindHelp : t.settingRemindSignIn,
+        onTap: a.signedIn ? () => context.push('/plans?remind=1') : null,
       ),
     ]);
   }

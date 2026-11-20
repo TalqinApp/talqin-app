@@ -310,7 +310,7 @@ class Plans extends ChangeNotifier {
     required int perDay,
     required String reciter,
     int listens = 3,
-    int repeats = 5,
+    int repeats = 10,
     int? days,
     String mushaf = 'font',
     DateTime? now,

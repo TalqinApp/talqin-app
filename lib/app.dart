@@ -130,7 +130,10 @@ final router = GoRouter(
         GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
         GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
-        GoRoute(path: 'plans', pageBuilder: (_, s) => _page(s, const PlansScreen()), routes: [
+        GoRoute(
+            path: 'plans',
+            pageBuilder: (_, s) => _page(s, PlansScreen(toReminder: s.uri.queryParameters['remind'] == '1')),
+            routes: [
           GoRoute(path: 'new', pageBuilder: (_, s) => _page(s, const NewPlanScreen())), // the ready plans on top
           GoRoute(path: ':id/edit', pageBuilder: (_, s) => _page(s, NewPlanScreen(planId: s.pathParameters['id']!))),
           GoRoute(
