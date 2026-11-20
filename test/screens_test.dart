@@ -281,6 +281,16 @@ void main() {
       await tester.longPressAt(wordAt(ayah2 + 1));
       await take('01d_ayah_sheet_$tag');
       expect(find.byType(BottomSheet), findsOneWidget);
+      // its tafsir: al-Muyassar (in the app), Warsh 2:2 being Hafs 2:3 (read in real time: the asset, its decoding)
+      final tafsirButton = find.widgetWithIcon(OutlinedButton, Icons.menu_book_rounded);
+      await tester.ensureVisible(tafsirButton);
+      await tester.tap(tafsirButton);
+      for (var i = 0; i < 40 && find.byType(LoadingDot).evaluate().isNotEmpty || i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await take('01m_tafsir_$tag');
+      expect(find.textContaining('بالغيب الذي لا تدركه', findRichText: true), findsOneWidget);
       await tester.tapAt(const Offset(20, 20));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the sheet sliding down, then gone

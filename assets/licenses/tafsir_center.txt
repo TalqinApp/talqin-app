@@ -1,0 +1,7 @@
+The tafsirs (al-Muyassar, al-Mukhtasar in Arabic and English, al-Sa'di, al-Baghawi, Ibn Kathir and al-Tabari):
+from the Tafsir MCP database of the Tafsir Center for Quranic Studies (https://tafsir.net),
+https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data, under the Creative Commons Attribution 4.0
+International license (https://creativecommons.org/licenses/by/4.0/).
+
+Changes: the texts are split by surah, a few HTML line breaks made plain lines, and each ayah of the Warsh Mushaf is
+shown with the tafsir of the Hafs-numbered ayahs it covers.

@@ -25,6 +25,7 @@ import 'data/settings.dart';
 import 'data/subscription.dart';
 import 'data/surah_names.dart';
 import 'data/sync.dart';
+import 'data/tafsir.dart';
 import 'data/updates.dart';
 import 'data/wird.dart';
 import 'platform/phone.dart';
@@ -51,6 +52,7 @@ class Services {
   final Bookmarks bookmarks; // the ayahs and pages the reader marked
   final Subscription subscription; // the reader's plan: what it opens, how much checking is left
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
+  final Tafsirs tafsirs; // what an ayah means (al-Muyassar in the app, the others from core)
   late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
   String? _phone;
@@ -58,7 +60,7 @@ class Services {
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
       this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.subscription,
-      this.mushafs)
+      this.mushafs, this.tafsirs)
       : player = ReciterPlayer(audio, settings) {
     // checking mistakes: who recites (their sign-in, this app, this phone for the trial), and what it used
     recitation.whoAmI = () async {
@@ -167,7 +169,8 @@ class Services {
     final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
     return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
         copy, recordings, devices, bookmarks, subscription,
-        Mushafs(settings, library, images: MushafImages(dir: sub('mushaf'))));
+        Mushafs(settings, library, images: MushafImages(dir: sub('mushaf'))),
+        Tafsirs(api: () => library.api, dir: sub('tafsir')));
   }
 
   static Future<Services> create() async {

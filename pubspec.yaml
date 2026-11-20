@@ -53,6 +53,7 @@ flutter:
   assets:
     - assets/riwayat/warsh/ # the Mushaf text, the Quran as sounds, the model's source: the app works with no server
     - assets/mushafs/maarifah/ # the page-image Mushaf: every word's box on its page (tool/make_maarifah_boxes.py)
+    - assets/tafsir/ # al-Muyassar and the Warsh to Hafs ayah map (tool/make_tafsir.py); the other tafsirs from core
     - assets/licenses/ # the fonts', drawing's and runtimes' licenses (main.dart adds them to the licenses page)
   fonts:
     - family: Almarai # the app's text, as on talqin-web

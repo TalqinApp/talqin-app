@@ -1,5 +1,6 @@
 // Hold a word (not reciting) or an ayah's number: the ayah, to hear from a reciter (it alone, or on to the surah's end,
-// the words lit as they are read), to recite from its first word, or to bookmark. For everyone, signed in or not.
+// the words lit as they are read), its tafsir, to recite from its first word, or to bookmark. For everyone, signed in
+// or not.
 import 'package:flutter/material.dart';
 
 import '../data/library.dart';
@@ -7,6 +8,7 @@ import '../data/reciters.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/listen.dart';
 import '../services.dart';
+import 'tafsir_sheet.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
@@ -101,6 +103,15 @@ class _AyahSheetState extends State<_AyahSheet> {
             onPressed: () => listen(on: true),
             icon: const Icon(Icons.playlist_play_rounded),
             label: Text(t.listenFromHere),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              showTafsir(context, index: widget.index, sura: sura, ayah: ayah);
+            },
+            icon: const Icon(Icons.menu_book_rounded),
+            label: Text(t.tafsirAction),
           ),
           const SizedBox(height: 8),
           ListenableBuilder(

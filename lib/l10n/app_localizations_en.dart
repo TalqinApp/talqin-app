@@ -2453,4 +2453,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsShort => 'Stats';
+
+  @override
+  String get tafsirAction => 'Tafsir of the ayah';
+
+  @override
+  String get tafsirTitle => 'Tafsir';
+
+  @override
+  String get tafsirInApp => 'in the app';
+
+  @override
+  String get tafsirJoined =>
+      'In the Hafs count this is two ayahs: here is the tafsir of both.';
+
+  @override
+  String get tafsirSplit =>
+      'In the Hafs count this is part of a longer ayah: here is the tafsir of the whole ayah.';
+
+  @override
+  String get tafsirOffline =>
+      'This tafsir downloads the first time you read it, and that could not be done now.';
+
+  @override
+  String get tafsirUseMuyassar => 'Read al-Muyassar (no internet needed)';
+
+  @override
+  String get tafsirNotes => 'Notes';
+
+  @override
+  String get tafsirSource =>
+      'Source: Tafsir Center for Quranic Studies (tafsir.net), CC BY 4.0';
 }

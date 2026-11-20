@@ -4021,6 +4021,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إحصائياتك'**
   String get statsShort;
+
+  /// No description provided for @tafsirAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسير الآية'**
+  String get tafsirAction;
+
+  /// No description provided for @tafsirTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير'**
+  String get tafsirTitle;
+
+  /// No description provided for @tafsirInApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'في التطبيق'**
+  String get tafsirInApp;
+
+  /// No description provided for @tafsirJoined.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الآية آيتان في عدّ حفص، وهذا تفسيرهما.'**
+  String get tafsirJoined;
+
+  /// No description provided for @tafsirSplit.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الآية جزء من آية أطول في عدّ حفص، وهذا تفسير الآية كاملة.'**
+  String get tafsirSplit;
+
+  /// No description provided for @tafsirOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُنزَّل هذا التفسير من الإنترنت أول مرة تقرؤه، ولم يتيسر ذلك الآن.'**
+  String get tafsirOffline;
+
+  /// No description provided for @tafsirUseMuyassar.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ التفسير الميسر (دون إنترنت)'**
+  String get tafsirUseMuyassar;
+
+  /// No description provided for @tafsirNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحواشي'**
+  String get tafsirNotes;
+
+  /// No description provided for @tafsirSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)، برخصة CC BY 4.0'**
+  String get tafsirSource;
 }
 
 class _AppLocalizationsDelegate

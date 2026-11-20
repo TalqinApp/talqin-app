@@ -1384,5 +1384,14 @@
   "streakShort": "{count, plural, =0{ابدأ اليوم} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
   "@streakShort": {"placeholders": {"count": {"type": "int"}}},
   "wirdShort": "وردك اليومي",
-  "statsShort": "إحصائياتك"
+  "statsShort": "إحصائياتك",
+  "tafsirAction": "تفسير الآية",
+  "tafsirTitle": "التفسير",
+  "tafsirInApp": "في التطبيق",
+  "tafsirJoined": "هذه الآية آيتان في عدّ حفص، وهذا تفسيرهما.",
+  "tafsirSplit": "هذه الآية جزء من آية أطول في عدّ حفص، وهذا تفسير الآية كاملة.",
+  "tafsirOffline": "يُنزَّل هذا التفسير من الإنترنت أول مرة تقرؤه، ولم يتيسر ذلك الآن.",
+  "tafsirUseMuyassar": "اقرأ التفسير الميسر (دون إنترنت)",
+  "tafsirNotes": "الحواشي",
+  "tafsirSource": "المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)، برخصة CC BY 4.0"
 }

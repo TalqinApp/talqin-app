@@ -2466,4 +2466,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statsShort => 'إحصائياتك';
+
+  @override
+  String get tafsirAction => 'تفسير الآية';
+
+  @override
+  String get tafsirTitle => 'التفسير';
+
+  @override
+  String get tafsirInApp => 'في التطبيق';
+
+  @override
+  String get tafsirJoined => 'هذه الآية آيتان في عدّ حفص، وهذا تفسيرهما.';
+
+  @override
+  String get tafsirSplit =>
+      'هذه الآية جزء من آية أطول في عدّ حفص، وهذا تفسير الآية كاملة.';
+
+  @override
+  String get tafsirOffline =>
+      'يُنزَّل هذا التفسير من الإنترنت أول مرة تقرؤه، ولم يتيسر ذلك الآن.';
+
+  @override
+  String get tafsirUseMuyassar => 'اقرأ التفسير الميسر (دون إنترنت)';
+
+  @override
+  String get tafsirNotes => 'الحواشي';
+
+  @override
+  String get tafsirSource =>
+      'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)، برخصة CC BY 4.0';
 }
