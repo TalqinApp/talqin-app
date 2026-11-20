@@ -194,8 +194,13 @@ For testing on a phone:
   (each pass the tracker hears to the end counts), then recite from memory with the text hidden (a word peeked at
   costs a star); while reciting, the marker shows where the reader is (on a hidden word too, and going back to
   repeat), and only the lesson's ayahs are searched (from the surah's basmala when it starts at ayah 1), so the
-  reader is never taken elsewhere; reviews after 1, 3, 7, 14 and 30 days; points, levels and badges (`lib/ui/badges.dart`). Kept in
-  `plans/<uid>.json`. The reciters' audio (`reciters.dart`): one file per ayah at
+  reader is never taken elsewhere; reviews after 1, 3, 7, 14 and 30 days; points, levels and badges (`lib/ui/badges.dart`);
+  how it works in a sheet (the "?" of their top bar). The new plan page: the ready plans on top (a tap starts one,
+  `ready_plans_screen.dart`; with no plan yet they show on the plans page itself), the reader's own below, the
+  practice folded at the bottom. Each plan has its Mushaf (`Plan.mushaf`): the King Fahd text, or the Dar Al-Maarifah
+  page images, where a lesson shows the strip of each page its lines are on (`LessonImages` in `image_page.dart`).
+  A reminder for the lessons at a chosen time (`lesson_reminders.dart`: not today once its lessons and reviews are
+  done; a tap opens the plans). Kept in `plans/<uid>.json`. The reciters' audio (`reciters.dart`): one file per ayah at
   `<audio address>/warsh/<reciter>/<sss><aaa>.mp3` (ayah 000: the basmala), made by the training repo's
   `scripts/reciters_audio/cut_ayahs.py`, downloaded once and kept on the phone. The address is `audioBase` in
   `reciters.dart` (or `--dart-define=TALQIN_AUDIO=...` to try another, like this computer's after `adb reverse`).
@@ -235,8 +240,10 @@ For testing on a phone:
   many messages come from one address).
 - The daily wird, for a signed-in reader (`wird.dart`, `wird_screen.dart`): a goal of minutes, pages or ayahs a day,
   measured with the statistics, and a reminder at a chosen time (`reminders.dart`: local notifications planned for the
-  next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped). The
-  notifications plugin needs compileSdk 37, core library desugaring and its receivers in `AndroidManifest.xml`.
+  next 14 days, without today's once the wird is done; a tap opens the Quran where the reader stopped; each kind of
+  reminder planned on its own numbers). A reminder's card opens the phone's own settings when they do not come
+  (`app_settings`: the app's notifications, or the battery's for its work in the background). The notifications
+  plugin needs compileSdk 37, core library desugaring and its receivers in `AndroidManifest.xml`.
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
   model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload the model

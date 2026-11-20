@@ -1,21 +1,24 @@
-// A new memorization plan: the practice settings (how many times to listen and to repeat in each lesson), the ready
-// plans (on a page of their own: ready_plans_screen.dart), or the reader's own plan: a surah and its ayahs, so many a
-// day (never more than the ayahs chosen) or done by a day (a challenge). The reciter is chosen in the lesson itself.
-// The same page changes a plan ([NewPlanScreen.planId]): its practice and its pace (from the next lesson), and the
-// surah and ayahs of the reader's own plan while no lesson of it is done. The numbers can be typed too.
+// A new memorization plan: the Mushaf its lessons are learned in (when the page images are offered), the ready plans
+// on top (a tap starts one: ready_plans_screen.dart), or the reader's own plan: a surah and its ayahs, so many a day
+// (never more than the ayahs chosen) or done by a day (a challenge); the practice (how many times to listen and to
+// repeat in each lesson) folded at the bottom. The reciter is chosen in the lesson itself. The same page changes a plan
+// ([NewPlanScreen.planId]): its Mushaf, its practice and its pace (from the next lesson), and the surah and ayahs of the
+// reader's own plan while no lesson of it is done. The numbers can be typed too.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/mushafs.dart';
 import '../../data/plans.dart';
 import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'plans_screen.dart' show planTitle;
+import 'plans_screen.dart' show planTitle, showHowPlansWork;
+import 'ready_plans_screen.dart';
 
 class NewPlanScreen extends StatefulWidget {
   final String? planId; // a plan to change (else a new one)
@@ -32,6 +35,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
   bool _byDays = false;
   int _perDay = 5, _days = 7;
+  late String _mushaf = _plan?.mushaf ?? context.talqin.mushafs.chosen.name; // its lessons' Mushaf
 
   @override
   void initState() {
@@ -75,6 +79,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       days: _byDays ? _days : null,
       listens: _listens,
       repeats: _repeats,
+      mushaf: _mushaf,
     );
     if (mounted) context.pop();
   }
@@ -89,6 +94,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       reciter: s.settings.reciter,
       listens: _listens,
       repeats: _repeats,
+      mushaf: _mushaf,
     );
     if (p != null && mounted) context.go('/plans');
   }
@@ -111,42 +117,40 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(plan != null ? t.planEdit : t.planNew), actions: const [HomeButton()]),
+        appBar: AppBar(title: Text(plan != null ? t.planEdit : t.planNew), actions: [
+          IconButton(
+              tooltip: t.howPlansTitle,
+              onPressed: () => showHowPlansWork(context),
+              icon: const Icon(Icons.help_outline_rounded)),
+          const HomeButton(),
+        ]),
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + MediaQuery.paddingOf(context).bottom),
           children: [
-            PlanHeader(icon: Icons.tune_rounded, title: t.planPractice, help: t.planPracticeHelp),
-            SoftCard(
-              padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-              child: Column(children: [
-                _Count(label: t.planListens, value: _listens, min: 1, max: 10, onChanged: (v) => setState(() => _listens = v)),
-                _Count(label: t.planRepeats, value: _repeats, min: 1, max: 20, onChanged: (v) => setState(() => _repeats = v)),
-              ]),
-            ),
+            // the Mushaf its lessons are learned in: for a ready plan too, so it comes first
+            if (maarifahOn) ...[
+              const SizedBox(height: 12),
+              Text(t.planMushaf, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
+              const SizedBox(height: 6),
+              SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                      value: MushafKind.maarifah.name,
+                      icon: const Icon(Icons.menu_book_rounded, size: 18),
+                      label: Text(t.readingImages, overflow: TextOverflow.ellipsis)),
+                  ButtonSegment(
+                      value: MushafKind.font.name,
+                      icon: const Icon(Icons.article_rounded, size: 18),
+                      label: Text(t.readingText, overflow: TextOverflow.ellipsis)),
+                ],
+                selected: {_mushaf},
+                onSelectionChanged: (v) => setState(() => _mushaf = v.first),
+              ),
+            ],
             if (plan == null) ...[
               PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp),
-              SoftCard(
-                onTap: () => context.push('/plans/new/ready', extra: (_listens, _repeats)),
-                padding: const EdgeInsets.all(14),
-                child: Row(children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(15)),
-                    child: Icon(Icons.school_rounded, color: c.primary),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t.planReadyOpen,
-                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
-                      const SizedBox(height: 2),
-                      Text(t.planReadyList, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-                    ]),
-                  ),
-                  Icon(Icons.chevron_right_rounded, color: c.faint),
-                ]),
-              ),
+              ReadyPlans(mushaf: _mushaf, listens: _listens, repeats: _repeats),
             ],
             plan == null
                 ? PlanHeader(icon: Icons.edit_note_rounded, title: t.planOwn, help: t.planOwnHelp)
@@ -214,6 +218,39 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                         onPressed: _create, icon: const Icon(Icons.play_arrow_rounded), label: Text(t.planCreate)),
               ]),
             ),
+            // the practice: as most readers keep it, folded (for every plan made here)
+            const SizedBox(height: 16),
+            SoftCard(
+              padding: EdgeInsets.zero,
+              child: Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  key: const ValueKey('practice'),
+                  shape: const Border(),
+                  leading: Icon(Icons.tune_rounded, color: c.primary),
+                  title: Text(t.planPractice, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                  subtitle: Text(t.planPracticeNow(_listens, _repeats), style: TextStyle(fontSize: 12.5, color: c.soft)),
+                  childrenPadding: const EdgeInsets.fromLTRB(14, 0, 4, 8),
+                  children: [
+                    Text(t.planPracticeHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                    _Count(
+                        key: const ValueKey('listens'),
+                        label: t.planListens,
+                        value: _listens,
+                        min: 1,
+                        max: 10,
+                        onChanged: (v) => setState(() => _listens = v)),
+                    _Count(
+                        key: const ValueKey('repeats'),
+                        label: t.planRepeats,
+                        value: _repeats,
+                        min: 1,
+                        max: 20,
+                        onChanged: (v) => setState(() => _repeats = v)),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -258,7 +295,8 @@ class _Count extends StatefulWidget {
   final String label;
   final int value, min, max;
   final ValueChanged<int> onChanged;
-  const _Count({required this.label, required this.value, required this.min, required this.max, required this.onChanged});
+  const _Count(
+      {super.key, required this.label, required this.value, required this.min, required this.max, required this.onChanged});
 
   @override
   State<_Count> createState() => _CountState();

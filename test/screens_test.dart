@@ -799,18 +799,24 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
       }
-      // a number typed: more than its most is its most
-      await tester.enterText(find.byType(TextField).first, '12');
+      // the ready plans on top (Juz Amma started already, its progress shown), then the reader's own plan
+      await take('13b_new_plan_$tag');
+      // the practice, folded at the bottom: opened, a number typed (more than its most is its most)
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, '10');
+      await tester.tap(find.byKey(const ValueKey('practice')));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await tester.pump(const Duration(milliseconds: 300));
+      final listens = find.descendant(of: find.byKey(const ValueKey('listens')), matching: find.byType(TextField));
+      await tester.enterText(listens, '12');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.widget<TextField>(listens).controller!.text, '10');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump(const Duration(milliseconds: 300));
-      await take('13b_new_plan_$tag');
-      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('13c_new_plan_end_$tag');
-      router.go('/plans/new/ready'); // the ready plans: Juz Amma started already, its progress shown
-      await tester.pump(const Duration(seconds: 1));
-      await take('13c2_ready_plans_$tag');
       router.go('/plans/${plan.id}/edit'); // a plan changed: its practice and pace, its ayahs as they are
       await tester.pump(const Duration(seconds: 1));
       await take('13c3_edit_plan_$tag');

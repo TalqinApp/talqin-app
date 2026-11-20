@@ -14,6 +14,7 @@ import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/bookmarks.dart';
 import 'data/library.dart';
+import 'data/lesson_reminders.dart';
 import 'data/mushafs.dart';
 import 'data/plans.dart';
 import 'data/devices.dart';
@@ -50,6 +51,7 @@ class Services {
   final Bookmarks bookmarks; // the ayahs and pages the reader marked
   final Subscription subscription; // the reader's plan: what it opens, how much checking is left
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
+  late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
   String? _phone;
   String _features = '';
@@ -178,7 +180,11 @@ class Services {
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
-    reminders.start().then((_) => wird.replan()); // the notifications, while the texts load
+    // the notifications, while the texts load
+    reminders.start().then((_) {
+      wird.replan();
+      lessonReminders.replan();
+    });
     // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter); the screen
     // stays on only on the Quran page and in a lesson (ScreenOn)
     AppLifecycleListener(onResume: () {

@@ -22,6 +22,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/lesson_text.dart' show WordLook;
 import 'mushaf_page.dart';
 
 /// The page's image: from the phone (downloaded the first time), or for the tests anything of its size.
@@ -465,4 +466,254 @@ class _Waiting extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A lesson's ayahs on the page-image Mushaf (lesson_text.dart's twin, the same inputs): each page they are on, as a
+/// strip of its image from the lesson's first line to its last, the page's other words there faded; each word as the
+/// step wants it ([look]: hidden, peeked at, skipped, judged), the marker on its word and a box behind its ayah. A tap
+/// on a hidden word is [onTap] (to peek), on a word shown [onWord] (its verdict).
+class LessonImages extends StatelessWidget {
+  final QuranIndex index;
+  final WordBoxes boxes;
+  final int first, last; // the lesson's words
+  final WordLook Function(int w) look;
+  final int? marker; // the word the marker is on (null: none)
+  final bool guess; // ...a guess, until the model hears it
+  final void Function(int w)? onTap, onWord;
+  final PageImageBuilder? image; // null: the downloaded page (the tests: their own)
+
+  const LessonImages(
+      {super.key,
+      required this.index,
+      required this.boxes,
+      required this.first,
+      required this.last,
+      required this.look,
+      this.marker,
+      this.guess = false,
+      this.onTap,
+      this.onWord,
+      this.image});
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = <int>{
+      for (var w = first; w <= last; w++)
+        if (boxes.has(w)) boxes.pages.wordPage[w],
+    }.toList()
+      ..sort();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final (i, p) in pages.indexed) ...[
+        if (i > 0) const SizedBox(height: 8),
+        _LessonStrip(lesson: this, page: p),
+      ],
+    ]);
+  }
+}
+
+class _LessonStrip extends StatefulWidget {
+  final LessonImages lesson;
+  final int page;
+  const _LessonStrip({required this.lesson, required this.page});
+
+  @override
+  State<_LessonStrip> createState() => _LessonStripState();
+}
+
+class _LessonStripState extends State<_LessonStrip> {
+  late final MushafImages images = context.talqin.mushafs.images;
+  Future<File>? _file;
+
+  bool get _own => widget.lesson.image != null; // the tests' own image: nothing downloaded
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb && !_own) _load();
+  }
+
+  void _load() {
+    final kept = images.kept(widget.page);
+    _file = kept != null ? Future.value(kept) : images.page(widget.page);
+  }
+
+  /// The page's image: on the phone (at once, or once downloaded), or from its address in a browser.
+  Widget _image() {
+    if (_own) return widget.lesson.image!(context, widget.page);
+    if (kIsWeb) {
+      return Image.network(maarifahPage(widget.page),
+          fit: BoxFit.fill, webHtmlElementStrategy: WebHtmlElementStrategy.fallback);
+    }
+    final kept = images.kept(widget.page);
+    if (kept != null) return Image.file(kept, fit: BoxFit.fill, gaplessPlayback: true);
+    return FutureBuilder<File>(
+      future: _file,
+      builder: (context, got) => got.data != null ? Image.file(got.data!, fit: BoxFit.fill) : const SizedBox.expand(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.lesson, b = l.boxes, page = widget.page;
+    final mine = [
+      for (final w in b.pageWords[page - 1])
+        if (w >= l.first && w <= l.last) w
+    ];
+    // from the lesson's first line to its last on this page (the image's full width: its frame's edges too)
+    var top = double.infinity, bottom = 0.0;
+    for (final w in mine) {
+      final r = b.tap(w).expandToInclude(b.ink(w));
+      if (r.top < top) top = r.top;
+      if (r.bottom > bottom) bottom = r.bottom;
+    }
+    if (mine.isEmpty) return const SizedBox.shrink();
+    top = (top - 14).clamp(0, b.height.toDouble());
+    bottom = (bottom + 14).clamp(0, b.height.toDouble());
+    // not on the phone yet: a dot while it comes, or (no internet) a way to try again, in the strip itself
+    if (!kIsWeb && !_own && images.kept(page) == null) {
+      return FutureBuilder<File>(
+        future: _file,
+        builder: (context, got) => got.hasError
+            ? _Waiting(failed: true, onRetry: () => setState(_load))
+            : got.data == null
+                ? const SizedBox(height: 120, child: _Waiting())
+                : _strip(l, b, mine, top, bottom),
+      );
+    }
+    return _strip(l, b, mine, top, bottom);
+  }
+
+  Widget _strip(LessonImages l, WordBoxes b, List<int> mine, double top, double bottom) {
+    final page = widget.page;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: LayoutBuilder(builder: (context, box) {
+        final scale = box.maxWidth / b.width;
+        int? wordAt(Offset local) {
+          final at = Offset(local.dx / scale, local.dy / scale + top);
+          for (final w in mine) {
+            if (b.tap(w).inflate(4).contains(at)) return w;
+          }
+          return null;
+        }
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) {
+            final w = wordAt(d.localPosition);
+            if (w == null) return;
+            (l.look(w) == WordLook.hidden ? l.onTap : l.onWord)?.call(w);
+          },
+          child: SizedBox(
+            height: (bottom - top) * scale,
+            child: Stack(clipBehavior: Clip.hardEdge, children: [
+              Positioned(
+                top: -top * scale,
+                left: 0,
+                width: box.maxWidth,
+                height: b.height * scale,
+                child: CustomPaint(
+                  foregroundPainter: _LessonMarks(l, page, mine, scale),
+                  child: ColoredBox(color: Colors.white, child: _image()),
+                ),
+              ),
+            ]),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _LessonMarks extends CustomPainter {
+  final LessonImages l;
+  final int page;
+  final List<int> mine; // the lesson's words on this page
+  final double scale;
+  _LessonMarks(this.l, this.page, this.mine, this.scale);
+
+  static const c = TalqinColors.light; // the page is white in both themes
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final b = l.boxes, q = b.pageWords[page - 1];
+    Rect px(Rect r) => Rect.fromLTRB(r.left * scale, r.top * scale, r.right * scale, r.bottom * scale);
+    final multiply = Paint()..blendMode = BlendMode.multiply;
+    // the page's other words on the lesson's lines: faded
+    final veil = Paint()..color = Colors.white.withValues(alpha: 0.8);
+    for (final w in q) {
+      if (w < l.first || w > l.last) canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), veil);
+    }
+    // the marker's ayah: one box per line, from its first word's edge to its last's
+    final at = l.marker, words = l.index.q;
+    if (at != null && b.has(at)) {
+      final lines = <int, Rect>{};
+      for (final w in mine) {
+        if (!b.has(w) || words.sura[w] != words.sura[at] || words.ayah[w] != words.ayah[at]) continue;
+        final r = px(b.tap(w));
+        lines[b.line[w]] = lines[b.line[w]]?.expandToInclude(r) ?? r;
+      }
+      final outline = Paint()
+        ..color = c.ayahLine
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4;
+      for (final r in lines.values) {
+        final rr = RRect.fromRectAndRadius(r, Radius.circular(8 * scale));
+        canvas.drawRRect(rr, multiply..color = c.ayahBox);
+        canvas.drawRRect(rr.deflate(0.7), outline);
+      }
+    }
+    for (final w in mine) {
+      final ink = px(b.ink(w));
+      switch (l.look(w)) {
+        case WordLook.hidden:
+          canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), Paint()..color = Colors.white);
+          if (w != at) {
+            final box = px(b.tap(w)), y = box.top + box.height * 0.8;
+            canvas.drawLine(Offset(ink.left + 2, y), Offset(ink.right - 2, y),
+                Paint()
+                  ..color = c.hiddenLine
+                  ..strokeWidth = 2 * scale.clamp(0.6, 2.0));
+          }
+        case WordLook.peeked:
+          canvas.drawRRect(RRect.fromRectAndRadius(ink.inflate(3), const Radius.circular(4)),
+              Paint()
+                ..color = c.unsureLine
+                ..style = PaintingStyle.stroke);
+        case WordLook.skipped || WordLook.tashkeel || WordLook.letter || WordLook.unsure:
+          final (fill, ring) = switch (l.look(w)) {
+            WordLook.skipped => (c.missingBg, c.missingLine),
+            WordLook.tashkeel => (c.tashkeelBg, c.tashkeelRing),
+            WordLook.letter => (c.letterBg, c.letterRing),
+            _ => (c.unsureBg, c.unsureLine),
+          };
+          final r = RRect.fromRectAndRadius(ink.inflate(5 * scale + 2), Radius.circular(6 * scale + 2));
+          canvas.drawRRect(r, multiply..color = fill);
+          canvas.drawRRect(r,
+              Paint()
+                ..color = ring
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1.4
+                ..blendMode = BlendMode.multiply);
+        case WordLook.plain || WordLook.heard:
+          break;
+      }
+    }
+    // the marker, on its word's box (a dashed outline for a guess)
+    if (at != null && at >= l.first && at <= l.last && b.has(at) && b.pages.wordPage[at] == page) {
+      final r = RRect.fromRectAndRadius(px(b.tap(at)).deflate(1), Radius.circular(6 * scale + 2));
+      canvas.drawRRect(r, multiply..color = l.guess ? c.markerSoft : c.marker);
+      if (l.guess) {
+        canvas.drawPath(
+            dashPath(Path()..addRRect(r.deflate(0.5)), dashArray: CircularIntervalList([4.0, 3.0])),
+            Paint()
+              ..color = c.markerLine
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LessonMarks old) => true; // the lesson's look changed (a new frame)
 }

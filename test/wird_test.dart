@@ -23,13 +23,14 @@ class _Planned extends Reminders {
   _Planned() : super.off();
 
   @override
-  Future<void> plan(List<DateTime> times, {required String title, required String body, required String channel}) async {
+  Future<void> plan(List<DateTime> times,
+      {required String title, required String body, required String channel, String kind = 'wird'}) async {
     this.times = times;
     this.body = body;
   }
 
   @override
-  Future<void> clear() async {
+  Future<void> clear({String kind = 'wird'}) async {
     times = null;
     clears++;
   }

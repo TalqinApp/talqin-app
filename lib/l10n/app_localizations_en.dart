@@ -2369,4 +2369,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signInOtherWay =>
       'This email already has a Talqin account another way (Google or GitHub): sign in with that.';
+
+  @override
+  String get howPlansTitle => 'How do memorization plans work?';
+
+  @override
+  String get howListen =>
+      'Listen to the reciter read the lesson\'s ayahs, as many times as you choose.';
+
+  @override
+  String get howRepeat =>
+      'Repeat the ayahs with the text showing; Talqin follows you word by word and counts your passes.';
+
+  @override
+  String get howRecite =>
+      'Recite from memory with the text hidden: each word shows as you say it, and you have three peeks if you forget.';
+
+  @override
+  String get howReviewTitle => 'Review';
+
+  @override
+  String get howReview =>
+      'Each lesson comes back for review after a day, then after 3, 7, 14 and 30 days, until it is firm in your memory.';
+
+  @override
+  String get howPointsTitle => 'Earn points';
+
+  @override
+  String get howPoints =>
+      'Every lesson and review earns points and badges, and Talqin can remind you of your lessons.';
+
+  @override
+  String get howPlansOk => 'Got it';
+
+  @override
+  String get planMushaf => 'Memorize from';
+
+  @override
+  String planPracticeNow(int listens, int repeats) {
+    return 'Listen $listens · Repeat $repeats';
+  }
+
+  @override
+  String get lessonRemind => 'Remind me of my lessons';
+
+  @override
+  String lessonRemindHelp(String time) {
+    return 'We remind you of your lessons every day at $time';
+  }
+
+  @override
+  String get lessonReminderTitle => 'Memorization lessons';
+
+  @override
+  String get lessonReminderBody => 'Time for today\'s lesson and reviews.';
+
+  @override
+  String get lessonChannel => 'Lesson reminders';
+
+  @override
+  String get openNotificationSettings => 'Open notification settings';
+
+  @override
+  String get openBatterySettings => 'Battery settings';
 }

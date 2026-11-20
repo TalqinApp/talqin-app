@@ -1,6 +1,8 @@
 // The memorization plans: the reader's level and badges, each plan with how far it has come, today's lesson, the
-// reviews due, and (a challenge) the days left; a new plan. For a signed-in reader (a guest is asked to sign in). On
-// the dashboard, PlanCard shows what is to do today.
+// reviews due, and (a challenge) the days left; with none yet, the ready plans at once; a reminder for the lessons; a
+// new plan; how the plans work (the top bar's "?"). For a signed-in reader (a guest is asked to sign in). On the
+// dashboard, PlanCard shows what is to do today.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,12 +13,14 @@ import '../../services.dart';
 import '../badges.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/sheet.dart';
 import '../widgets/stats_charts.dart';
 import '../../data/subscription.dart';
 import '../plan_ui.dart';
 import 'lesson_screen.dart';
 import 'new_plan_screen.dart' show PlanHeader;
-import 'ready_plans_screen.dart' show presetTitle;
+import 'ready_plans_screen.dart' show ReadyPlans, presetTitle;
+import 'wird_screen.dart' show RemindCard;
 import 'stats_screen.dart' show SignInFirst;
 
 /// A plan's name: a ready plan's, or its surahs'.
@@ -40,7 +44,13 @@ class PlansScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.plansTitle), actions: const [HomeButton()]),
+        appBar: AppBar(title: Text(t.plansTitle), actions: [
+          IconButton(
+              tooltip: t.howPlansTitle,
+              onPressed: () => showHowPlansWork(context),
+              icon: const Icon(Icons.help_outline_rounded)),
+          const HomeButton(),
+        ]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.plans, s.activity, s.library, s.subscription]),
           builder: (context, _) {
@@ -68,9 +78,21 @@ class PlansScreen extends StatelessWidget {
                         SectionLabel(planTitle(context, p)),
                         _PlanCard(plan: p, today: today),
                       ],
+                      // none yet: the ready plans at once (a tap starts one), in the Mushaf the reader reads
                       if (s.plans.plans.isEmpty) ...[
-                        const SizedBox(height: 16),
-                        Note(kind: NoteKind.info, child: Text(t.planStartHelp)),
+                        PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp),
+                        ReadyPlans(mushaf: s.mushafs.chosen.name),
+                      ] else ...[
+                        const SizedBox(height: 18),
+                        if (!kIsWeb) // a browser cannot remind
+                          RemindCard(
+                            listenable: s.settings,
+                            at: () => s.settings.lessonRemindAt,
+                            defaultAt: 8 * 60, // in the morning
+                            off: t.lessonRemind,
+                            on: t.lessonRemindHelp,
+                            set: (at) => s.settings.lessonRemindAt = at,
+                          ),
                       ],
                     ],
                   ),
@@ -335,4 +357,48 @@ class PlanCard extends StatelessWidget {
       },
     );
   }
+}
+
+/// How the plans work, step by step: listen, repeat, recite from memory, review; points and badges.
+Future<void> showHowPlansWork(BuildContext context) {
+  final t = AppLocalizations.of(context);
+  return showSheet<void>(
+    context,
+    builder: (context) {
+      final c = context.colors;
+      Widget step(IconData icon, String title, String text) => Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              TileIcon(icon),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                  const SizedBox(height: 2),
+                  Text(text, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
+                ]),
+              ),
+            ]),
+          );
+      return MoreBelow(
+        inSheet: true,
+        builder: (scroll) => SingleChildScrollView(
+          controller: scroll,
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(t.howPlansTitle,
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 18),
+            step(Icons.headphones_rounded, t.stepListen, t.howListen),
+            step(Icons.record_voice_over_rounded, t.stepRepeat, t.howRepeat),
+            step(Icons.visibility_off_rounded, t.stepRecite, t.howRecite),
+            step(Icons.replay_rounded, t.howReviewTitle, t.howReview),
+            step(Icons.emoji_events_rounded, t.howPointsTitle, t.howPoints),
+            const SizedBox(height: 4),
+            FilledButton(onPressed: () => Navigator.pop(context), child: Text(t.howPlansOk)),
+          ]),
+        ),
+      );
+    },
+  );
 }

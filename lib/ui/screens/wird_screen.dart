@@ -1,5 +1,6 @@
 // The daily wird: today's progress toward the goal, the last 7 days, the goal (minutes, pages or ayahs a day) and the
 // reminder. For a signed-in reader (a guest is asked to sign in). On the dashboard, WirdCard shows today's progress.
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -66,7 +67,18 @@ class WirdScreen extends StatelessWidget {
                 SectionLabel(g == null ? t.wirdPick : t.wirdGoal),
                 const _Goal(),
                 if (g != null) ...[
-                  if (!kIsWeb) ...[SectionLabel(t.wirdRemind), const _Reminder()], // a browser cannot remind
+                  if (!kIsWeb) ...[
+                    // a browser cannot remind
+                    SectionLabel(t.wirdRemind),
+                    RemindCard(
+                      listenable: s.wird,
+                      at: () => s.wird.remindAt,
+                      defaultAt: Wird.defaultRemindAt,
+                      off: t.wirdRemind,
+                      on: t.wirdRemindHelp,
+                      set: (at) => s.wird.remindAt = at,
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   Center(
                     child: TextButton.icon(
@@ -201,23 +213,53 @@ class _GoalState extends State<_Goal> {
   }
 }
 
-/// The reminder: on or off, and when.
-class _Reminder extends StatefulWidget {
-  const _Reminder();
+/// A reminder each day at a time (the wird's, the lessons'): a switch (on: the notifications asked for), its time, and
+/// when they do not come: the phone's own settings for the app's notifications, or for its work in the background.
+class RemindCard extends StatefulWidget {
+  final Listenable listenable; // told when the time changes
+  final int? Function() at; // minute of the day, or null: off
+  final int defaultAt; // turned on: this time
+  final String off; // the switch's line while off
+  final String Function(String time) on; // ...and on, with its time
+  final ValueChanged<int?> set;
+  const RemindCard(
+      {super.key,
+      required this.listenable,
+      required this.at,
+      required this.defaultAt,
+      required this.off,
+      required this.on,
+      required this.set});
 
   @override
-  State<_Reminder> createState() => _ReminderState();
+  State<RemindCard> createState() => _RemindCardState();
 }
 
-class _ReminderState extends State<_Reminder> {
+class _RemindCardState extends State<RemindCard> {
   late Future<bool> _allowed = context.talqin.reminders.allowed();
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    // back from the phone's settings: allowed now?
+    _life = AppLifecycleListener(onResume: () {
+      if (mounted) setState(() => _allowed = context.talqin.reminders.allowed());
+    });
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
 
   Future<void> _turn(bool on) async {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     if (!on) {
-      s.wird.remindAt = null;
+      widget.set(null);
       return;
     }
     final ok = await s.reminders.allow();
@@ -227,27 +269,23 @@ class _ReminderState extends State<_Reminder> {
       messenger.showSnackBar(SnackBar(content: Text(t.wirdRemindDenied)));
       return;
     }
-    s.wird.remindAt = s.wird.remindAt ?? Wird.defaultRemindAt;
+    widget.set(widget.at() ?? widget.defaultAt);
   }
 
   Future<void> _pickTime() async {
-    final s = context.talqin;
-    final at = s.wird.remindAt ?? Wird.defaultRemindAt;
+    final at = widget.at() ?? widget.defaultAt;
     final picked = await showTimePicker(context: context, initialTime: TimeOfDay(hour: at ~/ 60, minute: at % 60));
-    if (picked != null) s.wird.remindAt = picked.hour * 60 + picked.minute;
+    if (picked != null) widget.set(picked.hour * 60 + picked.minute);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final s = context.talqin;
-    // listened to here: this widget is const in its parent, so it is not built again with it
-    return ListenableBuilder(listenable: Listenable.merge([s.wird]), builder: (context, _) => _build(context));
-  }
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: widget.listenable, builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final at = context.talqin.wird.remindAt;
+    final at = widget.at();
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -260,7 +298,7 @@ class _ReminderState extends State<_Reminder> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(at == null ? t.wirdRemind : t.wirdRemindHelp(timeText(context, at)),
+            child: Text(at == null ? widget.off : widget.on(timeText(context, at)),
                 style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
           ),
           Switch(value: at != null, onChanged: _turn),
@@ -277,11 +315,26 @@ class _ReminderState extends State<_Reminder> {
             ),
           ]),
           const SizedBox(height: 10),
+          // not allowed: the app's notification settings; else, if they do not come: its work in the background
           FutureBuilder<bool>(
             future: _allowed,
             builder: (context, allowed) => allowed.data == false
-                ? Note(kind: NoteKind.danger, child: Text(t.wirdRemindDenied))
-                : Note(kind: NoteKind.info, child: Text(t.wirdBattery, style: const TextStyle(fontSize: 13))),
+                ? Note(
+                    kind: NoteKind.danger,
+                    action: TextButton.icon(
+                      onPressed: () => AppSettings.openAppSettings(type: AppSettingsType.notification),
+                      icon: const Icon(Icons.notifications_rounded, size: 18),
+                      label: Text(t.openNotificationSettings),
+                    ),
+                    child: Text(t.wirdRemindDenied))
+                : Note(
+                    kind: NoteKind.info,
+                    action: TextButton.icon(
+                      onPressed: () => AppSettings.openAppSettings(type: AppSettingsType.batteryOptimization),
+                      icon: const Icon(Icons.battery_saver_rounded, size: 18),
+                      label: Text(t.openBatterySettings),
+                    ),
+                    child: Text(t.wirdBattery, style: const TextStyle(fontSize: 13))),
           ),
         ],
       ]),

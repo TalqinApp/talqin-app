@@ -3889,6 +3889,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub): سجّل الدخول بها.'**
   String get signInOtherWay;
+
+  /// No description provided for @howPlansTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تعمل خطط الحفظ؟'**
+  String get howPlansTitle;
+
+  /// No description provided for @howListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى القارئ يتلو آيات الدرس، مرّات تختارها.'**
+  String get howListen;
+
+  /// No description provided for @howRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد الآيات والنص ظاهر، وتلقين يتابعك كلمة بكلمة ويعدّ مرّاتك.'**
+  String get howRepeat;
+
+  /// No description provided for @howRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع من حفظك والنص مخفي: تظهر كل كلمة حين تتلوها، ولك ثلاث نظرات إن نسيت.'**
+  String get howRecite;
+
+  /// No description provided for @howReviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع'**
+  String get howReviewTitle;
+
+  /// No description provided for @howReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، حتى يثبت في حفظك.'**
+  String get howReview;
+
+  /// No description provided for @howPointsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجمع النقاط'**
+  String get howPointsTitle;
+
+  /// No description provided for @howPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل درس ومراجعة يكسبك نقاطًا وأوسمة، ويذكّرك تلقين بدروسك إن شئت.'**
+  String get howPoints;
+
+  /// No description provided for @howPlansOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمت'**
+  String get howPlansOk;
+
+  /// No description provided for @planMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحفظ من'**
+  String get planMushaf;
+
+  /// No description provided for @planPracticeNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'استماع {listens} · ترديد {repeats}'**
+  String planPracticeNow(int listens, int repeats);
+
+  /// No description provided for @lessonRemind.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني بدروسي'**
+  String get lessonRemind;
+
+  /// No description provided for @lessonRemindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نذكّرك بدروسك كل يوم {time}'**
+  String lessonRemindHelp(String time);
+
+  /// No description provided for @lessonReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دروس الحفظ'**
+  String get lessonReminderTitle;
+
+  /// No description provided for @lessonReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان وقت درسك ومراجعاتك اليوم.'**
+  String get lessonReminderBody;
+
+  /// No description provided for @lessonChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الدروس'**
+  String get lessonChannel;
+
+  /// No description provided for @openNotificationSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات الإشعارات'**
+  String get openNotificationSettings;
+
+  /// No description provided for @openBatterySettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات البطارية'**
+  String get openBatterySettings;
 }
 
 class _AppLocalizationsDelegate

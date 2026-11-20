@@ -23,6 +23,8 @@ import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../badges.dart';
 import '../errors.dart';
+import '../../data/mushafs.dart';
+import '../mushaf/image_page.dart' show LessonImages;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../plan_ui.dart';
 import '../theme.dart';
@@ -73,6 +75,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   bool _done = false;
   bool _mine = false; // this page started the recitation (another page may have one going as this one closes)
   bool _full = false; // a tap on the page hid the bars: only the text (and the controls while listening or reciting)
+  WordBoxes? _boxes; // the plan's lessons in the page-image Mushaf: its words' boxes (null: the King Fahd text)
 
   Recitation get _r => s.recitation;
   bool get _reciting => _mine && _r.busy;
@@ -107,6 +110,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _r.addListener(_onRecitation);
     _player.addListener(_redraw);
     _player.word.addListener(_redraw); // the word the reciter reads
+    if (maarifahOn && _plan!.mushaf == MushafKind.maarifah.name) {
+      s.mushafs.loadBoxes().then((b) {
+        if (mounted && b != null) setState(() => _boxes = b);
+      });
+    }
   }
 
   @override
@@ -475,20 +483,38 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                           final at = step == _Step.listen
                               ? (_player.now?.$1 == l.sura ? _player.word.value : null)
                               : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
+                          final marker = at != null && at >= _first && at <= _last ? at : null;
+                          final guess = step != _Step.listen && m.next != null;
+                          void Function(int)? peek = step == _Step.recite
+                              ? (w) {
+                                  if (_peeked.length >= maxPeeks) return _peekLimit();
+                                  setState(() => _peeked.add(w));
+                                  if (s.settings.haptics) buzz(Buzz.light);
+                                }
+                              : null;
+                          final onWord = step == _Step.recite ? _onWord : null;
+                          // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
+                          final boxes = _boxes;
+                          if (boxes != null) {
+                            return LessonImages(
+                                index: index,
+                                boxes: boxes,
+                                first: _first,
+                                last: _last,
+                                look: look,
+                                marker: marker,
+                                guess: guess,
+                                onTap: peek,
+                                onWord: onWord);
+                          }
                           return LessonText(
                             index: index,
                             lesson: l,
                             look: look,
-                            marker: at != null && at >= _first && at <= _last ? at : null,
-                            guess: step != _Step.listen && m.next != null,
-                            onTap: step == _Step.recite
-                                ? (w) {
-                                    if (_peeked.length >= maxPeeks) return _peekLimit();
-                                    setState(() => _peeked.add(w));
-                                    if (s.settings.haptics) buzz(Buzz.light);
-                                  }
-                                : null,
-                            onWord: step == _Step.recite ? _onWord : null,
+                            marker: marker,
+                            guess: guess,
+                            onTap: peek,
+                            onWord: onWord,
                           );
                         },
                       ),

@@ -80,6 +80,7 @@ class Plan {
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
   final Map<int, (int, String)> reviews; // lesson -> (the next review's stage in reviewDays, its day)
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each
+  final String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text) or 'maarifah' (page images)
   int listened = 0, repeated = 0; // the current lesson's steps so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
   late final List<Lesson> lessons = [
@@ -101,6 +102,7 @@ class Plan {
     Map<int, (String, int)>? done,
     Map<int, (int, String)>? reviews,
     this.kept = const [],
+    this.mushaf = 'font',
   })  : done = done ?? {},
         reviews = reviews ?? {};
 
@@ -141,6 +143,7 @@ class Plan {
         'done': {for (final e in done.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2]},
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
+        'mushaf': mushaf,
         'listened': listened,
         'repeated': repeated,
         'updated': updated,
@@ -163,6 +166,7 @@ class Plan {
           for (final e in (j['reviews'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as String)
         },
         kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
+        mushaf: j['mushaf'] as String? ?? 'font',
       )
         ..listened = j['listened'] as int? ?? 0
         ..repeated = j['repeated'] as int? ?? 0
@@ -308,6 +312,7 @@ class Plans extends ChangeNotifier {
     int listens = 3,
     int repeats = 5,
     int? days,
+    String mushaf = 'font',
     DateTime? now,
   }) async {
     if (_uid == null || parts.isEmpty) return null;
@@ -325,6 +330,7 @@ class Plans extends ChangeNotifier {
       repeats: repeats,
       started: today,
       deadline: days != null ? addDays(today, days - 1) : null,
+      mushaf: mushaf,
     )..updated = _now();
     _plans = [..._plans, p];
     await _save();
@@ -334,8 +340,8 @@ class Plans extends ChangeNotifier {
   static int _now() => DateTime.now().millisecondsSinceEpoch;
 
   /// Plan [p] changed: how many times to listen and repeat, its pace ([perDay] ayahs a lesson, or the ayahs left in
-  /// [days] from today), and its ayahs ([parts]) while no lesson is done. The lessons done (up to the last) stay as
-  /// they were, with their reviews; the new pace counts from the next lesson.
+  /// [days] from today), its ayahs ([parts]) while no lesson is done, and its Mushaf. The lessons done (up to the
+  /// last) stay as they were, with their reviews; the new pace counts from the next lesson.
   Future<Plan?> edit(
     Plan p, {
     List<Part>? parts,
@@ -343,6 +349,7 @@ class Plans extends ChangeNotifier {
     int? days,
     required int listens,
     required int repeats,
+    String? mushaf,
     DateTime? now,
   }) async {
     final i = _plans.indexWhere((x) => x.id == p.id);
@@ -365,6 +372,7 @@ class Plans extends ChangeNotifier {
       done: p.done,
       reviews: p.reviews,
       kept: kept,
+      mushaf: mushaf ?? p.mushaf,
     );
     // the lesson being learned is another now: its steps start again
     final (was, will) = (p.current, q.current);

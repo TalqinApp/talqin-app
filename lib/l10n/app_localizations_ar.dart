@@ -2381,4 +2381,66 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get signInOtherWay =>
       'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub): سجّل الدخول بها.';
+
+  @override
+  String get howPlansTitle => 'كيف تعمل خطط الحفظ؟';
+
+  @override
+  String get howListen => 'استمع إلى القارئ يتلو آيات الدرس، مرّات تختارها.';
+
+  @override
+  String get howRepeat =>
+      'ردّد الآيات والنص ظاهر، وتلقين يتابعك كلمة بكلمة ويعدّ مرّاتك.';
+
+  @override
+  String get howRecite =>
+      'سمّع من حفظك والنص مخفي: تظهر كل كلمة حين تتلوها، ولك ثلاث نظرات إن نسيت.';
+
+  @override
+  String get howReviewTitle => 'راجع';
+
+  @override
+  String get howReview =>
+      'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، حتى يثبت في حفظك.';
+
+  @override
+  String get howPointsTitle => 'اجمع النقاط';
+
+  @override
+  String get howPoints =>
+      'كل درس ومراجعة يكسبك نقاطًا وأوسمة، ويذكّرك تلقين بدروسك إن شئت.';
+
+  @override
+  String get howPlansOk => 'فهمت';
+
+  @override
+  String get planMushaf => 'تحفظ من';
+
+  @override
+  String planPracticeNow(int listens, int repeats) {
+    return 'استماع $listens · ترديد $repeats';
+  }
+
+  @override
+  String get lessonRemind => 'ذكّرني بدروسي';
+
+  @override
+  String lessonRemindHelp(String time) {
+    return 'نذكّرك بدروسك كل يوم $time';
+  }
+
+  @override
+  String get lessonReminderTitle => 'دروس الحفظ';
+
+  @override
+  String get lessonReminderBody => 'حان وقت درسك ومراجعاتك اليوم.';
+
+  @override
+  String get lessonChannel => 'تذكير الدروس';
+
+  @override
+  String get openNotificationSettings => 'افتح إعدادات الإشعارات';
+
+  @override
+  String get openBatterySettings => 'إعدادات البطارية';
 }

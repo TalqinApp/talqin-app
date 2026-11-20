@@ -22,7 +22,6 @@ import 'ui/screens/licenses_screen.dart';
 import 'ui/screens/mistakes_screen.dart';
 import 'ui/screens/lesson_screen.dart';
 import 'ui/screens/new_plan_screen.dart';
-import 'ui/screens/ready_plans_screen.dart';
 import 'ui/screens/plans_screen.dart';
 import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
@@ -132,9 +131,7 @@ final router = GoRouter(
         GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
         GoRoute(path: 'plans', pageBuilder: (_, s) => _page(s, const PlansScreen()), routes: [
-          GoRoute(path: 'new', pageBuilder: (_, s) => _page(s, const NewPlanScreen()), routes: [
-            GoRoute(path: 'ready', pageBuilder: (_, s) => _page(s, ReadyPlansScreen(practice: s.extra as (int, int)?))),
-          ]),
+          GoRoute(path: 'new', pageBuilder: (_, s) => _page(s, const NewPlanScreen())), // the ready plans on top
           GoRoute(path: ':id/edit', pageBuilder: (_, s) => _page(s, NewPlanScreen(planId: s.pathParameters['id']!))),
           GoRoute(
               path: ':id/lesson',
@@ -197,15 +194,15 @@ class _TalqinAppState extends State<TalqinApp> {
     // the app off the screen and back: the whole Mushaf's download waits, then goes on
     final images = widget.services.mushafs.images;
     _life = AppLifecycleListener(onHide: images.appHidden, onShow: images.appShown);
-    // a wird reminder tapped: the Quran page, where the reader stopped
+    // a reminder tapped: the lessons' to the plans, the wird's to the Quran page, where the reader stopped
     // signed in or out: the router looks again (an account is asked for, or the steps are done)
     widget.services.account.addListener(router.refresh);
     final reminders = widget.services.reminders;
-    reminders.onOpen = () {
-      final settings = widget.services.settings;
-      router.go(quranAddress(word: settings.lastWord));
+    reminders.onOpen = (kind) {
+      if (kind == 'lessons') return router.go('/plans');
+      router.go(quranAddress(word: widget.services.settings.lastWord));
     };
-    if (reminders.openedByReminder) reminders.onOpen!();
+    if (reminders.openedByReminder) reminders.onOpen!(reminders.openedBy);
   }
 
   @override

@@ -4,8 +4,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/mushafs.dart';
@@ -13,6 +15,7 @@ import 'package:talqin/data/settings.dart';
 import 'package:talqin/ui/mushaf/image_page.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/theme.dart';
+import 'package:talqin/ui/widgets/lesson_text.dart' show WordLook;
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 void main() {
@@ -190,5 +193,66 @@ void main() {
       await tester.tapAt(at(tester, second.left, second.center.dy)); // its "+"
       expect(calls, ['extra ${w + 1}']);
     });
+  });
+
+  testWidgets('a lesson on the page images: its lines only, each word as the step wants it, taps to its words',
+      (tester) async {
+    final w1 = index.firstWord(112, 1)!, last = index.startWord(113, 1)! - 1; // Al-Ikhlas, on page 604
+    final bytes = File(maarifahSample).readAsBytesSync();
+    final calls = <String>[];
+    final shot = GlobalKey();
+    await tester.runAsync(() => precacheImage(MemoryImage(bytes), tester.binding.rootElement!));
+    await tester.pumpWidget(MaterialApp(
+      theme: talqinTheme(Brightness.light),
+      home: Scaffold(
+        body: RepaintBoundary(
+          key: shot,
+          child: SingleChildScrollView(
+            child: LessonImages(
+              index: index,
+              boxes: boxes,
+              first: w1,
+              last: last,
+              // the step's look: the second ayah hidden, a word of the third peeked at, one of the fourth judged
+              look: (w) => q.ayah[w] == 2
+                  ? WordLook.hidden
+                  : w == index.firstWord(112, 3)!
+                      ? WordLook.peeked
+                      : w == last
+                          ? WordLook.tashkeel
+                          : WordLook.plain,
+              marker: w1 + 1,
+              onTap: (w) => calls.add('peek $w'),
+              onWord: (w) => calls.add('word $w'),
+              image: (context, page) => Image.memory(bytes, fit: BoxFit.fill),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final strip = tester.getRect(find.byType(LessonImages));
+    final scale = strip.width / boxes.width;
+    expect(strip.height, lessThan(boxes.height * scale * 0.6), reason: 'only the lesson\'s lines, not the whole page');
+    // a word's place on the screen: the strip starts at the lesson's first line (14 pixels above it)
+    var top = double.infinity;
+    for (var w = w1; w <= last; w++) {
+      top = top < boxes.tap(w).top ? top : boxes.tap(w).top;
+      top = top < boxes.ink(w).top ? top : boxes.ink(w).top;
+    }
+    Offset at(int w) => strip.topLeft + (boxes.tap(w).center - Offset(0, top - 14)) * scale;
+    await tester.tapAt(at(w1)); // shown: its verdict
+    await tester.tapAt(at(index.firstWord(112, 2)!)); // hidden: a peek
+    expect(calls, ['word $w1', 'peek ${index.firstWord(112, 2)!}']);
+    final dir = Platform.environment['TALQIN_SHOTS'];
+    if (dir != null) {
+      await tester.runAsync(() async {
+        final ro = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await ro.toImage(pixelRatio: 2);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$dir/lesson_images.png').writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    }
   });
 }

@@ -60,6 +60,10 @@ class Settings extends ChangeNotifier {
   bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);
 
+  /// The lessons' reminder: minute of the day (on the phone's clock), or null for none (lesson_reminders.dart).
+  int? get lessonRemindAt => _p.getInt('lessonRemindAt');
+  set lessonRemindAt(int? v) => v == null ? _p.remove('lessonRemindAt') : _set('lessonRemindAt', v);
+
   /// A box around the ayah being recited (or to recite from) on the Quran page; off: only the word lit.
   bool get ayahBoxes => _p.getBool('ayahBoxes') ?? true;
   set ayahBoxes(bool v) => _set('ayahBoxes', v);

@@ -1,6 +1,7 @@
-// The wird reminders: notifications the phone shows by itself at the times planned (flutter_local_notifications; no
-// server). A tap opens the app on the Quran page where the reader stopped. The times are kept as instants (UTC), each
-// worked out from the reader's own clock (wird.dart), so no time zone database is needed.
+// The reminders, the wird's and the lessons': notifications the phone shows by itself at the times planned
+// (flutter_local_notifications; no server), each kind on its own (its own numbers, channel, and what a tap opens: the
+// Quran page where the reader stopped, or their plans). The times are kept as instants (UTC), each worked out from the
+// reader's own clock (wird.dart, lesson_reminders.dart), so no time zone database is needed.
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
@@ -10,8 +11,9 @@ import 'package:timezone/timezone.dart' as tz;
 class Reminders {
   final FlutterLocalNotificationsPlugin? _plugin; // null: the tests (no phone)
   bool _ready = false;
-  VoidCallback? onOpen; // a reminder was tapped while the app was running
-  bool openedByReminder = false; // the app was started by a tap on a reminder
+  void Function(String? kind)? onOpen; // a reminder was tapped while the app was running ('wird', 'lessons')
+  bool openedByReminder = false; // the app was started by a tap on a reminder...
+  String? openedBy; // ...of this kind
 
   Reminders() : _plugin = FlutterLocalNotificationsPlugin();
 
@@ -29,11 +31,13 @@ class Reminders {
           iOS: DarwinInitializationSettings(
               requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
         ),
-        onDidReceiveNotificationResponse: (_) => onOpen?.call(),
+        onDidReceiveNotificationResponse: (r) => onOpen?.call(r.payload),
       );
-      openedByReminder = (await p.getNotificationAppLaunchDetails())?.didNotificationLaunchApp ?? false;
+      final launch = await p.getNotificationAppLaunchDetails();
+      openedByReminder = launch?.didNotificationLaunchApp ?? false;
+      openedBy = launch?.notificationResponse?.payload;
       _ready = true;
-      if (openedByReminder) onOpen?.call();
+      if (openedByReminder) onOpen?.call(openedBy);
     } on Object catch (e) {
       debugPrint('reminders: $e');
     }
@@ -64,27 +68,32 @@ class Reminders {
     }
   }
 
-  /// From now on, a reminder at each of [times] and no other ([channel]: their name in the phone's settings).
-  Future<void> plan(List<DateTime> times, {required String title, required String body, required String channel}) async {
+  /// Each kind's numbers: the wird's from 1, the lessons' from 101 (a kind is planned again without the other).
+  static int _base(String kind) => kind == 'lessons' ? 101 : 1;
+
+  /// From now on, a reminder of [kind] at each of [times] and no other of it ([channel]: their name in the phone's
+  /// settings).
+  Future<void> plan(List<DateTime> times,
+      {required String title, required String body, required String channel, String kind = 'wird'}) async {
     final p = _plugin;
     if (p == null || !_ready) return;
     try {
-      await p.cancelAll();
+      await _cancel(p, kind);
       final details = NotificationDetails(
-        android: AndroidNotificationDetails('wird', channel,
+        android: AndroidNotificationDetails(kind, channel,
             icon: 'ic_notification', color: const Color(0xFF047857), category: AndroidNotificationCategory.reminder),
         iOS: const DarwinNotificationDetails(),
       );
-      for (var i = 0; i < times.length; i++) {
+      for (var i = 0; i < times.length && i < 100; i++) {
         await p.zonedSchedule(
-          id: i + 1,
+          id: _base(kind) + i,
           scheduledDate: tz.TZDateTime.from(times[i], tz.UTC),
           notificationDetails: details,
           // a few minutes late at most, and no special permission for exact alarms
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           title: title,
           body: body,
-          payload: 'wird',
+          payload: kind,
         );
       }
     } on Object catch (e) {
@@ -92,13 +101,20 @@ class Reminders {
     }
   }
 
-  /// No more reminders (and the one showing, if any, goes).
-  Future<void> clear() async {
+  /// No more reminders of [kind] (and the one showing, if any, goes).
+  Future<void> clear({String kind = 'wird'}) async {
     if (_plugin == null || !_ready) return;
     try {
-      await _plugin.cancelAll();
+      await _cancel(_plugin, kind);
     } on Object catch (e) {
       debugPrint('reminders: $e');
+    }
+  }
+
+  static Future<void> _cancel(FlutterLocalNotificationsPlugin p, String kind) async {
+    final base = _base(kind);
+    for (var id = base; id < base + 100; id++) {
+      await p.cancel(id: id);
     }
   }
 }

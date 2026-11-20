@@ -342,24 +342,39 @@ class Mushafs extends ChangeNotifier {
     _apply();
   }
 
+  /// The page-image Mushaf's boxes, read now if they were not (a plan's lessons learned in it, whatever Mushaf the
+  /// Quran page shows); null when it is not offered, or they do not fit the text.
+  Future<WordBoxes?> loadBoxes() async {
+    final index = library.index;
+    if (!maarifahOn || index == null) return null;
+    await _read(index);
+    return boxes;
+  }
+
+  Future<void> _read(QuranIndex index) async {
+    while (_loading) {
+      await Future<void>.delayed(const Duration(milliseconds: 50)); // read once, by whoever asked first
+    }
+    if (_boxesOf == index) return;
+    _loading = true;
+    try {
+      if (!kIsWeb) await images.ready();
+      final b = WordBoxes.parse(await rootBundle.load(maarifahBoxes), index);
+      if (b == null) debugPrint('mushaf: the page-image Mushaf\'s boxes do not fit this text');
+      _boxes = b;
+    } on Object catch (e) {
+      debugPrint('mushaf: $e');
+      _boxes = null;
+    } finally {
+      _boxesOf = index; // tried for this text (not again at every change of a setting)
+      _loading = false;
+    }
+  }
+
   Future<void> _apply() async {
     final index = library.index;
     if (index == null) return;
-    if (chosen == MushafKind.maarifah && _boxesOf != index && !_loading) {
-      _loading = true;
-      try {
-        if (!kIsWeb) await images.ready();
-        final b = WordBoxes.parse(await rootBundle.load(maarifahBoxes), index);
-        if (b == null) debugPrint('mushaf: the page-image Mushaf\'s boxes do not fit this text');
-        _boxes = b;
-      } on Object catch (e) {
-        debugPrint('mushaf: $e');
-        _boxes = null;
-      } finally {
-        _boxesOf = index; // tried for this text (not again at every change of a setting)
-        _loading = false;
-      }
-    }
+    if (chosen == MushafKind.maarifah) await _read(index);
     final pages = current == MushafKind.maarifah ? boxes!.pages : null;
     if (index.pages != (pages ?? index.fontPages)) {
       index.usePages(pages);

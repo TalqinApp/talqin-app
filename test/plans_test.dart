@@ -166,4 +166,20 @@ void main() {
     await again.ready;
     expect(again.byId(p.id)!.repeated, 5);
   });
+
+  test('a plan\'s Mushaf: kept, read back (the King Fahd text for a plan kept before it had one), changed', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final p = (await plans.add(preset: 'own', parts: const [Part(67, 1, 30)], perDay: 5, reciter: 'r', mushaf: 'maarifah'))!;
+    final again = Plans(account, dir: dir);
+    await again.ready;
+    expect(again.byId(p.id)!.mushaf, 'maarifah');
+    expect(Plan.fromJson(p.toJson()..remove('mushaf')).mushaf, 'font');
+    final q = (await plans.edit(p, perDay: 5, listens: 3, repeats: 5, mushaf: 'font'))!;
+    expect(q.mushaf, 'font');
+    expect((await plans.edit(q, perDay: 4, listens: 3, repeats: 5))!.mushaf, 'font'); // kept when not changed
+  });
 }
