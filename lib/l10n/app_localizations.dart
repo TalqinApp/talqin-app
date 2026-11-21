@@ -4040,18 +4040,6 @@ abstract class AppLocalizations {
   /// **'في التطبيق'**
   String get tafsirInApp;
 
-  /// No description provided for @tafsirJoined.
-  ///
-  /// In ar, this message translates to:
-  /// **'هذه الآية آيتان في عدّ حفص، وهذا تفسيرهما.'**
-  String get tafsirJoined;
-
-  /// No description provided for @tafsirSplit.
-  ///
-  /// In ar, this message translates to:
-  /// **'هذه الآية جزء من آية أطول في عدّ حفص، وهذا تفسير الآية كاملة.'**
-  String get tafsirSplit;
-
   /// No description provided for @tafsirOffline.
   ///
   /// In ar, this message translates to:
@@ -4073,7 +4061,7 @@ abstract class AppLocalizations {
   /// No description provided for @tafsirSource.
   ///
   /// In ar, this message translates to:
-  /// **'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)، برخصة CC BY 4.0'**
+  /// **'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)'**
   String get tafsirSource;
 }
 

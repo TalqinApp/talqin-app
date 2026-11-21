@@ -32,6 +32,7 @@ import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/screens/mistakes_screen.dart';
@@ -291,7 +292,22 @@ void main() {
       }
       await take('01m_tafsir_$tag');
       expect(find.textContaining('بالغيب الذي لا تدركه', findRichText: true), findsOneWidget);
-      await tester.tapAt(const Offset(20, 20));
+      // closed by its own button; then Ayat al-Kursi's first part: both Warsh ayahs shown (one Hafs ayah), each numbered
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(TafsirSheet), findsNothing);
+      showTafsir(tester.element(find.byType(MushafPage).first), index: index, sura: 2, ayah: 253);
+      for (var i = 0; i < 40 && find.byType(LoadingDot).evaluate().isNotEmpty || i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await take('01n_tafsir_two_ayahs_$tag');
+      for (final a in [253, 254]) {
+        expect(find.textContaining(index.q.markers['2:$a']!, findRichText: true), findsOneWidget);
+      }
+      await tester.tap(find.byIcon(Icons.close_rounded));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the sheet sliding down, then gone
       }

@@ -688,10 +688,8 @@
   "tafsirAction": "Tafsir of the ayah",
   "tafsirTitle": "Tafsir",
   "tafsirInApp": "in the app",
-  "tafsirJoined": "In the Hafs count this is two ayahs: here is the tafsir of both.",
-  "tafsirSplit": "In the Hafs count this is part of a longer ayah: here is the tafsir of the whole ayah.",
   "tafsirOffline": "This tafsir downloads the first time you read it, and that could not be done now.",
   "tafsirUseMuyassar": "Read al-Muyassar (no internet needed)",
   "tafsirNotes": "Notes",
-  "tafsirSource": "Source: Tafsir Center for Quranic Studies (tafsir.net), CC BY 4.0"
+  "tafsirSource": "Source: Tafsir Center for Quranic Studies (tafsir.net)"
 }

@@ -1,5 +1,6 @@
-// An ayah's tafsir (from the ayah's sheet): the ayah, the tafsir chosen from a list (kept for the next time), the ayahs
-// before and after. A tafsir other than al-Muyassar is downloaded a surah at a time, the first time.
+// An ayah's tafsir (from the ayah's sheet), the whole screen's height: the ayah (with the one that is the same Hafs ayah
+// as it, each with its number), the tafsir chosen from a list (kept for the next time), the ayahs before and after. A
+// tafsir other than al-Muyassar is downloaded a surah at a time, the first time.
 import 'package:flutter/material.dart';
 
 import '../data/library.dart';
@@ -27,25 +28,32 @@ typedef _Shown = ({HafsAyahs hafs, List<TafsirPart> parts});
 
 class _TafsirSheetState extends State<TafsirSheet> {
   late final s = context.talqin;
-  late int _sura = widget.sura, _ayah = widget.ayah;
-  late Future<_Shown> _shown = _load();
+  late int _sura = widget.sura;
+  late int _lo = widget.ayah, _hi = widget.ayah; // the ayahs shown (two when they are one Hafs ayah)
+  late Future<_Shown> _shown = _load(widget.ayah);
   final _scroll = ScrollController();
 
   QuranIndex get index => widget.index;
 
-  Future<_Shown> _load() async {
-    final hafs = await s.tafsirs.hafsOf(s.library.riwayah, _sura, _ayah, count: index.ayahCount(_sura));
+  Future<_Shown> _load(int ayah) async {
+    final hafs = await s.tafsirs.hafsOf(s.library.riwayah, _sura, ayah, count: index.ayahCount(_sura));
+    if (mounted) {
+      setState(() {
+        _lo = hafs.warsh.first;
+        _hi = hafs.warsh.last;
+      });
+    }
     return (hafs: hafs, parts: await s.tafsirs.explain(s.settings.tafsir, hafs.sura, hafs.ayahs));
   }
 
-  void _reload() {
-    setState(() => _shown = _load());
+  void _reload(int ayah) {
+    setState(() => _shown = _load(ayah));
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  /// The ayah before or after (the surah's basmala counts as its ayah 0 when it has one).
+  /// The ayah before the ones shown, or after them (the surah's basmala counts as its ayah 0 when it has one).
   (int, int)? _step(int by) {
-    var sura = _sura, ayah = _ayah + by;
+    var sura = _sura, ayah = by < 0 ? _lo - 1 : _hi + 1;
     final first = index.firstWord(sura, 0) != null ? 0 : 1;
     if (ayah < first) {
       if (sura == 1) return null;
@@ -63,8 +71,8 @@ class _TafsirSheetState extends State<TafsirSheet> {
     final to = _step(by);
     if (to == null) return;
     _sura = to.$1;
-    _ayah = to.$2;
-    _reload();
+    _lo = _hi = to.$2;
+    _reload(to.$2);
   }
 
   @override
@@ -79,106 +87,140 @@ class _TafsirSheetState extends State<TafsirSheet> {
     final c = context.colors;
     final lang = Localizations.localeOf(context).languageCode;
     final q = index.q;
-    final words = ReciterPlayer.wordsOf(index, _sura, _ayah);
     final book = tafsirOf(s.settings.tafsir);
-    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // the ayah's name, the ayahs before and after beside it
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(children: [
-          IconButton(
-              tooltip: t.ayahBefore,
-              onPressed: _step(-1) == null ? null : () => _go(-1),
-              icon: const Icon(Icons.chevron_left_rounded)),
-          Expanded(
-            child: Text('${t.surahName(context.surahName(_sura))} · ${_ayah == 0 ? t.basmala : t.ayahN(_ayah)}',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
-          ),
-          IconButton(
-              tooltip: t.ayahAfter,
-              onPressed: _step(1) == null ? null : () => _go(1),
-              icon: const Icon(Icons.chevron_right_rounded)),
-        ]),
-      ),
-      // the tafsir, from a list
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
-        child: DropdownButtonFormField<String>(
-          key: ValueKey(book.id), // changed from outside (al-Muyassar, no internet): shown
-          initialValue: book.id,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: t.tafsirTitle,
-            prefixIcon: Icon(Icons.menu_book_rounded, color: c.primary),
-          ),
-          selectedItemBuilder: (context) => [
-            for (final b in tafsirBooks) Text(b.nameIn(lang), overflow: TextOverflow.ellipsis),
-          ],
-          items: [
-            for (final b in tafsirBooks)
-              DropdownMenuItem(
-                value: b.id,
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(b.nameIn(lang), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(b.inApp ? '${b.byIn(lang)} · ${t.tafsirInApp}' : b.byIn(lang),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: c.soft)),
-                ]),
-              ),
-          ],
-          onChanged: (id) {
-            if (id == null || id == s.settings.tafsir) return;
-            s.settings.tafsir = id;
-            _reload();
-          },
-        ),
-      ),
-      Flexible(
-        child: MoreBelow(
-          inSheet: true,
-          controller: _scroll,
-          builder: (scroll) => SingleChildScrollView(
-            controller: scroll,
-            padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + MediaQuery.paddingOf(context).bottom),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // the ayah itself
-              Container(
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(16)),
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: Text([for (final w in words) q.text[w]].join(' '),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontFamily: quranFont, fontSize: 23, height: 1.9, color: c.quranText)),
+    final quran = TextStyle(fontFamily: quranFont, fontSize: 23, height: 1.9, color: c.quranText);
+    return SizedBox(
+      height: double.infinity, // the whole screen
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // close; the ayahs' name between the ayahs before and after
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(children: [
+            IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close_rounded)),
+            Expanded(
+              child: Row(children: [
+                IconButton(
+                    tooltip: t.ayahBefore,
+                    onPressed: _step(-1) == null ? null : () => _go(-1),
+                    icon: const Icon(Icons.chevron_left_rounded)),
+                // two ayahs: the surah's name alone (no room for «surah»), smaller if still too long
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                        _lo != _hi
+                            ? '${context.surahName(_sura)} · ${t.ayahRange(_lo, _hi)}'
+                            : '${t.surahName(context.surahName(_sura))} · ${_lo == 0 ? t.basmala : t.ayahN(_lo)}',
+                        maxLines: 1,
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              FutureBuilder<_Shown>(
-                future: _shown,
-                builder: (context, got) {
-                  if (got.hasError) {
-                    return _Offline(
-                        onRetry: _reload,
-                        onMuyassar: book.inApp
-                            ? null
-                            : () {
-                                s.settings.tafsir = 'muyassar';
-                                _reload();
-                              });
-                  }
-                  final shown = got.data;
-                  if (shown == null) {
-                    return const Padding(padding: EdgeInsets.all(28), child: Center(child: LoadingDot()));
-                  }
-                  return _Text(book: book, shown: shown, lang: lang);
-                },
-              ),
-            ]),
+                IconButton(
+                    tooltip: t.ayahAfter,
+                    onPressed: _step(1) == null ? null : () => _go(1),
+                    icon: const Icon(Icons.chevron_right_rounded)),
+              ]),
+            ),
+            const SizedBox(width: 48), // as wide as close: the name in the middle
+          ]),
+        ),
+        // the tafsir, from a list (small)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 2, 20, 2),
+          child: DropdownButtonFormField<String>(
+            key: ValueKey(book.id), // changed from outside (al-Muyassar, no internet): shown
+            initialValue: book.id,
+            isExpanded: true,
+            isDense: true,
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsetsDirectional.fromSTEB(4, 10, 10, 10),
+              prefixIcon: Icon(Icons.menu_book_rounded, color: c.primary, size: 20),
+              prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 36),
+            ),
+            selectedItemBuilder: (context) => [
+              for (final b in tafsirBooks)
+                Text(b.nameIn(lang),
+                    overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+            ],
+            items: [
+              for (final b in tafsirBooks)
+                DropdownMenuItem(
+                  value: b.id,
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(b.nameIn(lang), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(b.inApp ? '${b.byIn(lang)} · ${t.tafsirInApp}' : b.byIn(lang),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: c.soft)),
+                  ]),
+                ),
+            ],
+            onChanged: (id) {
+              if (id == null || id == s.settings.tafsir) return;
+              s.settings.tafsir = id;
+              _reload(_lo);
+            },
           ),
         ),
-      ),
-    ]);
+        Expanded(
+          child: MoreBelow(
+            inSheet: true,
+            controller: _scroll,
+            builder: (scroll) => SingleChildScrollView(
+              controller: scroll,
+              padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + MediaQuery.paddingOf(context).bottom),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                // the ayahs themselves, each with its number
+                Container(
+                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+                  decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(16)),
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Text.rich(
+                      TextSpan(children: [
+                        for (var a = _lo; a <= _hi; a++) ...[
+                          if (a > _lo) const TextSpan(text: ' '),
+                          TextSpan(text: [for (final w in ReciterPlayer.wordsOf(index, _sura, a)) q.text[w]].join(' ')),
+                          if (a > 0 && q.markers['$_sura:$a'] != null)
+                            TextSpan(text: ' ${q.markers['$_sura:$a']}', style: TextStyle(color: c.ayahMark)),
+                        ],
+                      ]),
+                      textAlign: TextAlign.center,
+                      style: quran,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FutureBuilder<_Shown>(
+                  future: _shown,
+                  builder: (context, got) {
+                    if (got.hasError) {
+                      return _Offline(
+                          onRetry: () => _reload(_lo),
+                          onMuyassar: book.inApp
+                              ? null
+                              : () {
+                                  s.settings.tafsir = 'muyassar';
+                                  _reload(_lo);
+                                });
+                    }
+                    final shown = got.data;
+                    if (shown == null) {
+                      return const Padding(padding: EdgeInsets.all(28), child: Center(child: LoadingDot()));
+                    }
+                    return _Text(book: book, shown: shown, lang: lang);
+                  },
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
   }
 }
 
@@ -193,7 +235,6 @@ class _Text extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final hafs = shown.hafs;
     final notes = <String>[];
     final spans = <InlineSpan>[];
     for (final (i, p) in shown.parts.indexed) {
@@ -204,41 +245,40 @@ class _Text extends StatelessWidget {
         spans.add(switch (b) {
           Plain(:final text) => TextSpan(text: text),
           QuranQuote(:final text) => TextSpan(text: text, style: TextStyle(color: c.primaryText, fontWeight: FontWeight.w700)),
-          NoteMark(:final n) => TextSpan(text: ' ($n)', style: TextStyle(fontSize: 11.5, color: c.soft)),
+          NoteMark(:final n) => TextSpan(text: ' ($n)', style: TextStyle(fontSize: 13, color: c.soft)),
         });
       }
     }
     final dir = book.english ? TextDirection.ltr : TextDirection.rtl;
     return SelectionArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // more than this ayah explained: why (the tafsirs count the ayahs as Hafs does)
-        if (hafs.ayahs.length > 1 || hafs.split)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Note(kind: NoteKind.info, child: Text(hafs.split ? t.tafsirSplit : t.tafsirJoined)),
-          ),
         Directionality(
           textDirection: dir,
           child: Text.rich(TextSpan(children: spans),
-              textAlign: TextAlign.start, style: TextStyle(fontSize: 16, height: 1.9, color: c.text)),
+              textAlign: TextAlign.start, style: TextStyle(fontSize: 19, height: 1.85, color: c.text)),
         ),
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 14),
           Divider(color: c.line),
-          Text(t.tafsirNotes, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.soft)),
+          Text(t.tafsirNotes, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.soft)),
           const SizedBox(height: 4),
           for (final (i, n) in notes.indexed)
             Directionality(
               textDirection: dir,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text('(${i + 1}) $n', style: TextStyle(fontSize: 12.5, height: 1.7, color: c.soft)),
+                child: Text('(${i + 1}) $n', style: TextStyle(fontSize: 14.5, height: 1.7, color: c.soft)),
               ),
             ),
         ],
-        const SizedBox(height: 16),
-        Text('${book.nameIn(lang)}: ${book.byIn(lang)}\n${t.tafsirSource}',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, height: 1.6, color: c.faint)),
+        const SizedBox(height: 18),
+        // the tafsir and where it comes from (its license: on the licenses page)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(color: c.cardHigh, borderRadius: BorderRadius.circular(14)),
+          child: Text('${book.nameIn(lang)}: ${book.byIn(lang)}\n${t.tafsirSource}',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.6, color: c.soft)),
+        ),
       ]),
     );
   }

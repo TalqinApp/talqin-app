@@ -45,9 +45,9 @@ const tafsirBooks = [
 
 TafsirBook tafsirOf(String id) => tafsirBooks.firstWhere((b) => b.id == id, orElse: () => tafsirBooks.first);
 
-/// What a riwayah's ayah is in the Hafs count: the surah, its Hafs ayahs, and whether the Hafs ayah also holds the
-/// ayah before or after (the tafsir then explains more than this ayah).
-typedef HafsAyahs = ({int sura, List<int> ayahs, bool split});
+/// The ayahs explained together, one tafsir for them all: [warsh], the riwayah's (one ayah, or the two that are one in
+/// the Hafs count), and [ayahs], their Hafs ayahs in Hafs surah [sura] (al-Fatihah's first for a basmala).
+typedef HafsAyahs = ({int sura, List<int> ayahs, List<int> warsh});
 
 /// One Hafs ayah's text (the same text for the ayahs explained together is given once, at the first).
 typedef TafsirPart = ({int ayah, String text});
@@ -62,16 +62,27 @@ class Tafsirs {
   Future<List<List<String>>>? _inApp;
   final _surahs = <String, List<String>>{}; // id:surah, the last few read (in the order read: a map keeps it)
 
-  /// [sura]:[ayah] of [riwayah] in the Hafs count (the basmala, ayah 0: al-Fatihah's first ayah); [count]: the surah's
-  /// ayahs in [riwayah].
+  /// [sura]:[ayah] of [riwayah] in the Hafs count, with the ayahs around it that share a Hafs ayah with it (the basmala,
+  /// ayah 0: al-Fatihah's first ayah); [count]: the surah's ayahs in [riwayah].
   Future<HafsAyahs> hafsOf(String riwayah, int sura, int ayah, {required int count}) async {
-    if (ayah == 0) return (sura: 1, ayahs: [1], split: false);
-    if (riwayah == 'hafs') return (sura: sura, ayahs: [ayah], split: false);
+    if (ayah == 0) return (sura: 1, ayahs: [1], warsh: [0]);
+    if (riwayah == 'hafs') return (sura: sura, ayahs: [ayah], warsh: [ayah]);
     final m = _map ??= await _loadMap();
     List<int> of(int a) => m[sura]?[a] ?? [a];
-    final hs = of(ayah);
-    final split = (ayah > 1 && of(ayah - 1).contains(hs.first)) || (ayah < count && of(ayah + 1).contains(hs.last));
-    return (sura: sura, ayahs: hs, split: split);
+    var lo = ayah, hi = ayah;
+    final hs = {...of(ayah)};
+    for (var grew = true; grew;) {
+      grew = false;
+      if (lo > 1 && of(lo - 1).any(hs.contains)) {
+        hs.addAll(of(--lo));
+        grew = true;
+      }
+      if (hi < count && of(hi + 1).any(hs.contains)) {
+        hs.addAll(of(++hi));
+        grew = true;
+      }
+    }
+    return (sura: sura, ayahs: hs.toList()..sort(), warsh: [for (var a = lo; a <= hi; a++) a]);
   }
 
   Future<Map<int, Map<int, List<int>>>> _loadMap() async {
