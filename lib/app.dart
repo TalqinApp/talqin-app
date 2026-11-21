@@ -251,8 +251,10 @@ class _TalqinAppState extends State<TalqinApp> {
           scrollBehavior: const _DragAll(),
           builder: (context, child) {
             final media = MediaQuery.of(context);
-            // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle
-            final width = media.size.width > maxAppWidth ? maxAppWidth : media.size.width;
+            // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle;
+            // a phone on its side (a short screen) keeps its whole width, for the Mushaf's pages
+            final short = media.size.height < 500;
+            final width = media.size.width > maxAppWidth && !short ? maxAppWidth : media.size.width;
             final app = MediaQuery(
               // the reader's text size, within what the screens can hold
               data: media.copyWith(

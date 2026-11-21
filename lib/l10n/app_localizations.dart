@@ -3854,6 +3854,54 @@ abstract class AppLocalizations {
   /// **'اختر كيف تريد قراءة القرآن'**
   String get readingModeHelp;
 
+  /// No description provided for @readingMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get readingMushaf;
+
+  /// No description provided for @readingSideways.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند تدوير الهاتف'**
+  String get readingSideways;
+
+  /// No description provided for @sidewaysOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة بعرض الشاشة'**
+  String get sidewaysOne;
+
+  /// No description provided for @sidewaysOneHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمرّر الصفحة إلى الأسفل'**
+  String get sidewaysOneHelp;
+
+  /// No description provided for @sidewaysTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحتان متقابلتان'**
+  String get sidewaysTwo;
+
+  /// No description provided for @sidewaysTwoHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كالمصحف المفتوح'**
+  String get sidewaysTwoHelp;
+
+  /// No description provided for @turnSideways.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقلب الشاشة أفقيًا'**
+  String get turnSideways;
+
+  /// No description provided for @turnUpright.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد الشاشة عموديًا'**
+  String get turnUpright;
+
   /// No description provided for @readingImages.
   ///
   /// In ar, this message translates to:

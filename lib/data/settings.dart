@@ -45,6 +45,10 @@ class Settings extends ChangeNotifier {
   String? get mushaf => _p.getString('mushaf');
   set mushaf(String v) => _set('mushaf', v);
 
+  /// The phone on its side: two pages side by side (an open Mushaf), else one page as wide as the screen.
+  bool get landscapeTwo => _p.getBool('landscapeTwo') ?? false;
+  set landscapeTwo(bool v) => _set('landscapeTwo', v);
+
   /// The first-run steps were done (welcome_screen.dart): the app then opens on its home.
   bool get setupDone => _p.getBool('setupDone') ?? false;
   set setupDone(bool v) => _set('setupDone', v);

@@ -2366,6 +2366,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingModeHelp => 'اختر كيف تريد قراءة القرآن';
 
   @override
+  String get readingMushaf => 'المصحف';
+
+  @override
+  String get readingSideways => 'عند تدوير الهاتف';
+
+  @override
+  String get sidewaysOne => 'صفحة بعرض الشاشة';
+
+  @override
+  String get sidewaysOneHelp => 'تمرّر الصفحة إلى الأسفل';
+
+  @override
+  String get sidewaysTwo => 'صفحتان متقابلتان';
+
+  @override
+  String get sidewaysTwoHelp => 'كالمصحف المفتوح';
+
+  @override
+  String get turnSideways => 'اقلب الشاشة أفقيًا';
+
+  @override
+  String get turnUpright => 'أعد الشاشة عموديًا';
+
+  @override
   String get readingImages => 'مصحف دار المعرفة';
 
   @override

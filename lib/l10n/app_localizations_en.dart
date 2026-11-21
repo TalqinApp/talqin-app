@@ -2353,6 +2353,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingModeHelp => 'Choose how you want to read the Quran';
 
   @override
+  String get readingMushaf => 'The Mushaf';
+
+  @override
+  String get readingSideways => 'With the phone on its side';
+
+  @override
+  String get sidewaysOne => 'One page, full width';
+
+  @override
+  String get sidewaysOneHelp => 'Scroll down the page';
+
+  @override
+  String get sidewaysTwo => 'Two pages side by side';
+
+  @override
+  String get sidewaysTwoHelp => 'Like an open Mushaf';
+
+  @override
+  String get turnSideways => 'Turn the screen sideways';
+
+  @override
+  String get turnUpright => 'Turn the screen upright';
+
+  @override
   String get readingImages => 'Dar Al-Maarifah Mushaf';
 
   @override

@@ -257,4 +257,41 @@ void main() {
       });
     }
   });
+
+  testWidgets('a lesson on two pages, the phone on its side: side by side, the first on the right in both languages',
+      (tester) async {
+    final w1 = index.firstWord(2, 5)!, last = index.firstWord(2, 17)! - 1; // pages 2 and 3
+    final pages = {for (var w = w1; w <= last; w++) boxes.pages.wordPage[w]};
+    expect(pages.length, 2);
+    for (final lang in ['ar', 'en']) {
+      await tester.pumpWidget(MaterialApp(
+        theme: talqinTheme(Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale(lang),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: LessonImages(
+              index: index,
+              boxes: boxes,
+              first: w1,
+              last: last,
+              look: (w) => WordLook.plain,
+              two: true,
+              image: (context, page) => const ColoredBox(color: Colors.white),
+            ),
+          ),
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      final whole = tester.getRect(find.byType(LessonImages));
+      final strips = find.descendant(of: find.byType(LessonImages), matching: find.byType(GestureDetector));
+      expect(strips, findsNWidgets(2));
+      final first = tester.getRect(strips.at(0)), second = tester.getRect(strips.at(1));
+      expect(first.top, second.top, reason: 'side by side');
+      expect(first.left, greaterThan(second.right), reason: 'the first on the right ($lang)');
+      expect(first.width, lessThan(whole.width / 2), reason: 'each half as wide');
+    }
+  });
 }

@@ -472,7 +472,8 @@ class _Waiting extends StatelessWidget {
 /// (its own number on it), the page's other words greyed, a line between two pages; each word as the step wants it
 /// ([look]: hidden, peeked at, skipped, judged), the marker on its word and a box behind its ayah, kept in view (the
 /// lesson's first words at first). A tap on a hidden word is [onTap] (to peek),
-/// on a word shown [onWord] (its verdict); beside the words (or with nothing to do with one), [onTapPage].
+/// on a word shown [onWord] (its verdict); beside the words (or with nothing to do with one), [onTapPage]. With
+/// [two] (the phone on its side), two pages side by side, the first on the right.
 class LessonImages extends StatelessWidget {
   final QuranIndex index;
   final WordBoxes boxes;
@@ -482,6 +483,7 @@ class LessonImages extends StatelessWidget {
   final bool guess; // ...a guess, until the model hears it
   final void Function(int w)? onTap, onWord;
   final VoidCallback? onTapPage;
+  final bool two;
   final PageImageBuilder? image; // null: the downloaded page (the tests: their own)
 
   const LessonImages(
@@ -496,6 +498,7 @@ class LessonImages extends StatelessWidget {
       this.onTap,
       this.onWord,
       this.onTapPage,
+      this.two = false,
       this.image});
 
   @override
@@ -506,6 +509,21 @@ class LessonImages extends StatelessWidget {
         if (boxes.has(w)) boxes.pages.wordPage[w],
     }.toList()
       ..sort();
+    if (two) {
+      return Directionality(
+        textDirection: TextDirection.rtl, // the first page on the right, whatever the app's language
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < pages.length; i += 2) ...[
+            if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: _LessonStrip(lesson: this, page: pages[i])),
+              const SizedBox(width: 10),
+              Expanded(child: i + 1 < pages.length ? _LessonStrip(lesson: this, page: pages[i + 1]) : const SizedBox()),
+            ]),
+          ],
+        ]),
+      );
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final (i, p) in pages.indexed) ...[
         if (i > 0) Divider(height: 14, thickness: 1, color: c.line),

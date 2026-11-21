@@ -21,6 +21,7 @@ import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
+import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/subscription.dart';
 import 'package:talqin/data/updates.dart';
@@ -175,6 +176,7 @@ void main() {
     final activityDir = Directory('${dir.path}/data/activity')..createSync(recursive: true);
     await tester.runAsync(() async {
       final settings = await Settings.load();
+      settings.mushaf = MushafKind.font.name; // the text (the page images, offered in this build or not: at the end)
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
       s = Services(settings, library, ear, Recitation(settings, library, ear), dataDir: Directory('${dir.path}/data'), sync: false);
@@ -1266,6 +1268,59 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('14_wide_${theme.name}');
     }
+    router.go('/');
+    await tester.pump(const Duration(seconds: 1));
+
+    // a phone on its side (its own bar on the right): its whole width, the pages scrolling down, one as wide as the
+    // screen or two side by side; the reading mode's sheet with both choices side by side; a lesson too
+    tester.view.physicalSize = const Size(2340, 1080);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 72, right: 144);
+    s.settings.themeMode = ThemeMode.light;
+    s.settings.locale = const Locale('en');
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    final mushafs = [MushafKind.font, if (maarifahOn) MushafKind.maarifah];
+    for (final kind in mushafs) {
+      s.settings.mushaf = kind.name;
+      await settle();
+      for (final two in [false, true]) {
+        s.settings.landscapeTwo = two;
+        router.go(quranAddress(word: index.startWord(2, 6)));
+        await settle();
+        expect(find.byType(PageView), findsNothing); // the page images scroll down too
+        await take('17_sideways_${kind.name}_${two ? 'two' : 'one'}');
+      }
+    }
+    s.settings.mushaf = MushafKind.font.name;
+    s.settings.landscapeTwo = false;
+    await settle();
+    await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
+    await take('17b_sideways_reading_mode');
+    expect(find.text('Turn the screen upright'), findsOneWidget);
+    await tester.tap(find.text('Two pages side by side'), warnIfMissed: false); // the tile under its words
+    await settle();
+    expect(s.settings.landscapeTwo, isTrue);
+    final plan = s.plans.plans.firstOrNull; // a lesson (signed in, with a plan)
+    if (plan != null) {
+      router.go('/plans/${plan.id}/lesson');
+      await settle();
+      await take('17c_sideways_lesson');
+    }
+    s.settings.landscapeTwo = false;
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
+    router.go(quranAddress(word: index.startWord(2, 6)));
+    await settle();
+    await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
+    await take('17d_reading_mode');
+    expect(find.text('Turn the screen sideways'), findsOneWidget);
+    await tester.tapAt(const Offset(180, 100)); // the sheet closed
     router.go('/');
     await tester.pump(const Duration(seconds: 1));
   }, skip: data == null);

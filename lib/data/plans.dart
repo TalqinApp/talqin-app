@@ -81,7 +81,7 @@ class Plan {
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
   final Map<int, (int, String)> reviews; // lesson -> (the next review's stage in reviewDays, its day)
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each
-  final String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text) or 'maarifah' (page images)
+  String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text) or 'maarifah' (page images)
   int listened = 0, repeated = 0; // the current lesson's steps so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
   late final List<Lesson> lessons = [
@@ -397,6 +397,14 @@ class Plans extends ChangeNotifier {
   Future<void> remove(String id) async {
     _plans = [for (final p in _plans) if (p.id != id) p];
     _deleted = {..._deleted, id: _now()};
+    await _save();
+  }
+
+  /// The Mushaf its lessons are learned in, changed from a lesson.
+  Future<void> setMushaf(Plan p, String mushaf) async {
+    if (p.mushaf == mushaf) return;
+    p.mushaf = mushaf;
+    p.updated = _now();
     await _save();
   }
 

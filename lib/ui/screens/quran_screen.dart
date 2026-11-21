@@ -3,7 +3,8 @@
 // the marker on the word you are at, and the microphone, with two options: checking mistakes (reciting from memory,
 // the words coloured by their verdicts; needs the server) or only following, and hiding the text (each word shows as
 // it is said). It opens where the reader was, with the options as they left them. A reciter playing keeps the page on
-// the ayah they read; the top bar sets the text size.
+// the ayah they read; the top bar sets the text size. The phone on its side, the pages (the page images too) scroll
+// down, one as wide as the screen or two side by side (reading_mode.dart, rotation.dart).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -31,6 +32,8 @@ import '../mistakes_soon.dart';
 import '../mushaf/image_page.dart';
 import '../mushaf/mushaf_page.dart';
 import '../plan_ui.dart';
+import '../reading_mode.dart';
+import '../rotation.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
@@ -103,6 +106,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _playPage; // ...its page
   int? _lastPlace; // where the reader last was (an ayah's first word): a page turned to, the reciter's, their recitation's
   bool _full = false; // a tap on the page hid the bars: only the page
+  // The phone on its side: the pages scroll down (the page images too), one as wide as the screen or two side by side
+  bool _landscape = false;
+  (bool, bool)? _layout; // on its side, two pages: as the pages were last laid out
   final _closed = <String>{}; // notes the reader closed in this recitation
   Object? _playError; // the last one told
 
@@ -189,7 +195,23 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (!s.settings.hideText) _revealed.clear(); // hidden again later: a new test
     if (s.settings.hideText && !_hiding) _shownTo = null; // turned on: every word hidden until the reader recites
     _hiding = s.settings.hideText;
-    setState(() {});
+    setState(_checkLayout);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _landscape = isLandscape(context);
+    _checkLayout();
+  }
+
+  /// The screen turned, or the pages on its side changed (one or two): the pages built again around the one in view.
+  void _checkLayout() {
+    final now = (_landscape, _landscape && s.settings.landscapeTwo);
+    if (now == _layout) return;
+    final was = _layout;
+    _layout = now;
+    if (was != null && _ready && s.library.index != null) _reanchor(_shownPage ?? _anchor);
   }
 
   /// Another Mushaf (its pages differ a little): the list built again around where the reader was, in its pages.
@@ -258,8 +280,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// The page images are read (turned sideways), not the font Mushaf's text (scrolled down).
-  bool get _sideways => s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
+  /// The page images are read (turned sideways), not the font Mushaf's text (scrolled down). The phone on its side:
+  /// they scroll down too.
+  bool get _sideways => !_landscape && s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
 
   /// The page images turned to [page]: the next or the one before as a page turns, further at once.
   void _turnTo(int page) {
@@ -389,88 +412,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// The Mushaf to read in, from the top bar: the Dar Al-Maarifah page images, or the King Fahd Complex's text (its
-  /// size can change). Not while reciting.
+  /// How the Quran is read, from the top bar (reading_mode.dart): the Mushaf, the pages with the phone on its side,
+  /// turning the screen. Not while reciting.
   void _readingMode() {
     if (r.busy) return;
-    final t = AppLocalizations.of(context);
-    showSheet<void>(
-      context,
-      scrollControlled: false,
-      builder: (context) => ListenableBuilder(
-        listenable: s.settings,
-        builder: (context, _) {
-          final c = context.colors;
-          final chosen = s.mushafs.chosen;
-          // a tile for each, side by side: the chosen one tinted, with its green border and tick (as in the first-run
-          // steps and the settings)
-          Widget option(MushafKind kind, IconData icon, String title, String help) {
-            final on = chosen == kind;
-            return Stack(clipBehavior: Clip.none, children: [
-              Material(
-                color: on ? c.primarySoft : c.card,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.8 : 1),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () {
-                    s.settings.mushaf = kind.name;
-                    Navigator.pop(context);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
-                    child: Column(children: [
-                      TileIcon(icon, background: on ? c.card : c.primarySoft),
-                      const SizedBox(height: 10),
-                      Text(title,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
-                      const SizedBox(height: 3),
-                      Text(help,
-                          textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.soft, height: 1.4)),
-                    ]),
-                  ),
-                ),
-              ),
-              if (on)
-                PositionedDirectional(
-                  top: -8,
-                  start: -6,
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                        color: c.primary, shape: BoxShape.circle, border: Border.all(color: c.card, width: 2.5)),
-                    child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
-                  ),
-                ),
-            ]);
-          }
-
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(t.readingMode,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
-              const SizedBox(height: 2),
-              Text(t.readingModeHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
-              const SizedBox(height: 18),
-              IntrinsicHeight(
-                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Expanded(
-                      child: option(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages, t.readingImagesHelp)),
-                  const SizedBox(width: 12),
-                  Expanded(child: option(MushafKind.font, Icons.article_rounded, t.readingText, t.readingTextHelp)),
-                ]),
-              ),
-            ]),
-          );
-        },
-      ),
-    );
+    showReadingMode(context, chosen: s.mushafs.chosen, onMushaf: (kind) => s.settings.mushaf = kind.name);
   }
 
   /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves. Not while reciting.
@@ -797,105 +743,115 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           constraints: const BoxConstraints.tightFor(width: 34, height: 34),
           padding: EdgeInsets.zero,
         );
-    return PopScope(
-      canPop: !r.busy && !_full,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        if (_full) return _leaveFull(); // back: the bars shown again first
-        if (await _confirmStop() && context.mounted && context.canPop()) context.pop();
-      },
-      child: Backdrop(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: Column(children: [
-            SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
-            // while reciting (or hidden by a tap), no top bar: more room for the page
-            if (!r.busy && !_full)
-              AppBar(
-                primary: false,
-                automaticallyImplyLeading: false,
-                titleSpacing: 0,
-                leading: IconButton(
-                  tooltip: t.homeTitle,
-                  onPressed: () => context.canPop() ? context.pop() : context.go('/'),
-                  icon: const Icon(Icons.home_rounded),
-                ),
-                title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // every surah of the page: smaller when there are several, shrunk to fit if still too long
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(title, maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
-                  ),
-                  if (subtitle.isNotEmpty)
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(subtitle,
-                          maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+    return TurnsHere(
+      child: PopScope(
+        canPop: !r.busy && !_full,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          if (_full) return _leaveFull(); // back: the bars shown again first
+          if (await _confirmStop() && context.mounted && context.canPop()) context.pop();
+        },
+        child: Backdrop(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            // on its side: clear of the phone's own bar and its camera, at the sides
+            body: SafeArea(
+              top: false,
+              bottom: false,
+              child: Column(children: [
+                SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
+                // while reciting (or hidden by a tap), no top bar: more room for the page
+                if (!r.busy && !_full)
+                  AppBar(
+                    primary: false,
+                    automaticallyImplyLeading: false,
+                    titleSpacing: 0,
+                    leading: IconButton(
+                      tooltip: t.homeTitle,
+                      onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+                      icon: const Icon(Icons.home_rounded),
                     ),
-                ]),
-                actions: [
-                  // together on one background, joined to the screen's edge: they read as buttons
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsetsDirectional.only(start: 6, end: 8),
-                      decoration: ShapeDecoration(
-                        color: c.card,
-                        shape: RoundedRectangleBorder(
-                          side: BorderSide(color: c.line),
-                          borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(99)),
+                    title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      // every surah of the page: smaller when there are several, shrunk to fit if still too long
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(title,
+                            maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
+                      ),
+                      if (subtitle.isNotEmpty)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(subtitle,
+                              maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                        ),
+                    ]),
+                    actions: [
+                      // together on one background, joined to the screen's edge: they read as buttons
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsetsDirectional.only(start: 6, end: 8),
+                          decoration: ShapeDecoration(
+                            color: c.card,
+                            shape: RoundedRectangleBorder(
+                              side: BorderSide(color: c.line),
+                              borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(99)),
+                            ),
+                          ),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            action(t.readingMode, Icons.menu_book_rounded, _readingMode),
+                            if (s.mushafs.current == MushafKind.font)
+                              action(t.quranTextSize, Icons.format_size_rounded, _textSize),
+                            action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
+                            action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
+                            action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
+                          ]),
                         ),
                       ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (maarifahOn) action(t.readingMode, Icons.menu_book_rounded, _readingMode),
-                        if (s.mushafs.current == MushafKind.font)
-                          action(t.quranTextSize, Icons.format_size_rounded, _textSize),
-                        action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
-                        action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
-                        action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
-                      ]),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its page
-            if (banners != null && !_sideways) banners,
-            Expanded(
-              key: const ValueKey('pages'),
-              child: Stack(children: [
-                Positioned.fill(
-                  key: _listKey,
-                  child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
+                // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its
+                // page
+                if (banners != null && !_sideways) banners,
+                Expanded(
+                  key: const ValueKey('pages'),
+                  child: Stack(children: [
+                    Positioned.fill(
+                      key: _listKey,
+                      child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
+                    ),
+                    // the page images keep the whole room: the notes go over them
+                    if (banners != null && _sideways) Positioned(top: 0, left: 0, right: 0, child: banners),
+                  ]),
                 ),
-                // the page images keep the whole room: the notes go over them
-                if (banners != null && _sideways) Positioned(top: 0, left: 0, right: 0, child: banners),
+                // the reciter reading (the bars hidden too): which ayah, the speed, the ayah before and after, pause,
+                // stop
+                if (s.player.active) KeyedSubtree(key: const ValueKey('playing'), child: PlayerBar(player: s.player)),
+                if (!_full) // a tap hides it, reciting too (another shows it)
+                  _Dock(
+                    key: const ValueKey('dock'),
+                    r: r,
+                    mode: _mode,
+                    mistakes: _mistakes,
+                    hide: s.settings.hideText,
+                    boxes: s.settings.ayahBoxes,
+                    peek: s.settings.hideText,
+                    onMistakes: () async {
+                      if (!s.library.mistakes) return showMistakesSoon(context);
+                      final on = !s.settings.checkMistakes;
+                      if (on && !await mayCheck(context)) return; // signed in, a plan, something left
+                      _setMistakes(on);
+                    },
+                    onHide: () => s.settings.hideText = !s.settings.hideText,
+                    onBoxes: () => s.settings.ayahBoxes = !s.settings.ayahBoxes,
+                    onMic: _toggle,
+                    onResult: () => showSummary(context, r, onAgain: _again),
+                    onAiNote: () => showAiNote(context),
+                  ),
               ]),
             ),
-            // the reciter reading (the bars hidden too): which ayah, the speed, the ayah before and after, pause, stop
-            if (s.player.active) KeyedSubtree(key: const ValueKey('playing'), child: PlayerBar(player: s.player)),
-            if (!_full) // a tap hides it, reciting too (another shows it)
-              _Dock(
-                key: const ValueKey('dock'),
-                r: r,
-                mode: _mode,
-                mistakes: _mistakes,
-                hide: s.settings.hideText,
-                boxes: s.settings.ayahBoxes,
-                peek: s.settings.hideText,
-                onMistakes: () async {
-                  if (!s.library.mistakes) return showMistakesSoon(context);
-                  final on = !s.settings.checkMistakes;
-                  if (on && !await mayCheck(context)) return; // signed in, a plan, something left
-                  _setMistakes(on);
-                },
-                onHide: () => s.settings.hideText = !s.settings.hideText,
-                onBoxes: () => s.settings.ayahBoxes = !s.settings.ayahBoxes,
-                onMic: _toggle,
-                onResult: () => showSummary(context, r, onAgain: _again),
-                onAiNote: () => showAiNote(context),
-              ),
-          ]),
+          ),
         ),
       ),
     );
@@ -942,7 +898,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         return KeyedSubtree(
           key: _pageKeys[p] ??= GlobalKey(),
           child: ImageMushafPage(
-            fill: true,
+            fill: _sideways, // turned sideways: filling the space; else in the list, as wide as it
             index: index,
             boxes: boxes,
             page: p,
@@ -980,7 +936,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       );
     }
 
-    if (boxes != null) {
+    if (_sideways) {
       // the page images: turned sideways as a book's pages (the next one from the left), each filling the space
       // between the bars (the whole screen without them), stretched to it as a printed page on a phone
       // nothing under the pages (the bars hidden, no reciter playing): they stop above the phone's own bar
@@ -1011,6 +967,16 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         ),
       );
     }
+    // the phone on its side, two pages side by side: each row an open Mushaf's two pages (the odd one on the right)
+    final two = _landscape && s.settings.landscapeTwo;
+    final count = two ? (index.pageCount + 1) ~/ 2 : index.pageCount;
+    final at = two ? (_anchor + 1) ~/ 2 : _anchor; // the row the list is built around
+    Widget item(int n) => !two
+        ? page(n)
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: page(2 * n - 1)),
+            Expanded(child: 2 * n <= index.pageCount ? page(2 * n) : const SizedBox.shrink()),
+          ]);
     final list = Directionality(
       textDirection: TextDirection.rtl, // a Mushaf's text, whatever the app's language
       child: NotificationListener<ScrollNotification>(
@@ -1039,10 +1005,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           scrollCacheExtent: const ScrollCacheExtent.viewport(1), // the next page is ready before the reciter gets to it
           slivers: [
             // the pages before the anchor, going up
-            SliverList(delegate: SliverChildBuilderDelegate((_, i) => page(_anchor - 1 - i), childCount: _anchor - 1)),
+            SliverList(delegate: SliverChildBuilderDelegate((_, i) => item(at - 1 - i), childCount: at - 1)),
             SliverList(
               key: const ValueKey('from-anchor'),
-              delegate: SliverChildBuilderDelegate((_, i) => page(_anchor + i), childCount: index.pageCount - _anchor + 1),
+              delegate: SliverChildBuilderDelegate((_, i) => item(at + i), childCount: count - at + 1),
             ),
             SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
           ],
