@@ -115,18 +115,14 @@ class Tafsirs {
     if (kept != null) return _surahs[key] = kept; // the last read, kept last
     final file = kIsWeb ? null : File('${(dir ?? Directory('${(await getApplicationSupportDirectory()).path}/tafsir')).path}'
         '/$tafsirVersion/$id/$sura.json');
-    String? raw;
-    if (file != null && await file.exists()) raw = await file.readAsString();
-    if (raw == null) {
-      raw = await (fetch ?? _get)(Uri.parse('${api().base}/v1/files/tafsir/$tafsirVersion/$id/$sura'));
-      if (file != null) {
-        await file.parent.create(recursive: true);
-        final tmp = File('${file.path}.part');
-        await tmp.writeAsString(raw);
-        await tmp.rename(file.path);
-      }
+    // read, kept and decoded away from the screen (al-Tabari's al-Baqarah is 7 MB of text): the spinner turns meanwhile
+    final List<String> texts;
+    if (file != null && await file.exists()) {
+      texts = await compute(_readTexts, file.path);
+    } else {
+      final raw = await (fetch ?? _get)(Uri.parse('${api().base}/v1/files/tafsir/$tafsirVersion/$id/$sura'));
+      texts = await compute(_keepTexts, (raw, file?.path));
     }
-    final texts = [for (final x in jsonDecode(raw) as List) x as String];
     _surahs[key] = texts;
     while (_surahs.length > 6) {
       _surahs.remove(_surahs.keys.first); // al-Tabari's surahs are big: a few kept
@@ -137,13 +133,32 @@ class Tafsirs {
   static Future<String> _get(Uri u) async {
     final r = await http.get(u).timeout(const Duration(seconds: 30));
     if (r.statusCode != 200) throw Exception('tafsir: ${r.statusCode} for $u');
-    return utf8.decode(r.bodyBytes);
+    return compute(_utf8, r.bodyBytes);
   }
 
   Future<List<List<String>>> _loadInApp() async {
     final raw = await rootBundle.loadString('assets/tafsir/muyassar.json');
     return compute(_decodeSurahs, raw);
   }
+}
+
+String _utf8(Uint8List bytes) => utf8.decode(bytes);
+
+List<String> _texts(String raw) => [for (final x in jsonDecode(raw) as List) x as String];
+
+List<String> _readTexts(String path) => _texts(File(path).readAsStringSync());
+
+/// A downloaded surah's texts, kept on the phone at [path] once they decode (a broken answer is not kept).
+List<String> _keepTexts((String, String?) got) {
+  final (raw, path) = got;
+  final texts = _texts(raw);
+  if (path != null) {
+    File(path).parent.createSync(recursive: true);
+    File('$path.part')
+      ..writeAsStringSync(raw)
+      ..renameSync(path);
+  }
+  return texts;
 }
 
 List<List<String>> _decodeSurahs(String raw) => [

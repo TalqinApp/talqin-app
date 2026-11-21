@@ -127,9 +127,10 @@ class Settings extends ChangeNotifier {
   String get reciter => _p.getString('reciter') ?? reciters.first.id;
   set reciter(String v) => _set('reciter', v);
 
-  /// The tafsir shown (tafsir.dart): al-Muyassar, in the app, until another is chosen. Kept for the next time.
+  /// The tafsir shown (tafsir.dart): al-Muyassar, in the app, until another is chosen. Kept for the next time; not told
+  /// to anyone (only the tafsir sheet shows it: the whole app redrawn for it was a pause).
   String get tafsir => _p.getString('tafsir') ?? 'muyassar';
-  set tafsir(String v) => _set('tafsir', v);
+  set tafsir(String v) => _p.setString('tafsir', v);
 
   /// How fast the reciters read (1, 1.25 or 1.5; listen.dart tells its own listeners, not the whole app).
   double get reciterSpeed => _p.getDouble('reciterSpeed') ?? 1;

@@ -47,7 +47,10 @@ class _TafsirSheetState extends State<TafsirSheet> {
   }
 
   void _reload(int ayah) {
-    setState(() => _shown = _load(ayah));
+    final next = _load(ayah);
+    setState(() {
+      _shown = next;
+    });
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
@@ -199,6 +202,8 @@ class _TafsirSheetState extends State<TafsirSheet> {
                 FutureBuilder<_Shown>(
                   future: _shown,
                   builder: (context, got) {
+                    // another tafsir (or ayah) coming: the spinner, not the one before (a FutureBuilder keeps it)
+                    if (got.connectionState != ConnectionState.done) return const _Loading();
                     if (got.hasError) {
                       return _Offline(
                           onRetry: () => _reload(_lo),
@@ -209,11 +214,7 @@ class _TafsirSheetState extends State<TafsirSheet> {
                                   _reload(_lo);
                                 });
                     }
-                    final shown = got.data;
-                    if (shown == null) {
-                      return const _Loading();
-                    }
-                    return _Text(book: book, shown: shown, lang: lang);
+                    return _Text(book: book, shown: got.data!, lang: lang);
                   },
                 ),
               ]),

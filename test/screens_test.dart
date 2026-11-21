@@ -317,6 +317,35 @@ void main() {
       for (final a in [253, 254]) {
         expect(find.textContaining(index.q.markers['2:$a']!, findRichText: true), findsOneWidget);
       }
+      if (tag == 'ar_light') {
+        // another tafsir chosen: the spinner at once, not the tafsir before it
+        final before = (await tester.runAsync(() => s.tafsirs.surah('muyassar', 2)))![254].substring(0, 30);
+        expect(find.textContaining(before, findRichText: true), findsOneWidget);
+        await tester.tap(find.byType(DropdownButtonFormField<String>));
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.tap(find.text('تفسير السعدي').last);
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(tafsirLoading, findsOneWidget);
+        expect(find.textContaining(before, findRichText: true), findsNothing);
+        await take('01o_tafsir_switching');
+        // no server here: not downloaded, so the way back to al-Muyassar (in the app)
+        for (var i = 0; i < 40 && tafsirLoading.evaluate().isNotEmpty; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await take('01p_tafsir_offline');
+        await tester.tap(find.text('اقرأ التفسير الميسر (دون إنترنت)'));
+        for (var i = 0; i < 40 && tafsirLoading.evaluate().isNotEmpty || i < 4; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(find.textContaining(before, findRichText: true), findsOneWidget);
+        expect(s.settings.tafsir, 'muyassar');
+      }
       await tester.tap(find.byIcon(Icons.close_rounded));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the sheet sliding down, then gone
