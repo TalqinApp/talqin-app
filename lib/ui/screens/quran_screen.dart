@@ -636,8 +636,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (!await _newOk()) return; // the last recitation's result: seen?
     if (s.player.active) await s.player.stop(); // reciting: the reciter is quiet
     // the page stays on the place in view (a page turned to: its first ayah) until the reader is found as they recite,
-    // wherever they start on it: nothing is lit nor boxed before. The reader's own ayah ("recite from this ayah") is
-    // followed from there; the phone tests start at the place, as they always did
+    // wherever they start on it: nothing is lit nor boxed before. They are looked for on the page in view and the
+    // pages around it first (a few words are enough there; elsewhere in the Quran only more, fitting clearly better).
+    // The reader's own ayah ("recite from this ayah") is followed from there; the phone tests start at the place, as
+    // they always did
     final page = _manualPage;
     if (page != null && page != _followPage) _placeAt(index.pageAyah(page));
     final at = _at();
@@ -649,7 +651,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _opened = null;
     _boxPlace = false;
     _revealed.clear(); // peeked words hide again for a new recitation
-    await r.start(from, _wanted);
+    final p = _shownPage ?? (here != null ? index.pageOf(here) : null);
+    final near = p == null
+        ? null
+        : (index.pageFirst[(p - 1).clamp(1, index.pageCount) - 1], index.pageLast[(p + 1).clamp(1, index.pageCount) - 1]);
+    await r.start(from, _wanted, near: near);
   }
 
   void _onWord(int w) {

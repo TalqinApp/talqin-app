@@ -154,9 +154,11 @@ class Ear extends ChangeNotifier {
     if (status.kind == EarKind.error && _lib != null) prepare(_lib!, _settings!);
   }
 
-  /// Follows a recitation from [word] (null: unknown); what it hears goes to onOut. onLag: it cannot keep up.
+  /// Follows a recitation from [word] (null: unknown, looked for first on the pages [near]); what it hears goes to
+  /// onOut. onLag: it cannot keep up.
   void begin(int? word, TrackOptions opts,
       {(int, int)? within,
+      (int, int)? near,
       required void Function(List<Message>) onOut,
       required void Function() onDone,
       required void Function() onLag}) {
@@ -167,6 +169,7 @@ class Ear extends ChangeNotifier {
       'word': word,
       'opts': {'find': opts.find, 'jumps': opts.jumps, 'pieces': opts.pieces, 'places': opts.places},
       if (within != null) 'within': [within.$1, within.$2], // a lesson: only its words are searched
+      if (near != null) 'near': [near.$1, near.$2], // the pages in view: looked for there first
     }.jsify());
   }
 

@@ -200,14 +200,16 @@ class Ear extends ChangeNotifier {
     }
   }
 
-  /// Follows a recitation from [word] (null: unknown); what it hears goes to onOut. onLag: it cannot keep up.
+  /// Follows a recitation from [word] (null: unknown, looked for first on the pages [near]); what it hears goes to
+  /// onOut. onLag: it cannot keep up.
   void begin(int? word, TrackOptions opts,
       {(int, int)? within,
+      (int, int)? near,
       required void Function(List<Message>) onOut,
       required void Function() onDone,
       required void Function() onLag}) {
     final s = _session = _Session(++_sessions, onOut, onDone, onLag);
-    _port?.send(EarStart(s.id, word, opts, within));
+    _port?.send(EarStart(s.id, word, opts, within, near));
   }
 
   /// 0.1 s of 16 kHz audio from the microphone.

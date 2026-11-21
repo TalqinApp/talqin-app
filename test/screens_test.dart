@@ -493,6 +493,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         expect(s.recitation.error, isA<MicError>(), reason: 'started (no microphone in the tests)');
         expect(s.recitation.startedAt, isNull, reason: 'the place found from the recitation');
+        expect(s.recitation.near, (index.pageFirst[third - 2], index.pageLast[third]),
+            reason: 'looked for first on the page in view and those around it');
         s.recitation.dismissError();
         s.recitation.debugState(Status.mic, Tracking.device);
         await tester.pump(const Duration(milliseconds: 300));
@@ -520,6 +522,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here
         await tester.pump(const Duration(milliseconds: 500));
         expect(s.recitation.startedAt, held, reason: 'the ayah chosen');
+        expect(s.recitation.near, isNull, reason: 'the place given: nothing to look for');
         s.recitation.dismissError();
         s.settings.checkMistakes = true;
         router.go('/');
