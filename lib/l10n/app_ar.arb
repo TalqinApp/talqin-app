@@ -111,7 +111,6 @@
   "statusListening": "يستمع…",
   "statusFinishing": "ينهي آخر مقطع…",
   "statusConnecting": "يتصل…",
-  "placeFound": "وجدنا موضعك",
   "elsewhereAsk": "أنت تتلو من {surah}، الآية {ayah}. ننتقل إليها؟",
   "@elsewhereAsk": {
     "placeholders": {

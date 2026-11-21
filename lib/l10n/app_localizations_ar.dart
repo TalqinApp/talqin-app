@@ -186,9 +186,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusConnecting => 'يتصل…';
 
   @override
-  String get placeFound => 'وجدنا موضعك';
-
-  @override
   String elsewhereAsk(String surah, int ayah) {
     return 'أنت تتلو من $surah، الآية $ayah. ننتقل إليها؟';
   }

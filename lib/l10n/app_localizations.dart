@@ -392,12 +392,6 @@ abstract class AppLocalizations {
   /// **'يتصل…'**
   String get statusConnecting;
 
-  /// No description provided for @placeFound.
-  ///
-  /// In ar, this message translates to:
-  /// **'وجدنا موضعك'**
-  String get placeFound;
-
   /// No description provided for @elsewhereAsk.
   ///
   /// In ar, this message translates to:

@@ -49,7 +49,6 @@
   "statusListening": "Listening…",
   "statusFinishing": "Finishing the last phrase…",
   "statusConnecting": "Connecting…",
-  "placeFound": "Place found",
   "elsewhereAsk": "You are reciting from {surah}, ayah {ayah}. Go there?",
   "goThere": "Go there",
   "stayHere": "Stay here",

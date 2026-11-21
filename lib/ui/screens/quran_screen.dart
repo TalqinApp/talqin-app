@@ -107,9 +107,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   late bool _boxPlace = widget.mark;
   bool _wasHeard = false; // [_heard] as last seen
   PageLook? _pageLook; // as the pages were last built
-  int? _foundShown;
-  bool _showFound = false;
-  Timer? _foundTimer;
   Status _lastStatus = Status.idle;
   bool _summaryShown = false;
   bool _ready = false; // set up for this screen (once the Mushaf text is there, just after the first frame)
@@ -143,7 +140,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _start = start == null ? null : index.ayahStart(start.clamp(0, index.length - 1));
     if (!widget.live) {
       r.clear();
-      _foundShown = r.found; // a place found before this page (on the find page): not announced here
       if (autoStart.isNotEmpty) s.settings.checkMistakes = autoStart == Mode.memorize.name;
       r.mode = _wanted;
       if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
@@ -177,7 +173,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     if (_full) leaveFullscreen();
     _played.dispose();
-    _foundTimer?.cancel();
     _hintTimer?.cancel();
     _scroll.dispose();
     _turn.dispose();
@@ -553,18 +548,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _onChange() {
     if (!mounted) return;
-    // the place was just found: a banner for a few seconds, when it is not on the page the reader was looking at
-    // (there, the marker says it)
-    final found = r.found;
-    if (found != null && found != _foundShown) {
-      _foundShown = found;
-      final here = _start;
-      if (here == null || index.pageOf(found.clamp(0, index.length - 1)) != index.pageOf(here)) _showFound = true;
-      _foundTimer?.cancel();
-      _foundTimer = Timer(const Duration(seconds: 4), () {
-        if (mounted) setState(() => _showFound = false);
-      });
-    }
     // reciting from memory ended: the result
     if (_lastStatus != Status.idle && r.status == Status.idle && r.mode == Mode.memorize && r.verdicts.isNotEmpty && !_summaryShown) {
       _summaryShown = true;
@@ -774,16 +757,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
             child: _Banners(
               r: r,
               guess: _guess,
-              showFound: _showFound,
               over: _fills,
               closed: _closed,
-              onClose: (note) => setState(() {
-                if (note == 'found') {
-                  _showFound = false;
-                } else {
-                  _closed.add(note);
-                }
-              }),
+              onClose: (note) => setState(() => _closed.add(note)),
               // no server to check the words: follow from the same place instead
               onFollowInstead: () => _setMistakes(false),
             ),
@@ -1149,11 +1125,11 @@ class _ScrollDownHint extends StatelessWidget {
   }
 }
 
-/// The notes above the text (over the page images): an error, the place just found, the likely place while unsure.
+/// The notes above the text (over the page images): an error, the likely place while unsure (the place found: the
+/// marker says it, no note).
 class _Banners extends StatelessWidget {
   final Recitation r;
   final Candidate? guess;
-  final bool showFound;
   final bool over; // over the page: a shadow sets them apart from it
   final Set<String> closed; // notes closed by the reader in this recitation
   final ValueChanged<String> onClose;
@@ -1161,7 +1137,6 @@ class _Banners extends StatelessWidget {
   const _Banners(
       {required this.r,
       required this.guess,
-      required this.showFound,
       required this.over,
       required this.closed,
       required this.onClose,
@@ -1235,16 +1210,6 @@ class _Banners extends StatelessWidget {
           TextButton(onPressed: r.stayHere, child: Text(t.stayHere)),
         ]),
         child: Text(t.elsewhereAsk(t.surahName(context.surahName(there.sura)), there.ayah == 0 ? 1 : there.ayah)),
-      ));
-    }
-    final found = r.found;
-    if (found != null && showFound) {
-      final q = context.talqin.library.index!.q;
-      notes.add(Note(
-        key: const ValueKey('found'),
-        kind: NoteKind.success,
-        onClose: () => onClose('found'),
-        child: Text('${t.placeFound}: ${t.surahName(context.surahName(q.sura[found]))} · ${t.ayahN(q.ayah[found] == 0 ? 1 : q.ayah[found])}'),
       ));
     }
     final g = guess;

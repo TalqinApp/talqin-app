@@ -11,25 +11,28 @@ import '../theme.dart';
 
 /// [player]'s speed, the ayah before, play or pause ([onPlay]: what the play button does, by default pause and
 /// resume), the ayah after, and stop ([onStop], while it plays or is paused). [big]: the play button as a lesson's
-/// main button.
+/// main button; [dense]: smaller, under the Quran page.
 class PlayerControls extends StatelessWidget {
   final ReciterPlayer player;
   final VoidCallback? onPlay, onStop;
-  final bool big;
-  const PlayerControls({super.key, required this.player, this.onPlay, this.onStop, this.big = false});
+  final bool big, dense;
+  const PlayerControls(
+      {super.key, required this.player, this.onPlay, this.onStop, this.big = false, this.dense = false});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // the ayah after is on the side the text goes to: left in Arabic, right in English
+    final iconSize = big ? 30.0 : (dense ? 22.0 : 26.0);
     Widget side(IconData icon, String tip, VoidCallback? onPressed) => IconButton(
           tooltip: tip,
           onPressed: onPressed,
-          icon: Transform.flip(flipX: rtl, child: Icon(icon, size: big ? 30 : 26)),
+          visualDensity: dense ? VisualDensity.compact : null,
+          icon: Transform.flip(flipX: rtl, child: Icon(icon, size: iconSize)),
         );
     final playing = player.playing && !player.paused;
-    final size = big ? 64.0 : 46.0;
+    final size = big ? 64.0 : (dense ? 38.0 : 46.0);
     final play = SizedBox.square(
       dimension: size,
       child: FilledButton(
@@ -39,7 +42,7 @@ class PlayerControls extends StatelessWidget {
             ? SizedBox.square(
                 dimension: big ? 24 : 20, child: const CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
             : Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                size: big ? 34 : 28, semanticLabel: playing ? t.pause : t.resume),
+                size: big ? 34 : (dense ? 24 : 28), semanticLabel: playing ? t.pause : t.resume),
       ),
     );
     return Row(mainAxisSize: MainAxisSize.min, children: [
@@ -55,7 +58,11 @@ class PlayerControls extends StatelessWidget {
       SizedBox(
         width: _Speed.width,
         child: onStop != null && player.active
-            ? IconButton(tooltip: t.stop, onPressed: onStop, icon: Icon(Icons.stop_rounded, size: big ? 30 : 26))
+            ? IconButton(
+                tooltip: t.stop,
+                onPressed: onStop,
+                visualDensity: dense ? VisualDensity.compact : null,
+                icon: Icon(Icons.stop_rounded, size: iconSize))
             : null,
       ),
     ]);
@@ -105,36 +112,41 @@ class PlayerBar extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final now = player.now;
+    // low: the reciter and the ayah on one line, the controls smaller under it
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 6), // the same on both sides: the play button over the microphone
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 2), // the same on both sides: the play button over the microphone
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: c.line),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 3))],
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 6, 0, 2),
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
           child: Row(children: [
-            const SizedBox(width: 10),
-            Icon(Icons.record_voice_over_rounded, color: c.primary, size: 20),
-            const SizedBox(width: 10),
+            Icon(Icons.record_voice_over_rounded, color: c.primary, size: 16),
+            const SizedBox(width: 8),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(reciterOf(player.reciter ?? '').name(Localizations.localeOf(context).languageCode),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text)),
-                if (now != null)
-                  Text('${context.surahName(now.$1)} · ${now.$2 == 0 ? t.basmala : t.ayahN(now.$2)}',
-                      style: TextStyle(fontSize: 12, color: c.soft)),
-              ]),
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(
+                      text: reciterOf(player.reciter ?? '').name(Localizations.localeOf(context).languageCode),
+                      style: TextStyle(fontWeight: FontWeight.w700, color: c.text)),
+                  if (now != null)
+                    TextSpan(
+                        text: '  ·  ${context.surahName(now.$1)} · ${now.$2 == 0 ? t.basmala : t.ayahN(now.$2)}',
+                        style: TextStyle(color: c.soft)),
+                ]),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12.5),
+              ),
             ),
           ]),
         ),
-        PlayerControls(player: player, onStop: player.stop), // stop as in a lesson, beside the controls
+        PlayerControls(player: player, onStop: player.stop, dense: true), // stop as in a lesson, beside the controls
       ]),
     );
   }
