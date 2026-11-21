@@ -112,7 +112,7 @@ class _ContactScreenState extends State<ContactScreen> {
         );
     return Form(
       key: _form,
-      child: ListView(
+      child: MoreBelow.list(
         padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
         children: [
           Text(t.contactHelp, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),

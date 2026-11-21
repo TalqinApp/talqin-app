@@ -41,7 +41,7 @@ class AchievementsScreen extends StatelessWidget {
             final points = s.plans.points(st);
             final level = levelOf(points);
             final from = pointsFor(level), to = pointsFor(level + 1);
-            return ListView(
+            return MoreBelow.list(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 SoftCard(

@@ -66,7 +66,7 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
               ),
             ),
             Expanded(
-              child: ListView(
+              child: MoreBelow.list(
                 padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
                 children: [
                   // the seal

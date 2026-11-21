@@ -53,7 +53,7 @@ class LicensesScreen extends StatelessWidget {
           builder: (context, got) {
             final all = got.data;
             if (all == null) return const Center(child: CircularProgressIndicator());
-            return ListView(
+            return MoreBelow.list(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 const Center(child: LogoTile(size: 64)),
@@ -106,7 +106,7 @@ class LicenseScreen extends StatelessWidget {
             if (got.data == null) return const Center(child: CircularProgressIndicator());
             return Directionality(
               textDirection: TextDirection.ltr,
-              child: ListView(
+              child: MoreBelow.list(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 28 + MediaQuery.paddingOf(context).bottom),
                 children: [
                   for (final (i, e) in (entries ?? const <LicenseEntry>[]).indexed) ...[

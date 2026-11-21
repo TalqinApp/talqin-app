@@ -83,7 +83,7 @@ class _WirdScreenState extends State<WirdScreen> {
             if (st == null) return const SizedBox.shrink();
             final ready = s.activity.statsReady; // a long history being added up: a dot for today's part meanwhile
             final g = s.wird.goal;
-            return ListView(
+            return MoreBelow.list(
               controller: _scroll,
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [

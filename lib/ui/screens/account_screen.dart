@@ -31,34 +31,39 @@ class AccountScreen extends StatelessWidget {
         appBar: AppBar(title: Text(t.profileTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([a, s.subscription]),
-          builder: (context, _) => ListView(
-            padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + MediaQuery.paddingOf(context).bottom),
-            children: [
-              _Who(onSignIn: (by) => _signIn(context, by)),
-              const SizedBox(height: 18),
-              const _Plan(),
-              if (a.signedIn) ...[
-                const SizedBox(height: 14),
-                Center(
-                  child: SizedBox(
-                    height: 46,
-                    child: OutlinedButton.icon(
-                      onPressed: a.busy ? null : a.signOut,
-                      style: OutlinedButton.styleFrom(shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 26)),
-                      icon: const Icon(Icons.logout_rounded, size: 19),
-                      label: Text(t.signOut),
+          // more below (the social media at the end): a fade and a round arrow that scrolls on, as on the dashboard
+          builder: (context, _) => MoreBelow(
+            builder: (scroll) => ListView(
+              controller: scroll,
+              padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                _Who(onSignIn: (by) => _signIn(context, by)),
+                const SizedBox(height: 18),
+                const _Plan(),
+                if (a.signedIn) ...[
+                  const SizedBox(height: 14),
+                  Center(
+                    child: SizedBox(
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: a.busy ? null : a.signOut,
+                        style: OutlinedButton.styleFrom(
+                            shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 26)),
+                        icon: const Icon(Icons.logout_rounded, size: 19),
+                        label: Text(t.signOut),
+                      ),
                     ),
                   ),
+                ],
+                const SizedBox(height: 24),
+                SoftCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _pages(context)),
                 ),
+                const SizedBox(height: 14),
+                const FollowUs(),
               ],
-              const SizedBox(height: 24),
-              SoftCard(
-                padding: EdgeInsets.zero,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _pages(context)),
-              ),
-              const SizedBox(height: 14),
-              const FollowUs(),
-            ],
+            ),
           ),
         ),
       ),

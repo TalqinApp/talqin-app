@@ -57,7 +57,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           listenable: Listenable.merge([s.account, s.subscription]),
           builder: (context, _) {
             final sub = s.subscription;
-            return ListView(
+            return MoreBelow.list(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 if (sub.launchOn && !sub.onLaunch && !sub.launchGiven) ...[

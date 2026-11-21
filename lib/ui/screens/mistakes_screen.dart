@@ -156,7 +156,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
             ? LockedPage(icon: Icons.history_rounded, title: t.mistakesTitle, text: t.mistakesLocked)
             : _loading && _items.isEmpty
                 ? const Center(child: LoadingDot(size: 12))
-                : ListView(
+                : MoreBelow.list(
                     padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
                     children: [
                       if (_failed) Note(kind: NoteKind.warn, child: Text(t.errorConnect)),

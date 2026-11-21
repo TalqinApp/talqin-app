@@ -33,7 +33,7 @@ class SettingsScreen extends StatelessWidget {
         appBar: AppBar(title: Text(t.settingsTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.settings, s.library, s.account, s.recordings]),
-          builder: (context, _) => ListView(
+          builder: (context, _) => MoreBelow.list(
             padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
             // not const: each group reads the settings, so it must be built again when one changes
             children: [
@@ -442,7 +442,7 @@ class SharingScreen extends StatelessWidget {
           listenable: Listenable.merge([r, s.account]),
           builder: (context, _) {
             final on = r.sharing != false;
-            return ListView(
+            return MoreBelow.list(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 Padding(
@@ -528,7 +528,7 @@ class _MushafSettingsScreenState extends State<MushafSettingsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.settingMushaf), actions: const [HomeButton()]),
-        body: ListView(
+        body: MoreBelow.list(
           padding: EdgeInsets.fromLTRB(18, 14, 18, 28 + MediaQuery.paddingOf(context).bottom),
           children: [MushafLook(downloads: true, downloadKey: _download)],
         ),
@@ -553,7 +553,7 @@ class ListeningScreen extends StatelessWidget {
         appBar: AppBar(title: Text(t.settingListening), actions: const [HomeButton()]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.settings, s.player]),
-          builder: (context, _) => ListView(
+          builder: (context, _) => MoreBelow.list(
             padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
             children: [
               Group(t.planReciter, [

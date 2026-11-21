@@ -25,7 +25,7 @@ class AboutScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.sectionAbout), actions: const [HomeButton()]),
-        body: ListView(
+        body: MoreBelow.list(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 28 + MediaQuery.paddingOf(context).bottom),
           children: [
             const Center(child: LogoTile(size: 84)),

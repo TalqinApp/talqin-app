@@ -37,7 +37,7 @@ class StatsScreen extends StatelessWidget {
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);
             if (!s.activity.statsReady) return const Center(child: LoadingDot(size: 12)); // a long history: a moment
-            return ListView(
+            return MoreBelow.list(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 StreakCard(stats: st),

@@ -1,6 +1,7 @@
 // Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes, a dot for
 // numbers on their way, and a list that says there is more of it below.
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
 
@@ -509,14 +510,20 @@ class HomeButton extends StatelessWidget {
       );
 }
 
-/// A list ([builder], with its controller) that shows, while more of it is below, a fade at its bottom and a round
-/// arrow that scrolls on: the reader sees there is more. As tall as it is given, or (given room to spare, as in a
-/// sheet) as its list.
+/// A list ([builder], with its controller) that shows, while more of it is below, a fade at its bottom and a small
+/// round arrow that scrolls on: the reader sees there is more. As tall as it is given, or (given room to spare, as in a
+/// sheet) as its list. On every page of cards that can be longer than the screen; not on the Quran's pages (it would
+/// hide words), nor on long lists of the same rows (the surahs, search results), plainly scrolled.
 class MoreBelow extends StatefulWidget {
   final Widget Function(ScrollController scroll) builder;
   final ScrollController? controller; // the list's own (a sheet dragged up): else one made here
   final bool inSheet; // on a sheet's colour (the fade into it), not the page's
   const MoreBelow({super.key, required this.builder, this.controller, this.inSheet = false});
+
+  /// In place of a ListView of [children] (with its [controller], if it has one).
+  MoreBelow.list(
+      {super.key, this.controller, EdgeInsetsGeometry? padding, required List<Widget> children, this.inSheet = false})
+      : builder = ((scroll) => ListView(controller: scroll, padding: padding, children: children));
 
   @override
   State<MoreBelow> createState() => _MoreBelowState();
@@ -542,7 +549,13 @@ class _MoreBelowState extends State<MoreBelow> {
     // not laid out yet (a page built under another one): asked again when it scrolls
     if (!mounted || !_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     final more = _scroll.position.extentAfter > 24;
-    if (more != _more) setState(() => _more = more);
+    if (more == _more) return;
+    // told during a layout (the list's height changed while scrolled): shown once the frame is done
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _check());
+      return;
+    }
+    setState(() => _more = more);
   }
 
   void _down() {
@@ -592,6 +605,9 @@ class _MoreBelowState extends State<MoreBelow> {
                 child: IconButton(
                   tooltip: AppLocalizations.of(context).moreBelow,
                   onPressed: _down,
+                  iconSize: 22,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 38, height: 38),
                   icon: Icon(Icons.keyboard_arrow_down_rounded, color: c.primary),
                 ),
               ),

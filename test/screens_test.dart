@@ -34,6 +34,7 @@ import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
+import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
@@ -773,8 +774,13 @@ void main() {
       router.go('/account');
       await tester.pump(const Duration(seconds: 1));
       await take('10b_account_in_$tag');
+      // the social media at the end: a round arrow says there is more below, gone once there
+      final moreBelow =
+          find.descendant(of: find.byType(AccountScreen), matching: find.byIcon(Icons.keyboard_arrow_down_rounded));
+      expect(moreBelow, findsOneWidget);
       await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
       await take('10b2_account_end_$tag');
+      expect(moreBelow, findsNothing);
       router.go('/');
       await tester.pump(const Duration(seconds: 9));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
