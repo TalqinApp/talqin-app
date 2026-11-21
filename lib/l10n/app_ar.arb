@@ -666,6 +666,21 @@
   "planReady": "خطط جاهزة",
   "planOwn": "أنشئ خطتك",
   "planSurah": "السورة",
+  "planScopeSurah": "سورة",
+  "planScopeJuz": "جزء",
+  "planScopeSurahs": "عدة سور",
+  "planScopeJuzs": "عدة أجزاء",
+  "planJuz": "الجزء",
+  "planFromSurah": "من سورة",
+  "planToSurah": "إلى سورة",
+  "planFromJuz": "من الجزء",
+  "planToJuz": "إلى الجزء",
+  "planJuzBack": "ابدأ من آخر الجزء",
+  "planJuzBackHelp": "السور الأخيرة أولًا، وكل سورة من أولها",
+  "planSurahRange": "من سورة {from} إلى سورة {to}",
+  "@planSurahRange": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "planJuzRange": "من الجزء {from} إلى الجزء {to}",
+  "@planJuzRange": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}},
   "planAyahsRange": "الآيات {from}–{to}",
   "@planAyahsRange": {
     "placeholders": {
@@ -798,7 +813,7 @@
   "planReadyHelp": "خطط جاهزة، ابدأ بضغطة واحدة.",
   "planReadyOpen": "تصفّح الخطط الجاهزة",
   "planReadyList": "جزء عمّ، وسورة الملك في أسبوع، والكهف في شهر، وغيرها.",
-  "planOwnHelp": "اختر السورة والآيات، وكم آية في اليوم أو متى تتمّها.",
+  "planOwnHelp": "اختر سورة أو جزءًا أو أكثر، وكم آية في اليوم أو متى تتمّها.",
   "planReadyStarted": "بدأتها · {percent}٪",
   "@planReadyStarted": {
     "placeholders": {

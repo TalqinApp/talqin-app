@@ -1844,6 +1844,84 @@ abstract class AppLocalizations {
   /// **'السورة'**
   String get planSurah;
 
+  /// No description provided for @planScopeSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة'**
+  String get planScopeSurah;
+
+  /// No description provided for @planScopeJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء'**
+  String get planScopeJuz;
+
+  /// No description provided for @planScopeSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدة سور'**
+  String get planScopeSurahs;
+
+  /// No description provided for @planScopeJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدة أجزاء'**
+  String get planScopeJuzs;
+
+  /// No description provided for @planJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء'**
+  String get planJuz;
+
+  /// No description provided for @planFromSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'من سورة'**
+  String get planFromSurah;
+
+  /// No description provided for @planToSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى سورة'**
+  String get planToSurah;
+
+  /// No description provided for @planFromJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الجزء'**
+  String get planFromJuz;
+
+  /// No description provided for @planToJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الجزء'**
+  String get planToJuz;
+
+  /// No description provided for @planJuzBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من آخر الجزء'**
+  String get planJuzBack;
+
+  /// No description provided for @planJuzBackHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'السور الأخيرة أولًا، وكل سورة من أولها'**
+  String get planJuzBackHelp;
+
+  /// No description provided for @planSurahRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من سورة {from} إلى سورة {to}'**
+  String planSurahRange(String from, String to);
+
+  /// No description provided for @planJuzRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الجزء {from} إلى الجزء {to}'**
+  String planJuzRange(int from, int to);
+
   /// No description provided for @planAyahsRange.
   ///
   /// In ar, this message translates to:
@@ -2309,7 +2387,7 @@ abstract class AppLocalizations {
   /// No description provided for @planOwnHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اختر السورة والآيات، وكم آية في اليوم أو متى تتمّها.'**
+  /// **'اختر سورة أو جزءًا أو أكثر، وكم آية في اليوم أو متى تتمّها.'**
   String get planOwnHelp;
 
   /// No description provided for @planReadyStarted.

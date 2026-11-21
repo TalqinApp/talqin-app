@@ -65,6 +65,90 @@ List<Part> after(List<Part> parts, int skip) {
   return out;
 }
 
+/// What a plan of the reader's own learns: a surah's ayahs, a juz, or surahs or juzs from one to another (from a later
+/// one to an earlier: going back, the short surahs first, as Juz Amma is often learned).
+enum Scope { surah, juz, surahs, juzs }
+
+/// Whole surahs [a] to [b] (back from [a] when it is after [b]).
+List<Part> surahParts(QuranIndex index, int a, int b) => [
+      for (var s = a; a <= b ? s <= b : s >= b; s += a <= b ? 1 : -1) Part(s, 1, index.ayahCount(s)),
+    ];
+
+/// Juzs [a] to [b] as the riwayah's text divides them, each surah's ayahs in them one part: back from [a] when it is
+/// after [b], or with [back] (a juz from its last surah; each surah's ayahs still in order).
+List<Part> juzParts(QuranIndex index, int a, int b, {bool back = false}) {
+  final lo = min(a, b), hi = max(a, b);
+  final out = <Part>[];
+  for (var s = 1; s <= index.surahCount; s++) {
+    final n = index.ayahCount(s);
+    int? from;
+    for (var ay = 1; ay <= n + 1; ay++) {
+      final j = ay <= n ? index.pageJuz(s, ay).$2 : 0;
+      final inside = j >= lo && j <= hi;
+      if (inside && from == null) from = ay;
+      if (!inside && from != null) {
+        out.add(Part(s, from, ay - 1));
+        from = null;
+      }
+    }
+  }
+  return a > b || back ? out.reversed.toList() : out;
+}
+
+/// The juzs of the riwayah's text: each one's first surah.
+List<int> juzFirstSurahs(QuranIndex index) {
+  final out = <int>[];
+  for (var s = 1; s <= index.surahCount; s++) {
+    for (var ay = 1; ay <= index.ayahCount(s); ay++) {
+      if (index.pageJuz(s, ay).$2 > out.length) out.add(s);
+    }
+  }
+  return out;
+}
+
+/// [scope] from [a] to [b] (a juz [back] from its last surah) as a plan keeps it: 'juz:30:30:back'.
+String scopeText(Scope scope, int a, int b, {bool back = false}) => '${scope.name}:$a:$b${back ? ':back' : ''}';
+
+/// What [parts] were chosen as (to show them, and change them as chosen): its scope, its first and last surah or juz,
+/// and whether a juz goes back from its last surah; null: none of these. As [chosen] says (scopeText) when it gives
+/// these parts; else found from them (a plan made before it was kept: "Al-Mulk to An-Nas" reads as juzs 29 to 30).
+({Scope scope, int a, int b, bool back})? scopeOf(QuranIndex index, List<Part> parts, {String? chosen}) {
+  if (parts.isEmpty) return null;
+  bool same(List<Part> x) {
+    if (x.length != parts.length) return false;
+    for (var i = 0; i < x.length; i++) {
+      if (x[i].sura != parts[i].sura || x[i].from != parts[i].from || x[i].to != parts[i].to) return false;
+    }
+    return true;
+  }
+
+  final c = chosen?.split(':') ?? const <String>[];
+  final kept = c.length >= 3 ? Scope.values.asNameMap()[c[0]] : null;
+  final ka = c.length >= 3 ? int.tryParse(c[1]) : null, kb = c.length >= 3 ? int.tryParse(c[2]) : null;
+  if (kept != null && ka != null && kb != null && ka >= 1 && kb >= 1) {
+    final back = c.length > 3 && c[3] == 'back';
+    final fits = switch (kept) {
+      Scope.surah => parts.length == 1 && parts.first.sura == ka,
+      Scope.juz => same(juzParts(index, ka, ka, back: back)),
+      Scope.surahs => kb <= index.surahCount && same(surahParts(index, ka, kb)),
+      Scope.juzs => same(juzParts(index, ka, kb)),
+    };
+    if (fits) return (scope: kept, a: ka, b: kb, back: back);
+  }
+
+  final ja = index.pageJuz(parts.first.sura, parts.first.from).$2;
+  final jb = index.pageJuz(parts.last.sura, parts.last.to).$2;
+  for (final back in [false, if (ja == jb) true]) {
+    if (same(juzParts(index, ja, jb, back: back))) {
+      return (scope: ja == jb ? Scope.juz : Scope.juzs, a: ja, b: jb, back: back);
+    }
+  }
+  final sa = parts.first.sura, sb = parts.last.sura;
+  if (parts.length > 1 && same(surahParts(index, sa, sb))) return (scope: Scope.surahs, a: sa, b: sb, back: false);
+  if (parts.length == 1) return (scope: Scope.surah, a: sa, b: sa, back: false);
+  return null;
+}
+
 /// After a lesson, its reviews: so many days after the lesson, then after each review.
 const reviewDays = [1, 3, 7, 14, 30];
 
@@ -82,6 +166,7 @@ class Plan {
   final Map<int, (int, String)> reviews; // lesson -> (the next review's stage in reviewDays, its day)
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each
   String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text) or 'maarifah' (page images)
+  final String? chosen; // the reader's own: what they chose (scopeText), else found from its parts (scopeOf)
   int listened = 0, repeated = 0; // the current lesson's steps so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
   late final List<Lesson> lessons = [
@@ -105,6 +190,7 @@ class Plan {
     this.kept = const [],
     this.mushaf = 'font',
     this.ayahRepeats = 1,
+    this.chosen,
   })  : done = done ?? {},
         reviews = reviews ?? {};
 
@@ -147,6 +233,7 @@ class Plan {
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
         'mushaf': mushaf,
         'ayahRepeats': ayahRepeats,
+        if (chosen != null) 'chosen': chosen,
         'listened': listened,
         'repeated': repeated,
         'updated': updated,
@@ -171,6 +258,7 @@ class Plan {
         kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
         mushaf: j['mushaf'] as String? ?? 'font',
         ayahRepeats: j['ayahRepeats'] as int? ?? 1,
+        chosen: j['chosen'] as String?,
       )
         ..listened = j['listened'] as int? ?? 0
         ..repeated = j['repeated'] as int? ?? 0
@@ -318,6 +406,7 @@ class Plans extends ChangeNotifier {
     int? days,
     String mushaf = 'font',
     int ayahRepeats = 1,
+    String? chosen,
     DateTime? now,
   }) async {
     if (_uid == null || parts.isEmpty) return null;
@@ -337,6 +426,7 @@ class Plans extends ChangeNotifier {
       deadline: days != null ? addDays(today, days - 1) : null,
       mushaf: mushaf,
       ayahRepeats: max(1, ayahRepeats),
+      chosen: chosen,
     )..updated = _now();
     _plans = [..._plans, p];
     await _save();
@@ -357,6 +447,7 @@ class Plans extends ChangeNotifier {
     required int repeats,
     String? mushaf,
     int? ayahRepeats,
+    String? chosen, // with [parts]: what they were chosen as
     DateTime? now,
   }) async {
     final i = _plans.indexWhere((x) => x.id == p.id);
@@ -364,7 +455,8 @@ class Plans extends ChangeNotifier {
     final today = dayOf(now ?? DateTime.now());
     final learned = p.through;
     final kept = [for (final l in p.lessons.take(learned)) Part(l.sura, l.from, l.to)];
-    final all = learned == 0 && parts != null && parts.isNotEmpty ? parts : p.parts;
+    final changed = learned == 0 && parts != null && parts.isNotEmpty;
+    final all = changed ? parts : p.parts;
     final left = all.fold<int>(0, (n, x) => n + x.ayahs) - kept.fold<int>(0, (n, k) => n + k.ayahs);
     final q = Plan(
       id: p.id,
@@ -380,6 +472,7 @@ class Plans extends ChangeNotifier {
       reviews: p.reviews,
       kept: kept,
       mushaf: mushaf ?? p.mushaf,
+      chosen: changed ? chosen : p.chosen,
       ayahRepeats: max(1, ayahRepeats ?? p.ayahRepeats),
     );
     // the lesson being learned is another now: its steps start again

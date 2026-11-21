@@ -1141,6 +1141,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planSurah => 'السورة';
 
   @override
+  String get planScopeSurah => 'سورة';
+
+  @override
+  String get planScopeJuz => 'جزء';
+
+  @override
+  String get planScopeSurahs => 'عدة سور';
+
+  @override
+  String get planScopeJuzs => 'عدة أجزاء';
+
+  @override
+  String get planJuz => 'الجزء';
+
+  @override
+  String get planFromSurah => 'من سورة';
+
+  @override
+  String get planToSurah => 'إلى سورة';
+
+  @override
+  String get planFromJuz => 'من الجزء';
+
+  @override
+  String get planToJuz => 'إلى الجزء';
+
+  @override
+  String get planJuzBack => 'ابدأ من آخر الجزء';
+
+  @override
+  String get planJuzBackHelp => 'السور الأخيرة أولًا، وكل سورة من أولها';
+
+  @override
+  String planSurahRange(String from, String to) {
+    return 'من سورة $from إلى سورة $to';
+  }
+
+  @override
+  String planJuzRange(int from, int to) {
+    return 'من الجزء $from إلى الجزء $to';
+  }
+
+  @override
   String planAyahsRange(int from, int to) {
     return 'الآيات $from–$to';
   }
@@ -1423,7 +1466,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planOwnHelp =>
-      'اختر السورة والآيات، وكم آية في اليوم أو متى تتمّها.';
+      'اختر سورة أو جزءًا أو أكثر، وكم آية في اليوم أو متى تتمّها.';
 
   @override
   String planReadyStarted(int percent) {

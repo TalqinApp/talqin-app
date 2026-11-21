@@ -1122,6 +1122,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planSurah => 'Surah';
 
   @override
+  String get planScopeSurah => 'Surah';
+
+  @override
+  String get planScopeJuz => 'Juz';
+
+  @override
+  String get planScopeSurahs => 'Surahs';
+
+  @override
+  String get planScopeJuzs => 'Several juz';
+
+  @override
+  String get planJuz => 'Juz';
+
+  @override
+  String get planFromSurah => 'From surah';
+
+  @override
+  String get planToSurah => 'To surah';
+
+  @override
+  String get planFromJuz => 'From juz';
+
+  @override
+  String get planToJuz => 'To juz';
+
+  @override
+  String get planJuzBack => 'Start from the juz\'s end';
+
+  @override
+  String get planJuzBackHelp => 'Its last surahs first, each from its start';
+
+  @override
+  String planSurahRange(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String planJuzRange(int from, int to) {
+    return 'From juz $from to juz $to';
+  }
+
+  @override
   String planAyahsRange(int from, int to) {
     return 'Ayahs $from–$to';
   }
@@ -1400,7 +1443,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planOwnHelp =>
-      'Pick a surah and its ayahs, and how many ayahs a day or when to finish.';
+      'Pick a surah, a juz or more, and how many ayahs a day or when to finish.';
 
   @override
   String planReadyStarted(int percent) {

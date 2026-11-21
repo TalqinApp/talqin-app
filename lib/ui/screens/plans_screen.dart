@@ -26,9 +26,17 @@ import 'stats_screen.dart' show SignInFirst;
 /// A plan's name: a ready plan's, or its surahs'.
 String planTitle(BuildContext context, Plan p) {
   final t = AppLocalizations.of(context);
-  return switch (p.preset) {
-    'juz_amma' || 'mulk_week' || 'kahf_month' || 'yasin_weeks' || 'baqara' => presetTitle(t, p.preset),
-    _ => p.parts.length == 1 && p.parts.first.from == 1 && p.parts.first.to == context.talqin.library.index!.ayahCount(p.parts.first.sura)
+  final index = context.talqin.library.index!;
+  if (const {'juz_amma', 'mulk_week', 'kahf_month', 'yasin_weeks', 'baqara'}.contains(p.preset)) {
+    return presetTitle(t, p.preset);
+  }
+  // the reader's own: as it was chosen (a juz, surahs or juzs from one to another), else its surahs and ayahs
+  final scope = scopeOf(index, p.parts, chosen: p.chosen);
+  return switch (scope?.scope) {
+    Scope.juz => t.juzN(scope!.a),
+    Scope.juzs => t.planJuzRange(scope!.a, scope.b),
+    Scope.surahs => t.planSurahRange(context.surahName(scope!.a), context.surahName(scope.b)),
+    _ => p.parts.length == 1 && p.parts.first.from == 1 && p.parts.first.to == index.ayahCount(p.parts.first.sura)
         ? t.surahName(context.surahName(p.parts.first.sura))
         : [for (final x in p.parts) lessonTitle(context, Lesson(0, x.sura, x.from, x.to))].join('، '),
   };

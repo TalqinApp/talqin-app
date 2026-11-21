@@ -896,6 +896,18 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump(const Duration(milliseconds: 300));
       await take('13b_new_plan_$tag');
+      // what to learn: a juz (from its end, if chosen), or juzs from one to another, how many ayahs that is
+      await tester.drag(find.byType(ListView).last, const Offset(0, -250));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(lang == 'ar' ? 'جزء' : 'Juz'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(lang == 'ar' ? 'ابدأ من آخر الجزء' : "Start from the juz's end"), findsOneWidget);
+      await take('13b1_new_plan_juz_$tag');
+      await tester.tap(find.text(lang == 'ar' ? 'عدة أجزاء' : 'Several juz'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('13b2_new_plan_juzs_$tag');
+      await tester.tap(find.text(lang == 'ar' ? 'سورة' : 'Surah'));
+      await tester.pump(const Duration(milliseconds: 300));
       // the ready plans, folded at the bottom: opened (Juz Amma started already, its progress shown)
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await tester.pump(const Duration(milliseconds: 300));

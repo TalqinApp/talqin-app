@@ -25,6 +25,51 @@ void main() {
     expect([for (final l in lessons) l.index], [0, 1]);
   });
 
+  test('a juz, surahs or juzs from one to another: their parts, and what they were chosen as', () {
+    List<List<int>> json(List<Part> parts) => [for (final p in parts) p.toJson()];
+    // the riwayah's own juzs: juz 1 is al-Fatihah and al-Baqarah to 140 (juz 2 starts at its 141 in Warsh)
+    expect(json(juzParts(index, 1, 1)), [
+      [1, 1, 7],
+      [2, 1, 140],
+    ]);
+    expect(juzFirstSurahs(index), hasLength(30));
+    expect(juzFirstSurahs(index).last, 78);
+    final juz30 = juzParts(index, 30, 30);
+    expect((juz30.first.sura, juz30.last.sura), (78, 114));
+    expect([for (final p in juzParts(index, 30, 30, back: true)) p.sura], [for (var s = 114; s >= 78; s--) s]);
+    // back from a later juz: its last surah first, each surah's ayahs in order; juz 1 last
+    final back = juzParts(index, 3, 1);
+    expect(json(back).last, [1, 1, 7]);
+    expect(back.every((p) => p.from <= p.to), isTrue);
+    expect(back.fold(0, (n, p) => n + p.ayahs), juzParts(index, 1, 3).fold(0, (n, p) => n + p.ayahs));
+    expect([for (final p in surahParts(index, 112, 114)) p.sura], [112, 113, 114]);
+    expect([for (final p in surahParts(index, 114, 112)) p.sura], [114, 113, 112]);
+    // as chosen, kept with the plan; the same ayahs chosen another way keep the way they were chosen
+    for (final (scope, a, b, back) in [
+      (Scope.juz, 30, 30, false),
+      (Scope.juz, 30, 30, true),
+      (Scope.juzs, 1, 3, false),
+      (Scope.juzs, 3, 1, false),
+      (Scope.surahs, 67, 114, false), // juzs 29 to 30 too
+      (Scope.surahs, 114, 100, false),
+    ]) {
+      final parts = switch (scope) {
+        Scope.juz => juzParts(index, a, a, back: back),
+        Scope.juzs => juzParts(index, a, b),
+        _ => surahParts(index, a, b),
+      };
+      final got = scopeOf(index, parts, chosen: scopeText(scope, a, b, back: back))!;
+      expect((got.scope, got.a, got.b, got.back), (scope, a, b, back));
+    }
+    // a plan from before (nothing kept): found from its parts
+    final old = scopeOf(index, surahParts(index, 67, 114))!;
+    expect((old.scope, old.a, old.b), (Scope.juzs, 29, 30));
+    expect(scopeOf(index, [const Part(2, 1, 10)])!.scope, Scope.surah);
+    expect(scopeOf(index, [const Part(1, 1, 7), const Part(3, 1, 5)]), isNull);
+    // kept, but its ayahs changed since (an older app): found from them
+    expect(scopeOf(index, [const Part(2, 1, 10)], chosen: 'juz:1:1')!.scope, Scope.surah);
+  });
+
   test('the ready plans and a challenge\'s pace', () {
     final juzAmma = presets(index).first;
     expect(juzAmma.$2.first.sura, 114); // the short surahs first
@@ -183,5 +228,11 @@ void main() {
     final q = (await plans.edit(p, perDay: 5, listens: 3, repeats: 5, mushaf: 'font'))!;
     expect(q.mushaf, 'font');
     expect((await plans.edit(q, perDay: 4, listens: 3, repeats: 5))!.mushaf, 'font'); // kept when not changed
+    // what it learns, as chosen: kept (and synced) with it, changed with its ayahs, kept when they are not
+    final j = (await plans.edit(q,
+        parts: juzParts(index, 30, 30), chosen: 'juz:30:30', perDay: 4, listens: 3, repeats: 5))!;
+    expect(j.chosen, 'juz:30:30');
+    expect(Plan.fromJson(jsonDecode(jsonEncode(j.toJson())) as Map<String, dynamic>).chosen, 'juz:30:30');
+    expect((await plans.edit(j, perDay: 3, listens: 3, repeats: 5))!.chosen, 'juz:30:30');
   });
 }

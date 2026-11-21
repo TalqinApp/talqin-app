@@ -1,16 +1,17 @@
 // A new memorization plan: the practice on top, folded (how many times to listen and to repeat in each lesson), the
 // Mushaf its lessons are learned in (when the page images are offered: Dar Al-Maarifah first), the reader's own plan (a
-// surah and its ayahs, so many a day, never more than the ayahs chosen, or done by a day: a challenge), and the ready
-// plans folded at the bottom (a tap starts one: ready_plans_screen.dart); its button stays at the bottom. The reciter is
-// chosen in the lesson itself. The same page changes a plan ([NewPlanScreen.planId]): its Mushaf, its practice and its
-// pace (from the next lesson), and the surah and ayahs of the reader's own plan while no lesson of it is done. The
-// numbers can be typed too.
+// surah and its ayahs, a juz, or surahs or juzs from one to another; so many a day, never more than the ayahs chosen,
+// or done by a day: a challenge), and the ready plans folded at the bottom (a tap starts one: ready_plans_screen.dart);
+// its button stays at the bottom. The reciter is chosen in the lesson itself. The same page changes a plan
+// ([NewPlanScreen.planId]): its Mushaf, its practice and its pace (from the next lesson), and what the reader's own
+// plan learns while no lesson of it is done. The numbers can be typed too.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../data/plans.dart';
 import '../../data/stats.dart';
@@ -32,8 +33,15 @@ class NewPlanScreen extends StatefulWidget {
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
   int _listens = 3, _repeats = 10, _ayahRepeats = 1;
+  // what the reader's own plan learns: a surah's ayahs, a juz (from its end, if chosen), or surahs or juzs from one to
+  // another
+  Scope _scope = Scope.surah;
   int _sura = 67;
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
+  int _juz = 30, _fromSura = 67, _toSura = 114, _fromJuz = 1, _toJuz = 3;
+  bool _juzBack = false;
+  late final QuranIndex _index = context.talqin.library.index!;
+  late final List<int> _juzFirsts = juzFirstSurahs(_index); // each juz's first surah, beside its number
   bool _byDays = false;
   int _perDay = 5, _days = 7;
   // its lessons' Mushaf: Dar Al-Maarifah's page images when they are offered, else the King Fahd text
@@ -48,9 +56,23 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     _listens = p.listens;
     _repeats = p.repeats;
     _ayahRepeats = p.ayahRepeats;
-    if (p.parts.length == 1) {
-      _sura = p.parts.first.sura;
-      _ayahs = RangeValues(p.parts.first.from.toDouble(), p.parts.first.to.toDouble());
+    final scope = scopeOf(_index, p.parts, chosen: p.chosen);
+    if (scope != null) {
+      _scope = scope.scope;
+      switch (scope.scope) {
+        case Scope.surah:
+          _sura = p.parts.first.sura;
+          _ayahs = RangeValues(p.parts.first.from.toDouble(), p.parts.first.to.toDouble());
+        case Scope.juz:
+          _juz = scope.a;
+          _juzBack = scope.back;
+        case Scope.surahs:
+          _fromSura = scope.a;
+          _toSura = scope.b;
+        case Scope.juzs:
+          _fromJuz = scope.a;
+          _toJuz = scope.b;
+      }
     }
     _perDay = p.perDay;
     _byDays = p.deadline != null;
@@ -61,23 +83,40 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
 
   int _count(int sura) => context.talqin.library.index!.ayahCount(sura);
 
-  /// The surah and its ayahs can be chosen: a new plan, or the reader's own with no lesson done yet.
+  /// What it learns can be chosen: a new plan, or the reader's own (as it was chosen) with no lesson done yet.
   bool get _free {
     final p = _plan;
-    return p == null || (p.preset == 'own' && p.parts.length == 1 && p.through == 0);
+    return p == null || (p.preset == 'own' && p.through == 0 && scopeOf(_index, p.parts, chosen: p.chosen) != null);
   }
+
+  /// The ayahs chosen, in the order they are learned.
+  List<Part> get _parts => switch (_scope) {
+        Scope.surah => [Part(_sura, _ayahs.start.round(), _ayahs.end.round())],
+        Scope.juz => juzParts(_index, _juz, _juz, back: _juzBack),
+        Scope.surahs => surahParts(_index, _fromSura, _toSura),
+        Scope.juzs => juzParts(_index, _fromJuz, _toJuz),
+      };
+
+  /// What was chosen, as the plan keeps it (to show it and change it as chosen).
+  String get _chosenText => switch (_scope) {
+        Scope.surah => scopeText(Scope.surah, _sura, _sura),
+        Scope.juz => scopeText(Scope.juz, _juz, _juz, back: _juzBack),
+        Scope.surahs => scopeText(Scope.surahs, _fromSura, _toSura),
+        Scope.juzs => scopeText(Scope.juzs, _fromJuz, _toJuz),
+      };
 
   /// Ayahs to learn (chosen, or left after the lessons kept): a lesson cannot have more.
   int get _chosen {
     final p = _plan;
-    if (_free) return _ayahs.end.round() - _ayahs.start.round() + 1;
+    if (_free) return _parts.fold(0, (n, x) => n + x.ayahs);
     return max(1, p!.ayahs - [for (final l in p.lessons.take(p.through)) l.ayahs].fold(0, (a, b) => a + b));
   }
 
   Future<void> _save() async {
     await context.talqin.plans.edit(
       _plan!,
-      parts: _free ? [Part(_sura, _ayahs.start.round(), _ayahs.end.round())] : null,
+      parts: _free ? _parts : null,
+      chosen: _free ? _chosenText : null,
       perDay: min(_perDay, _chosen),
       days: _byDays ? _days : null,
       listens: _listens,
@@ -92,7 +131,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final s = context.talqin;
     final p = await s.plans.add(
       preset: 'own',
-      parts: [Part(_sura, _ayahs.start.round(), _ayahs.end.round())],
+      parts: _parts,
+      chosen: _chosenText,
       perDay: min(_perDay, _chosen),
       days: _byDays ? _days : null,
       reciter: s.settings.reciter,
@@ -104,10 +144,45 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     if (p != null && mounted) context.go('/plans');
   }
 
-  void _setAyahs(RangeValues v) => setState(() {
-        _ayahs = v;
+  void _setAyahs(RangeValues v) => _choose(() => _ayahs = v);
+
+  /// Another choice of what to learn: no more ayahs a day than it has.
+  void _choose(VoidCallback change) => setState(() {
+        change();
         _perDay = min(_perDay, _chosen);
       });
+
+  /// A juz to choose: its number and its first surah.
+  Widget _juzField(String label, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
+        key: ValueKey(label),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: [
+          for (var j = 1; j <= _juzFirsts.length; j++)
+            DropdownMenuItem(
+                value: j,
+                child: Text('${AppLocalizations.of(context).juzN(j)} · ${context.surahName(_juzFirsts[j - 1])}')),
+        ],
+        onChanged: (v) {
+          if (v != null) _choose(() => onChanged(v));
+        },
+      );
+
+  /// A surah to choose: its number and name.
+  Widget _surahField(String label, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
+        key: ValueKey(label),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: [
+          for (var su = 1; su <= _index.surahCount; su++)
+            DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
+        ],
+        onChanged: (v) {
+          if (v != null) _choose(() => onChanged(v));
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -194,29 +269,85 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                         const SizedBox(height: 8),
                       ] else ...[
-                        DropdownButtonFormField<int>(
-                          initialValue: _sura,
-                          isExpanded: true,
-                          decoration: InputDecoration(labelText: t.planSurah),
-                          items: [
-                            for (var su = 1; su <= index.surahCount; su++)
-                              DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
+                        // what to learn: a surah's ayahs, a juz, or surahs or juzs from one to another
+                        SegmentedButton<Scope>(
+                          showSelectedIcon: false,
+                          style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
+                          segments: [
+                            // each on one line: a narrow phone makes the word a little smaller, never cuts it in two
+                            for (final (scope, label) in [
+                              (Scope.surah, t.planScopeSurah),
+                              (Scope.juz, t.planScopeJuz),
+                              (Scope.surahs, t.planScopeSurahs),
+                              (Scope.juzs, t.planScopeJuzs),
+                            ])
+                              ButtonSegment(
+                                value: scope,
+                                label: FittedBox(
+                                    fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false)),
+                              ),
                           ],
-                          onChanged: (v) {
-                            _sura = v ?? _sura;
-                            _setAyahs(RangeValues(1, _count(_sura).toDouble()));
-                          },
+                          selected: {_scope},
+                          onSelectionChanged: (v) => _choose(() => _scope = v.first),
                         ),
-                        const SizedBox(height: 12),
-                        Text(t.planAyahsRange(_ayahs.start.round(), _ayahs.end.round()),
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                        if (_count(_sura) > 1)
-                          RangeSlider(
-                            values: _ayahs,
-                            min: 1,
-                            max: _count(_sura).toDouble(),
-                            divisions: _count(_sura) - 1,
-                            onChanged: (v) => _setAyahs(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
+                        const SizedBox(height: 14),
+                        ...switch (_scope) {
+                          Scope.surah => [
+                              DropdownButtonFormField<int>(
+                                initialValue: _sura,
+                                isExpanded: true,
+                                decoration: InputDecoration(labelText: t.planSurah),
+                                items: [
+                                  for (var su = 1; su <= index.surahCount; su++)
+                                    DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
+                                ],
+                                onChanged: (v) {
+                                  _sura = v ?? _sura;
+                                  _setAyahs(RangeValues(1, _count(_sura).toDouble()));
+                                },
+                              ),
+                              const SizedBox(height: 12),
+                              Text(t.planAyahsRange(_ayahs.start.round(), _ayahs.end.round()),
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                              if (_count(_sura) > 1)
+                                RangeSlider(
+                                  values: _ayahs,
+                                  min: 1,
+                                  max: _count(_sura).toDouble(),
+                                  divisions: _count(_sura) - 1,
+                                  onChanged: (v) =>
+                                      _setAyahs(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
+                                ),
+                            ],
+                          Scope.juz => [
+                              _juzField(t.planJuz, _juz, (v) => _juz = v),
+                              const SizedBox(height: 4),
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                value: _juzBack,
+                                onChanged: (v) => _choose(() => _juzBack = v),
+                                title: Text(t.planJuzBack, style: const TextStyle(fontSize: 14)),
+                                subtitle: Text(t.planJuzBackHelp, style: TextStyle(fontSize: 12, color: c.soft)),
+                              ),
+                            ],
+                          // from a later one to an earlier: going back (the short surahs first)
+                          Scope.surahs => [
+                              _surahField(t.planFromSurah, _fromSura, (v) => _fromSura = v),
+                              const SizedBox(height: 12),
+                              _surahField(t.planToSurah, _toSura, (v) => _toSura = v),
+                            ],
+                          Scope.juzs => [
+                              _juzField(t.planFromJuz, _fromJuz, (v) => _fromJuz = v),
+                              const SizedBox(height: 12),
+                              _juzField(t.planToJuz, _toJuz, (v) => _toJuz = v),
+                            ],
+                        },
+                        // how many ayahs that is (a surah's: its range above)
+                        if (_scope != Scope.surah)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 10, bottom: 6),
+                            child: Text(t.ayahCount(_chosen),
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                           ),
                       ],
                       const SizedBox(height: 4),
