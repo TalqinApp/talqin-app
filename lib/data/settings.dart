@@ -45,7 +45,11 @@ class Settings extends ChangeNotifier {
   String? get mushaf => _p.getString('mushaf');
   set mushaf(String v) => _set('mushaf', v);
 
-  /// The phone on its side: two pages side by side (an open Mushaf), else one page as wide as the screen.
+  /// The pages turned by a swipe to the side, one at a time as a book's (else one list, scrolled down).
+  bool get swipePages => _p.getBool('swipePages') ?? true;
+  set swipePages(bool v) => _set('swipePages', v);
+
+  /// The phone on its side, the page images: two side by side (an open Mushaf), else one as wide as the screen.
   bool get landscapeTwo => _p.getBool('landscapeTwo') ?? false;
   set landscapeTwo(bool v) => _set('landscapeTwo', v);
 

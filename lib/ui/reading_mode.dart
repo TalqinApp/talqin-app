@@ -1,6 +1,7 @@
 // How the Quran is read, from the book in the Quran page's top bar and a lesson's: the Mushaf (the Dar Al-Maarifah
-// page images, or the King Fahd Complex's text), how the pages show with the phone on its side (one page as wide as
-// the screen, or two side by side as an open Mushaf), and a button that turns the screen (rotation.dart).
+// page images, or the King Fahd Complex's text), how the pages turn (a swipe to the side, as a book's, or scrolled
+// down; the Quran page only), the page images with the phone on its side (one as wide as the screen, or two side by
+// side as an open Mushaf), and a button that turns the screen (rotation.dart).
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
@@ -12,103 +13,118 @@ import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
-/// The sheet: [chosen] is the Mushaf read now, [onMushaf] reads in another.
+/// The sheet: [chosen] is the Mushaf read now, [onMushaf] reads in another; [turning]: how the pages turn is offered
+/// (a lesson shows its own pages, one under the other).
 Future<void> showReadingMode(BuildContext context,
-        {required MushafKind chosen, required ValueChanged<MushafKind> onMushaf}) =>
-    showSheet<void>(context, builder: (_) => _ReadingMode(chosen: chosen, onMushaf: onMushaf));
+        {required MushafKind chosen, required ValueChanged<MushafKind> onMushaf, bool turning = true}) =>
+    showSheet<void>(context, builder: (_) => _ReadingMode(chosen: chosen, onMushaf: onMushaf, turning: turning));
 
 class _ReadingMode extends StatelessWidget {
   final MushafKind chosen;
   final ValueChanged<MushafKind> onMushaf;
-  const _ReadingMode({required this.chosen, required this.onMushaf});
+  final bool turning;
+  const _ReadingMode({required this.chosen, required this.onMushaf, required this.turning});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final settings = context.talqin.settings;
-    final two = settings.landscapeTwo;
-    final sideways = isLandscape(context);
+    final landscape = isLandscape(context);
     void then(VoidCallback act) {
       Navigator.pop(context);
       act();
     }
 
-    // each choice two tiles side by side under its name: the chosen one tinted, with its green border and tick (as in
-    // the first-run steps and the settings)
-    Widget part(String title, List<Widget> tiles) =>
+    // each choice two tiles under its name, the chosen one tinted with its tick: side by side, or (the phone on its
+    // side, the parts themselves side by side) one under the other
+    Widget part(String title, List<_Tile> tiles) =>
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.soft)),
           const SizedBox(height: 10),
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: tiles[0]),
-              const SizedBox(width: 12),
-              Expanded(child: tiles[1]),
-            ]),
-          ),
+          if (landscape) ...[tiles[0], const SizedBox(height: 10), tiles[1]],
+          if (!landscape)
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: tiles[0]),
+                const SizedBox(width: 10),
+                Expanded(child: tiles[1]),
+              ]),
+            ),
         ]);
-    final mushaf = maarifahOn
-        ? part(t.readingMushaf, [
-            _Tile(
-                on: chosen == MushafKind.maarifah,
-                icon: Icons.menu_book_rounded,
-                title: t.readingImages,
-                help: t.readingImagesHelp,
-                onTap: () => then(() => onMushaf(MushafKind.maarifah))),
-            _Tile(
-                on: chosen == MushafKind.font,
-                icon: Icons.article_rounded,
-                title: t.readingText,
-                help: t.readingTextHelp,
-                onTap: () => then(() => onMushaf(MushafKind.font))),
-          ])
-        : null;
-    final side = part(t.readingSideways, [
-      _Tile(
-          on: !two,
-          icon: Icons.view_day_rounded,
-          title: t.sidewaysOne,
-          help: t.sidewaysOneHelp,
-          onTap: () => then(() => settings.landscapeTwo = false)),
-      _Tile(
-          on: two,
-          icon: Icons.auto_stories_rounded,
-          title: t.sidewaysTwo,
-          help: t.sidewaysTwoHelp,
-          onTap: () => then(() => settings.landscapeTwo = true)),
-    ]);
+    final images = chosen == MushafKind.maarifah;
+    final parts = [
+      if (maarifahOn)
+        part(t.readingMushaf, [
+          _Tile(
+              on: images,
+              icon: Icons.menu_book_rounded,
+              title: t.readingImages,
+              help: t.readingImagesHelp,
+              onTap: () => then(() => onMushaf(MushafKind.maarifah))),
+          _Tile(
+              on: !images,
+              icon: Icons.article_rounded,
+              title: t.readingText,
+              help: t.readingTextHelp,
+              onTap: () => then(() => onMushaf(MushafKind.font))),
+        ]),
+      if (turning)
+        part(t.pagesTurn, [
+          _Tile(
+              on: settings.swipePages,
+              icon: Icons.swipe_rounded,
+              title: t.pagesSwipe,
+              help: t.pagesSwipeHelp,
+              onTap: () => then(() => settings.swipePages = true)),
+          _Tile(
+              on: !settings.swipePages,
+              icon: Icons.swap_vert_rounded,
+              title: t.pagesScroll,
+              help: t.pagesScrollHelp,
+              onTap: () => then(() => settings.swipePages = false)),
+        ]),
+      // two pages side by side: the page images only (the text flows as wide as the screen)
+      if (images)
+        part(t.readingSideways, [
+          _Tile(
+              on: !settings.landscapeTwo,
+              icon: Icons.view_day_rounded,
+              title: t.sidewaysOne,
+              help: t.sidewaysOneHelp,
+              onTap: () => then(() => settings.landscapeTwo = false)),
+          _Tile(
+              on: settings.landscapeTwo,
+              icon: Icons.auto_stories_rounded,
+              title: t.sidewaysTwo,
+              help: t.sidewaysTwoHelp,
+              onTap: () => then(() => settings.landscapeTwo = true)),
+        ]),
+    ];
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(18, 0, 18, 18 + MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t.readingMode,
             textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
-        // on its side the screen is short: no line under the title, less room between the parts
-        if (!sideways) ...[
+        // on its side the screen is short: no line under the title, the parts side by side
+        if (!landscape) ...[
           const SizedBox(height: 2),
           Text(t.readingModeHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
         ],
-        SizedBox(height: sideways ? 10 : 16),
-        // on its side: the two choices side by side (the sheet is short and wide)
-        if (sideways && mushaf != null)
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: mushaf),
-              const SizedBox(width: 20),
-              Expanded(child: side),
-            ]),
-          )
-        else ...[
-          if (mushaf != null) ...[mushaf, const SizedBox(height: 18)],
-          side,
-        ],
+        SizedBox(height: landscape ? 10 : 16),
+        if (landscape)
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final (i, p) in parts.indexed) ...[if (i > 0) const SizedBox(width: 16), Expanded(child: p)],
+          ])
+        else
+          for (final (i, p) in parts.indexed) ...[if (i > 0) const SizedBox(height: 16), p],
         // a browser turns with the device itself: no button there
         if (!kIsWeb) ...[
-          SizedBox(height: sideways ? 12 : 16),
+          SizedBox(height: landscape ? 12 : 16),
           OutlinedButton.icon(
             onPressed: () => then(() => turnScreen(context)),
             icon: const Icon(Icons.screen_rotation_rounded, size: 20),
-            label: Text(sideways ? t.turnUpright : t.turnSideways),
+            label: Text(landscape ? t.turnUpright : t.turnSideways),
           ),
         ],
       ]),
@@ -116,6 +132,7 @@ class _ReadingMode extends StatelessWidget {
   }
 }
 
+/// A choice: its icon beside its name and a line under it; chosen, tinted with a green border and a tick.
 class _Tile extends StatelessWidget {
   final bool on;
   final IconData icon;
@@ -131,7 +148,7 @@ class _Tile extends StatelessWidget {
         child: Material(
           color: on ? c.primarySoft : c.card,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.8 : 1),
           ),
           clipBehavior: Clip.antiAlias,
@@ -140,28 +157,31 @@ class _Tile extends StatelessWidget {
       ),
       IgnorePointer(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
-          child: Column(children: [
-            TileIcon(icon, background: on ? c.card : c.primarySoft),
-            const SizedBox(height: 8),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
-            const SizedBox(height: 3),
-            Text(help, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.soft, height: 1.4)),
+          padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 8, 10),
+          child: Row(children: [
+            TileIcon(icon, size: 36, background: on ? c.card : c.primarySoft),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(title,
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
+                const SizedBox(height: 2),
+                Text(help, style: TextStyle(fontSize: 11.5, color: c.soft, height: 1.35)),
+              ]),
+            ),
           ]),
         ),
       ),
       if (on)
         PositionedDirectional(
-          top: -8,
-          start: -6,
+          top: -7,
+          end: -5,
           child: Container(
-            width: 26,
-            height: 26,
+            width: 22,
+            height: 22,
             decoration:
-                BoxDecoration(color: c.primary, shape: BoxShape.circle, border: Border.all(color: c.card, width: 2.5)),
-            child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                BoxDecoration(color: c.primary, shape: BoxShape.circle, border: Border.all(color: c.card, width: 2)),
+            child: const Icon(Icons.check_rounded, size: 13, color: Colors.white),
           ),
         ),
     ]);

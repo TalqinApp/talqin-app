@@ -3866,6 +3866,36 @@ abstract class AppLocalizations {
   /// **'عند تدوير الهاتف'**
   String get readingSideways;
 
+  /// No description provided for @pagesTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليب الصفحات'**
+  String get pagesTurn;
+
+  /// No description provided for @pagesSwipe.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالسحب جانبًا'**
+  String get pagesSwipe;
+
+  /// No description provided for @pagesSwipeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة بعد صفحة كالكتاب'**
+  String get pagesSwipeHelp;
+
+  /// No description provided for @pagesScroll.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتمرير للأسفل'**
+  String get pagesScroll;
+
+  /// No description provided for @pagesScrollHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات متتابعة'**
+  String get pagesScrollHelp;
+
   /// No description provided for @sidewaysOne.
   ///
   /// In ar, this message translates to:

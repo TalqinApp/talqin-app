@@ -68,7 +68,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int _anchor = 1;
   int _builds = 0; // times the list was built around a page: each time a new list, at its offset 0
   ScrollController _scroll = ScrollController(keepScrollOffset: false);
-  PageController _turn = PageController(); // the page images: turned sideways, one page at a time
+  PageController _turn = PageController(); // the pages turned by a swipe, one at a time (two side by side: a pair)
   final Map<int, GlobalKey> _pageKeys = {}; // each page built, to find the one in view
   final _listKey = GlobalKey();
   int? _inView; // the page in view (the top bar's title, the bookmarks)
@@ -106,9 +106,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _playPage; // ...its page
   int? _lastPlace; // where the reader last was (an ayah's first word): a page turned to, the reciter's, their recitation's
   bool _full = false; // a tap on the page hid the bars: only the page
-  // The phone on its side: the pages scroll down (the page images too), one as wide as the screen or two side by side
+  // The phone on its side: each page as wide as the screen (the page images: two side by side, if chosen)
   bool _landscape = false;
-  (bool, bool)? _layout; // on its side, two pages: as the pages were last laid out
+  (bool, bool, bool)? _layout; // on its side, two pages, swiped: as the pages were last laid out
   final _closed = <String>{}; // notes the reader closed in this recitation
   Object? _playError; // the last one told
 
@@ -205,9 +205,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _checkLayout();
   }
 
-  /// The screen turned, or the pages on its side changed (one or two): the pages built again around the one in view.
+  /// The screen turned, or the pages changed (swiped or scrolled, one or two on its side): built again around the page
+  /// in view.
   void _checkLayout() {
-    final now = (_landscape, _landscape && s.settings.landscapeTwo);
+    final now = (_landscape, _two, _swipe);
     if (now == _layout) return;
     final was = _layout;
     _layout = now;
@@ -271,7 +272,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _anchor = page.clamp(1, index.pageCount);
     _builds++;
     _scroll = ScrollController(keepScrollOffset: false);
-    _turn = PageController(initialPage: _anchor - 1);
+    _turn = PageController(initialPage: _slotOf(_anchor) - 1);
     _pageKeys.clear();
     _inView = _anchor;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -280,26 +281,41 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// The page images are read (turned sideways), not the font Mushaf's text (scrolled down). The phone on its side:
-  /// they scroll down too.
-  bool get _sideways => !_landscape && s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
+  /// The pages turn by a swipe to the side, as a book's (the setting), else they scroll down in one list.
+  bool get _swipe => s.settings.swipePages;
 
-  /// The page images turned to [page]: the next or the one before as a page turns, further at once.
+  /// The page images are read.
+  bool get _images => s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
+
+  /// The page images swiped, upright: each fills the space, stretched to it as a printed page on a phone.
+  bool get _fills => _swipe && _images && !_landscape;
+
+  /// The phone on its side, the page images two side by side (as chosen): each place in the list (or each swipe) a
+  /// pair, the odd page on the right.
+  bool get _two => _landscape && _images && s.settings.landscapeTwo;
+
+  /// The place (a page, or a pair of pages) that [page] is in, from 1; [_firstOf] its first page; [_slots] how many.
+  int _slotOf(int page) => _two ? (page + 1) ~/ 2 : page;
+  int _firstOf(int slot) => _two ? 2 * slot - 1 : slot;
+  int get _slots => _two ? (index.pageCount + 1) ~/ 2 : index.pageCount;
+
+  /// The pages swiped to [page]: the next or the one before as a page turns, further at once.
   void _turnTo(int page) {
     if (!_turn.hasClients) return setState(() => _reanchor(page));
-    final now = (_turn.page ?? _anchor - 1.0).round() + 1;
-    if (now == page) return;
-    if ((now - page).abs() <= 2) {
-      _turn.animateToPage(page - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic);
+    final to = _slotOf(page);
+    final now = (_turn.page ?? _slotOf(_anchor) - 1.0).round() + 1;
+    if (now == to) return;
+    if ((now - to).abs() <= 2) {
+      _turn.animateToPage(to - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeInOutCubic);
     } else {
-      _turn.jumpToPage(page - 1);
+      _turn.jumpToPage(to - 1);
     }
   }
 
   /// The page in the middle of the screen (the one that fills most of it: the one being read).
   void _findInView() {
-    if (_sideways) {
-      final p = _turn.hasClients ? (_turn.page ?? 0).round() + 1 : _anchor;
+    if (_swipe) {
+      final p = _turn.hasClients ? _firstOf((_turn.page ?? 0).round() + 1) : _anchor;
       if (p != _inView) setState(() => _inView = p);
       return;
     }
@@ -374,8 +390,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       return;
     }
     if (changed) _manualPage = null;
-    if (_sideways) {
-      // the page images: turned to the reciter's page (unless the reader is turning them by hand)
+    if (_swipe) {
+      // the pages swiped: turned to the reciter's page (unless the reader is turning them by hand)
       if ((changed || (moved && r.status == Status.mic)) && _mayScroll()) _turnTo(page);
       if (changed) setState(() {});
       return;
@@ -400,7 +416,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (page == null) return;
     final moved = page != _playPage;
     _playPage = page;
-    if (_sideways) {
+    if (_swipe) {
       if (_mayScroll()) _turnTo(page);
       if (moved) setState(() {});
       return;
@@ -720,7 +736,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               r: r,
               guess: _guess,
               showFound: _showFound,
-              over: _sideways,
+              over: _fills,
               closed: _closed,
               onClose: (note) => setState(() {
                 if (note == 'found') {
@@ -813,7 +829,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                   ),
                 // each part keyed: as they come and go together (bars hidden), the page view stays the same, on its
                 // page
-                if (banners != null && !_sideways) banners,
+                if (banners != null && !_fills) banners,
                 Expanded(
                   key: const ValueKey('pages'),
                   child: Stack(children: [
@@ -822,7 +838,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                       child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
                     ),
                     // the page images keep the whole room: the notes go over them
-                    if (banners != null && _sideways) Positioned(top: 0, left: 0, right: 0, child: banners),
+                    if (banners != null && _fills) Positioned(top: 0, left: 0, right: 0, child: banners),
                   ]),
                 ),
                 // the reciter reading (the bars hidden too): which ayah, the speed, the ayah before and after, pause,
@@ -898,7 +914,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         return KeyedSubtree(
           key: _pageKeys[p] ??= GlobalKey(),
           child: ImageMushafPage(
-            fill: _sideways, // turned sideways: filling the space; else in the list, as wide as it
+            fill: _fills, // swiped, upright: filling the space; else as wide as the screen, scrolled down
             index: index,
             boxes: boxes,
             page: p,
@@ -907,7 +923,6 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
             waiting: s.player.active,
             follows: p == follows,
             mayScroll: _mayScroll,
-            pageLabel: label,
             onWord: _onWord,
             onExtra: (x) => showWordSheet(context, r, ExtraOf(x)),
             onHold: _onHold,
@@ -936,18 +951,30 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       );
     }
 
-    if (_sideways) {
-      // the page images: turned sideways as a book's pages (the next one from the left), each filling the space
-      // between the bars (the whole screen without them), stretched to it as a printed page on a phone
-      // nothing under the pages (the bars hidden, no reciter playing): they stop above the phone's own bar
-      final below = _full && !s.player.active ? MediaQuery.paddingOf(context).bottom : 0.0;
+    // a place in the list (or a swipe): a page, or a pair (the page images on its side, as chosen; the odd on the right)
+    Widget item(int n) => !_two
+        ? page(n)
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: page(2 * n - 1)),
+            Expanded(child: 2 * n <= index.pageCount ? page(2 * n) : const SizedBox.shrink()),
+          ]);
+    if (_swipe) {
+      // the pages turned by a swipe as a book's (the next one from the left): the page images upright fill the space
+      // between the bars (the whole screen without them), stretched to it as a printed page on a phone; the text, and
+      // the phone on its side, as wide as the screen, each page scrolled down by itself when longer than the screen
+      // nothing under the filling pages (the bars hidden, no reciter playing): they stop above the phone's own bar
+      final below = _fills && _full && !s.player.active ? MediaQuery.paddingOf(context).bottom : 0.0;
       return Padding(
         padding: EdgeInsets.only(bottom: below),
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: NotificationListener<ScrollNotification>(
             onNotification: (n) {
-              if (n.depth != 0) return false; // a page's own scrolling down
+              if (n.depth != 0) {
+                // a page's own scrolling down, by hand: the marker left where the reader put it a moment
+                if (n is ScrollUpdateNotification && n.dragDetails != null) _manualAt = DateTime.now();
+                return false;
+              }
               if (n is ScrollStartNotification && n.dragDetails != null) _dragging = true;
               if (_dragging) _manualAt = DateTime.now();
               if (n is ScrollEndNotification && _dragging) {
@@ -957,26 +984,26 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               return false;
             },
             child: PageView.builder(
-              key: ValueKey(('sideways', _builds)),
+              key: ValueKey(('swiped', _builds)),
               controller: _turn,
-              itemCount: index.pageCount,
-              onPageChanged: (i) => setState(() => _inView = i + 1),
-              itemBuilder: (context, i) => page(i + 1), // the whole space, as the page fills it
+              itemCount: _slots,
+              onPageChanged: (i) => setState(() => _inView = _firstOf(i + 1)),
+              itemBuilder: (context, i) => _fills
+                  ? page(i + 1) // the whole space, as the page fills it
+                  : GestureDetector(
+                      onTap: _toggleBars, // beside the text (under a short page too): the bars hide or show
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.only(bottom: 24 + (_full ? MediaQuery.paddingOf(context).bottom : 0)),
+                        child: item(i + 1),
+                      ),
+                    ),
             ),
           ),
         ),
       );
     }
-    // the phone on its side, two pages side by side: each row an open Mushaf's two pages (the odd one on the right)
-    final two = _landscape && s.settings.landscapeTwo;
-    final count = two ? (index.pageCount + 1) ~/ 2 : index.pageCount;
-    final at = two ? (_anchor + 1) ~/ 2 : _anchor; // the row the list is built around
-    Widget item(int n) => !two
-        ? page(n)
-        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: page(2 * n - 1)),
-            Expanded(child: 2 * n <= index.pageCount ? page(2 * n) : const SizedBox.shrink()),
-          ]);
+    final count = _slots;
+    final at = _slotOf(_anchor); // the place the list is built around
     final list = Directionality(
       textDirection: TextDirection.rtl, // a Mushaf's text, whatever the app's language
       child: NotificationListener<ScrollNotification>(

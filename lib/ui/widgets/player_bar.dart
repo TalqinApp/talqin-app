@@ -10,12 +10,13 @@ import '../../services.dart';
 import '../theme.dart';
 
 /// [player]'s speed, the ayah before, play or pause ([onPlay]: what the play button does, by default pause and
-/// resume), the ayah after. [big]: the play button as a lesson's main button.
+/// resume), the ayah after, and stop ([onStop], while it plays or is paused). [big]: the play button as a lesson's
+/// main button.
 class PlayerControls extends StatelessWidget {
   final ReciterPlayer player;
-  final VoidCallback? onPlay;
+  final VoidCallback? onPlay, onStop;
   final bool big;
-  const PlayerControls({super.key, required this.player, this.onPlay, this.big = false});
+  const PlayerControls({super.key, required this.player, this.onPlay, this.onStop, this.big = false});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +51,13 @@ class PlayerControls extends StatelessWidget {
       const SizedBox(width: 4),
       side(Icons.skip_next_rounded, t.ayahAfter, player.canNext ? player.next : null),
       const SizedBox(width: 4),
-      const SizedBox(width: _Speed.width), // as wide as the speed button: the play button stays in the middle
+      // as wide as the speed button: the play button stays in the middle
+      SizedBox(
+        width: _Speed.width,
+        child: onStop != null && player.active
+            ? IconButton(tooltip: t.stop, onPressed: onStop, icon: Icon(Icons.stop_rounded, size: big ? 30 : 26))
+            : null,
+      ),
     ]);
   }
 }

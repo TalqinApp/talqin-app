@@ -177,6 +177,7 @@ void main() {
     await tester.runAsync(() async {
       final settings = await Settings.load();
       settings.mushaf = MushafKind.font.name; // the text (the page images, offered in this build or not: at the end)
+      settings.swipePages = false; // scrolled down (swiped: at the end)
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
       s = Services(settings, library, ear, Recitation(settings, library, ear), dataDir: Directory('${dir.path}/data'), sync: false);
@@ -933,6 +934,15 @@ void main() {
       await tester.tapAt(const Offset(180, 300));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(MicButton), findsOneWidget);
+      // the phone on its side: the page the whole height, the steps and the controls beside it
+      tester.view.physicalSize = const Size(2340, 1080);
+      tester.view.padding = const FakeViewPadding(top: 72, right: 144);
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('13d4_lesson_sideways_$tag');
+      expect(tester.getRect(find.byType(MicButton)).left, lang == 'ar' ? lessThan(300) : greaterThan(400));
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.runAsync(() => s.plans.skipSteps(plan));
       router.go('/plans/${plan.id}/review/1'); // a review: from memory, a word peeked at (a star less)
       await tester.pump(const Duration(seconds: 1));
@@ -961,6 +971,23 @@ void main() {
       s.recitation.debugTake(Interim(word: l1 + 3, hasSaid: true, said: (l1, l1 + 3)), fromServer: false);
       await tester.pump(const Duration(milliseconds: 500));
       await take('13e2_review_marker_$tag');
+      // reciting: the page alone (no title, no steps), the controls smaller, floating over it; a tap beside the words
+      // brings the bars back, another hides them again; on its side too
+      expect(find.byType(AppBar), findsNothing);
+      await tester.tapAt(const Offset(180, 500));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AppBar), findsOneWidget);
+      await take('13e2b_review_marker_bars_$tag');
+      await tester.tapAt(const Offset(180, 500));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AppBar), findsNothing);
+      tester.view.physicalSize = const Size(2340, 1080);
+      tester.view.padding = const FakeViewPadding(top: 72, right: 144);
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('13e3_review_marker_sideways_$tag');
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
+      await tester.pump(const Duration(milliseconds: 500));
       s.recitation.debugState(Status.idle);
       s.recitation.clear();
       plan.listened = steps.$1;
@@ -1271,13 +1298,6 @@ void main() {
     router.go('/');
     await tester.pump(const Duration(seconds: 1));
 
-    // a phone on its side (its own bar on the right): its whole width, the pages scrolling down, one as wide as the
-    // screen or two side by side; the reading mode's sheet with both choices side by side; a lesson too
-    tester.view.physicalSize = const Size(2340, 1080);
-    tester.view.devicePixelRatio = 3;
-    tester.view.padding = const FakeViewPadding(top: 72, right: 144);
-    s.settings.themeMode = ThemeMode.light;
-    s.settings.locale = const Locale('en');
     Future<void> settle() async {
       for (var i = 0; i < 10; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -1285,34 +1305,55 @@ void main() {
       }
     }
 
+    // the pages swiped, as a book's (the default; the text too): the next one from the left
+    s.settings.locale = const Locale('en');
+    s.settings.themeMode = ThemeMode.light;
+    s.settings.swipePages = true;
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
+    router.go(quranAddress(word: index.startWord(2, 6)));
+    await settle();
+    expect(find.byType(PageView), findsOneWidget);
+    await take('17a_swipe_text');
+    await tester.drag(find.byType(PageView), const Offset(300, 0));
+    await settle();
+    // the next page (its number in the top bar)
+    expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining('Page 4')), findsOneWidget);
+    await take('17a2_swipe_text_next');
+
+    // a phone on its side (its own bar on the right): its whole width, each page as wide as the screen, swiped or
+    // scrolled down; the page images two side by side too, if chosen
+    tester.view.physicalSize = const Size(2340, 1080);
+    tester.view.padding = const FakeViewPadding(top: 72, right: 144);
     final mushafs = [MushafKind.font, if (maarifahOn) MushafKind.maarifah];
     for (final kind in mushafs) {
       s.settings.mushaf = kind.name;
       await settle();
-      for (final two in [false, true]) {
-        s.settings.landscapeTwo = two;
-        router.go(quranAddress(word: index.startWord(2, 6)));
-        await settle();
-        expect(find.byType(PageView), findsNothing); // the page images scroll down too
-        await take('17_sideways_${kind.name}_${two ? 'two' : 'one'}');
+      for (final swipe in [true, false]) {
+        s.settings.swipePages = swipe;
+        for (final two in kind == MushafKind.font ? [false] : [false, true]) {
+          s.settings.landscapeTwo = two;
+          router.go(quranAddress(word: index.startWord(2, 6)));
+          await settle();
+          expect(find.byType(PageView), swipe ? findsOneWidget : findsNothing);
+          await take('17_sideways_${kind.name}_${swipe ? 'swipe' : 'scroll'}_${two ? 'two' : 'one'}');
+        }
       }
     }
-    s.settings.mushaf = MushafKind.font.name;
+    // the reading mode's sheet: its parts side by side (the page images' two pages offered with them only)
     s.settings.landscapeTwo = false;
+    s.settings.swipePages = true;
     await settle();
     await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
     await take('17b_sideways_reading_mode');
     expect(find.text('Turn the screen upright'), findsOneWidget);
-    await tester.tap(find.text('Two pages side by side'), warnIfMissed: false); // the tile under its words
+    expect(find.text('Two pages side by side'), maarifahOn ? findsOneWidget : findsNothing);
+    await tester.tap(find.text('Scroll down'), warnIfMissed: false); // the tile under its words
     await settle();
-    expect(s.settings.landscapeTwo, isTrue);
-    final plan = s.plans.plans.firstOrNull; // a lesson (signed in, with a plan)
-    if (plan != null) {
-      router.go('/plans/${plan.id}/lesson');
-      await settle();
-      await take('17c_sideways_lesson');
-    }
-    s.settings.landscapeTwo = false;
+    expect(s.settings.swipePages, isFalse);
+    s.settings.mushaf = MushafKind.font.name;
+    s.settings.swipePages = true;
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
     router.go(quranAddress(word: index.startWord(2, 6)));
@@ -1320,6 +1361,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
     await take('17d_reading_mode');
     expect(find.text('Turn the screen sideways'), findsOneWidget);
+    expect(find.text('Two pages side by side'), findsNothing); // the text: one page as wide as the screen
     await tester.tapAt(const Offset(180, 100)); // the sheet closed
     router.go('/');
     await tester.pump(const Duration(seconds: 1));

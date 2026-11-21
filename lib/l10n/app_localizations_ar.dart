@@ -2372,6 +2372,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingSideways => 'عند تدوير الهاتف';
 
   @override
+  String get pagesTurn => 'تقليب الصفحات';
+
+  @override
+  String get pagesSwipe => 'بالسحب جانبًا';
+
+  @override
+  String get pagesSwipeHelp => 'صفحة بعد صفحة كالكتاب';
+
+  @override
+  String get pagesScroll => 'بالتمرير للأسفل';
+
+  @override
+  String get pagesScrollHelp => 'الصفحات متتابعة';
+
+  @override
   String get sidewaysOne => 'صفحة بعرض الشاشة';
 
   @override

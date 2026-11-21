@@ -110,7 +110,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (_lesson == null) return;
     _r.marker.addListener(_onMarker);
     _r.addListener(_onRecitation);
-    _player.addListener(_redraw);
+    _player.addListener(_onPlayer);
     _player.word.addListener(_redraw); // the word the reciter reads
     _loadMushaf();
   }
@@ -131,7 +131,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   void _readingMode() {
     if (_reciting) return;
     final images = maarifahOn && _plan!.mushaf == MushafKind.maarifah.name;
-    showReadingMode(context, chosen: images ? MushafKind.maarifah : MushafKind.font, onMushaf: (kind) async {
+    showReadingMode(context, turning: false, chosen: images ? MushafKind.maarifah : MushafKind.font,
+        onMushaf: (kind) async {
       await s.plans.setMushaf(_plan!, kind.name);
       if (mounted) _loadMushaf();
     }).then((_) => _redraw()); // one page or two on its side, as just chosen
@@ -143,16 +144,29 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _r.marker.removeListener(_onMarker);
     _r.removeListener(_onRecitation);
     if (_mine && _r.status == Status.mic) _r.stop();
-    _player.removeListener(_redraw);
+    _player.removeListener(_onPlayer);
     _player.word.removeListener(_redraw);
     if (_player.active) _player.stop();
     if (_full) leaveFullscreen();
     super.dispose();
   }
 
-  /// A tap on the page (not reciting): the bars hide, the phone's own too (full screen); another tap shows them again.
+  /// The reciter reading the lesson (or paused), or the reader reciting it: the page alone (no title, no steps), the
+  /// controls smaller, floating over it; all back when it stops, or for a moment with a tap on the page.
+  bool get _busy => _reciting || _player.active;
+  bool _barsBack = false; // ...a tap brought the bars back while busy (another hides them again)
+  bool _wasBusy = false;
+
+  /// Busy again (listening or reciting started): the page alone, whatever a tap did before.
+  void _checkBusy() {
+    if (_busy && !_wasBusy) _barsBack = false;
+    _wasBusy = _busy;
+  }
+
+  /// A tap on the page: the bars hide, the phone's own too (full screen); another tap shows them again. Listening or
+  /// reciting (the page alone already): the bars back, another tap hides them again.
   void _toggleBars() {
-    if (_reciting) return; // reciting: the top is out of the way already
+    if (_busy) return setState(() => _barsBack = !_barsBack);
     if (_full) return _leaveFull();
     setState(() => _full = true);
     enterFullscreen(() {
@@ -180,6 +194,16 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (mounted) setState(() {});
   }
 
+  /// The reciter starts or stops. Started with the bars hidden by a tap: as reciting, all back when it stops.
+  void _onPlayer() {
+    if (_full && _player.active) {
+      leaveFullscreen();
+      _full = false;
+    }
+    _checkBusy();
+    _redraw();
+  }
+
   /// The words the tracker heard (said live, or in a phrase placed), kept for this lesson: a new recitation (after a
   /// pause) starts with none of its own.
   void _onRecitation() {
@@ -187,6 +211,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       leaveFullscreen(); // reciting: the bars as while reciting, all back when it ends
       _full = false;
     }
+    _checkBusy();
     // stopped by itself (no recitation heard for a while): a pause, on from where the reader stopped
     if (_mine && _r.error is QuietStop && _r.status != Status.mic && !_paused) _paused = true;
     // the words of the recitation started in this step only: the repeat step's last pass, still ending as the step
@@ -463,10 +488,156 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   : WordLook.hidden,
         };
     final idle = _r.status == Status.idle;
-    // reciting, or a tap on the page: no title and steps (more room for the text), the controls smaller; a tap hides
-    // the controls too, unless the reciter is reading
-    final top = !_full && !_reciting;
-    final compact = _full || _reciting;
+    // listening or reciting, or a tap on the page: no title and steps (more room for the text), the controls smaller
+    // (listening or reciting: floating over the page); a tap hides the controls too
+    final alone = _busy && !_barsBack; // listening or reciting: the page alone
+    final top = !_full && !alone;
+    final compact = _full || alone;
+    final floating = alone;
+    final landscape = isLandscape(context);
+    // the lesson's ayahs (the text, or the page images) and the notes under them; a tap beside the words hides the bars
+    final reading = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggleBars,
+      child: ListView(
+        // the page images: the screen's whole width (their words as big as can be); the rest as usual
+        // (the controls floating: room under the last words to scroll them above them)
+        padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, floating ? 96 : 16),
+        children: [
+          _TextCard(
+            wide: _boxes != null,
+            child: ValueListenableBuilder<Marker>(
+              valueListenable: _r.marker,
+              builder: (context, m, _) {
+                // the marker: on the reciter's word (listening), else where the reader is while the
+                // microphone is on (the text hidden or not, going back to repeat too)
+                final at = step == _Step.listen
+                    ? (_player.now?.$1 == l.sura ? _player.word.value : null)
+                    : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
+                final marker = at != null && at >= _first && at <= _last ? at : null;
+                final guess = step != _Step.listen && m.next != null;
+                void Function(int)? peek = step == _Step.recite
+                    ? (w) {
+                        if (_peeked.length >= maxPeeks) return _peekLimit();
+                        setState(() => _peeked.add(w));
+                        if (s.settings.haptics) buzz(Buzz.light);
+                      }
+                    : null;
+                final onWord = step == _Step.recite ? _onWord : null;
+                // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
+                final boxes = _boxes;
+                if (boxes != null) {
+                  return LessonImages(
+                      index: index,
+                      boxes: boxes,
+                      first: _first,
+                      last: _last,
+                      look: look,
+                      marker: marker,
+                      guess: guess,
+                      onTap: peek,
+                      onWord: onWord,
+                      // on its side: two pages side by side, if the reader chose so
+                      two: isLandscape(context) && s.settings.landscapeTwo,
+                      onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
+                }
+                return LessonText(
+                  index: index,
+                  lesson: l,
+                  look: look,
+                  marker: marker,
+                  guess: guess,
+                  onTap: peek,
+                  onWord: onWord,
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SizedBox(height: 12),
+              // listening: the reciter is chosen in the bar at the bottom (its name there says who reads)
+              if (step != _Step.listen)
+                Text(step == _Step.repeat ? t.repeatHint : t.reciteHint,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+              if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
+                const SizedBox(height: 12),
+                Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
+              ],
+              if (step != _Step.listen && (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
+                // words left out (in red), or the end reached with an ayah skipped: not done until they
+                // are recited
+                const SizedBox(height: 12),
+                Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
+              ],
+              if (_mine && _r.queue != null) ...[
+                const SizedBox(height: 12),
+                Note(
+                    kind: NoteKind.info,
+                    icon: Icons.hourglass_top_rounded,
+                    child: Text(queueText(context, _r.queue!))),
+              ],
+              if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
+                const SizedBox(height: 12),
+                Note(
+                    kind: NoteKind.warn,
+                    icon: Icons.spellcheck_rounded,
+                    onClose: _r.hideCheckOff,
+                    child: Text(checkOffText(context, _r.checkOff!))),
+              ],
+              if (step == _Step.listen && _player.error != null) ...[
+                const SizedBox(height: 12),
+                Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
+              ],
+              if (_r.error != null && step != _Step.listen) ...[
+                const SizedBox(height: 12),
+                _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
+                    ? Note(
+                        kind: NoteKind.info,
+                        icon: Icons.mic_off_rounded,
+                        onClose: _r.dismissError,
+                        child: Text(errorText(context, _r.error!, Mode.follow)))
+                    : Note(
+                        kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
+              ],
+            ]),
+          ),
+        ],
+      ),
+    );
+    // the step's controls: under the page, or (on its side) beside it; listening or reciting, floating over it
+    final showDock = !_full || _busy;
+    final dock = _Dock(
+      compact: compact,
+      step: step,
+      plan: p,
+      review: widget.review != null,
+      player: _player,
+      recitation: _r,
+      stars: _stars,
+      paused: _paused,
+      onListen: _listen,
+      onMic: _mic,
+      onRestart: _restart,
+      onNext: () => _go(),
+      onBack: () => _go(back: true),
+      onReciter: _changeReciter,
+      // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice
+      mistakes: _canCheck ? s.settings.checkMistakes : null,
+      onMistakes: () async {
+        final on = !s.settings.checkMistakes;
+        if (on && !await mayCheck(context)) return;
+        s.chooseChecking(on);
+        _redraw();
+      },
+      place: floating ? _DockPlace.floating : (landscape ? _DockPlace.side : _DockPlace.bottom),
+    );
+    Widget under(Widget page) => !floating
+        ? page
+        : Stack(children: [Positioned.fill(child: page), Positioned(left: 0, right: 0, bottom: 0, child: dock)]);
+    final steps = top && widget.review == null ? _Steps(step: step, plan: p) : null;
     return TurnsHere(
       child: PopScope(
         canPop: !_full,
@@ -478,11 +649,15 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             backgroundColor: Colors.transparent,
             appBar: top
                 ? AppBar(
-                    title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(widget.review != null ? t.reviewTitle : t.planLesson(l.index + 1)),
-                      Text(lessonTitle(context, l),
-                          style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
-                    ]),
+                    toolbarHeight: landscape ? 48 : null, // on its side: lower, on one line
+                    title: landscape
+                        ? Text('${widget.review != null ? t.reviewTitle : t.planLesson(l.index + 1)} · '
+                            '${lessonTitle(context, l)}', style: const TextStyle(fontSize: 17))
+                        : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(widget.review != null ? t.reviewTitle : t.planLesson(l.index + 1)),
+                            Text(lessonTitle(context, l),
+                                style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
+                          ]),
                     actions: [
                       IconButton(
                           tooltip: t.readingMode, onPressed: _readingMode, icon: const Icon(Icons.menu_book_rounded)),
@@ -494,149 +669,50 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             body: SafeArea(
               top: false,
               bottom: false,
-              child: Column(children: [
-                if (!top) SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
-                if (top && widget.review == null) _Steps(step: step, plan: p),
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _toggleBars,
-                    child: ListView(
-                      // the page images: the screen's whole width (their words as big as can be); the rest as usual
-                      padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, 16),
-                      children: [
-                        _TextCard(
-                          wide: _boxes != null,
-                          child: ValueListenableBuilder<Marker>(
-                            valueListenable: _r.marker,
-                            builder: (context, m, _) {
-                              // the marker: on the reciter's word (listening), else where the reader is while the
-                              // microphone is on (the text hidden or not, going back to repeat too)
-                              final at = step == _Step.listen
-                                  ? (_player.now?.$1 == l.sura ? _player.word.value : null)
-                                  : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
-                              final marker = at != null && at >= _first && at <= _last ? at : null;
-                              final guess = step != _Step.listen && m.next != null;
-                              void Function(int)? peek = step == _Step.recite
-                                  ? (w) {
-                                      if (_peeked.length >= maxPeeks) return _peekLimit();
-                                      setState(() => _peeked.add(w));
-                                      if (s.settings.haptics) buzz(Buzz.light);
-                                    }
-                                  : null;
-                              final onWord = step == _Step.recite ? _onWord : null;
-                              // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
-                              final boxes = _boxes;
-                              if (boxes != null) {
-                                return LessonImages(
-                                    index: index,
-                                    boxes: boxes,
-                                    first: _first,
-                                    last: _last,
-                                    look: look,
-                                    marker: marker,
-                                    guess: guess,
-                                    onTap: peek,
-                                    onWord: onWord,
-                                    // on its side: two pages side by side, if the reader chose so
-                                    two: isLandscape(context) && s.settings.landscapeTwo,
-                                    onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
-                              }
-                              return LessonText(
-                                index: index,
-                                lesson: l,
-                                look: look,
-                                marker: marker,
-                                guess: guess,
-                                onTap: peek,
-                                onWord: onWord,
-                              );
-                            },
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                            const SizedBox(height: 12),
-                            // listening: the reciter is chosen in the bar at the bottom (its name there says who reads)
-                            if (step != _Step.listen)
-                              Text(step == _Step.repeat ? t.repeatHint : t.reciteHint,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-                            if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
-                              const SizedBox(height: 12),
-                              Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
-                            ],
-                            if (step != _Step.listen && (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
-                              // words left out (in red), or the end reached with an ayah skipped: not done until they
-                              // are recited
-                              const SizedBox(height: 12),
-                              Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
-                            ],
-                            if (_mine && _r.queue != null) ...[
-                              const SizedBox(height: 12),
-                              Note(
-                                  kind: NoteKind.info,
-                                  icon: Icons.hourglass_top_rounded,
-                                  child: Text(queueText(context, _r.queue!))),
-                            ],
-                            if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
-                              const SizedBox(height: 12),
-                              Note(
-                                  kind: NoteKind.warn,
-                                  icon: Icons.spellcheck_rounded,
-                                  onClose: _r.hideCheckOff,
-                                  child: Text(checkOffText(context, _r.checkOff!))),
-                            ],
-                            if (step == _Step.listen && _player.error != null) ...[
-                              const SizedBox(height: 12),
-                              Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
-                            ],
-                            if (_r.error != null && step != _Step.listen) ...[
-                              const SizedBox(height: 12),
-                              _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
-                                  ? Note(
-                                      kind: NoteKind.info,
-                                      icon: Icons.mic_off_rounded,
-                                      onClose: _r.dismissError,
-                                      child: Text(errorText(context, _r.error!, Mode.follow)))
-                                  : Note(
-                                      kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
-                            ],
-                          ]),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (!_full || _reciting || _player.active)
-                  _Dock(
-                    compact: compact,
-                    step: step,
-                    plan: p,
-                    review: widget.review != null,
-                    player: _player,
-                    recitation: _r,
-                    stars: _stars,
-                    paused: _paused,
-                    onListen: _listen,
-                    onMic: _mic,
-                    onRestart: _restart,
-                    onNext: () => _go(),
-                    onBack: () => _go(back: true),
-                    onReciter: _changeReciter,
-                    // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice
-                    mistakes: _canCheck ? s.settings.checkMistakes : null,
-                    onMistakes: () async {
-                      final on = !s.settings.checkMistakes;
-                      if (on && !await mayCheck(context)) return;
-                      s.chooseChecking(on);
-                      _redraw();
-                    },
-                  ),
-              ]),
+              child: landscape
+                  // on its side: the page the whole height, the steps and the controls in a panel beside it
+                  ? Column(children: [
+                      if (!top) SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
+                      Expanded(
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Expanded(child: under(reading)),
+                          if (!floating && (steps != null || showDock))
+                            SizedBox(width: 320, child: _Panel(steps: steps, dock: showDock ? dock : null)),
+                        ]),
+                      ),
+                    ])
+                  : Column(children: [
+                      if (!top) SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
+                      ?steps,
+                      Expanded(child: under(reading)),
+                      if (showDock && !floating) dock,
+                    ]),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The phone on its side: the steps at the top and the controls at the bottom of a column beside the page (scrolled
+/// if the phone is too short for both).
+class _Panel extends StatelessWidget {
+  final Widget? steps, dock;
+  const _Panel({this.steps, this.dock});
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = EdgeInsets.fromLTRB(8, 6, 8, 8 + MediaQuery.paddingOf(context).bottom);
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: pad,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: max(0, box.maxHeight - pad.vertical)),
+          child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            steps ?? const SizedBox.shrink(),
+            if (dock != null) Padding(padding: const EdgeInsets.only(top: 10), child: dock),
+          ]),
         ),
       ),
     );
@@ -680,7 +756,7 @@ class _ReciterChoice extends StatelessWidget {
   }
 }
 
-/// The three steps, the current one in green, with how far each has come.
+/// The three steps, the current one in green, with how far each has come: each on one line, low.
 class _Steps extends StatelessWidget {
   final _Step step;
   final Plan plan;
@@ -694,37 +770,47 @@ class _Steps extends StatelessWidget {
       final now = s == step, past = s.index < step.index;
       return Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             color: now ? c.primarySoft : null,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: now ? c.primary : c.line),
           ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(past ? Icons.check_circle_rounded : icon, size: 20, color: now || past ? c.primary : c.faint),
-            const SizedBox(height: 2),
-            Text(name, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: now ? c.primaryText : c.soft)),
-            if (count != null)
-              Text(count, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 11.5, color: c.soft)),
-          ]),
+          // a narrow phone: smaller, never cut
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(past ? Icons.check_circle_rounded : icon, size: 17, color: now || past ? c.primary : c.faint),
+              const SizedBox(width: 5),
+              Text(name,
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: now ? c.primaryText : c.soft)),
+              if (count != null) ...[
+                const SizedBox(width: 5),
+                Text(count, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 11.5, color: c.soft)),
+              ],
+            ]),
+          ),
         ),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-      // the same size, each: as tall as the tallest
-      child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+      child: Row(children: [
         one(_Step.listen, Icons.headphones_rounded, t.stepListen, '${min(plan.listened, plan.listens)}/${plan.listens}'),
         const SizedBox(width: 8),
         one(_Step.repeat, Icons.record_voice_over_rounded, t.stepRepeat, '${min(plan.repeated, plan.repeats)}/${plan.repeats}'),
         const SizedBox(width: 8),
         one(_Step.recite, Icons.visibility_off_rounded, t.stepRecite, null),
-      ])),
+      ]),
     );
   }
 }
+
+/// Where the controls are: along the bottom, beside the page (the phone on its side), or floating over the page
+/// (listening or reciting).
+enum _DockPlace { bottom, side, floating }
 
 /// The step's controls: the reciter's (listening: the speed, the ayah before and after, play and pause), or the
 /// microphone (it pauses; paused, a button starts again from the first word) with the passes (repeating) or the stars
@@ -742,6 +828,7 @@ class _Dock extends StatelessWidget {
   final bool compact; // reciting, or the bars hidden: smaller, without the steps before and after
   final bool? mistakes; // reciting from memory: mistakes checked (null: not offered)
   final VoidCallback? onMistakes;
+  final _DockPlace place;
 
   const _Dock({
     required this.compact,
@@ -760,6 +847,7 @@ class _Dock extends StatelessWidget {
     required this.onReciter,
     this.mistakes,
     this.onMistakes,
+    this.place = _DockPlace.bottom,
   });
 
   @override
@@ -772,7 +860,7 @@ class _Dock extends StatelessWidget {
           onPressed: back ? onBack : onNext,
           iconAlignment: back ? IconAlignment.start : IconAlignment.end,
           icon: Icon(back ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 20),
-          label: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          label: Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           style: TextButton.styleFrom(
             foregroundColor: c.soft,
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -790,7 +878,7 @@ class _Dock extends StatelessWidget {
     final Widget body;
     if (step == _Step.listen) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
-        PlayerControls(player: player, onPlay: onListen),
+        PlayerControls(player: player, onPlay: onListen, onStop: player.stop),
         if (!compact)
           ends([
             Padding(
@@ -811,7 +899,7 @@ class _Dock extends StatelessWidget {
           Status.mic => MicState.listening,
           Status.finishing => MicState.finishing,
         },
-        size: compact ? 48 : 56,
+        size: compact ? 46 : 50,
         pause: true,
         tooltip: listening ? t.pause : (paused ? t.resume : t.startReciting),
         onPressed: r.status == Status.idle || listening ? onMic : null,
@@ -858,12 +946,37 @@ class _Dock extends StatelessWidget {
           mic,
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
         ]),
-        if (!compact && (back != null || next != null))
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: ends([?back, ?next]),
-          ),
+        if (!compact && (back != null || next != null)) ends([?back, ?next]),
       ]);
+    }
+    if (place == _DockPlace.floating) {
+      // over the page: a card of its own with a shadow, not as wide as a tablet
+      return Padding(
+        padding: EdgeInsets.fromLTRB(12, 0, 12, 10 + MediaQuery.paddingOf(context).bottom),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Material(
+              color: c.card,
+              elevation: 3,
+              shadowColor: Colors.black26,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: c.line)),
+              child: Padding(padding: const EdgeInsets.fromLTRB(10, 4, 10, 4), child: body),
+            ),
+          ),
+        ),
+      );
+    }
+    if (place == _DockPlace.side) {
+      return Container(
+        decoration: BoxDecoration(
+          color: c.card,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: c.line),
+        ),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: body,
+      );
     }
     return Container(
       decoration: BoxDecoration(
@@ -871,7 +984,7 @@ class _Dock extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(top: BorderSide(color: c.line)),
       ),
-      padding: EdgeInsets.fromLTRB(14, compact ? 4 : 6, 14, (compact ? 4 : 6) + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(14, 4, 14, 4 + MediaQuery.paddingOf(context).bottom),
       child: body,
     );
   }

@@ -37,7 +37,6 @@ class ImageMushafPage extends StatefulWidget {
   final bool waiting; // before anything is heard: the word to say lit (a reciter reads), else its ayah boxed only
   final bool follows; // the page the reciter is on: the marker is kept in view
   final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
-  final String pageLabel;
   final void Function(int word) onWord; // a word tapped
   final void Function(Extra extra) onExtra;
   final void Function(int word)? onHold; // a word held (an ayah's number: its last word)
@@ -55,7 +54,6 @@ class ImageMushafPage extends StatefulWidget {
     this.waiting = true,
     required this.follows,
     this.mayScroll,
-    required this.pageLabel,
     required this.onWord,
     required this.onExtra,
     this.onHold,
@@ -72,7 +70,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
   final _pageKey = GlobalKey();
   Rect? _aimed; // where the list was last kept in view for
 
-  static const _pad = EdgeInsets.fromLTRB(10, 12, 10, 0);
+  static const _pad = EdgeInsets.fromLTRB(10, 12, 10, 4); // no number under it: the page has its own
 
   @override
   void initState() {
@@ -207,10 +205,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
       ),
     );
     if (widget.fill) return page;
-    return Padding(
-      padding: _pad,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [page, PageEnd(widget.pageLabel)]),
-    );
+    return Padding(padding: _pad, child: page);
   }
 }
 

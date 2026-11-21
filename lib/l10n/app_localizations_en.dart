@@ -2359,6 +2359,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingSideways => 'With the phone on its side';
 
   @override
+  String get pagesTurn => 'Turning pages';
+
+  @override
+  String get pagesSwipe => 'Swipe';
+
+  @override
+  String get pagesSwipeHelp => 'Page by page, like a book';
+
+  @override
+  String get pagesScroll => 'Scroll down';
+
+  @override
+  String get pagesScrollHelp => 'One page after another';
+
+  @override
   String get sidewaysOne => 'One page, full width';
 
   @override
