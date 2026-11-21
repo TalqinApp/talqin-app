@@ -707,6 +707,7 @@ void main() {
       await take('08_settings_$tag');
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('08b_settings_end_$tag');
+      expect(find.text('LinkedIn'), findsOneWidget); // the social media, before privacy
       router.go('/settings/contact'); // a question, a problem or an idea, to the team
       await tester.pump(const Duration(seconds: 1));
       await take('08c_contact_$tag');

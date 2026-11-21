@@ -1,6 +1,6 @@
 // About Talqin: what it is, why Warsh, supporting it (the plans), the recitations shared, and a dua under an ayah from
-// the app's own text; then following on this device, contacting the team, and the licenses (the fonts', the
-// drawing's, the software's: licenses_screen.dart).
+// the app's own text; its social media; then following on this device, contacting the team, and the licenses (the
+// fonts', the drawing's, the software's: licenses_screen.dart).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +11,7 @@ import '../../recite/listen.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/social.dart';
 import 'contact_screen.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -64,6 +65,8 @@ class AboutScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14.5, height: 1.8, fontWeight: FontWeight.w700, color: c.primaryText)),
             ),
+            const SizedBox(height: 16),
+            const FollowUs(),
             const _Device(),
             const SizedBox(height: 14),
             SoftCard(

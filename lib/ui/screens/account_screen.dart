@@ -1,5 +1,5 @@
 // The reader's profile: who they are (Google), since when, their plan and the plans, signing out; Talqin's pages
-// (about, contact, sharing the app, rating it, the terms and privacy), its social media, and deleting the account.
+// (about, contact, sharing the app, rating it, the terms and privacy), deleting the account, then its social media.
 // Sharing recitations is in the settings (privacy).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -52,12 +52,12 @@ class AccountScreen extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 24),
-              const SocialRow(),
-              const SizedBox(height: 18),
               SoftCard(
                 padding: EdgeInsets.zero,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _pages(context)),
               ),
+              const SizedBox(height: 14),
+              const FollowUs(),
             ],
           ),
         ),

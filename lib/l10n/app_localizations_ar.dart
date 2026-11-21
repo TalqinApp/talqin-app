@@ -2222,6 +2222,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sectionTalqin => 'تلقين';
 
   @override
+  String get followUs => 'تابعنا';
+
+  @override
   String get aboutTalqinHelp => 'تعرّف على تلقين ورسالته';
 
   @override
@@ -2236,7 +2239,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutWhat2 =>
-      'يستمع تلقين إلى تلاوتك ويتابعها كلمةً كلمةً، ويقلّب الصفحات معك، ويعينك على الحفظ بخطط تحددها بنفسك ومراجعات في وقتها، وورد يومي، وكشف أخطاء الحروف والحركات، ونحن نعمل جاهدين لتحسينه وإضافة كشف أخطاء التجويد.';
+      'يستمع تلقين إلى تلاوتك ويتابعها كلمةً كلمةً، ويقلّب الصفحات معك، ويعينك على الحفظ بخطط تحددها بنفسك ومراجعات في وقتها، وورد يومي، وكشف أخطاء الحروف والحركات والكلمات، ونحن نعمل جاهدين لتحسينه وإضافة كشف أخطاء التجويد.';
 
   @override
   String get aboutWhyTitle => 'لماذا رواية ورش؟';
@@ -2246,8 +2249,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'رواية ورش عن نافع هي رواية أكثر أهل شمال إفريقيا وغربها، يتلو بها ملايين المسلمين كل يوم. ومع ذلك لم تحظَ باهتمام كبير في الأدوات الحديثة، والبيانات الصوتية فيها قليلة.';
 
   @override
-  String get aboutWhy2 =>
-      'لذلك بدأنا من حيث الحاجة: درّبنا نموذجًا خاصًّا للتعرّف على التلاوة برواية ورش، على تسجيلات يراجعها فريقنا.';
+  String get aboutWhy2 => 'لذلك بدأنا من حيث الحاجة، وجئنا لتغطية هذه الفجوة.';
 
   @override
   String get aboutSupportTitle => 'ادعم تلقين';
@@ -2288,11 +2290,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String joinedOn(String date) {
     return 'انضممت في $date';
-  }
-
-  @override
-  String socialSoon(String name) {
-    return 'صفحتنا على $name قريبًا';
   }
 
   @override

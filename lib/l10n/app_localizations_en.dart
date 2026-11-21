@@ -2207,10 +2207,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionTalqin => 'Talqin';
 
   @override
+  String get followUs => 'Follow us';
+
+  @override
   String get aboutTalqinHelp => 'Talqin and its mission';
 
   @override
-  String get aboutAyahRef => 'al-Qamar 54:17 · The Clear Quran';
+  String get aboutAyahRef => 'al-Qamar 54:17';
 
   @override
   String get aboutAyahMeaning =>
@@ -2222,7 +2225,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutWhat2 =>
-      'Talqin listens to your recitation and follows it word by word, turning the pages with you. It helps you memorize with plans you set yourself and reviews on time, a daily wird, and mistake checking for letters and harakat. We are working hard to improve it, and to add checking for tajweed mistakes.';
+      'Talqin listens to your recitation and follows it word by word, turning the pages with you. It helps you memorize with plans you set yourself and reviews on time, a daily wird, and mistake checking for letters, harakat and words. We are working hard to improve it, and to add checking for tajweed mistakes.';
 
   @override
   String get aboutWhyTitle => 'Why Warsh?';
@@ -2233,7 +2236,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutWhy2 =>
-      'So we started where the need was: we trained our own speech recognition model on Warsh recitations, from recordings our team reviews.';
+      'So we started where the need was, to help fill this gap.';
 
   @override
   String get aboutSupportTitle => 'Support Talqin';
@@ -2274,11 +2277,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String joinedOn(String date) {
     return 'Joined $date';
-  }
-
-  @override
-  String socialSoon(String name) {
-    return 'Our $name page is coming soon';
   }
 
   @override

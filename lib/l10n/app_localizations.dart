@@ -3608,6 +3608,12 @@ abstract class AppLocalizations {
   /// **'تلقين'**
   String get sectionTalqin;
 
+  /// No description provided for @followUs.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابعنا'**
+  String get followUs;
+
   /// No description provided for @aboutTalqinHelp.
   ///
   /// In ar, this message translates to:
@@ -3635,7 +3641,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutWhat2.
   ///
   /// In ar, this message translates to:
-  /// **'يستمع تلقين إلى تلاوتك ويتابعها كلمةً كلمةً، ويقلّب الصفحات معك، ويعينك على الحفظ بخطط تحددها بنفسك ومراجعات في وقتها، وورد يومي، وكشف أخطاء الحروف والحركات، ونحن نعمل جاهدين لتحسينه وإضافة كشف أخطاء التجويد.'**
+  /// **'يستمع تلقين إلى تلاوتك ويتابعها كلمةً كلمةً، ويقلّب الصفحات معك، ويعينك على الحفظ بخطط تحددها بنفسك ومراجعات في وقتها، وورد يومي، وكشف أخطاء الحروف والحركات والكلمات، ونحن نعمل جاهدين لتحسينه وإضافة كشف أخطاء التجويد.'**
   String get aboutWhat2;
 
   /// No description provided for @aboutWhyTitle.
@@ -3653,7 +3659,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutWhy2.
   ///
   /// In ar, this message translates to:
-  /// **'لذلك بدأنا من حيث الحاجة: درّبنا نموذجًا خاصًّا للتعرّف على التلاوة برواية ورش، على تسجيلات يراجعها فريقنا.'**
+  /// **'لذلك بدأنا من حيث الحاجة، وجئنا لتغطية هذه الفجوة.'**
   String get aboutWhy2;
 
   /// No description provided for @aboutSupportTitle.
@@ -3721,12 +3727,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انضممت في {date}'**
   String joinedOn(String date);
-
-  /// No description provided for @socialSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحتنا على {name} قريبًا'**
-  String socialSoon(String name);
 
   /// No description provided for @shareIsOn.
   ///

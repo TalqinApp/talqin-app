@@ -1,5 +1,6 @@
 // Contact us: a question, a problem or an idea, to the Talqin team (contact.dart), who answer by email. The name and
-// email are the account's when signed in. A page of the app's own, in the browser build too.
+// email are the account's when signed in, and Talqin's social media are under the form. A page of the app's own, in
+// the browser build too.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/social.dart';
 
 /// Opens the contact page.
 void openContact(BuildContext context) => context.push('/settings/contact');
@@ -184,6 +186,8 @@ class _ContactScreenState extends State<ContactScreen> {
               label: Text(_busy ? t.contactSending : t.contactSend),
             ),
           ),
+          const SizedBox(height: 22),
+          const FollowUs(),
         ],
       ),
     );

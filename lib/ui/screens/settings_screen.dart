@@ -1,5 +1,5 @@
 // The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, downloads, Talqin
-// (about it, and contacting the team: on the profile too), and at the bottom privacy (sharing recitations, on from the
+// (about it, and contacting the team: on the profile too), its social media, and at the bottom privacy (sharing recitations, on from the
 // start, on its own page: turned off there, and what was shared deleted). The account and the app's other pages are on
 // the profile (account_screen.dart).
 import 'package:flutter/foundation.dart';
@@ -17,6 +17,7 @@ import '../share_sheet.dart' show AboutYou;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/sheet.dart';
+import '../widgets/social.dart';
 import 'contact_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -42,6 +43,7 @@ class SettingsScreen extends StatelessWidget {
               if (!kIsWeb) _Notifications(), // ignore: prefer_const_constructors
               if (!kIsWeb) const _Downloads(),
               const _Talqin(),
+              const _FollowUs(),
               _Privacy(), // ignore: prefer_const_constructors
             ],
           ),
@@ -363,6 +365,16 @@ class _Talqin extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// Talqin's social media.
+class _FollowUs extends StatelessWidget {
+  const _FollowUs();
+
+  @override
+  Widget build(BuildContext context) => Group(AppLocalizations.of(context).followUs, const [
+        Padding(padding: EdgeInsets.fromLTRB(14, 14, 14, 10), child: SocialLinks()),
+      ]);
 }
 
 /// Privacy: sharing their recitations, on its own page (on or off, at a glance).
