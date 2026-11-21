@@ -1305,9 +1305,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreRiwayatSoon => 'More riwayat are coming, in shaa Allah';
-
-  @override
   String get updateTitle => 'A new version of Talqin';
 
   @override
@@ -2205,6 +2202,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutTalqin => 'About Talqin';
+
+  @override
+  String get sectionTalqin => 'Talqin';
+
+  @override
+  String get aboutTalqinHelp => 'Talqin and its mission';
+
+  @override
+  String get aboutAyahRef => 'al-Qamar 54:17 · The Clear Quran';
+
+  @override
+  String get aboutAyahMeaning =>
+      'And We have certainly made the Quran easy to remember. So is there anyone who will be mindful?';
+
+  @override
+  String get aboutWhat1 =>
+      'Talqin helps you recite, memorize and review the Quran in the riwayah of Warsh \'an Nafi\'. We hope it is a help to you, never a replacement for a teacher.';
+
+  @override
+  String get aboutWhat2 =>
+      'Talqin listens to your recitation and follows it word by word, turning the pages with you. It helps you memorize with plans you set yourself and reviews on time, a daily wird, and mistake checking for letters and harakat. We are working hard to improve it, and to add checking for tajweed mistakes.';
+
+  @override
+  String get aboutWhyTitle => 'Why Warsh?';
+
+  @override
+  String get aboutWhy1 =>
+      'Warsh \'an Nafi\' is the riwayah of most of North and West Africa, recited by millions of Muslims every day. Yet it has had little attention in modern tools, and little audio data exists for it.';
+
+  @override
+  String get aboutWhy2 =>
+      'So we started where the need was: we trained our own speech recognition model on Warsh recitations, from recordings our team reviews.';
+
+  @override
+  String get aboutSupportTitle => 'Support Talqin';
+
+  @override
+  String get aboutSupport1 =>
+      'Following your recitation in the Mushaf is free for everyone. The plans (memorization plans, statistics and mistake checking) are there to support the project and its team: to pay for the servers and keep developing Talqin.';
+
+  @override
+  String get aboutSupport2 =>
+      'A subscription is not a price for reciting the Quran; it helps this work go on and benefit others. We ask Allah to give you a share in its reward.';
+
+  @override
+  String get aboutSharingTitle => 'Your recitations and open data';
+
+  @override
+  String get aboutSharing =>
+      'If you wish, share your recitations with us: they are used to train and improve the model, and the more voices and ages it learns from, the more accurate it becomes.';
+
+  @override
+  String get aboutDua =>
+      'We ask Allah to accept this work, make it sincerely for His sake and of benefit to His servants, and grant us all to recite His Book well and live by it.';
 
   @override
   String get shareApp => 'Share the app';

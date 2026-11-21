@@ -714,6 +714,16 @@ void main() {
       router.go('/settings/about');
       await tester.pump(const Duration(seconds: 1));
       await take('09_about_$tag');
+      // the ayah from the app's own text (its meaning under it in English), then the parts, down to the licenses
+      expect(find.textContaining('﴿'), findsOneWidget);
+      expect(find.text('And We have certainly made the Quran easy to remember. So is there anyone who will be mindful?'),
+          tag.startsWith('en') ? findsOneWidget : findsNothing);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -650));
+      await take('09a1_about_more_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -650));
+      await take('09a2_about_support_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await take('09a3_about_end_$tag');
       // the licenses: the packages, fonts, drawing and runtimes, then one of them
       router.go('/settings/about/licenses');
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500))); // read from the assets

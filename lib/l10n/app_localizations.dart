@@ -2138,12 +2138,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{ترخيص واحد} =2{ترخيصان} few{{count} تراخيص} many{{count} ترخيصًا} other{{count} ترخيص}}'**
   String licensesCount(int count);
 
-  /// No description provided for @moreRiwayatSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'روايات أخرى قادمة إن شاء الله'**
-  String get moreRiwayatSoon;
-
   /// No description provided for @updateTitle.
   ///
   /// In ar, this message translates to:
@@ -3607,6 +3601,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عن تلقين'**
   String get aboutTalqin;
+
+  /// No description provided for @sectionTalqin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين'**
+  String get sectionTalqin;
+
+  /// No description provided for @aboutTalqinHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرّف على تلقين ورسالته'**
+  String get aboutTalqinHelp;
+
+  /// No description provided for @aboutAyahRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'[القمر: 17]'**
+  String get aboutAyahRef;
+
+  /// No description provided for @aboutAyahMeaning.
+  ///
+  /// In ar, this message translates to:
+  /// **''**
+  String get aboutAyahMeaning;
+
+  /// No description provided for @aboutWhat1.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين تطبيق يعينك على تلاوة القرآن الكريم وحفظه ومراجعته برواية ورش عن نافع. ونرجو أن يكون عونًا لك، لا بديلًا عن الشيخ.'**
+  String get aboutWhat1;
+
+  /// No description provided for @aboutWhat2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستمع تلقين إلى تلاوتك ويتابعها كلمةً كلمةً، ويقلّب الصفحات معك، ويعينك على الحفظ بخطط تحددها بنفسك ومراجعات في وقتها، وورد يومي، وكشف أخطاء الحروف والحركات، ونحن نعمل جاهدين لتحسينه وإضافة كشف أخطاء التجويد.'**
+  String get aboutWhat2;
+
+  /// No description provided for @aboutWhyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا رواية ورش؟'**
+  String get aboutWhyTitle;
+
+  /// No description provided for @aboutWhy1.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواية ورش عن نافع هي رواية أكثر أهل شمال إفريقيا وغربها، يتلو بها ملايين المسلمين كل يوم. ومع ذلك لم تحظَ باهتمام كبير في الأدوات الحديثة، والبيانات الصوتية فيها قليلة.'**
+  String get aboutWhy1;
+
+  /// No description provided for @aboutWhy2.
+  ///
+  /// In ar, this message translates to:
+  /// **'لذلك بدأنا من حيث الحاجة: درّبنا نموذجًا خاصًّا للتعرّف على التلاوة برواية ورش، على تسجيلات يراجعها فريقنا.'**
+  String get aboutWhy2;
+
+  /// No description provided for @aboutSupportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعم تلقين'**
+  String get aboutSupportTitle;
+
+  /// No description provided for @aboutSupport1.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التلاوة في المصحف مجانية للجميع. أما الباقات (خطط الحفظ والإحصاءات وكشف الأخطاء) فغايتها دعم المشروع وفريقه: تغطية تكاليف الخوادم، ومواصلة التطوير.'**
+  String get aboutSupport1;
+
+  /// No description provided for @aboutSupport2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراكك ليس ثمنًا لتلاوة القرآن، وإنما مساهمة في استمرار هذا العمل ونفعه، نسأل الله أن يكتب لك أجرها.'**
+  String get aboutSupport2;
+
+  /// No description provided for @aboutSharingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوتك والبيانات المفتوحة'**
+  String get aboutSharingTitle;
+
+  /// No description provided for @aboutSharing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمن شاء أن يشارك تلاواته معنا، فهي تُستخدم لتدريب النموذج وتحسينه؛ فكلما كانت البيانات كثيرة ومتنوعة من أصوات وأعمار مختلفة، زادت دقة النموذج.'**
+  String get aboutSharing;
+
+  /// No description provided for @aboutDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسأل الله أن يتقبّل هذا العمل، وأن يجعله خالصًا لوجهه، نافعًا لعباده، وأن يرزقنا وإياكم حسن تلاوة كتابه والعمل به.'**
+  String get aboutDua;
 
   /// No description provided for @shareApp.
   ///

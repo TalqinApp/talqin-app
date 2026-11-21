@@ -1327,9 +1327,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get moreRiwayatSoon => 'روايات أخرى قادمة إن شاء الله';
-
-  @override
   String get updateTitle => 'إصدار جديد من تلقين';
 
   @override
@@ -2220,6 +2217,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutTalqin => 'عن تلقين';
+
+  @override
+  String get sectionTalqin => 'تلقين';
+
+  @override
+  String get aboutTalqinHelp => 'تعرّف على تلقين ورسالته';
+
+  @override
+  String get aboutAyahRef => '[القمر: 17]';
+
+  @override
+  String get aboutAyahMeaning => '';
+
+  @override
+  String get aboutWhat1 =>
+      'تلقين تطبيق يعينك على تلاوة القرآن الكريم وحفظه ومراجعته برواية ورش عن نافع. ونرجو أن يكون عونًا لك، لا بديلًا عن الشيخ.';
+
+  @override
+  String get aboutWhat2 =>
+      'يستمع تلقين إلى تلاوتك ويتابعها كلمةً كلمةً، ويقلّب الصفحات معك، ويعينك على الحفظ بخطط تحددها بنفسك ومراجعات في وقتها، وورد يومي، وكشف أخطاء الحروف والحركات، ونحن نعمل جاهدين لتحسينه وإضافة كشف أخطاء التجويد.';
+
+  @override
+  String get aboutWhyTitle => 'لماذا رواية ورش؟';
+
+  @override
+  String get aboutWhy1 =>
+      'رواية ورش عن نافع هي رواية أكثر أهل شمال إفريقيا وغربها، يتلو بها ملايين المسلمين كل يوم. ومع ذلك لم تحظَ باهتمام كبير في الأدوات الحديثة، والبيانات الصوتية فيها قليلة.';
+
+  @override
+  String get aboutWhy2 =>
+      'لذلك بدأنا من حيث الحاجة: درّبنا نموذجًا خاصًّا للتعرّف على التلاوة برواية ورش، على تسجيلات يراجعها فريقنا.';
+
+  @override
+  String get aboutSupportTitle => 'ادعم تلقين';
+
+  @override
+  String get aboutSupport1 =>
+      'متابعة التلاوة في المصحف مجانية للجميع. أما الباقات (خطط الحفظ والإحصاءات وكشف الأخطاء) فغايتها دعم المشروع وفريقه: تغطية تكاليف الخوادم، ومواصلة التطوير.';
+
+  @override
+  String get aboutSupport2 =>
+      'اشتراكك ليس ثمنًا لتلاوة القرآن، وإنما مساهمة في استمرار هذا العمل ونفعه، نسأل الله أن يكتب لك أجرها.';
+
+  @override
+  String get aboutSharingTitle => 'تلاوتك والبيانات المفتوحة';
+
+  @override
+  String get aboutSharing =>
+      'لمن شاء أن يشارك تلاواته معنا، فهي تُستخدم لتدريب النموذج وتحسينه؛ فكلما كانت البيانات كثيرة ومتنوعة من أصوات وأعمار مختلفة، زادت دقة النموذج.';
+
+  @override
+  String get aboutDua =>
+      'نسأل الله أن يتقبّل هذا العمل، وأن يجعله خالصًا لوجهه، نافعًا لعباده، وأن يرزقنا وإياكم حسن تلاوة كتابه والعمل به.';
 
   @override
   String get shareApp => 'شارك التطبيق';

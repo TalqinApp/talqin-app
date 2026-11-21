@@ -1,6 +1,7 @@
-// The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, downloads, and at the
-// bottom privacy (sharing recitations, on from the start, on its own page: turned off there, and what was shared
-// deleted). The account, the team and the app's pages are on the profile (account_screen.dart).
+// The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, downloads, Talqin
+// (about it, and contacting the team: on the profile too), and at the bottom privacy (sharing recitations, on from the
+// start, on its own page: turned off there, and what was shared deleted). The account and the app's other pages are on
+// the profile (account_screen.dart).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +17,7 @@ import '../share_sheet.dart' show AboutYou;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/sheet.dart';
+import 'contact_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -39,6 +41,7 @@ class SettingsScreen extends StatelessWidget {
               _AppLook(), // ignore: prefer_const_constructors
               if (!kIsWeb) _Notifications(), // ignore: prefer_const_constructors
               if (!kIsWeb) const _Downloads(),
+              const _Talqin(),
               _Privacy(), // ignore: prefer_const_constructors
             ],
           ),
@@ -333,6 +336,30 @@ class _DownloadsState extends State<_Downloads> {
             ),
           );
         },
+      ),
+    ]);
+  }
+}
+
+/// Talqin: about it, and writing to the team.
+class _Talqin extends StatelessWidget {
+  const _Talqin();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Group(t.sectionTalqin, [
+      SettingRow(
+        icon: Icons.info_outline_rounded,
+        title: t.aboutTalqin,
+        subtitle: t.aboutTalqinHelp,
+        onTap: () => context.push('/settings/about'),
+      ),
+      SettingRow(
+        icon: Icons.mail_outline_rounded,
+        title: t.contactTitle,
+        subtitle: t.contactSubtitle,
+        onTap: () => openContact(context),
       ),
     ]);
   }
