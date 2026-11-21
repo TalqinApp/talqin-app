@@ -983,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @peekHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على كلمة مخفية لتراها'**
+  /// **'اضغط مطولًا على كلمة مخفية لتراها'**
   String get peekHint;
 
   /// No description provided for @accountTitle.
@@ -1463,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @peekCost.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على كلمة لتراها، لكنك تخسر نجمة'**
+  /// **'اضغط مطولًا على كلمة لتراها، لكنك تخسر نجمة'**
   String get peekCost;
 
   /// No description provided for @peekLimit.
@@ -4207,6 +4207,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افتح إعدادات الإشعارات'**
   String get openNotificationSettings;
+
+  /// No description provided for @lockScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'على شاشة القفل'**
+  String get lockScreenTitle;
+
+  /// No description provided for @lockScreenHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتظهر التذكيرات على شاشة القفل، اسمح بذلك في إعدادات الهاتف'**
+  String get lockScreenHelp;
 
   /// No description provided for @openBatterySettings.
   ///

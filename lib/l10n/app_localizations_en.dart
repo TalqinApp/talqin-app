@@ -532,7 +532,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Press the mic and recite: mistakes show in colour';
 
   @override
-  String get peekHint => 'Tap a hidden word to see it';
+  String get peekHint => 'Hold a hidden word to see it';
 
   @override
   String get accountTitle => 'Your account';
@@ -877,7 +877,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepBack => 'Previous step';
 
   @override
-  String get peekCost => 'Tap a word to see it, for a star';
+  String get peekCost => 'Hold a word to see it, for a star';
 
   @override
   String peekLimit(int count) {
@@ -2547,6 +2547,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openNotificationSettings => 'Open notification settings';
+
+  @override
+  String get lockScreenTitle => 'On the lock screen';
+
+  @override
+  String get lockScreenHelp =>
+      'To see reminders on the lock screen, allow it in the phone\'s settings';
 
   @override
   String get openBatterySettings => 'Battery settings';

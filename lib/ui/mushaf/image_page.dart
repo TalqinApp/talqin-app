@@ -39,7 +39,7 @@ class ImageMushafPage extends StatefulWidget {
   final bool Function()? mayScroll; // ...unless the reader is moving the list by hand (or just did)
   final void Function(int word) onWord; // a word tapped
   final void Function(Extra extra) onExtra;
-  final void Function(int word)? onHold; // a word held (an ayah's number: its last word)
+  final void Function(int word, bool number)? onHold; // a word held ([number]: an ayah's number, its last word)
   final VoidCallback? onTap; // a tap beside the words
   final PageImageBuilder? image; // null: the downloaded page
   final bool fill; // the page fills the space it is given, stretched to it (turned sideways), else a card in the list
@@ -183,8 +183,10 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
         },
         onLongPressStart: (d) {
           final at = inImage(d.localPosition);
-          final w = _wordAt(at) ?? _ayahEndAt(at);
-          if (w != null) widget.onHold?.call(w);
+          final w = _wordAt(at);
+          if (w != null) return widget.onHold?.call(w, false);
+          final end = _ayahEndAt(at);
+          if (end != null) widget.onHold?.call(end, true);
         },
         // the image and the tints in one layer: the tints multiply with the page
         child: CustomPaint(
@@ -467,8 +469,8 @@ class _Waiting extends StatelessWidget {
 /// A lesson's ayahs on the page-image Mushaf (lesson_text.dart's twin, the same inputs): each page they are on, whole
 /// (its own number on it), the page's other words greyed, a line between two pages; each word as the step wants it
 /// ([look]: hidden, peeked at, skipped, judged), the marker on its word and a box behind its ayah, kept in view (the
-/// lesson's first words at first). A tap on a hidden word is [onTap] (to peek),
-/// on a word shown [onWord] (its verdict); beside the words (or with nothing to do with one), [onTapPage]. With
+/// lesson's first words at first). A hidden word held is [onPeek] (to see it), a word shown tapped [onWord] (its
+/// verdict); any other tap (a hidden word's too: never seen by a tap) [onTapPage]. With
 /// [two] (the phone on its side), two pages side by side, the first on the right.
 class LessonImages extends StatelessWidget {
   final QuranIndex index;
@@ -477,7 +479,7 @@ class LessonImages extends StatelessWidget {
   final WordLook Function(int w) look;
   final int? marker; // the word the marker is on (null: none)
   final bool guess; // ...a guess, until the model hears it
-  final void Function(int w)? onTap, onWord;
+  final void Function(int w)? onPeek, onWord;
   final VoidCallback? onTapPage;
   final bool two;
   final PageImageBuilder? image; // null: the downloaded page (the tests: their own)
@@ -491,7 +493,7 @@ class LessonImages extends StatelessWidget {
       required this.look,
       this.marker,
       this.guess = false,
-      this.onTap,
+      this.onPeek,
       this.onWord,
       this.onTapPage,
       this.two = false,
@@ -630,9 +632,12 @@ class _LessonStripState extends State<_LessonStrip> {
         behavior: HitTestBehavior.opaque,
         onTapUp: (d) {
           final w = wordAt(d.localPosition);
-          final then = w == null ? null : (l.look(w) == WordLook.hidden ? l.onTap : l.onWord);
-          if (w != null && then != null) return then(w);
-          l.onTapPage?.call(); // beside the words: as a tap on the page
+          if (w != null && l.look(w) != WordLook.hidden && l.onWord != null) return l.onWord!(w);
+          l.onTapPage?.call(); // beside the words, or a hidden word: as a tap on the page
+        },
+        onLongPressStart: (d) {
+          final w = wordAt(d.localPosition);
+          if (w != null && l.look(w) == WordLook.hidden) l.onPeek?.call(w);
         },
         child: SizedBox(
           height: crop.height * scale,

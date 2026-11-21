@@ -2,6 +2,7 @@
 // (about it, and contacting the team: on the profile too), its social media, and at the bottom privacy (sharing recitations, on from the
 // start, on its own page: turned off there, and what was shared deleted). The account and the app's other pages are on
 // the profile (account_screen.dart).
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -283,6 +284,14 @@ class _Notifications extends StatelessWidget {
         title: t.lessonRemind,
         subtitle: a.signedIn ? t.settingLessonRemindHelp : t.settingRemindSignIn,
         onTap: a.signedIn ? () => context.push('/plans?remind=1') : null,
+      ),
+      // shown there unless the phone hides them: its own settings for Talqin's notifications
+      SettingRow(
+        icon: Icons.screen_lock_portrait_outlined,
+        title: t.lockScreenTitle,
+        subtitle: t.lockScreenHelp,
+        onTap: () => AppSettings.openAppSettings(type: AppSettingsType.notification),
+        trailing: Icon(Icons.open_in_new_rounded, size: 19, color: context.colors.faint),
       ),
     ]);
   }

@@ -641,15 +641,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     await r.start(from, _wanted, near: near);
   }
 
+  /// A word tapped: its verdict (reciting from memory), else as a tap beside the words (the bars). A hidden word is
+  /// seen only by holding it ([_onHold]): a tap for the full screen never shows one.
   void _onWord(int w) {
-    // the text hidden: a tap on a hidden word shows just that word (when the reciter is stuck)
-    final look = _pageLook;
-    final before = look == null ? null : hiddenStart(look, (s.player.active ? _played : r.marker).value);
-    if ((look?.hides(w, index.q.ayah[w], before) ?? false) && !_revealed.contains(w)) {
-      setState(() => _revealed.add(w));
-      if (s.settings.haptics) buzz(Buzz.tick);
-      return;
-    }
     final v = r.verdicts[w];
     if (_mode == Mode.memorize && v != null) {
       showWordSheet(context, r, WordOf(v, index.q.text[w])); // correct words too: to hear how you said them
@@ -658,8 +652,16 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _toggleBars(); // as a tap beside the words
   }
 
-  /// A word held (or an ayah's number), not reciting: its ayah, to listen to, bookmark, or recite from that word.
-  void _onHold(int w) {
+  /// A word held, or an ayah's number ([number]): a hidden word shows just that word (when the reciter is stuck,
+  /// reciting or not); else, not reciting, its ayah, to listen to, bookmark, or recite from that word.
+  void _onHold(int w, bool number) {
+    final look = _pageLook;
+    final before = look == null ? null : hiddenStart(look, (s.player.active ? _played : r.marker).value);
+    if (!number && (look?.hides(w, index.q.ayah[w], before) ?? false) && !_revealed.contains(w)) {
+      setState(() => _revealed.add(w));
+      if (s.settings.haptics) buzz(Buzz.tick);
+      return;
+    }
     if (r.busy) return;
     if (s.settings.haptics) buzz(Buzz.tick);
     _ayahSheet(w);

@@ -275,7 +275,7 @@
   "mistakesOnHint": "كشف الأخطاء مفعّل",
   "mistakesOffHint": "كشف الأخطاء متوقف، تتبّع فقط",
   "memorizeTapHint": "اضغط على الميكروفون واتلُ، وتظهر أخطاؤك ملوّنة",
-  "peekHint": "اضغط على كلمة مخفية لتراها",
+  "peekHint": "اضغط مطولًا على كلمة مخفية لتراها",
   "accountTitle": "حسابك",
   "signIn": "سجّل الدخول",
   "signInGoogle": "المتابعة باستخدام Google",
@@ -536,7 +536,7 @@
   "stepRecite": "سمّع",
   "skipSteps": "المرحلة التالية",
   "stepBack": "المرحلة السابقة",
-  "peekCost": "اضغط على كلمة لتراها، لكنك تخسر نجمة",
+  "peekCost": "اضغط مطولًا على كلمة لتراها، لكنك تخسر نجمة",
   "peekLimit": "لا يمكنك إظهار أكثر من {count} كلمات. راجع هذه الآيات ثم سمّعها من جديد.",
   "@peekLimit": {
     "placeholders": {
@@ -1410,6 +1410,8 @@
   "lessonReminderBody": "حان وقت درسك ومراجعاتك اليوم.",
   "lessonChannel": "تذكير الدروس",
   "openNotificationSettings": "افتح إعدادات الإشعارات",
+  "lockScreenTitle": "على شاشة القفل",
+  "lockScreenHelp": "لتظهر التذكيرات على شاشة القفل، اسمح بذلك في إعدادات الهاتف",
   "openBatterySettings": "إعدادات البطارية",
   "settingLessonRemindHelp": "تذكير يومي بدروس الحفظ",
   "planAyahRepeats": "تكرار كل آية عند الاستماع",

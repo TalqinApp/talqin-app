@@ -535,7 +535,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       look: look,
                       marker: marker,
                       guess: guess,
-                      onTap: peek,
+                      onPeek: peek,
                       onWord: onWord,
                       // on its side: two pages side by side, if the reader chose so
                       two: isLandscape(context) && s.settings.landscapeTwo,
@@ -547,7 +547,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   look: look,
                   marker: marker,
                   guess: guess,
-                  onTap: peek,
+                  onPeek: peek,
                   onWord: onWord,
                 );
               },

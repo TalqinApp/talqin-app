@@ -525,7 +525,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط على الميكروفون واتلُ، وتظهر أخطاؤك ملوّنة';
 
   @override
-  String get peekHint => 'اضغط على كلمة مخفية لتراها';
+  String get peekHint => 'اضغط مطولًا على كلمة مخفية لتراها';
 
   @override
   String get accountTitle => 'حسابك';
@@ -884,7 +884,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepBack => 'المرحلة السابقة';
 
   @override
-  String get peekCost => 'اضغط على كلمة لتراها، لكنك تخسر نجمة';
+  String get peekCost => 'اضغط مطولًا على كلمة لتراها، لكنك تخسر نجمة';
 
   @override
   String peekLimit(int count) {
@@ -2556,6 +2556,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openNotificationSettings => 'افتح إعدادات الإشعارات';
+
+  @override
+  String get lockScreenTitle => 'على شاشة القفل';
+
+  @override
+  String get lockScreenHelp =>
+      'لتظهر التذكيرات على شاشة القفل، اسمح بذلك في إعدادات الهاتف';
 
   @override
   String get openBatterySettings => 'إعدادات البطارية';

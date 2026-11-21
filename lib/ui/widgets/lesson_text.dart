@@ -34,7 +34,7 @@ class LessonText extends StatefulWidget {
   final WordLook Function(int w) look;
   final int? marker; // the word the marker is on (null: none)
   final bool guess; // ...a guess, until the model hears it
-  final void Function(int w)? onTap; // a hidden word tapped (to peek)
+  final void Function(int w)? onPeek; // a hidden word held (to see it; a tap is the page's: never seen by a tap)
   final void Function(int w)? onWord; // a word shown tapped (its verdict)
 
   const LessonText(
@@ -44,7 +44,7 @@ class LessonText extends StatefulWidget {
       required this.look,
       this.marker,
       this.guess = false,
-      this.onTap,
+      this.onPeek,
       this.onWord});
 
   @override
@@ -140,9 +140,8 @@ class _LessonTextState extends State<LessonText> {
             ])
           : shown;
       children.add(GestureDetector(
-        onTap: l == WordLook.hidden
-            ? (widget.onTap == null ? null : () => widget.onTap!(w))
-            : (widget.onWord == null ? null : () => widget.onWord!(w)),
+        onTap: l == WordLook.hidden || widget.onWord == null ? null : () => widget.onWord!(w),
+        onLongPress: l == WordLook.hidden && widget.onPeek != null ? () => widget.onPeek!(w) : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Container(

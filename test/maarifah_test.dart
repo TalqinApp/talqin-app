@@ -103,7 +103,7 @@ void main() {
               follows: false,
               onWord: (w) => calls.add('word $w'),
               onExtra: (x) => calls.add('extra ${x.after}'),
-              onHold: (w) => calls.add('hold $w'),
+              onHold: (w, number) => calls.add('hold $w${number ? ' number' : ''}'),
               onTap: () => calls.add('tap'),
               image: (context, page) => const ColoredBox(color: Colors.white), // a fake page image
             ),
@@ -161,8 +161,9 @@ void main() {
       await tester.tapAt(at(tester, 600, 700));
       await tester.tapAt(at(tester, 640, 300)); // the surah's title: no word there
       await tester.longPressAt(at(tester, 450, 700)); // between 1:1's last word and 1:2's first: 1:1's number
+      await tester.longPressAt(at(tester, 930, 700)); // a word held (its own: shown if hidden)
       final w = index.firstWord(1, 1)!;
-      expect(calls, ['word $w', 'word ${w + 3}', 'tap', 'hold ${w + 3}']);
+      expect(calls, ['word $w', 'word ${w + 3}', 'tap', 'hold ${w + 3} number', 'hold $w']);
     });
 
     testWidgets('the marker on the basmala, the text hidden and a mistake: drawn, nothing breaks', (tester) async {
@@ -224,7 +225,7 @@ void main() {
                           ? WordLook.tashkeel
                           : WordLook.plain,
               marker: w1 + 1,
-              onTap: (w) => calls.add('peek $w'),
+              onPeek: (w) => calls.add('peek $w'),
               onWord: (w) => calls.add('word $w'),
               onTapPage: () => calls.add('page'),
               image: (context, page) => Image.memory(bytes, fit: BoxFit.fill),
@@ -242,9 +243,10 @@ void main() {
     expect(find.byType(PageEnd), findsNothing);
     Offset at(int w) => page.topLeft + boxes.tap(w).center * scale;
     await tester.tapAt(at(w1)); // shown: its verdict
-    await tester.tapAt(at(index.firstWord(112, 2)!)); // hidden: a peek
+    await tester.tapAt(at(index.firstWord(112, 2)!)); // hidden, tapped: as a tap on the page (never seen by a tap)
+    await tester.longPressAt(at(index.firstWord(112, 2)!)); // hidden, held: a peek
     await tester.tapAt(at(index.firstWord(113, 1)!)); // another surah's word: as a tap on the page
-    expect(calls, ['word $w1', 'peek ${index.firstWord(112, 2)!}', 'page']);
+    expect(calls, ['word $w1', 'page', 'peek ${index.firstWord(112, 2)!}', 'page']);
     final dir = Platform.environment['TALQIN_SHOTS'];
     if (dir != null) {
       await tester.runAsync(() async {

@@ -595,6 +595,19 @@ void main() {
       s.recitation.marker.value = Marker(index.firstWord(2, 2)! - 1, null, before: true);
       await tester.pump(const Duration(seconds: 1));
       await take('03c_hidden_recited_$tag');
+      // a hidden word tapped: the full screen, never the word; held: just that word shows
+      final hiddenW = index.firstWord(2, 3)!;
+      MushafPage pageWith(int w) =>
+          tester.widget<MushafPage>(find.byWidgetPredicate((x) => x is MushafPage && x.page == index.pageOf(w)));
+      await tester.tapAt(wordAt(hiddenW));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(AppBar), findsNothing, reason: 'tapped: the full screen');
+      expect(pageWith(hiddenW).look.revealed, isEmpty, reason: 'tapped: not shown');
+      await tester.tapAt(wordAt(hiddenW));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.longPressAt(wordAt(hiddenW));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(pageWith(hiddenW).look.revealed, {hiddenW}, reason: 'held: just that word shows');
       s.recitation.clear();
       s.settings.hideText = false;
       // the text size, above the phone's own bar
@@ -1038,12 +1051,22 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
       }
-      await tester.tap(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + 2]).first);
+      // a hidden word tapped: the full screen, never the word (nor a star); held: the word, for a star
+      final hiddenWord = find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + 2]).first;
+      await tester.tap(hiddenWord);
       await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AppBar), findsNothing, reason: 'tapped: the full screen');
+      await tester.tap(hiddenWord);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(3), reason: 'no star lost');
+      await tester.longPress(hiddenWord);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(2), reason: 'held: seen, a star less');
       await take('13e_review_recite_$tag');
       // three words seen at most: a fourth is not shown, the reader is told to go over the ayahs again
       for (var i = 3; i <= 5; i++) {
-        await tester.tap(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + i]).first);
+        await tester.longPress(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + i]).first);
         await tester.pump(const Duration(milliseconds: 300));
       }
       expect(find.byType(SnackBar), findsOneWidget);

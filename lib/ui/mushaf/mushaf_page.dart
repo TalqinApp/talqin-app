@@ -204,7 +204,7 @@ class MushafPage extends StatefulWidget {
   final String pageLabel;
   final void Function(int word) onWord; // a word tapped
   final void Function(Extra extra) onExtra;
-  final void Function(int word)? onHold; // a word held (an ayah's number: its last word)
+  final void Function(int word, bool number)? onHold; // a word held ([number]: an ayah's number, its last word)
   final VoidCallback? onTap; // a tap beside the words (or on an ayah's number)
 
   const MushafPage({
@@ -454,7 +454,7 @@ class _MushafPageState extends State<MushafPage> {
         onLongPressStart: (d) {
           final run = runAt(d.localPosition);
           final w = run?.word ?? run?.endOf;
-          if (w != null) widget.onHold?.call(w);
+          if (w != null) widget.onHold?.call(w, run?.word == null);
         },
         child: WordsBlock(key: key, runs: runs, base: base),
       ));
