@@ -435,25 +435,99 @@ void main() {
       }
       expect((downTo, index.pageOf(s.settings.lastWord!)), (6, 6), reason: 'scrolled down to the next page');
       if (tag == 'ar_light') {
-        // a place opened low on its page (an ayah found, a surah from the middle of a page): brought into view, its
-        // ayah boxed, no word lit
+        Future<void> opened(String address) async {
+          router.go(address);
+          for (var i = 0; i < 15; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+        }
+
+        // a place low on its page ("continue", a surah): the page from its top, nothing boxed nor lit, the place kept
         final low = index.pageLast[99];
         MushafPage pageOf100() => tester.widget<MushafPage>(find.byWidgetPredicate((w) => w is MushafPage && w.page == 100));
-        router.go(quranAddress(word: low));
-        for (var i = 0; i < 15; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
+        await opened(quranAddress(word: low));
         final list = tester.getRect(find.byType(CustomScrollView));
-        expect(wordAt(low).dy, inExclusiveRange(list.top, list.bottom), reason: 'the word opened at is on the screen');
-        expect(pageOf100().waiting, isFalse, reason: 'no word lit, its ayah boxed');
+        expect(wordAt(index.pageFirst[99]).dy, inExclusiveRange(list.top, list.bottom),
+            reason: 'the page from its top');
+        expect(wordAt(low).dy, greaterThan(list.bottom), reason: 'not moved down to the place');
+        expect(pageOf100().look.boxBefore, isFalse, reason: 'nothing boxed');
+        expect(pageOf100().waiting, isFalse, reason: 'no word lit');
         expect(s.recitation.marker.value.current, index.ayahStart(low) - 1, reason: 'the place: its ayah, from its start');
+        // an ayah asked for (a bookmark, an ayah found by reciting): brought into view, boxed, no word lit
+        await opened(quranAddress(word: low, mark: true));
+        expect(wordAt(low).dy, inExclusiveRange(list.top, list.bottom), reason: 'the ayah asked for is on the screen');
+        expect(pageOf100().look.boxBefore, isTrue, reason: 'its ayah boxed');
+        expect(pageOf100().waiting, isFalse, reason: 'no word lit');
         router.go('/');
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
         expect(s.settings.lastWord, index.ayahStart(low), reason: 'kept as its ayah');
+        // "continue" in a surah that starts low on its page (after the end of the one before): its title in view
+        var sura = 2;
+        while (sura < 114) {
+          final f = index.firstWord(sura, 1)!, p = index.pageOf(f);
+          final top = index.pageFirst[p - 1], end = index.pageLast[p - 1];
+          if (index.q.sura[top] != sura && f - top > 0.6 * (end - top)) break;
+          sura++;
+        }
+        final surahPage = index.pageOf(index.firstWord(sura, 1)!);
+        await opened(quranAddress(word: index.pageLast[surahPage - 1]));
+        expect(wordAt(index.firstWord(sura, 1)!).dy, inExclusiveRange(list.top, list.bottom),
+            reason: 'surah $sura from its title, on page $surahPage');
+        // reciting on a page: no place assumed (not its first ayah, nor where the last recitation stopped), the reader
+        // found as they recite wherever they start on it; nothing boxed nor lit before they are heard, then their ayah
+        // boxed and their word lit (its last ayah here, though its first begins with the same word)
+        final third = index.pageOf(index.startWord(2, 6)!);
+        s.settings.checkMistakes = false; // following: the microphone opens at once (checking asks for an account)
+        await opened(quranAddress(word: index.startWord(2, 6)));
+        MushafPage onPage() =>
+            tester.widget<MushafPage>(find.byWidgetPredicate((w) => w is MushafPage && w.page == third));
+        int? boxed() {
+          final m = s.recitation.marker.value, look = onPage().look;
+          return boxedWord(m, look, index, litWord(m, look, index, waiting: false));
+        }
+
+        await tester.tap(find.byType(MicButton));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(s.recitation.error, isA<MicError>(), reason: 'started (no microphone in the tests)');
+        expect(s.recitation.startedAt, isNull, reason: 'the place found from the recitation');
+        s.recitation.dismissError();
+        s.recitation.debugState(Status.mic, Tracking.device);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(boxed(), isNull, reason: 'nothing boxed before the reader is heard');
+        final lastAyah = index.ayahStart(index.pageLast[third - 1]);
+        s.recitation
+            .debugTake(Interim(word: lastAyah + 1, hasSaid: true, said: (lastAyah, lastAyah + 1)), fromServer: false);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(index.ayahStart(boxed()!), lastAyah, reason: 'heard: its ayah boxed');
+        s.recitation.debugState(Status.idle);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(boxed(), isNull, reason: 'stopped: nothing boxed');
+        s.recitation.clear();
+        // "recite from this ayah" (its sheet): followed from there
+        final held = lastAyah; // in view
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // the attempt settled
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.longPressAt(wordAt(held + 1));
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100)); // its sheet slides up
+        }
+        final fromHere = find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(Icons.mic_rounded));
+        await tester.ensureVisible(fromHere);
+        await tester.tap(fromHere);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(s.recitation.startedAt, held, reason: 'the ayah chosen');
+        s.recitation.dismissError();
+        s.settings.checkMistakes = true;
+        router.go('/');
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
       }
-      s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: shown from its start
+      s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: its page and surah
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
       if (s.update.value == null) {

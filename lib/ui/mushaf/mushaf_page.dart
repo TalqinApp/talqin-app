@@ -33,6 +33,8 @@ class PageLook {
   final Set<int> revealed; // hidden words the reader tapped to peek at
   final bool playing; // a reciter reads (the marker on their word): hidden, the word being read shows too
   final bool ayahBoxes; // a box around the marker's ayah; off: only the words lit as they are heard
+  final bool boxBefore; // ...its place boxed before anything is heard (else only once the reader is heard)
+  final int? openAt; // nothing lit: the word kept in view, as the page opened at it (null: none, the page's top)
 
   const PageLook(
       {required this.mode,
@@ -45,7 +47,9 @@ class PageLook {
       required this.basmalaHeard,
       this.revealed = const {},
       this.playing = false,
-      this.ayahBoxes = true});
+      this.ayahBoxes = true,
+      this.boxBefore = true,
+      this.openAt});
 
   /// Whether word [w] (of ayah [ayah]) is hidden now, the words before [before] showing (shownBefore): all the words
   /// from the marker on, even those said or judged before (the reader went back to say them again); before reciting
@@ -84,9 +88,11 @@ int? litWord(Marker m, PageLook look, QuranIndex index, {required bool waiting})
 }
 
 /// The word whose ayah is boxed: the lit one ([lit]); nothing lit yet, the next word to say (the place: the reader
-/// recites from its ayah's first word). Never the basmala; none when the reader turned the boxes off.
+/// recites from its ayah's first word), only when the place is boxed before anything is heard ([PageLook.boxBefore]),
+/// or a reciter reads. Never the basmala; none when the reader turned the boxes off.
 int? boxedWord(Marker m, PageLook look, QuranIndex index, int? lit) {
   if (!look.ayahBoxes) return null;
+  if (lit == null && m.before && m.next == null && !look.boxBefore && !look.playing) return null;
   final at = lit ?? markerWord(m, look.mode);
   if (at == null || at < 0 || at >= index.length || index.q.ayah[at] == 0) return null;
   return at;
@@ -378,13 +384,13 @@ class _MushafPageState extends State<MushafPage> {
     if (widget.follows) _keepInView(rect);
   }
 
-  /// The word the marker is at, lit or not (a place opened, found, or "continue": not lit until it is heard).
+  /// Nothing lit: the word the page opened at ([PageLook.openAt]: an ayah asked for, or a surah starting low on it).
   int? _openedAt() {
-    final at = markerWord(widget.marker.value, widget.look.mode);
+    final at = widget.look.openAt;
     return at == null || at < 0 || at >= widget.index.length ? null : at;
   }
 
-  /// Nothing lit: the word the page opened at still comes into view (an ayah low on its page), once each time it moves.
+  /// Nothing lit: the word the page opened at still comes into view (low on its page), once each time it moves.
   void _aimAt(int? w) {
     final rect = w == null || w < _first || w > _last ? null : _rectOf(w);
     final was = _aim;

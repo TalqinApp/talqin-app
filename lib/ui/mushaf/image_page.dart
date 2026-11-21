@@ -105,11 +105,12 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     }
   }
 
-  /// The marker kept in view (nothing lit yet: the word the page opened at), once each time it moves.
+  /// The marker kept in view (nothing lit yet: the word the page opened at, [PageLook.openAt]), once each time it
+  /// moves.
   void _keep() {
     if (!mounted || widget.fill || !widget.follows || !(widget.mayScroll?.call() ?? true)) return; // filling: all seen
     final m = widget.marker.value;
-    final w = litWord(m, widget.look, widget.index, waiting: widget.waiting) ?? markerWord(m, widget.look.mode);
+    final w = litWord(m, widget.look, widget.index, waiting: widget.waiting) ?? widget.look.openAt;
     final page = _pageKey.currentContext?.findRenderObject();
     if (w == null || w < 0 || w >= widget.index.length || !widget.boxes.has(w)) return;
     if (page is! RenderBox || !page.hasSize) return;

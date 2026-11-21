@@ -14,9 +14,10 @@ import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
-/// [page]: the page on the screen (none on the dashboard); [onOpen]: go to a bookmark's word.
+/// [page]: the page on the screen (none on the dashboard); [onOpen]: go to a bookmark's word ([ayah]: an ayah's, boxed
+/// there; else a page's).
 Future<void> showBookmarks(BuildContext context,
-        {required QuranIndex index, int? page, required void Function(int word) onOpen}) =>
+        {required QuranIndex index, int? page, required void Function(int word, bool ayah) onOpen}) =>
     showSheet<void>(context, builder: (_) => _BookmarksSheet(index: index, page: page, onOpen: onOpen));
 
 /// A bookmark's place: its surah and ayah (an ayah's), its page, and its juz.
@@ -32,7 +33,7 @@ Future<void> showBookmarks(BuildContext context,
 class _BookmarksSheet extends StatefulWidget {
   final QuranIndex index;
   final int? page;
-  final void Function(int word) onOpen;
+  final void Function(int word, bool ayah) onOpen;
   const _BookmarksSheet({required this.index, required this.page, required this.onOpen});
 
   @override
@@ -208,7 +209,7 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
       subtitle: Text(name != null ? '$where · $page' : '$page · $juz', style: TextStyle(color: c.soft)),
       onTap: () {
         Navigator.pop(context);
-        widget.onOpen(m.word);
+        widget.onOpen(m.word, !m.page);
       },
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (saveHere)

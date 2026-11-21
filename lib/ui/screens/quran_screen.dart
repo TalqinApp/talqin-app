@@ -2,9 +2,12 @@
 // as you recite: a page begun comes to the top),
 // the marker on the word you are at, and the microphone, with two options: checking mistakes (reciting from memory,
 // the words coloured by their verdicts; needs the server) or only following, and hiding the text (each word shows as
-// it is said). It opens where the reader was, with the options as they left them. A reciter playing keeps the page on
-// the ayah they read; the top bar sets the text size. The phone on its side, the pages (the page images too) scroll
-// down, one as wide as the screen or two side by side (reading_mode.dart, rotation.dart).
+// it is said). It opens where the reader was (the page from its top, or its surah's title), with the options as they
+// left them. Nothing is lit nor boxed until the reader is heard: a recitation finds them wherever they start (no place
+// assumed: its first ayah, or where they stopped, may begin with the same words), unless they chose the ayah; an ayah
+// asked for (a bookmark, an ayah found by reciting) is boxed. A reciter playing keeps the page on the ayah they read;
+// the top bar sets the text size. The phone on its side, the pages (the page images too) scroll down, one as wide as
+// the screen or two side by side (reading_mode.dart, rotation.dart).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -49,11 +52,12 @@ const autoStart = String.fromEnvironment('TALQIN_AUTOSTART');
 const autoStopS = int.fromEnvironment('TALQIN_AUTOSTOP');
 
 class QuranScreen extends StatefulWidget {
-  final int? start; // a word to open at, its ayah boxed (a surah chosen); null: where the reader was
+  final int? start; // a word to open at (a surah chosen, "continue"); null: where the reader was
+  final bool mark; // ...an ayah asked for (a bookmark, an ayah found by reciting): boxed, and brought into view
   final bool auto; // the place is not given: found from the recitation
   final bool live; // the recitation is already going on (found on the find screen)
 
-  const QuranScreen({super.key, this.start, this.auto = false, this.live = false});
+  const QuranScreen({super.key, this.start, this.mark = false, this.auto = false, this.live = false});
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
@@ -76,15 +80,21 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   bool _swipeHint = false; // swiped sideways (as to turn a page): an arrow says the pages go down
   Timer? _hintTimer;
   double _swiped = 0; // ...how far, in this sideways drag
-  int? _start; // where a recitation starts when nothing else says (null: found from the recitation)
+  // Where the page stays while a recitation looks for the reader (the place in view as it started), and where it
+  // opened (null: found from the recitation, auto). A recitation starts from no place (the reader found as they
+  // recite, wherever they start on the page) unless they chose its ayah ("recite from this ayah": [_fromHere]).
+  int? _start;
+  int? _fromHere;
+  // What the page opened at, while nothing is lit and until the reader moves, recites or listens: the ayah asked for
+  // ([_boxPlace]), else the place's surah when it starts lower on its page (its title in view); else the page's top.
+  int? _opened;
   int? _followPage; // the page of where the reciter is
   int? _manualPage; // a page scrolled to by hand
   DateTime _manualAt = DateTime(0); // ...when
   int? _lastWhere; // the word the page follows, at the last marker change
-  // Not reciting, the place is an ayah, no word lit (a recitation starts at its first word, the words lit as they are
-  // heard): opened at, a page turned to (its first ayah), an ayah held ("recite from this ayah"), where a reciter
-  // stopped, or where the reader's recitation stopped (the ayah of the next word to say). Its box only as the page
-  // opened at it (_boxPlace).
+  // Not reciting, the place is an ayah, nothing lit nor boxed (what the page follows, and keeps for "continue"):
+  // opened at, a page turned to (its first ayah), an ayah held ("recite from this ayah"), where a reciter stopped, or
+  // where the reader's recitation stopped (the ayah of the next word to say). Boxed only when asked for (_boxPlace).
   final Set<int> _revealed = {}; // hidden words tapped to peek at (hidden again at the next start)
   // The text hidden, not reciting: the words before this one show (where the last recitation got to: what was
   // recited, and all before where it started); null: none, nothing recited since the page opened (or hiding was
@@ -92,9 +102,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   // words before the marker show (from where the recitation starts on, hidden again: said again).
   int? _shownTo;
   bool _hiding = false; // hiding as last seen (turned on again: a new test)
-  // The place's ayah boxed, not reciting: only as the page opened at it ("continue", a bookmark, a surah, an ayah
-  // found); a page turned to, a recitation or a reciter stopping move the place without a box (reciting: always)
-  bool _boxPlace = true;
+  // The place's ayah boxed, not reciting: only an ayah asked for (a bookmark, an ayah found by reciting), until the
+  // reader turns away, recites or listens. Reciting, the ayah is boxed once the reader is heard (with its word lit).
+  late bool _boxPlace = widget.mark;
+  bool _wasHeard = false; // [_heard] as last seen
   PageLook? _pageLook; // as the pages were last built
   int? _foundShown;
   bool _showFound = false;
@@ -136,6 +147,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       if (autoStart.isNotEmpty) s.settings.checkMistakes = autoStart == Mode.memorize.name;
       r.mode = _wanted;
       if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
+      _opened = _start;
     }
     if (s.player.active) s.player.stop(); // a reciter still reading on the page before (this is another place)
     r.addListener(_onChange);
@@ -345,6 +357,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         final stop = _shownTo;
         _placeAt(stop != null && stop < index.length && index.pageOf(stop) == p ? stop : index.pageAyah(p));
         _boxPlace = false; // turned to: no box (it comes once the reader recites)
+        _opened = null;
       } else {
         _lastPlace = index.pageAyah(p);
       }
@@ -368,6 +381,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   }
 
   void _onMarker() {
+    final heard = _heard;
+    if (heard != _wasHeard) {
+      _wasHeard = heard; // the reader just heard (or a new recitation): the hidden text and the box as they now are
+      setState(() {});
+    }
     final w = _where();
     final page = w == null ? null : index.pageOf(w);
     final moved = w != _lastWhere;
@@ -411,7 +429,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _onPlayed() {
     final w = s.player.word.value;
     _played.value = w == null ? const Marker(null, null) : Marker(w - 1, null, before: true);
-    if (w != null) _lastPlace = index.ayahStart(w); // the reciter's ayah: the place where they stop
+    if (w != null) {
+      _lastPlace = index.ayahStart(w); // the reciter's ayah: the place where they stop
+      _opened = null;
+    }
     final page = w == null ? null : index.pageOf(w);
     if (page == null) return;
     final moved = page != _playPage;
@@ -499,9 +520,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     setState(() {});
   }
 
-  /// Not reciting: the ayah of word [w], to listen to, or to recite from its first word (the microphone opens at once).
+  /// Not reciting: the ayah of word [w], to listen to, or to recite from its first word (the microphone opens at once,
+  /// the recitation followed from there; the text hidden, the words before it show).
   void _ayahSheet(int w) => showAyahSheet(context, index: index, word: w, onFromHere: () {
         _placeAt(w);
+        _fromHere = _shownTo = index.ayahStart(w.clamp(0, index.length - 1));
         _toggle();
       });
 
@@ -509,7 +532,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void _bookmarks() {
     final page = _shownPage;
     if (page == null) return;
-    showBookmarks(context, index: index, page: page, onOpen: (w) => context.go(quranAddress(word: w)));
+    showBookmarks(context,
+        index: index, page: page, onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah)));
   }
 
   /// A tap on the page: the bars hide (reciting: the one at the bottom), the phone's own too (full screen); another tap
@@ -529,10 +553,13 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _onChange() {
     if (!mounted) return;
-    // the place was just found: a banner for a few seconds
-    if (r.found != null && r.found != _foundShown) {
-      _foundShown = r.found;
-      _showFound = true;
+    // the place was just found: a banner for a few seconds, when it is not on the page the reader was looking at
+    // (there, the marker says it)
+    final found = r.found;
+    if (found != null && found != _foundShown) {
+      _foundShown = found;
+      final here = _start;
+      if (here == null || index.pageOf(found.clamp(0, index.length - 1)) != index.pageOf(here)) _showFound = true;
       _foundTimer?.cancel();
       _foundTimer = Timer(const Duration(seconds: 4), () {
         if (mounted) setState(() => _showFound = false);
@@ -597,7 +624,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     r.clear();
     _revealed.clear();
     _shownTo = null; // from the start again: nothing shown
-    _boxPlace = true; // ...and its place boxed, as when the page opened
+    _boxPlace = false; // ...nor boxed: found again as the reader recites
     if (_start != null) r.marker.value = Marker(_start! - 1, null, before: true);
     _followPage = null;
     _onMarker();
@@ -608,13 +635,19 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (r.busy) return;
     if (!await _newOk()) return; // the last recitation's result: seen?
     if (s.player.active) await s.player.stop(); // reciting: the reciter is quiet
-    // from the place's ayah, its first word (a page turned to while a reciter read or a recitation went on: its first
-    // ayah); the place not known: found from the recitation
+    // the page stays on the place in view (a page turned to: its first ayah) until the reader is found as they recite,
+    // wherever they start on it: nothing is lit nor boxed before. The reader's own ayah ("recite from this ayah") is
+    // followed from there; the phone tests start at the place, as they always did
     final page = _manualPage;
     if (page != null && page != _followPage) _placeAt(index.pageAyah(page));
     final at = _at();
-    final from = at != null ? index.ayahStart(at) : _start;
+    final here = at != null ? index.ayahStart(at) : _start;
+    final from = _fromHere ?? (autoStart.isNotEmpty ? here : null);
+    _fromHere = null;
     if (!mounted || (_wanted == Mode.memorize && !await mayCheck(context))) return; // signed in, a plan, something left
+    _start = here;
+    _opened = null;
+    _boxPlace = false;
     _revealed.clear(); // peeked words hide again for a new recitation
     await r.start(from, _wanted);
   }
@@ -873,6 +906,20 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// Reciting, and the reader heard (the marker on what they said): from then on the page shows where they are.
+  bool get _heard => r.busy && !(r.marker.value.before && r.marker.value.next == null);
+
+  /// Nothing lit, the word the page keeps in view as it opened at it: the ayah asked for, else the start of the place's
+  /// surah when it starts lower on its page (the title in view: "continue" in the second surah of a page); else none
+  /// (the page's top).
+  int? get _openAt {
+    final w = _opened;
+    if (w == null || r.busy || s.player.active) return null;
+    if (_boxPlace) return w;
+    final first = index.firstWord(index.q.sura[w], 1);
+    return first != null && index.pageOf(first) == index.pageOf(w) ? first : null;
+  }
+
   /// The page on the screen: its surah (or every surah on it) and its page and juz.
   (String, String) _pageTitle(AppLocalizations t) {
     final page = _shownPage;
@@ -897,13 +944,16 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       extras: r.extras,
       hidden: s.settings.hideText,
       basmalaHeard: false, // a basmala said is not shown on the page's basmala (only when placed there: its words said)
-      // not reciting (nor a reciter reading): as the last recitation left it; else the marker's
-      hideAll: _shownTo == null && !r.busy && !s.player.active,
-      hiddenFrom: r.busy || s.player.active ? null : _shownTo,
+      // not reciting (nor a reciter reading), or the reader not heard yet: as the last recitation left it; else the
+      // marker's
+      hideAll: _shownTo == null && !_heard && !s.player.active,
+      hiddenFrom: _heard || s.player.active ? null : _shownTo,
       revealed: _revealed,
       playing: s.player.active,
-      // reciting (or a reciter reading), or the place the page opened at; and only when the reader keeps them on
+      // reciting (once the reader is heard) or a reciter reading, or an ayah asked for; only when the reader keeps them
       ayahBoxes: s.settings.ayahBoxes && (r.busy || s.player.active || _boxPlace),
+      boxBefore: _boxPlace && !r.busy,
+      openAt: _openAt,
     );
     final follows = s.player.active ? _playPage : _followPage;
     final boxes = s.mushafs.current == MushafKind.maarifah ? s.mushafs.boxes : null; // the page images

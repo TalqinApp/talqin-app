@@ -155,11 +155,18 @@ class _ContinueCard extends StatelessWidget {
     final c = context.colors;
     final index = s.library.index!;
     final q = index.q;
-    // the ayah from its first word (the place may be in its middle; a basmala: its surah's first ayah), as much as one
-    // line holds
-    final from = index.ayahStart(word);
-    final sura = q.sura[from], ayah = q.ayah[from];
-    final words = [for (var w = from; w < index.length && w < from + 30 && q.ayah[w] == ayah && q.sura[w] == sura; w++) q.text[w]];
+    // the page and the surah the reader was in (not the ayah: reciting, they are found wherever they start): the page
+    // from its top, or the surah from its title when it starts lower on the page; its first words, as much as one line
+    // holds
+    final at = index.ayahStart(word), page = index.pageOf(at), sura = q.sura[at];
+    final surahStart = index.firstWord(sura, 1)!;
+    final top = index.pageFirst[page - 1];
+    final from = index.pageOf(surahStart) == page && surahStart > top ? surahStart : top;
+    final opens = q.ayah[from] == 0 ? index.firstWord(q.sura[from], 1)! : from; // its words: not the basmala's
+    final ayah = q.ayah[opens];
+    final words = [
+      for (var w = opens; w < index.length && w < opens + 30 && q.ayah[w] == ayah && q.sura[w] == sura; w++) q.text[w]
+    ];
     const white = Colors.white;
     final deep = Color.lerp(c.primary, Colors.black, 0.38)!;
     return Material(
@@ -176,7 +183,7 @@ class _ContinueCard extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          // its ayah boxed: the reader recites from its first word
+          // that page, from its top (or the surah's title): the reader is found as they recite
           onTap: () => context.go(quranAddress(word: from)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
@@ -206,7 +213,7 @@ class _ContinueCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: Text(
-                      '${t.ayahN(ayah)} · ${t.pageN(index.pageOf(from))} · ${t.juzN(index.juzOf(from))}',
+                      '${t.pageN(page)} · ${t.juzN(index.juzOf(opens))}',
                       style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
                 ),
                 Container(
@@ -284,7 +291,8 @@ class _Header extends StatelessWidget {
       ),
       action(t.subPlans, Icons.workspace_premium_outlined, () => context.push('/plan')),
       action(t.bookmarks, Icons.bookmarks_outlined, () {
-        showBookmarks(context, index: context.talqin.library.index!, onOpen: (w) => context.go(quranAddress(word: w)));
+        showBookmarks(context,
+            index: context.talqin.library.index!, onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah)));
       }),
       action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
       const SizedBox(width: 6),
