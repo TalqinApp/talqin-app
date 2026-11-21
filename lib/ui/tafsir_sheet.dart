@@ -92,14 +92,11 @@ class _TafsirSheetState extends State<TafsirSheet> {
     return SizedBox(
       height: double.infinity, // the whole screen
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // close; the ayahs' name between the ayahs before and after
+        // the ayahs' name between the ayahs before and after; close
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Row(children: [
-            IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded)),
+            const SizedBox(width: 48), // as wide as close: the name in the middle
             Expanded(
               child: Row(children: [
                 IconButton(
@@ -124,7 +121,11 @@ class _TafsirSheetState extends State<TafsirSheet> {
                     icon: const Icon(Icons.chevron_right_rounded)),
               ]),
             ),
-            const SizedBox(width: 48), // as wide as close: the name in the middle
+            // close at the line's end, as everywhere (left in Arabic, right in English)
+            IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close_rounded)),
           ]),
         ),
         // the tafsir, from a list (small)

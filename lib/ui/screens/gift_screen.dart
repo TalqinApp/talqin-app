@@ -55,7 +55,7 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
         body: SafeArea(
           child: Column(children: [
             Align(
-              alignment: AlignmentDirectional.centerStart,
+              alignment: AlignmentDirectional.centerEnd, // close at the end, as everywhere (left in Arabic)
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: IconButton(
