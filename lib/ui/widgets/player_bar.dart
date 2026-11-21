@@ -1,6 +1,6 @@
-// The reciter's controls: the speed, the ayah before, pause and resume, the ayah after (listen.dart). On the Quran
-// page in a bar with the reciter's name, the ayah and a stop button (also in full screen); in a lesson's listen step
-// around its big play button.
+// The reciter's controls: the speed, the ayah before, pause and resume, the ayah after, and stop (listen.dart). On
+// the Quran page in a bar with the reciter's name and the ayah (also in full screen); in a lesson's listen step around
+// its big play button.
 import 'package:flutter/material.dart';
 
 import '../../data/reciters.dart';
@@ -115,24 +115,26 @@ class PlayerBar extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 3))],
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          const SizedBox(width: 10),
-          Icon(Icons.record_voice_over_rounded, color: c.primary, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(reciterOf(player.reciter ?? '').name(Localizations.localeOf(context).languageCode),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text)),
-              if (now != null)
-                Text('${context.surahName(now.$1)} · ${now.$2 == 0 ? t.basmala : t.ayahN(now.$2)}',
-                    style: TextStyle(fontSize: 12, color: c.soft)),
-            ]),
-          ),
-          IconButton(tooltip: t.stop, onPressed: player.stop, icon: const Icon(Icons.close_rounded)),
-        ]),
-        PlayerControls(player: player),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 6, 0, 2),
+          child: Row(children: [
+            const SizedBox(width: 10),
+            Icon(Icons.record_voice_over_rounded, color: c.primary, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(reciterOf(player.reciter ?? '').name(Localizations.localeOf(context).languageCode),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text)),
+                if (now != null)
+                  Text('${context.surahName(now.$1)} · ${now.$2 == 0 ? t.basmala : t.ayahN(now.$2)}',
+                      style: TextStyle(fontSize: 12, color: c.soft)),
+              ]),
+            ),
+          ]),
+        ),
+        PlayerControls(player: player, onStop: player.stop), // stop as in a lesson, beside the controls
       ]),
     );
   }
