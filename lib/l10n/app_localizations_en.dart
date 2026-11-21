@@ -2476,4 +2476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tafsirSource =>
       'Source: Tafsir Center for Quranic Studies (tafsir.net)';
+
+  @override
+  String get tafsirLoading => 'Loading…';
 }

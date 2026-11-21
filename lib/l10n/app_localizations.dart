@@ -4063,6 +4063,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)'**
   String get tafsirSource;
+
+  /// No description provided for @tafsirLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التحميل…'**
+  String get tafsirLoading;
 }
 
 class _AppLocalizationsDelegate

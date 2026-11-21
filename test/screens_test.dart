@@ -286,7 +286,17 @@ void main() {
       final tafsirButton = find.widgetWithIcon(OutlinedButton, Icons.menu_book_rounded);
       await tester.ensureVisible(tafsirButton);
       await tester.tap(tafsirButton);
-      for (var i = 0; i < 40 && find.byType(LoadingDot).evaluate().isNotEmpty || i < 10; i++) {
+      // while it comes (the first time: read from the app): a spinner and «loading» where its text goes
+      final tafsirLoading = find.descendant(of: find.byType(TafsirSheet), matching: find.byType(CircularProgressIndicator));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      if (tag == 'ar_light') {
+        expect(tafsirLoading, findsOneWidget);
+        expect(find.text('جاري التحميل…'), findsOneWidget);
+        await take('01m0_tafsir_loading');
+      }
+      for (var i = 0; i < 40 && tafsirLoading.evaluate().isNotEmpty || i < 10; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -299,7 +309,7 @@ void main() {
       }
       expect(find.byType(TafsirSheet), findsNothing);
       showTafsir(tester.element(find.byType(MushafPage).first), index: index, sura: 2, ayah: 253);
-      for (var i = 0; i < 40 && find.byType(LoadingDot).evaluate().isNotEmpty || i < 10; i++) {
+      for (var i = 0; i < 40 && tafsirLoading.evaluate().isNotEmpty || i < 10; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump(const Duration(milliseconds: 100));
       }

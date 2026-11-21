@@ -210,7 +210,7 @@ class _TafsirSheetState extends State<TafsirSheet> {
                     }
                     final shown = got.data;
                     if (shown == null) {
-                      return const Padding(padding: EdgeInsets.all(28), child: Center(child: LoadingDot()));
+                      return const _Loading();
                     }
                     return _Text(book: book, shown: shown, lang: lang);
                   },
@@ -279,6 +279,24 @@ class _Text extends StatelessWidget {
           child: Text('${book.nameIn(lang)}: ${book.byIn(lang)}\n${t.tafsirSource}',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.6, color: c.soft)),
         ),
+      ]),
+    );
+  }
+}
+
+/// The tafsir coming (another one chosen, downloaded the first time): a spinner and «loading».
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Column(children: [
+        SizedBox.square(dimension: 30, child: CircularProgressIndicator(strokeWidth: 3, color: c.primary)),
+        const SizedBox(height: 12),
+        Text(AppLocalizations.of(context).tafsirLoading, style: TextStyle(fontSize: 15, color: c.soft)),
       ]),
     );
   }

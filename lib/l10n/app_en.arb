@@ -691,5 +691,6 @@
   "tafsirOffline": "This tafsir downloads the first time you read it, and that could not be done now.",
   "tafsirUseMuyassar": "Read al-Muyassar (no internet needed)",
   "tafsirNotes": "Notes",
-  "tafsirSource": "Source: Tafsir Center for Quranic Studies (tafsir.net)"
+  "tafsirSource": "Source: Tafsir Center for Quranic Studies (tafsir.net)",
+  "tafsirLoading": "Loading…"
 }

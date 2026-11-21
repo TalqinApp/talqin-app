@@ -2489,4 +2489,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tafsirSource =>
       'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)';
+
+  @override
+  String get tafsirLoading => 'جاري التحميل…';
 }
