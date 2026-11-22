@@ -204,7 +204,7 @@ class _Who extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final a = context.talqin.account;
-    if (a.needsConfirming) return ConfirmEmail(onConfirmed: () {});
+    if (a.needsConfirming) return const ConfirmEmail();
     if (!a.signedIn) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Center(child: AccountAvatar(size: 84)),

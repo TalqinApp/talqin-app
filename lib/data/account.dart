@@ -91,7 +91,13 @@ class Account extends ChangeNotifier {
     if (_fake != null) return 'debug';
     if (needsConfirming) return null;
     try {
-      return await _user?.getIdToken();
+      final u = _user;
+      if (u != null && _onlyPassword(u)) {
+        // an email confirmed since the last token: that one still says it is not (the server would refuse it)
+        final r = await u.getIdTokenResult();
+        return r.claims?['email_verified'] == true ? r.token : await u.getIdToken(true);
+      }
+      return await u?.getIdToken();
     } on Object catch (e) {
       debugPrint('account: token: $e');
       return null;

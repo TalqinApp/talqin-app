@@ -35,7 +35,7 @@ String emailError(AppLocalizations t, Object e) => switch (e is FirebaseAuthExce
 /// Whether the server takes this email account now (its email confirmed, at a known provider, its mailbox not another
 /// account's: talqin-api core/email_rules.py): null when it does, or cannot be asked now; else what to tell the reader,
 /// and the account is signed out.
-Future<String?> _refused(Services s, AppLocalizations t) async {
+Future<String?> emailRefusal(Services s, AppLocalizations t) async {
   final token = await s.account.token();
   if (token == null) return null;
   try {
@@ -77,6 +77,7 @@ class _EmailScreenState extends State<EmailScreen> {
   bool _hidden = true;
   String? _error;
   String? _sentTo; // the forgotten password: the link asked for this email
+  bool _leaving = false; // signed in, its email confirmed: the server asked, then closed
 
   @override
   void didChangeDependencies() {
@@ -123,16 +124,23 @@ class _EmailScreenState extends State<EmailScreen> {
           return;
       }
       TextInput.finishAutofillContext(); // the phone's password manager offers to keep it
-      if (!a.signedIn) return;
-      final no = await _refused(s, t);
-      if (!mounted) return;
-      if (no != null) return setState(() => _error = no);
-      Navigator.pop(context, true);
-      // its email not confirmed yet: the confirmation shows (the account changed)
+      // signed in: closed once the server takes it ([_done]); its email not confirmed yet: the confirmation shows
     } on Object catch (e) {
       debugPrint('email: ${_step.name} failed: $e');
       if (mounted) setState(() => _error = emailError(t, e));
     }
+  }
+
+  /// Signed in with the email confirmed (here, or as the app came back from the mail, whoever asked Firebase first):
+  /// closed with true once the server takes the account; else signed out again, and told why.
+  Future<void> _done() async {
+    final no = await emailRefusal(s, AppLocalizations.of(context));
+    if (!mounted) return;
+    if (no == null) return Navigator.pop(context, true);
+    setState(() {
+      _leaving = false;
+      _error = no;
+    });
   }
 
   @override
@@ -156,14 +164,21 @@ class _EmailScreenState extends State<EmailScreen> {
         ),
         body: ListenableBuilder(
           listenable: a,
-          builder: (context, _) => a.needsConfirming
-              ? MoreBelow.list(
-                  padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + MediaQuery.paddingOf(context).bottom),
-                  children: [
-                    ConfirmEmail(onConfirmed: () => Navigator.pop(context, true), onOther: () => _go(EmailStep.signUp)),
-                  ],
-                )
-              : _formView(t),
+          builder: (context, _) {
+            if (a.signedIn) {
+              if (!_leaving) {
+                _leaving = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) => _done());
+              }
+              return const Center(child: CircularProgressIndicator());
+            }
+            return a.needsConfirming
+                ? MoreBelow.list(
+                    padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + MediaQuery.paddingOf(context).bottom),
+                    children: [ConfirmEmail(onOther: () => _go(EmailStep.signUp))],
+                  )
+                : _formView(t);
+          },
         ),
       ),
     );
@@ -324,12 +339,13 @@ class _EmailScreenState extends State<EmailScreen> {
   }
 }
 
-/// An email account whose email is not confirmed yet: where the link went, and on once it is opened (asked again every
+/// An email account whose email is not confirmed yet: where the link went, and whether it was opened (asked again every
 /// few seconds, and as the app comes back from the mail); the link sent again (once a minute); or another account.
+/// Confirmed, the account is signed in: the screen around it goes on by itself (the account changed, and this card
+/// is gone before it could say so).
 class ConfirmEmail extends StatefulWidget {
-  final VoidCallback onConfirmed;
   final VoidCallback? onOther; // signed out, for another account: what then
-  const ConfirmEmail({super.key, required this.onConfirmed, this.onOther});
+  const ConfirmEmail({super.key, this.onOther});
 
   @override
   State<ConfirmEmail> createState() => _ConfirmEmailState();
@@ -371,21 +387,10 @@ class _ConfirmEmailState extends State<ConfirmEmail> with WidgetsBindingObserver
   Future<void> _check({bool quiet = false}) async {
     if (_checking || !mounted) return;
     final t = AppLocalizations.of(context);
-    final s = context.talqin;
-    final messenger = ScaffoldMessenger.of(context);
     _checking = true;
     if (!quiet) setState(() => _note = null);
     try {
-      if (await _account.checkConfirmed()) {
-        // taken by the server too (else signed out: this card goes, the reader told why)
-        final no = await _refused(s, t);
-        if (no != null) {
-          messenger.showSnackBar(SnackBar(content: Text(no), duration: const Duration(seconds: 8)));
-        } else if (mounted) {
-          widget.onConfirmed();
-        }
-        return;
-      }
+      if (await _account.checkConfirmed()) return; // signed in now: the screen around goes on
       if (!quiet && mounted) _say(t.emailNotYet, bad: true);
     } on Object catch (e) {
       debugPrint('email: check failed: $e');

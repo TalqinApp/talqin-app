@@ -41,8 +41,46 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _signInFailed = false; // Google could not sign in here: the reader may go on without an account
   bool _aboutYou = false; // the step about the reader is among the steps (decided as the account step is left)
   bool _finishing = false; // the plan asked for, before Al-Fatiha opens
+  bool _inEmail = false; // the email screen open over the steps (it goes on by itself)
+  bool _confirming = false; // an email account waiting for its email to be confirmed
+  bool _listening = false;
 
   _Step get _step => _steps[_i];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_listening) return;
+    _listening = true;
+    _confirming = s.account.needsConfirming;
+    s.account.addListener(_onAccount);
+  }
+
+  @override
+  void dispose() {
+    s.account.removeListener(_onAccount);
+    super.dispose();
+  }
+
+  /// An email confirmed on the account step itself (the app opened again before it was): on, once the server takes
+  /// the account (else it is signed out again, and the reader told why).
+  void _onAccount() {
+    final waiting = s.account.needsConfirming;
+    final confirmed = _confirming && !waiting && s.account.signedIn;
+    _confirming = waiting;
+    if (confirmed && !_inEmail && mounted && _step == _Step.account) _confirmedHere();
+  }
+
+  Future<void> _confirmedHere() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final no = await emailRefusal(s, AppLocalizations.of(context));
+    if (!mounted) return;
+    if (no != null) {
+      messenger.showSnackBar(SnackBar(content: Text(no), duration: const Duration(seconds: 8)));
+    } else {
+      await _next();
+    }
+  }
 
   Future<void> _leaveStep() async {
     if (_step == _Step.follow) await _follow.currentState?.leave();
@@ -98,7 +136,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Future<void> _signIn(SignInWith by) async {
     if (by == SignInWith.email) {
       // its own steps (an account made, its email confirmed): on once they are done
-      if (await EmailScreen.open(context) && mounted) await _next();
+      _inEmail = true;
+      final done = await EmailScreen.open(context);
+      _inEmail = false;
+      if (done && mounted) await _next();
       return;
     }
     final t = AppLocalizations.of(context);
@@ -503,8 +544,8 @@ class _AccountStep extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(height: 52, child: FilledButton(onPressed: onNext, child: Text(t.next))),
           ] else if (a.needsConfirming)
-            // an email account made, its email to confirm (back later, or the app opened again): on once it is
-            ConfirmEmail(onConfirmed: onNext)
+            // an email account made, its email to confirm (the app opened again): on once it is (the screen's own)
+            const ConfirmEmail()
           else if (a.available)
             SignInButtons(busy: a.busy, onSignIn: onSignIn)
           else

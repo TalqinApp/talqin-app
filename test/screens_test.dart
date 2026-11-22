@@ -1411,6 +1411,26 @@ void main() {
       router.go('/stats');
       await tester.pump(const Duration(seconds: 1));
       await take('11d_stats_guest_$tag');
+      // the email confirmed while the email screen waits for it (the reader back from the mail): it closes by itself,
+      // signed in (once Firebase says so the card is gone at once: the screen itself goes on, not the card)
+      router.go('/account');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text(lang == 'ar' ? 'المتابعة بالبريد الإلكتروني' : 'Continue with email'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      s.account.debugUnconfirmed = 'reader@gmail.com'; // the account just made
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.descendant(of: find.byType(EmailScreen), matching: find.byType(ConfirmEmail)), findsOneWidget);
+      s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@gmail.com'); // confirmed
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300))); // the server asked
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(EmailScreen), findsNothing);
+      expect(router.state.matchedLocation, '/account');
+      s.account.debugProfile = null;
+      await tester.pump(const Duration(milliseconds: 300));
     }
     // a reader of long standing: their statistics added up in the background, a dot meanwhile on the dashboard
     final long = StringBuffer();
