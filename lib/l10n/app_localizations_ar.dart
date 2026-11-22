@@ -560,7 +560,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'سيُحذف حسابك وكل ما فيه نهائيًا، ولا رجعة في ذلك. قد يطلب منك Google اختيار حسابك مرة أخرى للتأكيد.';
+      'سيُحذف حسابك وكل ما فيه نهائيًا، ولا رجعة في ذلك. قد يُطلب منك تسجيل الدخول مرة أخرى للتأكيد.';
 
   @override
   String get deleteAction => 'احذف';
@@ -2496,7 +2496,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signInOtherWay =>
-      'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub): سجّل الدخول بها.';
+      'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub أو البريد وكلمة المرور): ادخل بها.';
 
   @override
   String get howPlansTitle => 'كيف تعمل خطط الحفظ؟';
@@ -2625,4 +2625,183 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tafsirLoading => 'جاري التحميل…';
+
+  @override
+  String get signInEmail => 'المتابعة بالبريد الإلكتروني';
+
+  @override
+  String get emailSignInTitle => 'الدخول بالبريد الإلكتروني';
+
+  @override
+  String get emailSignUpTitle => 'إنشاء حساب';
+
+  @override
+  String get emailForgotTitle => 'نسيت كلمة المرور؟';
+
+  @override
+  String get emailSignInHelp =>
+      'ادخل بالبريد الإلكتروني وكلمة المرور اللذين أنشأت بهما حسابك.';
+
+  @override
+  String get emailSignUpHelp =>
+      'سنرسل إلى بريدك رابطًا لتأكيد أنه لك، ثم يصبح حسابك جاهزًا.';
+
+  @override
+  String get emailResetHelp =>
+      'اكتب بريد حسابك، وسنرسل إليه رابطًا لاختيار كلمة مرور جديدة.';
+
+  @override
+  String get emailName => 'اسمك';
+
+  @override
+  String get emailNameRequired => 'اكتب اسمك.';
+
+  @override
+  String get emailAddress => 'البريد الإلكتروني';
+
+  @override
+  String get emailProviders =>
+      'من مزوّد معروف: Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud… ولا تُقبل العناوين المؤقتة.';
+
+  @override
+  String get emailBadFormat => 'عنوان البريد هذا غير صحيح.';
+
+  @override
+  String get emailBadProvider =>
+      'لا يُقبل بريد من هذا المزوّد. استعمل Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud أو مزوّدًا معروفًا آخر.';
+
+  @override
+  String get emailPassword => 'كلمة المرور';
+
+  @override
+  String get emailCurrentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get emailNewPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get emailShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get emailHidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get passwordRequired => 'اكتب كلمة المرور.';
+
+  @override
+  String passwordHint(int n) {
+    return '$n أحرف على الأقل، فيها حروف وأرقام.';
+  }
+
+  @override
+  String passwordShort(int n) {
+    return '$n أحرف على الأقل.';
+  }
+
+  @override
+  String get passwordSimple => 'اجمع فيها بين الحروف والأرقام.';
+
+  @override
+  String get passwordWeak => 'كلمة المرور هذه سهلة التخمين، فاختر كلمة أقوى.';
+
+  @override
+  String get emailSignUpAction => 'إنشاء حسابي';
+
+  @override
+  String get emailToSignUp => 'ليس لديك حساب؟ أنشئ حسابًا';
+
+  @override
+  String get emailToSignIn => 'لديك حساب؟ سجّل الدخول';
+
+  @override
+  String get emailInUse =>
+      'لهذا البريد حساب من قبل. سجّل الدخول، أو اختر كلمة مرور جديدة من «نسيت كلمة المرور؟».';
+
+  @override
+  String get emailWrongPassword =>
+      'البريد أو كلمة المرور غير صحيح. إن كنت أنشأت حسابك بـ Google فادخل بزرّه.';
+
+  @override
+  String get emailDisabled => 'هذا الحساب موقوف. تواصل معنا.';
+
+  @override
+  String get emailTooMany => 'محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.';
+
+  @override
+  String get emailOffline =>
+      'لا يوجد اتصال بالإنترنت. تحقّق منه ثم أعد المحاولة.';
+
+  @override
+  String get emailNotOpen =>
+      'الحساب بالبريد الإلكتروني غير متاح بعد. استعمل Google الآن.';
+
+  @override
+  String get emailSignInAgain =>
+      'لسلامة حسابك، سجّل الخروج ثم ادخل مرة أخرى، ثم أعد المحاولة.';
+
+  @override
+  String get emailResetSend => 'أرسل لي الرابط';
+
+  @override
+  String emailResetSent(String email) {
+    return 'إن كان $email بريد حساب في تلقين، فقد أرسلنا إليه رابطًا لاختيار كلمة مرور جديدة. انظر في الرسائل غير المرغوب فيها أيضًا.';
+  }
+
+  @override
+  String get emailBackToSignIn => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get emailConfirmTitle => 'أكّد بريدك الإلكتروني';
+
+  @override
+  String emailConfirmBody(String email) {
+    return 'أرسلنا رابطًا إلى $email. افتحه لتأكيد أن هذا البريد لك، ثم عُد إلى هنا.';
+  }
+
+  @override
+  String get emailConfirmSpam =>
+      'لم تجده؟ انظر في الرسائل غير المرغوب فيها أو العروض.';
+
+  @override
+  String get emailConfirmed => 'أكّدته';
+
+  @override
+  String get emailNotYet =>
+      'لم يُؤكَّد بعد. افتح الرابط الذي في الرسالة، ثم أعد المحاولة.';
+
+  @override
+  String get emailSendAgain => 'أرسل الرابط مرة أخرى';
+
+  @override
+  String emailSendAgainIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ث';
+  }
+
+  @override
+  String get emailSentAgain => 'أرسلناه. انظر في بريدك الوارد.';
+
+  @override
+  String get emailOtherAccount => 'استعمل حسابًا آخر';
+
+  @override
+  String get emailConfirmAction => 'تأكيد';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get changePasswordDone => 'غُيّرت كلمة المرور.';
+
+  @override
+  String get changePasswordForgot => 'نسيتها؟ أرسل لي رابطًا';
+
+  @override
+  String get deletePasswordTitle => 'كلمة المرور';
+
+  @override
+  String get deletePasswordBody => 'اكتب كلمة المرور لتأكيد حذف حسابك.';
+
+  @override
+  String get emailTaken =>
+      'هذا البريد مستعمل في حساب آخر في تلقين (لعلّه أُنشئ بـ Google)، فادخل بتلك الطريقة.';
 }

@@ -36,6 +36,7 @@ import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/account_screen.dart';
+import 'package:talqin/ui/screens/email_screen.dart';
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
@@ -837,6 +838,48 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(router.state.matchedLocation, '/welcome');
       await take('10_account_$tag');
+      // an email account: its own screen (signing in; a new one, a throwaway address and an easy password refused
+      // before anything is made; the forgotten password); then one made, its email not confirmed yet: the account
+      // step waits for it
+      final ar = lang == 'ar';
+      await tester.tap(find.text(ar ? 'المتابعة بالبريد الإلكتروني' : 'Continue with email'));
+      await tester.pump(); // the new page's first frame (offstage), then its way in
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(EmailScreen), findsOneWidget);
+      await take('10c_email_sign_in_$tag');
+      await tester.tap(find.text(ar ? 'ليس لديك حساب؟ أنشئ حسابًا' : 'No account yet? Create one'));
+      await tester.pump(const Duration(milliseconds: 500));
+      final fields = find.descendant(of: find.byType(EmailScreen), matching: find.byType(TextFormField));
+      expect(fields, findsNWidgets(3)); // name, email, password
+      await tester.enterText(fields.at(0), ar ? 'عبد الله' : 'Abdullah');
+      await tester.enterText(fields.at(1), 'reader@yopmail.com');
+      await tester.enterText(fields.at(2), 'salam');
+      await tester.tap(find.text(ar ? 'إنشاء حسابي' : 'Create my account'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining(ar ? 'لا يُقبل بريد من هذا المزوّد' : 'Addresses from this provider are not accepted'),
+          findsOneWidget);
+      expect(find.text(ar ? '8 أحرف على الأقل.' : 'At least 8 characters.'), findsOneWidget);
+      await take('10c1_email_refused_$tag');
+      await tester.enterText(fields.at(1), 'reader@gmail.com');
+      await tester.enterText(fields.at(2), 'salam2026');
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('10c2_email_sign_up_$tag');
+      await tester.tap(find.text(ar ? 'لديك حساب؟ سجّل الدخول' : 'Have an account? Sign in'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text(ar ? 'نسيت كلمة المرور؟' : 'Forgot your password?'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('10c3_email_forgot_$tag');
+      await tester.tap(find.descendant(of: find.byType(EmailScreen), matching: find.byType(BackButton)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(EmailScreen), findsNothing);
+      s.account.debugUnconfirmed = 'reader@gmail.com';
+      await tester.pump(const Duration(seconds: 1));
+      expect(router.state.matchedLocation, '/welcome');
+      expect(find.byType(ConfirmEmail), findsOneWidget);
+      await take('10d_email_confirm_$tag');
+      s.account.debugUnconfirmed = null;
+      await tester.pump(const Duration(milliseconds: 500));
       s.settings.setShareOf('debug', null); // never chosen: set on over the dashboard
       await tester.runAsync(() async {
         // signed in: the reader's recitations are read from the file (real reading, outside the test's own clock)

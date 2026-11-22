@@ -1,5 +1,5 @@
 // The first run, step by step: welcome (and the language), following tried for real on Al-Ahzab 56, reciting with the
-// text hidden and mistake detection each shown by an example, keeping a wird, the account (Google), about the reader (for their shared recitations: only a
+// text hidden and mistake detection each shown by an example, keeping a wird, the account (Google, GitHub or an email), about the reader (for their shared recitations: only a
 // reader who never said), the Mushaf's look and text size; then Al-Fatiha opens, mistake detection on when the
 // reader's plan has it (else following only). Signed out later, the account step comes back alone (and about them, the same way).
 import 'package:flutter/material.dart';
@@ -20,6 +20,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart' show AccountAvatar, SignInButtons;
+import 'email_screen.dart';
 
 enum _Step { intro, follow, hide, mistakes, wird, account, aboutYou, mushaf }
 
@@ -95,6 +96,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   Future<void> _signIn(SignInWith by) async {
+    if (by == SignInWith.email) {
+      // its own steps (an account made, its email confirmed): on once they are done
+      if (await EmailScreen.open(context) && mounted) await _next();
+      return;
+    }
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -452,7 +458,8 @@ class _Chip extends StatelessWidget {
   }
 }
 
-/// The account: Google (more ways later), the terms, and that recitations are shared (it can be turned off).
+/// The account: Google, GitHub (a build that has it) or an email (its email confirmed first), the terms, and that
+/// recitations are shared (it can be turned off).
 class _AccountStep extends StatelessWidget {
   final bool failed;
   final void Function(SignInWith by) onSignIn;
@@ -495,7 +502,10 @@ class _AccountStep extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             SizedBox(height: 52, child: FilledButton(onPressed: onNext, child: Text(t.next))),
-          ] else if (a.available)
+          ] else if (a.needsConfirming)
+            // an email account made, its email to confirm (back later, or the app opened again): on once it is
+            ConfirmEmail(onConfirmed: onNext)
+          else if (a.available)
             SignInButtons(busy: a.busy, onSignIn: onSignIn)
           else
             Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),

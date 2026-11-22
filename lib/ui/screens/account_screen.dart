@@ -1,6 +1,7 @@
-// The reader's profile: who they are (Google), since when, their plan and the plans, signing out; Talqin's pages
-// (about, contact, sharing the app, rating it, the terms and privacy), deleting the account, then its social media.
-// Sharing recitations is in the settings (privacy).
+// The reader's profile: who they are (Google, GitHub or an email account; its email to confirm first), since when,
+// their plan and the plans, signing out; Talqin's pages (about, contact, sharing the app, rating it, the terms and
+// privacy), an email account's password, deleting the account, then its social media. Sharing recitations is in the
+// settings (privacy).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -15,6 +16,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/social.dart';
 import 'contact_screen.dart';
+import 'email_screen.dart';
 import 'settings_screen.dart' show SettingRow;
 
 class AccountScreen extends StatelessWidget {
@@ -99,6 +101,12 @@ class AccountScreen extends StatelessWidget {
         onTap: () => openLink(context, privacyPage),
         trailing: Icon(Icons.open_in_new_rounded, size: 19, color: c.faint),
       ),
+      if (a.signedIn && a.withPassword)
+        SettingRow(
+          icon: Icons.password_rounded,
+          title: t.changePassword,
+          onTap: a.busy ? null : () => showChangePassword(context),
+        ),
       if (a.signedIn)
         SettingRow(
           icon: a.busy ? Icons.hourglass_top_rounded : Icons.delete_outline_rounded,
@@ -114,6 +122,10 @@ class AccountScreen extends StatelessWidget {
   }
 
   Future<void> _signIn(BuildContext context, SignInWith by) async {
+    if (by == SignInWith.email) {
+      await EmailScreen.open(context);
+      return;
+    }
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -169,7 +181,10 @@ class AccountScreen extends StatelessWidget {
     if (yes != true) return;
     recordings.keepOnDelete = !alsoShared;
     try {
-      if (await account.delete()) messenger.showSnackBar(SnackBar(content: Text(t.accountDeleted)));
+      // an email account: its password asked (Firebase wants a recent sign-in)
+      if (await account.delete(password: () => askPassword(context))) {
+        messenger.showSnackBar(SnackBar(content: Text(t.accountDeleted)));
+      }
     } on Object catch (e) {
       debugPrint('account: delete failed: $e');
       messenger.showSnackBar(
@@ -178,8 +193,8 @@ class AccountScreen extends StatelessWidget {
   }
 }
 
-/// Who: their picture, name and email, and since when (signed out, after Google could not sign in here: a way to try
-/// again).
+/// Who: their picture, name and email, and since when (signed out: the ways to sign in; an email account not confirmed
+/// yet: its confirmation).
 class _Who extends StatelessWidget {
   final void Function(SignInWith by) onSignIn;
   const _Who({required this.onSignIn});
@@ -189,6 +204,7 @@ class _Who extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final a = context.talqin.account;
+    if (a.needsConfirming) return ConfirmEmail(onConfirmed: () {});
     if (!a.signedIn) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Center(child: AccountAvatar(size: 84)),
@@ -292,7 +308,7 @@ class AccountAvatar extends StatelessWidget {
   }
 }
 
-/// The ways to sign in: Google's button, and GitHub's under it in a build that has it ([githubOn]).
+/// The ways to sign in: Google's button, GitHub's under it in a build that has it ([githubOn]), then an email.
 class SignInButtons extends StatelessWidget {
   final bool busy;
   final void Function(SignInWith by) onSignIn;
@@ -305,7 +321,40 @@ class SignInButtons extends StatelessWidget {
           const SizedBox(height: 10),
           GithubButton(busy: busy, onPressed: () => onSignIn(SignInWith.github)),
         ],
+        const SizedBox(height: 10),
+        EmailButton(busy: busy, onPressed: () => onSignIn(SignInWith.email)),
       ]);
+}
+
+/// "Continue with email": an envelope in the app's colour, on the card's colour.
+class EmailButton extends StatelessWidget {
+  final bool busy;
+  final VoidCallback onPressed;
+  const EmailButton({super.key, required this.busy, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return SizedBox(
+      height: 52,
+      child: OutlinedButton(
+        onPressed: busy ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: c.card,
+          foregroundColor: c.text,
+          side: BorderSide(color: c.line),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontFamily: uiFont, fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.mail_outline_rounded, size: 21, color: c.primary),
+          const SizedBox(width: 12),
+          Flexible(child: Text(t.signInEmail, overflow: TextOverflow.ellipsis)),
+        ]),
+      ),
+    );
+  }
 }
 
 /// GitHub's button: their mark and "Continue with GitHub", dark on a light screen, light on a dark one.

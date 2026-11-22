@@ -286,7 +286,7 @@
   "deleteAccount": "حذف الحساب",
   "deleteAccountHelp": "يحذف حسابك وكل ما فيه نهائيًا.",
   "deleteAccountTitle": "حذف حسابك؟",
-  "deleteAccountBody": "سيُحذف حسابك وكل ما فيه نهائيًا، ولا رجعة في ذلك. قد يطلب منك Google اختيار حسابك مرة أخرى للتأكيد.",
+  "deleteAccountBody": "سيُحذف حسابك وكل ما فيه نهائيًا، ولا رجعة في ذلك. قد يُطلب منك تسجيل الدخول مرة أخرى للتأكيد.",
   "deleteAction": "احذف",
   "accountDeleted": "حُذف حسابك.",
   "deleteFailed": "تعذّر حذف الحساب. تحقّق من الإنترنت وأعد المحاولة.",
@@ -1390,7 +1390,7 @@
   "pageOrTextA": "أو اقرأ نص مجمع الملك فهد دون إنترنت: اضغط على",
   "pageOrTextB": "في الأعلى.",
   "signInGithub": "المتابعة باستخدام GitHub",
-  "signInOtherWay": "لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub): سجّل الدخول بها.",
+  "signInOtherWay": "لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub أو البريد وكلمة المرور): ادخل بها.",
   "howPlansTitle": "كيف تعمل خطط الحفظ؟",
   "howListen": "استمع إلى القارئ يتلو آيات الدرس، مرّات تختارها.",
   "howRepeat": "ردّد الآيات والنص ظاهر، وتلقين يتابعك كلمة بكلمة ويعدّ مرّاتك.",
@@ -1428,5 +1428,92 @@
   "tafsirUseMuyassar": "اقرأ التفسير الميسر (دون إنترنت)",
   "tafsirNotes": "الحواشي",
   "tafsirSource": "المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)",
-  "tafsirLoading": "جاري التحميل…"
+  "tafsirLoading": "جاري التحميل…",
+  "signInEmail": "المتابعة بالبريد الإلكتروني",
+  "emailSignInTitle": "الدخول بالبريد الإلكتروني",
+  "emailSignUpTitle": "إنشاء حساب",
+  "emailForgotTitle": "نسيت كلمة المرور؟",
+  "emailSignInHelp": "ادخل بالبريد الإلكتروني وكلمة المرور اللذين أنشأت بهما حسابك.",
+  "emailSignUpHelp": "سنرسل إلى بريدك رابطًا لتأكيد أنه لك، ثم يصبح حسابك جاهزًا.",
+  "emailResetHelp": "اكتب بريد حسابك، وسنرسل إليه رابطًا لاختيار كلمة مرور جديدة.",
+  "emailName": "اسمك",
+  "emailNameRequired": "اكتب اسمك.",
+  "emailAddress": "البريد الإلكتروني",
+  "emailProviders": "من مزوّد معروف: Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud… ولا تُقبل العناوين المؤقتة.",
+  "emailBadFormat": "عنوان البريد هذا غير صحيح.",
+  "emailBadProvider": "لا يُقبل بريد من هذا المزوّد. استعمل Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud أو مزوّدًا معروفًا آخر.",
+  "emailPassword": "كلمة المرور",
+  "emailCurrentPassword": "كلمة المرور الحالية",
+  "emailNewPassword": "كلمة المرور الجديدة",
+  "emailShowPassword": "إظهار كلمة المرور",
+  "emailHidePassword": "إخفاء كلمة المرور",
+  "passwordRequired": "اكتب كلمة المرور.",
+  "passwordHint": "{n} أحرف على الأقل، فيها حروف وأرقام.",
+  "@passwordHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordShort": "{n} أحرف على الأقل.",
+  "@passwordShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordSimple": "اجمع فيها بين الحروف والأرقام.",
+  "passwordWeak": "كلمة المرور هذه سهلة التخمين، فاختر كلمة أقوى.",
+  "emailSignUpAction": "إنشاء حسابي",
+  "emailToSignUp": "ليس لديك حساب؟ أنشئ حسابًا",
+  "emailToSignIn": "لديك حساب؟ سجّل الدخول",
+  "emailInUse": "لهذا البريد حساب من قبل. سجّل الدخول، أو اختر كلمة مرور جديدة من «نسيت كلمة المرور؟».",
+  "emailWrongPassword": "البريد أو كلمة المرور غير صحيح. إن كنت أنشأت حسابك بـ Google فادخل بزرّه.",
+  "emailDisabled": "هذا الحساب موقوف. تواصل معنا.",
+  "emailTooMany": "محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.",
+  "emailOffline": "لا يوجد اتصال بالإنترنت. تحقّق منه ثم أعد المحاولة.",
+  "emailNotOpen": "الحساب بالبريد الإلكتروني غير متاح بعد. استعمل Google الآن.",
+  "emailSignInAgain": "لسلامة حسابك، سجّل الخروج ثم ادخل مرة أخرى، ثم أعد المحاولة.",
+  "emailResetSend": "أرسل لي الرابط",
+  "emailResetSent": "إن كان {email} بريد حساب في تلقين، فقد أرسلنا إليه رابطًا لاختيار كلمة مرور جديدة. انظر في الرسائل غير المرغوب فيها أيضًا.",
+  "@emailResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailBackToSignIn": "العودة إلى تسجيل الدخول",
+  "emailConfirmTitle": "أكّد بريدك الإلكتروني",
+  "emailConfirmBody": "أرسلنا رابطًا إلى {email}. افتحه لتأكيد أن هذا البريد لك، ثم عُد إلى هنا.",
+  "@emailConfirmBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailConfirmSpam": "لم تجده؟ انظر في الرسائل غير المرغوب فيها أو العروض.",
+  "emailConfirmed": "أكّدته",
+  "emailNotYet": "لم يُؤكَّد بعد. افتح الرابط الذي في الرسالة، ثم أعد المحاولة.",
+  "emailSendAgain": "أرسل الرابط مرة أخرى",
+  "emailSendAgainIn": "إعادة الإرسال بعد {seconds} ث",
+  "@emailSendAgainIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "emailSentAgain": "أرسلناه. انظر في بريدك الوارد.",
+  "emailOtherAccount": "استعمل حسابًا آخر",
+  "emailConfirmAction": "تأكيد",
+  "changePassword": "تغيير كلمة المرور",
+  "changePasswordDone": "غُيّرت كلمة المرور.",
+  "changePasswordForgot": "نسيتها؟ أرسل لي رابطًا",
+  "deletePasswordTitle": "كلمة المرور",
+  "deletePasswordBody": "اكتب كلمة المرور لتأكيد حذف حسابك.",
+  "emailTaken": "هذا البريد مستعمل في حساب آخر في تلقين (لعلّه أُنشئ بـ Google)، فادخل بتلك الطريقة."
 }

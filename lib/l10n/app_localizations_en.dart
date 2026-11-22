@@ -569,7 +569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Your account and everything kept in it are deleted for good: this cannot be undone. Google may ask you to pick your account again to confirm.';
+      'Your account and everything kept in it are deleted for good: this cannot be undone. You may be asked to sign in again to confirm.';
 
   @override
   String get deleteAction => 'Delete';
@@ -2486,7 +2486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInOtherWay =>
-      'This email already has a Talqin account another way (Google or GitHub): sign in with that.';
+      'This email already has a Talqin account another way (Google, GitHub, or email and password): sign in with that.';
 
   @override
   String get howPlansTitle => 'How do memorization plans work?';
@@ -2614,4 +2614,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tafsirLoading => 'Loading…';
+
+  @override
+  String get signInEmail => 'Continue with email';
+
+  @override
+  String get emailSignInTitle => 'Sign in with email';
+
+  @override
+  String get emailSignUpTitle => 'Create an account';
+
+  @override
+  String get emailForgotTitle => 'Forgot your password?';
+
+  @override
+  String get emailSignInHelp =>
+      'Sign in with the email and password of your Talqin account.';
+
+  @override
+  String get emailSignUpHelp =>
+      'We\'ll send a link to your email to confirm it\'s yours; then your account is ready.';
+
+  @override
+  String get emailResetHelp =>
+      'Write your account\'s email: we\'ll send it a link to choose a new password.';
+
+  @override
+  String get emailName => 'Your name';
+
+  @override
+  String get emailNameRequired => 'Write your name.';
+
+  @override
+  String get emailAddress => 'Email';
+
+  @override
+  String get emailProviders =>
+      'From a known provider: Gmail, Outlook, Hotmail, Yahoo, iCloud… Temporary addresses are not accepted.';
+
+  @override
+  String get emailBadFormat => 'This email address is not valid.';
+
+  @override
+  String get emailBadProvider =>
+      'Addresses from this provider are not accepted. Use Gmail, Outlook, Hotmail, Yahoo, iCloud or another known provider.';
+
+  @override
+  String get emailPassword => 'Password';
+
+  @override
+  String get emailCurrentPassword => 'Current password';
+
+  @override
+  String get emailNewPassword => 'New password';
+
+  @override
+  String get emailShowPassword => 'Show password';
+
+  @override
+  String get emailHidePassword => 'Hide password';
+
+  @override
+  String get passwordRequired => 'Write your password.';
+
+  @override
+  String passwordHint(int n) {
+    return 'At least $n characters, with letters and numbers.';
+  }
+
+  @override
+  String passwordShort(int n) {
+    return 'At least $n characters.';
+  }
+
+  @override
+  String get passwordSimple => 'Use letters and numbers together.';
+
+  @override
+  String get passwordWeak =>
+      'This password is too easy to guess: choose a stronger one.';
+
+  @override
+  String get emailSignUpAction => 'Create my account';
+
+  @override
+  String get emailToSignUp => 'No account yet? Create one';
+
+  @override
+  String get emailToSignIn => 'Have an account? Sign in';
+
+  @override
+  String get emailInUse =>
+      'This email already has an account. Sign in, or choose a new password with “Forgot your password?”.';
+
+  @override
+  String get emailWrongPassword =>
+      'The email or the password is not right. If you made your account with Google, use its button.';
+
+  @override
+  String get emailDisabled => 'This account is stopped. Contact us.';
+
+  @override
+  String get emailTooMany =>
+      'Too many tries. Wait a few minutes, then try again.';
+
+  @override
+  String get emailOffline =>
+      'No internet connection. Check it, then try again.';
+
+  @override
+  String get emailNotOpen =>
+      'Accounts with an email are not open yet. Use Google for now.';
+
+  @override
+  String get emailSignInAgain =>
+      'For your account\'s safety, sign out and in again, then try again.';
+
+  @override
+  String get emailResetSend => 'Send me the link';
+
+  @override
+  String emailResetSent(String email) {
+    return 'If $email is the email of a Talqin account, a link to choose a new password is on its way. Look in spam too.';
+  }
+
+  @override
+  String get emailBackToSignIn => 'Back to sign in';
+
+  @override
+  String get emailConfirmTitle => 'Confirm your email';
+
+  @override
+  String emailConfirmBody(String email) {
+    return 'We sent a link to $email. Open it to confirm this email is yours, then come back here.';
+  }
+
+  @override
+  String get emailConfirmSpam => 'Not there? Look in spam or promotions.';
+
+  @override
+  String get emailConfirmed => 'I\'ve confirmed it';
+
+  @override
+  String get emailNotYet =>
+      'Not confirmed yet. Open the link in the email, then try again.';
+
+  @override
+  String get emailSendAgain => 'Send the link again';
+
+  @override
+  String emailSendAgainIn(int seconds) {
+    return 'Send again in $seconds s';
+  }
+
+  @override
+  String get emailSentAgain => 'Sent. Look in your inbox.';
+
+  @override
+  String get emailOtherAccount => 'Use another account';
+
+  @override
+  String get emailConfirmAction => 'Confirm';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get changePasswordDone => 'Your password is changed.';
+
+  @override
+  String get changePasswordForgot => 'Forgot it? Send me a link';
+
+  @override
+  String get deletePasswordTitle => 'Your password';
+
+  @override
+  String get deletePasswordBody =>
+      'Write your password to confirm deleting your account.';
+
+  @override
+  String get emailTaken =>
+      'This email is already used by another Talqin account (perhaps made with Google): sign in that way.';
 }

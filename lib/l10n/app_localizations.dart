@@ -1049,7 +1049,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيُحذف حسابك وكل ما فيه نهائيًا، ولا رجعة في ذلك. قد يطلب منك Google اختيار حسابك مرة أخرى للتأكيد.'**
+  /// **'سيُحذف حسابك وكل ما فيه نهائيًا، ولا رجعة في ذلك. قد يُطلب منك تسجيل الدخول مرة أخرى للتأكيد.'**
   String get deleteAccountBody;
 
   /// No description provided for @deleteAction.
@@ -4103,7 +4103,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInOtherWay.
   ///
   /// In ar, this message translates to:
-  /// **'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub): سجّل الدخول بها.'**
+  /// **'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو GitHub أو البريد وكلمة المرور): ادخل بها.'**
   String get signInOtherWay;
 
   /// No description provided for @howPlansTitle.
@@ -4315,6 +4315,318 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جاري التحميل…'**
   String get tafsirLoading;
+
+  /// No description provided for @signInEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة بالبريد الإلكتروني'**
+  String get signInEmail;
+
+  /// No description provided for @emailSignInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول بالبريد الإلكتروني'**
+  String get emailSignInTitle;
+
+  /// No description provided for @emailSignUpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get emailSignUpTitle;
+
+  /// No description provided for @emailForgotTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get emailForgotTitle;
+
+  /// No description provided for @emailSignInHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل بالبريد الإلكتروني وكلمة المرور اللذين أنشأت بهما حسابك.'**
+  String get emailSignInHelp;
+
+  /// No description provided for @emailSignUpHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنرسل إلى بريدك رابطًا لتأكيد أنه لك، ثم يصبح حسابك جاهزًا.'**
+  String get emailSignUpHelp;
+
+  /// No description provided for @emailResetHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بريد حسابك، وسنرسل إليه رابطًا لاختيار كلمة مرور جديدة.'**
+  String get emailResetHelp;
+
+  /// No description provided for @emailName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك'**
+  String get emailName;
+
+  /// No description provided for @emailNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك.'**
+  String get emailNameRequired;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get emailAddress;
+
+  /// No description provided for @emailProviders.
+  ///
+  /// In ar, this message translates to:
+  /// **'من مزوّد معروف: Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud… ولا تُقبل العناوين المؤقتة.'**
+  String get emailProviders;
+
+  /// No description provided for @emailBadFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان البريد هذا غير صحيح.'**
+  String get emailBadFormat;
+
+  /// No description provided for @emailBadProvider.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يُقبل بريد من هذا المزوّد. استعمل Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud أو مزوّدًا معروفًا آخر.'**
+  String get emailBadProvider;
+
+  /// No description provided for @emailPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get emailPassword;
+
+  /// No description provided for @emailCurrentPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية'**
+  String get emailCurrentPassword;
+
+  /// No description provided for @emailNewPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة'**
+  String get emailNewPassword;
+
+  /// No description provided for @emailShowPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get emailShowPassword;
+
+  /// No description provided for @emailHidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get emailHidePassword;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة المرور.'**
+  String get passwordRequired;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} أحرف على الأقل، فيها حروف وأرقام.'**
+  String passwordHint(int n);
+
+  /// No description provided for @passwordShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} أحرف على الأقل.'**
+  String passwordShort(int n);
+
+  /// No description provided for @passwordSimple.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجمع فيها بين الحروف والأرقام.'**
+  String get passwordSimple;
+
+  /// No description provided for @passwordWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور هذه سهلة التخمين، فاختر كلمة أقوى.'**
+  String get passwordWeak;
+
+  /// No description provided for @emailSignUpAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حسابي'**
+  String get emailSignUpAction;
+
+  /// No description provided for @emailToSignUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لديك حساب؟ أنشئ حسابًا'**
+  String get emailToSignUp;
+
+  /// No description provided for @emailToSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك حساب؟ سجّل الدخول'**
+  String get emailToSignIn;
+
+  /// No description provided for @emailInUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'لهذا البريد حساب من قبل. سجّل الدخول، أو اختر كلمة مرور جديدة من «نسيت كلمة المرور؟».'**
+  String get emailInUse;
+
+  /// No description provided for @emailWrongPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد أو كلمة المرور غير صحيح. إن كنت أنشأت حسابك بـ Google فادخل بزرّه.'**
+  String get emailWrongPassword;
+
+  /// No description provided for @emailDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب موقوف. تواصل معنا.'**
+  String get emailDisabled;
+
+  /// No description provided for @emailTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.'**
+  String get emailTooMany;
+
+  /// No description provided for @emailOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. تحقّق منه ثم أعد المحاولة.'**
+  String get emailOffline;
+
+  /// No description provided for @emailNotOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب بالبريد الإلكتروني غير متاح بعد. استعمل Google الآن.'**
+  String get emailNotOpen;
+
+  /// No description provided for @emailSignInAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسلامة حسابك، سجّل الخروج ثم ادخل مرة أخرى، ثم أعد المحاولة.'**
+  String get emailSignInAgain;
+
+  /// No description provided for @emailResetSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل لي الرابط'**
+  String get emailResetSend;
+
+  /// No description provided for @emailResetSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن كان {email} بريد حساب في تلقين، فقد أرسلنا إليه رابطًا لاختيار كلمة مرور جديدة. انظر في الرسائل غير المرغوب فيها أيضًا.'**
+  String emailResetSent(String email);
+
+  /// No description provided for @emailBackToSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى تسجيل الدخول'**
+  String get emailBackToSignIn;
+
+  /// No description provided for @emailConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد بريدك الإلكتروني'**
+  String get emailConfirmTitle;
+
+  /// No description provided for @emailConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رابطًا إلى {email}. افتحه لتأكيد أن هذا البريد لك، ثم عُد إلى هنا.'**
+  String emailConfirmBody(String email);
+
+  /// No description provided for @emailConfirmSpam.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تجده؟ انظر في الرسائل غير المرغوب فيها أو العروض.'**
+  String get emailConfirmSpam;
+
+  /// No description provided for @emailConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّدته'**
+  String get emailConfirmed;
+
+  /// No description provided for @emailNotYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُؤكَّد بعد. افتح الرابط الذي في الرسالة، ثم أعد المحاولة.'**
+  String get emailNotYet;
+
+  /// No description provided for @emailSendAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل الرابط مرة أخرى'**
+  String get emailSendAgain;
+
+  /// No description provided for @emailSendAgainIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال بعد {seconds} ث'**
+  String emailSendAgainIn(int seconds);
+
+  /// No description provided for @emailSentAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلناه. انظر في بريدك الوارد.'**
+  String get emailSentAgain;
+
+  /// No description provided for @emailOtherAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعمل حسابًا آخر'**
+  String get emailOtherAccount;
+
+  /// No description provided for @emailConfirmAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get emailConfirmAction;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة المرور'**
+  String get changePassword;
+
+  /// No description provided for @changePasswordDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'غُيّرت كلمة المرور.'**
+  String get changePasswordDone;
+
+  /// No description provided for @changePasswordForgot.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيتها؟ أرسل لي رابطًا'**
+  String get changePasswordForgot;
+
+  /// No description provided for @deletePasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get deletePasswordTitle;
+
+  /// No description provided for @deletePasswordBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة المرور لتأكيد حذف حسابك.'**
+  String get deletePasswordBody;
+
+  /// No description provided for @emailTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا البريد مستعمل في حساب آخر في تلقين (لعلّه أُنشئ بـ Google)، فادخل بتلك الطريقة.'**
+  String get emailTaken;
 }
 
 class _AppLocalizationsDelegate
