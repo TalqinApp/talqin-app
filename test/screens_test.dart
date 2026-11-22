@@ -203,6 +203,14 @@ void main() {
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
       });
+      // TALQIN_TEXTS: the texts on the screen too, for tool/texts_map.py (which line of the .arb files is where)
+      if (Platform.environment['TALQIN_TEXTS'] != null) {
+        final texts = {
+          for (final e in find.byType(RichText).evaluate()) (e.widget as RichText).text.toPlainText(),
+          for (final e in find.byType(EditableText).evaluate()) (e.widget as EditableText).controller.text,
+        }..removeWhere((x) => x.trim().isEmpty);
+        File('$shots/$name.texts.json').writeAsStringSync(jsonEncode(texts.toList()));
+      }
     }
 
     await tester.pump(const Duration(milliseconds: 1100));
