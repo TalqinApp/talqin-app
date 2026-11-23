@@ -2287,7 +2287,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSharing =>
-      'If you wish, share your recitations with us: they are used to train and improve the model, and the more voices and ages it learns from, the more accurate it becomes.';
+      'Those who wish to contribute can share their recitations with us. They will be used to train and improve the model. The more diverse the data is, the more accurate the model becomes.';
 
   @override
   String get aboutDua =>

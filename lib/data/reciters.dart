@@ -1,6 +1,6 @@
 // The reciters to listen to (the Quran page, the memorization plans): one audio file per ayah (and per basmala) on the
 // audio server, cut from their recitations by the training repo's scripts/reciters_audio/cut_ayahs.py, and when each
-// word starts in them (word_times.py, one file per surah); kept on the phone once heard, up to [AyahAudio.keepBytes]
+// word starts in them (ayah_times.py, one file per surah); kept on the phone once heard, up to [AyahAudio.keepBytes]
 // (the ayahs heard longest ago go first: a reader listening all through the Quran never keeps all of it).
 import 'dart:convert';
 import 'dart:io';
@@ -21,7 +21,14 @@ class Reciter {
 const reciters = [
   Reciter('mahmoud_khalil_hussary', 'محمود خليل الحصري', 'Mahmoud Khalil Al-Hussary', ('الحصري', 'Al-Hussary')),
   Reciter('abdulbasit_abdulsamad', 'عبد الباسط عبد الصمد', 'Abdulbasit Abdulsamad', ('عبد الباسط', 'Abdulbasit')),
+  Reciter('yassin_eljzairy', 'ياسين الجزائري', 'Yassin Al-Jazairi', ('ياسين', 'Yassin')),
+  Reciter('ibrahim_doussery', 'إبراهيم الدوسري', 'Ibrahim Al-Dossary', ('الدوسري', 'Al-Dossary')),
 ];
+
+/// The folder of the word times on the audio server: a new name for each new set of times (ayah_times.py's, from the
+/// judging model, replaced word_times.py's `words`), since a surah's times are kept on the phone once downloaded and
+/// the server's files are cached for good.
+const wordsFolder = 'words_v2';
 
 Reciter reciterOf(String id) => reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
@@ -71,7 +78,7 @@ class AyahAudio {
     final key = '$riwayah/$reciter/$sura';
     final known = _words[key];
     if (known != null) return known;
-    final name = 'words/${sura.toString().padLeft(3, '0')}.json';
+    final name = '$wordsFolder/${sura.toString().padLeft(3, '0')}.json';
     final address = Uri.parse('$audioBase/$riwayah/$reciter/$name');
     try {
       final String text;
