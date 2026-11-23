@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueTitle => 'Continue where you stopped';
 
   @override
-  String get startFatiha => 'Start with Al-Fatihah';
+  String get startFatiha => 'Start reciting';
 
   @override
   String get continueAction => 'Continue';
@@ -55,18 +55,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeMemorizeHelp =>
-      'Recite from memory or from the page: the text follows you word by word, and each word with a mistake is coloured.';
+      'Recite, and the words you get wrong will appear in a different color.';
 
   @override
   String get modeMemorizeNote =>
-      'Finds mistakes in letters and tashkeel, and missed or extra words.';
+      'Detects pronunciation and diacritic mistakes, and alerts you to words you\'ve skipped or added.';
 
   @override
   String get modeFollowTitle => 'Follow only';
 
   @override
   String get modeFollowHelp =>
-      'Recite from memory or from the page: the text follows you word by word.';
+      'Recite, and the words will follow along as you read.';
 
   @override
   String get modeFollowNote => 'Follow only, without mistake detection.';
@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeFindHelp =>
-      'Recite an ayah or a few words: every place with them shows, then tap the one you want.';
+      'Recite a few words from any ayah, then tap it to jump to it.';
 
   @override
   String get disclaimer =>
@@ -114,7 +114,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startAutoHelp =>
-      'Start anywhere: your place is found after a few words.';
+      'The app identifies your place in the Quran after you recite a few words.';
 
   @override
   String get searchSurah => 'Search for a surah';
@@ -182,7 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusListening => 'Listening…';
 
   @override
-  String get statusFinishing => 'Finishing the last phrase…';
+  String get statusFinishing => 'Finishing analysis of the last phrase…';
 
   @override
   String get statusConnecting => 'Connecting…';
@@ -225,7 +225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countTashkeel => 'Tashkeel';
 
   @override
-  String get countLetter => 'Letter';
+  String get countLetter => 'Letters';
 
   @override
   String get countMissing => 'Missed';
@@ -237,8 +237,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countExtra => 'Extra';
 
   @override
-  String get tapWordHint =>
-      'Tap a word to hear how you said it, a coloured one to see the mistake';
+  String get tapWordHint => 'Tap any word to hear your recitation.';
 
   @override
   String get followTapHint => 'Long-press a word to view verse options.';
@@ -308,15 +307,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The letters are correct, but the diacritics are incorrect.';
 
   @override
-  String get helpLetter =>
-      'A different letter was heard, or a letter was missing or added.';
+  String get helpLetter => 'The app heard different letters.';
 
   @override
   String get helpMissing => 'This word was not heard in your recitation.';
 
   @override
   String get helpExtra =>
-      'Words that are not in the ayah were heard between two words.';
+      'The app detected speech that wasn\'t part of the ayah between two words.';
 
   @override
   String get modelUnsure => 'the model is not sure';
@@ -387,15 +385,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorMic =>
-      'Talqin needs the microphone to listen to your recitation.';
+  String get errorMic => 'Allow the app to use your microphone.';
 
   @override
   String get errorMicBusy => 'The microphone could not start.';
 
   @override
   String get errorFirstLoad =>
-      'Could not load the Mushaf text. The app needs the server the first time it starts.';
+      'Could not load the Mushaf. An internet connection is required to download it.';
 
   @override
   String get retry => 'Try again';
@@ -471,8 +468,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenses => 'Licenses';
 
   @override
-  String get licensesHelp =>
-      'The fonts, the drawing and the open-source software Talqin uses';
+  String get licensesHelp => 'Sources and Tools Used in the App';
 
   @override
   String get countsTitle => 'Heard so far';
@@ -482,7 +478,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNeedsServer =>
-      'Could not reach the mistake detection server. Check your internet connection, or recite with Follow only: it works without the server.';
+      'Could not reach the mistake detection server. Check your internet connection, or recite with Follow only.';
 
   @override
   String get followInstead => 'Follow only';
@@ -494,18 +490,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEarFailed =>
-      'Following could not get ready. Check your internet connection, then press the microphone again.';
+      'Following could not get ready. Check your internet connection, then try again.';
 
   @override
   String get errorEarSlow =>
-      'Following needs the internet now, and it cannot be reached. Check your connection, then try again.';
+      'Your device needs an internet connection for recitation tracking. Check your connection and try again.';
 
   @override
   String get statusLoadingModel => 'Getting ready…';
 
   @override
   String get loadingModelHint =>
-      'Following gets ready when Talqin opens: a few seconds, then listening starts.';
+      'Setting up recitation following. Listening will start in a moment.';
 
   @override
   String get homeTitle => 'Home';
@@ -566,7 +562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Your account and everything kept in it are deleted for good: this cannot be undone. You may be asked to sign in again to confirm.';
+      'Are you sure you want to delete your account? Your account and all its data will be permanently deleted. This action cannot be undone.';
 
   @override
   String get deleteAction => 'Delete';
@@ -583,7 +579,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsSignIn =>
-      'Sign in to have your recitation counted: the time, the ayahs and your streak of days.';
+      'Sign in to track your recitation time, the verses you\'ve read, and your daily streak.';
 
   @override
   String streakCaption(int count) {
@@ -617,10 +613,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get streakDone => 'Today counts in your streak';
 
   @override
-  String get streakKeep => 'Recite one whole ayah today to keep your streak';
+  String get streakKeep =>
+      'Recite at least one ayah every day to keep your streak going';
 
   @override
-  String get streakStart => 'Recite one whole ayah to start your streak';
+  String get streakStart => 'Start your streak by reciting the Quran';
 
   @override
   String get statsToday => 'Today';
@@ -684,7 +681,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statsSignInShort => 'Sign in to count your days of recitation';
+  String get statsSignInShort =>
+      'Sign in to keep track of the days you recite the Quran';
 
   @override
   String get wirdTitle => 'Your daily wird';
@@ -778,7 +776,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wirdRemindHelp(String time) {
-    return 'Every day at $time, unless it is done by then';
+    return 'You\'ll receive a daily reminder at $time to complete your wird';
   }
 
   @override
@@ -790,7 +788,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wirdBattery =>
-      'If reminders do not arrive, let Talqin run in the background in your phone\'s battery settings.';
+      'To make sure you receive reminders, allow the app to run in the background in your battery settings.';
 
   @override
   String get wirdStop => 'Stop the wird';
@@ -838,11 +836,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatHint =>
-      'Press the mic and recite with the text showing: each time you reach the end counts';
+      'Tap the microphone and recite the verses. Each time you complete them, it will be counted.';
 
   @override
-  String get reciteHint =>
-      'Recite from memory with the text hidden: the words show as you recite them';
+  String get reciteHint => 'Tap the microphone and test your memorization';
 
   @override
   String get audioUnavailable =>
@@ -874,7 +871,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepBack => 'Previous step';
 
   @override
-  String get peekCost => 'Hold a word to see it, for a star';
+  String get peekCost =>
+      'You can reveal the word by long-pressing it, but you\'ll lose a star';
 
   @override
   String peekLimit(int count) {
@@ -920,12 +918,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String levelNext(String points) {
-    return 'To the next level: $points';
+    return 'Left to reach the next level: $points';
   }
 
   @override
   String get pointsHow =>
-      'A point for each ayah you recite whole, and points for each listen and repeat, each lesson learned and review done, more with more stars.';
+      'Earn one point for every ayah you recite, and bonus points for listening, repeating, lessons, and revision. The more stars you earn, the more points you get.';
 
   @override
   String get achievementsTitle => 'Your achievements';
@@ -1229,8 +1227,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareSwitch => 'Share my recitations';
 
   @override
-  String get shareSwitchHelp =>
-      'Kept with your account and reviewed by the Talqin team.';
+  String get shareSwitchHelp => 'To develop and improve the AI model.';
 
   @override
   String get shareSwitchHelpGuest =>
@@ -1241,14 +1238,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutYouHelp =>
-      'This is important for us: it helps us improve the model so it follows every voice well.';
+      'It helps us review the data and train and improve the model.';
 
   @override
   String get publishSwitch => 'Publish in an open dataset';
 
   @override
   String get publishSwitchHelp =>
-      'Anonymously, for future projects and for others working on Quran recitation.';
+      'Anonymously, to help others working on Quranic and Islamic projects.';
 
   @override
   String get sexLabel => 'Sex';
@@ -1581,7 +1578,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String subTrialOffer(int days, int words) {
-    return 'Try mistake detection free for $days days, about $words words a day. The trial starts with your first checked recitation.';
+    return 'Try mistake detection for free for $days days, with around $words words per day.';
   }
 
   @override
@@ -1744,7 +1741,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String offWords(String when) {
-    return 'Today\'s words are used up; they come back $when. Following goes on.';
+    return 'You\'ve reached your daily mistake detection limit. Your allowance resets $when, and you can continue reciting without mistake detection.';
   }
 
   @override
@@ -1888,7 +1885,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reportThis => 'Report this verdict';
+  String get reportThis => 'Did the app get it wrong?';
 
   @override
   String get reportDone => 'Reported';
@@ -1929,8 +1926,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportSend => 'Send the report';
 
   @override
-  String get reportWhat =>
-      'The sound of the phrase you said the word in, and what Talqin heard, go with the report, for the team to look at.';
+  String get reportWhat => 'The recording will be sent to our team for review.';
 
   @override
   String get reportThanks =>
@@ -1966,7 +1962,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get launchBody =>
-      'For the launch, every reader who asks gets the Pro plan free until 1 January 2027, to try everything: mistake detection, hearing your own voice on a tapped word, your saved mistakes and their statistics, memorization plans and statistics.';
+      'To celebrate the launch of Talqin, we\'re offering the Pro plan for free to anyone who requests it during the launch period. Give it a try and enjoy all the app\'s features!';
 
   @override
   String get launchHow =>
@@ -1976,11 +1972,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get launchAsk => 'Ask for it';
 
   @override
-  String get launchCardTitle => 'Pro free until 2027';
+  String get launchCardTitle => 'Try the Pro plan for free';
 
   @override
   String get launchCardBody =>
-      'Ask for it on talqin.app/free with the same Google account, then tap Refresh here.';
+      'Get it at www.talqin.app/free using your account.';
 
   @override
   String get launchYours => 'Free for the launch';
@@ -1991,7 +1987,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offFullLaunch =>
-      'Talqin is free during the launch, and many readers are checking now: the server is full. Following goes on; try again in a few minutes.';
+      'Talqin is free during this period, but the mistake detection server is currently busy. Try again in a few minutes. You can continue reciting without mistake detection.';
 
   @override
   String get offBusyLaunch =>
@@ -1999,7 +1995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lineQueueLaunch(int position, String wait) {
-    return 'Talqin is free during the launch and many readers are checking: you are number $position in line, about $wait. Following goes on; what you recite is checked when your turn comes.';
+    return 'Talqin is free during this period, and demand is high. You\'re number $position on the waiting list, with an estimated wait of $wait. Keep reciting, and your mistakes will be detected when it\'s your turn.';
   }
 
   @override
@@ -2104,7 +2100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpBody =>
-      'Your account keeps your goals, plans, stats, and progress synced across all your devices.';
+      'Your account keeps your daily wird, plans, stats, and progress synced across all your devices.';
 
   @override
   String get signUpWithout => 'Continue without an account';
@@ -2195,7 +2191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionPrivacy => 'Privacy';
 
   @override
-  String get giftTitle => 'A launch gift for you';
+  String get giftTitle => 'A launch gift';
 
   @override
   String get giftBody =>
@@ -2213,7 +2209,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giftMistakes => 'Mistake detection';
 
   @override
-  String get giftVoice => 'Hearing your own voice on a tapped word';
+  String get giftVoice => 'Tap a word to hear how you pronounced it';
 
   @override
   String get giftSaved => 'Your saved mistakes and their statistics';
@@ -2225,11 +2221,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giftFrom => 'With our best wishes, the Talqin team';
 
   @override
-  String get giftAsk => 'Ask for it on talqin.app/free';
+  String get giftAsk => 'Ask for it on www.talqin.app/free';
 
   @override
   String get giftSameAccount =>
-      'With the same Google account you use in the app, then come back here.';
+      'Claim it using your current account, then return to the app.';
 
   @override
   String get profileTitle => 'Profile';
@@ -2320,14 +2316,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareWhy =>
-      'Your recitations help Talqin\'s model hear every voice and follow it more accurately, and help us improve it for every reader, so that the benefit reaches everyone.';
+      'Sharing your recitations helps improve the AI model’s accuracy, so others can benefit too, Insha’Allah.';
 
   @override
   String get shareOffTitle => 'Stop sharing your recitations?';
 
   @override
   String get shareOffBody =>
-      'Your recitations help Talqin\'s model improve and help us develop it for every reader, so that the benefit reaches everyone. What you shared before stays until you ask for it to be deleted.';
+      'Sharing your recitations helps improve the AI model’s accuracy, so others can benefit too, Insha’Allah.';
 
   @override
   String get shareKeep => 'Keep sharing';
@@ -2620,16 +2616,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailForgotTitle => 'Forgot your password?';
 
   @override
-  String get emailSignInHelp =>
-      'Sign in with the email and password of your Talqin account.';
+  String get emailSignInHelp => 'Sign in with your email and password.';
 
   @override
   String get emailSignUpHelp =>
-      'We\'ll send a link to your email to confirm it\'s yours; then your account is ready.';
+      'We’ll send you a link by email to verify your account.';
 
   @override
   String get emailResetHelp =>
-      'Write your account\'s email: we\'ll send it a link to choose a new password.';
+      'Enter your email address to receive a password reset link.';
 
   @override
   String get emailName => 'Your name';
@@ -2642,14 +2637,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailProviders =>
-      'From a known provider: Gmail, Outlook, Hotmail, Yahoo, iCloud… Temporary addresses are not accepted.';
+      'Use an email address from a well-known provider such as Gmail, Outlook, Hotmail, Yahoo, iCloud, or others.';
 
   @override
   String get emailBadFormat => 'This email address is not valid.';
 
   @override
   String get emailBadProvider =>
-      'Addresses from this provider are not accepted. Use Gmail, Outlook, Hotmail, Yahoo, iCloud or another known provider.';
+      'Email addresses from this provider are not accepted. Please use a well-known provider such as Gmail, Outlook, Hotmail, Yahoo, iCloud, or others.';
 
   @override
   String get emailPassword => 'Password';
@@ -2738,7 +2733,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emailConfirmBody(String email) {
-    return 'We sent a link to $email. Open it to confirm this email is yours, then come back here.';
+    return 'We sent a verification link to $email. Open it to activate your account.';
   }
 
   @override
@@ -2787,4 +2782,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emailTaken =>
       'This email is already used by another Talqin account (perhaps made with Google): sign in that way.';
+
+  @override
+  String reciterSurahsOnPhone(int count) {
+    return '$count of 114 surahs';
+  }
+
+  @override
+  String get reciterNotDownloaded => 'Not downloaded';
+
+  @override
+  String reciterDownloadingNow(String surah, int done, int total) {
+    return 'Downloading: $surah · $done of $total';
+  }
+
+  @override
+  String reciterDownloadTitle(String name) {
+    return 'Download $name';
+  }
+
+  @override
+  String get reciterDownloadHelp =>
+      'Choose the surahs to hear without internet. They stay on your phone until you delete them.';
+
+  @override
+  String get reciterSelectAll => 'Select all';
+
+  @override
+  String get reciterDownloaded => 'Downloaded';
+
+  @override
+  String reciterDownloadSelected(String size) {
+    return 'Download selected · $size';
+  }
+
+  @override
+  String get reciterDownloadAskTitle => 'Download the selected surahs?';
+
+  @override
+  String reciterDownloadAskBody(String size) {
+    return 'About $size. Keep the app open until the download finishes; the screen stays on by itself meanwhile. If you leave the app, it goes on when you come back; you can stop it any time, and what is downloaded stays.';
+  }
+
+  @override
+  String get reciterDownloadGo => 'Download';
+
+  @override
+  String get reciterDownloadDone => 'Downloaded.';
+
+  @override
+  String get reciterDownloadFailed =>
+      'The download stopped: check the internet, then try again. What was downloaded stays on your phone.';
+
+  @override
+  String get reciterDownloadBusy =>
+      'Another reciter is downloading now: wait for it to finish.';
+
+  @override
+  String get reciterNotForDownload =>
+      'This reciter\'s recitations can\'t be downloaded now.';
+
+  @override
+  String get reciterDelete => 'Delete this reciter\'s audio from your phone';
+
+  @override
+  String get reciterDeleteBody =>
+      'All of this reciter\'s ayahs on your phone are deleted, downloaded or heard; they download again when you listen.';
 }

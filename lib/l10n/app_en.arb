@@ -785,5 +785,22 @@
   "changePasswordForgot": "Forgot it? Send me a link",
   "deletePasswordTitle": "Your password",
   "deletePasswordBody": "Write your password to confirm deleting your account.",
-  "emailTaken": "This email is already used by another Talqin account (perhaps made with Google): sign in that way."
+  "emailTaken": "This email is already used by another Talqin account (perhaps made with Google): sign in that way.",
+  "reciterSurahsOnPhone": "{count} of 114 surahs",
+  "reciterNotDownloaded": "Not downloaded",
+  "reciterDownloadingNow": "Downloading: {surah} · {done} of {total}",
+  "reciterDownloadTitle": "Download {name}",
+  "reciterDownloadHelp": "Choose the surahs to hear without internet. They stay on your phone until you delete them.",
+  "reciterSelectAll": "Select all",
+  "reciterDownloaded": "Downloaded",
+  "reciterDownloadSelected": "Download selected · {size}",
+  "reciterDownloadAskTitle": "Download the selected surahs?",
+  "reciterDownloadAskBody": "About {size}. Keep the app open until the download finishes; the screen stays on by itself meanwhile. If you leave the app, it goes on when you come back; you can stop it any time, and what is downloaded stays.",
+  "reciterDownloadGo": "Download",
+  "reciterDownloadDone": "Downloaded.",
+  "reciterDownloadFailed": "The download stopped: check the internet, then try again. What was downloaded stays on your phone.",
+  "reciterDownloadBusy": "Another reciter is downloading now: wait for it to finish.",
+  "reciterNotForDownload": "This reciter's recitations can't be downloaded now.",
+  "reciterDelete": "Delete this reciter's audio from your phone",
+  "reciterDeleteBody": "All of this reciter's ayahs on your phone are deleted, downloaded or heard; they download again when you listen."
 }

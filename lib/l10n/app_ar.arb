@@ -1515,5 +1515,63 @@
   "changePasswordForgot": "نسيتها؟ أرسل لي رابطًا",
   "deletePasswordTitle": "كلمة المرور",
   "deletePasswordBody": "اكتب كلمة المرور لتأكيد حذف حسابك.",
-  "emailTaken": "هذا البريد مستعمل في حساب آخر في تلقين (لعلّه أُنشئ بـ Google)، فادخل بتلك الطريقة."
+  "emailTaken": "هذا البريد مستعمل في حساب آخر في تلقين (لعلّه أُنشئ بـ Google)، فادخل بتلك الطريقة.",
+  "reciterSurahsOnPhone": "{count} من 114 سورة",
+  "@reciterSurahsOnPhone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reciterNotDownloaded": "لم تُنزَّل بعد",
+  "reciterDownloadingNow": "جارٍ التنزيل: {surah} · {done} من {total}",
+  "@reciterDownloadingNow": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reciterDownloadTitle": "تنزيل {name}",
+  "@reciterDownloadTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reciterDownloadHelp": "اختر السور التي تريد سماعها دون إنترنت. تبقى على هاتفك حتى تحذفها.",
+  "reciterSelectAll": "تحديد الكل",
+  "reciterDownloaded": "منزّلة",
+  "reciterDownloadSelected": "تنزيل المحدّد · {size}",
+  "@reciterDownloadSelected": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "reciterDownloadAskTitle": "تنزيل السور المحددة؟",
+  "reciterDownloadAskBody": "حجمها نحو {size}. أبقِ التطبيق مفتوحًا حتى ينتهي التنزيل، والشاشة تبقى مضاءة وحدها أثناءه. إن خرجت من التطبيق أكمل التنزيل عند عودتك، ويمكنك إيقافه متى شئت ويبقى ما نُزِّل.",
+  "@reciterDownloadAskBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "reciterDownloadGo": "تنزيل",
+  "reciterDownloadDone": "اكتمل التنزيل.",
+  "reciterDownloadFailed": "توقف التنزيل: تحقّق من الإنترنت ثم أعد المحاولة. ما نُزِّل يبقى على هاتفك.",
+  "reciterDownloadBusy": "يجري تنزيل قارئ آخر الآن، انتظر حتى ينتهي.",
+  "reciterNotForDownload": "تلاوات هذا القارئ غير متاحة للتنزيل الآن.",
+  "reciterDelete": "حذف تلاوات هذا القارئ من هاتفك",
+  "reciterDeleteBody": "تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها."
 }

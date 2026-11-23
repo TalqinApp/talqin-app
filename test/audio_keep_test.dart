@@ -1,6 +1,8 @@
 // The reciters' ayahs kept on the phone (reciters.dart's AyahAudio): past keepBytes, the ones heard longest ago go,
 // down to 80% of it; one heard again lately stays. A reader listening all through the Quran never keeps all of it.
-// The settings show how much is kept and let it all go.
+// The settings show how much is kept and let it all go. Surahs the reader downloads (from a server of the test's own)
+// are kept for good, apart from that limit; a reciter's audio goes on its own.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -58,5 +60,84 @@ void main() {
     final a = ayah('001001', 100), b = ayah('001002', 0);
     await audio.debugAdded(b);
     expect([a.existsSync(), b.existsSync()], [true, true]);
+  });
+
+  group('downloaded surahs', () {
+    late HttpServer server;
+    final asked = <String>[];
+    var failing = false;
+    setUp(() async {
+      asked.clear();
+      failing = false;
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((req) async {
+        final path = req.uri.path;
+        asked.add(path);
+        if (path.endsWith('index.json')) {
+          req.response.write(jsonEncode({
+            'seconds': {'1:0': 1.0, '1:1': 2.0, '1:2': 2.0, '112:0': 1.0, '112:1': 1.5, '112:2': 1.5},
+          }));
+        } else if (failing && path.endsWith('.mp3')) {
+          req.response.statusCode = 503;
+        } else if (path.endsWith('.mp3')) {
+          req.response.add(List.filled(600, 1));
+        } else if (path.contains('/words_v2/')) {
+          req.response.write('{"1": [0.0, 0.5]}');
+        } else {
+          req.response.statusCode = 404;
+        }
+        await req.response.close();
+      });
+    });
+    tearDown(() => server.close(force: true));
+
+    AyahAudio audio({int keepBytes = 1000}) =>
+        AyahAudio(dir: dir, base: 'http://127.0.0.1:${server.port}', keepBytes: keepBytes);
+
+    test('every ayah and the word times; kept past the limit; a file there is not asked again', () async {
+      final a = audio();
+      ayah('001001', 5); // heard already
+      final steps = <String>[];
+      a.downloading.addListener(() {
+        final d = a.downloading.value;
+        if (d != null) steps.add('${d.sura} ${d.filesDone}/${d.files}');
+      });
+      expect(await a.download('warsh', 'mahmoud_khalil_hussary', [1, 112]), isTrue);
+      expect(a.downloading.value, isNull);
+      expect(steps.last, '112 6/6');
+      expect(asked.where((p) => p.endsWith('001001.mp3')), isEmpty);
+      expect(asked.where((p) => p.contains('/words_v2/')).length, 2);
+      expect(await a.downloaded('warsh', 'mahmoud_khalil_hussary'), {1, 112});
+      // heard ayahs of another surah, past the limit: they go, the downloaded ones never
+      final heard = [for (var i = 1; i <= 4; i++) ayah('002${i.toString().padLeft(3, '0')}', 10 - i)];
+      await a.debugAdded(heard.last);
+      expect(File('${dir.path}/warsh/mahmoud_khalil_hussary/112002.mp3').existsSync(), isTrue);
+      expect(heard.where((f) => !f.existsSync()), isNotEmpty);
+      // known again by a new start (kept on the phone)
+      expect(await audio().downloaded('warsh', 'mahmoud_khalil_hussary'), {1, 112});
+    });
+
+    test('no internet: stopped with an error, what came stays, the surah not marked', () async {
+      failing = true;
+      final a = audio(keepBytes: 1 << 20);
+      await expectLater(a.download('warsh', 'abdulbasit_abdulsamad', [1]), throwsA(isA<AudioUnavailable>()));
+      expect(a.downloading.value, isNull);
+      expect(await a.downloaded('warsh', 'abdulbasit_abdulsamad'), isEmpty);
+      failing = false;
+      expect(await a.download('warsh', 'abdulbasit_abdulsamad', [1]), isTrue); // again: goes on
+      expect(await a.downloaded('warsh', 'abdulbasit_abdulsamad'), {1});
+    });
+
+    test('one reciter deleted: its audio and its downloads, the others stay', () async {
+      final a = audio(keepBytes: 1 << 20);
+      await a.download('warsh', 'mahmoud_khalil_hussary', [112]);
+      await a.download('warsh', 'abdulbasit_abdulsamad', [112]);
+      expect(await a.size('warsh', 'mahmoud_khalil_hussary'), 1800);
+      await a.clear('warsh', 'mahmoud_khalil_hussary');
+      expect(await a.size('warsh', 'mahmoud_khalil_hussary'), 0);
+      expect(await a.downloaded('warsh', 'mahmoud_khalil_hussary'), isEmpty);
+      expect(await a.downloaded('warsh', 'abdulbasit_abdulsamad'), {112});
+      expect(await a.size(), 1800);
+    });
   });
 }

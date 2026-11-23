@@ -25,6 +25,7 @@ import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/subscription.dart';
 import 'package:talqin/data/updates.dart';
+import 'package:talqin/data/reciters.dart';
 import 'package:talqin/data/wird.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
@@ -186,6 +187,24 @@ void main() {
     });
     File('${activityDir.path}/debug.jsonl').writeAsStringSync(_weeks(s.library.index!)); // the signed-in test reader's
     expect(s.library.state, LibraryState.ready);
+    // the reciters' audio on the phone: Al-Hussary's files on the server (as the test's own list), four surahs of
+    // his downloaded (read by the listening settings)
+    await tester.runAsync(() async {
+      final audio = Directory('${dir.path}/data/audio'), his = Directory('${audio.path}/warsh/mahmoud_khalil_hussary');
+      his.createSync(recursive: true);
+      File('${his.path}/index.json').writeAsStringSync(jsonEncode({
+        'seconds': {
+          for (var su = 1; su <= 114; su++)
+            for (var a = 0; a <= s.library.index!.ayahCount(su); a++) '$su:$a': 12.0
+        }
+      }));
+      File('${audio.path}/kept.json').writeAsStringSync(jsonEncode({'warsh/mahmoud_khalil_hussary': [1, 112, 113, 114]}));
+      for (final su in [1, 112, 113, 114]) {
+        for (var a = 0; a <= s.library.index!.ayahCount(su); a++) {
+          File('${his.path}/${AyahAudio.name(su, a)}').writeAsBytesSync(List.filled(60000, 1));
+        }
+      }
+    });
     // a server that checks mistakes, to show every screen (the production server cannot yet: the app says so)
     s.library.info = RiwayahInfo.fromJson({...s.library.info!.toJson(), 'mistakes': true});
     s.ear.debugSet(const EarStatus(EarKind.ready, speed: 2.3));
@@ -960,9 +979,33 @@ void main() {
       router.go('/settings/mushaf');
       await tester.pump(const Duration(seconds: 1));
       await take('10g_settings_mushaf_$tag');
+      // the listening settings, with the reciters' audio on the phone (Al-Hussary's, written at the start)
+      // (read from the files: real reading, a step at a time, outside the test's own clock)
+      Future<void> until(Finder f) async {
+        for (var i = 0; i < 150 && f.evaluate().isEmpty; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+          await tester.pump();
+        }
+      }
+
       router.go('/settings/listening');
+      await tester.pump();
+      await until(find.textContaining(tOf(lang).reciterSurahsOnPhone(4), skipOffstage: false));
       await tester.pump(const Duration(seconds: 1));
       await take('10h_settings_listening_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      await take('10h1_settings_listening_downloads_$tag');
+      // a reciter's surahs: their sizes, the downloaded ones; all chosen, the button with their size
+      router.go('/settings/listening/download/mahmoud_khalil_hussary');
+      await tester.pump();
+      await until(find.text(tOf(lang).reciterDownloaded));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(tOf(lang).reciterDownloaded), findsWidgets);
+      await take('10h2_reciter_download_$tag');
+      await tester.tap(find.text(tOf(lang).reciterSelectAll));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(FilledButton), findsOneWidget);
+      await take('10h3_reciter_download_chosen_$tag');
 
       // the statistics, from the test reader's weeks; then a guest's
       router.go('/stats');

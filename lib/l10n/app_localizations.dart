@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @startFatiha.
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ من سورة الفاتحة'**
+  /// **'ابدأ التلاوة'**
   String get startFatiha;
 
   /// No description provided for @continueAction.
@@ -185,13 +185,13 @@ abstract class AppLocalizations {
   /// No description provided for @modeMemorizeHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ من حفظك أو من المصحف، وستظهر أخطاؤك ملوّنة.'**
+  /// **'اتلُ، وستظهر الكلمات التي أخطأت فيها بلون مختلف.'**
   String get modeMemorizeHelp;
 
   /// No description provided for @modeMemorizeNote.
   ///
   /// In ar, this message translates to:
-  /// **'يكشف أخطاء الحروف والحركات، والكلمات المتروكة أو الزائدة.'**
+  /// **'يكشف أخطاء النطق والتشكيل، وينبّهك إلى الكلمات التي تركتها أو أضفتها.'**
   String get modeMemorizeNote;
 
   /// No description provided for @modeFollowTitle.
@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFollowHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ من حفظك أو من المصحف، والنص يتبعك كلمة بكلمة.'**
+  /// **'اتلُ، وستنتقل الكلمات مع قراءتك.'**
   String get modeFollowHelp;
 
   /// No description provided for @modeFollowNote.
@@ -221,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFindHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ بضع كلمات من آية، ثم اختر موضعها.'**
+  /// **'اتلُ بضع كلمات من أي آية، ويمكنك الضغط عليها للانتقال إليها.'**
   String get modeFindHelp;
 
   /// No description provided for @disclaimer.
@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// No description provided for @startAutoHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نعرف موضعك بعد بضع كلمات.'**
+  /// **'يتعرّف التطبيق على موضعك بعد بضع كلمات من التلاوة.'**
   String get startAutoHelp;
 
   /// No description provided for @searchSurah.
@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusFinishing.
   ///
   /// In ar, this message translates to:
-  /// **'ينهي آخر مقطع…'**
+  /// **'ينهي تحليل آخر مقطع…'**
   String get statusFinishing;
 
   /// No description provided for @statusConnecting.
@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @countLetter.
   ///
   /// In ar, this message translates to:
-  /// **'حرف'**
+  /// **'الحروف'**
   String get countLetter;
 
   /// No description provided for @countMissing.
@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @tapWordHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على كلمة لتسمعها بصوتك، وعلى الملوّنة لترى خطأك'**
+  /// **'اضغط على أي كلمة لتسمع تلاوتك.'**
   String get tapWordHint;
 
   /// No description provided for @followTapHint.
@@ -533,7 +533,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryNoMistakes.
   ///
   /// In ar, this message translates to:
-  /// **'لم نجد أخطاء، أحسنت!'**
+  /// **'لم نجد أي أخطاء، أحسنت!'**
   String get summaryNoMistakes;
 
   /// No description provided for @summaryNothing.
@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @verdictLetter.
   ///
   /// In ar, this message translates to:
-  /// **'خطأ في حرف'**
+  /// **'خطأ في الحروف'**
   String get verdictLetter;
 
   /// No description provided for @verdictMissing.
@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpLetter.
   ///
   /// In ar, this message translates to:
-  /// **'حرف مختلف، أو ناقص، أو زائد.'**
+  /// **'سمع التطبيق حروف مختلفة.'**
   String get helpLetter;
 
   /// No description provided for @helpMissing.
@@ -617,13 +617,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpExtra.
   ///
   /// In ar, this message translates to:
-  /// **'سمعنا كلامًا ليس من الآية بين كلمتين.'**
+  /// **'سمع التطبيق كلامًا خارجًا عن نص الآية بين كلمتين.'**
   String get helpExtra;
 
   /// No description provided for @modelUnsure.
   ///
   /// In ar, this message translates to:
-  /// **'تلقين غير متأكد'**
+  /// **'النموذج غير متأكد'**
   String get modelUnsure;
 
   /// No description provided for @expected.
@@ -701,7 +701,7 @@ abstract class AppLocalizations {
   /// No description provided for @findNone.
   ///
   /// In ar, this message translates to:
-  /// **'لم نتعرف على ما قرأت. أعد المحاولة بكلمات أكثر.'**
+  /// **'لم يتعرف التطبيق على ما قرأت. أعد المحاولة بكلمات أكثر.'**
   String get findNone;
 
   /// No description provided for @findUnsure.
@@ -725,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorMic.
   ///
   /// In ar, this message translates to:
-  /// **'اسمح لتلقين باستعمال الميكروفون ليسمع تلاوتك.'**
+  /// **'اسمح للتطبيق باستخدام الميكروفون.'**
   String get errorMic;
 
   /// No description provided for @errorMicBusy.
@@ -737,7 +737,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorFirstLoad.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر تحميل المصحف. يحتاج تلقين إلى الإنترنت في أول تشغيل.'**
+  /// **'تعذّر تحميل المصحف. يحتاج التطبيق إلى الإنترنت لتحميل المصحف.'**
   String get errorFirstLoad;
 
   /// No description provided for @retry.
@@ -881,13 +881,13 @@ abstract class AppLocalizations {
   /// No description provided for @licensesHelp.
   ///
   /// In ar, this message translates to:
-  /// **'الخطوط والرسم والبرامج المفتوحة المصدر في تلقين'**
+  /// **'المصادر والأدوات المستخدمة في التطبيق'**
   String get licensesHelp;
 
   /// No description provided for @countsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ما سمعناه حتى الآن'**
+  /// **'ما سمعه التطبيق حتى الآن'**
   String get countsTitle;
 
   /// No description provided for @setupStart.
@@ -899,7 +899,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorNeedsServer.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر الوصول إلى خادم كشف الأخطاء. تحقّق من اتصالك بالإنترنت، أو اتلُ بالتتبّع فقط فهو يعمل بدونه.'**
+  /// **'تعذّر الوصول إلى خادم كشف الأخطاء. تحقّق من اتصالك بالإنترنت، أو اتلُ بالتتبّع فقط.'**
   String get errorNeedsServer;
 
   /// No description provided for @followInstead.
@@ -911,19 +911,19 @@ abstract class AppLocalizations {
   /// No description provided for @errorEarLoading.
   ///
   /// In ar, this message translates to:
-  /// **'نجهّز التتبّع ({percent}%)، ابدأ بعد لحظات.'**
+  /// **'تجهيز التتبّع ({percent}%)، ابدأ بعد لحظات.'**
   String errorEarLoading(int percent);
 
   /// No description provided for @errorEarFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر تجهيز التتبّع. تحقّق من الإنترنت واضغط على الميكروفون مجددًا.'**
+  /// **'تعذّر تجهيز التتبّع. تحقّق من الإنترنت وحاول مجددًا.'**
   String get errorEarFailed;
 
   /// No description provided for @errorEarSlow.
   ///
   /// In ar, this message translates to:
-  /// **'يحتاج التتبّع إلى الإنترنت الآن. تحقّق من الإنترنت وأعد المحاولة.'**
+  /// **'يحتاج جهازك إلى الإنترنت لتشغيل ميزة تتبّع التلاوة. تحقّق من اتصالك بالإنترنت وأعد المحاولة.'**
   String get errorEarSlow;
 
   /// No description provided for @statusLoadingModel.
@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadingModelHint.
   ///
   /// In ar, this message translates to:
-  /// **'نجهّز التتبّع، ثوانٍ ويبدأ الاستماع.'**
+  /// **'تجهيز التتبّع، ثوانٍ ويبدأ الاستماع.'**
   String get loadingModelHint;
 
   /// No description provided for @homeTitle.
@@ -1049,7 +1049,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيُحذف حسابك وكل ما فيه نهائيًا، ولا رجعة في ذلك. قد يُطلب منك تسجيل الدخول مرة أخرى للتأكيد.'**
+  /// **'هل أنت متأكد من حذف حسابك؟ سيُحذف حسابك وجميع بياناتك نهائيًا، ولا يمكن التراجع عن ذلك.'**
   String get deleteAccountBody;
 
   /// No description provided for @deleteAction.
@@ -1061,7 +1061,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleted.
   ///
   /// In ar, this message translates to:
-  /// **'حُذف حسابك.'**
+  /// **'تم حذف الحساب.'**
   String get accountDeleted;
 
   /// No description provided for @deleteFailed.
@@ -1079,7 +1079,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsSignIn.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل الدخول لنحسب وقت تلاوتك وآياتك وأيامك.'**
+  /// **'سجّل الدخول لمتابعة وقت تلاوتك والآيات التي قرأتها وأيام التزامك.'**
   String get statsSignIn;
 
   /// No description provided for @streakCaption.
@@ -1109,13 +1109,13 @@ abstract class AppLocalizations {
   /// No description provided for @streakKeep.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ آية كاملة اليوم لتبقى سلسلتك'**
+  /// **'اتلُ ولو آية واحدة كل يوم للحفاظ على استمرارية سلسلتك'**
   String get streakKeep;
 
   /// No description provided for @streakStart.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ آية كاملة لتبدأ سلسلتك'**
+  /// **'ابدأ سلسلتك بتلاوة القرآن'**
   String get streakStart;
 
   /// No description provided for @statsToday.
@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsJuzHelp.
   ///
   /// In ar, this message translates to:
-  /// **'كلما تلوت من جزء أكثر، اشتدّ لونه'**
+  /// **'يتدرّج لون الجزء بحسب مقدار تلاوتك منه'**
   String get statsJuzHelp;
 
   /// No description provided for @statsJuzN.
@@ -1223,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsSignInShort.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل الدخول لنحسب أيام تلاوتك'**
+  /// **'سجّل الدخول لتتبّع الأيام التي تلوت فيها القرآن'**
   String get statsSignInShort;
 
   /// No description provided for @wirdTitle.
@@ -1313,7 +1313,7 @@ abstract class AppLocalizations {
   /// No description provided for @wirdRemindHelp.
   ///
   /// In ar, this message translates to:
-  /// **'كل يوم الساعة {time}، إن لم تُتمّه قبلها'**
+  /// **'يصلك تذكير يوميًا الساعة {time} لإتمام وردك'**
   String wirdRemindHelp(String time);
 
   /// No description provided for @wirdRemindTime.
@@ -1331,7 +1331,7 @@ abstract class AppLocalizations {
   /// No description provided for @wirdBattery.
   ///
   /// In ar, this message translates to:
-  /// **'لا تصلك التذكيرات؟ اسمح لتلقين بالعمل في الخلفية من إعدادات البطارية.'**
+  /// **'لضمان وصول التذكيرات، اسمح للتطبيق بالعمل في الخلفية من إعدادات البطارية.'**
   String get wirdBattery;
 
   /// No description provided for @wirdStop.
@@ -1403,13 +1403,13 @@ abstract class AppLocalizations {
   /// No description provided for @repeatHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على الميكروفون وردّد الآيات والنص أمامك. كل مرة تصل فيها إلى آخرها تُحسب.'**
+  /// **'اضغط على الميكروفون وردّد الآيات. تُحتسب كل مرة تُكمل فيها الآيات.'**
   String get repeatHint;
 
   /// No description provided for @reciteHint.
   ///
   /// In ar, this message translates to:
-  /// **'سمّع من حفظك، والكلمات تظهر كلما تلوتها.'**
+  /// **'اضغط على الميكروفون واختبر حفظك'**
   String get reciteHint;
 
   /// No description provided for @audioUnavailable.
@@ -1463,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @peekCost.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط مطولًا على كلمة لتراها، لكنك تخسر نجمة'**
+  /// **'يمكنك إظهار الكلمة بالضغط عليها مطوّلًا، لكن ستخسر نجمة'**
   String get peekCost;
 
   /// No description provided for @peekLimit.
@@ -1511,13 +1511,13 @@ abstract class AppLocalizations {
   /// No description provided for @levelNext.
   ///
   /// In ar, this message translates to:
-  /// **'إلى المستوى التالي: {points}'**
+  /// **'تبقّى للوصول إلى المستوى التالي: {points}'**
   String levelNext(String points);
 
   /// No description provided for @pointsHow.
   ///
   /// In ar, this message translates to:
-  /// **'نقطة لكل آية تتلوها، ونقاط للاستماع والترديد والدروس والمراجعات. وكلما زادت نجومك زادت نقاطك.'**
+  /// **'كل آية تتلوها تمنحك نقطة، وتكسب نقاطًا إضافية بالاستماع والترديد وإكمال الدروس والمراجعات. وكلما جمعت نجومًا أكثر، حصلت على نقاط أكثر.'**
   String get pointsHow;
 
   /// No description provided for @achievementsTitle.
@@ -2021,7 +2021,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'تُحفظ مع حسابك ويراجعها فريقنا.'**
+  /// **'لتطوير وتحسين نموذج الذكاء الاصطناعي.'**
   String get shareSwitchHelp;
 
   /// No description provided for @shareSwitchHelpGuest.
@@ -2039,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutYouHelp.
   ///
   /// In ar, this message translates to:
-  /// **'يساعدنا هذا على أن يفهم تلقين كل الأصوات جيدًا.'**
+  /// **'يساعدنا في مراجعة البيانات وتدريب وتحسين النموذج.'**
   String get aboutYouHelp;
 
   /// No description provided for @publishSwitch.
@@ -2051,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'بلا اسمك، لكل من يعمل على تلاوة القرآن.'**
+  /// **'بشكل مجهول، لمساعدة الباحثين والعاملين على مشاريع قرآنية وإسلامية.'**
   String get publishSwitchHelp;
 
   /// No description provided for @sexLabel.
@@ -2261,7 +2261,7 @@ abstract class AppLocalizations {
   /// No description provided for @playSpeed.
   ///
   /// In ar, this message translates to:
-  /// **'سرعة القراءة'**
+  /// **'سرعة التلاوة'**
   String get playSpeed;
 
   /// No description provided for @lessonPaused.
@@ -2411,7 +2411,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetMulkAbout.
   ///
   /// In ar, this message translates to:
-  /// **'سورة الملك في سبعة أيام، بضع آيات كل يوم.'**
+  /// **'احفظ سورة الملك في سبعة أيام، بضع آيات كل يوم.'**
   String get presetMulkAbout;
 
   /// No description provided for @presetKahfAbout.
@@ -2585,7 +2585,7 @@ abstract class AppLocalizations {
   /// No description provided for @planBasic.
   ///
   /// In ar, this message translates to:
-  /// **'الأساسية'**
+  /// **'العادية'**
   String get planBasic;
 
   /// No description provided for @planMedium.
@@ -2633,7 +2633,7 @@ abstract class AppLocalizations {
   /// No description provided for @subTrialOffer.
   ///
   /// In ar, this message translates to:
-  /// **'جرّب كشف الأخطاء مجانًا {days} أيام، نحو {words} كلمة في اليوم. تبدأ التجربة من أول تسميع.'**
+  /// **'جرّب ميزة كشف الأخطاء مجانًا لمدة {days} أيام، نحو {words} كلمة في اليوم.'**
   String subTrialOffer(int days, int words);
 
   /// No description provided for @subTrialOver.
@@ -2855,7 +2855,7 @@ abstract class AppLocalizations {
   /// No description provided for @offWords.
   ///
   /// In ar, this message translates to:
-  /// **'انتهت كلمات اليوم، وتتجدد {when}. يمكنك مواصلة التلاوة.'**
+  /// **'وصلت إلى الحد اليومي لكشف الأخطاء. يتجدد رصيدك {when}، ويمكنك مواصلة التلاوة بدون كشف الأخطاء.'**
   String offWords(String when);
 
   /// No description provided for @offHours.
@@ -3035,7 +3035,7 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesCardHelp.
   ///
   /// In ar, this message translates to:
-  /// **'أخطاؤك المحفوظة وإحصائياتها'**
+  /// **'أخطاءك السابقة وإحصائياتها'**
   String get mistakesCardHelp;
 
   /// No description provided for @lessonNotChecked.
@@ -3059,7 +3059,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportThis.
   ///
   /// In ar, this message translates to:
-  /// **'أخطأ تلقين هنا؟'**
+  /// **'أخطأ التطبيق في الحكم؟'**
   String get reportThis;
 
   /// No description provided for @reportDone.
@@ -3137,7 +3137,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportWhat.
   ///
   /// In ar, this message translates to:
-  /// **'سنرسل معه صوت العبارة التي قلت فيها الكلمة، وما سمعه تلقين، ليراجعه فريقنا.'**
+  /// **'سيتم ارسال التسجيل ليارجعه فريقنا.'**
   String get reportWhat;
 
   /// No description provided for @reportThanks.
@@ -3197,7 +3197,7 @@ abstract class AppLocalizations {
   /// No description provided for @launchBody.
   ///
   /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تلقين، الباقة الاحترافية مجانية لكل من يطلبها حتى بداية 2027. جرّب كشف الأخطاء وكل ما في التطبيق.'**
+  /// **'بمناسبة إطلاق تطبيق تلقين، نقدّم الباقة الاحترافية مجانًا لكل من يطلبها خلال فترة الإطلاق. جرّب واستمتع بجميع ميزات التطبيق.'**
   String get launchBody;
 
   /// No description provided for @launchHow.
@@ -3215,13 +3215,13 @@ abstract class AppLocalizations {
   /// No description provided for @launchCardTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الاحترافية مجانًا حتى 2027'**
+  /// **'جرّب الباقة الاحترافية مجانًا'**
   String get launchCardTitle;
 
   /// No description provided for @launchCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'اطلبها من talqin.app/free بنفس حسابك، ثم اضغط «تحديث» هنا.'**
+  /// **'احصل عليها من www.talqin.app/free باستخدام حسابك.'**
   String get launchCardBody;
 
   /// No description provided for @launchYours.
@@ -3239,7 +3239,7 @@ abstract class AppLocalizations {
   /// No description provided for @offFullLaunch.
   ///
   /// In ar, this message translates to:
-  /// **'تلقين مجاني هذه الفترة، فالخادم ممتلئ الآن. جرّب بعد دقائق، ويمكنك مواصلة التلاوة.'**
+  /// **'تطبيق تلقين مجاني هذه الفترة، وخادم كشف الأخطاء عليه الظغط الآن. جرّب بعد دقائق، ويمكنك مواصلة التلاوة دون كشف الأخطاء.'**
   String get offFullLaunch;
 
   /// No description provided for @offBusyLaunch.
@@ -3251,7 +3251,7 @@ abstract class AppLocalizations {
   /// No description provided for @lineQueueLaunch.
   ///
   /// In ar, this message translates to:
-  /// **'تلقين مجاني هذه الفترة والقرّاء كثيرون: أنت رقم {position} في الانتظار، نحو {wait}. تابع تلاوتك، وسنكشف أخطاءك حين يأتي دورك.'**
+  /// **'تلقين مجاني هذه الفترة والقرّاء كثيرون: أنت رقم {position} في الانتظار، نحو {wait}. تابع تلاوتك، وسيتم كشف الأخطاء حين يأتي دورك.'**
   String lineQueueLaunch(int position, String wait);
 
   /// No description provided for @appShortName.
@@ -3599,13 +3599,13 @@ abstract class AppLocalizations {
   /// No description provided for @giftTitle.
   ///
   /// In ar, this message translates to:
-  /// **'هدية الإطلاق لك'**
+  /// **'هدية الإطلاق'**
   String get giftTitle;
 
   /// No description provided for @giftBody.
   ///
   /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.'**
+  /// **'بمناسبة إطلاق تطبيق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.'**
   String get giftBody;
 
   /// No description provided for @giftUntil.
@@ -3629,13 +3629,13 @@ abstract class AppLocalizations {
   /// No description provided for @giftVoice.
   ///
   /// In ar, this message translates to:
-  /// **'سماع صوتك على الكلمة التي تلمسها'**
+  /// **'استمع إلى نطقك للكلمة عند الضغط عليها'**
   String get giftVoice;
 
   /// No description provided for @giftSaved.
   ///
   /// In ar, this message translates to:
-  /// **'أخطاؤك المحفوظة وإحصاءاتها'**
+  /// **'أخطاءك السابقة وإحصائياتها'**
   String get giftSaved;
 
   /// No description provided for @giftPlans.
@@ -3653,13 +3653,13 @@ abstract class AppLocalizations {
   /// No description provided for @giftAsk.
   ///
   /// In ar, this message translates to:
-  /// **'اطلبها من talqin.app/free'**
+  /// **'اطلبها من www.talqin.app/free'**
   String get giftAsk;
 
   /// No description provided for @giftSameAccount.
   ///
   /// In ar, this message translates to:
-  /// **'بحساب Google نفسه الذي تستعمله في التطبيق، ثم عد إلى هنا.'**
+  /// **'اطلبها بحسابك الحالي، ثم عُد إلى التطبيق.'**
   String get giftSameAccount;
 
   /// No description provided for @profileTitle.
@@ -3815,19 +3815,19 @@ abstract class AppLocalizations {
   /// No description provided for @shareWhy.
   ///
   /// In ar, this message translates to:
-  /// **'تلاواتك تساعد نموذج تلقين على أن يسمع كل الأصوات ويتابعها بدقة أكبر، وتساعدنا على تطويره لكل القرّاء، فتعمّ الفائدة بإذن الله.'**
+  /// **'مشاركة تلاوتك تساعدنا في تحسين دقة نموذج الذكاء الاصطناعي، لتعمّ الفائدة بإذن الله.'**
   String get shareWhy;
 
   /// No description provided for @shareOffTitle.
   ///
   /// In ar, this message translates to:
-  /// **'إيقاف مشاركة تلاواتك؟'**
+  /// **'إيقاف مشاركة تلاوتك؟'**
   String get shareOffTitle;
 
   /// No description provided for @shareOffBody.
   ///
   /// In ar, this message translates to:
-  /// **'تلاواتك تساعد نموذج تلقين على التحسّن، وتساعدنا على تطويره لكل القرّاء، فتعمّ الفائدة. ما شاركته من قبل يبقى حتى تطلب حذفه.'**
+  /// **'مشاركة تلاواتك تساعدنا في تحسين دقة نموذج الذكاء الاصطناعي، لتعمّ الفائدة بإذن الله. '**
   String get shareOffBody;
 
   /// No description provided for @shareKeep.
@@ -4343,19 +4343,19 @@ abstract class AppLocalizations {
   /// No description provided for @emailSignInHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ادخل بالبريد الإلكتروني وكلمة المرور اللذين أنشأت بهما حسابك.'**
+  /// **'سجّل الدخول ببريدك الإلكتروني وكلمة المرور.'**
   String get emailSignInHelp;
 
   /// No description provided for @emailSignUpHelp.
   ///
   /// In ar, this message translates to:
-  /// **'سنرسل إلى بريدك رابطًا لتأكيد أنه لك، ثم يصبح حسابك جاهزًا.'**
+  /// **'سنرسل إليك رابطًا عبر بريدك الإلكتروني لتأكيد حسابك.'**
   String get emailSignUpHelp;
 
   /// No description provided for @emailResetHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب بريد حسابك، وسنرسل إليه رابطًا لاختيار كلمة مرور جديدة.'**
+  /// **'أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور.'**
   String get emailResetHelp;
 
   /// No description provided for @emailName.
@@ -4379,7 +4379,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailProviders.
   ///
   /// In ar, this message translates to:
-  /// **'من مزوّد معروف: Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud… ولا تُقبل العناوين المؤقتة.'**
+  /// **'إستخدم بريد من مزوّد معروف مثل Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud وغيرها.'**
   String get emailProviders;
 
   /// No description provided for @emailBadFormat.
@@ -4391,7 +4391,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailBadProvider.
   ///
   /// In ar, this message translates to:
-  /// **'لا يُقبل بريد من هذا المزوّد. استعمل Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud أو مزوّدًا معروفًا آخر.'**
+  /// **'لا يُقبل البريد من هذا المزوّد. يُرجى استخدام مزوّد معروف مثل Gmail أو Outlook أو Hotmail أو Yahoo أو iCloud وغيرها.'**
   String get emailBadProvider;
 
   /// No description provided for @emailPassword.
@@ -4541,13 +4541,13 @@ abstract class AppLocalizations {
   /// No description provided for @emailConfirmBody.
   ///
   /// In ar, this message translates to:
-  /// **'أرسلنا رابطًا إلى {email}. افتحه لتأكيد أن هذا البريد لك، ثم عُد إلى هنا.'**
+  /// **'أرسلنا رابط التأكيد إلى {email}. افتح الرابط لتفعيل حسابك.'**
   String emailConfirmBody(String email);
 
   /// No description provided for @emailConfirmSpam.
   ///
   /// In ar, this message translates to:
-  /// **'لم تجده؟ انظر في الرسائل غير المرغوب فيها أو العروض.'**
+  /// **'لم يصلك؟ تحقّق من رسائل الـ spam أو في العروض.'**
   String get emailConfirmSpam;
 
   /// No description provided for @emailConfirmed.
@@ -4627,6 +4627,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا البريد مستعمل في حساب آخر في تلقين (لعلّه أُنشئ بـ Google)، فادخل بتلك الطريقة.'**
   String get emailTaken;
+
+  /// No description provided for @reciterSurahsOnPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من 114 سورة'**
+  String reciterSurahsOnPhone(int count);
+
+  /// No description provided for @reciterNotDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُنزَّل بعد'**
+  String get reciterNotDownloaded;
+
+  /// No description provided for @reciterDownloadingNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التنزيل: {surah} · {done} من {total}'**
+  String reciterDownloadingNow(String surah, int done, int total);
+
+  /// No description provided for @reciterDownloadTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل {name}'**
+  String reciterDownloadTitle(String name);
+
+  /// No description provided for @reciterDownloadHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السور التي تريد سماعها دون إنترنت. تبقى على هاتفك حتى تحذفها.'**
+  String get reciterDownloadHelp;
+
+  /// No description provided for @reciterSelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get reciterSelectAll;
+
+  /// No description provided for @reciterDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'منزّلة'**
+  String get reciterDownloaded;
+
+  /// No description provided for @reciterDownloadSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل المحدّد · {size}'**
+  String reciterDownloadSelected(String size);
+
+  /// No description provided for @reciterDownloadAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل السور المحددة؟'**
+  String get reciterDownloadAskTitle;
+
+  /// No description provided for @reciterDownloadAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجمها نحو {size}. أبقِ التطبيق مفتوحًا حتى ينتهي التنزيل، والشاشة تبقى مضاءة وحدها أثناءه. إن خرجت من التطبيق أكمل التنزيل عند عودتك، ويمكنك إيقافه متى شئت ويبقى ما نُزِّل.'**
+  String reciterDownloadAskBody(String size);
+
+  /// No description provided for @reciterDownloadGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل'**
+  String get reciterDownloadGo;
+
+  /// No description provided for @reciterDownloadDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل التنزيل.'**
+  String get reciterDownloadDone;
+
+  /// No description provided for @reciterDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف التنزيل: تحقّق من الإنترنت ثم أعد المحاولة. ما نُزِّل يبقى على هاتفك.'**
+  String get reciterDownloadFailed;
+
+  /// No description provided for @reciterDownloadBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجري تنزيل قارئ آخر الآن، انتظر حتى ينتهي.'**
+  String get reciterDownloadBusy;
+
+  /// No description provided for @reciterNotForDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوات هذا القارئ غير متاحة للتنزيل الآن.'**
+  String get reciterNotForDownload;
+
+  /// No description provided for @reciterDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تلاوات هذا القارئ من هاتفك'**
+  String get reciterDelete;
+
+  /// No description provided for @reciterDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.'**
+  String get reciterDeleteBody;
 }
 
 class _AppLocalizationsDelegate

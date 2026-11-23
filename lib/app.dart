@@ -13,6 +13,7 @@ import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
 import 'ui/screens/about_screen.dart';
+import 'ui/screens/reciter_download_screen.dart';
 import 'ui/screens/achievements_screen.dart';
 import 'ui/screens/account_screen.dart';
 import 'ui/screens/contact_screen.dart';
@@ -172,7 +173,11 @@ final router = GoRouter(
               path: 'mushaf',
               pageBuilder: (_, s) =>
                   _page(s, MushafSettingsScreen(toDownload: s.uri.queryParameters['download'] == '1'))),
-          GoRoute(path: 'listening', pageBuilder: (_, s) => _page(s, const ListeningScreen())),
+          GoRoute(path: 'listening', pageBuilder: (_, s) => _page(s, const ListeningScreen()), routes: [
+            GoRoute(
+                path: 'download/:reciter',
+                pageBuilder: (_, s) => _page(s, ReciterDownloadScreen(reciter: s.pathParameters['reciter']!))),
+          ]),
           GoRoute(path: 'sharing', pageBuilder: (_, s) => _page(s, const SharingScreen())),
           GoRoute(
               path: 'contact',
@@ -209,9 +214,15 @@ class _TalqinAppState extends State<TalqinApp> {
   @override
   void initState() {
     super.initState();
-    // the app off the screen and back: the whole Mushaf's download waits, then goes on
-    final images = widget.services.mushafs.images;
-    _life = AppLifecycleListener(onHide: images.appHidden, onShow: images.appShown);
+    // the app off the screen and back: the whole Mushaf's download, and a reciter's, wait, then go on
+    final images = widget.services.mushafs.images, audio = widget.services.audio;
+    _life = AppLifecycleListener(onHide: () {
+      images.appHidden();
+      audio.appHidden();
+    }, onShow: () {
+      images.appShown();
+      audio.appShown();
+    });
     // a reminder tapped: the lessons' to the plans, the wird's to the Quran page, where the reader stopped
     // signed in or out: the router looks again (an account is asked for, or the steps are done)
     widget.services.account.addListener(router.refresh);

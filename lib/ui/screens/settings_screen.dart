@@ -1,4 +1,4 @@
-// The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, downloads, Talqin
+// The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, Talqin
 // (about it, and contacting the team: on the profile too), its social media, and at the bottom privacy (sharing recitations, on from the
 // start, on its own page: turned off there, and what was shared deleted). The account and the app's other pages are on
 // the profile (account_screen.dart).
@@ -20,6 +20,7 @@ import '../widgets/common.dart';
 import '../widgets/sheet.dart';
 import '../widgets/social.dart';
 import 'contact_screen.dart';
+import 'reciter_download_screen.dart' show ReciterDownloads;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -42,7 +43,6 @@ class SettingsScreen extends StatelessWidget {
               _QuranLook(), // ignore: prefer_const_constructors
               _AppLook(), // ignore: prefer_const_constructors
               if (!kIsWeb) _Notifications(), // ignore: prefer_const_constructors
-              if (!kIsWeb) const _Downloads(),
               const _Talqin(),
               const _FollowUs(),
               _Privacy(), // ignore: prefer_const_constructors
@@ -297,61 +297,6 @@ class _Notifications extends StatelessWidget {
   }
 }
 
-/// The reciters' ayahs kept on the phone: how much, and letting them go.
-class _Downloads extends StatefulWidget {
-  const _Downloads();
-
-  @override
-  State<_Downloads> createState() => _DownloadsState();
-}
-
-class _DownloadsState extends State<_Downloads> {
-  late Future<int> _size = context.talqin.audio.size();
-
-  Future<void> _clear() async {
-    final t = AppLocalizations.of(context);
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(t.settingAudioClearTitle),
-        content: Text(t.settingAudioClearBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.settingAudioClear)),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-    final audio = context.talqin.audio;
-    await audio.clear();
-    if (mounted) setState(() => _size = audio.size());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    return Group(t.sectionDownloads, [
-      FutureBuilder<int>(
-        future: _size,
-        builder: (context, got) {
-          final mb = (got.data ?? 0) / (1024 * 1024);
-          return SettingRow(
-            icon: Icons.download_done_rounded,
-            title: t.settingAudio,
-            subtitle: got.hasData ? t.settingAudioSize(mb < 10 ? mb.toStringAsFixed(1) : mb.round().toString()) : t.settingAudioHelp,
-            trailing: TextButton(
-              onPressed: (got.data ?? 0) > 0 ? _clear : null,
-              style: TextButton.styleFrom(foregroundColor: c.dangerText),
-              child: Text(t.settingAudioClear),
-            ),
-          );
-        },
-      ),
-    ]);
-  }
-}
-
 /// Talqin: about it, and writing to the team.
 class _Talqin extends StatelessWidget {
   const _Talqin();
@@ -546,7 +491,7 @@ class _MushafSettingsScreenState extends State<MushafSettingsScreen> {
   }
 }
 
-/// The reciter to listen to, and how fast.
+/// The reciter to listen to, and how fast; the reciters' audio on the phone (downloads; not in a browser).
 class ListeningScreen extends StatelessWidget {
   const ListeningScreen({super.key});
 
@@ -587,6 +532,7 @@ class ListeningScreen extends StatelessWidget {
                   ),
                 ),
               ]),
+              if (!kIsWeb) const ReciterDownloads(),
             ],
           ),
         ),
