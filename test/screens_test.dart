@@ -193,6 +193,10 @@ void main() {
     await tester.pumpWidget(RepaintBoundary(key: shot, child: TalqinApp(services: s)));
     Directory(shots).createSync(recursive: true);
 
+    // the app's texts in each language, by their keys (never their words: those are rewritten in the .arb files)
+    final arT = lookupAppLocalizations(const Locale('ar')), enT = lookupAppLocalizations(const Locale('en'));
+    AppLocalizations tOf(String lang) => lang == 'ar' ? arT : enT;
+
     Future<void> take(String name) async {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // sheets and pages slide in over a few frames
@@ -226,25 +230,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 700));
     }
 
-    await tapText('ابدأ');
+    await tapText(arT.setupStart);
     await take('00b1_follow'); // following, tried on Al-Ikhlas (not recited here)
-    await tapText('لا أستطيع التلاوة جهرًا الآن');
+    await tapText(arT.demoCantRecite);
     await tester.pump(const Duration(seconds: 3)); // the text hidden: the words said so far show
     await take('00b1b_hide');
-    await tapText('متابعة');
+    await tapText(arT.next);
     await tester.pump(const Duration(milliseconds: 500)); // the example: recited (the marker going on), checked,
     await take('00b2a_mistakes_reciting'); // then the mistake and its sheet
     await tester.pump(const Duration(seconds: 3));
     await take('00b2_mistakes');
-    await tapText('متابعة');
+    await tapText(arT.next);
     await tester.pump(const Duration(seconds: 2));
     await take('00b3_wird');
-    await tapText('متابعة');
+    await tapText(arT.next);
     await take('00b4_account'); // no sign-in in the tests: on without an account
-    await tapText('المتابعة بلا حساب');
+    await tapText(arT.signUpWithout);
     await take('00b5_mushaf');
     s.settings.aiNoteHidden = true; // the AI warning: once, below
-    await tapText('ابدأ الآن');
+    await tapText(arT.mushafStart);
     await tester.pump(const Duration(seconds: 1));
     expect(s.settings.setupDone, isTrue);
     await take('00c_fatiha'); // Al-Fatihah opens, following only
@@ -306,7 +310,7 @@ void main() {
       }
       if (tag == 'ar_light') {
         expect(tafsirLoading, findsOneWidget);
-        expect(find.text('جاري التحميل…'), findsOneWidget);
+        expect(find.text(arT.tafsirLoading), findsOneWidget);
         await take('01m0_tafsir_loading');
       }
       for (var i = 0; i < 40 && tafsirLoading.evaluate().isNotEmpty || i < 10; i++) {
@@ -351,7 +355,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
         await take('01p_tafsir_offline');
-        await tester.tap(find.text('اقرأ التفسير الميسر (دون إنترنت)'));
+        await tester.tap(find.text(arT.tafsirUseMuyassar));
         for (var i = 0; i < 40 && tafsirLoading.evaluate().isNotEmpty || i < 4; i++) {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
           await tester.pump(const Duration(milliseconds: 100));
@@ -820,7 +824,7 @@ void main() {
       await take('09_about_$tag');
       // the ayah from the app's own text (its meaning under it in English), then the parts, down to the licenses
       expect(find.textContaining('﴿'), findsOneWidget);
-      expect(find.text('And We have certainly made the Quran easy to remember. So is there anyone who will be mindful?'),
+      expect(find.text(enT.aboutAyahMeaning),
           tag.startsWith('en') ? findsOneWidget : findsNothing);
       await tester.drag(find.byType(ListView).last, const Offset(0, -650));
       await take('09a1_about_more_$tag');
@@ -849,32 +853,31 @@ void main() {
       // an email account: its own screen (signing in; a new one, a throwaway address and an easy password refused
       // before anything is made; the forgotten password); then one made, its email not confirmed yet: the account
       // step waits for it
-      final ar = lang == 'ar';
-      await tester.tap(find.text(ar ? 'المتابعة بالبريد الإلكتروني' : 'Continue with email'));
+      final tt = tOf(lang);
+      await tester.tap(find.text(tt.signInEmail));
       await tester.pump(); // the new page's first frame (offstage), then its way in
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(EmailScreen), findsOneWidget);
       await take('10c_email_sign_in_$tag');
-      await tester.tap(find.text(ar ? 'ليس لديك حساب؟ أنشئ حسابًا' : 'No account yet? Create one'));
+      await tester.tap(find.text(tt.emailToSignUp));
       await tester.pump(const Duration(milliseconds: 500));
       final fields = find.descendant(of: find.byType(EmailScreen), matching: find.byType(TextFormField));
       expect(fields, findsNWidgets(3)); // name, email, password
-      await tester.enterText(fields.at(0), ar ? 'عبد الله' : 'Abdullah');
+      await tester.enterText(fields.at(0), lang == 'ar' ? 'عبد الله' : 'Abdullah');
       await tester.enterText(fields.at(1), 'reader@yopmail.com');
       await tester.enterText(fields.at(2), 'salam');
-      await tester.tap(find.text(ar ? 'إنشاء حسابي' : 'Create my account'));
+      await tester.tap(find.text(tt.emailSignUpAction));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.textContaining(ar ? 'لا يُقبل بريد من هذا المزوّد' : 'Addresses from this provider are not accepted'),
-          findsOneWidget);
-      expect(find.text(ar ? '8 أحرف على الأقل.' : 'At least 8 characters.'), findsOneWidget);
+      expect(find.text(tt.emailBadProvider), findsOneWidget);
+      expect(find.text(tt.passwordShort(8)), findsOneWidget);
       await take('10c1_email_refused_$tag');
       await tester.enterText(fields.at(1), 'reader@gmail.com');
       await tester.enterText(fields.at(2), 'salam2026');
       await tester.pump(const Duration(milliseconds: 300));
       await take('10c2_email_sign_up_$tag');
-      await tester.tap(find.text(ar ? 'لديك حساب؟ سجّل الدخول' : 'Have an account? Sign in'));
+      await tester.tap(find.text(tt.emailToSignIn));
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text(ar ? 'نسيت كلمة المرور؟' : 'Forgot your password?'));
+      await tester.tap(find.text(tt.emailForgotTitle));
       await tester.pump(const Duration(milliseconds: 500));
       await take('10c3_email_forgot_$tag');
       await tester.tap(find.descendant(of: find.byType(EmailScreen), matching: find.byType(BackButton)));
@@ -908,11 +911,11 @@ void main() {
       // signed in on the account step: on to what they say about themselves (never said), then the dashboard
       expect(router.state.matchedLocation, '/welcome');
       await take('10a_account_signed_in_$tag');
-      await tester.tap(find.text(lang == 'ar' ? 'متابعة' : 'Continue'));
+      await tester.tap(find.text(tOf(lang).next));
       await tester.pump(const Duration(seconds: 6)); // the account's kept choices waited for (none in the tests)
       await tester.pump(const Duration(milliseconds: 600));
       await take('10a1_about_you_step_$tag');
-      await tester.tap(find.text(lang == 'ar' ? 'متابعة' : 'Continue'));
+      await tester.tap(find.text(tOf(lang).next));
       await tester.pump(const Duration(seconds: 1));
       expect(router.state.matchedLocation, '/');
       router.go('/account');
@@ -942,16 +945,16 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('10a2_sharing_$tag');
       if (lang == 'ar') {
-        await tester.tap(find.text('البلد'));
+        await tester.tap(find.text(arT.countryLabel));
         await take('10a2b_country_$tag'); // every country, to search
-        Navigator.of(tester.element(find.text('ابحث عن بلد'))).pop();
+        Navigator.of(tester.element(find.text(arT.countrySearch))).pop();
         await tester.pump(const Duration(milliseconds: 500));
       }
       // turning it off is asked once more (why it helps); kept on
       await tester.tap(find.byType(Switch).first);
       await tester.pump(const Duration(milliseconds: 500));
       await take('10a3_sharing_off_ask_$tag');
-      await tester.tap(find.text(lang == 'ar' ? 'أبقِ المشاركة' : 'Keep sharing'));
+      await tester.tap(find.text(tOf(lang).shareKeep));
       await tester.pump(const Duration(milliseconds: 500));
       expect(s.recordings.sharing, isTrue);
       router.go('/settings/mushaf');
@@ -978,15 +981,15 @@ void main() {
       await take('12_wird_$tag');
       if (lang == 'en') {
         // another goal shows at once, without leaving the screen (the goal card listens to the wird itself)
-        await tester.tap(find.text('Pages'));
+        await tester.tap(find.text(enT.statsPages));
         await tester.pump();
-        await tester.tap(find.text('10 pages'));
+        await tester.tap(find.text(goalText(enT, const WirdGoal(WirdKind.pages, 10))));
         await tester.pump();
         expect(s.wird.goal, const WirdGoal(WirdKind.pages, 10));
-        expect(find.text('A khatma about every 61 days'), findsOneWidget);
-        await tester.tap(find.text('20 pages'));
+        expect(find.text(enT.wirdKhatma(61)), findsOneWidget);
+        await tester.tap(find.text(goalText(enT, const WirdGoal(WirdKind.pages, 20))));
         await tester.pump();
-        expect(find.text('A khatma about every 31 days'), findsOneWidget);
+        expect(find.text(enT.wirdKhatma(31)), findsOneWidget);
         s.wird.goal = const WirdGoal(WirdKind.minutes, 10);
         await tester.pump();
       }
@@ -1040,14 +1043,14 @@ void main() {
       // what to learn: a juz (from its end, if chosen), or juzs from one to another, how many ayahs that is
       await tester.drag(find.byType(ListView).last, const Offset(0, -250));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text(lang == 'ar' ? 'جزء' : 'Juz'));
+      await tester.tap(find.text(tOf(lang).planScopeJuz));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(lang == 'ar' ? 'ابدأ من آخر الجزء' : "Start from the juz's end"), findsOneWidget);
+      expect(find.text(tOf(lang).planJuzBack), findsOneWidget);
       await take('13b1_new_plan_juz_$tag');
-      await tester.tap(find.text(lang == 'ar' ? 'عدة أجزاء' : 'Several juz'));
+      await tester.tap(find.text(tOf(lang).planScopeJuzs));
       await tester.pump(const Duration(milliseconds: 300));
       await take('13b2_new_plan_juzs_$tag');
-      await tester.tap(find.text(lang == 'ar' ? 'سورة' : 'Surah'));
+      await tester.tap(find.text(tOf(lang).planScopeSurah));
       await tester.pump(const Duration(milliseconds: 300));
       // the ready plans, folded at the bottom: opened (Juz Amma started already, its progress shown)
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
@@ -1245,7 +1248,7 @@ void main() {
       final nav2 = router.routerDelegate.navigatorKey;
       showWordSheet(nav2.currentContext!, s.recitation, WordOf(v, index.q.text[a2 + 1]));
       await take('15f_word_report_$tag');
-      await tester.tap(find.text(lang == 'ar' ? 'أخطأ تلقين هنا؟' : 'Report this verdict').last);
+      await tester.tap(find.text(tOf(lang).reportThis).last);
       await take('15g_report_form_$tag');
       nav2.currentState!.pop();
       await tester.pump(const Duration(milliseconds: 500));
@@ -1424,7 +1427,7 @@ void main() {
       router.go('/account');
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.text(lang == 'ar' ? 'المتابعة بالبريد الإلكتروني' : 'Continue with email'));
+      await tester.tap(find.text(tOf(lang).signInEmail));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       s.account.debugUnconfirmed = 'reader@gmail.com'; // the account just made
@@ -1502,7 +1505,7 @@ void main() {
     await tester.drag(find.byType(PageView), const Offset(300, 0));
     await settle();
     // the next page (its number in the top bar)
-    expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining('Page 4')), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining(enT.pageN(4))), findsOneWidget);
     await take('17a2_swipe_text_next');
 
     // a phone on its side (its own bar on the right): its whole width, each page as wide as the screen, swiped or
@@ -1530,9 +1533,9 @@ void main() {
     await settle();
     await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
     await take('17b_sideways_reading_mode');
-    expect(find.text('Turn the screen upright'), findsOneWidget);
-    expect(find.text('Two pages side by side'), maarifahOn ? findsOneWidget : findsNothing);
-    await tester.tap(find.text('Scroll down'), warnIfMissed: false); // the tile under its words
+    expect(find.text(enT.turnUpright), findsOneWidget);
+    expect(find.text(enT.sidewaysTwo), maarifahOn ? findsOneWidget : findsNothing);
+    await tester.tap(find.text(enT.pagesScroll), warnIfMissed: false); // the tile under its words
     await settle();
     expect(s.settings.swipePages, isFalse);
     s.settings.mushaf = MushafKind.font.name;
@@ -1543,8 +1546,8 @@ void main() {
     await settle();
     await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
     await take('17d_reading_mode');
-    expect(find.text('Turn the screen sideways'), findsOneWidget);
-    expect(find.text('Two pages side by side'), findsNothing); // the text: one page as wide as the screen
+    expect(find.text(enT.turnSideways), findsOneWidget);
+    expect(find.text(enT.sidewaysTwo), findsNothing); // the text: one page as wide as the screen
     await tester.tapAt(const Offset(180, 100)); // the sheet closed
     router.go('/');
     await tester.pump(const Duration(seconds: 1));
