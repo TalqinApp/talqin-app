@@ -290,13 +290,13 @@ class MushafImages {
     }
   }
 
-  /// Every page not on the phone yet, one at a time and quietly (nothing shown, [downloading] stays null): only on
-  /// Wi-Fi or a wired network (a mobile plan is not spent on it), with the app on the screen and [free] (no recitation
-  /// going on, its sound first); else it waits, and goes on by itself. A page that fails three times is left (read, it
+  /// Every page not on the phone yet, one at a time and quietly (nothing shown, [downloading] stays null): on any
+  /// network (mobile data too), with the app on the screen and [free] (no recitation going on, its sound first); else
+  /// it waits, and goes on by itself. A page that fails three times is left (read, it
   /// is asked for then). Ended by [stopQuiet] and [stopAll]. Not in a browser (its pages are not kept).
-  /// [wifi], [wait]: the tests' own network and pace.
+  /// [online], [wait]: the tests' own network and pace.
   Future<void> fillQuietly(int pages,
-      {required bool Function() free, Future<bool> Function()? wifi, Duration wait = const Duration(seconds: 20)}) async {
+      {required bool Function() free, Future<bool> Function()? online, Duration wait = const Duration(seconds: 20)}) async {
     if (kIsWeb) return;
     final run = ++_quiet;
     await _folder();
@@ -306,7 +306,7 @@ class MushafImages {
         p++;
         continue;
       }
-      if (!_shown || !free() || !await (wifi ?? _onWifi)()) {
+      if (!_shown || !free() || !await (online ?? _online)()) {
         await Future<void>.delayed(wait);
         continue;
       }
@@ -330,12 +330,12 @@ class MushafImages {
   /// The quiet download ended (the reader let the pages go).
   void stopQuiet() => _quiet++;
 
-  static Future<bool> _onWifi() async {
+  /// Some network (none: waited for, not tried and failed).
+  static Future<bool> _online() async {
     try {
-      final nets = await Connectivity().checkConnectivity();
-      return nets.contains(ConnectivityResult.wifi) || nets.contains(ConnectivityResult.ethernet);
+      return !(await Connectivity().checkConnectivity()).every((c) => c == ConnectivityResult.none);
     } on Object {
-      return false;
+      return true; // not known: tried (a page that fails is tried again later)
     }
   }
 

@@ -53,7 +53,7 @@ class Settings extends ChangeNotifier {
   bool get landscapeTwo => _p.getBool('landscapeTwo') ?? false;
   set landscapeTwo(bool v) => _set('landscapeTwo', v);
 
-  /// The page-image Mushaf's pages downloaded quietly (on Wi-Fi) once the streaming model is there, whatever Mushaf
+  /// The page-image Mushaf's pages downloaded quietly once the streaming model is there, whatever Mushaf
   /// is read; off once the reader lets the pages go (the settings), on again when they download them all.
   bool get mushafQuietly => _p.getBool('mushafQuietly') ?? true;
   set mushafQuietly(bool v) => _set('mushafQuietly', v);

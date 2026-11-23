@@ -207,7 +207,7 @@ class Services {
   bool _mushafFilling = false;
 
   /// Once the streaming model is on the phone (downloaded first: following needs it), the page-image Mushaf's pages
-  /// too, quietly and on Wi-Fi only, whatever Mushaf the reader chose: it opens at once if they choose it, and with no
+  /// too, quietly (on any network), whatever Mushaf the reader chose: it opens at once if they choose it, and with no
   /// internet. Not when they let the pages go (the settings), nor in a build without it.
   void _fillMushaf() {
     if (_mushafFilling || !maarifahOn || kIsWeb || !settings.mushafQuietly) return;
