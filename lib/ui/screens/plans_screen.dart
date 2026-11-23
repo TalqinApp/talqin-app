@@ -30,11 +30,13 @@ String planTitle(BuildContext context, Plan p) {
   if (const {'juz_amma', 'mulk_week', 'kahf_month', 'yasin_weeks', 'baqara'}.contains(p.preset)) {
     return presetTitle(t, p.preset);
   }
-  // the reader's own: as it was chosen (a juz, surahs or juzs from one to another), else its surahs and ayahs
-  final scope = scopeOf(index, p.parts, chosen: p.chosen);
+  // the reader's own: as it was chosen (a juz, surahs, juzs or pages from one to another), else its surahs and ayahs
+  final boxes = p.mushaf == 'maarifah' ? context.talqin.mushafs.boxes : null;
+  final scope = scopeOf(index, p.parts, chosen: p.chosen, pages: boxes?.pages);
   return switch (scope?.scope) {
     Scope.juz => t.juzN(scope!.a),
     Scope.juzs => t.planJuzRange(scope!.a, scope.b),
+    Scope.pages => t.planPageRange(scope!.a, scope.b),
     Scope.surahs => t.planSurahRange(context.surahName(scope!.a), context.surahName(scope.b)),
     _ => p.parts.length == 1 && p.parts.first.from == 1 && p.parts.first.to == index.ayahCount(p.parts.first.sura)
         ? t.surahName(context.surahName(p.parts.first.sura))

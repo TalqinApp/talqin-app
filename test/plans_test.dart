@@ -70,6 +70,67 @@ void main() {
     expect(scopeOf(index, [const Part(2, 1, 10)], chosen: 'juz:1:1')!.scope, Scope.surah);
   });
 
+  test('pages: the ayahs that start on them, each surah a part; lessons of so many pages, each in its surah', () {
+    final pageOf = pagesOf(index, index.fontPages);
+    List<List<int>> json(List<Part> parts) => [for (final p in parts) p.toJson()];
+    expect(json(pageParts(index, pageOf, 1, 3)), [
+      [1, 1, 7],
+      [2, 1, 15], // page 3 ends with Al-Baqarah 15
+    ]);
+    // back from a later page: its surahs, the last first (each one's ayahs in order)
+    expect([for (final p in pageParts(index, pageOf, 604, 603)) p.sura], [114, 113, 112, 111, 110, 109]);
+    expect(pageCountOf(pageParts(index, pageOf, 2, 5), pageOf), 4);
+    // two pages a lesson: Al-Baqarah 1-15 (pages 2 and 3), then from 16 (page 4)
+    expect(json(pageLessons([const Part(2, 1, 25)], 2, pageOf)).first, [2, 1, 15]);
+    expect(pageOf(2, pageLessons([const Part(2, 1, 25)], 2, pageOf)[1].from), 4);
+    // a page of three surahs: three lessons (a lesson is one surah's ayahs)
+    expect(json(pageLessons(pageParts(index, pageOf, 604, 604), 1, pageOf)), [
+      for (final su in [112, 113, 114]) [su, 1, index.ayahCount(su)],
+    ]);
+    // what it was chosen as
+    final scope = scopeOf(index, pageParts(index, pageOf, 2, 5), chosen: scopeText(Scope.pages, 2, 5));
+    expect((scope?.scope, scope?.a, scope?.b), (Scope.pages, 2, 5));
+  });
+
+  test('a plan by pages: its lessons as the pages fall, kept; an older app reads the same; changed', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final day = DateTime(2026, 11, 6, 9);
+    final pageOf = pagesOf(index, index.fontPages);
+    List<(int, int, int)> cut(Plan p) => [for (final l in p.lessons) (l.sura, l.from, l.to)];
+
+    var p = (await plans.add(
+        preset: 'own',
+        parts: pageParts(index, pageOf, 2, 5),
+        perDay: 5,
+        pages: 2,
+        pageOf: pageOf,
+        reciter: 'r',
+        now: day))!;
+    expect(p.pages, 2);
+    expect(cut(p).first, (2, 1, 15));
+    expect(cut(p), [for (final k in pageLessons(p.parts, 2, pageOf)) (k.sura, k.from, k.to)]);
+    // an older app (it knows no pages): the same lessons, from those kept
+    expect(cut(Plan.fromJson(p.toJson()..remove('pages'))), cut(p));
+    final again = Plans(account, dir: dir);
+    await again.ready;
+    expect(again.byId(p.id)!.pages, 2);
+    expect(cut(again.byId(p.id)!), cut(p));
+
+    // the first lesson learned, then a page a lesson: it stays, the rest one page each
+    await plans.learned(p, p.lessons[0], 3, index: index, now: day);
+    p = (await plans.edit(p, perDay: 5, pages: 1, pageOf: pageOf, listens: 3, repeats: 10, now: day))!;
+    expect(cut(p).first, (2, 1, 15));
+    expect([for (final l in p.lessons.skip(1)) pageOf(l.sura, l.from)], [4, 5]);
+    // back to ayahs: the rest 5 ayahs a lesson
+    p = (await plans.edit(p, perDay: 5, listens: 3, repeats: 10, now: day))!;
+    expect(p.pages, 0);
+    expect(cut(p)[1], (2, 16, 20));
+  });
+
   test('the ready plans and a challenge\'s pace', () {
     final juzAmma = presets(index).first;
     expect(juzAmma.$2.first.sura, 114); // the short surahs first

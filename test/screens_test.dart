@@ -1093,6 +1093,20 @@ void main() {
       await tester.tap(find.text(tOf(lang).planScopeJuzs));
       await tester.pump(const Duration(milliseconds: 300));
       await take('13b2_new_plan_juzs_$tag');
+      // pages from one to another (each with the surah it begins with), two pages a day
+      await tester.tap(find.text(tOf(lang).planScopePages));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('fromPage')), findsOneWidget);
+      await tester.tap(find.text(tOf(lang).planByPages));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.descendant(
+          of: find.ancestor(of: find.text(tOf(lang).planPagesLabel), matching: find.byType(Row)).first,
+          matching: find.byIcon(Icons.add_circle_outline_rounded)));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -200));
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('13b3_new_plan_pages_$tag');
+      await tester.tap(find.text(tOf(lang).planByAyahs));
       await tester.tap(find.text(tOf(lang).planScopeSurah));
       await tester.pump(const Duration(milliseconds: 300));
       // the ready plans, folded at the bottom: opened (Juz Amma started already, its progress shown)

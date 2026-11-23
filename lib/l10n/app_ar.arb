@@ -812,7 +812,7 @@
   "planReadyHelp": "خطط جاهزة، ابدأ بضغطة واحدة.",
   "planReadyOpen": "تصفّح الخطط الجاهزة",
   "planReadyList": "جزء عمّ، وسورة الملك في أسبوع، والكهف في شهر، وغيرها.",
-  "planOwnHelp": "اختر سورة أو جزءًا أو أكثر، وكم آية في اليوم أو متى تتمّها.",
+  "planOwnHelp": "اختر سورة أو جزءًا أو أكثر أو صفحات، وكم آية أو صفحة في اليوم، أو متى تتمّها.",
   "planReadyStarted": "بدأتها · {percent}٪",
   "@planReadyStarted": {
     "placeholders": {
@@ -1571,5 +1571,22 @@
   "reciterDownloadBusy": "يجري تنزيل قارئ آخر الآن، انتظر حتى ينتهي.",
   "reciterNotForDownload": "تلاوات هذا القارئ غير متاحة للتنزيل الآن.",
   "reciterDelete": "حذف تلاوات هذا القارئ من هاتفك",
-  "reciterDeleteBody": "تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها."
+  "reciterDeleteBody": "تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.",
+  "planScopePages": "صفحات",
+  "planFromPage": "من الصفحة",
+  "planToPage": "إلى الصفحة",
+  "planPageRange": "من الصفحة {from} إلى الصفحة {to}",
+  "@planPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "planByPages": "صفحات كل يوم",
+  "planPagesLabel": "صفحات كل يوم",
+  "planPagesHelp": "الدرس لا يتجاوز سورته: إن انتهت السورة في وسط الصفحة بدأت السورة التالية درسًا جديدًا."
 }

@@ -1,4 +1,4 @@
-// The reader's memorization plans: which ayahs, in what order, how many a lesson (or by which day), and each
+// The reader's memorization plans: which ayahs, in what order, how many a lesson (ayahs, or pages; or by which day), and each
 // lesson's steps: listen to a reciter, repeat with the text showing (the tracker counts each pass), then recite from
 // memory with the text hidden (each word peeked at costs a star). A lesson done comes back for review after 1, 3, 7,
 // 14 and 30 days. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
@@ -65,9 +65,58 @@ List<Part> after(List<Part> parts, int skip) {
   return out;
 }
 
-/// What a plan of the reader's own learns: a surah's ayahs, a juz, or surahs or juzs from one to another (from a later
-/// one to an earlier: going back, the short surahs first, as Juz Amma is often learned).
-enum Scope { surah, juz, surahs, juzs }
+/// What a plan of the reader's own learns: a surah's ayahs, a juz, surahs or juzs from one to another (from a later
+/// one to an earlier: going back, the short surahs first, as Juz Amma is often learned), or pages from one to another.
+enum Scope { surah, juz, surahs, juzs, pages }
+
+/// The page each ayah starts on, in the Mushaf whose pages [map] has (its first word's page).
+int Function(int sura, int ayah) pagesOf(QuranIndex index, PageMap map) =>
+    (sura, ayah) => map.wordPage[index.firstWord(sura, ayah) ?? 0];
+
+/// The ayahs that start on pages [a] to [b] ([pageOf]), each surah's ayahs on them one part: back from [a] when it is
+/// after [b] (each surah's ayahs still in order).
+List<Part> pageParts(QuranIndex index, int Function(int sura, int ayah) pageOf, int a, int b) {
+  final lo = min(a, b), hi = max(a, b);
+  final out = <Part>[];
+  for (var s = 1; s <= index.surahCount; s++) {
+    final n = index.ayahCount(s);
+    int? from;
+    for (var ay = 1; ay <= n + 1; ay++) {
+      final page = ay <= n ? pageOf(s, ay) : 0;
+      final inside = page >= lo && page <= hi;
+      if (inside && from == null) from = ay;
+      if (!inside && from != null) {
+        out.add(Part(s, from, ay - 1));
+        from = null;
+      }
+    }
+  }
+  return a > b ? out.reversed.toList() : out;
+}
+
+/// The lessons of [parts], [pages] pages each ([pageOf]: the page an ayah starts on): a lesson's ayahs start on the
+/// page of its first one or the [pages] - 1 after it, and never go past its surah (a lesson is one surah's ayahs: a
+/// page with the end of one surah and the start of the next is two lessons).
+List<Part> pageLessons(List<Part> parts, int pages, int Function(int sura, int ayah) pageOf) {
+  final out = <Part>[];
+  for (final p in parts) {
+    var from = p.from;
+    while (from <= p.to) {
+      final last = pageOf(p.sura, from) + max(1, pages) - 1;
+      var to = from;
+      while (to < p.to && pageOf(p.sura, to + 1) <= last) {
+        to++;
+      }
+      out.add(Part(p.sura, from, to));
+      from = to + 1;
+    }
+  }
+  return out;
+}
+
+/// How many pages [parts] are on ([pageOf]: the page an ayah starts on).
+int pageCountOf(List<Part> parts, int Function(int sura, int ayah) pageOf) =>
+    {for (final p in parts) for (var a = p.from; a <= p.to; a++) pageOf(p.sura, a)}.length;
 
 /// Whole surahs [a] to [b] (back from [a] when it is after [b]).
 List<Part> surahParts(QuranIndex index, int a, int b) => [
@@ -109,10 +158,11 @@ List<int> juzFirstSurahs(QuranIndex index) {
 /// [scope] from [a] to [b] (a juz [back] from its last surah) as a plan keeps it: 'juz:30:30:back'.
 String scopeText(Scope scope, int a, int b, {bool back = false}) => '${scope.name}:$a:$b${back ? ':back' : ''}';
 
-/// What [parts] were chosen as (to show them, and change them as chosen): its scope, its first and last surah or juz,
-/// and whether a juz goes back from its last surah; null: none of these. As [chosen] says (scopeText) when it gives
-/// these parts; else found from them (a plan made before it was kept: "Al-Mulk to An-Nas" reads as juzs 29 to 30).
-({Scope scope, int a, int b, bool back})? scopeOf(QuranIndex index, List<Part> parts, {String? chosen}) {
+/// What [parts] were chosen as (to show them, and change them as chosen): its scope, its first and last surah, juz or
+/// page, and whether a juz goes back from its last surah; null: none of these. As [chosen] says (scopeText) when it
+/// gives these parts (pages: of [pages], the plan's Mushaf's, or the text's own); else found from them (a plan made
+/// before it was kept: "Al-Mulk to An-Nas" reads as juzs 29 to 30).
+({Scope scope, int a, int b, bool back})? scopeOf(QuranIndex index, List<Part> parts, {String? chosen, PageMap? pages}) {
   if (parts.isEmpty) return null;
   bool same(List<Part> x) {
     if (x.length != parts.length) return false;
@@ -132,6 +182,8 @@ String scopeText(Scope scope, int a, int b, {bool back = false}) => '${scope.nam
       Scope.juz => same(juzParts(index, ka, ka, back: back)),
       Scope.surahs => kb <= index.surahCount && same(surahParts(index, ka, kb)),
       Scope.juzs => same(juzParts(index, ka, kb)),
+      Scope.pages => {pages, index.fontPages, index.pages}
+          .any((map) => map != null && same(pageParts(index, pagesOf(index, map), ka, kb))),
     };
     if (fits) return (scope: kept, a: ka, b: kb, back: back);
   }
@@ -164,7 +216,9 @@ class Plan {
   final String? deadline; // a challenge: the day it must be done by
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
   final Map<int, (int, String)> reviews; // lesson -> (the next review's stage in reviewDays, its day)
-  final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each
+  final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each;
+  // a plan by pages: all its lessons, as the pages fell when it was made or changed (an older app shows the same ones)
+  final int pages; // pages a lesson (0: [perDay] ayahs)
   String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text) or 'maarifah' (page images)
   final String? chosen; // the reader's own: what they chose (scopeText), else found from its parts (scopeOf)
   int listened = 0, repeated = 0; // the current lesson's steps so far
@@ -188,6 +242,7 @@ class Plan {
     Map<int, (String, int)>? done,
     Map<int, (int, String)>? reviews,
     this.kept = const [],
+    this.pages = 0,
     this.mushaf = 'font',
     this.ayahRepeats = 1,
     this.chosen,
@@ -231,6 +286,7 @@ class Plan {
         'done': {for (final e in done.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2]},
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
+        if (pages > 0) 'pages': pages,
         'mushaf': mushaf,
         'ayahRepeats': ayahRepeats,
         if (chosen != null) 'chosen': chosen,
@@ -256,6 +312,7 @@ class Plan {
           for (final e in (j['reviews'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as String)
         },
         kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
+        pages: j['pages'] as int? ?? 0,
         mushaf: j['mushaf'] as String? ?? 'font',
         ayahRepeats: j['ayahRepeats'] as int? ?? 1,
         chosen: j['chosen'] as String?,
@@ -395,11 +452,14 @@ class Plans extends ChangeNotifier {
 
   String _name(String uid) => '${safeName(uid)}.json';
 
-  /// A new plan (signed in only).
+  /// A new plan (signed in only): [perDay] ayahs a lesson, or [pages] pages ([pageOf]: the page an ayah starts on, in
+  /// the plan's Mushaf), or all its ayahs in [days].
   Future<Plan?> add({
     required String preset,
     required List<Part> parts,
     required int perDay,
+    int pages = 0,
+    int Function(int sura, int ayah)? pageOf,
     required String reciter,
     int listens = 3,
     int repeats = 10,
@@ -413,6 +473,7 @@ class Plans extends ChangeNotifier {
     await _loading;
     final today = dayOf(now ?? DateTime.now());
     final ayahs = parts.fold(0, (n, p) => n + p.ayahs);
+    final byPages = days == null && pages > 0 && pageOf != null;
     final r = Random.secure();
     final p = Plan(
       id: [for (var i = 0; i < 8; i++) r.nextInt(256).toRadixString(16).padLeft(2, '0')].join(),
@@ -424,6 +485,8 @@ class Plans extends ChangeNotifier {
       repeats: repeats,
       started: today,
       deadline: days != null ? addDays(today, days - 1) : null,
+      kept: byPages ? pageLessons(parts, pages, pageOf) : const [],
+      pages: byPages ? pages : 0,
       mushaf: mushaf,
       ayahRepeats: max(1, ayahRepeats),
       chosen: chosen,
@@ -435,13 +498,16 @@ class Plans extends ChangeNotifier {
 
   static int _now() => DateTime.now().millisecondsSinceEpoch;
 
-  /// Plan [p] changed: how many times to listen and repeat, its pace ([perDay] ayahs a lesson, or the ayahs left in
-  /// [days] from today), its ayahs ([parts]) while no lesson is done, and its Mushaf. The lessons done (up to the
-  /// last) stay as they were, with their reviews; the new pace counts from the next lesson.
+  /// Plan [p] changed: how many times to listen and repeat, its pace ([perDay] ayahs a lesson, [pages] pages a lesson
+  /// ([pageOf]: the page an ayah starts on, in its Mushaf), or the ayahs left in [days] from today), its ayahs
+  /// ([parts]) while no lesson is done, and its Mushaf. The lessons done (up to the last) stay as they were, with their
+  /// reviews; the new pace counts from the next lesson.
   Future<Plan?> edit(
     Plan p, {
     List<Part>? parts,
     required int perDay,
+    int pages = 0,
+    int Function(int sura, int ayah)? pageOf,
     int? days,
     required int listens,
     required int repeats,
@@ -457,7 +523,11 @@ class Plans extends ChangeNotifier {
     final kept = [for (final l in p.lessons.take(learned)) Part(l.sura, l.from, l.to)];
     final changed = learned == 0 && parts != null && parts.isNotEmpty;
     final all = changed ? parts : p.parts;
-    final left = all.fold<int>(0, (n, x) => n + x.ayahs) - kept.fold<int>(0, (n, k) => n + k.ayahs);
+    final keptAyahs = kept.fold<int>(0, (n, k) => n + k.ayahs);
+    final left = all.fold<int>(0, (n, x) => n + x.ayahs) - keptAyahs;
+    // by pages: the lessons left as the pages fall, kept with the ones done
+    final byPages = days == null && pages > 0 && pageOf != null;
+    if (byPages) kept.addAll(pageLessons(after(all, keptAyahs), pages, pageOf));
     final q = Plan(
       id: p.id,
       preset: p.preset,
@@ -471,6 +541,7 @@ class Plans extends ChangeNotifier {
       done: p.done,
       reviews: p.reviews,
       kept: kept,
+      pages: byPages ? pages : 0,
       mushaf: mushaf ?? p.mushaf,
       chosen: changed ? chosen : p.chosen,
       ayahRepeats: max(1, ayahRepeats ?? p.ayahRepeats),

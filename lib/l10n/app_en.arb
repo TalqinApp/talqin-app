@@ -404,7 +404,7 @@
   "planReadyHelp": "Plans made for you, started with one tap.",
   "planReadyOpen": "Browse the ready plans",
   "planReadyList": "Juz Amma, Al-Mulk in a week, Al-Kahf in a month, and more.",
-  "planOwnHelp": "Pick a surah, a juz or more, and how many ayahs a day or when to finish.",
+  "planOwnHelp": "Pick a surah, a juz or more, or pages, and how many ayahs or pages a day, or when to finish.",
   "planReadyStarted": "Started · {percent}%",
   "@planReadyStarted": {
     "placeholders": {
@@ -800,5 +800,12 @@
   "reciterDownloadBusy": "Another reciter is downloading now: wait for it to finish.",
   "reciterNotForDownload": "This reciter's recitations can't be downloaded now.",
   "reciterDelete": "Delete this reciter's audio from your phone",
-  "reciterDeleteBody": "All of this reciter's ayahs on your phone are deleted, downloaded or heard; they download again when you listen."
+  "reciterDeleteBody": "All of this reciter's ayahs on your phone are deleted, downloaded or heard; they download again when you listen.",
+  "planScopePages": "Pages",
+  "planFromPage": "From page",
+  "planToPage": "To page",
+  "planPageRange": "From page {from} to page {to}",
+  "planByPages": "Pages a day",
+  "planPagesLabel": "Pages a day",
+  "planPagesHelp": "A lesson stays within its surah: when a surah ends mid-page, the next surah starts a new lesson."
 }

@@ -2381,7 +2381,7 @@ abstract class AppLocalizations {
   /// No description provided for @planOwnHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اختر سورة أو جزءًا أو أكثر، وكم آية في اليوم أو متى تتمّها.'**
+  /// **'اختر سورة أو جزءًا أو أكثر أو صفحات، وكم آية أو صفحة في اليوم، أو متى تتمّها.'**
   String get planOwnHelp;
 
   /// No description provided for @planReadyStarted.
@@ -4717,6 +4717,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.'**
   String get reciterDeleteBody;
+
+  /// No description provided for @planScopePages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات'**
+  String get planScopePages;
+
+  /// No description provided for @planFromPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الصفحة'**
+  String get planFromPage;
+
+  /// No description provided for @planToPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الصفحة'**
+  String get planToPage;
+
+  /// No description provided for @planPageRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الصفحة {from} إلى الصفحة {to}'**
+  String planPageRange(int from, int to);
+
+  /// No description provided for @planByPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات كل يوم'**
+  String get planByPages;
+
+  /// No description provided for @planPagesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات كل يوم'**
+  String get planPagesLabel;
+
+  /// No description provided for @planPagesHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرس لا يتجاوز سورته: إن انتهت السورة في وسط الصفحة بدأت السورة التالية درسًا جديدًا.'**
+  String get planPagesHelp;
 }
 
 class _AppLocalizationsDelegate

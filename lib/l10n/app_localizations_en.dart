@@ -1433,7 +1433,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planOwnHelp =>
-      'Pick a surah, a juz or more, and how many ayahs a day or when to finish.';
+      'Pick a surah, a juz or more, or pages, and how many ayahs or pages a day, or when to finish.';
 
   @override
   String planReadyStarted(int percent) {
@@ -2841,4 +2841,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reciterDeleteBody =>
       'All of this reciter\'s ayahs on your phone are deleted, downloaded or heard; they download again when you listen.';
+
+  @override
+  String get planScopePages => 'Pages';
+
+  @override
+  String get planFromPage => 'From page';
+
+  @override
+  String get planToPage => 'To page';
+
+  @override
+  String planPageRange(int from, int to) {
+    return 'From page $from to page $to';
+  }
+
+  @override
+  String get planByPages => 'Pages a day';
+
+  @override
+  String get planPagesLabel => 'Pages a day';
+
+  @override
+  String get planPagesHelp =>
+      'A lesson stays within its surah: when a surah ends mid-page, the next surah starts a new lesson.';
 }

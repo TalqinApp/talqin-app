@@ -1468,7 +1468,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planOwnHelp =>
-      'اختر سورة أو جزءًا أو أكثر، وكم آية في اليوم أو متى تتمّها.';
+      'اختر سورة أو جزءًا أو أكثر أو صفحات، وكم آية أو صفحة في اليوم، أو متى تتمّها.';
 
   @override
   String planReadyStarted(int percent) {
@@ -2864,4 +2864,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reciterDeleteBody =>
       'تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.';
+
+  @override
+  String get planScopePages => 'صفحات';
+
+  @override
+  String get planFromPage => 'من الصفحة';
+
+  @override
+  String get planToPage => 'إلى الصفحة';
+
+  @override
+  String planPageRange(int from, int to) {
+    return 'من الصفحة $from إلى الصفحة $to';
+  }
+
+  @override
+  String get planByPages => 'صفحات كل يوم';
+
+  @override
+  String get planPagesLabel => 'صفحات كل يوم';
+
+  @override
+  String get planPagesHelp =>
+      'الدرس لا يتجاوز سورته: إن انتهت السورة في وسط الصفحة بدأت السورة التالية درسًا جديدًا.';
 }

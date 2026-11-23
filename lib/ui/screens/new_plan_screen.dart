@@ -1,7 +1,7 @@
 // A new memorization plan: the practice on top, folded (how many times to listen and to repeat in each lesson), the
 // Mushaf its lessons are learned in (when the page images are offered: Dar Al-Maarifah first), the reader's own plan (a
-// surah and its ayahs, a juz, or surahs or juzs from one to another; so many a day, never more than the ayahs chosen,
-// or done by a day: a challenge), and the ready plans folded at the bottom (a tap starts one: ready_plans_screen.dart);
+// surah and its ayahs, a juz, surahs or juzs from one to another, or pages from one to another; so many ayahs a day,
+// never more than the ayahs chosen, so many pages a day (in the plan's Mushaf's pages), or done by a day: a challenge), and the ready plans folded at the bottom (a tap starts one: ready_plans_screen.dart);
 // its button stays at the bottom. The reciter is chosen in the lesson itself. The same page changes a plan
 // ([NewPlanScreen.planId]): its Mushaf, its practice and its pace (from the next lesson), and what the reader's own
 // plan learns while no lesson of it is done. The numbers can be typed too.
@@ -22,6 +22,9 @@ import '../widgets/common.dart';
 import 'plans_screen.dart' show planTitle, showHowPlansWork;
 import 'ready_plans_screen.dart';
 
+/// How a plan's lessons are measured: ayahs a lesson, pages a lesson, or all done by a day (a challenge).
+enum _Pace { ayahs, pages, days }
+
 class NewPlanScreen extends StatefulWidget {
   final String? planId; // a plan to change (else a new one)
   const NewPlanScreen({super.key, this.planId});
@@ -38,18 +41,23 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   Scope _scope = Scope.surah;
   int _sura = 67;
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
-  int _juz = 30, _fromSura = 67, _toSura = 114, _fromJuz = 1, _toJuz = 3;
+  int _juz = 30, _fromSura = 67, _toSura = 114, _fromJuz = 1, _toJuz = 3, _fromPage = 1, _toPage = 20;
   bool _juzBack = false;
   late final QuranIndex _index = context.talqin.library.index!;
   late final List<int> _juzFirsts = juzFirstSurahs(_index); // each juz's first surah, beside its number
-  bool _byDays = false;
-  int _perDay = 5, _days = 7;
+  _Pace _pace = _Pace.ayahs;
+  int _perDay = 5, _days = 7, _pagesPerDay = 1;
+  WordBoxes? _boxes; // the page-image Mushaf's, once read: its pages
   // its lessons' Mushaf: Dar Al-Maarifah's page images when they are offered, else the King Fahd text
   late String _mushaf = _plan?.mushaf ?? (maarifahOn ? MushafKind.maarifah.name : MushafKind.font.name);
 
   @override
   void initState() {
     super.initState();
+    // the page-image Mushaf's pages (its pages differ from the text's on a few ayat): pages are counted in the plan's
+    context.talqin.mushafs.loadBoxes().then((b) {
+      if (mounted && b != null) setState(() => _boxes = b);
+    });
     final p = _plan;
     if (p == null) return;
     // as the plan is now: its pace, a challenge's days left (today too)
@@ -72,16 +80,28 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
         case Scope.juzs:
           _fromJuz = scope.a;
           _toJuz = scope.b;
+        case Scope.pages:
+          _fromPage = scope.a;
+          _toPage = scope.b;
       }
     }
     _perDay = p.perDay;
-    _byDays = p.deadline != null;
+    _pace = p.deadline != null ? _Pace.days : (p.pages > 0 ? _Pace.pages : _Pace.ayahs);
+    if (p.pages > 0) _pagesPerDay = p.pages;
     if (p.deadline != null) {
       _days = max(1, dateOf(p.deadline!).difference(dateOf(dayOf(DateTime.now()))).inDays + 1);
     }
   }
 
   int _count(int sura) => context.talqin.library.index!.ayahCount(sura);
+
+  /// The pages of the Mushaf the plan is learned in (the text's own until the page images' are read).
+  PageMap get _pageMap =>
+      _mushaf == MushafKind.maarifah.name && _boxes != null ? _boxes!.pages : _index.fontPages;
+  int Function(int sura, int ayah) get _pageOf => pagesOf(_index, _pageMap);
+
+  /// The surah a page begins with (beside its number).
+  String _pageSurah(int page) => context.surahName(_index.q.sura[_pageMap.pageFirst[page - 1]]);
 
   /// What it learns can be chosen: a new plan, or the reader's own (as it was chosen) with no lesson done yet.
   bool get _free {
@@ -95,6 +115,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
         Scope.juz => juzParts(_index, _juz, _juz, back: _juzBack),
         Scope.surahs => surahParts(_index, _fromSura, _toSura),
         Scope.juzs => juzParts(_index, _fromJuz, _toJuz),
+        Scope.pages => pageParts(_index, _pageOf, _fromPage, _toPage),
       };
 
   /// What was chosen, as the plan keeps it (to show it and change it as chosen).
@@ -103,6 +124,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
         Scope.juz => scopeText(Scope.juz, _juz, _juz, back: _juzBack),
         Scope.surahs => scopeText(Scope.surahs, _fromSura, _toSura),
         Scope.juzs => scopeText(Scope.juzs, _fromJuz, _toJuz),
+        Scope.pages => scopeText(Scope.pages, _fromPage, _toPage),
       };
 
   /// Ayahs to learn (chosen, or left after the lessons kept): a lesson cannot have more.
@@ -112,13 +134,22 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     return max(1, p!.ayahs - [for (final l in p.lessons.take(p.through)) l.ayahs].fold(0, (a, b) => a + b));
   }
 
+  /// Pages to learn (chosen, or left after the lessons kept): a lesson cannot have more.
+  int get _chosenPages {
+    final p = _plan;
+    final parts = _free ? _parts : after(p!.parts, [for (final l in p.lessons.take(p.through)) l.ayahs].fold(0, (a, b) => a + b));
+    return max(1, pageCountOf(parts, _pageOf));
+  }
+
   Future<void> _save() async {
     await context.talqin.plans.edit(
       _plan!,
       parts: _free ? _parts : null,
       chosen: _free ? _chosenText : null,
       perDay: min(_perDay, _chosen),
-      days: _byDays ? _days : null,
+      pages: _pace == _Pace.pages ? min(_pagesPerDay, _chosenPages) : 0,
+      pageOf: _pageOf,
+      days: _pace == _Pace.days ? _days : null,
       listens: _listens,
       repeats: _repeats,
       mushaf: _mushaf,
@@ -134,7 +165,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       parts: _parts,
       chosen: _chosenText,
       perDay: min(_perDay, _chosen),
-      days: _byDays ? _days : null,
+      pages: _pace == _Pace.pages ? min(_pagesPerDay, _chosenPages) : 0,
+      pageOf: _pageOf,
+      days: _pace == _Pace.days ? _days : null,
       reciter: s.settings.reciter,
       listens: _listens,
       repeats: _repeats,
@@ -146,10 +179,11 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
 
   void _setAyahs(RangeValues v) => _choose(() => _ayahs = v);
 
-  /// Another choice of what to learn: no more ayahs a day than it has.
+  /// Another choice of what to learn: no more ayahs (or pages) a day than it has.
   void _choose(VoidCallback change) => setState(() {
         change();
         _perDay = min(_perDay, _chosen);
+        _pagesPerDay = min(_pagesPerDay, _chosenPages);
       });
 
   /// A juz to choose: its number and its first surah.
@@ -280,6 +314,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                               (Scope.juz, t.planScopeJuz),
                               (Scope.surahs, t.planScopeSurahs),
                               (Scope.juzs, t.planScopeJuzs),
+                              (Scope.pages, t.planScopePages),
                             ])
                               ButtonSegment(
                                 value: scope,
@@ -341,35 +376,81 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                               const SizedBox(height: 12),
                               _juzField(t.planToJuz, _toJuz, (v) => _toJuz = v),
                             ],
+                          // from a later page to an earlier: going back, as the juzs
+                          Scope.pages => [
+                              _Count(
+                                  key: const ValueKey('fromPage'),
+                                  label: '${t.planFromPage} · ${_pageSurah(_fromPage)}',
+                                  value: _fromPage,
+                                  min: 1,
+                                  max: _pageMap.pageCount,
+                                  onChanged: (v) => _choose(() => _fromPage = v)),
+                              _Count(
+                                  key: const ValueKey('toPage'),
+                                  label: '${t.planToPage} · ${_pageSurah(_toPage)}',
+                                  value: _toPage,
+                                  min: 1,
+                                  max: _pageMap.pageCount,
+                                  onChanged: (v) => _choose(() => _toPage = v)),
+                            ],
                         },
                         // how many ayahs that is (a surah's: its range above)
                         if (_scope != Scope.surah)
                           Padding(
                             padding: const EdgeInsets.only(top: 10, bottom: 6),
-                            child: Text(t.ayahCount(_chosen),
+                            child: Text(
+                                [t.ayahCount(_chosen), if (_scope == Scope.pages) t.mushafPages(_chosenPages)].join(' · '),
                                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                           ),
                       ],
                       const SizedBox(height: 4),
-                      SegmentedButton<bool>(
+                      SegmentedButton<_Pace>(
                         showSelectedIcon: false,
+                        style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
                         segments: [
-                          ButtonSegment(value: false, label: Text(t.planByAyahs)),
-                          ButtonSegment(value: true, label: Text(t.planByDays)),
+                          for (final (pace, label) in [
+                            (_Pace.ayahs, t.planByAyahs),
+                            (_Pace.pages, t.planByPages),
+                            (_Pace.days, t.planByDays),
+                          ])
+                            ButtonSegment(
+                              value: pace,
+                              label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false)),
+                            ),
                         ],
-                        selected: {_byDays},
-                        onSelectionChanged: (v) => setState(() => _byDays = v.first),
+                        selected: {_pace},
+                        onSelectionChanged: (v) => setState(() => _pace = v.first),
                       ),
                       const SizedBox(height: 6),
-                      _byDays
-                          ? _Count(label: t.planDaysLabel, value: _days, min: 1, max: 365, onChanged: (v) => setState(() => _days = v))
-                          // no more ayahs a day than the ayahs chosen
-                          : _Count(
-                              label: t.planAyahsLabel,
-                              value: min(_perDay, _chosen),
-                              min: 1,
-                              max: min(30, _chosen),
-                              onChanged: (v) => setState(() => _perDay = v)),
+                      ...switch (_pace) {
+                        _Pace.days => [
+                            _Count(
+                                label: t.planDaysLabel,
+                                value: _days,
+                                min: 1,
+                                max: 365,
+                                onChanged: (v) => setState(() => _days = v)),
+                          ],
+                        // no more pages a day than the pages chosen; a lesson stays in its surah
+                        _Pace.pages => [
+                            _Count(
+                                label: t.planPagesLabel,
+                                value: min(_pagesPerDay, _chosenPages),
+                                min: 1,
+                                max: min(20, _chosenPages),
+                                onChanged: (v) => setState(() => _pagesPerDay = v)),
+                            Text(t.planPagesHelp, style: TextStyle(fontSize: 12, color: c.soft, height: 1.5)),
+                          ],
+                        // no more ayahs a day than the ayahs chosen
+                        _Pace.ayahs => [
+                            _Count(
+                                label: t.planAyahsLabel,
+                                value: min(_perDay, _chosen),
+                                min: 1,
+                                max: min(30, _chosen),
+                                onChanged: (v) => setState(() => _perDay = v)),
+                          ],
+                      },
                     ]),
                   ),
                   // the ready plans, folded at the bottom: a tap starts one
