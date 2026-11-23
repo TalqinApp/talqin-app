@@ -291,6 +291,18 @@ class _ReciterDownloadScreenState extends State<ReciterDownloadScreen> {
                             const SizedBox(height: 10),
                             LinearProgressIndicator(value: job!.share, borderRadius: BorderRadius.circular(9)),
                           ],
+                          // its audio on the phone: deleted here
+                          if (_bytes > 0 && job == null)
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                onPressed: _delete,
+                                style: TextButton.styleFrom(
+                                    foregroundColor: c.dangerText, padding: const EdgeInsets.symmetric(horizontal: 4)),
+                                icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                                label: Text(t.reciterDelete),
+                              ),
+                            ),
                         ]),
                       ),
                       if (other) ...[
@@ -336,18 +348,7 @@ class _ReciterDownloadScreenState extends State<ReciterDownloadScreen> {
                         ),
                       ),
                     ),
-                  if (_bytes > 0 && job == null)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                        child: TextButton.icon(
-                          onPressed: _delete,
-                          style: TextButton.styleFrom(foregroundColor: c.dangerText),
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          label: Text(t.reciterDelete),
-                        ),
-                      ),
-                    ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
                 ]),
               ),
               if (_chosen.isNotEmpty && job == null)

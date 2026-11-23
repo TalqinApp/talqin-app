@@ -3494,18 +3494,6 @@ abstract class AppLocalizations {
   /// **'{pages} صفحة'**
   String mushafPages(int pages);
 
-  /// No description provided for @settingAskNew.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنبيه قبل تلاوة جديدة'**
-  String get settingAskNew;
-
-  /// No description provided for @settingAskNewHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'قبل أن تمسح التلاوة الجديدة نتيجة التلاوة السابقة'**
-  String get settingAskNewHelp;
-
   /// No description provided for @settingListening.
   ///
   /// In ar, this message translates to:

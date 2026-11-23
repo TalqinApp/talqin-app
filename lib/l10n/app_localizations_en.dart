@@ -2135,13 +2135,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingAskNew => 'Alert before a new recitation';
-
-  @override
-  String get settingAskNewHelp =>
-      'Before a new recitation clears the last one\'s result';
-
-  @override
   String get settingListening => 'Listening';
 
   @override

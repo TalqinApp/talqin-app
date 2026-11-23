@@ -597,8 +597,6 @@
   "mushafWarsh": "Warsh from Nafi'",
   "mushafFont": "Using the King Fahd Complex's Warsh Mushaf font",
   "mushafPages": "{pages} pages",
-  "settingAskNew": "Alert before a new recitation",
-  "settingAskNewHelp": "Before a new recitation clears the last one's result",
   "settingListening": "Listening",
   "settingSpeed": "Reading speed",
   "sectionQuranLook": "The Quran's look",

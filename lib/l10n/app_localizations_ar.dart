@@ -2165,13 +2165,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingAskNew => 'تنبيه قبل تلاوة جديدة';
-
-  @override
-  String get settingAskNewHelp =>
-      'قبل أن تمسح التلاوة الجديدة نتيجة التلاوة السابقة';
-
-  @override
   String get settingListening => 'الاستماع';
 
   @override

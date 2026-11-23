@@ -165,13 +165,6 @@ class _Reciting extends StatelessWidget {
             if (v) buzz(Buzz.medium); // to feel it is on
           },
         ),
-      SwitchRow(
-        icon: Icons.restart_alt_rounded,
-        title: t.settingAskNew,
-        subtitle: t.settingAskNewHelp,
-        value: s.askBeforeNew,
-        onChanged: (v) => s.askBeforeNew = v,
-      ),
       SettingRow(
         icon: Icons.headphones_rounded,
         title: t.settingListening,
