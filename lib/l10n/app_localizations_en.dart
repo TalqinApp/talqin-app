@@ -16,7 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeadline => 'Recite, and Talqin follows you word by word';
 
   @override
-  String get homeChoose => 'What would you like to do?';
+  String get homeChoose => 'Browse options';
 
   @override
   String get continueTitle => 'Continue where you stopped';
@@ -28,13 +28,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAction => 'Continue';
 
   @override
-  String get tileSurahTitle => 'A surah or page';
+  String get tileSurahTitle => 'Index';
 
   @override
-  String get tileSurahHelp => 'Choose where to start';
+  String get tileSurahHelp => 'Choose surahs and pages.';
 
   @override
-  String get tileFindHelp => 'Recite, and we find where it is';
+  String get tileFindHelp => 'Recite an ayah, and it will be found';
 
   @override
   String get tileMistakesHelp => 'Finds your recitation mistakes';
@@ -80,7 +80,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disclaimer =>
-      'This app uses AI and is still in its first versions, so it can be wrong. It is only a help: do not rely on it 100% or use it instead of a skilled, licensed teacher.';
+      'Mistake detection uses AI and is still in its early stages, so it may make mistakes. It is a tool to help you, but it does not replace learning from a qualified Quran teacher.';
 
   @override
   String get disclaimerTapWord =>
@@ -107,7 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceError => 'Could not get ready';
 
   @override
-  String get startTitle => 'Where do you start?';
+  String get startTitle => 'Search for a surah';
 
   @override
   String get startAuto => 'Found from your recitation';
@@ -207,8 +207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notPlacedYet => 'Your place is not found yet, keep reciting…';
 
   @override
-  String get startToShowText =>
-      'Tap the microphone and start reciting: the text shows here.';
+  String get startToShowText => 'Tap the microphone and start reciting.';
 
   @override
   String get hideText => 'Hide the text';
@@ -232,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countMissing => 'Missed';
 
   @override
-  String get countUnsure => 'Unsure';
+  String get countUnsure => 'Not sure';
 
   @override
   String get countExtra => 'Extra';
@@ -242,8 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a word to hear how you said it, a coloured one to see the mistake';
 
   @override
-  String get followTapHint =>
-      'Hold a word to listen to its ayah or start from it';
+  String get followTapHint => 'Long-press a word to view verse options.';
 
   @override
   String get stopTitle => 'Stop reciting?';
@@ -307,7 +305,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpTashkeel =>
-      'The letters are right, but a vowel, a shadda or a natural madd came out differently.';
+      'The letters are correct, but the diacritics are incorrect.';
 
   @override
   String get helpLetter =>
@@ -327,7 +325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expected => 'Correct';
 
   @override
-  String get heardFromYou => 'What you said';
+  String get heardFromYou => 'What the app heard';
 
   @override
   String get correctWays => 'Correct ways to say this word';
@@ -528,8 +526,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mistakesOffHint => 'Mistake detection off: Follow only';
 
   @override
-  String get memorizeTapHint =>
-      'Press the mic and recite: mistakes show in colour';
+  String get memorizeTapHint => 'Press the mic and recite';
 
   @override
   String get peekHint => 'Hold a hidden word to see it';
@@ -1018,8 +1015,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planStart => 'Start a memorization plan';
 
   @override
-  String get planStartHelp =>
-      'Listen to the reciter, then repeat, then recite from memory';
+  String get planStartHelp => 'Listen, repeat, then recite';
 
   @override
   String get planNew => 'New plan';
@@ -1318,7 +1314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkDelete => 'Delete';
 
   @override
-  String get aiNoteTitle => 'Please note';
+  String get aiNoteTitle => 'Alert';
 
   @override
   String get aiNoteDontShow => 'Don\'t show this again';
@@ -1481,8 +1477,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactSubtitle => 'A question, a problem or an idea';
 
   @override
-  String get contactHelp =>
-      'Write to us with a question, a problem you ran into, or an idea. We answer by email.';
+  String get contactHelp => 'Feel free to contact us.';
 
   @override
   String get contactQuestion => 'Question';
@@ -1700,7 +1695,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockedSee => 'See the plans';
 
   @override
-  String get lockedVoice => 'Hearing your own voice comes with Medium';
+  String get lockedVoice => 'Hearing your recitation comes with Medium plan';
 
   @override
   String get notNow => 'Not now';
@@ -2015,7 +2010,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introBody =>
-      'It follows you as you recite, finds your mistakes after each pause, and helps you keep your wird and your memorization.';
+      'It follows you as you recite, finds your mistakes, and helps you keep your wird and your memorization.';
 
   @override
   String get introFollow => 'Follows you';
@@ -2037,14 +2032,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Well done! That is how Talqin follows you through the whole Mushaf.';
 
   @override
-  String get demoFollowTitle => 'Talqin follows your recitation';
+  String get demoFollowTitle => 'Recitation Tracking Feature';
 
   @override
   String get demoFollowBody =>
-      'Recite from memory or from the Mushaf, and Talqin follows you word by word. Try it now!';
+      'Recite, and Talqin follows you word by word. Try it now!';
 
   @override
-  String get demoCantRecite => 'I can\'t recite aloud right now';
+  String get demoCantRecite => 'Skip';
 
   @override
   String get demoChecking => 'Checking your recitation';
@@ -2063,7 +2058,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoMistakesBody =>
-      'Recite an ayah or a passage: when you pause, Talqin checks what you said, then colours the words you got wrong: a changed letter or vowel, a word left out or added. Mistake detection comes with the plans.';
+      'Recite, and let Talqin catch your mistakes one by one.';
 
   @override
   String get demoTajweedSoon =>
@@ -2098,18 +2093,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoWirdBody =>
-      'A daily wird with a reminder, memorization plans that bring your reviews back on time, and statistics and streaks that keep you going.';
+      'Set your daily reading goal and get reminders. Organize your memorization and revision, and track your progress as you continue your journey with the Quran.';
 
   @override
   String get demoWirdNote =>
-      'Everything you recite counts in your statistics by itself.';
+      'Every recitation is automatically added to your stats.';
 
   @override
   String get signUpTitle => 'Create your free account';
 
   @override
   String get signUpBody =>
-      'Your account keeps your wird, your plans, your statistics and your progress, on all your devices.';
+      'Your account keeps your goals, plans, stats, and progress synced across all your devices.';
 
   @override
   String get signUpWithout => 'Continue without an account';
@@ -2127,8 +2122,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafTitle => 'Mushaf settings';
 
   @override
-  String get mushafBody =>
-      'Choose the text size that is easy on your eyes while you recite.';
+  String get mushafBody => 'Choose the font size that suits you.';
 
   @override
   String get mushafStart => 'Start now';
@@ -2137,7 +2131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafWarsh => 'Warsh from Nafi\'';
 
   @override
-  String get mushafFont => 'In the King Fahd Complex\'s Warsh Mushaf font';
+  String get mushafFont => 'Using the King Fahd Complex\'s Warsh Mushaf font';
 
   @override
   String mushafPages(int pages) {
@@ -2145,7 +2139,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingAskNew => 'Ask before a new recitation';
+  String get settingAskNew => 'Alert before a new recitation';
 
   @override
   String get settingAskNewHelp =>
@@ -2170,7 +2164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingRemindHelp => 'A daily reminder of your wird';
 
   @override
-  String get settingRemindSignIn => 'Sign in to set your wird reminder';
+  String get settingRemindSignIn => 'Sign in to set your daily wird reminder';
 
   @override
   String get sectionDownloads => 'Downloads';
@@ -2275,8 +2269,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Warsh \'an Nafi\' is the riwayah of most of North and West Africa, recited by millions of Muslims every day. Yet it has had little attention in modern tools, and little audio data exists for it.';
 
   @override
-  String get aboutWhy2 =>
-      'So we started where the need was, to help fill this gap.';
+  String get aboutWhy2 => 'That’s why we started working to bridge this gap.';
 
   @override
   String get aboutSupportTitle => 'Support Talqin';
@@ -2320,7 +2313,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shareIsOn => 'On: thank you';
+  String get shareIsOn => 'Enabled. May Allah reward you';
 
   @override
   String get shareIsOff => 'Off';
@@ -2346,11 +2339,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareThanks => 'Thank you! Your recitations help Talqin improve.';
 
   @override
-  String get demoHideTitle => 'Recite from memory';
+  String get demoHideTitle => 'Word Hiding Feature';
 
   @override
   String get demoHideBody =>
-      'Hide the text with the “Hide” button and recite from memory: each word shows as you say it, so you know where you are without seeing what comes next.';
+      'Hide the text by tapping the “Hide” button, then start reciting. Each word will appear as you recite it.';
 
   @override
   String get mushafMaarifah => 'Dar Al-Maarifah tajweed Mushaf';
@@ -2566,10 +2559,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planAyahRepeats => 'Each ayah said, while listening';
 
   @override
-  String get wirdPickShort => 'Choose one';
+  String get wirdPickShort => 'Set up your daily wird';
 
   @override
-  String get streakGuestShort => 'Recite every day';
+  String get streakGuestShort => 'Make recitation a daily habit';
 
   @override
   String streakShort(int count) {
@@ -2599,8 +2592,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tafsirInApp => 'in the app';
 
   @override
-  String get tafsirOffline =>
-      'This tafsir downloads the first time you read it, and that could not be done now.';
+  String get tafsirOffline => 'Could not load the tafsir from the internet.';
 
   @override
   String get tafsirUseMuyassar => 'Read al-Muyassar (no internet needed)';

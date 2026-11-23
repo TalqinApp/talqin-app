@@ -9,6 +9,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
@@ -105,6 +106,7 @@ class MushafImages {
   bool _shown = true; // the app on the screen
   int _hidings = 0; // times it left the screen
   Completer<void>? _back; // ...waited for
+  int _quiet = 0; // the quiet download's run (a new one, or [stopQuiet], ends the one before)
 
   /// The app left the screen (another app, the screen turned off).
   void appHidden() {
@@ -288,9 +290,59 @@ class MushafImages {
     }
   }
 
+  /// Every page not on the phone yet, one at a time and quietly (nothing shown, [downloading] stays null): only on
+  /// Wi-Fi or a wired network (a mobile plan is not spent on it), with the app on the screen and [free] (no recitation
+  /// going on, its sound first); else it waits, and goes on by itself. A page that fails three times is left (read, it
+  /// is asked for then). Ended by [stopQuiet] and [stopAll]. Not in a browser (its pages are not kept).
+  /// [wifi], [wait]: the tests' own network and pace.
+  Future<void> fillQuietly(int pages,
+      {required bool Function() free, Future<bool> Function()? wifi, Duration wait = const Duration(seconds: 20)}) async {
+    if (kIsWeb) return;
+    final run = ++_quiet;
+    await _folder();
+    final failed = <int, int>{};
+    for (var p = 1; p <= pages && run == _quiet;) {
+      if (kept(p) != null) {
+        p++;
+        continue;
+      }
+      if (!_shown || !free() || !await (wifi ?? _onWifi)()) {
+        await Future<void>.delayed(wait);
+        continue;
+      }
+      try {
+        await page(p);
+        p++;
+        await Future<void>.delayed(const Duration(milliseconds: 200)); // gently: the app's own requests first
+      } on Object catch (e) {
+        debugPrint('mushaf: quietly, page $p: $e');
+        failed[p] = (failed[p] ?? 0) + 1;
+        if (failed[p]! >= 3) {
+          p++;
+        } else {
+          await Future<void>.delayed(wait * 3);
+        }
+      }
+    }
+    if (run == _quiet) debugPrint('mushaf: quietly, all the pages there');
+  }
+
+  /// The quiet download ended (the reader let the pages go).
+  void stopQuiet() => _quiet++;
+
+  static Future<bool> _onWifi() async {
+    try {
+      final nets = await Connectivity().checkConnectivity();
+      return nets.contains(ConnectivityResult.wifi) || nets.contains(ConnectivityResult.ethernet);
+    } on Object {
+      return false;
+    }
+  }
+
   /// The whole Mushaf's download stopped now: what is going on is cut (the pages already there stay).
   void stopAll() {
     _stop = true;
+    _quiet++;
     _back?.complete(); // a download waiting for the app to come back: stopped too
     _back = null;
     for (final cut in _cuts.toList()) {

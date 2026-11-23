@@ -131,10 +131,10 @@ class _WordSheet extends StatelessWidget {
             const SizedBox(height: 16),
             Row(children: [
               if (popup is WordOf) ...[
-                Expanded(child: SaidBox(label: t.expected, text: exp, good: true)),
+                Expanded(child: SaidBox(label: t.expected, text: exp, good: true, against: got)),
                 const SizedBox(width: 12),
               ],
-              Expanded(child: SaidBox(label: t.heardFromYou, text: got, good: false)),
+              Expanded(child: SaidBox(label: t.heardFromYou, text: got, good: false, against: exp)),
             ]),
           ],
           if ((v?.ways?.length ?? 0) > 1) ...[
@@ -324,10 +324,40 @@ class _ReciterButtonState extends State<_ReciterButton> {
 }
 
 /// What is written (good) or what was heard, in its box: green or red (the word's sheet; the first run's example).
+/// A letter's mark (a vowel, sukun, shadda, madd, small letters of the Mushaf): it goes with the letter before it.
+bool _mark(int c) =>
+    (c >= 0x0610 && c <= 0x061A) || (c >= 0x064B && c <= 0x065F) || c == 0x0670 || (c >= 0x06D6 && c <= 0x06ED) ||
+    (c >= 0x08D3 && c <= 0x08FF);
+
+/// Where [text] differs from [other]: the letters (with their marks) between what both begin with and what both end
+/// with; null when they are the same, or differ almost all through (another word: nothing to point at).
+(int, int)? differsAt(String text, String other) {
+  if (text == other) return null;
+  var a = 0;
+  while (a < text.length && a < other.length && text.codeUnitAt(a) == other.codeUnitAt(a)) {
+    a++;
+  }
+  var z = 0;
+  while (z < text.length - a && z < other.length - a &&
+      text.codeUnitAt(text.length - 1 - z) == other.codeUnitAt(other.length - 1 - z)) {
+    z++;
+  }
+  var b = text.length - z;
+  while (a > 0 && (a == text.length || _mark(text.codeUnitAt(a)))) {
+    a--; // back to the letter the changed mark is on
+  }
+  while (b < text.length && _mark(text.codeUnitAt(b))) {
+    b++; // ...and all its marks
+  }
+  if (b <= a) b = (a + 1).clamp(0, text.length); // a letter left out of the other: the one before it
+  return (b - a) * 3 > text.length * 2 ? null : (a, b);
+}
+
 class SaidBox extends StatelessWidget {
   final String label, text;
   final bool good;
-  const SaidBox({super.key, required this.label, required this.text, required this.good});
+  final String? against; // the other writing: where they differ is drawn strong, the rest faint
+  const SaidBox({super.key, required this.label, required this.text, required this.good, this.against});
 
   @override
   Widget build(BuildContext context) {
@@ -339,11 +369,23 @@ class SaidBox extends StatelessWidget {
       child: Column(children: [
         Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
         const SizedBox(height: 4),
-        // in the Mushaf's font: its marks (and a waqf sign) are drawn, not left as boxes
-        Text(text,
+        // in the Mushaf's font: its marks (and a waqf sign) are drawn, not left as boxes; where the two differ (a
+        // vowel said wrong) strong, the rest faint, so the eye goes to it
+        Builder(builder: (context) {
+          final at = against == null ? null : differsAt(text, against!);
+          final style = TextStyle(fontFamily: quranFont, fontSize: 28, color: fg, height: 1.8);
+          if (at == null) return Text(text, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: style);
+          final faint = style.copyWith(color: fg.withValues(alpha: 0.45));
+          return Text.rich(
+            TextSpan(children: [
+              TextSpan(text: text.substring(0, at.$1), style: faint),
+              TextSpan(text: text.substring(at.$1, at.$2), style: style),
+              TextSpan(text: text.substring(at.$2), style: faint),
+            ]),
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: quranFont, fontSize: 28, color: fg, height: 1.8)),
+          );
+        }),
       ]),
     );
   }

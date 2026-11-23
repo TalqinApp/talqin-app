@@ -186,9 +186,9 @@ class _Sheet extends StatelessWidget {
             textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: c.soft, fontSize: 12.5, height: 1.5)),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: SaidBox(label: t.expected, text: word, good: true)),
+          Expanded(child: SaidBox(label: t.expected, text: word, good: true, against: said)),
           const SizedBox(width: 10),
-          Expanded(child: SaidBox(label: t.heardFromYou, text: said, good: false)),
+          Expanded(child: SaidBox(label: t.heardFromYou, text: said, good: false, against: word)),
         ]),
       ]),
     );

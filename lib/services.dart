@@ -199,8 +199,24 @@ class Services {
     devices.start();
     findUpdate().then((r) => update.value = r); // each time the app opens (not in the browser)
     library.addListener(_prepareEar);
+    ear.addListener(_fillMushaf);
     await library.open();
     _prepareEar();
+  }
+
+  bool _mushafFilling = false;
+
+  /// Once the streaming model is on the phone (downloaded first: following needs it), the page-image Mushaf's pages
+  /// too, quietly and on Wi-Fi only, whatever Mushaf the reader chose: it opens at once if they choose it, and with no
+  /// internet. Not when they let the pages go (the settings), nor in a build without it.
+  void _fillMushaf() {
+    if (_mushafFilling || !maarifahOn || kIsWeb || !settings.mushafQuietly) return;
+    final k = ear.status.kind;
+    final modelDone = const [EarKind.starting, EarKind.ready, EarKind.slow, EarKind.error].contains(k) ||
+        (k == EarKind.off && library.state == LibraryState.ready && library.modelSources.isEmpty);
+    if (!modelDone) return;
+    _mushafFilling = true;
+    mushafs.images.fillQuietly(604, free: () => !recitation.busy && settings.mushafQuietly);
   }
 
   void _prepareEar() {

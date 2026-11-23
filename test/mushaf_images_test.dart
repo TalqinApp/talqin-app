@@ -1,7 +1,8 @@
 // The page images' downloads (mushafs.dart's MushafImages), from a server of the test's own: a page is downloaded once
 // and kept; one that goes quiet is given up (and tried once more), never waited for forever; the whole Mushaf's
 // download stops at once when asked, the page going on cut, and waits while the app is off the screen (going on once
-// it is back) rather than failing.
+// it is back) rather than failing; the quiet download (after the streaming model) gets every page missing, shows
+// nothing, waits off Wi-Fi and while reciting, and ends when the pages are let go.
 import 'dart:async';
 import 'dart:io';
 
@@ -103,5 +104,37 @@ void main() {
     await Future<void>.delayed(const Duration(seconds: 1));
     m.stopAll();
     expect(await all.timeout(const Duration(seconds: 2)), isFalse);
+  });
+
+  test('quietly: every page missing, one at a time, nothing shown; it waits off Wi-Fi and while reciting', () async {
+    final m = images();
+    await m.page(2); // there already: not asked again
+    asked.clear();
+    var wifi = false, free = true;
+    final shown = <int?>[];
+    m.downloading.addListener(() => shown.add(m.downloading.value));
+    final done = m.fillQuietly(5, free: () => free, wifi: () async => wifi, wait: const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(asked, isEmpty, reason: 'mobile data: nothing');
+    wifi = true;
+    free = false;
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(asked, isEmpty, reason: 'a recitation going on: nothing');
+    free = true;
+    await done;
+    expect(asked, ['/v1/page001.webp', '/v1/page003.webp', '/v1/page004.webp', '/v1/page005.webp']);
+    expect([for (var p = 1; p <= 5; p++) m.kept(p) != null], everyElement(isTrue));
+    expect(shown, isEmpty, reason: 'the settings show no download');
+  });
+
+  test('quietly: ended when the reader lets the pages go', () async {
+    final m = images();
+    var wifi = false;
+    final done = m.fillQuietly(5, free: () => true, wifi: () async => wifi, wait: const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    m.stopQuiet();
+    wifi = true;
+    await done.timeout(const Duration(seconds: 2));
+    expect(asked, isEmpty);
   });
 }

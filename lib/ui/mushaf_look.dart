@@ -185,6 +185,7 @@ class _WholeMushafState extends State<_WholeMushaf> {
       ),
     );
     if (go != true || !mounted) return;
+    context.talqin.settings.mushafQuietly = true; // kept from now on (quietly too, as the app does at first)
     try {
       await keepScreenOnWhile(images.downloadAll(604)); // false: stopped
     } on Object catch (e) {
@@ -195,6 +196,8 @@ class _WholeMushafState extends State<_WholeMushaf> {
   }
 
   Future<void> _delete() async {
+    context.talqin.settings.mushafQuietly = false; // let go: not downloaded again quietly
+    images.stopQuiet();
     await images.clear();
     if (mounted) setState(() => _there = images.onPhone());
   }
