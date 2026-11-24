@@ -4703,7 +4703,7 @@ abstract class AppLocalizations {
   /// No description provided for @reciterNotForDownload.
   ///
   /// In ar, this message translates to:
-  /// **'تلاوات هذا القارئ غير متاحة للتنزيل الآن.'**
+  /// **'تعذّر الوصول إلى تلاوات هذا القارئ. تأكّد من اتصالك بالإنترنت.'**
   String get reciterNotForDownload;
 
   /// No description provided for @reciterDelete.

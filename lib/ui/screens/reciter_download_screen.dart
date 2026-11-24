@@ -310,8 +310,20 @@ class _ReciterDownloadScreenState extends State<ReciterDownloadScreen> {
                         Note(kind: NoteKind.info, child: Text(t.reciterDownloadBusy)),
                       ],
                       if (_read && _index == null) ...[
+                        // its list of files could not be had (no internet): once more on a tap
                         const SizedBox(height: 10),
                         Note(kind: NoteKind.warn, child: Text(t.reciterNotForDownload)),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: () {
+                              setState(() => _read = false);
+                              _load();
+                            },
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: Text(t.retry),
+                          ),
+                        ),
                       ],
                       if (can.isNotEmpty && job == null)
                         CheckboxListTile(

@@ -81,7 +81,8 @@ class _FindScreenState extends State<FindScreen> {
   void _onChange() {
     if (!mounted) return;
     final pieces = r.pieces.length, said = r.said.length;
-    final phrase = pieces > _pieces, more = said > _said || !identical(r.candidates, _cands);
+    // a basmala alone (a surah's start) is not a phrase to stop at: the reader goes on with the surah's first ayah
+    final phrase = pieces > _pieces && !_basmalaOnly(), more = said > _said || !identical(r.candidates, _cands);
     if (r.status == Status.mic && more && !phrase) _spoke = true; // the reader speaks (again)
     if (phrase && (_kept == null || _spoke)) {
       // a phrase they said ended: its places kept (a bit of noise after it is not a phrase they said)
@@ -93,7 +94,7 @@ class _FindScreenState extends State<FindScreen> {
     } else if (phrase) {
       // a pause after a phrase: stop soon, the places found are shown
       _pause?.cancel();
-      final best = r.found != null ? 1.0 : r.candidates.fold(0.0, (double b, c) => max(b, c.score));
+      final best = r.found != null ? 1.0 : _heard().fold(0.0, (double b, c) => max(b, c.$2.score));
       _pause = Timer(best >= _sure ? _stopAfter : _stopUnsure, () {
         if (mounted && r.status == Status.mic) r.stop();
       });
@@ -106,6 +107,21 @@ class _FindScreenState extends State<FindScreen> {
     setState(() {});
   }
 
+  /// Candidate [c] is only a basmala: not a place (written the same, it would be shown as An-Naml 30).
+  bool _basmala(Candidate c) {
+    final ayah = context.talqin.library.index!.q.ayah;
+    for (var w = c.w0; w <= c.w1; w++) {
+      if (ayah[w] != 0) return false;
+    }
+    return true;
+  }
+
+  /// The places heard (with their order), without a basmala alone.
+  List<(int, Candidate)> _heard() => [for (final (i, c) in r.candidates.indexed) if (!_basmala(c)) (i, c)];
+
+  /// All that is heard so far is a basmala.
+  bool _basmalaOnly() => r.found == null && r.candidates.isNotEmpty && r.candidates.every(_basmala);
+
   /// The places to show: where the words heard were found (a clear place, else the likely ones near the best, none
   /// heard poorly; unsure, only those as good as the best), the best first and a surah's opening letters before other
   /// words as good, each with every other place written the same, in the Quran's order. And whether it is unsure.
@@ -117,12 +133,13 @@ class _FindScreenState extends State<FindScreen> {
     if (found != null) {
       final heard = [for (final w in r.said) if (w >= found) w];
       bases.add((found, heard.isEmpty ? found : heard.reduce(max)));
-    } else if (r.candidates.isNotEmpty) {
-      final best = r.candidates.map((c) => c.score).reduce(max);
+    } else if (_heard().isNotEmpty) {
+      final heard = _heard();
+      final best = heard.map((e) => e.$2.score).reduce(max);
       unsure = best < _sureScore;
       final near = unsure ? 0.001 : _belowBest;
       final cands = [
-        for (final (i, c) in r.candidates.indexed)
+        for (final (i, c) in heard)
           if (c.score >= _minScore && c.score >= best - near) (i, c),
       ]..sort((a, b) {
           final s = b.$2.score.compareTo(a.$2.score);

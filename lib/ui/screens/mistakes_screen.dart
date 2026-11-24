@@ -235,7 +235,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
                       style: TextStyle(fontFamily: quranFont, fontSize: 24, height: 1.9, color: c.quranText)),
                 ),
                 Text(
-                    '${context.surahName(index.q.sura[w['word'] as int])} ${index.q.ayah[w['word'] as int]} · '
+                    '${_where(context, w['word'] as int)} · '
                     '${t.mistakesTimes(w['count'] as int)}',
                     style: TextStyle(fontSize: 12.5, color: c.soft)),
               ]),
@@ -325,7 +325,7 @@ class _Mistake extends StatelessWidget {
                   textDirection: TextDirection.rtl,
                   style: TextStyle(fontFamily: quranFont, fontSize: 20, height: 1.7, color: c.text)),
               Text(
-                  '${w < index.length ? '${context.surahName(index.q.sura[w])} ${index.q.ayah[w]} · ' : ''}$when',
+                  '${w < index.length ? '${_where(context, w)} · ' : ''}$when',
                   style: TextStyle(fontSize: 12, color: c.soft)),
               // judged wrong, the reader thinks: reported with its clip (the server has it) and what the judge said
               ReportButton(
@@ -365,4 +365,11 @@ class _Mistake extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where word [w] is: its surah and ayah, or its surah's basmala (ayah 0).
+String _where(BuildContext context, int w) {
+  final q = context.talqin.library.index!.q;
+  final sura = context.surahName(q.sura[w]);
+  return q.ayah[w] == 0 ? '$sura · ${AppLocalizations.of(context).basmala}' : '$sura ${q.ayah[w]}';
 }

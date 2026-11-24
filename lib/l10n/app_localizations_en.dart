@@ -2833,7 +2833,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reciterNotForDownload =>
-      'This reciter\'s recitations can\'t be downloaded now.';
+      'Couldn\'t reach this reciter\'s recitations. Check your internet connection.';
 
   @override
   String get reciterDelete => 'Delete this reciter\'s audio from your phone';

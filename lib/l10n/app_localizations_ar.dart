@@ -2856,7 +2856,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reciterNotForDownload =>
-      'تلاوات هذا القارئ غير متاحة للتنزيل الآن.';
+      'تعذّر الوصول إلى تلاوات هذا القارئ. تأكّد من اتصالك بالإنترنت.';
 
   @override
   String get reciterDelete => 'حذف تلاوات هذا القارئ من هاتفك';
