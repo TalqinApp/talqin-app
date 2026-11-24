@@ -4127,7 +4127,7 @@ abstract class AppLocalizations {
   /// No description provided for @howReview.
   ///
   /// In ar, this message translates to:
-  /// **'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، حتى يثبت في حفظك.'**
+  /// **'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، ثم كل شهرين أو ثلاثة ما دمت تحفظه. إن نظرت أثناء المراجعة عاد بعد المدة نفسها، وإن نسيته عاد غدًا.'**
   String get howReview;
 
   /// No description provided for @howPointsTitle.
@@ -4759,6 +4759,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الدرس لا يتجاوز سورته: إن انتهت السورة في وسط الصفحة بدأت السورة التالية درسًا جديدًا.'**
   String get planPagesHelp;
+
+  /// No description provided for @reviewNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{يعود للمراجعة غدًا} =2{يعود للمراجعة بعد يومين} few{يعود للمراجعة بعد {days} أيام} other{يعود للمراجعة بعد {days} يومًا}}'**
+  String reviewNext(int days);
 }
 
 class _AppLocalizationsDelegate

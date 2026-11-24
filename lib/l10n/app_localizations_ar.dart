@@ -2513,7 +2513,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get howReview =>
-      'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، حتى يثبت في حفظك.';
+      'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، ثم كل شهرين أو ثلاثة ما دمت تحفظه. إن نظرت أثناء المراجعة عاد بعد المدة نفسها، وإن نسيته عاد غدًا.';
 
   @override
   String get howPointsTitle => 'اجمع النقاط';
@@ -2888,4 +2888,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get planPagesHelp =>
       'الدرس لا يتجاوز سورته: إن انتهت السورة في وسط الصفحة بدأت السورة التالية درسًا جديدًا.';
+
+  @override
+  String reviewNext(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يعود للمراجعة بعد $days يومًا',
+      few: 'يعود للمراجعة بعد $days أيام',
+      two: 'يعود للمراجعة بعد يومين',
+      one: 'يعود للمراجعة غدًا',
+    );
+    return '$_temp0';
+  }
 }

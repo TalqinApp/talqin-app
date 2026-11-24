@@ -1,7 +1,7 @@
 // The reader's memorization plans: which ayahs, in what order, how many a lesson (ayahs, or pages; or by which day), and each
 // lesson's steps: listen to a reciter, repeat with the text showing (the tracker counts each pass), then recite from
 // memory with the text hidden (each word peeked at costs a star). A lesson done comes back for review after 1, 3, 7,
-// 14 and 30 days. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
+// 14 and 30 days, then every 60 and 90 days for good, sooner when a review needed peeks; at most [reviewsADay] a day. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
 // with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next.
 // For a signed-in reader: kept on the phone for their account, in plans/<uid>.json.
 import 'dart:convert';
@@ -201,8 +201,16 @@ String scopeText(Scope scope, int a, int b, {bool back = false}) => '${scope.nam
   return null;
 }
 
-/// After a lesson, its reviews: so many days after the lesson, then after each review.
-const reviewDays = [1, 3, 7, 14, 30];
+/// After a lesson, its reviews: so many days after the lesson, then after each review; past the last, every
+/// [reviewDays.last] days for good (the Quran is reviewed for life).
+const reviewDays = [1, 3, 7, 14, 30, 60, 90];
+
+/// A lesson recited with no word peeked at (each one peeked at costs a star).
+const fullStars = 3;
+
+/// Reviews asked for in a day, at most, in a plan: the weakest first (fewest stars), then the most overdue; the rest
+/// the next days (missed days do not all fall on one).
+const reviewsADay = 10;
 
 class Plan {
   final String id;
@@ -215,7 +223,10 @@ class Plan {
   final String started; // the day it began
   final String? deadline; // a challenge: the day it must be done by
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
-  final Map<int, (int, String)> reviews; // lesson -> (the next review's stage in reviewDays, its day)
+  final Map<int, (int, String, int)> reviews; // lesson -> (the next review's stage in reviewDays, its day, the
+  // stars of the last time it was recited)
+  String? reviewDay; // the day reviews were last done in this plan, and how many that day ([reviewsADay])
+  int reviewedThatDay = 0;
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each;
   // a plan by pages: all its lessons, as the pages fell when it was made or changed (an older app shows the same ones)
   final int pages; // pages a lesson (0: [perDay] ayahs)
@@ -240,7 +251,7 @@ class Plan {
     required this.started,
     this.deadline,
     Map<int, (String, int)>? done,
-    Map<int, (int, String)>? reviews,
+    Map<int, (int, String, int)>? reviews,
     this.kept = const [],
     this.pages = 0,
     this.mushaf = 'font',
@@ -267,11 +278,17 @@ class Plan {
   /// A lesson was done on [day] already (the day's lesson).
   bool learnedOn(String day) => done.values.any((d) => d.$1 == day);
 
-  /// The lessons to review on [day] (due then or before), the most overdue first.
-  List<Lesson> due(String day) => [
-        for (final e in (reviews.entries.toList()..sort((a, b) => a.value.$2.compareTo(b.value.$2))))
-          if (e.value.$2.compareTo(day) <= 0) lessons[e.key],
-      ];
+  /// The lessons to review on [day] (due then or before): the weakest first (fewest stars), then the most overdue;
+  /// no more than [reviewsADay] in the day (those reviewed already that day counted), the rest the next days.
+  List<Lesson> due(String day) {
+    final all = [for (final e in reviews.entries) if (e.value.$2.compareTo(day) <= 0 && e.key < lessons.length) e]
+      ..sort((a, b) {
+        final stars = a.value.$3.compareTo(b.value.$3);
+        return stars != 0 ? stars : a.value.$2.compareTo(b.value.$2);
+      });
+    final left = max(0, reviewsADay - (reviewDay == day ? reviewedThatDay : 0));
+    return [for (final e in all.take(left)) lessons[e.key]];
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -284,7 +301,9 @@ class Plan {
         'started': started,
         'deadline': deadline,
         'done': {for (final e in done.entries) '${e.key}': [e.value.$1, e.value.$2]},
-        'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2]},
+        'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2, e.value.$3]},
+        if (reviewDay != null) 'reviewDay': reviewDay,
+        if (reviewDay != null) 'reviewedThatDay': reviewedThatDay,
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
         if (pages > 0) 'pages': pages,
         'mushaf': mushaf,
@@ -309,7 +328,12 @@ class Plan {
           for (final e in (j['done'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as String, e.value[1] as int)
         },
         reviews: {
-          for (final e in (j['reviews'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as String)
+          for (final e in (j['reviews'] as Map).entries)
+            int.parse(e.key as String): (
+              (e.value as List)[0] as int,
+              e.value[1] as String,
+              e.value.length > 2 ? e.value[2] as int : fullStars, // kept before the stars were: as recited well
+            )
         },
         kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
         pages: j['pages'] as int? ?? 0,
@@ -317,6 +341,8 @@ class Plan {
         ayahRepeats: j['ayahRepeats'] as int? ?? 1,
         chosen: j['chosen'] as String?,
       )
+        ..reviewDay = j['reviewDay'] as String?
+        ..reviewedThatDay = j['reviewedThatDay'] as int? ?? 0
         ..listened = j['listened'] as int? ?? 0
         ..repeated = j['repeated'] as int? ?? 0
         ..updated = j['updated'] as int? ?? 0;
@@ -410,6 +436,13 @@ class Plans extends ChangeNotifier {
 
   void _take(Map<String, dynamic> j) {
     _plans = [for (final p in j['plans'] as List? ?? const []) Plan.fromJson(p as Map<String, dynamic>)];
+    // a lesson reviewed "for good" (as before, after its 30 days' review: 55 days after it was learned): reviewed
+    // still, 60 days after that last review
+    for (final p in _plans) {
+      for (final e in p.done.entries) {
+        if (!p.reviews.containsKey(e.key)) p.reviews[e.key] = (5, addDays(e.value.$1, 55 + 60), fullStars);
+      }
+    }
     _points = j['points'] as int? ?? 0;
     _reviews = j['reviews'] as int? ?? 0;
     _badges = (j['badges'] as Map? ?? {}).cast<String, String>();
@@ -625,7 +658,7 @@ class Plans extends ChangeNotifier {
   Future<List<String>> learned(Plan p, Lesson l, int stars, {required QuranIndex index, Stats? stats, DateTime? now}) async {
     final today = dayOf(now ?? DateTime.now());
     p.done[l.index] = (today, stars);
-    p.reviews[l.index] = (0, addDays(today, reviewDays[0]));
+    p.reviews[l.index] = (0, addDays(today, reviewDays[0]), stars);
     p.listened = p.repeated = 0;
     p.updated = _now();
     _points += 20 + 5 * stars;
@@ -634,15 +667,16 @@ class Plans extends ChangeNotifier {
     return earned;
   }
 
-  /// A review of lesson [l] with [stars]: the next one after a longer while, none after the last.
+  /// A review of lesson [l] with [stars], the next one as it went: recited with no peek, after a longer while (past the
+  /// last, every [reviewDays.last] days for good); a peek or two, after the same while again; forgotten (no star left),
+  /// tomorrow, the reviews begun again.
   Future<List<String>> reviewed(Plan p, Lesson l, int stars, {required QuranIndex index, Stats? stats, DateTime? now}) async {
     final today = dayOf(now ?? DateTime.now());
-    final stage = (p.reviews[l.index]?.$1 ?? 0) + 1;
-    if (stage < reviewDays.length) {
-      p.reviews[l.index] = (stage, addDays(today, reviewDays[stage]));
-    } else {
-      p.reviews.remove(l.index); // learned for good
-    }
+    final was = p.reviews[l.index]?.$1 ?? 0;
+    final stage = stars >= fullStars ? min(was + 1, reviewDays.length - 1) : (stars > 0 ? was : 0);
+    p.reviews[l.index] = (stage, addDays(today, reviewDays[stage]), stars);
+    p.reviewedThatDay = p.reviewDay == today ? p.reviewedThatDay + 1 : 1;
+    p.reviewDay = today;
     p.updated = _now();
     _reviews++;
     _points += 10 + 2 * stars;
@@ -720,8 +754,9 @@ class Plans extends ChangeNotifier {
   }
 }
 
-/// Two copies of one plan as one: the lessons learned on either phone (each on its first day), each review at the
-/// further stage, and the rest (the current lesson's steps) from the later changed.
+/// Two copies of one plan as one: the lessons learned on either phone (each on its first day), each review as it was
+/// last done (the later day it was set from: its day less its while), and the rest (the current lesson's steps, the
+/// day's reviews) from the later changed.
 Map<String, dynamic> _mergePlan(Map<String, dynamic> a, Map<String, dynamic> b) {
   final later = (b['updated'] as int? ?? 0) > (a['updated'] as int? ?? 0) ? b : a;
   final done = <String, List>{};
@@ -731,17 +766,14 @@ Map<String, dynamic> _mergePlan(Map<String, dynamic> a, Map<String, dynamic> b) 
       if (was == null || ((e.value as List)[0] as String).compareTo(was[0] as String) < 0) done[e.key as String] = e.value as List;
     }
   }
+  // the day a review was set from: the last review (or the lesson), its day less its while
+  String from(List r) => addDays(r[1] as String, -reviewDays[min(r[0] as int, reviewDays.length - 1)]);
   final reviews = <String, List>{};
   for (final m in [a['reviews'], b['reviews']]) {
     for (final e in (m as Map? ?? {}).entries) {
-      final was = reviews[e.key];
-      if (was == null || ((e.value as List)[0] as int) > (was[0] as int)) reviews[e.key as String] = e.value as List;
-    }
-  }
-  // a lesson learned with no review left on a phone was reviewed for good there: it stays so
-  for (final m in [a, b]) {
-    for (final lesson in (m['done'] as Map? ?? {}).keys) {
-      if (!(m['reviews'] as Map? ?? {}).containsKey(lesson)) reviews.remove(lesson);
+      final was = reviews[e.key], r = e.value as List;
+      final c = was == null ? 1 : from(r).compareTo(from(was));
+      if (c > 0 || (c == 0 && (r[0] as int) > (was![0] as int))) reviews[e.key as String] = r;
     }
   }
   return {

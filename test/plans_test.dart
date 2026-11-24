@@ -145,7 +145,7 @@ void main() {
     expect(pointsFor(3), 300);
   });
 
-  test('a plan: its lessons learned, reviewed after 1, 3, 7, 14 and 30 days, its badges; kept for its account', () async {
+  test('a plan: its lessons learned, reviewed after 1, 3, 7, 14, 30, 60 and 90 days (then every 90 for good), its badges; kept for its account', () async {
     final dir = Directory.systemTemp.createTempSync('talqin_plans');
     addTearDown(() => dir.deleteSync(recursive: true));
     final account = Account.off();
@@ -175,13 +175,11 @@ void main() {
     badges = await plans.learned(p, p.lessons[1], 2, index: index, now: day1);
     expect(badges, ['first_surah']); // Al-Ikhlas whole
     await plans.reviewed(p, p.lessons[0], 3, index: index, now: DateTime(2026, 11, 7));
-    expect(p.reviews[0], (1, '2026-11-10')); // then 3 days after
-    for (final (stage, days) in [(2, 7), (3, 14), (4, 30)]) {
+    expect(p.reviews[0], (1, '2026-11-10', 3)); // then 3 days after
+    for (final (stage, days) in [(2, 7), (3, 14), (4, 30), (5, 60), (6, 90), (6, 90)]) {
       await plans.reviewed(p, p.lessons[0], 3, index: index, now: DateTime(2026, 11, 7));
-      expect(p.reviews[0], (stage, addDays('2026-11-07', days)));
+      expect(p.reviews[0], (stage, addDays('2026-11-07', days), 3)); // never done with: every 90 days for good
     }
-    await plans.reviewed(p, p.lessons[0], 3, index: index, now: DateTime(2026, 11, 7));
-    expect(p.reviews.containsKey(0), isFalse); // learned for good
 
     for (final l in p.lessons.skip(2)) {
       badges = await plans.learned(p, l, 1, index: index, now: DateTime(2026, 11, 8));
@@ -202,6 +200,72 @@ void main() {
     expect(again.plans, isEmpty);
     await again.forget('debug'); // the account was deleted
     expect(dir.listSync(), isEmpty);
+  });
+
+  test('a review as it went: no peek, a longer while; a peek or two, the same while again; forgotten, tomorrow', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 20)], perDay: 5, reciter: 'r', now: DateTime(2026, 11, 6)))!;
+    await plans.learned(p, p.lessons[0], 1, index: index, now: DateTime(2026, 11, 6));
+    expect(p.reviews[0], (0, '2026-11-07', 1));
+    await plans.reviewed(p, p.lessons[0], 3, index: index, now: DateTime(2026, 11, 7));
+    expect(p.reviews[0], (1, '2026-11-10', 3)); // no peek: on to 3 days
+    await plans.reviewed(p, p.lessons[0], 2, index: index, now: DateTime(2026, 11, 10));
+    expect(p.reviews[0], (1, '2026-11-13', 2)); // a peek: 3 days again
+    await plans.reviewed(p, p.lessons[0], 0, index: index, now: DateTime(2026, 11, 13));
+    expect(p.reviews[0], (0, '2026-11-14', 0)); // forgotten: tomorrow, from the start
+  });
+
+  test('at most so many reviews a day: the weakest first; the rest the next days', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final day = DateTime(2026, 11, 6);
+    final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 75)], perDay: 5, reciter: 'r', now: day))!;
+    for (final l in p.lessons) {
+      await plans.learned(p, l, l.index % 4, index: index, now: day); // 15 lessons, their stars 0, 1, 2, 3, 0, ...
+    }
+    final due = p.due('2026-11-20'); // all 15 missed for days
+    expect(due.length, reviewsADay);
+    expect([for (final l in due.take(4)) p.reviews[l.index]!.$3], everyElement(0)); // the weakest first
+    for (final l in due.take(4)) {
+      await plans.reviewed(p, l, 3, index: index, now: DateTime(2026, 11, 20));
+    }
+    expect(p.due('2026-11-20').length, reviewsADay - 4); // those done today count
+    expect(p.due('2026-11-21').length, reviewsADay); // the rest the next day
+  });
+
+  test('a lesson reviewed for good by an older version: reviewed still, 60 days after its last review', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 10)], perDay: 5, reciter: 'r'))!;
+    await plans.learned(p, p.lessons[0], 3, index: index, now: DateTime(2026, 9, 1));
+    final doc = plans.toDoc();
+    ((doc['plans'] as List).first as Map<String, dynamic>)['reviews'] = <String, dynamic>{}; // as the older one left it
+    await plans.applyDoc(jsonDecode(jsonEncode(doc)) as Map<String, dynamic>);
+    expect(plans.byId(p.id)!.reviews[0], (5, addDays('2026-09-01', 115), fullStars));
+  });
+
+  test('two phones: each review as it was last done (a lesson forgotten on one is not taken back by the other)', () {
+    Map<String, dynamic> doc(List review) => {
+          'plans': [
+            {'id': 'p', 'updated': 1, 'done': {'0': ['2026-11-01', 3]}, 'reviews': {'0': review}},
+          ],
+        };
+    final forgotten = [0, '2026-12-02', 0]; // reviewed on 12-01, forgotten: tomorrow
+    final stale = [3, '2026-12-10', 3]; // the other phone's: set on 11-26
+    for (final (a, b) in [(forgotten, stale), (stale, forgotten)]) {
+      final merged = mergePlanDocs(doc(a), doc(b));
+      expect(((merged['plans'] as List).first as Map)['reviews'], {'0': forgotten});
+    }
   });
 
   test('a plan changed: the lessons done stay as they were, the new pace from the next lesson', () async {

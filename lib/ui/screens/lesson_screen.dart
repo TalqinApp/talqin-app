@@ -15,6 +15,7 @@ import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict, WordVe
 import '../../data/plans.dart';
 import '../../data/reciters.dart';
 import '../../data/settings.dart';
+import '../../data/stats.dart' show dateOf, dayOf;
 import '../../l10n/app_localizations.dart';
 import '../../platform/fullscreen.dart';
 import '../../recite/haptics.dart';
@@ -451,12 +452,18 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         : await s.plans.learned(_plan!, _lesson, _stars, index: index, stats: stats);
     if (!mounted) return;
     final checked = _judged.isNotEmpty, mistakes = _mistakes;
+    // when it comes back: later as it was recited well, sooner with peeks, tomorrow when forgotten
+    final next = _plan.reviews[_lesson.index]?.$2;
+    final days = next == null ? null : dateOf(next).difference(dateOf(dayOf(DateTime.now()))).inDays;
     await celebrate(context,
         title: widget.review != null ? t.reviewDone(title) : t.lessonDone(title),
         stars: _stars,
         points: s.plans.points(stats) - before,
         badges: badges,
-        note: !checked ? t.lessonNotChecked : (mistakes == 0 ? t.lessonClean : t.lessonMistakes(mistakes)));
+        note: [
+          !checked ? t.lessonNotChecked : (mistakes == 0 ? t.lessonClean : t.lessonMistakes(mistakes)),
+          if (days != null && days > 0) t.reviewNext(days),
+        ].join('\n'));
     // with mistakes the page stays: they show on the text (a tap on one: what was expected and heard)
     if (mounted && mistakes == 0) context.pop();
   }

@@ -702,7 +702,7 @@
   "howRepeat": "Repeat the ayahs with the text showing; Talqin follows you word by word and counts your passes.",
   "howRecite": "Recite from memory with the text hidden: each word shows as you say it, and you have three peeks if you forget.",
   "howReviewTitle": "Review",
-  "howReview": "Each lesson comes back for review after a day, then after 3, 7, 14 and 30 days, until it is firm in your memory.",
+  "howReview": "Each lesson comes back for review after a day, then after 3, 7, 14 and 30 days, then every two to three months for good. Peek during a review and it comes back after the same wait; forget it and it comes back tomorrow.",
   "howPointsTitle": "Earn points",
   "howPoints": "Every lesson and review earns points and badges, and Talqin can remind you of your lessons.",
   "howPlansOk": "Got it",
@@ -807,5 +807,6 @@
   "planPageRange": "From page {from} to page {to}",
   "planByPages": "Pages a day",
   "planPagesLabel": "Pages a day",
-  "planPagesHelp": "A lesson stays within its surah: when a surah ends mid-page, the next surah starts a new lesson."
+  "planPagesHelp": "A lesson stays within its surah: when a surah ends mid-page, the next surah starts a new lesson.",
+  "reviewNext": "{days, plural, =1{Back for review tomorrow} other{Back for review in {days} days}}"
 }

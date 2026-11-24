@@ -192,11 +192,11 @@ void main() {
     for (var i = 0; i < reviewDays.length; i++) {
       await b.plans.reviewed(b.plans.byId(keep.id)!, keep.lessons[0], 3, index: index);
     }
-    expect(b.plans.byId(keep.id)!.reviews, isEmpty); // reviewed for good
+    expect(b.plans.byId(keep.id)!.reviews[0]!.$1, reviewDays.length - 1); // every 90 days now, for good
     await b.sync.now();
     await a.sync.now();
     expect(a.plans.plans.map((p) => p.id), [keep.id]);
-    expect(a.plans.byId(keep.id)!.reviews, isEmpty);
+    expect(a.plans.byId(keep.id)!.reviews[0]!.$1, reviewDays.length - 1); // as it was last reviewed (on the other)
   });
 
   test('the wird: the later one wins', () async {

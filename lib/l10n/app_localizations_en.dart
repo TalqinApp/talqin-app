@@ -2490,7 +2490,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howReview =>
-      'Each lesson comes back for review after a day, then after 3, 7, 14 and 30 days, until it is firm in your memory.';
+      'Each lesson comes back for review after a day, then after 3, 7, 14 and 30 days, then every two to three months for good. Peek during a review and it comes back after the same wait; forget it and it comes back tomorrow.';
 
   @override
   String get howPointsTitle => 'Earn points';
@@ -2865,4 +2865,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planPagesHelp =>
       'A lesson stays within its surah: when a surah ends mid-page, the next surah starts a new lesson.';
+
+  @override
+  String reviewNext(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Back for review in $days days',
+      one: 'Back for review tomorrow',
+    );
+    return '$_temp0';
+  }
 }
