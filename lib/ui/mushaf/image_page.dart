@@ -88,6 +88,7 @@ class ImageMushafPage extends StatefulWidget {
   final PageImageBuilder? image; // null: the downloaded page
   final bool fill; // the page fills the space it is given, stretched to it (turned sideways), else a card in the list
   final PaperLook paper; // black ink, the text alone, a warmer paper
+  final String? pageLabel; // the text alone: its page and juz under it (the frame had them)
 
   const ImageMushafPage({
     super.key,
@@ -106,6 +107,7 @@ class ImageMushafPage extends StatefulWidget {
     this.image,
     this.fill = false,
     this.paper = const PaperLook(),
+    this.pageLabel,
   });
 
   @override
@@ -265,7 +267,19 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
             : GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap, // on the paper around the text: as beside the words
-                child: Padding(padding: _margin, child: sized),
+                child: Padding(
+                  padding: _margin,
+                  child: Column(
+                    mainAxisSize: widget.fill ? MainAxisSize.max : MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (widget.fill) Expanded(child: sized) else sized,
+                      if (widget.pageLabel != null)
+                        PageEnd(widget.pageLabel!,
+                            paper: paperColor(paper.warmth), padding: const EdgeInsets.fromLTRB(4, 8, 4, 0)),
+                    ],
+                  ),
+                ),
               ),
       ),
     );
@@ -686,15 +700,26 @@ class _LessonStripState extends State<_LessonStrip> {
     return _paper(_page(l, b, mine, crop), crop);
   }
 
-  /// [strip] alone, or (the text alone: [crop] not the whole page) with paper around it.
+  /// [strip] alone, or (the text alone: [crop] not the whole page) with paper around it and its page and juz under
+  /// it (the frame had them).
   Widget _paper(Widget strip, Rect crop) {
-    final l = widget.lesson;
+    final l = widget.lesson, page = widget.page;
     if (crop.topLeft == Offset.zero) return strip;
+    final paper = paperColor(l.paper.warmth);
+    final label = pageEndLabel(AppLocalizations.of(context), l.index, page, l.boxes.pages.pageFirst[page - 1]);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: l.onTapPage,
       child: ColoredBox(
-          color: paperColor(l.paper.warmth), child: Padding(padding: const EdgeInsets.all(6), child: strip)),
+        color: paper,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            strip,
+            PageEnd(label, paper: paper, padding: const EdgeInsets.fromLTRB(4, 8, 4, 0)),
+          ]),
+        ),
+      ),
     );
   }
 

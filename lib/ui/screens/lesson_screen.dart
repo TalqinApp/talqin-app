@@ -9,6 +9,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict, WordVerdict;
 
@@ -28,6 +29,7 @@ import '../../data/mushafs.dart';
 import '../mushaf/image_page.dart' show LessonImages;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../mushaf/paper.dart' show PaperLook;
+import '../page_look.dart';
 import '../plan_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
@@ -114,6 +116,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _r.addListener(_onRecitation);
     _player.addListener(_onPlayer);
     _player.word.addListener(_redraw); // the word the reciter reads
+    s.settings.addListener(_redraw); // the page's look, changed from its sheet
     _loadMushaf();
   }
 
@@ -132,13 +135,22 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// the phone on its side, turning the screen. Not while reciting.
   void _readingMode() {
     if (_reciting) return;
-    final images = maarifahOn && _plan!.mushaf == MushafKind.maarifah.name;
+    final images = _images;
     showReadingMode(context, turning: false, chosen: images ? MushafKind.maarifah : MushafKind.font,
         onMushaf: (kind) async {
       await s.plans.setMushaf(_plan!, kind.name);
       if (mounted) _loadMushaf();
     }).then((_) => _redraw()); // one page or two on its side, as just chosen
   }
+
+  /// The page's look (page_look.dart), as on the Quran page: the page images' colours, frame and paper, or the text's
+  /// colours. Not while reciting.
+  void _pageLook() {
+    if (_reciting) return;
+    showPageLook(context, images: _images);
+  }
+
+  bool get _images => maarifahOn && _plan?.mushaf == MushafKind.maarifah.name;
 
   @override
   void dispose() {
@@ -148,6 +160,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (_mine && _r.status == Status.mic) _r.stop();
     _player.removeListener(_onPlayer);
     _player.word.removeListener(_redraw);
+    s.settings.removeListener(_redraw);
     if (_player.active) _player.stop();
     if (_full) leaveFullscreen();
     super.dispose();
@@ -471,6 +484,15 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
+    // the King Fahd text: its page's colours as the reader chose (as on the Quran page), the bars with them
+    final theme = (_images ? null : textPageTheme(s.settings)) ?? Theme.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: theme.appBarTheme.systemOverlayStyle ?? SystemUiOverlayStyle.dark,
+      child: Theme(data: theme, child: Builder(builder: _build)),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final p = _plan, l = _lesson;
@@ -668,6 +690,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                                 style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
                           ]),
                     actions: [
+                      IconButton(tooltip: t.pageLook, onPressed: _pageLook, icon: const Icon(Icons.palette_outlined)),
                       IconButton(
                           tooltip: t.readingMode, onPressed: _readingMode, icon: const Icon(Icons.menu_book_rounded)),
                       const HomeButton(),

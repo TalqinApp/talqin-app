@@ -15,6 +15,7 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../data/library.dart';
 import '../../data/settings.dart';
+import '../../l10n/app_localizations.dart';
 import '../theme.dart';
 import 'ornaments.dart';
 import 'words_block.dart';
@@ -545,23 +546,30 @@ class _MushafPageState extends State<MushafPage> {
   }
 }
 
-/// A page's end: its number and juz between two lines, the next page under it.
+/// "Page n · Juz m" for [page], whose first word is [first].
+String pageEndLabel(AppLocalizations t, QuranIndex index, int page, int first) =>
+    '${t.pageN(page)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}';
+
+/// A page's end: its number and juz between two lines, the next page under it. On a page image's [paper] (its text
+/// alone, without the frame that had them): the light theme's colours, in the dark theme too.
 class PageEnd extends StatelessWidget {
   final String label;
-  const PageEnd(this.label, {super.key});
+  final Color? paper;
+  final EdgeInsets padding;
+  const PageEnd(this.label, {super.key, this.paper, this.padding = const EdgeInsets.fromLTRB(4, 18, 4, 6)});
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final c = paper == null ? context.colors : TalqinColors.light;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 6),
+      padding: padding,
       child: Row(children: [
         Expanded(child: Divider(color: c.line, thickness: 1)),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 10),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: c.card,
+            color: paper ?? c.card,
             borderRadius: BorderRadius.circular(99),
             border: Border.all(color: c.line),
           ),

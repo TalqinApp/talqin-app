@@ -962,14 +962,14 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final follows = s.player.active ? _playPage : _followPage;
     final boxes = s.mushafs.current == MushafKind.maarifah ? s.mushafs.boxes : null; // the page images
     Widget page(int p) {
-      final first = index.pageFirst[p - 1];
-      final label = '${t.pageN(p)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}';
+      final label = pageEndLabel(t, index, p, index.pageFirst[p - 1]);
       if (boxes != null) {
         return KeyedSubtree(
           key: _pageKeys[p] ??= GlobalKey(),
           child: ImageMushafPage(
             fill: _fills, // swiped, upright: filling the space; else as wide as the screen, scrolled down
             paper: PaperLook.of(s.settings), // black ink, the text alone, a warmer paper (the top bar's palette)
+            pageLabel: label, // under the text alone
             index: index,
             boxes: boxes,
             page: p,
@@ -1530,7 +1530,7 @@ class _ActionsState extends State<_Actions> {
 
   @override
   Widget build(BuildContext context) {
-    final buttons = widget.buttons;
+    final buttons = widget.buttons, c = context.colors;
     if (buttons.length <= _inSight) return Row(mainAxisSize: MainAxisSize.min, children: buttons);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       SizedBox(
@@ -1541,19 +1541,28 @@ class _ActionsState extends State<_Actions> {
           child: Row(children: buttons),
         ),
       ),
-      IconButton(
-        tooltip: AppLocalizations.of(context).otherButtons,
-        onPressed: () => _scroll.animateTo(_end ? 0 : _scroll.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic),
-        // towards the others (it turns in Arabic by itself), the other way once they are in sight
-        icon: AnimatedRotation(
-          turns: _end ? 0.5 : 0,
-          duration: const Duration(milliseconds: 200),
-          child: const Icon(Icons.chevron_right_rounded, size: 20),
+      // not one of them: on its own tint, a little apart
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4),
+        child: IconButton(
+          tooltip: AppLocalizations.of(context).otherButtons,
+          onPressed: () => _scroll.animateTo(_end ? 0 : _scroll.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic),
+          // towards the others (it turns in Arabic by itself), the other way once they are in sight
+          icon: AnimatedRotation(
+            turns: _end ? 0.5 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: const Icon(Icons.chevron_right_rounded, size: 20),
+          ),
+          style: IconButton.styleFrom(
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            backgroundColor: c.primarySoft,
+            foregroundColor: c.primaryText,
+            shape: const CircleBorder(),
+          ),
+          constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+          padding: EdgeInsets.zero,
         ),
-        style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-        constraints: const BoxConstraints.tightFor(width: 26, height: 34),
-        padding: EdgeInsets.zero,
       ),
     ]);
   }
