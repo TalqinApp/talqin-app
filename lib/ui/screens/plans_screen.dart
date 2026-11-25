@@ -136,7 +136,7 @@ class _PlansScreenState extends State<PlansScreen> {
                             key: _reminder,
                             listenable: s.settings,
                             at: () => s.settings.lessonRemindAt,
-                            defaultAt: 8 * 60, // in the morning
+                            defaultAt: 18 * 60, // 6 in the evening
                             off: t.lessonRemind,
                             on: t.lessonRemindHelp,
                             set: (at) => s.settings.lessonRemindAt = at,
