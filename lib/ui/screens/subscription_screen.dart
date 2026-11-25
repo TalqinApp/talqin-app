@@ -70,7 +70,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       title: t.signIn,
                       subtitle: t.subSignIn,
                       onTap: () => context.push('/account'))
-                else
+                else if (_Now.shows(sub))
                   _Now(sub: sub),
                 SectionLabel(t.subPlans),
                 for (final o in sub.offers) ...[
@@ -130,6 +130,9 @@ class _Launch extends StatelessWidget {
 class _Now extends StatelessWidget {
   final Subscription sub;
   const _Now({required this.sub});
+
+  /// Free with no trial to offer (none before payments start): nothing to say, the plans below say it.
+  static bool shows(Subscription sub) => sub.plan != 'free' || sub.trialAvailable || sub.trialDays > 0;
 
   @override
   Widget build(BuildContext context) {
