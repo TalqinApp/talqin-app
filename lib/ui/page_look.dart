@@ -1,0 +1,108 @@
+// The page's look, from the Quran page's top bar: for the page images, the tajweed colours (or every word in black),
+// the frame and the colours' key (or the text alone) and a warmer paper; for the King Fahd text, the page's colours
+// (as the app, light, dark, or warm and how warm). Each change shows at once on the page, kept in sight behind.
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+
+import '../data/settings.dart';
+import '../l10n/app_localizations.dart';
+import '../services.dart';
+import 'screens/settings_screen.dart' show SettingRow, SwitchRow;
+import 'theme.dart';
+import 'widgets/sheet.dart';
+
+/// The sheet: [images], the page images are read (else the text).
+Future<void> showPageLook(BuildContext context, {required bool images}) => showSheet<void>(
+      context,
+      scrollControlled: false,
+      barrierColor: Colors.black12, // the page stays in sight
+      builder: (context) => _PageLook(images: images),
+    );
+
+class _PageLook extends StatelessWidget {
+  final bool images;
+  const _PageLook({required this.images});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin.settings;
+    return ListenableBuilder(
+      listenable: s,
+      builder: (context, _) {
+        final c = context.colors;
+        Widget warmth(double value, double min, ValueChanged<double> set) => Column(children: [
+              SettingRow(icon: Icons.wb_twilight_rounded, title: t.pageWarmth, subtitle: t.pageWarmthHelp),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Slider(value: value, min: min, max: 1, divisions: ((1 - min) * 20).round(), onChanged: set),
+              ),
+            ]);
+        final rows = images
+            ? [
+                if (!kIsWeb) // a browser cannot rework the page's pixels
+                  SwitchRow(
+                    icon: Icons.format_paint_outlined,
+                    title: t.pageColors,
+                    subtitle: t.pageColorsHelp,
+                    value: s.pageColors,
+                    onChanged: (v) => s.pageColors = v,
+                  ),
+                SwitchRow(
+                  icon: Icons.crop_free_rounded,
+                  title: t.pageFrame,
+                  subtitle: t.pageFrameHelp,
+                  value: s.pageFrame,
+                  onChanged: (v) => s.pageFrame = v,
+                ),
+                warmth(s.pageWarmth, 0, (v) => s.pageWarmth = v),
+              ]
+            : [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                  child: Text(t.textLookTitle, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.soft)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: 'app', label: Text(t.textLookApp)),
+                      ButtonSegment(value: 'light', label: Text(t.themeLight)),
+                      ButtonSegment(value: 'dark', label: Text(t.themeDark)),
+                      ButtonSegment(value: 'warm', label: Text(t.textLookWarm)),
+                    ],
+                    selected: {s.textLook},
+                    onSelectionChanged: (v) => s.textLook = v.first,
+                  ),
+                ),
+                if (s.textLook == 'warm') ...[
+                  const SizedBox(height: 6),
+                  warmth(s.textWarmth, 0.2, (v) => s.textWarmth = v),
+                ] else
+                  const SizedBox(height: 12),
+              ];
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(t.pageLook,
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 8),
+            ...rows,
+          ]),
+        );
+      },
+    );
+  }
+}
+
+/// The King Fahd text's page as the reader chose it on the Quran page ([Settings.textLook]): null, as the app.
+ThemeData? textPageTheme(Settings s) => switch (s.textLook) {
+      'light' => _themes.putIfAbsent('light', () => talqinTheme(Brightness.light)),
+      'dark' => _themes.putIfAbsent('dark', () => talqinTheme(Brightness.dark)),
+      'warm' => _themes.putIfAbsent('warm ${s.textWarmth.toStringAsFixed(2)}',
+          () => talqinTheme(Brightness.light, colors: TalqinColors.warm(s.textWarmth))),
+      _ => null,
+    };
+
+final _themes = <String, ThemeData>{}; // made once each (a slider's few dozen warm ones at most)

@@ -53,6 +53,22 @@ class Settings extends ChangeNotifier {
   bool get landscapeTwo => _p.getBool('landscapeTwo') ?? false;
   set landscapeTwo(bool v) => _set('landscapeTwo', v);
 
+  /// The page images: the tajweed colours (else every word in black), the frame and the colours' key (else the text
+  /// alone), and how much warmer (yellower) the paper is (0 to 1).
+  bool get pageColors => _p.getBool('pageColors') ?? true;
+  set pageColors(bool v) => _set('pageColors', v);
+  bool get pageFrame => _p.getBool('pageFrame') ?? true;
+  set pageFrame(bool v) => _set('pageFrame', v);
+  double get pageWarmth => _p.getDouble('pageWarmth') ?? 0;
+  set pageWarmth(double v) => _set('pageWarmth', v.clamp(0.0, 1.0));
+
+  /// The King Fahd text's page on the Quran page: as the app ('app'), 'light', 'dark' or 'warm' (a sepia paper,
+  /// [textWarmth] of it: 0.2 to 1).
+  String get textLook => _p.getString('textLook') ?? 'app';
+  set textLook(String v) => _set('textLook', v);
+  double get textWarmth => _p.getDouble('textWarmth') ?? 0.6;
+  set textWarmth(double v) => _set('textWarmth', v.clamp(0.2, 1.0));
+
   /// The page-image Mushaf's pages downloaded quietly once the streaming model is there, whatever Mushaf
   /// is read; off once the reader lets the pages go (the settings), on again when they download them all.
   bool get mushafQuietly => _p.getBool('mushafQuietly') ?? true;

@@ -227,6 +227,60 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     infoText: Color(0xFFBAE6FD),
   );
 
+  /// The King Fahd text's warm (sepia) page on the Quran page, [t] of the way from the light one to [_warmest].
+  static TalqinColors warm(double t) => light.lerp(_warmest, t);
+
+  // a yellowed paper, brown ink; the marker, the verdicts and the accents as the light theme's
+  static const _warmest = TalqinColors(
+    page: Color(0xFFF3E7CC),
+    glow1: Color(0x00F3E7CC),
+    glow2: Color(0x00F3E7CC),
+    card: Color(0xFFFAF2E0),
+    cardHigh: Color(0xFFEEE1C4),
+    line: Color(0xFFE2D1AE),
+    text: Color(0xFF3B2F22),
+    soft: Color(0xFF7A6A54),
+    faint: Color(0xFFA8977C),
+    primary: Palette.emerald700,
+    primarySoft: Color(0xFFE6EBCF),
+    primaryText: Palette.emerald800,
+    onPrimary: Colors.white,
+    marker: Color(0xFF94EEC8),
+    markerSoft: Color(0xFFC2F6DC),
+    markerLine: Palette.emerald500,
+    quranText: Color(0xFF2A1F14),
+    quranHeard: Palette.emerald800,
+    quranUpcoming: Color(0xFFA8977C),
+    ayahMark: Palette.emerald700,
+    surahBg: Color(0xFFECDDBB),
+    surahText: Palette.emerald800,
+    tashkeelBg: Palette.red100,
+    tashkeelText: Palette.red700,
+    tashkeelRing: Palette.red300,
+    letterBg: Palette.red200,
+    letterText: Palette.red900,
+    letterRing: Palette.red400,
+    missingBg: Color(0xFFE6D8BA),
+    missingText: Color(0xFF7A6A54),
+    missingLine: Palette.red500,
+    unsureBg: Palette.amber100,
+    unsureText: Palette.amber900,
+    unsureLine: Palette.amber500,
+    hiddenLine: Color(0xFFD3C29E),
+    ayahBox: Color(0x0F3B2F22),
+    ayahLine: Color(0xB35C4A36),
+    extra: Palette.orange500,
+    warnBg: Palette.amber50,
+    warnLine: Palette.amber200,
+    warnText: Palette.amber900,
+    warnIcon: Palette.amber600,
+    dangerBg: Palette.red50,
+    dangerText: Palette.red700,
+    danger: Palette.red600,
+    infoBg: Palette.sky50,
+    infoText: Palette.sky900,
+  );
+
   @override
   TalqinColors copyWith() => this;
 
@@ -290,9 +344,10 @@ extension TalqinTheme on BuildContext {
   TalqinColors get colors => Theme.of(this).extension<TalqinColors>()!;
 }
 
-ThemeData talqinTheme(Brightness brightness) {
+/// The app's theme, light or dark; [colors] instead of the brightness's own (the Quran page's warm text page).
+ThemeData talqinTheme(Brightness brightness, {TalqinColors? colors}) {
   final dark = brightness == Brightness.dark;
-  final c = dark ? TalqinColors.dark : TalqinColors.light;
+  final c = colors ?? (dark ? TalqinColors.dark : TalqinColors.light);
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.primary,

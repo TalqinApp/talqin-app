@@ -422,6 +422,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranTextSize => 'حجم خط المصحف';
 
   @override
+  String get pageLook => 'مظهر الصفحة';
+
+  @override
+  String get pageColors => 'ألوان التجويد';
+
+  @override
+  String get pageColorsHelp => 'أطفئها لتظهر الكلمات كلها بالأسود';
+
+  @override
+  String get pageFrame => 'الإطار ومفتاح الألوان';
+
+  @override
+  String get pageFrameHelp => 'أطفئه ليبقى نص الآيات وحده، بحجم أكبر';
+
+  @override
+  String get pageWarmth => 'درجة الاصفرار';
+
+  @override
+  String get pageWarmthHelp => 'ورق أدفأ لونًا يريح العين';
+
+  @override
+  String get textLookTitle => 'لون الصفحة';
+
+  @override
+  String get textLookApp => 'كالتطبيق';
+
+  @override
+  String get textLookWarm => 'دافئ';
+
+  @override
+  String get otherButtons => 'أزرار أخرى';
+
+  @override
   String get sectionReciting => 'التلاوة';
 
   @override

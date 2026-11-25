@@ -13,6 +13,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -34,6 +35,8 @@ import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../mushaf/image_page.dart';
 import '../mushaf/mushaf_page.dart';
+import '../mushaf/paper.dart' show PaperLook;
+import '../page_look.dart';
 import '../plan_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
@@ -451,6 +454,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     showReadingMode(context, chosen: s.mushafs.chosen, onMushaf: (kind) => s.settings.mushaf = kind.name);
   }
 
+  void _showPageLook() {
+    if (r.busy) return;
+    showPageLook(context, images: s.mushafs.current == MushafKind.maarifah);
+  }
+
   /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves. Not while reciting.
   void _textSize() {
     if (r.busy) return;
@@ -736,6 +744,17 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    // the King Fahd text: its page's colours as the reader chose (light, dark, warm), the bars with them; always under
+    // a Theme, so that changing it keeps the pages where they are
+    final theme = (s.mushafs.current == MushafKind.font ? textPageTheme(s.settings) : null) ?? Theme.of(context);
+    // the status bar's icons as the page's (its top bar is under the status bar, not behind it)
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: theme.appBarTheme.systemOverlayStyle ?? SystemUiOverlayStyle.dark,
+      child: Theme(data: theme, child: Builder(builder: _build)),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     if (s.library.index == null) {
@@ -832,7 +851,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                               borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(99)),
                             ),
                           ),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          child: _Actions(buttons: [
+                            action(t.pageLook, Icons.palette_outlined, _showPageLook),
                             action(t.readingMode, Icons.menu_book_rounded, _readingMode),
                             if (s.mushafs.current == MushafKind.font)
                               action(t.quranTextSize, Icons.format_size_rounded, _textSize),
@@ -949,6 +969,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           key: _pageKeys[p] ??= GlobalKey(),
           child: ImageMushafPage(
             fill: _fills, // swiped, upright: filling the space; else as wide as the screen, scrolled down
+            paper: PaperLook.of(s.settings), // black ink, the text alone, a warmer paper (the top bar's palette)
             index: index,
             boxes: boxes,
             page: p,
@@ -1474,5 +1495,66 @@ class _Counts extends StatelessWidget {
         Text(t.tapWordHint, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
       ]),
     );
+  }
+}
+
+/// The top bar's buttons on their background: four in sight, the others behind an arrow (or a swipe along them); the
+/// arrow brings them, and back again.
+class _Actions extends StatefulWidget {
+  final List<Widget> buttons; // each [_width] wide
+  const _Actions({required this.buttons});
+
+  @override
+  State<_Actions> createState() => _ActionsState();
+}
+
+class _ActionsState extends State<_Actions> {
+  static const _inSight = 4, _width = 34.0;
+  final _scroll = ScrollController();
+  bool _end = false; // the last ones in sight
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final end = _scroll.offset > _scroll.position.maxScrollExtent / 2;
+      if (end != _end) setState(() => _end = end);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final buttons = widget.buttons;
+    if (buttons.length <= _inSight) return Row(mainAxisSize: MainAxisSize.min, children: buttons);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      SizedBox(
+        width: _inSight * _width,
+        child: SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          child: Row(children: buttons),
+        ),
+      ),
+      IconButton(
+        tooltip: AppLocalizations.of(context).otherButtons,
+        onPressed: () => _scroll.animateTo(_end ? 0 : _scroll.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic),
+        // towards the others (it turns in Arabic by itself), the other way once they are in sight
+        icon: AnimatedRotation(
+          turns: _end ? 0.5 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: const Icon(Icons.chevron_right_rounded, size: 20),
+        ),
+        style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        constraints: const BoxConstraints.tightFor(width: 26, height: 34),
+        padding: EdgeInsets.zero,
+      ),
+    ]);
   }
 }

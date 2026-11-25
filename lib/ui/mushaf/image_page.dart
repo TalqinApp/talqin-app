@@ -24,9 +24,53 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import 'mushaf_page.dart';
+import 'paper.dart';
 
 /// The page's image: from the phone (downloaded the first time), or for the tests anything of its size.
 typedef PageImageBuilder = Widget Function(BuildContext context, int page);
+
+/// Where the words are on a page (paper.dart's pageText), for its ink made black; null: the tajweed colours.
+typedef PlainText = List<Int32List> Function(int page);
+
+/// The page's image from its file: as printed, or its ink black ([plain]; as printed if that fails); [tint]
+/// multiplied with it (a warmer paper).
+Widget _fromFile(File f, int page, PlainText? plain, {bool gapless = true, Color? tint}) {
+  final blend = tint == null ? null : BlendMode.multiply;
+  final printed = Image.file(f, fit: BoxFit.fill, gaplessPlayback: gapless, color: tint, colorBlendMode: blend);
+  if (plain == null) return printed;
+  return Image(
+      image: PlainPageImage(f, page, plain(page)),
+      fit: BoxFit.fill,
+      gaplessPlayback: gapless,
+      color: tint,
+      colorBlendMode: blend,
+      errorBuilder: (context, e, _) {
+        debugPrint('mushaf: page $page in black: $e');
+        return printed;
+      });
+}
+
+/// [child] (the whole page, [width] by [height] image pixels) showing [shown] of it alone, stretched to the space.
+class _ShownPart extends StatelessWidget {
+  final Rect shown;
+  final int width, height;
+  final Widget child;
+  const _ShownPart({required this.shown, required this.width, required this.height, required this.child});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final sx = box.maxWidth / shown.width, sy = box.maxHeight / shown.height;
+        return Stack(clipBehavior: Clip.hardEdge, children: [
+          Positioned(
+            left: -shown.left * sx,
+            top: -shown.top * sy,
+            width: width * sx,
+            height: height * sy,
+            child: child,
+          ),
+        ]);
+      });
+}
 
 class ImageMushafPage extends StatefulWidget {
   final QuranIndex index;
@@ -43,6 +87,7 @@ class ImageMushafPage extends StatefulWidget {
   final VoidCallback? onTap; // a tap beside the words
   final PageImageBuilder? image; // null: the downloaded page
   final bool fill; // the page fills the space it is given, stretched to it (turned sideways), else a card in the list
+  final PaperLook paper; // black ink, the text alone, a warmer paper
 
   const ImageMushafPage({
     super.key,
@@ -60,6 +105,7 @@ class ImageMushafPage extends StatefulWidget {
     this.onTap,
     this.image,
     this.fill = false,
+    this.paper = const PaperLook(),
   });
 
   @override
@@ -71,6 +117,10 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
   Rect? _aimed; // where the list was last kept in view for
 
   static const _pad = EdgeInsets.fromLTRB(10, 12, 10, 4); // no number under it: the page has its own
+  static const _margin = EdgeInsets.symmetric(horizontal: 8, vertical: 10); // the text alone: paper around it
+
+  /// The part of the image shown: all of it, or the text alone.
+  Rect get _shown => pageShown(widget.boxes, widget.page, frame: widget.paper.frame);
 
   @override
   void initState() {
@@ -115,8 +165,8 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     if (w == null || w < 0 || w >= widget.index.length || !widget.boxes.has(w)) return;
     if (page is! RenderBox || !page.hasSize) return;
     if (widget.index.pageOf(w) != widget.page) return;
-    final scale = page.size.width / widget.boxes.width;
-    final r = _scaled(widget.boxes.tap(w), scale, scale);
+    final shown = _shown, scale = page.size.width / shown.width;
+    final r = _scaled(widget.boxes.tap(w).shift(-shown.topLeft), scale, scale);
     if (r == _aimed) return;
     _aimed = r;
     keepInView(context, page, r, _pad.top);
@@ -166,7 +216,9 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
 
   @override
   Widget build(BuildContext context) {
-    final image = widget.image ?? (context, p) => _DownloadedPage(page: p);
+    final b = widget.boxes, paper = widget.paper;
+    final plain = paper.colors || kIsWeb ? null : (int p) => pageText(b, widget.index, p);
+    final image = widget.image ?? (context, p) => _DownloadedPage(page: p, plain: plain, tint: paperTint(paper.warmth));
     SchedulerBinding.instance.addPostFrameCallback((_) => _keep()); // after this frame's layout
     final marks = LayoutBuilder(builder: (context, box) {
       final sx = box.maxWidth / widget.boxes.width, sy = box.maxHeight / widget.boxes.height;
@@ -195,16 +247,26 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
         ),
       );
     });
+    // the text alone: that part of the page, with paper around it
+    final shown = _shown, whole = shown.topLeft == Offset.zero && shown.width == b.width;
+    final part = whole ? marks : _ShownPart(shown: shown, width: b.width, height: b.height, child: marks);
+    final sized = widget.fill
+        ? SizedBox.expand(key: _pageKey, child: part)
+        : AspectRatio(key: _pageKey, aspectRatio: shown.width / shown.height, child: part);
     final page = RepaintBoundary(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white, // the page's paper, in the dark theme too
+          color: paperColor(paper.warmth), // the page's paper (white, or warmer), in the dark theme too
           borderRadius: widget.fill ? null : BorderRadius.circular(6),
           boxShadow: widget.fill ? null : const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
-        child: widget.fill
-            ? SizedBox.expand(key: _pageKey, child: marks)
-            : AspectRatio(key: _pageKey, aspectRatio: widget.boxes.width / widget.boxes.height, child: marks),
+        child: whole
+            ? sized
+            : GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap, // on the paper around the text: as beside the words
+                child: Padding(padding: _margin, child: sized),
+              ),
       ),
     );
     if (widget.fill) return page;
@@ -236,7 +298,7 @@ class _Marks extends CustomPainter {
 
     // the hidden words: covered with the paper, a line where each is (peeked at: shown, ringed)
     if (look.hidden) {
-      final paper = Paint()..color = Colors.white;
+      final paper = Paint()..color = paperColor(w.paper.warmth);
       final line = Paint()
         ..color = c.hiddenLine
         ..strokeWidth = 2 * scale.clamp(0.6, 2.0);
@@ -338,7 +400,9 @@ class _Marks extends CustomPainter {
 /// (the browser keeps it).
 class _DownloadedPage extends StatefulWidget {
   final int page;
-  const _DownloadedPage({required this.page});
+  final PlainText? plain; // its ink black
+  final Color? tint; // a warmer paper
+  const _DownloadedPage({required this.page, this.plain, this.tint});
 
   @override
   State<_DownloadedPage> createState() => _DownloadedPageState();
@@ -364,16 +428,30 @@ class _DownloadedPageState extends State<_DownloadedPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // in black, the pages before and after made ready too (each takes a moment)
+    final plain = widget.plain;
+    if (plain == null) return;
+    for (final p in [widget.page + 1, widget.page - 1]) {
+      final f = p >= 1 ? images.kept(p) : null;
+      if (f != null) precacheImage(PlainPageImage(f, p, plain(p)), context, onError: (e, _) {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
       return Image.network(maarifahPage(widget.page),
           fit: BoxFit.fill,
+          color: widget.tint,
+          colorBlendMode: BlendMode.multiply,
           webHtmlElementStrategy: WebHtmlElementStrategy.fallback, // without CORS on the images' server: as an <img>
           loadingBuilder: (context, child, progress) => progress == null ? child : const _Waiting(),
           errorBuilder: (context, e, _) => const _Waiting(failed: true));
     }
     final kept = images.kept(widget.page);
-    if (kept != null) return Image.file(kept, fit: BoxFit.fill, gaplessPlayback: true);
+    if (kept != null) return _fromFile(kept, widget.page, widget.plain, tint: widget.tint);
     return FutureBuilder<File>(
       future: _file,
       builder: (context, got) {
@@ -381,7 +459,7 @@ class _DownloadedPageState extends State<_DownloadedPage> {
           return _Waiting(failed: true, onRetry: () => setState(_load));
         }
         final f = got.data;
-        return f == null ? const _Waiting() : Image.file(f, fit: BoxFit.fill, gaplessPlayback: true);
+        return f == null ? const _Waiting() : _fromFile(f, widget.page, widget.plain, tint: widget.tint);
       },
     );
   }
@@ -483,6 +561,7 @@ class LessonImages extends StatelessWidget {
   final VoidCallback? onTapPage;
   final bool two;
   final PageImageBuilder? image; // null: the downloaded page (the tests: their own)
+  final PaperLook paper; // black ink, the text alone, a warmer paper (as on the Quran page)
 
   const LessonImages(
       {super.key,
@@ -497,7 +576,8 @@ class LessonImages extends StatelessWidget {
       this.onWord,
       this.onTapPage,
       this.two = false,
-      this.image});
+      this.image,
+      this.paper = const PaperLook()});
 
   @override
   Widget build(BuildContext context) {
@@ -564,13 +644,21 @@ class _LessonStripState extends State<_LessonStrip> {
     if (_own) return widget.lesson.image!(context, widget.page);
     if (kIsWeb) {
       return Image.network(maarifahPage(widget.page),
-          fit: BoxFit.fill, webHtmlElementStrategy: WebHtmlElementStrategy.fallback);
+          fit: BoxFit.fill,
+          color: paperTint(widget.lesson.paper.warmth),
+          colorBlendMode: BlendMode.multiply,
+          webHtmlElementStrategy: WebHtmlElementStrategy.fallback);
     }
+    final l = widget.lesson;
+    final plain = l.paper.colors ? null : (int p) => pageText(l.boxes, l.index, p);
+    final tint = paperTint(l.paper.warmth);
     final kept = images.kept(widget.page);
-    if (kept != null) return Image.file(kept, fit: BoxFit.fill, gaplessPlayback: true);
+    if (kept != null) return _fromFile(kept, widget.page, plain, tint: tint);
     return FutureBuilder<File>(
       future: _file,
-      builder: (context, got) => got.data != null ? Image.file(got.data!, fit: BoxFit.fill) : const SizedBox.expand(),
+      builder: (context, got) => got.data != null
+          ? _fromFile(got.data!, widget.page, plain, gapless: false, tint: tint)
+          : const SizedBox.expand(),
     );
   }
 
@@ -583,7 +671,7 @@ class _LessonStripState extends State<_LessonStrip> {
         if (w >= l.first && w <= l.last) w
     ];
     if (mine.isEmpty) return const SizedBox.shrink();
-    final crop = Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble()); // the whole page, its frame too
+    final crop = pageShown(b, page, frame: l.paper.frame); // the whole page, its frame too, or the text alone
     // not on the phone yet: a dot while it comes, or (no internet) a way to try again
     if (!kIsWeb && !_own && images.kept(page) == null) {
       return FutureBuilder<File>(
@@ -592,10 +680,22 @@ class _LessonStripState extends State<_LessonStrip> {
             ? _Waiting(failed: true, onRetry: () => setState(_load))
             : got.data == null
                 ? const SizedBox(height: 160, child: _Waiting())
-                : _page(l, b, mine, crop),
+                : _paper(_page(l, b, mine, crop), crop),
       );
     }
-    return _page(l, b, mine, crop);
+    return _paper(_page(l, b, mine, crop), crop);
+  }
+
+  /// [strip] alone, or (the text alone: [crop] not the whole page) with paper around it.
+  Widget _paper(Widget strip, Rect crop) {
+    final l = widget.lesson;
+    if (crop.topLeft == Offset.zero) return strip;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: l.onTapPage,
+      child: ColoredBox(
+          color: paperColor(l.paper.warmth), child: Padding(padding: const EdgeInsets.all(6), child: strip)),
+    );
   }
 
   /// The page's image, [crop] of it (in its pixels) as wide as the room there is.
@@ -649,7 +749,7 @@ class _LessonStripState extends State<_LessonStrip> {
               height: b.height * scale,
               child: CustomPaint(
                 foregroundPainter: _LessonMarks(l, page, mine, scale),
-                child: ColoredBox(color: Colors.white, child: _image()),
+                child: ColoredBox(color: paperColor(l.paper.warmth), child: _image()),
               ),
             ),
           ]),
@@ -674,7 +774,7 @@ class _LessonMarks extends CustomPainter {
     Rect px(Rect r) => Rect.fromLTRB(r.left * scale, r.top * scale, r.right * scale, r.bottom * scale);
     final multiply = Paint()..blendMode = BlendMode.multiply;
     // the page's other words: greyed
-    final veil = Paint()..color = Colors.white.withValues(alpha: 0.62);
+    final paper = paperColor(l.paper.warmth), veil = Paint()..color = paper.withValues(alpha: 0.62);
     for (final w in q) {
       if (w < l.first || w > l.last) canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), veil);
     }
@@ -701,7 +801,7 @@ class _LessonMarks extends CustomPainter {
       final ink = px(b.ink(w));
       switch (l.look(w)) {
         case WordLook.hidden:
-          canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), Paint()..color = Colors.white);
+          canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), Paint()..color = paper);
           if (w != at) {
             final box = px(b.tap(w)), y = box.top + box.height * 0.8;
             canvas.drawLine(Offset(ink.left + 2, y), Offset(ink.right - 2, y),

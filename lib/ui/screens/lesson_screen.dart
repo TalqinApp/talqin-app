@@ -27,6 +27,7 @@ import '../errors.dart';
 import '../../data/mushafs.dart';
 import '../mushaf/image_page.dart' show LessonImages;
 import '../mushaf/mushaf_page.dart' show markerWord;
+import '../mushaf/paper.dart' show PaperLook;
 import '../plan_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
@@ -546,6 +547,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       onWord: onWord,
                       // on its side: two pages side by side, if the reader chose so
                       two: isLandscape(context) && s.settings.landscapeTwo,
+                      paper: PaperLook.of(s.settings), // as the reader chose on the Quran page
                       onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
                 }
                 return LessonText(

@@ -794,6 +794,72 @@ abstract class AppLocalizations {
   /// **'حجم خط المصحف'**
   String get quranTextSize;
 
+  /// No description provided for @pageLook.
+  ///
+  /// In ar, this message translates to:
+  /// **'مظهر الصفحة'**
+  String get pageLook;
+
+  /// No description provided for @pageColors.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان التجويد'**
+  String get pageColors;
+
+  /// No description provided for @pageColorsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطفئها لتظهر الكلمات كلها بالأسود'**
+  String get pageColorsHelp;
+
+  /// No description provided for @pageFrame.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإطار ومفتاح الألوان'**
+  String get pageFrame;
+
+  /// No description provided for @pageFrameHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطفئه ليبقى نص الآيات وحده، بحجم أكبر'**
+  String get pageFrameHelp;
+
+  /// No description provided for @pageWarmth.
+  ///
+  /// In ar, this message translates to:
+  /// **'درجة الاصفرار'**
+  String get pageWarmth;
+
+  /// No description provided for @pageWarmthHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورق أدفأ لونًا يريح العين'**
+  String get pageWarmthHelp;
+
+  /// No description provided for @textLookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الصفحة'**
+  String get textLookTitle;
+
+  /// No description provided for @textLookApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كالتطبيق'**
+  String get textLookApp;
+
+  /// No description provided for @textLookWarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'دافئ'**
+  String get textLookWarm;
+
+  /// No description provided for @otherButtons.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزرار أخرى'**
+  String get otherButtons;
+
   /// No description provided for @sectionReciting.
   ///
   /// In ar, this message translates to:

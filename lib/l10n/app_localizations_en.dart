@@ -422,6 +422,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranTextSize => 'Mushaf text size';
 
   @override
+  String get pageLook => 'Page look';
+
+  @override
+  String get pageColors => 'Tajweed colours';
+
+  @override
+  String get pageColorsHelp => 'Off: every word in black';
+
+  @override
+  String get pageFrame => 'Frame and colour key';
+
+  @override
+  String get pageFrameHelp => 'Off: the text alone, larger';
+
+  @override
+  String get pageWarmth => 'Warmth';
+
+  @override
+  String get pageWarmthHelp => 'A warmer paper, easier on the eyes';
+
+  @override
+  String get textLookTitle => 'Page colour';
+
+  @override
+  String get textLookApp => 'As the app';
+
+  @override
+  String get textLookWarm => 'Warm';
+
+  @override
+  String get otherButtons => 'Other buttons';
+
+  @override
   String get sectionReciting => 'Reciting';
 
   @override
