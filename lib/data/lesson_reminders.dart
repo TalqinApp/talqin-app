@@ -22,9 +22,10 @@ class LessonReminders {
     plans.addListener(_plan);
   }
 
-  /// Plans the reminders again (the notifications are ready now).
+  /// Plans the reminders again (the notifications are ready now); off, any the phone still has go (left by an older
+  /// app, whose switch did not clear them).
   void replan() {
-    _planned = '';
+    _planned = '?'; // not known: planned again, or cleared
     _plan();
   }
 

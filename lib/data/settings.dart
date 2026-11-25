@@ -96,7 +96,7 @@ class Settings extends ChangeNotifier {
 
   /// The lessons' reminder: minute of the day (on the phone's clock), or null for none (lesson_reminders.dart).
   int? get lessonRemindAt => _p.getInt('lessonRemindAt');
-  set lessonRemindAt(int? v) => v == null ? _p.remove('lessonRemindAt') : _set('lessonRemindAt', v);
+  set lessonRemindAt(int? v) => _set('lessonRemindAt', v); // null: off (removed, and told as any change)
 
   /// A box around the ayah being recited (or to recite from) on the Quran page; off: only the word lit.
   bool get ayahBoxes => _p.getBool('ayahBoxes') ?? true;
@@ -134,7 +134,7 @@ class Settings extends ChangeNotifier {
   /// Whether the reader's plan could check mistakes, as last known (null: never known): checking turns on or off with
   /// it, at each change only (the reader's own choice in between stays). services.dart.
   bool? get checkByPlan => _p.getBool('checkByPlan');
-  set checkByPlan(bool? v) => v == null ? _p.remove('checkByPlan') : _set('checkByPlan', v);
+  set checkByPlan(bool? v) => _set('checkByPlan', v);
 
   /// The words already reported (a recitation's word `recitation:word`, a saved mistake `m:id`): once each.
   Set<String> get reported => {...?_p.getStringList('reported')};

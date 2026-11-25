@@ -92,8 +92,10 @@ class Reminders {
     }
   }
 
-  /// Each kind's numbers: the wird's from 1, the lessons' from 101 (a kind is planned again without the other).
+  /// Each kind's numbers: the wird's from 1, the lessons' from 101 (a kind is planned again without the other), at
+  /// most [_most] each.
   static int _base(String kind) => kind == 'lessons' ? 101 : 1;
+  static const _most = 100;
 
   /// From now on, a reminder of [kind] at each of [times] and no other of it ([channel]: their name in the phone's
   /// settings).
@@ -102,9 +104,10 @@ class Reminders {
     final p = _plugin;
     if (p == null || !_ready) return;
     try {
-      await _cancel(p, kind);
+      final n = times.length < _most ? times.length : _most;
+      await _cancel(p, kind, keep: n); // the first n: planned again just below (the same number replaces it)
       final details = Reminders.details(_channel(kind), channel, category: AndroidNotificationCategory.reminder);
-      for (var i = 0; i < times.length && i < 100; i++) {
+      for (var i = 0; i < n; i++) {
         await p.zonedSchedule(
           id: _base(kind) + i,
           scheduledDate: tz.TZDateTime.from(times[i], tz.UTC),
@@ -131,9 +134,22 @@ class Reminders {
     }
   }
 
-  static Future<void> _cancel(FlutterLocalNotificationsPlugin p, String kind) async {
+  /// [kind]'s reminders taken away, but for its first [keep] planned (planned again at once): those planned past them,
+  /// and any showing now. Only the ones there are: each is a call to the phone, one at a time on its main thread (all
+  /// hundred numbers each time froze the screen for seconds).
+  static Future<void> _cancel(FlutterLocalNotificationsPlugin p, String kind, {int keep = 0}) async {
     final base = _base(kind);
-    for (var id = base; id < base + 100; id++) {
+    bool mine(int? id) => id != null && id >= base && id < base + _most;
+    final ids = <int>{
+      for (final r in await p.pendingNotificationRequests())
+        if (mine(r.id) && r.id >= base + keep) r.id,
+    };
+    try {
+      ids.addAll([for (final a in await p.getActiveNotifications()) if (mine(a.id)) a.id!]);
+    } on Object catch (e) {
+      debugPrint('reminders: showing: $e'); // a phone that cannot say (Android before 6)
+    }
+    for (final id in ids) {
       await p.cancel(id: id);
     }
   }
