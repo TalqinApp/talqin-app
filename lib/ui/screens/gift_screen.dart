@@ -1,7 +1,7 @@
-// The launch's gift (until 2027): Pro free for the readers who ask for it on talqin.app/free. A seal (an eight-pointed
-// star turning slowly, small stars around it) over a voucher: Pro, until when, and what it opens. Opened from the
-// dashboard's gift (while it is not theirs yet), and once by itself after the first run. In the Google Play build the
-// website is named, without a link (the plans are never sold or linked from it).
+// The launch's gift: Pro free for the readers who ask for it on talqin.app/free, for the launch (no date said). A
+// seal (an eight-pointed star turning slowly, small stars around it) over a voucher: Pro, free for the launch, and
+// what it opens. Opened from the dashboard's gift (while it is not theirs yet), and once by itself after the first
+// run. In the Google Play build the website is named, without a link (the plans are never sold or linked from it).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -46,9 +46,7 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final s = context.talqin;
     final (gold, icon) = planLook('pro')!;
-    final until = dayText(context, s.subscription.launchUntil, year: true);
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -100,7 +98,7 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
                         textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.soft, height: 1.7)),
                   ),
                   const SizedBox(height: 20),
-                  FadeIn(delay: const Duration(milliseconds: 350), child: _Voucher(until: until, gold: gold)),
+                  FadeIn(delay: const Duration(milliseconds: 350), child: _Voucher(gold: gold)),
                   const SizedBox(height: 14),
                   FadeIn(
                     delay: const Duration(milliseconds: 450),
@@ -137,11 +135,10 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
   }
 }
 
-/// The voucher: Pro and until when above a dashed tear line (notched at both ends), what it opens below.
+/// The voucher: Pro and "free for the launch" above a dashed tear line (notched at both ends), what it opens below.
 class _Voucher extends StatelessWidget {
-  final String until;
   final Color gold;
-  const _Voucher({required this.until, required this.gold});
+  const _Voucher({required this.gold});
 
   static const _cut = 118.0; // where the tear line is, from the top
 
@@ -185,7 +182,7 @@ class _Voucher extends StatelessWidget {
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('Pro', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: tint, height: 1.1)),
                       const SizedBox(height: 4),
-                      Text(t.giftUntil(until), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                      Text(t.launchYours, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                     ]),
                   ),
                   Container(

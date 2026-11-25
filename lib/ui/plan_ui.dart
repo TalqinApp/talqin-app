@@ -134,12 +134,14 @@ Future<bool> mayCheck(BuildContext context) async {
   final t = AppLocalizations.of(context);
   final sub = s.subscription;
   if (!s.account.signedIn) {
-    await _ask(context, Icons.person_rounded, t.needSignIn, t.needSignInHelp(sub.trialDays), t.signIn, '/account');
+    await _ask(context, Icons.person_rounded, t.needSignIn,
+        sub.trialDays > 0 ? t.needSignInHelp(sub.trialDays) : t.needSignInPlans, t.signIn, '/account');
     return false;
   }
   if (!sub.known) return true; // not known yet (no internet): the server decides
   if (!sub.checks && !sub.trialAvailable) {
-    await _ask(context, Icons.spellcheck_rounded, t.needPlan, sub.plan == 'free' ? t.subTrialOver : t.offPlan,
+    await _ask(context, Icons.spellcheck_rounded, t.needPlan,
+        sub.plan == 'free' && sub.trialDays > 0 ? t.subTrialOver : t.offPlan,
         t.lockedSee, '/plan');
     return false;
   }

@@ -1696,8 +1696,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subRefresh => 'Refresh';
 
   @override
-  String get subSignIn =>
-      'Sign in to see your plan, and try mistake detection free.';
+  String get subSignIn => 'Sign in to see your plan.';
 
   @override
   String subPrice(int price) {
@@ -1845,6 +1844,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String needSignInHelp(int days) {
     return 'With your account, try mistake detection free for $days days.';
   }
+
+  @override
+  String get needSignInPlans => 'Mistake detection comes with the plans.';
 
   @override
   String get needPlan => 'Mistake detection comes with a plan';
@@ -2059,7 +2061,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subPayFrom =>
-      'Payments start in 2027, God willing. They pay for the servers and the project\'s continued development.';
+      'Payments will start later, God willing. They pay for the servers and the project\'s continued development.';
 
   @override
   String get offFullLaunch =>
@@ -2265,11 +2267,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get giftBody =>
       'For Talqin\'s launch, the Pro plan is free for every reader who asks for it, to try everything.';
-
-  @override
-  String giftUntil(String date) {
-    return 'Free until $date';
-  }
 
   @override
   String get giftFree => 'Free';

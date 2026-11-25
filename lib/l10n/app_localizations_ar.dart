@@ -1735,7 +1735,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subRefresh => 'تحديث';
 
   @override
-  String get subSignIn => 'سجّل الدخول لترى باقتك، وجرّب كشف الأخطاء مجانًا.';
+  String get subSignIn => 'سجّل الدخول لترى باقتك.';
 
   @override
   String subPrice(int price) {
@@ -1883,6 +1883,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String needSignInHelp(int days) {
     return 'التجربة مجانية $days أيام.';
   }
+
+  @override
+  String get needSignInPlans => 'كشف الأخطاء مع الباقات.';
 
   @override
   String get needPlan => 'كشف الأخطاء في الباقات';
@@ -2093,7 +2096,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subPayFrom =>
-      'يبدأ الدفع في 2027 إن شاء الله، لنغطي تكاليف الخوادم ونواصل تطوير تلقين.';
+      'سيبدأ الدفع لاحقًا إن شاء الله، لنغطي تكاليف الخوادم ونواصل تطوير تلقين.';
 
   @override
   String get offFullLaunch =>
@@ -2294,11 +2297,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get giftBody =>
       'بمناسبة إطلاق تطبيق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.';
-
-  @override
-  String giftUntil(String date) {
-    return 'مجانًا حتى $date';
-  }
 
   @override
   String get giftFree => 'مجانًا';

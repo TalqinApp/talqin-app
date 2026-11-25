@@ -2831,7 +2831,7 @@ abstract class AppLocalizations {
   /// No description provided for @subSignIn.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل الدخول لترى باقتك، وجرّب كشف الأخطاء مجانًا.'**
+  /// **'سجّل الدخول لترى باقتك.'**
   String get subSignIn;
 
   /// No description provided for @subPrice.
@@ -3037,6 +3037,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التجربة مجانية {days} أيام.'**
   String needSignInHelp(int days);
+
+  /// No description provided for @needSignInPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء مع الباقات.'**
+  String get needSignInPlans;
 
   /// No description provided for @needPlan.
   ///
@@ -3377,7 +3383,7 @@ abstract class AppLocalizations {
   /// No description provided for @subPayFrom.
   ///
   /// In ar, this message translates to:
-  /// **'يبدأ الدفع في 2027 إن شاء الله، لنغطي تكاليف الخوادم ونواصل تطوير تلقين.'**
+  /// **'سيبدأ الدفع لاحقًا إن شاء الله، لنغطي تكاليف الخوادم ونواصل تطوير تلقين.'**
   String get subPayFrom;
 
   /// No description provided for @offFullLaunch.
@@ -3739,12 +3745,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بمناسبة إطلاق تطبيق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.'**
   String get giftBody;
-
-  /// No description provided for @giftUntil.
-  ///
-  /// In ar, this message translates to:
-  /// **'مجانًا حتى {date}'**
-  String giftUntil(String date);
 
   /// No description provided for @giftFree.
   ///

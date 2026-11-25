@@ -77,7 +77,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   _Offer(offer: o, mine: o.plan == sub.plan, quote: sub.quotes[o.plan], pay: sub.payOpen),
                   const SizedBox(height: 10),
                 ],
-                // payments start in 2027: what they are for; then, in the Google Play build, where plans are chosen
+                // payments start later: what they are for; then, in the Google Play build, where plans are chosen
                 if (!sub.payOpen) Note(kind: NoteKind.info, child: Text(t.subPayFrom))
                 else if (playBuild) Note(kind: NoteKind.info, child: Text(t.subOnWebsite)),
               ],
@@ -137,7 +137,11 @@ class _Now extends StatelessWidget {
     final c = context.colors;
     final String? line = switch (sub.plan) {
       'trial' => t.subTrialLeft(sub.trialDaysLeft),
-      'free' => sub.trialAvailable ? t.subTrialOffer(sub.trialDays, sub.trialWords ?? 100) : t.subTrialOver,
+      // no trial before payments start (the server's trial days 0): nothing said of one
+      'free' => sub.trialAvailable
+          ? t.subTrialOffer(sub.trialDays, sub.trialWords ?? 100)
+          : (sub.trialDays > 0 ? t.subTrialOver : null),
+      _ when sub.onLaunch => t.launchYours, // the launch's: no date (it lasts the launch)
       _ => sub.ends != null ? t.subUntil(dayText(context, sub.ends!, year: true)) : null,
     };
     return SoftCard(
@@ -175,7 +179,11 @@ class _Now extends StatelessWidget {
         if (sub.checks) ...[
           const SizedBox(height: 14),
           _Left(sub: sub),
-          if (!sub.checkingNow && sub.known) ...[
+          // closed for now on purpose (the models being improved): coming soon; else the judge is down a while
+          if (context.talqin.library.mistakesSoon) ...[
+            const SizedBox(height: 10),
+            Note(kind: NoteKind.info, icon: Icons.spellcheck_rounded, child: Text(t.lessonCheckSoon)),
+          ] else if (!sub.checkingNow && sub.known) ...[
             const SizedBox(height: 10),
             Note(kind: NoteKind.warn, child: Text(t.subCheckingDown)),
           ],

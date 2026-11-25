@@ -94,7 +94,7 @@ class Subscription extends ChangeNotifier {
   bool known = false; // an answer came (now, or kept from before)
   List<PlanOffer> offers = defaultOffers;
   Map<String, Quote> quotes = {}; // each plan's price for this reader now (signed in)
-  int trialDays = 7;
+  int trialDays = 0; // 0: no trial now (it comes with payments: the server says)
   int? trialWords = 100;
   DateTime launchUntil = launchEnds; // the launch: Pro free for those who ask, until then (GET /v1/plans)
   bool launchOpen = true; // still given to those who ask
