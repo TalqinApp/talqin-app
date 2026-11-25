@@ -372,7 +372,9 @@ class PlanCard extends StatelessWidget {
               subtitle: Text(t.planStartHelp),
               onTap: () => context.push('/account'));
         }
-        if (isLocked(s, Feature.memorization)) return LockedCard(icon: Icons.school_rounded, title: t.plansTitle);
+        if (isLocked(s, Feature.memorization)) {
+          return LockedCard(icon: Icons.school_rounded, title: t.plansTitle, help: t.planStartHelp);
+        }
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;
         final due = plans.fold(0, (n, p) => n + p.due(today).length);

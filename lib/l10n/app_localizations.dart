@@ -1442,6 +1442,12 @@ abstract class AppLocalizations {
   /// **'ألغِ التسجيل'**
   String get wirdUnmark;
 
+  /// No description provided for @wirdWeekLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيامك المتتالية في وردك'**
+  String get wirdWeekLocked;
+
   /// No description provided for @wirdRemind.
   ///
   /// In ar, this message translates to:
@@ -2912,11 +2918,17 @@ abstract class AppLocalizations {
   /// **'حفظ أخطائك وإحصائياتها'**
   String get featMistakeStats;
 
-  /// No description provided for @featFirst.
+  /// No description provided for @featUnlimited.
   ///
   /// In ar, this message translates to:
-  /// **'الأولوية في قائمة الانتظار'**
-  String get featFirst;
+  /// **'كشف الأخطاء: غير محدود'**
+  String get featUnlimited;
+
+  /// No description provided for @featFuture.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجميع الميزات القادمة'**
+  String get featFuture;
 
   /// No description provided for @lockedFrom.
   ///
@@ -4399,6 +4411,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وردك اليومي'**
   String get wirdShort;
+
+  /// No description provided for @statsLockedShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة أيامك'**
+  String get statsLockedShort;
 
   /// No description provided for @statsShort.
   ///

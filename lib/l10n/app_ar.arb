@@ -475,6 +475,7 @@
   "wirdMark": "سجّل إتمام وردي",
   "wirdMarkedToday": "سجّلت إتمام وردك اليوم",
   "wirdUnmark": "ألغِ التسجيل",
+  "wirdWeekLocked": "أيامك المتتالية في وردك",
   "wirdRemind": "ذكّرني بوردي",
   "wirdRemindHelp": "يصلك تذكير يوميًا الساعة {time} لإتمام وردك",
   "@wirdRemindHelp": {
@@ -988,7 +989,8 @@
   "featVoiceSession": "سماع صوتك عند لمس الكلمة",
   "featVoiceHistory": "سماع أخطائك في التلاوات السابقة",
   "featMistakeStats": "حفظ أخطائك وإحصائياتها",
-  "featFirst": "الأولوية في قائمة الانتظار",
+  "featUnlimited": "كشف الأخطاء: غير محدود",
+  "featFuture": "وجميع الميزات القادمة",
   "lockedFrom": "متاح من الباقة {plan}",
   "@lockedFrom": {
     "placeholders": {
@@ -1443,6 +1445,7 @@
   "streakShort": "{count, plural, =0{ابدأ اليوم} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
   "@streakShort": {"placeholders": {"count": {"type": "int"}}},
   "wirdShort": "وردك اليومي",
+  "statsLockedShort": "سلسلة أيامك",
   "statsShort": "إحصائياتك",
   "tafsirAction": "تفسير الآية",
   "tafsirTitle": "التفسير",

@@ -184,25 +184,24 @@ Future<void> _ask(BuildContext context, IconData icon, String title, String text
 class LockedCard extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String plan;
+  final String help; // what it is (the lock says it is not in the reader's plan; a tap shows the plans)
   final bool compact; // a small tile (DashTile.compact)
-  const LockedCard({super.key, required this.icon, required this.title, this.plan = 'basic', this.compact = false});
+  const LockedCard({super.key, required this.icon, required this.title, required this.help, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
     final c = context.colors;
     return DashTile(
         leading: TileIcon(icon, locked: true, size: compact ? 36 : 46),
         title: title,
-        // small: the lock and the plan's name only
+        // small: the lock beside it (else the lock in the corner)
         subtitle: compact
             ? Row(children: [
                 Icon(Icons.lock_rounded, size: 13, color: c.faint),
                 const SizedBox(width: 4),
-                Flexible(child: Text(planName(t, plan))),
+                Flexible(child: Text(help)),
               ])
-            : Text(t.lockedFrom(planName(t, plan))),
+            : Text(help),
         locked: true,
         compact: compact,
         onTap: () => context.push('/plan'));
@@ -221,7 +220,7 @@ class MistakesCard extends StatelessWidget {
       listenable: Listenable.merge([s.account, s.subscription]),
       builder: (context, _) {
         if (!s.subscription.has(Feature.voiceHistory)) {
-          return LockedCard(icon: Icons.history_rounded, title: t.mistakesTitle, plan: 'pro');
+          return LockedCard(icon: Icons.history_rounded, title: t.mistakesTitle, help: t.mistakesCardHelp);
         }
         final pro = planLook('pro')!;
         return DashTile(

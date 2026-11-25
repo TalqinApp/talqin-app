@@ -78,7 +78,7 @@ class _WirdScreenState extends State<WirdScreen> {
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.flag_rounded, title: t.wirdTitle, text: t.homeSignInHelp);
             }
-            if (isLocked(s, Feature.streaks)) {
+            if (isLocked(s, Feature.wird)) {
               return LockedPage(icon: Icons.flag_rounded, title: t.wirdTitle, text: t.lockedMemorization);
             }
             final st = s.wird.stats;
@@ -95,13 +95,36 @@ class _WirdScreenState extends State<WirdScreen> {
                 if (g != null && ready) ...[
                   _Today(goal: g, stats: st),
                   SectionLabel(t.statsWeek),
-                  SoftCard(
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      for (var i = 6; i >= 0; i--)
-                        if (addDays(st.today, -i) case final d)
-                          DayDot(label: weekdayLetter(context, d), counts: s.wird.met(d, st.day(d)), today: i == 0),
-                    ]),
-                  ),
+                  // the days in a row: Basic's (as the statistics); locked, faded, and a tap shows the plans
+                  if (isLocked(s, Feature.streaks))
+                    SoftCard(
+                      onTap: () => context.push('/plan'),
+                      child: Column(children: [
+                        Opacity(
+                          opacity: 0.4,
+                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                            for (var i = 6; i >= 0; i--)
+                              DayDot(label: weekdayLetter(context, addDays(st.today, -i)), counts: false, today: i == 0),
+                          ]),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Icon(Icons.lock_rounded, size: 15, color: context.colors.soft),
+                          const SizedBox(width: 6),
+                          Text(t.wirdWeekLocked,
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.soft)),
+                          Icon(Icons.chevron_right_rounded, size: 18, color: context.colors.faint),
+                        ]),
+                      ]),
+                    )
+                  else
+                    SoftCard(
+                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                        for (var i = 6; i >= 0; i--)
+                          if (addDays(st.today, -i) case final d)
+                            DayDot(label: weekdayLetter(context, d), counts: s.wird.met(d, st.day(d)), today: i == 0),
+                      ]),
+                    ),
                 ],
                 SectionLabel(g == null ? t.wirdPick : t.wirdGoal),
                 const _Goal(),
@@ -454,8 +477,12 @@ class WirdCard extends StatelessWidget {
               subtitle: Text(compact ? t.wirdPickShort : t.wirdPickHelp),
               onTap: () => context.push('/account'));
         }
-        if (isLocked(s, Feature.streaks)) {
-          return LockedCard(icon: Icons.flag_rounded, title: compact ? t.wirdShort : t.wirdTitle, compact: compact);
+        if (isLocked(s, Feature.wird)) {
+          return LockedCard(
+              icon: Icons.flag_rounded,
+              title: compact ? t.wirdShort : t.wirdTitle,
+              help: compact ? t.wirdPickShort : t.wirdPickHelp,
+              compact: compact);
         }
         final ready = st != null && s.activity.statsReady; // a long history being added up: a dot meanwhile
         final day = st?.day(st.today);

@@ -844,6 +844,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdUnmark => 'Undo';
 
   @override
+  String get wirdWeekLocked => 'Your days in a row on your wird';
+
+  @override
   String get wirdRemind => 'Remind me';
 
   @override
@@ -1748,7 +1751,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featMistakeStats => 'Your mistakes kept, with their statistics';
 
   @override
-  String get featFirst => 'First in the waiting line';
+  String get featUnlimited => 'Mistake detection: unlimited';
+
+  @override
+  String get featFuture => 'And every feature to come';
 
   @override
   String lockedFrom(String plan) {
@@ -2643,6 +2649,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wirdShort => 'Daily wird';
+
+  @override
+  String get statsLockedShort => 'Your streak';
 
   @override
   String get statsShort => 'Stats';

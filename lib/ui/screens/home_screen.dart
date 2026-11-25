@@ -1,6 +1,5 @@
 // The dashboard, where the app opens: where the reader stopped, today's lesson and reviews, today's wird, their
 // streak, the ways to start, and whether this phone follows the reciter itself.
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +36,7 @@ class HomeScreen extends StatelessWidget {
           child: Backdrop(
             child: Scaffold(
               backgroundColor: Colors.transparent,
-              floatingActionButton: const ContactButton(), // contact us, floating (no longer in the top bar)
+              floatingActionButton: const _Floating(), // contact us and the launch's gift, floating
               body: SafeArea(
                 bottom: false,
                 child: ListenableBuilder(
@@ -279,16 +278,6 @@ class _Header extends StatelessWidget {
         child: Semantics(label: t.appName, child: const LogoMark(size: 28)),
       ),
       const Spacer(),
-      // the launch's gift, while it is there to ask for
-      ListenableBuilder(
-        listenable: context.talqin.subscription,
-        builder: (context, _) => giftOpen(context.talqin.subscription)
-            ? Padding(
-                padding: const EdgeInsetsDirectional.only(end: 4),
-                child: _GiftButton(onPressed: () => context.push('/gift')),
-              )
-            : const SizedBox.shrink(),
-      ),
       action(t.subPlans, Icons.workspace_premium_outlined, () => context.push('/plan')),
       action(t.bookmarks, Icons.bookmarks_outlined, () {
         showBookmarks(context,
@@ -335,49 +324,37 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The gift in the top bar: gold, swaying a little now and then.
-class _GiftButton extends StatefulWidget {
-  final VoidCallback onPressed;
-  const _GiftButton({required this.onPressed});
-
-  @override
-  State<_GiftButton> createState() => _GiftButtonState();
-}
-
-class _GiftButtonState extends State<_GiftButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat();
-
-  @override
-  void dispose() {
-    _a.dispose();
-    super.dispose();
-  }
+/// Floating at the bottom: contact us, and above it the launch's gift while it is there to ask for (gold, hopping as
+/// the contact button does, a moment after it).
+class _Floating extends StatelessWidget {
+  const _Floating();
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final sub = context.talqin.subscription;
     final (gold, _) = planLook('pro')!;
-    return IconButton.filledTonal(
-      onPressed: widget.onPressed,
-      tooltip: t.giftTitle,
-      iconSize: 19,
-      style: IconButton.styleFrom(
-        backgroundColor: gold.withValues(alpha: 0.14),
-        foregroundColor: planTint(context, gold),
-        padding: EdgeInsets.zero,
-        minimumSize: const Size.square(36),
-        fixedSize: const Size.square(36),
-      ),
-      // a short sway at the start of each turn, then still
-      icon: AnimatedBuilder(
-        animation: _a,
-        builder: (context, child) {
-          final v = _a.value;
-          final sway = v < 0.2 ? math.sin(v / 0.2 * 3 * math.pi) * 0.22 * (1 - v / 0.2) : 0.0;
-          return Transform.rotate(angle: sway, child: child);
-        },
-        child: const Icon(Icons.redeem_rounded),
-      ),
+    return ListenableBuilder(
+      listenable: sub,
+      builder: (context, _) => Column(mainAxisSize: MainAxisSize.min, children: [
+        if (giftOpen(sub)) ...[
+          Hop(
+            delay: 0.35,
+            child: FloatingActionButton.small(
+              heroTag: 'gift',
+              tooltip: t.giftTitle,
+              backgroundColor: gold,
+              foregroundColor: Colors.white,
+              shape: const CircleBorder(),
+              elevation: 3,
+              onPressed: () => context.push('/gift'),
+              child: const Icon(Icons.redeem_rounded),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        const ContactButton(),
+      ]),
     );
   }
 }

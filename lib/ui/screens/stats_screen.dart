@@ -146,7 +146,10 @@ class StatsSummary extends StatelessWidget {
         }
         if (isLocked(s, Feature.statistics)) {
           return LockedCard(
-              icon: Icons.local_fire_department_rounded, title: compact ? t.statsShort : t.statsTitle, compact: compact);
+              icon: Icons.local_fire_department_rounded,
+              title: compact ? t.statsShort : t.statsTitle,
+              help: compact ? t.statsLockedShort : t.streakGuestHelp,
+              compact: compact);
         }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
         final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile

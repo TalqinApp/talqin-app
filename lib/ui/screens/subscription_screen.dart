@@ -132,7 +132,7 @@ class _Now extends StatelessWidget {
   const _Now({required this.sub});
 
   /// Free with no trial to offer (none before payments start): nothing to say, the plans below say it.
-  static bool shows(Subscription sub) => sub.plan != 'free' || sub.trialAvailable || sub.trialDays > 0;
+  static bool shows(Subscription sub) => sub.plan != 'free' || sub.trialDays > 0;
 
   @override
   Widget build(BuildContext context) {
@@ -141,9 +141,9 @@ class _Now extends StatelessWidget {
     final String? line = switch (sub.plan) {
       'trial' => t.subTrialLeft(sub.trialDaysLeft),
       // no trial before payments start (the server's trial days 0): nothing said of one
-      'free' => sub.trialAvailable
-          ? t.subTrialOffer(sub.trialDays, sub.trialWords ?? 100)
-          : (sub.trialDays > 0 ? t.subTrialOver : null),
+      'free' => sub.trialDays == 0
+          ? null
+          : (sub.trialAvailable ? t.subTrialOffer(sub.trialDays, sub.trialWords ?? 100) : t.subTrialOver),
       _ when sub.onLaunch => t.launchYours, // the launch's: no date (it lasts the launch)
       _ => sub.ends != null ? t.subUntil(dayText(context, sub.ends!, year: true)) : null,
     };
@@ -215,6 +215,10 @@ class _Left extends StatelessWidget {
     final c = context.colors;
     final String text, total;
     final double share;
+    if (sub.plan == 'pro') {
+      // unlimited, as its offer says (the server's hours are not shown)
+      return Text(t.subNoLimit, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.primaryText));
+    }
     if (sub.wordsLeft != null && sub.wordsDay != null) {
       text = t.subWordsLeft(sub.wordsLeft!);
       total = t.subOf('${sub.wordsDay}');
@@ -259,11 +263,12 @@ class _Offer extends StatelessWidget {
     final lines = [
       if (o.plan == 'basic') t.featMemorization,
       if (o.wordsDay != null) t.featWordsDay(o.wordsDay!),
-      if (o.hoursWeek != null) t.featHoursWeek(hoursText(o.hoursWeek!)),
+      // Pro: said unlimited (the server still counts its hours: mistake detection is not open yet)
+      if (o.plan == 'pro') t.featUnlimited else if (o.hoursWeek != null) t.featHoursWeek(hoursText(o.hoursWeek!)),
       if (o.features.contains(Feature.voiceSession)) t.featVoiceSession,
       if (o.features.contains(Feature.voiceHistory)) t.featVoiceHistory,
       if (o.features.contains(Feature.mistakeStats)) t.featMistakeStats,
-      if (o.plan != 'basic') t.featFirst,
+      if (o.plan == 'pro') t.featFuture,
     ];
     final look = planLook(o.plan);
     final tint = look == null ? c.text : planTint(context, look.$1);

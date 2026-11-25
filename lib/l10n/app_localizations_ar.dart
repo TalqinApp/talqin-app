@@ -860,6 +860,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdUnmark => 'ألغِ التسجيل';
 
   @override
+  String get wirdWeekLocked => 'أيامك المتتالية في وردك';
+
+  @override
   String get wirdRemind => 'ذكّرني بوردي';
 
   @override
@@ -1784,7 +1787,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get featMistakeStats => 'حفظ أخطائك وإحصائياتها';
 
   @override
-  String get featFirst => 'الأولوية في قائمة الانتظار';
+  String get featUnlimited => 'كشف الأخطاء: غير محدود';
+
+  @override
+  String get featFuture => 'وجميع الميزات القادمة';
 
   @override
   String lockedFrom(String plan) {
@@ -2669,6 +2675,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wirdShort => 'وردك اليومي';
+
+  @override
+  String get statsLockedShort => 'سلسلة أيامك';
 
   @override
   String get statsShort => 'إحصائياتك';

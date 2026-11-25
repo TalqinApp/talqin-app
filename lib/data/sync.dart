@@ -233,7 +233,7 @@ class Sync {
       await _part('memorization', () => _doc(token, 'plans', () => plans.toDoc(), (server, mine) => mergePlanDocs(mine, server),
           (d) => plans.applyDoc(d),
           empty: (d) => (d['plans'] as List).isEmpty && (d['badges'] as Map).isEmpty && (d['deleted'] as Map).isEmpty));
-      await _part('streaks', () => _doc(token, 'wird', () => wird.toDoc(), (server, mine) {
+      await _part('wird', () => _doc(token, 'wird', () => wird.toDoc(), (server, mine) {
         final s = server == null ? 0 : server['updated'] as int? ?? 0;
         return s > (mine['updated'] as int? ?? 0) ? server! : mine;
       }, (d) async => wird.applyDoc(d), empty: (d) => (d['updated'] as int? ?? 0) == 0));

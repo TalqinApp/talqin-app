@@ -15,8 +15,9 @@ import 'api.dart';
 
 /// What a plan can open (the server's names).
 abstract final class Feature {
+  static const wird = 'wird'; // the daily wird: every plan, Free too
   static const memorization = 'memorization';
-  static const streaks = 'streaks';
+  static const streaks = 'streaks'; // the day streaks (with the statistics)
   static const statistics = 'statistics';
   static const checking = 'checking';
   static const voiceSession = 'voice_session'; // the reader's own voice for a tapped word, this recitation
@@ -61,12 +62,13 @@ const launchPage = 'https://talqin.app/free';
 
 /// What the plans are when the server cannot be asked yet (the same as its settings).
 const defaultOffers = [
-  PlanOffer('basic', 300, 100, null, [Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking]),
+  PlanOffer('basic', 350, 100, null,
+      [Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking]),
   PlanOffer('medium', 750, null, 5, [
-    Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession, //
+    Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession, //
   ]),
-  PlanOffer('pro', 850, null, 12, [
-    Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession,
+  PlanOffer('pro', 900, null, 12, [
+    Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession,
     Feature.voiceHistory, Feature.mistakeStats, //
   ]),
 ];

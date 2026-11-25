@@ -42,7 +42,7 @@ void main() {
       'plan': 'basic',
       'ends': '2026-12-14T00:00:00+01:00',
       'trial': {'available': false, 'ends': null, 'days_left': 0},
-      'features': ['memorization', 'streaks', 'statistics', 'checking'],
+      'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking'],
       'limits': {'words_day': 100, 'hours_week': null},
       'used': {'words_today': 40, 'hours_week': 0.1},
       'left': {'words': 60, 'hours': null},

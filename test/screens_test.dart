@@ -34,6 +34,7 @@ import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mistakes_soon.dart';
+import 'package:talqin/ui/plan_ui.dart' show isLocked;
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
@@ -1271,7 +1272,8 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('13h_home_plan_$tag');
 
-      // the plans: a Basic reader's plan page; a Free reader's dashboard (memorization, wird and statistics locked)
+      // the plans: a Basic reader's plan page; a Free reader's dashboard (memorization and statistics locked; the daily
+      // wird free)
       // and plan page (the trial to try); the Quran page waiting in line for the judge, then checking stopped (the
       // day's words used up) while following goes on
       final sub = s.subscription;
@@ -1281,7 +1283,7 @@ void main() {
         'plan': 'basic',
         'ends': today.add(const Duration(days: 20)).toIso8601String(),
         'trial': {'available': false, 'days_left': 0},
-        'features': ['memorization', 'streaks', 'statistics', 'checking'],
+        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking'],
         'limits': {'words_day': 100},
         'used': {'words_today': 35, 'hours_week': 0.2},
         'left': {'words': 65},
@@ -1291,10 +1293,27 @@ void main() {
       router.go('/plan');
       await tester.pump(const Duration(seconds: 1));
       await take('15a_plan_basic_$tag');
-      sub.apply({'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': [], 'checking_now': true});
+      sub.apply(
+          {'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': ['wird'], 'checking_now': true});
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
+      expect(isLocked(s, Feature.wird), isFalse); // the daily wird: free
+      expect(isLocked(s, Feature.memorization), isTrue);
       await take('15b_home_free_$tag');
+      // its wird: open, the days in a row locked (Basic's), a tap shows the plans
+      s.wird.goal = const WirdGoal(WirdKind.pages, 2);
+      router.go('/wird');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 500)); // the page on stage once its transition is done
+      final lockedWeek = find.text(tOf(lang).wirdWeekLocked);
+      expect(lockedWeek, findsOneWidget);
+      await take('15b2_wird_free_$tag');
+      await tester.tap(lockedWeek);
+      await tester.pump(const Duration(seconds: 1));
+      expect(router.state.matchedLocation, '/plan');
+      s.wird.goal = null;
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
       router.go('/plan');
       await tester.pump(const Duration(seconds: 1));
       await take('15c_plan_free_$tag');
@@ -1325,7 +1344,7 @@ void main() {
       sub.apply({
         'plan': 'pro',
         'ends': today.add(const Duration(days: 20)).toIso8601String(),
-        'features': ['memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
+        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
         'limits': {'hours_week': 12.0},
         'left': {'hours': 11.0},
         'checking_now': true,
@@ -1397,7 +1416,7 @@ void main() {
       sub.apply({
         'plan': 'basic',
         'ends': today.add(const Duration(days: 15)).toIso8601String(),
-        'features': ['memorization', 'streaks', 'statistics', 'checking'],
+        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking'],
         'limits': {'words_day': 100},
         'left': {'words': 80},
         'resets': midnight,
@@ -1418,7 +1437,7 @@ void main() {
         'launch': {...launch, 'given': false}});
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byIcon(Icons.redeem_rounded), findsOneWidget); // the gift in the top bar
+      expect(find.byIcon(Icons.redeem_rounded), findsOneWidget); // the gift, floating above contact us
       router.go('/gift');
       await tester.pump(const Duration(seconds: 1));
       await take('16a_launch_gift_$tag');
@@ -1430,7 +1449,7 @@ void main() {
         'plan': 'pro',
         'source': 'launch',
         'ends': '2027-01-01T00:00:00+01:00',
-        'features': ['memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
+        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
         'limits': {'hours_week': 12.0},
         'used': {'hours_week': 1.5},
         'left': {'hours': 10.5},
