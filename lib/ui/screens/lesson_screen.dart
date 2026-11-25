@@ -9,7 +9,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict, WordVerdict;
 
@@ -484,15 +483,6 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
-    // the King Fahd text: its page's colours as the reader chose (as on the Quran page), the bars with them
-    final theme = (_images ? null : textPageTheme(s.settings)) ?? Theme.of(context);
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: theme.appBarTheme.systemOverlayStyle ?? SystemUiOverlayStyle.dark,
-      child: Theme(data: theme, child: Builder(builder: _build)),
-    );
-  }
-
-  Widget _build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final p = _plan, l = _lesson;
@@ -526,118 +516,126 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final floating = alone;
     final landscape = isLandscape(context);
     // the lesson's ayahs (the text, or the page images) and the notes under them; a tap beside the words hides the bars
-    final reading = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _toggleBars,
-      child: ListView(
-        // the page images: the screen's whole width (their words as big as can be); the rest as usual
-        // (the controls floating: room under the last words to scroll them above them)
-        padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, floating ? 96 : 16),
-        children: [
-          _TextCard(
-            wide: _boxes != null,
-            child: ValueListenableBuilder<Marker>(
-              valueListenable: _r.marker,
-              builder: (context, m, _) {
-                // the marker: on the reciter's word (listening), else where the reader is while the
-                // microphone is on (the text hidden or not, going back to repeat too)
-                final at = step == _Step.listen
-                    ? (_player.now?.$1 == l.sura ? _player.word.value : null)
-                    : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
-                final marker = at != null && at >= _first && at <= _last ? at : null;
-                final guess = step != _Step.listen && m.next != null;
-                void Function(int)? peek = step == _Step.recite
-                    ? (w) {
-                        if (_peeked.length >= maxPeeks) return _peekLimit();
-                        setState(() => _peeked.add(w));
-                        if (s.settings.haptics) buzz(Buzz.light);
-                      }
-                    : null;
-                final onWord = step == _Step.recite ? _onWord : null;
-                // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
-                final boxes = _boxes;
-                if (boxes != null) {
-                  return LessonImages(
-                      index: index,
-                      boxes: boxes,
-                      first: _first,
-                      last: _last,
-                      look: look,
-                      marker: marker,
-                      guess: guess,
-                      onPeek: peek,
-                      onWord: onWord,
-                      // on its side: two pages side by side, if the reader chose so
-                      two: isLandscape(context) && s.settings.landscapeTwo,
-                      paper: PaperLook.of(s.settings), // as the reader chose on the Quran page
-                      onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
-                }
-                return LessonText(
-                  index: index,
-                  lesson: l,
-                  look: look,
-                  marker: marker,
-                  guess: guess,
-                  onPeek: peek,
-                  onWord: onWord,
-                );
-              },
+    // the page: the King Fahd text in the colours chosen for it (the palette), the notes under it with it; the bars
+    // stay as the app
+    Widget page(BuildContext context) {
+      final c = context.colors;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _toggleBars,
+        child: ListView(
+          // the page images: the screen's whole width (their words as big as can be); the rest as usual
+          // (the controls floating: room under the last words to scroll them above them)
+          padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, floating ? 96 : 16),
+          children: [
+            _TextCard(
+              wide: _boxes != null,
+              child: ValueListenableBuilder<Marker>(
+                valueListenable: _r.marker,
+                builder: (context, m, _) {
+                  // the marker: on the reciter's word (listening), else where the reader is while the
+                  // microphone is on (the text hidden or not, going back to repeat too)
+                  final at = step == _Step.listen
+                      ? (_player.now?.$1 == l.sura ? _player.word.value : null)
+                      : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
+                  final marker = at != null && at >= _first && at <= _last ? at : null;
+                  final guess = step != _Step.listen && m.next != null;
+                  void Function(int)? peek = step == _Step.recite
+                      ? (w) {
+                          if (_peeked.length >= maxPeeks) return _peekLimit();
+                          setState(() => _peeked.add(w));
+                          if (s.settings.haptics) buzz(Buzz.light);
+                        }
+                      : null;
+                  final onWord = step == _Step.recite ? _onWord : null;
+                  // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
+                  final boxes = _boxes;
+                  if (boxes != null) {
+                    return LessonImages(
+                        index: index,
+                        boxes: boxes,
+                        first: _first,
+                        last: _last,
+                        look: look,
+                        marker: marker,
+                        guess: guess,
+                        onPeek: peek,
+                        onWord: onWord,
+                        // on its side: two pages side by side, if the reader chose so
+                        two: isLandscape(context) && s.settings.landscapeTwo,
+                        paper: PaperLook.of(s.settings), // as the reader chose on the Quran page
+                        onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
+                  }
+                  return LessonText(
+                    index: index,
+                    lesson: l,
+                    look: look,
+                    marker: marker,
+                    guess: guess,
+                    onPeek: peek,
+                    onWord: onWord,
+                  );
+                },
+              ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const SizedBox(height: 12),
-              // listening: the reciter is chosen in the bar at the bottom (its name there says who reads)
-              if (step != _Step.listen)
-                Text(step == _Step.repeat ? t.repeatHint : t.reciteHint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-              if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const SizedBox(height: 12),
-                Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
-              ],
-              if (step != _Step.listen && (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
-                // words left out (in red), or the end reached with an ayah skipped: not done until they
-                // are recited
-                const SizedBox(height: 12),
-                Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
-              ],
-              if (_mine && _r.queue != null) ...[
-                const SizedBox(height: 12),
-                Note(
-                    kind: NoteKind.info,
-                    icon: Icons.hourglass_top_rounded,
-                    child: Text(queueText(context, _r.queue!))),
-              ],
-              if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
-                const SizedBox(height: 12),
-                Note(
-                    kind: NoteKind.warn,
-                    icon: Icons.spellcheck_rounded,
-                    onClose: _r.hideCheckOff,
-                    child: Text(checkOffText(context, _r.checkOff!))),
-              ],
-              if (step == _Step.listen && _player.error != null) ...[
-                const SizedBox(height: 12),
-                Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
-              ],
-              if (_r.error != null && step != _Step.listen) ...[
-                const SizedBox(height: 12),
-                _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
-                    ? Note(
-                        kind: NoteKind.info,
-                        icon: Icons.mic_off_rounded,
-                        onClose: _r.dismissError,
-                        child: Text(errorText(context, _r.error!, Mode.follow)))
-                    : Note(
-                        kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
-              ],
-            ]),
-          ),
-        ],
-      ),
-    );
+                // listening: the reciter is chosen in the bar at the bottom (its name there says who reads)
+                if (step != _Step.listen)
+                  Text(step == _Step.repeat ? t.repeatHint : t.reciteHint,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+                if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
+                  const SizedBox(height: 12),
+                  Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
+                ],
+                if (step != _Step.listen &&
+                    (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
+                  // words left out (in red), or the end reached with an ayah skipped: not done until they
+                  // are recited
+                  const SizedBox(height: 12),
+                  Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
+                ],
+                if (_mine && _r.queue != null) ...[
+                  const SizedBox(height: 12),
+                  Note(
+                      kind: NoteKind.info,
+                      icon: Icons.hourglass_top_rounded,
+                      child: Text(queueText(context, _r.queue!))),
+                ],
+                if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
+                  const SizedBox(height: 12),
+                  Note(
+                      kind: NoteKind.warn,
+                      icon: Icons.spellcheck_rounded,
+                      onClose: _r.hideCheckOff,
+                      child: Text(checkOffText(context, _r.checkOff!))),
+                ],
+                if (step == _Step.listen && _player.error != null) ...[
+                  const SizedBox(height: 12),
+                  Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
+                ],
+                if (_r.error != null && step != _Step.listen) ...[
+                  const SizedBox(height: 12),
+                  _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
+                      ? Note(
+                          kind: NoteKind.info,
+                          icon: Icons.mic_off_rounded,
+                          onClose: _r.dismissError,
+                          child: Text(errorText(context, _r.error!, Mode.follow)))
+                      : Note(
+                          kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
+                ],
+              ]),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final reading = TextPageArea(text: !_images, child: Builder(builder: page));
     // the step's controls: under the page, or (on its side) beside it; listening or reciting, floating over it
     final showDock = !_full || _busy;
     final dock = _Dock(

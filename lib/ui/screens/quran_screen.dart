@@ -744,13 +744,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // the King Fahd text: its page's colours as the reader chose (light, dark, warm), the bars with them; always under
-    // a Theme, so that changing it keeps the pages where they are
-    final theme = (s.mushafs.current == MushafKind.font ? textPageTheme(s.settings) : null) ?? Theme.of(context);
-    // the status bar's icons as the page's (its top bar is under the status bar, not behind it)
+    // the status bar's icons as the app's (the top bar is under the status bar, not behind it: it does not set them)
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: theme.appBarTheme.systemOverlayStyle ?? SystemUiOverlayStyle.dark,
-      child: Theme(data: theme, child: Builder(builder: _build)),
+      value: Theme.of(context).appBarTheme.systemOverlayStyle ?? SystemUiOverlayStyle.dark,
+      child: _build(context),
     );
   }
 
@@ -869,14 +866,19 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 if (banners != null && !_fills) banners,
                 Expanded(
                   key: const ValueKey('pages'),
-                  child: Stack(children: [
-                    Positioned.fill(
-                      key: _listKey,
-                      child: showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
-                    ),
-                    // the page images keep the whole room: the notes go over them
-                    if (banners != null && _fills) Positioned(top: 0, left: 0, right: 0, child: banners),
-                  ]),
+                  // the King Fahd text in the colours chosen for it (the palette); the bars stay as the app
+                  child: TextPageArea(
+                    text: s.mushafs.current == MushafKind.font,
+                    child: Stack(children: [
+                      Positioned.fill(
+                        key: _listKey,
+                        child:
+                            showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
+                      ),
+                      // the page images keep the whole room: the notes go over them
+                      if (banners != null && _fills) Positioned(top: 0, left: 0, right: 0, child: banners),
+                    ]),
+                  ),
                 ),
                 // the reciter reading (the bars hidden too): which ayah, the speed, the ayah before and after, pause,
                 // stop

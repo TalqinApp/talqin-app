@@ -96,6 +96,24 @@ class _PageLook extends StatelessWidget {
   }
 }
 
+/// [child], the King Fahd text's page area ([text]: that text is read), in the colours the reader chose for it (light,
+/// dark, warm) on its own paper; the screen's bars around it stay as the app. Always under a Theme and a box, so that
+/// changing the look keeps the pages where they are.
+class TextPageArea extends StatelessWidget {
+  final bool text;
+  final Widget child;
+  const TextPageArea({super.key, required this.text, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = text ? textPageTheme(context.talqin.settings) : null;
+    return Theme(
+      data: theme ?? Theme.of(context),
+      child: ColoredBox(color: theme?.extension<TalqinColors>()!.page ?? Colors.transparent, child: child),
+    );
+  }
+}
+
 /// The King Fahd text's page as the reader chose it on the Quran page ([Settings.textLook]): null, as the app.
 ThemeData? textPageTheme(Settings s) => switch (s.textLook) {
       'light' => _themes.putIfAbsent('light', () => talqinTheme(Brightness.light)),
