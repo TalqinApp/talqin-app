@@ -3446,6 +3446,12 @@ abstract class AppLocalizations {
   /// **'اضغط على الميكروفون واتلُ هذه الآية:'**
   String get demoFollowPrompt;
 
+  /// No description provided for @demoFollowClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ بصوت واضح ليسمعك التطبيق جيدًا.'**
+  String get demoFollowClear;
+
   /// No description provided for @demoFollowReady.
   ///
   /// In ar, this message translates to:

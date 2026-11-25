@@ -2099,6 +2099,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoFollowPrompt => 'Tap the microphone and recite this ayah:';
 
   @override
+  String get demoFollowClear => 'Recite clearly so the app hears you well.';
+
+  @override
   String get demoFollowReady => 'One moment, getting ready to listen…';
 
   @override

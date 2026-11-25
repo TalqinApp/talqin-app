@@ -2133,6 +2133,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoFollowPrompt => 'اضغط على الميكروفون واتلُ هذه الآية:';
 
   @override
+  String get demoFollowClear => 'اتلُ بصوت واضح ليسمعك التطبيق جيدًا.';
+
+  @override
   String get demoFollowReady => 'لحظة، نجهّز الاستماع…';
 
   @override

@@ -122,7 +122,20 @@ class FollowDemoState extends State<FollowDemo> {
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: line == null
-                ? null
+                // nothing else to say: to recite clearly, so it is heard well
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.record_voice_over_rounded, size: 17, color: c.soft),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(t.demoFollowClear,
+                              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.5)),
+                        ),
+                      ]),
+                    ),
+                  )
                 : Center(
                     child: Text(line,
                         textAlign: TextAlign.center,
