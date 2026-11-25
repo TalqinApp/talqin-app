@@ -805,6 +805,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get wirdCustom => 'Other';
+
+  @override
+  String get wirdCustomTitle => 'Your own goal';
+
+  @override
+  String get wirdCustomMinutes => 'How many minutes a day?';
+
+  @override
+  String get wirdCustomPages => 'How many pages a day?';
+
+  @override
+  String get wirdCustomAyahs => 'How many ayahs a day?';
+
+  @override
+  String wirdCustomRange(int most) {
+    return 'From 1 to $most';
+  }
+
+  @override
+  String get wirdMarkHint => 'Read your wird without the app listening?';
+
+  @override
+  String get wirdMark => 'Mark my wird done';
+
+  @override
+  String get wirdMarkedToday => 'You marked today\'s wird done';
+
+  @override
+  String get wirdUnmark => 'Undo';
+
+  @override
   String get wirdRemind => 'Remind me';
 
   @override

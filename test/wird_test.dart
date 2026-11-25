@@ -104,4 +104,39 @@ void main() {
     wird.forget('debug'); // the account was deleted
     expect(settings.wirdOf('debug'), isNull);
   });
+
+  test('a day marked done by the reader (read without the app listening): done, kept, taken back', () async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    final settings = await Settings.load();
+    final dir = Directory.systemTemp.createTempSync('talqin_wird');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final reminders = _Planned();
+    final wird = Wird(settings, account, Activity(account, dir: dir),
+        Library(Api('http://localhost:9'), 'warsh', dir: dir), reminders);
+    wird.goal = const WirdGoal(WirdKind.pages, 7); // the reader's own number
+    wird.remindAt = 23 * 60 + 59;
+    final today = dayOf(DateTime.now()), nothing = DayTotal(today);
+    expect(wird.met(today, nothing), isFalse);
+
+    wird.mark(today, true);
+    expect(wird.met(today, nothing), isTrue);
+    expect(wird.share(today, nothing), 1);
+    expect(wird.doneToday, isTrue);
+    expect(reminders.times!.any((t) => dayOf(t) == today), isFalse); // today's reminder goes
+    // kept with the wird (its document, as the server keeps it for another phone)
+    final doc = wird.toDoc();
+    expect(doc['marked'], [today]);
+    expect(doc['amount'], 7);
+    // a mark older than 60 days goes as another is made
+    final old = addDays(today, -90);
+    wird.applyDoc({...doc, 'marked': [old, today], 'updated': (doc['updated'] as int) + 1});
+    expect(wird.markedOn(old), isTrue);
+    wird.mark(addDays(today, -1), true);
+    expect(wird.markedOn(old), isFalse);
+    // taken back
+    wird.mark(today, false);
+    expect(wird.met(today, nothing), isFalse);
+    expect(wird.doneToday, isFalse);
+  });
 }

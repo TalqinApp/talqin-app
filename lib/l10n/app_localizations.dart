@@ -1370,6 +1370,66 @@ abstract class AppLocalizations {
   /// **'{days, plural, =1{ختمة كل يوم} =2{ختمة كل يومين} few{ختمة كل {days} أيام تقريبًا} many{ختمة كل {days} يومًا تقريبًا} other{ختمة كل {days} يوم تقريبًا}}'**
   String wirdKhatma(int days);
 
+  /// No description provided for @wirdCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد آخر'**
+  String get wirdCustom;
+
+  /// No description provided for @wirdCustomTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف من اختيارك'**
+  String get wirdCustomTitle;
+
+  /// No description provided for @wirdCustomMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم دقيقة كل يوم؟'**
+  String get wirdCustomMinutes;
+
+  /// No description provided for @wirdCustomPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم صفحة كل يوم؟'**
+  String get wirdCustomPages;
+
+  /// No description provided for @wirdCustomAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم آية كل يوم؟'**
+  String get wirdCustomAyahs;
+
+  /// No description provided for @wirdCustomRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى {most}'**
+  String wirdCustomRange(int most);
+
+  /// No description provided for @wirdMarkHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأت وردك دون أن يستمع التطبيق؟'**
+  String get wirdMarkHint;
+
+  /// No description provided for @wirdMark.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل إتمام وردي'**
+  String get wirdMark;
+
+  /// No description provided for @wirdMarkedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت إتمام وردك اليوم'**
+  String get wirdMarkedToday;
+
+  /// No description provided for @wirdUnmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ التسجيل'**
+  String get wirdUnmark;
+
   /// No description provided for @wirdRemind.
   ///
   /// In ar, this message translates to:

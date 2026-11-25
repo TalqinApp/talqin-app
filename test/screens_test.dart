@@ -1023,16 +1023,42 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('12_wird_$tag');
       if (lang == 'en') {
+        // read without the app listening: marked done, then taken back
+        await tester.tap(find.text(enT.wirdMark));
+        await tester.pump();
+        expect(find.text(enT.wirdMarkedToday), findsOneWidget);
+        expect(s.wird.doneToday, isTrue);
+        await take('12a_wird_marked_$tag');
+        await tester.tap(find.text(enT.wirdUnmark));
+        await tester.pump();
+        expect(s.wird.doneToday, isFalse);
         // another goal shows at once, without leaving the screen (the goal card listens to the wird itself)
-        await tester.tap(find.text(enT.statsPages));
-        await tester.pump();
-        await tester.tap(find.text(goalText(enT, const WirdGoal(WirdKind.pages, 10))));
-        await tester.pump();
+        Future<void> tap(Finder f) async {
+          await tester.ensureVisible(f);
+          await tester.pump();
+          await tester.tap(f);
+          await tester.pump();
+        }
+
+        await tap(find.text(enT.statsPages));
+        await tap(find.text(goalText(enT, const WirdGoal(WirdKind.pages, 10))));
         expect(s.wird.goal, const WirdGoal(WirdKind.pages, 10));
         expect(find.text(enT.wirdKhatma(61)), findsOneWidget);
-        await tester.tap(find.text(goalText(enT, const WirdGoal(WirdKind.pages, 20))));
-        await tester.pump();
+        await tap(find.text(goalText(enT, const WirdGoal(WirdKind.pages, 20))));
         expect(find.text(enT.wirdKhatma(31)), findsOneWidget);
+        // the reader's own number: 7 pages (none above the Mushaf's pages)
+        await tap(find.text(enT.wirdCustom));
+        await tester.enterText(find.byType(TextField), '900');
+        await tester.pump();
+        expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, enT.save)).onPressed, isNull); // too many
+        await tester.enterText(find.byType(TextField), '7');
+        await tester.pump();
+        await take('12d_wird_own_$tag');
+        await tester.tap(find.text(enT.save));
+        await tester.pumpAndSettle();
+        expect(s.wird.goal, const WirdGoal(WirdKind.pages, 7));
+        expect(find.text(goalText(enT, const WirdGoal(WirdKind.pages, 7))), findsOneWidget); // shown, to change it
+        expect(find.text(enT.wirdKhatma(87)), findsOneWidget);
         s.wird.goal = const WirdGoal(WirdKind.minutes, 10);
         await tester.pump();
       }

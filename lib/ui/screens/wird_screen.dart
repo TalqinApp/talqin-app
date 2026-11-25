@@ -1,8 +1,10 @@
-// The daily wird: today's progress toward the goal, the last 7 days, the goal (minutes, pages or ayahs a day) and the
-// reminder. For a signed-in reader (a guest is asked to sign in). On the dashboard, WirdCard shows today's progress.
+// The daily wird: today's progress toward the goal (or marked done by the reader, read without the app listening), the
+// last 7 days, the goal (minutes, pages or ayahs a day: a few to choose from, or their own number) and the reminder.
+// For a signed-in reader (a guest is asked to sign in). On the dashboard, WirdCard shows today's progress.
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:go_router/go_router.dart';
 
 import '../../app.dart' show quranAddress;
@@ -97,7 +99,7 @@ class _WirdScreenState extends State<WirdScreen> {
                     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       for (var i = 6; i >= 0; i--)
                         if (addDays(st.today, -i) case final d)
-                          DayDot(label: weekdayLetter(context, d), counts: g.met(st.day(d)), today: i == 0),
+                          DayDot(label: weekdayLetter(context, d), counts: s.wird.met(d, st.day(d)), today: i == 0),
                     ]),
                   ),
                 ],
@@ -145,21 +147,23 @@ class _Today extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    // listened to here: this widget is const in its parent, so it is not built again with it
-    return ListenableBuilder(listenable: Listenable.merge([s.settings, s.activity, s.library]), builder: (context, _) => _build(context));
+    return ListenableBuilder(
+        listenable: Listenable.merge([s.settings, s.activity, s.library, s.wird]),
+        builder: (context, _) => _build(context));
   }
 
   Widget _build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;
-    final day = stats.day(stats.today);
-    final done = goal.met(day);
+    final today = stats.today, day = stats.day(today);
+    final done = s.wird.met(today, day);
+    final byHand = done && !goal.met(day); // done only as the reader marked it
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
       child: Column(children: [
         ProgressRing(
-          share: goal.share(day),
+          share: s.wird.share(today, day),
           size: 150,
           stroke: 12,
           child: done
@@ -171,7 +175,7 @@ class _Today extends StatelessWidget {
                 ]),
         ),
         const SizedBox(height: 14),
-        Text(done ? t.wirdDoneToday : progressText(t, goal, day),
+        Text(byHand ? t.wirdMarkedToday : (done ? t.wirdDoneToday : progressText(t, goal, day)),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: done ? c.primaryText : c.text)),
         const SizedBox(height: 16),
@@ -180,6 +184,20 @@ class _Today extends StatelessWidget {
           icon: const Icon(Icons.menu_book_rounded),
           label: Text(t.wirdContinue),
         ),
+        // read without the app listening: marked done by the reader (and taken back)
+        if (!done) ...[
+          const SizedBox(height: 16),
+          Text(t.wirdMarkHint, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            onPressed: () => s.wird.mark(today, true),
+            icon: const Icon(Icons.task_alt_rounded),
+            label: Text(t.wirdMark),
+          ),
+        ] else if (byHand) ...[
+          const SizedBox(height: 6),
+          TextButton(onPressed: () => s.wird.mark(today, false), child: Text(t.wirdUnmark)),
+        ],
       ]),
     );
   }
@@ -195,6 +213,18 @@ class _Goal extends StatefulWidget {
 
 class _GoalState extends State<_Goal> {
   late WirdKind _kind = context.talqin.wird.goal?.kind ?? WirdKind.minutes;
+
+  /// The reader's own number of the kind shown ([now]: theirs already), asked for; the goal once given.
+  Future<void> _own(int? now) async {
+    final s = context.talqin;
+    final index = s.library.index;
+    final ayahs = index == null
+        ? 6214 // Warsh's
+        : [for (var i = 1; i <= index.surahCount; i++) index.ayahCount(i)].fold(0, (a, b) => a + b);
+    final most = WirdGoal.most(_kind, pages: index?.pageCount ?? 604, ayahs: ayahs);
+    final n = await showDialog<int>(context: context, builder: (_) => _OwnGoal(kind: _kind, most: most, now: now));
+    if (n != null && mounted) s.wird.goal = WirdGoal(_kind, n);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +253,7 @@ class _GoalState extends State<_Goal> {
         ),
         const SizedBox(height: 14),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final n in WirdGoal.choices[_kind]!)
+          for (final n in WirdGoal.choices[_kind]!) ...[
             ChoiceChip(
               label: Text(goalText(t, WirdGoal(_kind, n))),
               selected: goal == WirdGoal(_kind, n),
@@ -234,6 +264,27 @@ class _GoalState extends State<_Goal> {
               labelStyle: TextStyle(
                   fontWeight: FontWeight.w700, color: goal == WirdGoal(_kind, n) ? c.primaryText : c.soft),
               onSelected: (_) => s.wird.goal = WirdGoal(_kind, n),
+            ),
+          ],
+          // the reader's own number: chosen, it shows (a tap changes it)
+          if (goal != null && goal.kind == _kind && !WirdGoal.choices[_kind]!.contains(goal.amount))
+            ChoiceChip(
+              avatar: Icon(Icons.edit_rounded, size: 16, color: c.primaryText),
+              label: Text(goalText(t, goal)),
+              selected: true,
+              showCheckmark: false,
+              selectedColor: c.primarySoft,
+              side: BorderSide(color: c.primary),
+              labelStyle: TextStyle(fontWeight: FontWeight.w700, color: c.primaryText),
+              onSelected: (_) => _own(goal.amount),
+            )
+          else
+            ActionChip(
+              avatar: Icon(Icons.edit_rounded, size: 16, color: c.soft),
+              label: Text(t.wirdCustom),
+              side: BorderSide(color: c.line),
+              labelStyle: TextStyle(fontWeight: FontWeight.w700, color: c.soft),
+              onPressed: () => _own(null),
             ),
         ]),
         if (goal != null && goal.kind == WirdKind.pages && _kind == WirdKind.pages) ...[
@@ -408,14 +459,14 @@ class WirdCard extends StatelessWidget {
         }
         final ready = st != null && s.activity.statsReady; // a long history being added up: a dot meanwhile
         final day = st?.day(st.today);
-        final done = ready && g != null && g.met(day!);
+        final done = ready && g != null && s.wird.met(st.today, day!);
         return DashTile(
           compact: compact,
           onTap: () => context.push('/wird'),
           leading: g == null
               ? TileIcon(Icons.flag_rounded, size: compact ? 36 : 46)
               : ProgressRing(
-                  share: ready ? g.share(day!) : 0,
+                  share: ready ? s.wird.share(st.today, day!) : 0,
                   size: compact ? 38 : 46,
                   stroke: compact ? 4 : 5,
                   child: !ready
@@ -441,6 +492,68 @@ class WirdCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The reader's own goal: how many minutes, pages or ayahs a day, from 1 to [most].
+class _OwnGoal extends StatefulWidget {
+  final WirdKind kind;
+  final int most;
+  final int? now;
+  const _OwnGoal({required this.kind, required this.most, this.now});
+
+  @override
+  State<_OwnGoal> createState() => _OwnGoalState();
+}
+
+class _OwnGoalState extends State<_OwnGoal> {
+  late final _field = TextEditingController(text: widget.now?.toString() ?? '');
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  int? get _n {
+    final n = int.tryParse(_field.text.trim());
+    return n != null && n >= 1 && n <= widget.most ? n : null;
+  }
+
+  void _done() {
+    final n = _n;
+    if (n != null) Navigator.pop(context, n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final typed = _field.text.trim().isNotEmpty;
+    return AlertDialog(
+      title: Text(t.wirdCustomTitle),
+      content: TextField(
+        controller: _field,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        textInputAction: TextInputAction.done,
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => _done(),
+        decoration: InputDecoration(
+          labelText: switch (widget.kind) {
+            WirdKind.minutes => t.wirdCustomMinutes,
+            WirdKind.pages => t.wirdCustomPages,
+            WirdKind.ayahs => t.wirdCustomAyahs,
+          },
+          helperText: t.wirdCustomRange(widget.most),
+          errorText: typed && _n == null ? t.wirdCustomRange(widget.most) : null,
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
+        FilledButton(onPressed: _n == null ? null : _done, child: Text(t.save)),
+      ],
     );
   }
 }

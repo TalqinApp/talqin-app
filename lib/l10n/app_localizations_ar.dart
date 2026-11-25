@@ -821,6 +821,38 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get wirdCustom => 'عدد آخر';
+
+  @override
+  String get wirdCustomTitle => 'هدف من اختيارك';
+
+  @override
+  String get wirdCustomMinutes => 'كم دقيقة كل يوم؟';
+
+  @override
+  String get wirdCustomPages => 'كم صفحة كل يوم؟';
+
+  @override
+  String get wirdCustomAyahs => 'كم آية كل يوم؟';
+
+  @override
+  String wirdCustomRange(int most) {
+    return 'من 1 إلى $most';
+  }
+
+  @override
+  String get wirdMarkHint => 'قرأت وردك دون أن يستمع التطبيق؟';
+
+  @override
+  String get wirdMark => 'سجّل إتمام وردي';
+
+  @override
+  String get wirdMarkedToday => 'سجّلت إتمام وردك اليوم';
+
+  @override
+  String get wirdUnmark => 'ألغِ التسجيل';
+
+  @override
   String get wirdRemind => 'ذكّرني بوردي';
 
   @override

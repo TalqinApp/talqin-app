@@ -456,6 +456,23 @@
       }
     }
   },
+  "wirdCustom": "عدد آخر",
+  "wirdCustomTitle": "هدف من اختيارك",
+  "wirdCustomMinutes": "كم دقيقة كل يوم؟",
+  "wirdCustomPages": "كم صفحة كل يوم؟",
+  "wirdCustomAyahs": "كم آية كل يوم؟",
+  "wirdCustomRange": "من 1 إلى {most}",
+  "@wirdCustomRange": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "wirdMarkHint": "قرأت وردك دون أن يستمع التطبيق؟",
+  "wirdMark": "سجّل إتمام وردي",
+  "wirdMarkedToday": "سجّلت إتمام وردك اليوم",
+  "wirdUnmark": "ألغِ التسجيل",
   "wirdRemind": "ذكّرني بوردي",
   "wirdRemindHelp": "يصلك تذكير يوميًا الساعة {time} لإتمام وردك",
   "@wirdRemindHelp": {

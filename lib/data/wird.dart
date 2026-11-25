@@ -1,5 +1,6 @@
-// The reader's daily wird: a goal for each day (minutes of reciting, pages or ayahs), its progress from what they
-// recited (stats.dart), and a reminder at the time they chose on each day the wird is not done by then
+// The reader's daily wird: a goal for each day (minutes of reciting, pages or ayahs; a few to choose from, or their
+// own number), its progress from what they recited (stats.dart) or a day they marked done themselves (read without
+// the app listening), and a reminder at the time they chose on each day the wird is not done by then
 // (reminders.dart). For a signed-in reader: kept on the phone for their account. Reminders are planned for the next
 // 14 days, again whenever something changes (a recitation ends, the app opens): so today's goes once the wird is done,
 // and they stop after two weeks without opening the app.
@@ -23,13 +24,20 @@ class WirdGoal {
   final int amount;
   const WirdGoal(this.kind, this.amount);
 
-  /// The amounts to choose from, and the one a kind starts with.
+  /// The amounts to choose from (or the reader's own, up to [most]), and the one a kind starts with.
   static const choices = {
     WirdKind.minutes: [5, 10, 15, 20, 30, 60],
     WirdKind.pages: [1, 2, 4, 5, 10, 20],
     WirdKind.ayahs: [5, 10, 20, 50, 100, 200],
   };
   static const firstChoice = {WirdKind.minutes: 10, WirdKind.pages: 2, WirdKind.ayahs: 10};
+
+  /// The most a day's own goal can be: 10 hours, the whole Mushaf's [pages] or [ayahs].
+  static int most(WirdKind kind, {required int pages, required int ayahs}) => switch (kind) {
+        WirdKind.minutes => 600,
+        WirdKind.pages => pages,
+        WirdKind.ayahs => ayahs,
+      };
 
   /// How much of it the day [d] holds: minutes, pages or ayahs.
   double done(DayTotal d) => switch (kind) {
@@ -71,6 +79,8 @@ class Wird extends ChangeNotifier {
   int? _remindAt; // minute of the day (null: no reminder)
   String _planned = ''; // the reminders last planned, not to plan the same again
   int _updated = 0; // when the wird last changed (ms since 1970): of two phones' wirds, the later one is kept
+  final Set<String> _marked = {}; // days the reader marked done themselves (the last [_markedDays] kept)
+  static const _markedDays = 60;
 
   static const defaultRemindAt = 20 * 60; // 8 in the evening
 
@@ -104,10 +114,27 @@ class Wird extends ChangeNotifier {
     return on && index != null ? activity.stats(index, library.riwayah) : null;
   }
 
-  /// Today's wird is done.
+  /// Today's wird is done (marked done: also before the statistics are there).
   bool get doneToday {
-    final st = stats, g = _goal;
-    return st != null && g != null && g.met(st.day(st.today));
+    final st = stats, today = st?.today ?? dayOf(DateTime.now());
+    return met(today, st?.day(today) ?? DayTotal(today));
+  }
+
+  /// The wird of [day] (its totals [total]) is done: recited, or marked done by the reader.
+  bool met(String day, DayTotal total) => _goal != null && (_marked.contains(day) || _goal!.met(total));
+
+  /// [day]'s share of the wird, up to 1 (all of it, marked done).
+  double share(String day, DayTotal total) => _marked.contains(day) ? 1 : _goal?.share(total) ?? 0;
+
+  /// [day] was marked done by the reader.
+  bool markedOn(String day) => _marked.contains(day);
+
+  /// [day] marked done by the reader (they read without the app listening), or not.
+  void mark(String day, bool done) {
+    if (done ? !_marked.add(day) : !_marked.remove(day)) return;
+    final since = addDays(dayOf(DateTime.now()), -_markedDays);
+    _marked.removeWhere((d) => d.compareTo(since) < 0);
+    _save();
   }
 
   void _follow() {
@@ -132,11 +159,19 @@ class Wird extends ChangeNotifier {
     _goal = kind == null ? null : WirdGoal(WirdKind.values.byName(kind), j!['amount'] as int);
     _remindAt = _goal == null ? null : j!['remind'] as int?;
     _updated = j?['updated'] as int? ?? 0;
+    _marked
+      ..clear()
+      ..addAll([for (final d in j?['marked'] as List? ?? const []) d as String]);
   }
 
   /// The wird as kept on the phone and on the server (sync.dart); a stopped one too (so it stops on every phone).
-  Map<String, dynamic> toDoc() =>
-      {'kind': _goal?.kind.name, 'amount': _goal?.amount, 'remind': _remindAt, 'updated': _updated};
+  Map<String, dynamic> toDoc() => {
+        'kind': _goal?.kind.name,
+        'amount': _goal?.amount,
+        'remind': _remindAt,
+        'marked': [..._marked]..sort(),
+        'updated': _updated,
+      };
 
   /// The server's wird when it changed later than this phone's (sync.dart).
   void applyDoc(Map<String, dynamic> doc) {
