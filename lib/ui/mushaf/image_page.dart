@@ -118,7 +118,8 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
   final _pageKey = GlobalKey();
   Rect? _aimed; // where the list was last kept in view for
 
-  static const _pad = EdgeInsets.fromLTRB(10, 12, 10, 4); // no number under it: the page has its own
+  // scrolled down: as wide as the screen (as big as can be), a thin line between one page and the next
+  static const _pad = EdgeInsets.only(bottom: 3);
   static const _margin = EdgeInsets.symmetric(horizontal: 8, vertical: 10); // the text alone: paper around it
 
   /// The part of the image shown: all of it, or the text alone.
@@ -171,7 +172,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     final r = _scaled(widget.boxes.tap(w).shift(-shown.topLeft), scale, scale);
     if (r == _aimed) return;
     _aimed = r;
-    keepInView(context, page, r, _pad.top);
+    keepInView(context, page, r, 0);
   }
 
   static Rect _scaled(Rect r, double sx, double sy) => Rect.fromLTRB(r.left * sx, r.top * sy, r.right * sx, r.bottom * sy);
@@ -257,11 +258,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
         : AspectRatio(key: _pageKey, aspectRatio: shown.width / shown.height, child: part);
     final page = RepaintBoundary(
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: paperColor(paper.warmth), // the page's paper (white, or warmer), in the dark theme too
-          borderRadius: widget.fill ? null : BorderRadius.circular(6),
-          boxShadow: widget.fill ? null : const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
-        ),
+        decoration: BoxDecoration(color: paperColor(paper.warmth)), // the page's paper (white, or warmer), dark theme too
         child: whole
             ? sized
             : GestureDetector(

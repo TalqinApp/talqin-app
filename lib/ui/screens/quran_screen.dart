@@ -1013,6 +1013,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         ? page(n)
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: page(2 * n - 1)),
+            const SizedBox(width: 3), // a thin line between the two pages
             Expanded(child: 2 * n <= index.pageCount ? page(2 * n) : const SizedBox.shrink()),
           ]);
     if (_swipe) {
