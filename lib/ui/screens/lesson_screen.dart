@@ -947,41 +947,45 @@ class _Dock extends StatelessWidget {
               icon: Icon(Icons.replay_rounded, color: c.soft),
             )
           : null;
+      // reciting from memory: the mistakes' option on one side of the microphone, what a peek costs on the other, the
+      // stars left under it (the step before at the line's other end)
       final Widget start = switch (step) {
         _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [?restart]),
         _ => Row(mainAxisSize: MainAxisSize.min, children: [
             ?restart,
-            for (var i = 0; i < 3; i++)
-              Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                  size: 22, color: i < stars ? Palette.amber400 : c.faint),
-          ]),
-      };
-      final Widget end = switch (step) {
-        // each pass the microphone hears to the end counts (no counting by hand)
-        _Step.repeat => Text('${min(plan.repeated, plan.repeats)}/${plan.repeats}',
-            textDirection: TextDirection.ltr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-        _ => Row(mainAxisSize: MainAxisSize.min, children: [
-            Flexible(
-                child:
-                    Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4))),
-            if (mistakes != null) ...[
-              const SizedBox(width: 6),
+            if (mistakes != null)
               DockOption(
                   icon: Icons.spellcheck_rounded,
                   label: t.optionMistakes,
                   tooltip: t.modeMemorizeTitle,
                   on: mistakes!,
                   onTap: r.busy ? null : onMistakes),
-            ],
           ]),
       };
+      final Widget end = switch (step) {
+        // each pass the microphone hears to the end counts (no counting by hand)
+        _Step.repeat => Text('${min(plan.repeated, plan.repeats)}/${plan.repeats}',
+            textDirection: TextDirection.ltr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+        _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 10.5, color: c.faint, height: 1.35)),
+      };
+      final starsLeft = Padding(
+        padding: const EdgeInsetsDirectional.only(end: 6, bottom: 2),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < 3; i++)
+            Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                size: 18, color: i < stars ? Palette.amber400 : c.faint),
+        ]),
+      );
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: start)),
           mic,
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
         ]),
-        if (!compact && (back != null || next != null)) ends([?back, ?next]),
+        if (step == _Step.recite)
+          Row(children: [if (!compact && back != null) back, const Spacer(), starsLeft])
+        else if (!compact && (back != null || next != null))
+          ends([?back, ?next]),
       ]);
     }
     if (place == _DockPlace.floating) {

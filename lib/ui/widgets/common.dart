@@ -619,7 +619,8 @@ class _MoreBelowState extends State<MoreBelow> {
   }
 }
 
-/// An option of a dock (check mistakes, hide the text): a round icon and its name, highlighted when on.
+/// An option of a dock (check mistakes, hide the text): a round icon and its name, highlighted when on; off, faded (it
+/// can be turned on).
 class DockOption extends StatelessWidget {
   final IconData icon;
   final String label, tooltip;
@@ -640,7 +641,7 @@ class DockOption extends StatelessWidget {
       child: Tooltip(
         message: tooltip,
         child: Opacity(
-          opacity: onTap == null ? 0.45 : 1,
+          opacity: (onTap == null ? 0.45 : 1) * (on ? 1 : 0.55),
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(14),
