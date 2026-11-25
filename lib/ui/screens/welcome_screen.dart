@@ -1,11 +1,10 @@
 // The first run, step by step: welcome (and the language), following tried for real on Al-Ahzab 56, reciting with the
 // text hidden and mistake detection each shown by an example, keeping a wird, the account (Google, GitHub or an email), about the reader (for their shared recitations: only a
-// reader who never said), the Mushaf's look and text size; then Al-Fatiha opens, mistake detection on when the
+// reader who never said), the Mushaf's look and text size; then the dashboard opens, mistake detection on when the
 // reader's plan has it (else following only). Signed out later, the account step comes back alone (and about them, the same way).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app.dart' show quranAddress;
 import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
@@ -111,7 +110,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (mounted) setState(() => _i = i);
   }
 
-  /// Done: Al-Fatiha opens, the dashboard under it; mistake detection on when the reader's plan has it (and some of
+  /// Done: the dashboard opens; mistake detection on when the reader's plan has it (and some of
   /// it is left), else following only. The plan asked for first when it is not known yet (a few seconds at most);
   /// not known even then (no internet), it turns on by itself once it is (services.dart).
   Future<void> _finish() async {
@@ -130,7 +129,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     s.settings.checkMistakes = can; // on from the start with a plan that has it; the reader's choice from now on
     s.settings.checkOffByReader = false;
     s.settings.setupDone = true;
-    context.go(quranAddress(word: s.library.index!.startWord(1, 1)));
+    context.go('/');
   }
 
   Future<void> _signIn(SignInWith by) async {

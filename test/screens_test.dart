@@ -267,12 +267,13 @@ void main() {
     await tapText(arT.signUpWithout);
     await take('00b5_mushaf');
     s.settings.aiNoteHidden = true; // the AI warning: once, below
+    s.settings.launchSeen = true; // the launch's gift: opened once by itself, pictured below (16a)
     await tapText(arT.mushafStart);
     await tester.pump(const Duration(seconds: 1));
     expect(s.settings.setupDone, isTrue);
-    await take('00c_fatiha'); // Al-Fatihah opens, following only
-    s.settings.launchSeen = true; // the launch's gift: opened once by itself, pictured below (16a)
-    // then the dashboard: sharing recitations is on from the start (the account step said so)
+    expect(router.state.matchedLocation, '/'); // the steps done: the dashboard
+    await take('00c_home'); // following only
+    // sharing recitations is on from the start (the account step said so)
     router.go('/');
     await tester.pump(const Duration(seconds: 9)); // the account's choices waited for (none in the tests)
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the choice kept

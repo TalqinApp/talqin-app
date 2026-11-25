@@ -154,7 +154,7 @@ For testing on a phone:
   tajweed not checked yet); keeping a wird; the
   account (Google; sharing recitations and the terms said there); about the reader (only a signed-in reader who shares
   and never said); the Mushaf's look and text size (`mushaf_look.dart`, the ayahs scrolled in their own room as the
-  text grows; also in the settings); then Al-Fatihah opens, with mistake detection on when the reader's plan has it
+  text grows; also in the settings); then the dashboard opens, with mistake detection on when the reader's plan has it
   (asked for first if not known yet), else following only. Its ayahs are drawn as on the Quran page,
   the marker too (`quran_lines.dart`), and a mistake's sheet as a tap on a word opens it. An account is asked for from the first start
   (`app.dart`'s `needsAccount`): signed out later, the account step comes back alone; only where Google cannot sign in
