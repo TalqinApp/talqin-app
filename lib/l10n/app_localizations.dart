@@ -164,6 +164,18 @@ abstract class AppLocalizations {
   /// **'قريبًا'**
   String get comingSoon;
 
+  /// No description provided for @mistakesComingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء قريبًا'**
+  String get mistakesComingTitle;
+
+  /// No description provided for @mistakesComingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعمل على تحسين نماذجنا لتكشف أخطاء التلاوة بدقّة أكبر، وسيتوفّر كشف الأخطاء قريبًا إن شاء الله. وحتى ذلك الحين يتابعك تلقين كلمة بكلمة.'**
+  String get mistakesComingBody;
+
   /// No description provided for @mistakesSoonTitle.
   ///
   /// In ar, this message translates to:
@@ -3163,6 +3175,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أخطاءك السابقة وإحصائياتها'**
   String get mistakesCardHelp;
+
+  /// No description provided for @lessonCheckSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء قريبًا إن شاء الله: نعمل على تحسين نماذجنا.'**
+  String get lessonCheckSoon;
 
   /// No description provided for @lessonNotChecked.
   ///

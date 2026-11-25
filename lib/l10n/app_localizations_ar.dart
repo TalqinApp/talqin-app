@@ -43,6 +43,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get comingSoon => 'قريبًا';
 
   @override
+  String get mistakesComingTitle => 'كشف الأخطاء قريبًا';
+
+  @override
+  String get mistakesComingBody =>
+      'نعمل على تحسين نماذجنا لتكشف أخطاء التلاوة بدقّة أكبر، وسيتوفّر كشف الأخطاء قريبًا إن شاء الله. وحتى ذلك الحين يتابعك تلقين كلمة بكلمة.';
+
+  @override
   String get mistakesSoonTitle => 'كشف الأخطاء غير متاح الآن';
 
   @override
@@ -1965,6 +1972,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mistakesCardHelp => 'أخطاءك السابقة وإحصائياتها';
+
+  @override
+  String get lessonCheckSoon =>
+      'كشف الأخطاء قريبًا إن شاء الله: نعمل على تحسين نماذجنا.';
 
   @override
   String get lessonNotChecked =>

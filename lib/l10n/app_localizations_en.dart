@@ -43,6 +43,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Soon';
 
   @override
+  String get mistakesComingTitle => 'Mistake detection is coming soon';
+
+  @override
+  String get mistakesComingBody =>
+      'We\'re improving our models so they catch recitation mistakes more accurately, and mistake detection will be available soon. Meanwhile, Talqin follows you word by word.';
+
+  @override
   String get mistakesSoonTitle =>
       'Mistake detection is not available right now';
 
@@ -1929,6 +1936,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mistakesCardHelp => 'Your saved mistakes and their statistics';
+
+  @override
+  String get lessonCheckSoon =>
+      'Mistake detection is coming soon: we\'re improving our models.';
 
   @override
   String get lessonNotChecked =>

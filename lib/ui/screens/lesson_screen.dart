@@ -24,6 +24,7 @@ import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../badges.dart';
 import '../errors.dart';
+import '../mistakes_soon.dart';
 import '../../data/mushafs.dart';
 import '../mushaf/image_page.dart' show LessonImages;
 import '../mushaf/mushaf_page.dart' show markerWord;
@@ -474,7 +475,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         points: s.plans.points(stats) - before,
         badges: badges,
         note: [
-          !checked ? t.lessonNotChecked : (mistakes == 0 ? t.lessonClean : t.lessonMistakes(mistakes)),
+          !checked
+              ? (s.library.mistakesSoon ? t.lessonCheckSoon : t.lessonNotChecked)
+              : (mistakes == 0 ? t.lessonClean : t.lessonMistakes(mistakes)),
           if (days != null && days > 0) t.reviewNext(days),
         ].join('\n'));
     // with mistakes the page stays: they show on the text (a tap on one: what was expected and heard)
@@ -653,9 +656,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       onNext: () => _go(),
       onBack: () => _go(back: true),
       onReciter: _changeReciter,
-      // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice
-      mistakes: _canCheck ? s.settings.checkMistakes : null,
+      // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice; closed for
+      // now (coming soon): shown off, a tap says so
+      mistakes: _canCheck ? s.settings.checkMistakes : (_step == _Step.recite && s.library.mistakesSoon ? false : null),
       onMistakes: () async {
+        if (!s.library.mistakes) return showMistakesSoon(context);
         final on = !s.settings.checkMistakes;
         if (on && !await mayCheck(context)) return;
         s.chooseChecking(on);

@@ -33,6 +33,7 @@ import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/badges.dart';
+import 'package:talqin/ui/mistakes_soon.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
@@ -1069,6 +1070,17 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('12c_home_wird_$tag');
       s.wird.goal = null;
+
+      // mistake checking closed for now (the server's "mistakes_soon"): asked for, it is coming soon
+      s.library.mistakesSoon = true;
+      final soonSheet = showMistakesSoon(tester.element(find.byType(Scaffold).last));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(tOf(lang).mistakesComingTitle), findsOneWidget);
+      await take('12e_mistakes_soon_$tag');
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pump(const Duration(seconds: 1));
+      await soonSheet;
+      s.library.mistakesSoon = false;
 
       // memorization: the plans, a new one, today's lesson (listening, then from memory), the achievements
       final plan = s.plans.plans.first;

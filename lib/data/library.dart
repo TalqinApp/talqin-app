@@ -194,6 +194,11 @@ class Library extends ChangeNotifier {
 
   /// Can mistakes be checked? Only with a server that has the judging model (not the production server yet).
   bool get mistakes => info?.mistakes ?? false;
+
+  /// Checking is closed for now on purpose, the models being improved (the server's "mistakes_soon"): the reader is
+  /// told it is coming soon (else, not checked: the server cannot now).
+  bool mistakesSoon = false;
+  static bool _soon(String infoJson) => (jsonDecode(infoJson) as Map<String, dynamic>)['mistakes_soon'] == true;
   QuranIndex? index;
 
   /// The Quran as sounds (/v1/riwayat/{id}/sounds), as text for the device's tracker; null without a streaming model.
@@ -266,7 +271,9 @@ class Library extends ChangeNotifier {
     try {
       if (await _file(d, 'quran.json').exists() && await _file(d, 'info.json').exists()) {
         final watch = Stopwatch()..start();
-        info = RiwayahInfo.fromJson(jsonDecode(await _file(d, 'info.json').readAsString()) as Map<String, dynamic>);
+        final saved = await _file(d, 'info.json').readAsString();
+        info = RiwayahInfo.fromJson(jsonDecode(saved) as Map<String, dynamic>);
+        mistakesSoon = _soon(saved);
         index = await _parse(_file(d, 'quran.json').path);
         debugPrint('library: the Mushaf text read in ${watch.elapsedMilliseconds} ms');
         final s = _file(d, 'sounds.json');
@@ -315,9 +322,10 @@ class Library extends ChangeNotifier {
     if (kIsWeb) {
       try {
         final a = await api.get('/v1/riwayat/$riwayah');
-        final newInfo = RiwayahInfo.fromJson(jsonDecode(a!.body) as Map<String, dynamic>);
-        final changed = jsonEncode(info?.toJson()) != jsonEncode(newInfo.toJson());
+        final newInfo = RiwayahInfo.fromJson(jsonDecode(a!.body) as Map<String, dynamic>), soon = _soon(a.body);
+        final changed = jsonEncode(info?.toJson()) != jsonEncode(newInfo.toJson()) || soon != mistakesSoon;
         info = newInfo;
+        mistakesSoon = soon;
         if (changed) notifyListeners();
       } on Object catch (e) {
         debugPrint('library: not checked with the API now ($e)');
@@ -335,8 +343,10 @@ class Library extends ChangeNotifier {
         sounds = await _file(d, 'sounds.json').readAsString();
       } // (else the app's own copy stays: the phone can follow without the server)
       await _file(d, 'info.json').writeAsString(infoAnswer.body);
-      final changed = jsonEncode(info?.toJson()) != jsonEncode(newInfo.toJson());
+      final soon = _soon(infoAnswer.body);
+      final changed = jsonEncode(info?.toJson()) != jsonEncode(newInfo.toJson()) || soon != mistakesSoon;
       info = newInfo;
+      mistakesSoon = soon;
       if (changed || quranAnswer != null) notifyListeners();
     } on Object catch (e) {
       if (first) rethrow;
