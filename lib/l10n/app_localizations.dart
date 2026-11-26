@@ -1442,12 +1442,6 @@ abstract class AppLocalizations {
   /// **'ألغِ التسجيل'**
   String get wirdUnmark;
 
-  /// No description provided for @wirdWeekLocked.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيامك المتتالية في وردك'**
-  String get wirdWeekLocked;
-
   /// No description provided for @wirdRemind.
   ///
   /// In ar, this message translates to:

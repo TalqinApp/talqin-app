@@ -1301,12 +1301,12 @@ void main() {
       expect(isLocked(s, Feature.wird), isFalse); // the daily wird: free
       expect(isLocked(s, Feature.memorization), isTrue);
       await take('15b_home_free_$tag');
-      // its wird: open, the days in a row locked (Basic's), a tap shows the plans
+      // its wird: open, the streak under it locked (Basic's statistics), a tap shows the plans
       s.wird.goal = const WirdGoal(WirdKind.pages, 2);
       router.go('/wird');
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(milliseconds: 500)); // the page on stage once its transition is done
-      final lockedWeek = find.text(tOf(lang).wirdWeekLocked);
+      final lockedWeek = find.text(tOf(lang).streakGuestHelp);
       expect(lockedWeek, findsOneWidget);
       await take('15b2_wird_free_$tag');
       await tester.tap(lockedWeek);

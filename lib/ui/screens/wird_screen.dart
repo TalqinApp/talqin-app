@@ -1,6 +1,7 @@
 // The daily wird: today's progress toward the goal (or marked done by the reader, read without the app listening), the
-// last 7 days, the goal (minutes, pages or ayahs a day: a few to choose from, or their own number) and the reminder.
-// For a signed-in reader (a guest is asked to sign in). On the dashboard, WirdCard shows today's progress.
+// statistics locked for Free (to the plans), the goal (minutes, pages or ayahs a day: a few to choose from, or their
+// own number) and the reminder. For a signed-in reader (a guest is asked to sign in). On the dashboard, WirdCard shows
+// today's progress.
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
 import '../../data/subscription.dart';
 import '../plan_ui.dart';
-import 'stats_screen.dart' show SignInFirst;
+import 'stats_screen.dart' show SignInFirst, StatsSummary;
 
 /// A time of day (minutes since midnight) as the phone shows it, in Latin digits as the rest of the app: 8:00 PM.
 String timeText(BuildContext context, int minute) {
@@ -94,37 +95,12 @@ class _WirdScreenState extends State<WirdScreen> {
                       padding: EdgeInsets.symmetric(vertical: 40), child: Center(child: LoadingDot(size: 12))),
                 if (g != null && ready) ...[
                   _Today(goal: g, stats: st),
-                  SectionLabel(t.statsWeek),
-                  // the days in a row: Basic's (as the statistics); locked, faded, and a tap shows the plans
-                  if (isLocked(s, Feature.streaks))
-                    SoftCard(
-                      onTap: () => context.push('/plan'),
-                      child: Column(children: [
-                        Opacity(
-                          opacity: 0.4,
-                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            for (var i = 6; i >= 0; i--)
-                              DayDot(label: weekdayLetter(context, addDays(st.today, -i)), counts: false, today: i == 0),
-                          ]),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Icon(Icons.lock_rounded, size: 15, color: context.colors.soft),
-                          const SizedBox(width: 6),
-                          Text(t.wirdWeekLocked,
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.soft)),
-                          Icon(Icons.chevron_right_rounded, size: 18, color: context.colors.faint),
-                        ]),
-                      ]),
-                    )
-                  else
-                    SoftCard(
-                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                        for (var i = 6; i >= 0; i--)
-                          if (addDays(st.today, -i) case final d)
-                            DayDot(label: weekdayLetter(context, d), counts: s.wird.met(d, st.day(d)), today: i == 0),
-                      ]),
-                    ),
+                  // Free: the statistics there to have (locked, a tap shows the plans); with them, nothing here (the
+                  // wird is today's goal and its reminder)
+                  if (isLocked(s, Feature.statistics)) ...[
+                    const SizedBox(height: 12),
+                    const StatsSummary(),
+                  ],
                 ],
                 SectionLabel(g == null ? t.wirdPick : t.wirdGoal),
                 const _Goal(),

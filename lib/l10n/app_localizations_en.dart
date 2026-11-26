@@ -844,9 +844,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdUnmark => 'Undo';
 
   @override
-  String get wirdWeekLocked => 'Your days in a row on your wird';
-
-  @override
   String get wirdRemind => 'Remind me';
 
   @override

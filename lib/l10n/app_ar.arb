@@ -475,7 +475,6 @@
   "wirdMark": "سجّل إتمام وردي",
   "wirdMarkedToday": "سجّلت إتمام وردك اليوم",
   "wirdUnmark": "ألغِ التسجيل",
-  "wirdWeekLocked": "أيامك المتتالية في وردك",
   "wirdRemind": "ذكّرني بوردي",
   "wirdRemindHelp": "يصلك تذكير يوميًا الساعة {time} لإتمام وردك",
   "@wirdRemindHelp": {

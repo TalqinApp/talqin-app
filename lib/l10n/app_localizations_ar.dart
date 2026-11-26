@@ -860,9 +860,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdUnmark => 'ألغِ التسجيل';
 
   @override
-  String get wirdWeekLocked => 'أيامك المتتالية في وردك';
-
-  @override
   String get wirdRemind => 'ذكّرني بوردي';
 
   @override
