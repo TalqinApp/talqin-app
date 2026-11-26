@@ -1,5 +1,4 @@
-// The reader's account: signing in with Google, GitHub in a build that has it, or an email and a password (Firebase
-// Authentication). An email account counts once its email is confirmed (the link Firebase sends; the server takes it
+// The reader's account: signing in with Google, or an email and a password (Firebase Authentication). An email account counts once its email is confirmed (the link Firebase sends; the server takes it
 // only then, and only at a known provider: email_rules.dart). The app asks for an account from its first start
 // (app.dart); only a phone where it cannot sign in goes on without it. Firebase comes from the platform's file
 // (android/app/google-services.json, from the Firebase console); without it the app runs signed out.
@@ -12,12 +11,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'firebase_web.dart';
 
-/// GitHub's sign-in, in a build made with `--dart-define=TALQIN_GITHUB=true` (once it is turned on in the Firebase
-/// console, with a GitHub OAuth app: README.md).
-const githubOn = bool.fromEnvironment('TALQIN_GITHUB');
-
 /// Where the reader signs in from (an email and a password: the email screen, with its own steps).
-enum SignInWith { google, github, email }
+enum SignInWith { google, email }
 
 class Account extends ChangeNotifier {
   bool _available; // Firebase is set up here (not in tests, or on a platform without its file)
@@ -133,20 +128,14 @@ class Account extends ChangeNotifier {
     _googleReady = true;
   }
 
-  /// Google's account picker (or GitHub's page), then Firebase. False when the reader closed it; throws when it
-  /// failed (an email with an account from the other one: [otherWay]).
+  /// Google's account picker, then Firebase. False when the reader closed it; throws when it failed (an email with an
+  /// account from the other way: [otherWay]).
   Future<bool> signIn([SignInWith by = SignInWith.google]) async {
     if (!available || busy || by == SignInWith.email) return false;
     busy = true;
     notifyListeners();
     try {
-      if (by == SignInWith.github) {
-        // GitHub's page in a browser tab (a window on the web); its primary email even when it is not public
-        final github = GithubAuthProvider()..addScope('user:email');
-        await (kIsWeb
-            ? FirebaseAuth.instance.signInWithPopup(github)
-            : FirebaseAuth.instance.signInWithProvider(github));
-      } else if (kIsWeb) {
+      if (kIsWeb) {
         await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider()); // Google's window, in the browser
       } else {
         await FirebaseAuth.instance.signInWithCredential(await _googleCredential());
@@ -260,34 +249,28 @@ class Account extends ChangeNotifier {
   static bool _closed(GoogleSignInException e) =>
       e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted;
 
-  /// The reader closed the sign-in window in the browser (or opened a second one), or GitHub's tab on a phone.
+  /// The reader closed the sign-in window in the browser (or opened a second one).
   static bool _popupClosed(FirebaseAuthException e) =>
       (kIsWeb && (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request')) ||
       e.code == 'web-context-canceled' ||
       e.code == 'web-context-cancelled';
 
-  /// The email already has an account from the other way (Google, or GitHub): the reader signs in that way.
+  /// The email already has an account from the other way (Google, or an email and a password): signed in that way.
   static bool otherWay(Object e) => e is FirebaseAuthException && e.code == 'account-exists-with-different-credential';
 
-  static bool _withGithub(User u) => u.providerData.any((p) => p.providerId == GithubAuthProvider.PROVIDER_ID);
   static bool _withGoogle(User u) => u.providerData.any((p) => p.providerId == GoogleAuthProvider.PROVIDER_ID);
   static bool _hasPassword(User u) => u.providerData.any((p) => p.providerId == EmailAuthProvider.PROVIDER_ID);
 
-  /// An email account alone (not also Google's or GitHub's, whose email their provider confirmed).
-  static bool _onlyPassword(User u) => _hasPassword(u) && !_withGoogle(u) && !_withGithub(u);
+  /// An email account without Google's (whose email Google confirmed): signed in again with its password.
+  static bool _onlyPassword(User u) => _hasPassword(u) && !_withGoogle(u);
 
-  /// Signed in again the same way, for deleting the account (Firebase wants a recent sign-in): Google, or GitHub
-  /// (their window in a browser), or the password of an email account ([password] asks the reader for it).
+  /// Signed in again the same way, for deleting the account (Firebase wants a recent sign-in): Google, or the password
+  /// of an email account ([password] asks the reader for it).
   Future<void> _reauthenticate(User u, Future<String?> Function()? password) async {
     if (_onlyPassword(u)) {
       final p = await password?.call();
       if (p == null || p.isEmpty) throw const _Closed();
       await u.reauthenticateWithCredential(EmailAuthProvider.credential(email: u.email!, password: p));
-      return;
-    }
-    if (_withGithub(u)) {
-      final github = GithubAuthProvider()..addScope('user:email');
-      await (kIsWeb ? u.reauthenticateWithPopup(github) : u.reauthenticateWithProvider(github));
       return;
     }
     await (kIsWeb

@@ -2551,11 +2551,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageOrTextB => 'at the top.';
 
   @override
-  String get signInGithub => 'Continue with GitHub';
-
-  @override
   String get signInOtherWay =>
-      'This email already has a Talqin account another way (Google, GitHub, or email and password): sign in with that.';
+      'This email already has a Talqin account another way (Google or email and password): sign in with that.';
 
   @override
   String get howPlansTitle => 'How do memorization plans work?';
