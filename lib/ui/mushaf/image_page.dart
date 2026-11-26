@@ -307,7 +307,7 @@ class _Marks extends CustomPainter {
     Rect px(Rect r) => _ImageMushafPageState._scaled(r, sx, sy);
     final multiply = Paint()..blendMode = BlendMode.multiply;
 
-    // the hidden words: covered with the paper, a line where each is (peeked at: shown, ringed)
+    // the hidden words: covered with the paper, a line where each is (peeked at: shown as printed, no border)
     if (look.hidden) {
       final paper = Paint()..color = paperColor(w.paper.warmth);
       final line = Paint()
@@ -316,13 +316,7 @@ class _Marks extends CustomPainter {
       for (final x in words) {
         if (!look.hides(x, q.ayah[x], before)) continue;
         final ink = px(b.ink(x));
-        if (look.revealed.contains(x)) {
-          canvas.drawRRect(RRect.fromRectAndRadius(ink.inflate(3), const Radius.circular(4)),
-              Paint()
-                ..color = c.line
-                ..style = PaintingStyle.stroke);
-          continue;
-        }
+        if (look.revealed.contains(x)) continue;
         canvas.drawRect(px(b.tap(x).expandToInclude(b.ink(x)).inflate(2)), paper); // its marks over the line too
         if (x == at) continue; // the marker's box there
         // every line of a line of text at the same height: a fixed part of the line's box, under its words' ink
@@ -831,11 +825,6 @@ class _LessonMarks extends CustomPainter {
                   ..color = c.hiddenLine
                   ..strokeWidth = 2 * scale.clamp(0.6, 2.0));
           }
-        case WordLook.peeked:
-          canvas.drawRRect(RRect.fromRectAndRadius(ink.inflate(3), const Radius.circular(4)),
-              Paint()
-                ..color = c.unsureLine
-                ..style = PaintingStyle.stroke);
         case WordLook.skipped || WordLook.tashkeel || WordLook.letter || WordLook.unsure:
           final (fill, ring) = switch (l.look(w)) {
             WordLook.skipped => (c.missingBg, c.missingLine),
@@ -851,7 +840,7 @@ class _LessonMarks extends CustomPainter {
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 1.4
                 ..blendMode = BlendMode.multiply);
-        case WordLook.plain || WordLook.heard:
+        case WordLook.plain || WordLook.heard || WordLook.peeked: // peeked: as printed, no border
           break;
       }
     }

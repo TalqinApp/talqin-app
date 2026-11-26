@@ -505,9 +505,9 @@ class _MushafPageState extends State<MushafPage> {
   }
 
   /// A hidden word: a line where it is (the marker on it: its box only); or, once the reader tapped it to peek, in a
-  /// soft colour (seen, not said).
+  /// soft colour (seen, not said), no border.
   Run _hiddenRun(int w, String text, bool here, PageLook look, TalqinColors c) => look.revealed.contains(w)
-      ? Run(text, TextStyle(color: c.soft), word: w, ring: here ? null : c.line)
+      ? Run(text, TextStyle(color: c.soft), word: w)
       : Run(text, const TextStyle(color: Colors.transparent), word: w, line: here ? null : c.hiddenLine);
 
   /// A word's own look (classOf on the web page); [hide]: PageLook.hides.
