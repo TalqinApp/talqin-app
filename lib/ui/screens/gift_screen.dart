@@ -1,7 +1,8 @@
-// The launch's gift: Pro free for the readers who ask for it on talqin.app/free, for the launch (no date said). A
-// seal (an eight-pointed star turning slowly, small stars around it) over a voucher: Pro, free for the launch, and
-// what it opens. Opened from the dashboard's gift (while it is not theirs yet), and once by itself after the first
-// run. In the Google Play build the website is named, without a link (the plans are never sold or linked from it).
+// The launch's gift: Pro free for the readers who ask for it, for the launch (no date said), got here in the app with
+// a tap (POST /v1/me/launch; signed out: signing in first), then celebrated (showGiftWon). A seal (an eight-pointed
+// star turning slowly, small stars around it) over a voucher: Pro, free for the launch, and what it opens. Opened
+// from the dashboard's gift (while it is not theirs yet), and once by itself after the first run. Nothing is paid:
+// the same in the Google Play build.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,7 +13,6 @@ import '../../data/library.dart';
 import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
-import '../links.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -112,20 +112,11 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 4, 22, 14),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (playBuild)
-                  Text(t.launchHow, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6))
-                else ...[
-                  SizedBox(
-                    height: 52,
-                    child: FilledButton.icon(
-                      onPressed: () => openLink(context, launchPage),
-                      icon: const Icon(Icons.redeem_rounded),
-                      label: Text(t.giftAsk),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(t.giftSameAccount, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-                ],
+                // got: the gift page goes (the dashboard's gift with it)
+                LaunchGiftButton(big: true, onGiven: () => context.canPop() ? context.pop() : context.go('/')),
+                const SizedBox(height: 6),
+                Text(t.giftNoPay,
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
               ]),
             ),
           ]),
@@ -359,3 +350,171 @@ class _GiftOnceState extends State<GiftOnce> {
 
 /// The gift is there to ask for: the launch lasts, and this reader has not got it yet.
 bool giftOpen(Subscription sub) => sub.launchOn && !sub.onLaunch && !sub.launchGiven;
+
+/// Gets the launch's free Pro here in the app: signed out, signing in first; then the celebration, and [onGiven].
+class LaunchGiftButton extends StatefulWidget {
+  final bool big; // the gift page's: taller, with the gift's icon
+  final Color? color;
+  final VoidCallback? onGiven;
+  const LaunchGiftButton({super.key, this.big = false, this.color, this.onGiven});
+
+  @override
+  State<LaunchGiftButton> createState() => _LaunchGiftButtonState();
+}
+
+class _LaunchGiftButtonState extends State<LaunchGiftButton> {
+  bool _asking = false;
+
+  Future<void> _get() async {
+    final s = context.talqin;
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (!s.account.signedIn) {
+      await context.push('/account');
+      if (!mounted || !s.account.signedIn) return;
+    }
+    setState(() => _asking = true);
+    final got = await s.subscription.askLaunch();
+    if (!mounted) return;
+    setState(() => _asking = false);
+    if (got == 'given') {
+      await showGiftWon(context);
+      widget.onGiven?.call();
+    } else {
+      messenger.showSnackBar(SnackBar(content: Text(got == 'over' ? t.giftOver : t.giftOffline)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final label = Text(context.talqin.account.signedIn ? t.giftGet : t.giftSignIn);
+    final style = widget.color == null
+        ? null
+        : FilledButton.styleFrom(backgroundColor: widget.color, foregroundColor: Colors.white);
+    final onPressed = _asking ? null : _get;
+    final icon = _asking ? const LoadingDot(size: 9) : const Icon(Icons.redeem_rounded);
+    return SizedBox(
+      height: widget.big ? 52 : null,
+      child: FilledButton.icon(style: style, onPressed: onPressed, icon: icon, label: label),
+    );
+  }
+}
+
+/// The gift got: confetti over the screen, the seal springing up, and "your plan is Pro now".
+Future<void> showGiftWon(BuildContext context) => showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 250),
+      pageBuilder: (context, _, _) => const _GiftWon(),
+      transitionBuilder: (context, a, _, child) => FadeTransition(opacity: a, child: child),
+    );
+
+class _GiftWon extends StatefulWidget {
+  const _GiftWon();
+
+  @override
+  State<_GiftWon> createState() => _GiftWonState();
+}
+
+class _GiftWonState extends State<_GiftWon> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))
+    ..forward();
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final (gold, icon) = planLook('pro')!;
+    return Stack(children: [
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Material(
+            color: c.card,
+            borderRadius: BorderRadius.circular(28),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedBuilder(
+                  animation: _a,
+                  builder: (context, _) => Transform.scale(
+                    scale: Curves.elasticOut.transform((_a.value / 0.45).clamp(0.0, 1.0)),
+                    child: SizedBox(
+                      height: 150,
+                      child: CustomPaint(
+                        painter: _Seal(turn: _a.value * 0.08, color: c.primary, gold: gold, sparkle: c.primarySoft),
+                        child: Center(child: Icon(icon, size: 46, color: Colors.white)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(t.giftWonTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
+                const SizedBox(height: 6),
+                Text(t.giftWonBody,
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6)),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton(onPressed: () => Navigator.pop(context), child: Text(t.continueAction)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+      // the confetti, over everything, falling through the screen
+      Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _a,
+            builder: (context, _) =>
+                CustomPaint(painter: _Confetti(_a.value, [gold, c.primary, Palette.amber300, Palette.emerald300])),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Bits of paper thrown up from the middle, falling and turning, fading at the end.
+class _Confetti extends CustomPainter {
+  final double t; // 0 to 1
+  final List<Color> colors;
+  _Confetti(this.t, this.colors);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = math.Random(7);
+    final from = Offset(size.width / 2, size.height * 0.38);
+    final p = Paint();
+    for (var i = 0; i < 70; i++) {
+      final angle = -math.pi / 2 + (r.nextDouble() - 0.5) * math.pi * 1.3; // upwards, spread to the sides
+      final speed = (0.55 + r.nextDouble() * 0.6) * size.height;
+      final spin = (r.nextDouble() - 0.5) * 14;
+      final w = 5 + r.nextDouble() * 5, h = 3 + r.nextDouble() * 3;
+      final at = from + Offset(math.cos(angle) * speed * t, math.sin(angle) * speed * t + 1.1 * size.height * t * t);
+      p.color = colors[i % colors.length].withValues(alpha: (1 - math.max(0, t - 0.7) / 0.3).clamp(0, 1));
+      canvas.save();
+      canvas.translate(at.dx, at.dy);
+      canvas.rotate(spin * t);
+      final bit = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+      canvas.drawRRect(RRect.fromRectAndRadius(bit, const Radius.circular(1)), p);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Confetti old) => old.t != t;
+}

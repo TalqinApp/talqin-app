@@ -2049,18 +2049,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'To celebrate the launch of Talqin, we\'re offering the Pro plan for free to anyone who requests it during the launch period. Give it a try and enjoy all the app\'s features!';
 
   @override
-  String get launchHow =>
-      'Ask for it on our website, talqin.app/free, with the same Google account you use in the app, then come back here.';
-
-  @override
-  String get launchAsk => 'Ask for it';
-
-  @override
   String get launchCardTitle => 'Try the Pro plan for free';
 
   @override
-  String get launchCardBody =>
-      'Get it at www.talqin.app/free using your account.';
+  String get launchCardBody => 'Get it right here, no payment.';
 
   @override
   String get launchYours => 'Free for the launch';
@@ -2278,6 +2270,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'For Talqin\'s launch, the Pro plan is free for every reader who asks for it, to try everything.';
 
   @override
+  String get giftGet => 'Get it free';
+
+  @override
+  String get giftSignIn => 'Sign in to get it';
+
+  @override
+  String get giftNoPay => 'With your account. No payment, nothing renews.';
+
+  @override
+  String get giftWonTitle => 'Congratulations!';
+
+  @override
+  String get giftWonBody =>
+      'Your plan is Pro now, free for the launch. Enjoy everything Talqin has.';
+
+  @override
+  String get giftOver => 'The launch offer is over.';
+
+  @override
+  String get giftOffline =>
+      'Couldn\'t get it right now. Check your internet connection and try again.';
+
+  @override
   String get giftFree => 'Free';
 
   @override
@@ -2294,13 +2309,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giftFrom => 'With our best wishes, the Talqin team';
-
-  @override
-  String get giftAsk => 'Ask for it on www.talqin.app/free';
-
-  @override
-  String get giftSameAccount =>
-      'Claim it using your current account, then return to the app.';
 
   @override
   String get profileTitle => 'Profile';

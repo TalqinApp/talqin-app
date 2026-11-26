@@ -3362,18 +3362,6 @@ abstract class AppLocalizations {
   /// **'بمناسبة إطلاق تطبيق تلقين، نقدّم الباقة الاحترافية مجانًا لكل من يطلبها خلال فترة الإطلاق. جرّب واستمتع بجميع ميزات التطبيق.'**
   String get launchBody;
 
-  /// No description provided for @launchHow.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلبها من talqin.app/free بنفس حساب Google الذي في التطبيق.'**
-  String get launchHow;
-
-  /// No description provided for @launchAsk.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلبها الآن'**
-  String get launchAsk;
-
   /// No description provided for @launchCardTitle.
   ///
   /// In ar, this message translates to:
@@ -3383,7 +3371,7 @@ abstract class AppLocalizations {
   /// No description provided for @launchCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'احصل عليها من www.talqin.app/free باستخدام حسابك.'**
+  /// **'احصل عليها هنا مباشرة، دون أي دفع.'**
   String get launchCardBody;
 
   /// No description provided for @launchYours.
@@ -3764,6 +3752,48 @@ abstract class AppLocalizations {
   /// **'بمناسبة إطلاق تطبيق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.'**
   String get giftBody;
 
+  /// No description provided for @giftGet.
+  ///
+  /// In ar, this message translates to:
+  /// **'احصل عليها مجانًا'**
+  String get giftGet;
+
+  /// No description provided for @giftSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتحصل عليها'**
+  String get giftSignIn;
+
+  /// No description provided for @giftNoPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحسابك، دون أي دفع ولا تجديد.'**
+  String get giftNoPay;
+
+  /// No description provided for @giftWonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبروك!'**
+  String get giftWonTitle;
+
+  /// No description provided for @giftWonBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'صارت باقتك الاحترافية مجانًا بمناسبة الإطلاق. استمتع بكل ميزات تلقين.'**
+  String get giftWonBody;
+
+  /// No description provided for @giftOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى عرض الإطلاق.'**
+  String get giftOver;
+
+  /// No description provided for @giftOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحصول عليها الآن. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة.'**
+  String get giftOffline;
+
   /// No description provided for @giftFree.
   ///
   /// In ar, this message translates to:
@@ -3799,18 +3829,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مع خالص الدعاء، فريق تلقين'**
   String get giftFrom;
-
-  /// No description provided for @giftAsk.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلبها من www.talqin.app/free'**
-  String get giftAsk;
-
-  /// No description provided for @giftSameAccount.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلبها بحسابك الحالي، ثم عُد إلى التطبيق.'**
-  String get giftSameAccount;
 
   /// No description provided for @profileTitle.
   ///

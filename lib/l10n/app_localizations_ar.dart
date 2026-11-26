@@ -2084,18 +2084,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'بمناسبة إطلاق تطبيق تلقين، نقدّم الباقة الاحترافية مجانًا لكل من يطلبها خلال فترة الإطلاق. جرّب واستمتع بجميع ميزات التطبيق.';
 
   @override
-  String get launchHow =>
-      'اطلبها من talqin.app/free بنفس حساب Google الذي في التطبيق.';
-
-  @override
-  String get launchAsk => 'اطلبها الآن';
-
-  @override
   String get launchCardTitle => 'جرّب الباقة الاحترافية مجانًا';
 
   @override
-  String get launchCardBody =>
-      'احصل عليها من www.talqin.app/free باستخدام حسابك.';
+  String get launchCardBody => 'احصل عليها هنا مباشرة، دون أي دفع.';
 
   @override
   String get launchYours => 'مجانًا بمناسبة الإطلاق';
@@ -2308,6 +2300,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'بمناسبة إطلاق تطبيق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.';
 
   @override
+  String get giftGet => 'احصل عليها مجانًا';
+
+  @override
+  String get giftSignIn => 'سجّل الدخول لتحصل عليها';
+
+  @override
+  String get giftNoPay => 'بحسابك، دون أي دفع ولا تجديد.';
+
+  @override
+  String get giftWonTitle => 'مبروك!';
+
+  @override
+  String get giftWonBody =>
+      'صارت باقتك الاحترافية مجانًا بمناسبة الإطلاق. استمتع بكل ميزات تلقين.';
+
+  @override
+  String get giftOver => 'انتهى عرض الإطلاق.';
+
+  @override
+  String get giftOffline =>
+      'تعذّر الحصول عليها الآن. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة.';
+
+  @override
   String get giftFree => 'مجانًا';
 
   @override
@@ -2324,12 +2339,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get giftFrom => 'مع خالص الدعاء، فريق تلقين';
-
-  @override
-  String get giftAsk => 'اطلبها من www.talqin.app/free';
-
-  @override
-  String get giftSameAccount => 'اطلبها بحسابك الحالي، ثم عُد إلى التطبيق.';
 
   @override
   String get profileTitle => 'الملف الشخصي';

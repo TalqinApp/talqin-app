@@ -58,7 +58,6 @@ class Quote {
 
 /// The launch's end, and the page where readers ask for its free Pro, when the server cannot be asked yet.
 final launchEnds = DateTime(2027);
-const launchPage = 'https://talqin.app/free';
 
 /// What the plans are when the server cannot be asked yet (the same as its settings).
 const defaultOffers = [
@@ -194,6 +193,28 @@ class Subscription extends ChangeNotifier {
       notifyListeners();
     } on Object catch (e) {
       debugPrint('plans: not asked now ($e)');
+    }
+  }
+
+  /// The launch's free Pro, asked for here in the app (POST /v1/me/launch): 'given' (the reader's plan as it is now),
+  /// 'over' (the launch has ended), or null (not now: signed out, or no internet).
+  Future<String?> askLaunch() async {
+    final uid = _uid, token = await account.token();
+    if (!enabled || uid == null || token == null) return null;
+    try {
+      final (status, json) = await api().send('POST', '/v1/me/launch', token: token);
+      if (status == 410) {
+        launchOpen = false;
+        notifyListeners();
+        return 'over';
+      }
+      if (status != 200 || json is! Map<String, dynamic> || _uid != uid) return null;
+      apply(json);
+      await _store.write(_name(uid), jsonEncode(json));
+      return 'given';
+    } on Object catch (e) {
+      debugPrint('launch: not asked now ($e)');
+      return null;
     }
   }
 

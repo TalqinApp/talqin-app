@@ -13,6 +13,7 @@ import '../links.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'gift_screen.dart' show LaunchGiftButton;
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
@@ -113,14 +114,9 @@ class _Launch extends StatelessWidget {
         Text(t.launchBody, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6)),
         const SizedBox(height: 8),
         Text(t.launchCardBody, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.6)),
-        if (!playBuild) ...[
-          const SizedBox(height: 12),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
-            onPressed: () => openLink(context, launchPage),
-            child: Text(t.launchAsk),
-          ),
-        ],
+        // got here in the app (nothing paid: the Google Play build too); then this card goes
+        const SizedBox(height: 12),
+        LaunchGiftButton(color: color),
       ]),
     );
   }

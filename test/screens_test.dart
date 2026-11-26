@@ -40,6 +40,7 @@ import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/email_screen.dart';
+import 'package:talqin/ui/screens/gift_screen.dart' show showGiftWon;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
@@ -1430,17 +1431,26 @@ void main() {
       sub.payOpen = false;
       sub.quotes = {};
 
-      // the launch (until 2027): told once over the dashboard; the plan page of a Free reader (ask for it on the
-      // website), then of one who has it; the line full while it is free; and Pro's saved mistakes
+      // the launch: told once over the dashboard; the plan page of a Free reader (got with a tap, here in the app),
+      // the celebration, then the plan page of one who has it; the line full while it is free; and Pro's saved mistakes
       const launch = {'plan': 'pro', 'until': '2027-01-01T00:00:00+01:00', 'open': true};
       sub.apply({'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': [], 'checking_now': true,
         'launch': {...launch, 'given': false}});
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byIcon(Icons.redeem_rounded), findsOneWidget); // the gift, floating above contact us
+      expect(find.byTooltip(tOf(lang).giftTitle), findsOneWidget); // the gift, floating above contact us
       router.go('/gift');
       await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 500)); // the page on stage once its transition is done
+      expect(find.text(tOf(lang).giftGet), findsOneWidget); // got here, not on the website
       await take('16a_launch_gift_$tag');
+      final won = showGiftWon(tester.element(find.byType(Scaffold).last));
+      await tester.pump(const Duration(milliseconds: 900)); // the confetti flying
+      expect(find.text(tOf(lang).giftWonTitle), findsOneWidget);
+      await take('16a2_launch_gift_won_$tag');
+      await tester.tap(find.text(tOf(lang).continueAction));
+      await tester.pump(const Duration(seconds: 3));
+      await won;
       router.go('/plan');
       await tester.pump(const Duration(seconds: 1));
       await take('16b_plan_launch_$tag');
@@ -1459,6 +1469,9 @@ void main() {
       });
       await tester.pump(const Duration(seconds: 1));
       await take('16c_plan_launch_pro_$tag');
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byTooltip(tOf(lang).giftTitle), findsNothing); // the gift theirs: no more on the dashboard
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       s.recitation.debugToServer = true;
