@@ -159,8 +159,13 @@ class _MistakesScreenState extends State<MistakesScreen> {
                 : MoreBelow.list(
                     padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
                     children: [
+                      // mistake detection closed for now (the models being improved): said at the top
+                      if (s.library.mistakesSoon) ...[
+                        const SizedBox(height: 8),
+                        Note(kind: NoteKind.info, icon: Icons.spellcheck_rounded, child: Text(t.lessonCheckSoon)),
+                      ],
                       if (_failed) Note(kind: NoteKind.warn, child: Text(t.errorConnect)),
-                      if (_items.isEmpty && !_failed)
+                      if (_items.isEmpty && !_failed && !s.library.mistakesSoon)
                         Padding(
                           padding: const EdgeInsets.only(top: 40),
                           child: Text(t.mistakesEmpty(90),
