@@ -122,7 +122,7 @@ class _Launch extends StatelessWidget {
   }
 }
 
-/// The reader's plan now: its name, its end or the trial, what checking has left.
+/// The reader's plan now: its name, its end or the trial, what checking has left (the saved mistakes: the dashboard).
 class _Now extends StatelessWidget {
   final Subscription sub;
   const _Now({required this.sub});
@@ -140,7 +140,7 @@ class _Now extends StatelessWidget {
       'free' => sub.trialDays == 0
           ? null
           : (sub.trialAvailable ? t.subTrialOffer(sub.trialDays, sub.trialWords ?? 100) : t.subTrialOver),
-      _ when sub.onLaunch => t.launchYours, // the launch's: no date (it lasts the launch)
+      _ when sub.onLaunch => null, // the launch's: its pill says so (no date: it lasts the launch)
       _ => sub.ends != null ? t.subUntil(dayText(context, sub.ends!, year: true)) : null,
     };
     return SoftCard(
@@ -176,24 +176,21 @@ class _Now extends StatelessWidget {
           Text(line, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
         ],
         if (sub.checks) ...[
-          const SizedBox(height: 14),
-          _Left(sub: sub),
-          // closed for now on purpose (the models being improved): coming soon; else the judge is down a while
+          // closed for now on purpose (the models being improved): coming soon, nothing counted; else what is left
+          // (not for Pro: unlimited, as its card below says) and whether the judge answers now
           if (context.talqin.library.mistakesSoon) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Note(kind: NoteKind.info, icon: Icons.spellcheck_rounded, child: Text(t.lessonCheckSoon)),
-          ] else if (!sub.checkingNow && sub.known) ...[
-            const SizedBox(height: 10),
-            Note(kind: NoteKind.warn, child: Text(t.subCheckingDown)),
+          ] else ...[
+            if (sub.plan != 'pro') ...[
+              const SizedBox(height: 14),
+              _Left(sub: sub),
+            ],
+            if (!sub.checkingNow && sub.known) ...[
+              const SizedBox(height: 10),
+              Note(kind: NoteKind.warn, child: Text(t.subCheckingDown)),
+            ],
           ],
-        ],
-        if (sub.has(Feature.voiceHistory)) ...[
-          const SizedBox(height: 14),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/mistakes'),
-            icon: const Icon(Icons.history_rounded),
-            label: Text(t.mistakesTitle),
-          ),
         ],
       ]),
     );
@@ -211,10 +208,6 @@ class _Left extends StatelessWidget {
     final c = context.colors;
     final String text, total;
     final double share;
-    if (sub.plan == 'pro') {
-      // unlimited, as its offer says (the server's hours are not shown)
-      return Text(t.subNoLimit, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.primaryText));
-    }
     if (sub.wordsLeft != null && sub.wordsDay != null) {
       text = t.subWordsLeft(sub.wordsLeft!);
       total = t.subOf('${sub.wordsDay}');
