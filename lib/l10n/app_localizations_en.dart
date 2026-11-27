@@ -16,7 +16,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeadline => 'Recite, and Talqin follows you word by word';
 
   @override
-  String get homeChoose => 'Browse options';
+  String get homeTools => 'App tools';
+
+  @override
+  String get navAccount => 'Account';
 
   @override
   String get continueTitle => 'Continue where you stopped';
@@ -31,12 +34,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tileSurahTitle => 'Index';
 
   @override
-  String get tileSurahHelp => 'Choose surahs and pages.';
-
-  @override
-  String get tileFindHelp => 'Recite an ayah, and it will be found';
-
-  @override
   String get tileMistakesHelp => 'Finds your recitation mistakes';
 
   @override
@@ -47,7 +44,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mistakesComingBody =>
-      'We\'re improving our models so they catch recitation mistakes more accurately, and mistake detection will be available soon. Meanwhile, Talqin follows you word by word.';
+      'We’re working to improve the accuracy of our AI model in detecting recitation mistakes. This feature will be available soon, Insha’Allah. Until then, you can use the app to follow your recitation word by word.';
 
   @override
   String get mistakesSoonTitle =>
@@ -435,19 +432,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageColors => 'Tajweed colours';
 
   @override
-  String get pageColorsHelp => 'Off: every word in black';
+  String get pageColorsHelp => 'Show and hide Tajweed colors';
 
   @override
   String get pageFrame => 'Frame and colour key';
 
   @override
-  String get pageFrameHelp => 'Off: the text alone, larger';
+  String get pageFrameHelp => 'Toggle to show or hide the Mushaf page borders';
 
   @override
   String get pageWarmth => 'Warmth';
 
   @override
-  String get pageWarmthHelp => 'A warmer paper, easier on the eyes';
+  String get pageWarmthHelp => 'A warm, eye-friendly page background';
 
   @override
   String get textLookTitle => 'Page colour';
@@ -832,13 +829,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wirdMarkHint => 'Read your wird without the app listening?';
+  String get wirdMarkHint =>
+      'Did you read your wird without using the microphone?';
 
   @override
-  String get wirdMark => 'Mark my wird done';
+  String get wirdMark => 'I\'ve completed my wird';
 
   @override
-  String get wirdMarkedToday => 'You marked today\'s wird done';
+  String get wirdMarkedToday => 'You\'ve completed today\'s wird';
 
   @override
   String get wirdUnmark => 'Undo';
@@ -1505,7 +1503,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planOwnHelp =>
-      'Pick a surah, a juz or more, or pages, and how many ayahs or pages a day, or when to finish.';
+      'Choose what you want to memorize, then set your daily memorization goal or completion date.';
 
   @override
   String planReadyStarted(int percent) {
@@ -2049,14 +2047,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get launchCardTitle => 'Try the Pro plan for free';
 
   @override
-  String get launchCardBody => 'Get it right here, no payment.';
+  String get launchCardBody => 'Get the plan for free here.';
 
   @override
   String get launchYours => 'Free for the launch';
 
   @override
   String get subPayFrom =>
-      'Payments will start later, God willing. They pay for the servers and the project\'s continued development.';
+      'The plans are currently free to celebrate the app\'s launch. They will require a monthly subscription later to cover server costs and support the team in continuing to develop and improve the app.';
 
   @override
   String get offFullLaunch =>
@@ -2552,7 +2550,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInOtherWay =>
-      'This email already has a Talqin account another way (Google or email and password): sign in with that.';
+      'An account with this email already exists. Try signing in with Google or your email and password.';
 
   @override
   String get howPlansTitle => 'How do memorization plans work?';
@@ -2574,7 +2572,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howReview =>
-      'Each lesson comes back for review after a day, then after 3, 7, 14 and 30 days, then every two to three months for good. Peek during a review and it comes back after the same wait; forget it and it comes back tomorrow.';
+      'Each lesson is automatically scheduled for review one day after memorization. The intervals then gradually increase: after 3 days, 7 days, 14 days, and 30 days, then every two or three months to help reinforce what you\'ve memorized.';
 
   @override
   String get howPointsTitle => 'Earn points';

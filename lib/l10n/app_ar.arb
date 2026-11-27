@@ -5,13 +5,12 @@
   "@homeHeadline": {
     "description": "The home screen's big line"
   },
-  "homeChoose": "تصفّح الخيارات",
+  "homeTools": "أدوات التطبيق",
+  "navAccount": "حسابي",
   "continueTitle": "تابع من حيث توقفت",
   "startFatiha": "ابدأ التلاوة",
   "continueAction": "تابع",
   "tileSurahTitle": "الفهرس",
-  "tileSurahHelp": "اختر السور والصفحات",
-  "tileFindHelp": "اتلُ آية وسيتم العثور عليها",
   "tileMistakesHelp": "يكشف أخطاء تلاوتك",
   "comingSoon": "قريبًا",
   "mistakesComingTitle": "كشف الأخطاء قريبًا",

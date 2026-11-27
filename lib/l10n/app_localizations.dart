@@ -110,11 +110,17 @@ abstract class AppLocalizations {
   /// **'اتلُ، وتلقين يتابعك كلمة بكلمة'**
   String get homeHeadline;
 
-  /// No description provided for @homeChoose.
+  /// No description provided for @homeTools.
   ///
   /// In ar, this message translates to:
-  /// **'تصفّح الخيارات'**
-  String get homeChoose;
+  /// **'أدوات التطبيق'**
+  String get homeTools;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get navAccount;
 
   /// No description provided for @continueTitle.
   ///
@@ -140,18 +146,6 @@ abstract class AppLocalizations {
   /// **'الفهرس'**
   String get tileSurahTitle;
 
-  /// No description provided for @tileSurahHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر السور والصفحات'**
-  String get tileSurahHelp;
-
-  /// No description provided for @tileFindHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتلُ آية وسيتم العثور عليها'**
-  String get tileFindHelp;
-
   /// No description provided for @tileMistakesHelp.
   ///
   /// In ar, this message translates to:
@@ -173,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesComingBody.
   ///
   /// In ar, this message translates to:
-  /// **'نعمل على تحسين نماذجنا لتكشف أخطاء التلاوة بدقّة أكبر، وسيتوفّر كشف الأخطاء قريبًا إن شاء الله. وحتى ذلك الحين يتابعك تلقين كلمة بكلمة.'**
+  /// **'نعمل على تحسين دقة نموذج الذكاء الاصطناعي في اكتشاف أخطاء التلاوة. وستتوفر هذه الميزة قريبًا بإذن الله. وإلى ذلك الحين، يمكنك استخدام التطبيق لمتابعة تلاوتك كلمةً بكلمة.'**
   String get mistakesComingBody;
 
   /// No description provided for @mistakesSoonTitle.
@@ -821,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @pageColorsHelp.
   ///
   /// In ar, this message translates to:
-  /// **'أطفئها لتظهر الكلمات كلها بالأسود'**
+  /// **'إخفاء وإظهار ألوان التجويد'**
   String get pageColorsHelp;
 
   /// No description provided for @pageFrame.
@@ -833,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @pageFrameHelp.
   ///
   /// In ar, this message translates to:
-  /// **'أطفئه ليبقى نص الآيات وحده، بحجم أكبر'**
+  /// **'إظهار أو إخفاؤه إطار المصحف'**
   String get pageFrameHelp;
 
   /// No description provided for @pageWarmth.
@@ -845,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @pageWarmthHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ورق أدفأ لونًا يريح العين'**
+  /// **'خلفية بلون دافئ ومريح للعين'**
   String get pageWarmthHelp;
 
   /// No description provided for @textLookTitle.
@@ -1421,25 +1415,25 @@ abstract class AppLocalizations {
   /// No description provided for @wirdMarkHint.
   ///
   /// In ar, this message translates to:
-  /// **'قرأت وردك دون أن يستمع التطبيق؟'**
+  /// **'هل قرأت وردك دون استخدام الميكروفون؟'**
   String get wirdMarkHint;
 
   /// No description provided for @wirdMark.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل إتمام وردي'**
+  /// **'لقد أتممت وردي'**
   String get wirdMark;
 
   /// No description provided for @wirdMarkedToday.
   ///
   /// In ar, this message translates to:
-  /// **'سجّلت إتمام وردك اليوم'**
+  /// **'أتممت ورد اليوم'**
   String get wirdMarkedToday;
 
   /// No description provided for @wirdUnmark.
   ///
   /// In ar, this message translates to:
-  /// **'ألغِ التسجيل'**
+  /// **'تراجع'**
   String get wirdUnmark;
 
   /// No description provided for @wirdRemind.
@@ -2519,7 +2513,7 @@ abstract class AppLocalizations {
   /// No description provided for @planOwnHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اختر سورة أو جزءًا أو أكثر أو صفحات، وكم آية أو صفحة في اليوم، أو متى تتمّها.'**
+  /// **'حدّد ما تريد حفظه، ثم اختر مقدار الحفظ اليومي أو موعد إتمامه.'**
   String get planOwnHelp;
 
   /// No description provided for @planReadyStarted.
@@ -2831,7 +2825,7 @@ abstract class AppLocalizations {
   /// No description provided for @subSignIn.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل الدخول لترى باقتك.'**
+  /// **'سجّل الدخول للاطّلاع على اشتراكك.'**
   String get subSignIn;
 
   /// No description provided for @subPrice.
@@ -3365,7 +3359,7 @@ abstract class AppLocalizations {
   /// No description provided for @launchCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'احصل عليها هنا مباشرة، دون أي دفع.'**
+  /// **'احصل على الباقة مجانًا من هنا.'**
   String get launchCardBody;
 
   /// No description provided for @launchYours.
@@ -3377,7 +3371,7 @@ abstract class AppLocalizations {
   /// No description provided for @subPayFrom.
   ///
   /// In ar, this message translates to:
-  /// **'سيبدأ الدفع لاحقًا إن شاء الله، لنغطي تكاليف الخوادم ونواصل تطوير تلقين.'**
+  /// **'الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.'**
   String get subPayFrom;
 
   /// No description provided for @offFullLaunch.
@@ -4259,7 +4253,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInOtherWay.
   ///
   /// In ar, this message translates to:
-  /// **'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو البريد وكلمة المرور): ادخل بها.'**
+  /// **'هذا البريد مرتبط بحساب تلقين آخر. جرّب تسجيل الدخول باستخدام Google أو البريد الإلكتروني وكلمة المرور.'**
   String get signInOtherWay;
 
   /// No description provided for @howPlansTitle.
@@ -4295,7 +4289,7 @@ abstract class AppLocalizations {
   /// No description provided for @howReview.
   ///
   /// In ar, this message translates to:
-  /// **'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، ثم كل شهرين أو ثلاثة ما دمت تحفظه. إن نظرت أثناء المراجعة عاد بعد المدة نفسها، وإن نسيته عاد غدًا.'**
+  /// **'تبدأ مراجعة كل درس بعد يوم من حفظه بشكل تلقائي، ثم تتباعد المراجعات تدريجيًا: بعد 3 أيام، ثم 7، ثم 14، ثم 30 يومًا، وبعدها كل شهرين أو ثلاثة لترسيخ الحفظ.'**
   String get howReview;
 
   /// No description provided for @howPointsTitle.

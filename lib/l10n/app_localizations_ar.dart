@@ -16,7 +16,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeHeadline => 'اتلُ، وتلقين يتابعك كلمة بكلمة';
 
   @override
-  String get homeChoose => 'تصفّح الخيارات';
+  String get homeTools => 'أدوات التطبيق';
+
+  @override
+  String get navAccount => 'حسابي';
 
   @override
   String get continueTitle => 'تابع من حيث توقفت';
@@ -31,12 +34,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tileSurahTitle => 'الفهرس';
 
   @override
-  String get tileSurahHelp => 'اختر السور والصفحات';
-
-  @override
-  String get tileFindHelp => 'اتلُ آية وسيتم العثور عليها';
-
-  @override
   String get tileMistakesHelp => 'يكشف أخطاء تلاوتك';
 
   @override
@@ -47,7 +44,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mistakesComingBody =>
-      'نعمل على تحسين نماذجنا لتكشف أخطاء التلاوة بدقّة أكبر، وسيتوفّر كشف الأخطاء قريبًا إن شاء الله. وحتى ذلك الحين يتابعك تلقين كلمة بكلمة.';
+      'نعمل على تحسين دقة نموذج الذكاء الاصطناعي في اكتشاف أخطاء التلاوة. وستتوفر هذه الميزة قريبًا بإذن الله. وإلى ذلك الحين، يمكنك استخدام التطبيق لمتابعة تلاوتك كلمةً بكلمة.';
 
   @override
   String get mistakesSoonTitle => 'كشف الأخطاء غير متاح الآن';
@@ -435,19 +432,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pageColors => 'ألوان التجويد';
 
   @override
-  String get pageColorsHelp => 'أطفئها لتظهر الكلمات كلها بالأسود';
+  String get pageColorsHelp => 'إخفاء وإظهار ألوان التجويد';
 
   @override
   String get pageFrame => 'الإطار ومفتاح الألوان';
 
   @override
-  String get pageFrameHelp => 'أطفئه ليبقى نص الآيات وحده، بحجم أكبر';
+  String get pageFrameHelp => 'إظهار أو إخفاؤه إطار المصحف';
 
   @override
   String get pageWarmth => 'درجة الاصفرار';
 
   @override
-  String get pageWarmthHelp => 'ورق أدفأ لونًا يريح العين';
+  String get pageWarmthHelp => 'خلفية بلون دافئ ومريح للعين';
 
   @override
   String get textLookTitle => 'لون الصفحة';
@@ -848,16 +845,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get wirdMarkHint => 'قرأت وردك دون أن يستمع التطبيق؟';
+  String get wirdMarkHint => 'هل قرأت وردك دون استخدام الميكروفون؟';
 
   @override
-  String get wirdMark => 'سجّل إتمام وردي';
+  String get wirdMark => 'لقد أتممت وردي';
 
   @override
-  String get wirdMarkedToday => 'سجّلت إتمام وردك اليوم';
+  String get wirdMarkedToday => 'أتممت ورد اليوم';
 
   @override
-  String get wirdUnmark => 'ألغِ التسجيل';
+  String get wirdUnmark => 'تراجع';
 
   @override
   String get wirdRemind => 'ذكّرني بوردي';
@@ -1540,7 +1537,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planOwnHelp =>
-      'اختر سورة أو جزءًا أو أكثر أو صفحات، وكم آية أو صفحة في اليوم، أو متى تتمّها.';
+      'حدّد ما تريد حفظه، ثم اختر مقدار الحفظ اليومي أو موعد إتمامه.';
 
   @override
   String planReadyStarted(int percent) {
@@ -1735,7 +1732,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subRefresh => 'تحديث';
 
   @override
-  String get subSignIn => 'سجّل الدخول لترى باقتك.';
+  String get subSignIn => 'سجّل الدخول للاطّلاع على اشتراكك.';
 
   @override
   String subPrice(int price) {
@@ -2084,14 +2081,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get launchCardTitle => 'جرّب الباقة الاحترافية مجانًا';
 
   @override
-  String get launchCardBody => 'احصل عليها هنا مباشرة، دون أي دفع.';
+  String get launchCardBody => 'احصل على الباقة مجانًا من هنا.';
 
   @override
   String get launchYours => 'مجانًا بمناسبة الإطلاق';
 
   @override
   String get subPayFrom =>
-      'سيبدأ الدفع لاحقًا إن شاء الله، لنغطي تكاليف الخوادم ونواصل تطوير تلقين.';
+      'الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.';
 
   @override
   String get offFullLaunch =>
@@ -2578,7 +2575,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signInOtherWay =>
-      'لهذا البريد حساب في تلقين بطريقة أخرى (Google أو البريد وكلمة المرور): ادخل بها.';
+      'هذا البريد مرتبط بحساب تلقين آخر. جرّب تسجيل الدخول باستخدام Google أو البريد الإلكتروني وكلمة المرور.';
 
   @override
   String get howPlansTitle => 'كيف تعمل خطط الحفظ؟';
@@ -2599,7 +2596,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get howReview =>
-      'يعود كل درس للمراجعة بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، ثم كل شهرين أو ثلاثة ما دمت تحفظه. إن نظرت أثناء المراجعة عاد بعد المدة نفسها، وإن نسيته عاد غدًا.';
+      'تبدأ مراجعة كل درس بعد يوم من حفظه بشكل تلقائي، ثم تتباعد المراجعات تدريجيًا: بعد 3 أيام، ثم 7، ثم 14، ثم 30 يومًا، وبعدها كل شهرين أو ثلاثة لترسيخ الحفظ.';
 
   @override
   String get howPointsTitle => 'اجمع النقاط';

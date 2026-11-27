@@ -1,5 +1,6 @@
-// The dashboard, where the app opens: where the reader stopped, today's lesson and reviews, today's wird, their
-// streak, the ways to start, and whether this phone follows the reciter itself.
+// The dashboard, where the app opens: where the reader stopped (small), the index and finding an ayah, then the app's
+// tools (today's lesson and reviews, the saved mistakes, today's wird, the statistics); a bar at the bottom for the
+// account, the settings, the bookmarks and the plans.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -37,6 +38,7 @@ class HomeScreen extends StatelessWidget {
             child: Scaffold(
               backgroundColor: Colors.transparent,
               floatingActionButton: const _Floating(), // contact us and the launch's gift, floating
+              bottomNavigationBar: const _BottomBar(),
               body: SafeArea(
                 bottom: false,
                 child: ListenableBuilder(
@@ -71,16 +73,27 @@ class _Home extends StatelessWidget {
     return MoreBelow(
       builder: (scroll) => ListView(
         controller: scroll,
-        padding: EdgeInsets.fromLTRB(20, 12, 20, 84 + MediaQuery.paddingOf(context).bottom), // room for contact us
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 84), // room for contact us (the bar keeps clear of the phone's)
         children: [
-          FadeIn(delay: d(), child: const _Header()),
-          const SizedBox(height: 22),
+          // the mark beside the headline (the account, settings, bookmarks and plans: the bar at the bottom)
           FadeIn(
             delay: d(),
-            child: Text(t.homeHeadline,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 23, height: 1.45, color: c.text)),
+            child: Row(children: [
+              Semantics(label: t.appName, child: const LogoMark(size: 26)),
+              const SizedBox(width: 10),
+              // on one line: smaller when the screen (or the language) needs it
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(t.homeHeadline,
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 19, height: 1.4, color: c.text)),
+                ),
+              ),
+            ]),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           FadeIn(
             delay: d(),
             child: ValueListenableBuilder<int?>(
@@ -90,36 +103,19 @@ class _Home extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // today's wird and the days in a row, small on one line; then today's lesson and the mistakes
-          FadeIn(delay: d(), child: const _Pair(WirdCard(compact: true), StatsSummary(compact: true))),
-          const SizedBox(height: 12),
-          FadeIn(delay: d(), child: const _Pair(PlanCard(), MistakesCard())),
-          const SizedBox(height: 12),
-          FadeIn(delay: d(), child: SectionLabel(t.homeChoose)),
+          // the index and finding an ayah: small, side by side
           FadeIn(
             delay: d(),
-            child: IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(
-                  child: _Tile(
-                    icon: Icons.menu_book_rounded,
-                    title: t.tileSurahTitle,
-                    help: t.tileSurahHelp,
-                    onTap: () => context.push('/search'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _Tile(
-                    icon: Icons.manage_search_rounded,
-                    title: t.modeFindTitle,
-                    help: t.tileFindHelp,
-                    onTap: () => context.push('/find'),
-                  ),
-                ),
-              ]),
+            child: _Pair(
+              _SmallTile(icon: Icons.menu_book_rounded, title: t.tileSurahTitle, onTap: () => context.push('/search')),
+              _SmallTile(icon: Icons.manage_search_rounded, title: t.modeFindTitle, onTap: () => context.push('/find')),
             ),
           ),
+          FadeIn(delay: d(), child: _ToolsLabel(t.homeTools)),
+          // the app's tools: today's lesson and the mistakes, today's wird and the statistics
+          FadeIn(delay: d(), child: const _Pair(PlanCard(), MistakesCard())),
+          const SizedBox(height: 12),
+          FadeIn(delay: d(), child: const _Pair(WirdCard(), StatsSummary())),
         ],
       ),
     );
@@ -172,7 +168,7 @@ class _ContinueCard extends StatelessWidget {
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
@@ -181,22 +177,43 @@ class _ContinueCard extends StatelessWidget {
           // no shadow: a green glow showed around its corners
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
           // that page, from its top (or the surah's title): the reader is found as they recite
           onTap: () => context.go(quranAddress(word: from)),
+          // small: what and where on top, the surah and "continue" beside it, its first words under
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            padding: const EdgeInsets.fromLTRB(16, 11, 16, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded, color: white.withValues(alpha: 0.85), size: 16),
-                const SizedBox(width: 7),
-                Text(first ? t.startFatiha : t.continueTitle,
-                    style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w700)),
+                Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded, color: white.withValues(alpha: 0.85), size: 14),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(first ? t.startFatiha : t.continueTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+                Text('${t.pageN(page)} · ${t.juzN(index.juzOf(opens))}',
+                    style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 11.5)),
               ]),
               const SizedBox(height: 6),
-              Text(t.surahName(context.surahName(sura)),
-                  style: const TextStyle(color: white, fontSize: 19.5, fontWeight: FontWeight.w700, height: 1.3)),
-              const SizedBox(height: 2),
+              Row(children: [
+                Expanded(
+                  child: Text(t.surahName(context.surahName(sura)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: white, fontSize: 17.5, fontWeight: FontWeight.w700, height: 1.3)),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(99)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                    const SizedBox(width: 4),
+                    Icon(Icons.arrow_forward_rounded, color: c.primary, size: 15),
+                  ]),
+                ),
+              ]),
               // wrapped, then one line: its first words show (unwrapped, a right-to-left line too long loses its start)
               Directionality(
                 textDirection: TextDirection.rtl,
@@ -205,26 +222,9 @@ class _ContinueCard extends StatelessWidget {
                   child: Text(words.join(' '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontFamily: quranFont, fontSize: 19, color: white.withValues(alpha: 0.95), height: 1.8)),
+                      style: TextStyle(fontFamily: quranFont, fontSize: 16.5, color: white.withValues(alpha: 0.95), height: 1.8)),
                 ),
               ),
-              const SizedBox(height: 4),
-              Row(children: [
-                Expanded(
-                  child: Text(
-                      '${t.pageN(page)} · ${t.juzN(index.juzOf(opens))}',
-                      style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                  decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(99)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 13)),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, color: c.primary, size: 16),
-                  ]),
-                ),
-              ]),
             ]),
           ),
         ),
@@ -233,94 +233,117 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-/// One way to start: an icon, a name, a line of help (and "soon" when it is not there yet).
-class _Tile extends StatelessWidget {
+/// A small card: an icon and a name.
+class _SmallTile extends StatelessWidget {
   final IconData icon;
-  final String title, help;
+  final String title;
   final VoidCallback onTap;
-  const _Tile({required this.icon, required this.title, required this.help, required this.onTap});
+  const _SmallTile({required this.icon, required this.title, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => DashTile(
-        leading: TileIcon(icon),
-        title: title,
-        subtitle: Text(help),
+  Widget build(BuildContext context) => SoftCard(
         onTap: onTap,
+        radius: 18,
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10),
+        child: Row(children: [
+          TileIcon(icon, size: 36),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: context.colors.text)),
+          ),
+        ]),
       );
 }
 
-class _Header extends StatelessWidget {
-  const _Header();
+/// A small divider with its title between: the app's tools.
+class _ToolsLabel extends StatelessWidget {
+  final String text;
+  const _ToolsLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 20, 2, 12),
+      child: Row(children: [
+        Text(text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
+        const SizedBox(width: 10),
+        Expanded(child: Divider(color: c.line, thickness: 1, height: 1)),
+      ]),
+    );
+  }
+}
+
+/// At the bottom: the account (its picture ringed in the plan's colour), the plans, the bookmarks, the settings.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar();
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    Widget action(String tip, IconData icon, VoidCallback onPressed) => IconButton.filledTonal(
-          onPressed: onPressed,
-          tooltip: tip,
-          iconSize: 19,
-          style: IconButton.styleFrom(
-            backgroundColor: c.card,
-            foregroundColor: c.text,
-            side: BorderSide(color: c.line),
-            padding: EdgeInsets.zero,
-            minimumSize: const Size.square(36),
-            fixedSize: const Size.square(36),
-          ),
-          icon: Icon(icon),
-        );
-    // the mark in one corner, everything else in the other
-    return Row(children: [
-      // its soft glow is wider than the mark: the mark itself lines up with the cards' edge
-      Transform.translate(
-        offset: Offset(Directionality.of(context) == TextDirection.rtl ? 7 : -7, 0),
-        child: Semantics(label: t.appName, child: const LogoMark(size: 28)),
-      ),
-      const Spacer(),
-      action(t.subPlans, Icons.workspace_premium_outlined, () => context.push('/plan')),
-      action(t.bookmarks, Icons.bookmarks_outlined, () {
-        showBookmarks(context,
-            index: context.talqin.library.index!, onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah)));
-      }),
-      action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
-      const SizedBox(width: 6),
-      // the reader's plan: the avatar ringed in its colour, its badge in the corner (none for Free)
-      ListenableBuilder(
-        listenable: context.talqin.subscription,
-        builder: (context, _) {
-          final look = planLook(context.talqin.subscription.plan);
-          return Tooltip(
-            message: t.accountTitle,
-            child: Stack(clipBehavior: Clip.none, children: [
-              Material(
-                color: c.card,
-                shape: CircleBorder(
-                    side: BorderSide(color: look != null ? planTint(context, look.$1) : c.line, width: look != null ? 2 : 1)),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => context.push('/account'),
-                  child: const Padding(padding: EdgeInsets.all(3), child: AccountAvatar(size: 30)),
-                ),
+    final s = context.talqin;
+    Widget item(String label, Widget icon, VoidCallback onTap) => Expanded(
+          child: Semantics(
+            button: true,
+            label: label,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(height: 26, child: Center(child: icon)),
+                  const SizedBox(height: 3),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c.text)),
+                ]),
               ),
-              if (look != null)
-                PositionedDirectional(
-                  bottom: -3,
-                  end: -3,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 17,
-                      height: 17,
-                      decoration: BoxDecoration(color: look.$1, shape: BoxShape.circle, border: Border.all(color: c.page, width: 1.5)),
-                      child: Icon(look.$2, size: 10, color: Colors.white),
-                    ),
-                  ),
-                ),
-            ]),
-          );
-        },
+            ),
+          ),
+        );
+    Widget glyph(IconData icon) => Icon(icon, size: 23, color: c.primary);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.card, border: Border(top: BorderSide(color: c.line))),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          child: Row(children: [
+            item(
+              t.navAccount,
+              // the reader's picture, ringed in their plan's colour (none for Free)
+              ListenableBuilder(
+                listenable: s.subscription,
+                builder: (context, _) {
+                  final look = planLook(s.subscription.plan);
+                  return Container(
+                    padding: const EdgeInsets.all(1.5),
+                    decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: look != null ? planTint(context, look.$1) : c.line, width: 1.5)),
+                    child: const AccountAvatar(size: 20),
+                  );
+                },
+              ),
+              () => context.push('/account'),
+            ),
+            item(t.subPlans, glyph(Icons.workspace_premium_outlined), () => context.push('/plan')),
+            item(t.bookmarks, glyph(Icons.bookmarks_outlined), () {
+              showBookmarks(context,
+                  index: s.library.index!, onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah)));
+            }),
+            item(t.settingsTitle, glyph(Icons.settings_outlined), () => context.push('/settings')),
+          ]),
+        ),
       ),
-    ]);
+    );
   }
 }
 
