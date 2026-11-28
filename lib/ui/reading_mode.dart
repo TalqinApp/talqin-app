@@ -1,7 +1,8 @@
 // How the Quran is read, from the book in the Quran page's top bar and a lesson's: the Mushaf (the Dar Al-Maarifah
 // page images, or the King Fahd Complex's text), how the pages turn (a swipe to the side, as a book's, or scrolled
 // down; the Quran page only), the page images with the phone on its side (one as wide as the screen, or two side by
-// side as an open Mushaf), and a button that turns the screen (rotation.dart).
+// side as an open Mushaf), and a button that turns the screen (rotation.dart); in a browser, full screen instead (the
+// page alone, its bars hidden: the page's own full screen).
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
@@ -14,16 +15,22 @@ import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
 /// The sheet: [chosen] is the Mushaf read now, [onMushaf] reads in another; [turning]: how the pages turn is offered
-/// (a lesson shows its own pages, one under the other).
+/// (a lesson shows its own pages, one under the other); [onFullscreen]: the page's full screen, in a browser.
 Future<void> showReadingMode(BuildContext context,
-        {required MushafKind chosen, required ValueChanged<MushafKind> onMushaf, bool turning = true}) =>
-    showSheet<void>(context, builder: (_) => _ReadingMode(chosen: chosen, onMushaf: onMushaf, turning: turning));
+        {required MushafKind chosen,
+        required ValueChanged<MushafKind> onMushaf,
+        bool turning = true,
+        VoidCallback? onFullscreen}) =>
+    showSheet<void>(context,
+        builder: (_) =>
+            _ReadingMode(chosen: chosen, onMushaf: onMushaf, turning: turning, onFullscreen: onFullscreen));
 
 class _ReadingMode extends StatelessWidget {
   final MushafKind chosen;
   final ValueChanged<MushafKind> onMushaf;
   final bool turning;
-  const _ReadingMode({required this.chosen, required this.onMushaf, required this.turning});
+  final VoidCallback? onFullscreen;
+  const _ReadingMode({required this.chosen, required this.onMushaf, required this.turning, this.onFullscreen});
 
   @override
   Widget build(BuildContext context) {
@@ -118,13 +125,21 @@ class _ReadingMode extends StatelessWidget {
           ])
         else
           for (final (i, p) in parts.indexed) ...[if (i > 0) const SizedBox(height: 16), p],
-        // a browser turns with the device itself: no button there
+        // a phone: a button that turns the screen; a browser (it turns with the device itself): full screen, the page
+        // alone (the tap is the browser's leave for it: done at once, in that tap)
         if (!kIsWeb) ...[
           SizedBox(height: landscape ? 12 : 16),
           OutlinedButton.icon(
             onPressed: () => then(() => turnScreen(context)),
             icon: const Icon(Icons.screen_rotation_rounded, size: 20),
             label: Text(landscape ? t.turnUpright : t.turnSideways),
+          ),
+        ] else if (onFullscreen != null) ...[
+          SizedBox(height: landscape ? 12 : 16),
+          OutlinedButton.icon(
+            onPressed: () => then(onFullscreen!),
+            icon: const Icon(Icons.fullscreen_rounded, size: 22),
+            label: Text(t.fullScreen),
           ),
         ],
       ]),

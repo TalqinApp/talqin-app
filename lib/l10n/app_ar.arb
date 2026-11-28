@@ -304,6 +304,7 @@
   "webAndroidTitle": "تلقين على Google Play",
   "webAndroidBody": "على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على هاتفك نفسه، وبأداء أفضل.",
   "webAndroidButton": "حمّل التطبيق من Google Play",
+  "fullScreen": "ملء الشاشة",
   "signOut": "تسجيل الخروج",
   "deleteAccount": "حذف الحساب",
   "deleteAccountHelp": "يحذف حسابك وكل ما فيه نهائيًا.",

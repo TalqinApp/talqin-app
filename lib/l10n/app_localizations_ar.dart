@@ -617,6 +617,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get webAndroidButton => 'حمّل التطبيق من Google Play';
 
   @override
+  String get fullScreen => 'ملء الشاشة';
+
+  @override
   String get signOut => 'تسجيل الخروج';
 
   @override

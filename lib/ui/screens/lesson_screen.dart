@@ -136,7 +136,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   void _readingMode() {
     if (_reciting) return;
     final images = _images;
-    showReadingMode(context, turning: false, chosen: images ? MushafKind.maarifah : MushafKind.font,
+    showReadingMode(context,
+        turning: false,
+        chosen: images ? MushafKind.maarifah : MushafKind.font,
+        onFullscreen: () => _full ? null : _toggleBars(), // a browser: the lesson's page alone, full screen
         onMushaf: (kind) async {
       await s.plans.setMushaf(_plan!, kind.name);
       if (mounted) _loadMushaf();

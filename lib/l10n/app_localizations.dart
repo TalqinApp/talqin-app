@@ -1154,6 +1154,12 @@ abstract class AppLocalizations {
   /// **'حمّل التطبيق من Google Play'**
   String get webAndroidButton;
 
+  /// No description provided for @fullScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملء الشاشة'**
+  String get fullScreen;
+
   /// No description provided for @signOut.
   ///
   /// In ar, this message translates to:

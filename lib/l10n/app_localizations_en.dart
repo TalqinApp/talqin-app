@@ -619,6 +619,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webAndroidButton => 'Get the app on Google Play';
 
   @override
+  String get fullScreen => 'Full screen';
+
+  @override
   String get signOut => 'Sign out';
 
   @override

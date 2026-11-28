@@ -451,7 +451,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   /// turning the screen. Not while reciting.
   void _readingMode() {
     if (r.busy) return;
-    showReadingMode(context, chosen: s.mushafs.chosen, onMushaf: (kind) => s.settings.mushaf = kind.name);
+    showReadingMode(context,
+        chosen: s.mushafs.chosen,
+        onMushaf: (kind) => s.settings.mushaf = kind.name,
+        onFullscreen: () => _full ? null : _toggleBars()); // a browser: the page alone, full screen
   }
 
   void _showPageLook() {
