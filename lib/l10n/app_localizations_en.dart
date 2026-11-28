@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Talqin - تلقين';
 
   @override
-  String get homeHeadline => 'Recite, and Talqin follows you word by word';
+  String get homeHeadline => 'Talqin follows you word by word';
 
   @override
   String get homeTools => 'App tools';
@@ -1790,7 +1790,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subOnWebsite =>
-      'Plans are chosen on talqin.app with the same account; then tap Refresh here.';
+      'You subscribe to a plan on our website, with the same account; then tap Refresh here:';
+
+  @override
+  String get subOnWebsiteLater =>
+      'Once subscriptions open, you will subscribe on our website with the same account:';
 
   @override
   String get subSubscribe => 'Subscribe';

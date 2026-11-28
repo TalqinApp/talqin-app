@@ -1,6 +1,7 @@
 // The reader's plan: which one, until when (or the trial), how much mistake checking is left and when it comes back;
-// then the plans and what each opens, with their prices and Subscribe (not in the Google Play build: there, the plans
-// are chosen on talqin.app, said without a link). Subscribe opens Chargily's payment page (talqin-api billing.py);
+// then the plans and what each opens, with their prices and Subscribe (not in the Google Play build: there the app
+// sells nothing, and the website where plans are chosen is named as plain text, never a link: Google Play's Payments
+// policy allows that only for an app that sells nothing itself). Subscribe opens Chargily's payment page (talqin-api billing.py);
 // back in the app, the plan is asked again. Pro: the way to the saved mistakes. During the launch (until 2027): Pro
 // free for those who ask on talqin.app/free, and no payment yet (Subscribe hidden; what payments will be for).
 import 'package:flutter/material.dart';
@@ -61,6 +62,17 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             return MoreBelow.list(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
+                // first, so it is seen: payments start later, what they are for; the Google Play build: where plans
+                // are chosen too
+                if (playBuild || !sub.payOpen) ...[
+                  Note(
+                    kind: NoteKind.info,
+                    child: playBuild
+                        ? _OnWebsite(lead: sub.payOpen ? t.subOnWebsite : '${t.subPayFrom}\n${t.subOnWebsiteLater}')
+                        : Text(t.subPayFrom),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (sub.launchOn && !sub.onLaunch && !sub.launchGiven) ...[
                   const _Launch(),
                   const SizedBox(height: 12),
@@ -78,9 +90,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   _Offer(offer: o, mine: o.plan == sub.plan, quote: sub.quotes[o.plan], pay: sub.payOpen),
                   const SizedBox(height: 10),
                 ],
-                // payments start later: what they are for; then, in the Google Play build, where plans are chosen
-                if (!sub.payOpen) Note(kind: NoteKind.info, child: Text(t.subPayFrom))
-                else if (playBuild) Note(kind: NoteKind.info, child: Text(t.subOnWebsite)),
               ],
             );
           },
@@ -88,6 +97,21 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       ),
     );
   }
+}
+
+/// [lead], then the website on its own line, left to right: plain text, never a link (the Google Play build).
+class _OnWebsite extends StatelessWidget {
+  final String lead;
+  const _OnWebsite({required this.lead});
+
+  static const site = 'www.talqin.app';
+
+  @override
+  Widget build(BuildContext context) => Text.rich(TextSpan(children: [
+        TextSpan(text: '$lead\n'),
+        // isolated left to right: the address never breaks up inside Arabic text
+        const TextSpan(text: '\u2066$site\u2069', style: TextStyle(fontWeight: FontWeight.w700)),
+      ]));
 }
 
 /// The launch: Pro free until 2027 for the readers who ask for it on talqin.app/free (named without a link in the

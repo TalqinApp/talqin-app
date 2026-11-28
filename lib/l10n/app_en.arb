@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Talqin - تلقين",
-  "homeHeadline": "Recite, and Talqin follows you word by word",
+  "homeHeadline": "Talqin follows you word by word",
   "homeTools": "App tools",
   "navAccount": "Account",
   "continueTitle": "Continue where you stopped",
@@ -511,7 +511,8 @@
   "subRefresh": "Refresh",
   "subSignIn": "Sign in to see your plan.",
   "subPrice": "{price} DA a month",
-  "subOnWebsite": "Plans are chosen on talqin.app with the same account; then tap Refresh here.",
+  "subOnWebsite": "You subscribe to a plan on our website, with the same account; then tap Refresh here:",
+  "subOnWebsiteLater": "Once subscriptions open, you will subscribe on our website with the same account:",
   "subSubscribe": "Subscribe",
   "subPaySoon": "Payment opens soon. To try a plan now, ask the Talqin team to give you one.",
   "subYours": "Yours",

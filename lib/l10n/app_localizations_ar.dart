@@ -1827,7 +1827,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subOnWebsite =>
-      'اختر باقتك من موقع talqin.app بنفس حسابك، ثم اضغط «تحديث» هنا.';
+      'الاشتراك في الباقات يكون من موقعنا بنفس حسابك، ثم اضغط «تحديث» هنا:';
+
+  @override
+  String get subOnWebsiteLater =>
+      'وعند فتح الاشتراكات، يكون الاشتراك من موقعنا بنفس حسابك:';
 
   @override
   String get subSubscribe => 'اشترك';

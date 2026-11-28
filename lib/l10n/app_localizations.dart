@@ -2981,8 +2981,14 @@ abstract class AppLocalizations {
   /// No description provided for @subOnWebsite.
   ///
   /// In ar, this message translates to:
-  /// **'اختر باقتك من موقع talqin.app بنفس حسابك، ثم اضغط «تحديث» هنا.'**
+  /// **'الاشتراك في الباقات يكون من موقعنا بنفس حسابك، ثم اضغط «تحديث» هنا:'**
   String get subOnWebsite;
+
+  /// No description provided for @subOnWebsiteLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'وعند فتح الاشتراكات، يكون الاشتراك من موقعنا بنفس حسابك:'**
+  String get subOnWebsiteLater;
 
   /// No description provided for @subSubscribe.
   ///
