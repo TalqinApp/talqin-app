@@ -18,6 +18,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:talqin/app.dart';
 import 'package:talqin/data/activity.dart';
+import 'package:talqin/data/device_place.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
@@ -1083,6 +1084,20 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await soonSheet;
       s.library.mistakesSoon = false;
+
+      // one phone and one browser at a time: another phone holds the account's place (go on here?), then another
+      // device took it (signed out here)
+      s.place.debugState(PlaceState.asking);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(tOf(lang).deviceContinue), findsOneWidget);
+      await take('12f_device_ask_$tag');
+      s.place.debugState(PlaceState.replaced, slot: 'web');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(tOf(lang).deviceReplacedTitle), findsOneWidget);
+      await take('12g_device_replaced_$tag');
+      s.place.debugState(PlaceState.none);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(tOf(lang).deviceReplacedTitle), findsNothing);
 
       // memorization: the plans, a new one, today's lesson (listening, then from memory), the achievements
       final plan = s.plans.plans.first;

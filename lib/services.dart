@@ -17,6 +17,7 @@ import 'data/library.dart';
 import 'data/lesson_reminders.dart';
 import 'data/mushafs.dart';
 import 'data/plans.dart';
+import 'data/device_place.dart';
 import 'data/devices.dart';
 import 'data/reciters.dart';
 import 'data/recordings.dart';
@@ -54,6 +55,9 @@ class Services {
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
   final Tafsirs tafsirs; // what an ayah means (al-Muyassar in the app, the others from core)
   late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts
+  // one phone and one browser at a time for each account: this device's place (made as the app starts)
+  late final DevicePlace place =
+      DevicePlace(account, (method, token) => library.api.send(method, '/v1/me/device', token: token));
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
   String? _phone;
   String _features = '';
@@ -67,7 +71,13 @@ class Services {
       // the trial starts with this recitation: what it has left shows a moment later
       if (subscription.trialAvailable) Timer(const Duration(seconds: 4), subscription.refresh);
       final token = await account.token();
-      return {'app': appVersion, 'auth': ?token, 'phone': _phone ??= await phoneId() ?? settings.deviceId};
+      return {
+        'app': appVersion,
+        'auth': ?token,
+        'phone': _phone ??= await phoneId() ?? settings.deviceId,
+        'device': settings.deviceId, // the account's place: this device must hold it (device_place.dart)
+        'platform': ThisDevice.platform,
+      };
     };
     recitation.onChecked = (words, seconds) {
       subscription.spent(words, seconds);
@@ -95,6 +105,8 @@ class Services {
     recitation.onRecorded = recordings.keep; // ...and its audio, if they share it (signed in or not)
     // what the server keeps goes first: their shared recordings too (and this install's as a guest), unless they
     // chose to leave them for training
+    // signing out: this device leaves the account's place, so the next one to sign in is not asked about it
+    account.beforeSignOut = () => place.release();
     account.beforeDelete = () async =>
         (recordings.keepOnDelete || await recordings.deleteGuestOnServer()) &&
         await sync.forgetOnServer(keepRecordings: recordings.keepOnDelete);
@@ -175,6 +187,9 @@ class Services {
 
   static Future<Services> create() async {
     final (settings, account) = await (Settings.load(), Account.create()).wait;
+    // every signed-in request names this device and its kind (one phone and one browser at a time for each account)
+    ThisDevice.id = settings.deviceId;
+    ThisDevice.platform = kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
     final library = Library(Api(defaultApi), settings.riwayah);
     final ear = Ear();
     return Services(settings, library, ear, Recitation(settings, library, ear),
@@ -183,6 +198,7 @@ class Services {
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
+    unawaited(place.check()); // made now: it follows the account from here on
     // the notifications, while the texts load
     reminders.start().then((_) {
       wird.replan();

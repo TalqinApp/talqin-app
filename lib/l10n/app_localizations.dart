@@ -1094,6 +1094,66 @@ abstract class AppLocalizations {
   /// **'تسجيل الدخول غير متاح في هذه النسخة.'**
   String get signInUnavailable;
 
+  /// No description provided for @deviceAskTitlePhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك مفتوح على هاتف آخر'**
+  String get deviceAskTitlePhone;
+
+  /// No description provided for @deviceAskTitleWeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك مفتوح في متصفح آخر'**
+  String get deviceAskTitleWeb;
+
+  /// No description provided for @deviceAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُفتح الحساب على هاتف واحد ومتصفح واحد في الوقت نفسه. إن تابعت هنا، يُسجَّل خروجك من الجهاز الآخر.'**
+  String get deviceAskBody;
+
+  /// No description provided for @deviceContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع هنا'**
+  String get deviceContinue;
+
+  /// No description provided for @deviceOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر ذلك الآن. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة.'**
+  String get deviceOffline;
+
+  /// No description provided for @deviceReplacedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجِّل خروجك من هذا الجهاز'**
+  String get deviceReplacedTitle;
+
+  /// No description provided for @deviceReplacedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فُتح حسابك على جهاز آخر، والحساب يُفتح على هاتف واحد ومتصفح واحد في الوقت نفسه. سجّل الدخول من جديد لتتابع هنا.'**
+  String get deviceReplacedBody;
+
+  /// No description provided for @webAndroidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين على Google Play'**
+  String get webAndroidTitle;
+
+  /// No description provided for @webAndroidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على هاتفك نفسه، وبأداء أفضل.'**
+  String get webAndroidBody;
+
+  /// No description provided for @webAndroidButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمّل التطبيق من Google Play'**
+  String get webAndroidButton;
+
   /// No description provided for @signOut.
   ///
   /// In ar, this message translates to:

@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +12,7 @@ import 'data/library.dart';
 import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
+import 'ui/device_ask.dart';
 import 'ui/screens/about_screen.dart';
 import 'ui/screens/reciter_download_screen.dart';
 import 'ui/screens/achievements_screen.dart';
@@ -265,6 +266,8 @@ class _TalqinAppState extends State<TalqinApp> {
           routerConfig: router,
           scrollBehavior: const _DragAll(),
           builder: (context, child) {
+            // a browser on an Android phone: the app on Google Play instead (the web app is for computers)
+            if (kIsWeb && defaultTargetPlatform == TargetPlatform.android) return const GetTheApp();
             final media = MediaQuery.of(context);
             // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle;
             // a phone on its side (a short screen) keeps its whole width, for the Mushaf's pages
@@ -277,6 +280,8 @@ class _TalqinAppState extends State<TalqinApp> {
                   textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
               child: Stack(children: [
                 child!,
+                // another device holds the account's place (go on here?), or took it (signed out here): over any screen
+                DeviceAsk(place: s.place),
                 if (!_loaderGone)
                   ListenableBuilder(
                     listenable: s.library,
