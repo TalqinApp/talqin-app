@@ -2537,6 +2537,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafMaarifah => 'مصحف دار المعرفة المجوّد';
 
   @override
+  String get mushafMaarifahShop => 'اقتنِ نسخته الورقية';
+
+  @override
   String get mushafMaarifahHelp =>
       'صفحاته المصوّرة بألوان التجويد، برواية ورش. تُنزَّل كل صفحة حين تقرؤها.';
 

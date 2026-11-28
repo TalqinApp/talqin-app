@@ -4166,6 +4166,12 @@ abstract class AppLocalizations {
   /// **'مصحف دار المعرفة المجوّد'**
   String get mushafMaarifah;
 
+  /// No description provided for @mushafMaarifahShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتنِ نسخته الورقية'**
+  String get mushafMaarifahShop;
+
   /// No description provided for @mushafMaarifahHelp.
   ///
   /// In ar, this message translates to:

@@ -9,6 +9,7 @@ import '../data/mushafs.dart';
 import '../data/settings.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
+import 'links.dart';
 import 'quran_lines.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -51,6 +52,7 @@ class MushafLook extends StatelessWidget {
               title: t.mushafMaarifah,
               subtitle: t.mushafMaarifahHelp,
               footer: t.mushafPages(604),
+              link: (t.mushafMaarifahShop, maarifahShop), // the printed Mushaf, from its publisher's shop
               child: const _PageSight(),
             ),
             const SizedBox(height: 16),
@@ -86,13 +88,15 @@ class _Choice extends StatelessWidget {
   final VoidCallback onTap;
   final String title, subtitle, footer;
   final Widget child;
+  final (String, String)? link; // a text and the address it opens, under the footer
   const _Choice(
       {required this.chosen,
       required this.onTap,
       required this.title,
       required this.subtitle,
       required this.footer,
-      required this.child});
+      required this.child,
+      this.link});
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +121,22 @@ class _Choice extends StatelessWidget {
               child,
               const SizedBox(height: 6),
               Text(footer, style: TextStyle(fontSize: 12, color: c.soft)),
+              if (link case (final text, final address))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), visualDensity: VisualDensity.compact),
+                    onPressed: () => openLink(context, address),
+                    icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                    // the address on its own line, left to right (never broken inside Arabic text)
+                    label: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(text, style: const TextStyle(fontSize: 13)),
+                      Text(Uri.parse(address).host,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: c.soft)),
+                    ]),
+                  ),
+                ),
             ]),
           ),
         ),

@@ -34,14 +34,33 @@ class _MistakesScreenState extends State<MistakesScreen> {
   Services? _services; // kept from the first use: never looked up again while closing (dispose)
   Services get s => _services ??= context.talqin;
 
+  bool _soon = true; // mistake detection closed (core's TALQIN_MISTAKES): nothing asked of the server
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _soon = s.library.mistakesSoon;
+      s.library.addListener(_opened);
+      _load();
+    });
+  }
+
+  /// Detection opened again while here: the mistakes asked for then.
+  void _opened() {
+    final soon = s.library.mistakesSoon;
+    if (_soon && !soon) {
+      _soon = false;
+      _load();
+    } else {
+      _soon = soon;
+    }
   }
 
   @override
   void dispose() {
+    _services?.library.removeListener(_opened);
     _services?.recitation.playback.stop();
     super.dispose();
   }
@@ -53,7 +72,9 @@ class _MistakesScreenState extends State<MistakesScreen> {
   }
 
   Future<void> _load({bool more = false}) async {
-    if (!mounted || !s.subscription.has(Feature.voiceHistory)) return setState(() => _loading = false);
+    if (!mounted || !s.subscription.has(Feature.voiceHistory) || s.library.mistakesSoon) {
+      return setState(() => _loading = false); // not open, or detection closed: only the note that it is coming
+    }
     if (MistakesScreen.debugData case (final items, final stats)) {
       _items
         ..clear()

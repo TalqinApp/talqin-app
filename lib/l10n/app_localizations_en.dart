@@ -2510,6 +2510,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafMaarifah => 'Dar Al-Maarifah tajweed Mushaf';
 
   @override
+  String get mushafMaarifahShop => 'Get the printed copy';
+
+  @override
   String get mushafMaarifahHelp =>
       'Its scanned pages with the tajweed colours, in Warsh. Each page is downloaded when you read it.';
 
