@@ -2478,6 +2478,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get shareAskTitle => 'Help us improve Talqin';
+
+  @override
+  String get shareAskBody =>
+      'Talqin learns to follow recitations and catch mistakes from real recitations in many different voices. With your agreement, recordings of your recitations in the app, with the words it followed, are sent to Talqin\'s servers, where our team uses them to train and improve its AI models, so that, God willing, everyone memorizing the Quran benefits.';
+
+  @override
+  String get shareAskWhat =>
+      'Only the sound of your recitation is sent, nothing else from your phone, with your account, or without your name if you are not signed in.';
+
+  @override
+  String get shareAskNot =>
+      'We never sell them or give them to anyone, and they are only published if you allow it yourself in the settings.';
+
+  @override
+  String get shareAskStop =>
+      'You can stop at any time, and delete what you sent, under Privacy in the settings.';
+
+  @override
+  String get shareAskOk => 'OK, I agree';
+
+  @override
+  String get shareAskNo => 'No, thanks';
+
+  @override
+  String get shareAskThanks => 'Thank you, may God reward you!';
+
+  @override
+  String get shareAskAbout =>
+      'If you like, tell us a little about yourself so the model learns from every kind of voice (optional):';
+
+  @override
   String get shareIsOn => 'Enabled. May Allah reward you';
 
   @override

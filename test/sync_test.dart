@@ -228,6 +228,7 @@ void main() {
     await mine.setPublishing(true);
     await a.sync.now();
     expect(server.docs['reader']!.$2['share'], true);
+    expect(server.docs['reader']!.$2['asked'], true); // answered after being told what is sent
     // the app deleted and installed again: nothing on the phone, the same account
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final fresh = await Settings.load();
@@ -238,7 +239,7 @@ void main() {
     await b.signIn();
     await b.sync.now();
     expect(again.choicesKnown, isTrue);
-    expect((again.sharing, again.publishing), (true, true));
+    expect((again.sharing, again.publishing, again.on, again.asks), (true, true, true, false));
     expect(again.details, {'sex': 'M', 'country': 'DZ'});
     // a change there is the newer one: kept with the account
     await tick();

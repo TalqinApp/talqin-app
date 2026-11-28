@@ -4106,6 +4106,60 @@ abstract class AppLocalizations {
   /// **'انضممت في {date}'**
   String joinedOn(String date);
 
+  /// No description provided for @shareAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعدنا في تحسين تلقين'**
+  String get shareAskTitle;
+
+  /// No description provided for @shareAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتعلّم تلقين متابعة التلاوة وكشف الأخطاء من تلاوات حقيقية بأصوات مختلفة. بموافقتك، تُرسَل تسجيلات تلاوتك داخل التطبيق، مع الكلمات التي تابعها، إلى خوادم تلقين، ويستعملها فريقنا لتدريب نماذج الذكاء الاصطناعي وتحسينها، فتعمّ الفائدة كل من يحفظ القرآن بإذن الله.'**
+  String get shareAskBody;
+
+  /// No description provided for @shareAskWhat.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُرسَل صوت تلاوتك وحده، لا شيء آخر من هاتفك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.'**
+  String get shareAskWhat;
+
+  /// No description provided for @shareAskNot.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نبيعها ولا نعطيها لأحد، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.'**
+  String get shareAskNot;
+
+  /// No description provided for @shareAskStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إيقافها متى شئت، وحذف ما أرسلته، من قسم الخصوصية في الإعدادات.'**
+  String get shareAskStop;
+
+  /// No description provided for @shareAskOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا، أوافق'**
+  String get shareAskOk;
+
+  /// No description provided for @shareAskNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، شكرًا'**
+  String get shareAskNo;
+
+  /// No description provided for @shareAskThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزاك الله خيرًا!'**
+  String get shareAskThanks;
+
+  /// No description provided for @shareAskAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن شئت، أخبرنا عنك قليلًا ليتعلّم النموذج من كل الأصوات (اختياري):'**
+  String get shareAskAbout;
+
   /// No description provided for @shareIsOn.
   ///
   /// In ar, this message translates to:

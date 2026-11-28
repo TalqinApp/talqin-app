@@ -2505,6 +2505,38 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get shareAskTitle => 'ساعدنا في تحسين تلقين';
+
+  @override
+  String get shareAskBody =>
+      'يتعلّم تلقين متابعة التلاوة وكشف الأخطاء من تلاوات حقيقية بأصوات مختلفة. بموافقتك، تُرسَل تسجيلات تلاوتك داخل التطبيق، مع الكلمات التي تابعها، إلى خوادم تلقين، ويستعملها فريقنا لتدريب نماذج الذكاء الاصطناعي وتحسينها، فتعمّ الفائدة كل من يحفظ القرآن بإذن الله.';
+
+  @override
+  String get shareAskWhat =>
+      'يُرسَل صوت تلاوتك وحده، لا شيء آخر من هاتفك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.';
+
+  @override
+  String get shareAskNot =>
+      'لا نبيعها ولا نعطيها لأحد، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.';
+
+  @override
+  String get shareAskStop =>
+      'يمكنك إيقافها متى شئت، وحذف ما أرسلته، من قسم الخصوصية في الإعدادات.';
+
+  @override
+  String get shareAskOk => 'حسنًا، أوافق';
+
+  @override
+  String get shareAskNo => 'لا، شكرًا';
+
+  @override
+  String get shareAskThanks => 'جزاك الله خيرًا!';
+
+  @override
+  String get shareAskAbout =>
+      'إن شئت، أخبرنا عنك قليلًا ليتعلّم النموذج من كل الأصوات (اختياري):';
+
+  @override
   String get shareIsOn => 'مفعّلة، جزاك الله خيرًا';
 
   @override

@@ -1,12 +1,15 @@
-// Sharing recitations to train Talqin (recordings.dart) is on from the start: the first-run steps say so (the account
-// step), and the settings turn it off (and ask for what was shared to be deleted). A reader who turned it off, or
-// answered "not now" before, keeps their choice. After the first run, what they may say about themselves.
+// Sharing recitations to train Talqin (recordings.dart): asked once over the dashboard, with what is sent, where, and
+// why, before anything is kept (Google Play's User Data policy: told in the app as it is used, not only in the terms,
+// and a tap to agree, with a way to say no). OK is the big button; then, optionally, what they say about themselves.
+// The settings turn it on or off later (and ask for what was shared to be deleted). A reader who turned it off keeps
+// their choice.
 import 'package:flutter/material.dart';
 
 import '../data/countries.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
 /// What the reader says about themselves for their shared recitations (sex, age range, tajweed), each optional.
@@ -150,47 +153,140 @@ class _CountryPickerState extends State<_CountryPicker> {
   }
 }
 
-/// Around the dashboard: sharing set on for the reader (or the guest) who never chose, once the choices kept with
-/// their account were read (another install's choice comes first).
-class ShareOn extends StatefulWidget {
+/// Around the dashboard: the question about sharing, once, for the reader (or the guest) who never answered it, once
+/// the choices kept with their account were read (another install's answer comes first). Closed without an answer
+/// (back, a tap beside it): nothing shared, asked again the next time the app opens.
+class ShareAsk extends StatefulWidget {
   final Widget child;
-  const ShareOn({super.key, required this.child});
+  const ShareAsk({super.key, required this.child});
 
   @override
-  State<ShareOn> createState() => _ShareOnState();
+  State<ShareAsk> createState() => _ShareAskState();
 }
 
-class _ShareOnState extends State<ShareOn> {
+class _ShareAskState extends State<ShareAsk> {
+  static bool _shown = false; // this time the app opened
   Services? _s;
-  bool _setting = false;
+  bool _waiting = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_s != null) return;
-    _s = context.talqin;
-    _s!.account.addListener(_check);
+    if (_s == null) {
+      _s = context.talqin;
+      _s!.account.addListener(_later);
+      _s!.recordings.addListener(_later);
+    }
+    ModalRoute.isCurrentOf(context); // told again when a page or sheet over the dashboard closes
+    _later();
+  }
+
+  void _later() {
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _check() async {
     final s = _s;
-    if (!mounted || s == null || _setting || s.account.busy || s.recordings.sharing != null) return;
-    _setting = true;
+    if (_shown || _waiting || !mounted || s == null || s.account.busy) return;
+    _waiting = true;
     try {
       await s.recordings.untilKnown(const Duration(seconds: 8));
-      if (mounted && s.recordings.sharing == null) await s.recordings.setSharing(true);
     } finally {
-      _setting = false;
+      _waiting = false;
     }
+    if (_shown || !mounted || !s.recordings.asks || ModalRoute.of(context)?.isCurrent == false) return;
+    _shown = true;
+    await showSheet<void>(context, builder: (_) => const _AskSheet());
   }
 
   @override
   void dispose() {
-    _s?.account.removeListener(_check);
+    _s?.account.removeListener(_later);
+    _s?.recordings.removeListener(_later);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// What is sent, where and why, what is not done with it, and how to stop; OK (big) or no thanks. After OK: thanks,
+/// and what they may say about themselves (optional).
+class _AskSheet extends StatefulWidget {
+  const _AskSheet();
+
+  @override
+  State<_AskSheet> createState() => _AskSheetState();
+}
+
+class _AskSheetState extends State<_AskSheet> {
+  bool _agreed = false;
+
+  Future<void> _answer(bool yes) async {
+    final r = context.talqin.recordings;
+    await r.setSharing(yes);
+    if (!mounted) return;
+    if (yes) return setState(() => _agreed = true);
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final points = [
+      (Icons.mic_rounded, t.shareAskWhat),
+      (Icons.lock_rounded, t.shareAskNot),
+      (Icons.toggle_on_rounded, t.shareAskStop),
+    ];
+    return MoreBelow(
+      inSheet: true,
+      builder: (scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(22, 4, 22, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
+              child: Icon(_agreed ? Icons.favorite_rounded : Icons.volunteer_activism_rounded, size: 32, color: c.primary),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(_agreed ? t.shareAskThanks : t.shareAskTitle,
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 8),
+          if (!_agreed) ...[
+            Text(t.shareAskBody, style: TextStyle(fontSize: 14.5, color: c.text, height: 1.7)),
+            const SizedBox(height: 10),
+            for (final (icon, text) in points)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 19, color: c.primary)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6))),
+                ]),
+              ),
+            const SizedBox(height: 22),
+            SizedBox(height: 52, child: FilledButton(onPressed: () => _answer(true), child: Text(t.shareAskOk))),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: () => _answer(false),
+              style: TextButton.styleFrom(foregroundColor: c.soft),
+              child: Text(t.shareAskNo),
+            ),
+          ] else ...[
+            Text(t.shareAskAbout, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
+            const SizedBox(height: 6),
+            const AboutYou(),
+            const SizedBox(height: 20),
+            SizedBox(height: 52, child: FilledButton(onPressed: () => Navigator.pop(context), child: Text(t.done))),
+          ],
+        ]),
+      ),
+    );
+  }
 }

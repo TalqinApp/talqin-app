@@ -49,14 +49,14 @@ class AboutScreen extends StatelessWidget {
                 label: Text(t.subPlans),
               ),
             ),
-            // the way to share: only for a reader who turned sharing off (on, or never chosen: on, nothing to ask)
+            // the way to share: only for a reader who does not share (the question over the dashboard asks once)
             ListenableBuilder(
               listenable: Listenable.merge([context.talqin.settings, context.talqin.recordings]),
               builder: (context, _) => _Part(
                 icon: Icons.record_voice_over_rounded,
                 title: t.aboutSharingTitle,
                 texts: [t.aboutSharing],
-                action: context.talqin.recordings.sharing == false
+                action: !context.talqin.recordings.on
                     ? OutlinedButton.icon(
                         onPressed: () => context.push('/settings/sharing'),
                         icon: const Icon(Icons.mic_rounded, size: 19),

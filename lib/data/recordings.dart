@@ -1,7 +1,9 @@
 // The reader's recitations, shared by their choice to train Talqin (talqin-api's recordings.py; the dashboard's
 // NewRecordings): with their account, or as a guest (then linked to this install's random id, not to a person).
-// On from the start (share_sheet.dart), off in the settings; what they say about themselves and whether their
-// recordings may be published in an open dataset are theirs to choose there. A guest's yes carries over when they
+// Nothing is kept or sent until they answer yes to the question over the dashboard, which says what is sent and why
+// (share_sheet.dart: Google Play's User Data policy asks for that, and a tap to agree); on or off in the settings;
+// what they say about themselves and whether their recordings may be published in an open dataset are theirs to
+// choose there. A guest's yes carries over when they
 // sign in. Each recitation is kept here as it ends (its audio, in parts of at most 10 minutes, with the phrases the
 // tracker heard), sent on any network, and deleted here once the server has it (kept until then when there is no
 // internet, or the server is away). The server cuts the phrases at their pauses and times each word.
@@ -162,8 +164,10 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     _seen = uid;
     // signed in: a guest's yes stays a yes (with what they said about themselves, and about publishing); a "not now"
     // is asked again
-    if (uid != null && settings.shareOf(uid) == null && settings.shareOf(guest) == true) {
-      settings.setShareOf(uid, true);
+    if (uid != null && settings.shareOf(uid) == null && _on(guest)) {
+      settings
+        ..setShareOf(uid, true)
+        ..setShareAskedOf(uid, true);
       if (settings.readerOf(uid) == null) settings.setReaderOf(uid, settings.readerOf(guest));
       if (settings.publishOf(uid) == null) settings.setPublishOf(uid, settings.publishOf(guest));
       _touch(uid, 1); // the oldest there is: what the account kept from before (another install) comes first
@@ -176,12 +180,24 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   /// Whether the reader (or, signed out, the guest) shares their recitations: null until asked.
   bool? get sharing => settings.shareOf(_who);
 
+  /// [who] shares, by their own yes to the question (a yes an older version set by itself does not count).
+  bool _on(String who) => settings.shareOf(who) == true && settings.shareAskedOf(who);
+
+  /// The reader (or the guest) shares now: kept and sent.
+  bool get on => _on(_who);
+
+  /// The question is to be asked: never answered here, nor with the account (once its choices were read), and sharing
+  /// not turned off.
+  bool get asks => choicesKnown && sharing != false && !settings.shareAskedOf(_who);
+
   /// Sharing on or off; off deletes the parts not sent yet (what was sent stays until the reader deletes it). A
   /// signed-in reader's off drops the guest's parts waiting here too. Off by the reader is kept as theirs ([notNow]:
   /// an older install's "not now" to the question that was asked then).
   Future<void> setSharing(bool on, {bool notNow = false}) async {
     final who = _who;
-    settings.setShareOf(who, on);
+    settings
+      ..setShareOf(who, on)
+      ..setShareAskedOf(who, true); // their own answer
     settings.setShareOffOf(who, !on && !notNow);
     _touch(who);
     if (!on) {
@@ -292,6 +308,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     if (uid == null) return {'updated': 0};
     return {
       'share': settings.shareOf(uid),
+      'asked': settings.shareAskedOf(uid), // answered after being told what is sent (a yes counts only then)
       'off': settings.shareOffOf(uid),
       'publish': settings.publishOf(uid),
       'details': _said(uid),
@@ -312,11 +329,12 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     };
     settings
       ..setShareOf(uid, share)
+      ..setShareAskedOf(uid, d['asked'] == true)
       ..setShareOffOf(uid, d['off'] == true)
       ..setPublishOf(uid, d['publish'] is bool ? d['publish'] as bool : null)
       ..setReaderOf(uid, said.isEmpty ? null : jsonEncode(said))
       ..setReaderAtOf(uid, d['updated'] is int ? d['updated'] as int : 0);
-    if (share != true) await _clear(uid);
+    if (share != true || d['asked'] != true) await _clear(uid);
     _readFor = uid;
     notifyListeners();
   }
@@ -331,7 +349,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   /// A recitation ended: kept here to send, if the reader (or the guest) shares (Recitation.onRecorded).
   Future<void> keep(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking) async {
     final who = _who;
-    if (settings.shareOf(who) != true) return;
+    if (!_on(who)) return;
     final phrases = [
       for (final p in pieces)
         if ((p.w0 != null && p.w1 != null) || p.special != null) p,
@@ -389,8 +407,8 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     final uid = account.uid;
     bool go(String who) =>
         account.uid == uid &&
-        settings.shareOf(who) == true &&
-        (who != guest || uid == null || settings.shareOf(uid) == true);
+        _on(who) &&
+        (who != guest || uid == null || _on(uid));
     final whose = [guest, ?uid].where(go).toList();
     if (sending || whose.isEmpty) return;
     sending = true;
@@ -463,6 +481,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   Future<void> forget(String uid) async {
     settings
       ..setShareOf(uid, null)
+      ..setShareAskedOf(uid, false)
       ..setReaderOf(uid, null)
       ..setPublishOf(uid, null)
       ..setPublishSentOf(uid, null)

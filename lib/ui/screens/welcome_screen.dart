@@ -89,11 +89,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     await _leaveStep();
     if (!mounted) return;
     if (_step == _Step.account) {
-      // about them: a signed-in reader who shares and never said anything (what the account kept is read first)
+      // about them: a signed-in reader who shares (said yes already, with the account) and never said anything (what
+      // the account kept is read first); else the question over the dashboard asks it after a yes
       final r = s.recordings;
       if (s.account.signedIn) await r.untilKnown(const Duration(seconds: 5));
       if (!mounted) return;
-      _aboutYou = s.account.signedIn && r.sharing != false && r.details.isEmpty;
+      _aboutYou = s.account.signedIn && r.on && r.details.isEmpty;
     }
     var i = _i + 1;
     if (i < _steps.length && _steps[i] == _Step.aboutYou && !_aboutYou) i++;

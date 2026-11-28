@@ -72,7 +72,8 @@ Builds use https only, but for `localhost` (`network_security_config.xml`): to t
 computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. Builds use `https://core.talqin.app` unless
 built with `--dart-define=TALQIN_API=...`; the reader cannot change it.
 
-Google Play: `flutter build appbundle --release --dart-define=TALQIN_PLAY=true` (`build/app/outputs/bundle/release/app-release.aab`;
+Google Play: `flutter build appbundle --release --dart-define=TALQIN_PLAY=true --dart-define=TALQIN_MAARIFAH=true`
+(`build/app/outputs/bundle/release/app-release.aab`;
 without `TALQIN_PLAY` the store's build would show the plans' prices and links to pay or ask on the website). The version is
 in `pubspec.yaml` (and `appVersion` in `about_screen.dart`); its build number started at 3000, above the GitHub
 APKs'. The store's texts, answers and pictures are in `store/` (`store/listing.md`; the pictures from

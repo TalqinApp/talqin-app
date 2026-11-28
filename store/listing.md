@@ -115,15 +115,18 @@ random id for the install.
 - **News app**: no. **Government app**: no. **Financial features**: none. **Health**: none.
 - **Data safety**:
   - Collects or shares user data: yes. Encrypted in transit: yes (https only). A way to ask for deletion: yes
-    (in the app: Account, Delete account; or by email, as the privacy page says).
+    (in the app: Account, Delete account; or by email, as the privacy page says). The delete-account link the form
+    asks for: https://talqin.app/delete-account
   - **Personal info, Name; Email address; User IDs**: collected, not shared, optional (only when signing in), for
     *Account management*. (Google sign-in through Firebase Authentication; the server keeps the account id, name and
     email, so the team can see who shares recitations.)
   - **Audio, Voice or sound recordings**: collected, not shared, stored (not ephemeral), optional, for *App
-    functionality*: the recitations a reader chooses to share (asked once, a tap on "Share"; off in the account page)
+    functionality*: the recitations a reader chooses to share (asked once over the dashboard, what is sent and why,
+    a tap on «حسنًا، أوافق» / "OK, I agree", or "No, thanks"; nothing kept before; off in the settings, Privacy)
     are kept to train Talqin's recognition, reviewed by the team: with their account when signed in, else with the
     install's random id only. Also, on phones too slow to follow by themselves, the recitation goes to the server to
-    be followed (not kept). When the team publishes the open dataset (only the recordings whose readers agreed,
+    be followed (not kept). And when mistake detection is open, a Pro reader's mistakes are kept with a few seconds
+    of their audio, to hear again in My mistakes (deleted from there, or with the account). When the team publishes the open dataset (only the recordings whose readers agreed,
     anonymously), mark Audio as *shared* too.
   - **Personal info, Other info** (optional, only if the reader gives it): sex, age range, knowing tajweed and
     country, sent with shared recitations; for *App functionality*.

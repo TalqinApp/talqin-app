@@ -280,13 +280,28 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(s.settings.setupDone, isTrue);
     expect(router.state.matchedLocation, '/'); // the steps done: the dashboard
-    await take('00c_home'); // following only
-    // sharing recitations is on from the start (the account step said so)
-    router.go('/');
-    await tester.pump(const Duration(seconds: 9)); // the account's choices waited for (none in the tests)
+    // over it, the question about sharing recitations: what is sent and why, nothing kept before the answer; OK, then
+    // what they may say about themselves (optional), done
+    final askOk = find.text(arT.shareAskOk);
+    for (var i = 0; i < 30 && askOk.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect((s.recordings.on, s.recordings.asks), (false, true));
+    await take('00c1_share_ask');
+    await tester.ensureVisible(askOk);
+    await tester.tap(askOk);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the choice kept
     await tester.pump(const Duration(milliseconds: 300));
-    expect(s.recordings.sharing, isTrue);
+    expect((s.recordings.on, s.recordings.asks), (true, false));
+    await take('00c2_share_about_you');
+    final askDone = find.descendant(of: find.byType(BottomSheet), matching: find.text(arT.done));
+    await tester.ensureVisible(askDone);
+    await tester.tap(askDone);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 200)); // the sheet slides away
+    }
+    expect(find.byType(BottomSheet), findsNothing);
+    await take('00c_home'); // following only
 
     final index = s.library.index!;
     // the Mushaf page in the middle of the list (the one being read)
@@ -919,7 +934,7 @@ void main() {
       await take('10d_email_confirm_$tag');
       s.account.debugUnconfirmed = null;
       await tester.pump(const Duration(milliseconds: 500));
-      s.settings.setShareOf('debug', null); // never chosen: set on over the dashboard
+      s.settings.setShareOf('debug', null); // never chosen with this account: the guest's yes carries over
       await tester.runAsync(() async {
         // signed in: the reader's recitations are read from the file (real reading, outside the test's own clock)
         s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
@@ -960,7 +975,7 @@ void main() {
       await tester.pump(const Duration(seconds: 9));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump(const Duration(seconds: 1));
-      expect(s.recordings.sharing, isTrue);
+      expect((s.recordings.on, s.recordings.asks), (true, false)); // nothing asked again
       await take('10c_home_signed_in_$tag');
       router.go('/settings');
       await tester.pump(const Duration(seconds: 1));

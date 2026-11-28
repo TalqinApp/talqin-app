@@ -331,7 +331,7 @@ class _Privacy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final on = context.talqin.recordings.sharing != false; // on from the start: off only when turned off
+    final on = context.talqin.recordings.on; // by their own yes
     return Group(t.sectionPrivacy, [
       SettingRow(
         icon: Icons.record_voice_over_rounded,
@@ -343,7 +343,7 @@ class _Privacy extends StatelessWidget {
   }
 }
 
-/// Sharing their recitations (on from the start, for the reader or the guest): why it helps, on or off (off asked
+/// Sharing their recitations (by their yes, for the reader or the guest): why it helps, on or off (off asked
 /// once more), publishing in an open dataset, what they say about themselves (optional), and deleting what they shared.
 class SharingScreen extends StatelessWidget {
   const SharingScreen({super.key});
@@ -388,7 +388,7 @@ class SharingScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: Listenable.merge([r, s.account]),
           builder: (context, _) {
-            final on = r.sharing != false;
+            final on = r.on;
             return MoreBelow.list(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [

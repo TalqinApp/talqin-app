@@ -29,9 +29,9 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    // over the dashboard: sharing recitations set on (unless the reader chose), the launch's gift (once), then a newer
+    // over the dashboard: the question about sharing recitations (once), the launch's gift (once), then a newer
     // version if there is one
-    return ShareOn(
+    return ShareAsk(
       child: GiftOnce(
         child: UpdateAsk(
           child: Backdrop(

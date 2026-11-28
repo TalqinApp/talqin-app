@@ -124,6 +124,19 @@ void main() {
       expect(r.waiting, 0);
     });
 
+    test('a yes an older version set by itself does not count: nothing kept until they answer the question', () async {
+      settings.setShareOf(account.uid!, true); // versions before 1.4: on without asking
+      expect((r.on, r.asks), (false, false)); // not asked before the account's own answer is read
+      r.accountRead(account.uid!); // nothing kept with the account
+      expect((r.on, r.asks), (false, true));
+      await recite([phrase(1, 5, 10, 14)], 8);
+      expect(r.waiting, 0);
+      await r.setSharing(true); // OK to the question (or the switch on the sharing page)
+      expect((r.on, r.asks), (true, false));
+      await recite([phrase(1, 5, 10, 14)], 8);
+      expect(r.waiting, 1);
+    });
+
     test('a "not now" may be asked again, sharing turned off by the reader never', () async {
       await r.setSharing(false, notNow: true);
       expect((r.sharing, settings.shareOffOf(account.uid!)), (false, false));

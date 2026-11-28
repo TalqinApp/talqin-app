@@ -173,6 +173,14 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// They answered, themselves, after being told what is sent and why (share_sheet.dart, or the switch on the sharing
+  /// page): only then does a yes count. Versions before 1.4 turned sharing on by themselves, without asking.
+  bool shareAskedOf(String uid) => _p.getBool('shareAsked:$uid') ?? false;
+  void setShareAskedOf(String uid, bool v) {
+    v ? _p.setBool('shareAsked:$uid', true) : _p.remove('shareAsked:$uid');
+    notifyListeners();
+  }
+
   /// Their choice to have their shared recitations published in an open dataset (recordings.dart), by their uid
   /// ('guest' when not signed in): null until asked (not published); and the choice the server last took.
   bool? publishOf(String uid) => _p.getBool('publish:$uid');
