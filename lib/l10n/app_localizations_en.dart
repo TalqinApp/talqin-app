@@ -622,6 +622,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullScreen => 'Full screen';
 
   @override
+  String get mutTitle => 'Mutashabihat';
+
+  @override
+  String get mutCardHelp => 'Ayahs that look alike, and what tells them apart';
+
+  @override
+  String get mutHelp =>
+      'Ayahs whose words are alike, which a hafiz may mix up. The words that differ are colored; tap an ayah to open it in the Mushaf.';
+
+  @override
+  String get mutSurah => 'Surah';
+
+  @override
+  String get mutReview => 'Review mode';
+
+  @override
+  String get mutReviewHelp =>
+      'The similar ayahs stay hidden until you recall them yourself';
+
+  @override
+  String mutWholeSurah(String name) {
+    return 'All of Surah $name';
+  }
+
+  @override
+  String get mutNone => 'None recorded here.';
+
+  @override
+  String mutShow(int count) {
+    return 'Show the similar ayahs ($count)';
+  }
+
+  @override
+  String mutAyahRange(int from, int to) {
+    return 'Ayahs $from–$to';
+  }
+
+  @override
+  String mutAction(int count) {
+    return 'Similar ayahs ($count)';
+  }
+
+  @override
+  String get mutNoneAyah => 'No similar ayahs recorded';
+
+  @override
+  String get mutCredit =>
+      'Source: Quran_Mutashabihat_Data by Waqar144 (CC0), based on the work of Qari Idrees Al Asim. It counts the ayahs as Hafs does and was moved to Talqin\'s Warsh numbering and text, so where the two riwayat differ it may need review.';
+
+  @override
   String get signOut => 'Sign out';
 
   @override

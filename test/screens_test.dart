@@ -5,6 +5,7 @@
 // Run:  TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<folder for the pictures> flutter test test/screens_test.dart
 //   (the data folder: tool/make_test_data.py's info.json, quran.json, sounds.json; and optionally
 //   memorize_events.json and follow_events.json: [{from: "server" | "device", msg: <a message>}])
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -43,7 +44,10 @@ import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/email_screen.dart';
 import 'package:talqin/ui/screens/gift_screen.dart' show showGiftWon;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
+import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
+import 'package:talqin/ui/screens/mutashabihat_screen.dart';
+import 'package:talqin/ui/screens/quran_screen.dart';
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
@@ -1504,6 +1508,32 @@ void main() {
       await tester.dragFrom(const Offset(180, 600), const Offset(0, -460)); // down to the mistakes themselves
       await take('16f_mistakes_list_$tag');
       MistakesScreen.debugData = null;
+      // the mutashabihat: 2:2 held on the Quran page, its similar ones from its sheet (8:3, 27:3, 31:3, the words that
+      // differ marked); then the page from the dashboard, Al-Baqarah's, and in review mode (the similar ones hidden)
+      router.go(quranAddress(word: index.startWord(2, 1)));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 500)); // the page on stage once its transition is done
+      unawaited(showAyahSheet(tester.element(find.byType(QuranScreen)),
+          index: index, word: index.firstWord(2, 2)! + 1, onFromHere: () {}));
+      await tester.pump(const Duration(milliseconds: 300));
+      final mutButton = find.widgetWithIcon(OutlinedButton, Icons.compare_arrows_rounded);
+      for (var i = 0; i < 40 && tester.widget<OutlinedButton>(mutButton).onPressed == null; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await take('16m_ayah_sheet_mut_$tag');
+      await tester.ensureVisible(mutButton);
+      await tester.tap(mutButton);
+      await tester.pump(const Duration(seconds: 1));
+      await take('16n_mutashabihat_ayah_$tag');
+      expect(find.byType(MutashabihatScreen), findsOneWidget);
+      expect(find.textContaining(index.q.text[index.firstWord(27, 3)! + 2], findRichText: true), findsWidgets);
+      router.go('/mutashabihat');
+      await tester.pump(const Duration(seconds: 1));
+      await take('16o_mutashabihat_$tag');
+      await tester.tap(find.byType(SwitchListTile));
+      await take('16p_mutashabihat_review_$tag');
+      expect(find.widgetWithIcon(OutlinedButton, Icons.visibility_rounded), findsWidgets);
       // for the website: Al-Fatiha recited from memory and checked (made up, as the reader's progress): a letter heard as
       // another (the ض of ٱلضَّآلِّينَ as a د), a fatha heard as a damma (أَنْعَمْتَ), a word it is not sure of; the
       // result, then the word's sheet: what was expected, and what was heard

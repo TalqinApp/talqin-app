@@ -116,6 +116,18 @@ class _Home extends StatelessWidget {
           FadeIn(delay: d(), child: const _Pair(PlanCard(), MistakesCard())),
           const SizedBox(height: 12),
           FadeIn(delay: d(), child: const _Pair(WirdCard(), StatsSummary())),
+          const SizedBox(height: 12),
+          // the ayahs that look alike (mutashabihat_screen.dart): for everyone
+          FadeIn(
+            delay: d(),
+            child: DashTile(
+              compact: true,
+              leading: const TileIcon(Icons.compare_arrows_rounded, size: 40),
+              title: t.mutTitle,
+              subtitle: Text(t.mutCardHelp),
+              onTap: () => context.push('/mutashabihat'),
+            ),
+          ),
         ],
       ),
     );

@@ -23,6 +23,7 @@ import 'ui/screens/gift_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/licenses_screen.dart';
 import 'ui/screens/mistakes_screen.dart';
+import 'ui/screens/mutashabihat_screen.dart';
 import 'ui/screens/lesson_screen.dart';
 import 'ui/screens/new_plan_screen.dart';
 import 'ui/screens/plans_screen.dart';
@@ -147,6 +148,14 @@ final router = GoRouter(
         GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
         GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
+        // the ayahs that look alike: a surah's, or one ayah's (?sura=&ayah=, held on the Quran page)
+        GoRoute(
+            path: 'mutashabihat',
+            pageBuilder: (_, s) => _page(
+                s,
+                MutashabihatScreen(
+                    sura: int.tryParse(s.uri.queryParameters['sura'] ?? ''),
+                    ayah: int.tryParse(s.uri.queryParameters['ayah'] ?? '')))),
         GoRoute(
             path: 'plans',
             pageBuilder: (_, s) => _page(s, PlansScreen(toReminder: s.uri.queryParameters['remind'] == '1')),

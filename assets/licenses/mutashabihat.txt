@@ -1,0 +1,7 @@
+The mutashabihat (ayahs that look alike): from Quran_Mutashabihat_Data by Waqar144,
+https://github.com/Waqar144/Quran_Mutashabihat_Data (commit 7b259fc73669701695df1e9902215972255a18ee), based on the
+work of Qari Idrees Al Asim (may Allah have mercy on him). Dedicated to the public domain under Creative Commons CC0 1.0
+Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+
+Changes: the Hafs ayah numbers are moved to the Warsh Mushaf's numbering (the ayahs that cover them), each pair is
+listed from both sides, and the words that differ between two ayahs are marked by the app.

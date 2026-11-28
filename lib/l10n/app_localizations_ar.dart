@@ -620,6 +620,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fullScreen => 'ملء الشاشة';
 
   @override
+  String get mutTitle => 'المتشابهات';
+
+  @override
+  String get mutCardHelp => 'آيات تتشابه ألفاظها، وما يفرّق بينها';
+
+  @override
+  String get mutHelp =>
+      'آيات تتشابه ألفاظها فيخلط بينها الحافظ. الكلمات التي تختلف ملوّنة، ولمسة على آية تفتحها في المصحف.';
+
+  @override
+  String get mutSurah => 'السورة';
+
+  @override
+  String get mutReview => 'وضع المراجعة';
+
+  @override
+  String get mutReviewHelp => 'تُخفى المتشابهات حتى تتذكرها بنفسك';
+
+  @override
+  String mutWholeSurah(String name) {
+    return 'كل متشابهات سورة $name';
+  }
+
+  @override
+  String get mutNone => 'لا متشابهات مسجّلة هنا.';
+
+  @override
+  String mutShow(int count) {
+    return 'اعرض المتشابهات ($count)';
+  }
+
+  @override
+  String mutAyahRange(int from, int to) {
+    return 'الآيات $from–$to';
+  }
+
+  @override
+  String mutAction(int count) {
+    return 'المتشابهات ($count)';
+  }
+
+  @override
+  String get mutNoneAyah => 'لا متشابهات مسجّلة لهذه الآية';
+
+  @override
+  String get mutCredit =>
+      'المصدر: بيانات Quran_Mutashabihat_Data من Waqar144 (رخصة CC0)، مبنية على عمل القارئ إدريس العاصم رحمه الله. هي على عدّ حفص، ونُقلت إلى ترقيم ورش ونصّه في تلقين؛ فما يختلف بين الروايتين قد يحتاج مراجعة.';
+
+  @override
   String get signOut => 'تسجيل الخروج';
 
   @override

@@ -26,6 +26,7 @@ import 'data/settings.dart';
 import 'data/subscription.dart';
 import 'data/surah_names.dart';
 import 'data/sync.dart';
+import 'data/mutashabihat.dart';
 import 'data/tafsir.dart';
 import 'data/updates.dart';
 import 'data/wird.dart';
@@ -54,6 +55,7 @@ class Services {
   final Subscription subscription; // the reader's plan: what it opens, how much checking is left
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
   final Tafsirs tafsirs; // what an ayah means (al-Muyassar in the app, the others from core)
+  final mutashabihat = Mutashabihat(); // the ayahs that look alike (read when first asked for)
   late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts
   // one phone and one browser at a time for each account: this device's place (made as the app starts)
   late final DevicePlace place =

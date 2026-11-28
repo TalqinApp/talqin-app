@@ -1,7 +1,8 @@
 // Hold a word (not reciting) or an ayah's number: the ayah, to hear from a reciter (it alone, or on to the surah's end,
-// the words lit as they are read), its tafsir, to recite from its first word, or to bookmark. For everyone, signed in
-// or not.
+// the words lit as they are read), its tafsir, the ayahs like it (mutashabihat_screen.dart), to recite from its first
+// word, or to bookmark. For everyone, signed in or not.
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/library.dart';
 import '../data/reciters.dart';
@@ -42,6 +43,13 @@ class _AyahSheet extends StatefulWidget {
 }
 
 class _AyahSheetState extends State<_AyahSheet> {
+  // how many ayahs look like this one
+  late final Future<int> _similar = () async {
+    final q = widget.index.q;
+    final groups = await context.talqin.mutashabihat.of(q.sura[widget.word], q.ayah[widget.word]);
+    return {for (final g in groups) ...g.muts}.length;
+  }();
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -112,6 +120,25 @@ class _AyahSheetState extends State<_AyahSheet> {
             },
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(t.tafsirAction),
+          ),
+          const SizedBox(height: 8),
+          // the ayahs like it, how many (none: said, nothing to open)
+          FutureBuilder<int>(
+            future: _similar,
+            builder: (context, n) {
+              final count = n.data;
+              return OutlinedButton.icon(
+                onPressed: count == null || count == 0
+                    ? null
+                    : () {
+                        final go = GoRouter.of(context);
+                        Navigator.pop(context);
+                        go.push('/mutashabihat?sura=$sura&ayah=$ayah');
+                      },
+                icon: const Icon(Icons.compare_arrows_rounded),
+                label: Text(switch (count) { null => t.mutTitle, 0 => t.mutNoneAyah, _ => t.mutAction(count) }),
+              );
+            },
           ),
           const SizedBox(height: 8),
           ListenableBuilder(

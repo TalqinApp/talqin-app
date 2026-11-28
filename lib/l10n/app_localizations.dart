@@ -1160,6 +1160,84 @@ abstract class AppLocalizations {
   /// **'ملء الشاشة'**
   String get fullScreen;
 
+  /// No description provided for @mutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتشابهات'**
+  String get mutTitle;
+
+  /// No description provided for @mutCardHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات تتشابه ألفاظها، وما يفرّق بينها'**
+  String get mutCardHelp;
+
+  /// No description provided for @mutHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات تتشابه ألفاظها فيخلط بينها الحافظ. الكلمات التي تختلف ملوّنة، ولمسة على آية تفتحها في المصحف.'**
+  String get mutHelp;
+
+  /// No description provided for @mutSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get mutSurah;
+
+  /// No description provided for @mutReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع المراجعة'**
+  String get mutReview;
+
+  /// No description provided for @mutReviewHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخفى المتشابهات حتى تتذكرها بنفسك'**
+  String get mutReviewHelp;
+
+  /// No description provided for @mutWholeSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل متشابهات سورة {name}'**
+  String mutWholeSurah(String name);
+
+  /// No description provided for @mutNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا متشابهات مسجّلة هنا.'**
+  String get mutNone;
+
+  /// No description provided for @mutShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض المتشابهات ({count})'**
+  String mutShow(int count);
+
+  /// No description provided for @mutAyahRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات {from}–{to}'**
+  String mutAyahRange(int from, int to);
+
+  /// No description provided for @mutAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتشابهات ({count})'**
+  String mutAction(int count);
+
+  /// No description provided for @mutNoneAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا متشابهات مسجّلة لهذه الآية'**
+  String get mutNoneAyah;
+
+  /// No description provided for @mutCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: بيانات Quran_Mutashabihat_Data من Waqar144 (رخصة CC0)، مبنية على عمل القارئ إدريس العاصم رحمه الله. هي على عدّ حفص، ونُقلت إلى ترقيم ورش ونصّه في تلقين؛ فما يختلف بين الروايتين قد يحتاج مراجعة.'**
+  String get mutCredit;
+
   /// No description provided for @signOut.
   ///
   /// In ar, this message translates to:

@@ -18,6 +18,7 @@ void addAppLicenses() => LicenseRegistry.addLicense(() async* {
         (['KFGQPC Uthmanic Script Warsh (Mushaf font)'], 'kfgqpc_warsh'),
         (['Bismillah.svg (drawing)'], 'basmala'),
         (['Tafsir Center for Quranic Studies (tafsirs)'], 'tafsir_center'),
+        (['Quran Mutashabihat Data (similar ayahs)'], 'mutashabihat'),
         (['sherpa-onnx (WebAssembly)'], 'sherpa_onnx'),
         (['ONNX Runtime'], 'onnxruntime'),
       ]) {
