@@ -811,11 +811,40 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       }
 
+      // reciting with no place given: told it is looked for (moving dots, the rings with the voice), until found
+      s.recitation
+        ..debugState(Status.idle)
+        ..clear()
+        ..startedAt = null;
+      router.go(quranAddress(word: index.startWord(2, 1)));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 500));
+      s.recitation.debugState(Status.mic, Tracking.device);
+      s.recitation.marker.value = const Marker(null, null, before: true); // as a recitation starts with no word given
+      s.recitation.voice.value = 0.7;
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(s.recitation.searching, isTrue);
+      expect(find.text(tOf(lang).statusSearchStart), findsOneWidget);
+      expect(find.byType(SearchingDots), findsOneWidget);
+      await take('06z_searching_$tag');
+      final b2 = index.firstWord(2, 2)!;
+      s.recitation.debugTake(Interim(word: b2 + 2, hasSaid: true, said: (b2, b2 + 2), found: true), fromServer: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect((s.recitation.searching, find.byType(SearchingDots).evaluate().isEmpty), (false, true)); // found: still
+      s.recitation.voice.value = 0;
+      s.recitation.debugState(Status.idle);
+      s.recitation.clear();
+      await tester.pump(const Duration(milliseconds: 300));
+
       router.go('/find');
       await tester.pump(const Duration(seconds: 1));
       final q = index.q;
       int first(int sura) => index.firstWord(sura, 1)!;
       s.recitation.debugState(Status.mic, Tracking.device);
+      // listening, nothing heard yet: the search moving
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(tOf(lang).findListening), findsOneWidget);
+      await take('07a_find_searching_$tag');
       s.recitation.debugTake(Interim(candidates: [
         Candidate(w0: first(67), w1: first(67) + 6, sura: 67, ayah: 1, ayahEnd: 1, score: 0.78),
         Candidate(w0: first(25), w1: first(25) + 5, sura: 25, ayah: q.ayah[first(25)], ayahEnd: 1, score: 0.61),

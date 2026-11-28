@@ -183,6 +183,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusIdle => 'Ready';
 
   @override
+  String get statusSearchStart => 'Recite from anywhere…';
+
+  @override
+  String get statusSearching => 'Finding your place…';
+
+  @override
   String get statusListening => 'Listening…';
 
   @override
@@ -356,6 +362,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get findPrompt =>
       'Tap the microphone, then recite an ayah or a few words.';
+
+  @override
+  String get findSearching => 'Looking for the ayah…';
 
   @override
   String get findListening => 'Recite a few words…';
@@ -815,7 +824,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdPick => 'Choose your daily wird';
 
   @override
-  String get wirdPickHelp => 'Minutes, pages or ayahs a day, with a reminder';
+  String get wirdPickHelp => 'Set your daily goal with a reminder';
 
   @override
   String get wirdDoneToday => 'Today\'s wird is done';
@@ -941,7 +950,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wirdRemindDenied =>
-      'Talqin may not show notifications. Allow them in the phone\'s settings to get reminders.';
+      'Notifications are disabled. Enable them in your phone settings to receive reminders.';
 
   @override
   String get wirdBattery =>
@@ -952,7 +961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wirdReminderBody(String goal) {
-    return 'Time for your wird: $goal. Pick up where you stopped.';
+    return 'A reminder for your wird: $goal. Continue your recitation.';
   }
 
   @override
@@ -963,7 +972,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSignInHelp =>
-      'Sign in to start a memorization plan, choose a daily wird and have your recitation counted';
+      'Sign in to manage your memorization plans, daily wird, and more';
 
   @override
   String lessonAyah(String surah, int ayah) {
@@ -988,7 +997,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String listenHint(String reciter) {
-    return 'Listen to $reciter and follow the ayahs';
+    return 'Listen to $reciter';
   }
 
   @override
@@ -1000,7 +1009,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioUnavailable =>
-      'The reciter\'s audio is not available yet. Skip listening, or try again later.';
+      'The reciter\'s audio is currently unavailable. You can skip it or try again later.';
 
   @override
   String reviewDone(String title) {
@@ -1139,7 +1148,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badgeStreak30 => 'A month';
 
   @override
-  String get badgeStreak30Why => 'You recited thirty days in a row';
+  String get badgeStreak30Why => 'Thirty consecutive days of Quran recitation';
 
   @override
   String get badgePages100 => 'A hundred pages';
@@ -1164,7 +1173,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansSignIn =>
-      'Sign in to start a memorization plan: listen to the reciter, repeat, then recite from memory.';
+      'Sign in to start your memorization plan: listen, repeat, then recite.';
 
   @override
   String get planStart => 'Start a memorization plan';
@@ -1336,7 +1345,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planPace => 'Ayahs and pace';
 
   @override
-  String get planPaceHelp => 'How many ayahs a day, or when to finish.';
+  String get planPaceHelp => 'Set your daily goal or completion date.';
 
   @override
   String get planPaceKept =>
@@ -1378,7 +1387,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteServerFailed =>
-      'The server could not be reached to delete the progress it keeps, so nothing was deleted. Check your internet connection, then try again.';
+      'Could not delete. Check your internet connection and try again.';
 
   @override
   String get shareSwitch => 'Share my recitations';
@@ -1387,8 +1396,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareSwitchHelp => 'To develop and improve the AI model.';
 
   @override
-  String get shareSwitchHelpGuest =>
-      'Sent anonymously and reviewed by the Talqin team.';
+  String get shareSwitchHelpGuest => 'Sent without your personal information.';
 
   @override
   String get aboutYouTitle => 'About you (optional)';
@@ -1426,7 +1434,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tajweedLabel => 'Tajweed';
 
   @override
-  String get tajweedKnows => 'I know its rules';
+  String get tajweedKnows => 'I know the rules';
 
   @override
   String get tajweedUnknown => 'I don\'t';
@@ -1439,7 +1447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactDeleteShared(String id) {
-    return 'Please delete the recitations I shared with Talqin.\n\nApp install id: $id';
+    return 'Please delete the recitations I shared.\n\nApp install id: $id';
   }
 
   @override
@@ -1447,7 +1455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAlsoSharedHelp =>
-      'If you keep them, they stay to train Talqin without your name or email, and can no longer be deleted afterwards.';
+      'Sharing your recitation helps improve the accuracy of the AI model.';
 
   @override
   String get bookmarks => 'Bookmarks';
@@ -1481,7 +1489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get streakGuestHelp =>
-      'Recite every day: your days in a row and today\'s reciting time';
+      'Keep reciting the Quran and track your reading streak and time spent reciting';
 
   @override
   String licensesCount(int count) {
@@ -1522,12 +1530,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playSpeed => 'Reading speed';
 
   @override
-  String get lessonPaused =>
-      'Paused: tap the microphone to go on from where you stopped. What you recited stays shown.';
+  String get lessonPaused => 'Paused. Tap the microphone to continue.';
 
   @override
   String get lessonSkipped =>
-      'You skipped some words (in red) or ayahs: recite them too to finish the lesson.';
+      'Recite the remaining words and ayahs to complete the lesson.';
 
   @override
   String get startOver => 'Start over';
@@ -1536,7 +1543,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkRename => 'Name the bookmark';
 
   @override
-  String get bookmarkNameHint => 'For example: wird';
+  String get bookmarkNameHint => 'For example: daily wird ';
 
   @override
   String get bookmarkPages => 'Pages';
@@ -1555,15 +1562,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bookmarksEmptyPages =>
-      'No pages yet. Bookmark this page with the button above.';
+  String get bookmarksEmptyPages => 'No saved pages yet.';
 
   @override
-  String get bookmarksEmptyPagesHome =>
-      'No pages yet. Open a page and bookmark it from its top bar.';
+  String get bookmarksEmptyPagesHome => 'No saved pages yet.';
 
   @override
-  String get bookmarksEmptyAyahs => 'No ayahs yet. Tap an ayah to bookmark it.';
+  String get bookmarksEmptyAyahs => 'No saved ayahs yet.';
 
   @override
   String get undo => 'Undo';
@@ -1586,7 +1591,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planReadyList =>
-      'Juz Amma, Al-Mulk in a week, Al-Kahf in a month, and more.';
+      'Browse ready-made memorization plans and choose the one that suits you.';
 
   @override
   String get planOwnHelp =>
@@ -1649,7 +1654,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactEmail => 'Email';
 
   @override
-  String get contactBadEmail => 'Enter a valid email, so we can answer you.';
+  String get contactBadEmail => 'Enter a valid email address.';
 
   @override
   String get contactRequired => 'This is needed.';
@@ -1659,7 +1664,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactMessageProblem =>
-      'What went wrong? What did you do, and what happened?';
+      'What happened? Tell us about the problem you encountered.';
 
   @override
   String get contactMessageIdea => 'Your idea';
@@ -1674,7 +1679,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactSent => 'We got your message';
 
   @override
-  String get contactSentHelp => 'Thank you. We will answer you by email soon.';
+  String get contactSentHelp =>
+      'Thank you for reaching out, we\'ve received your message.';
 
   @override
   String get contactBack => 'Back';
@@ -1739,7 +1745,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get subTrialOver => 'Your free trial is over. Go on with a plan.';
+  String get subTrialOver =>
+      'Your trial period has ended. Subscribe to one of our plans to continue.';
 
   @override
   String subWordsLeft(int count) {
@@ -1801,14 +1808,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subPaySoon =>
-      'Payment opens soon. To try a plan now, ask the Talqin team to give you one.';
+      'The plans are currently free to celebrate the app\'s launch. They will require a monthly subscription later to cover server costs and support the team in continuing to develop and improve the app.';
 
   @override
   String get subYours => 'Yours';
 
   @override
   String get subCheckingDown =>
-      'Mistake detection is not working right now; it will be back soon.';
+      'The mistake detection feature isn\'t available right now, and we\'re working to bring it back soon.';
 
   @override
   String get featFollow => 'Recitation following';
@@ -1849,7 +1856,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockedMemorization =>
-      'Memorization plans, streaks and statistics come with Basic.';
+      'Memorization plans, day streaks, and statistics are available starting from the Basic plan.';
 
   @override
   String get lockedSee => 'See the plans';
@@ -1862,7 +1869,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lineQueue(int position, String wait) {
-    return 'You are number $position in line, about $wait. Following goes on; what you recite is checked when your turn comes.';
+    return 'You\'re number $position in the queue (about $wait). Keep reciting, and we\'ll show you any mistakes as soon as it\'s your turn.';
   }
 
   @override
@@ -1889,18 +1896,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offBusy =>
-      'Mistake detection is busy right now. Following goes on; try again soon.';
+      'The mistake detection server is busy right now, so please try again shortly. You can continue reciting without error detection.';
 
   @override
   String get offFull =>
-      'Mistake detection is full right now. Following goes on; try again in a few minutes.';
+      'The mistake detection server is full right now, so please try again shortly. You can continue reciting without error detection.';
 
   @override
-  String get offDown => 'Mistake detection stopped for now. Following goes on.';
+  String get offDown =>
+      'The mistake detection server is stopped right now, so please try again shortly. You can continue reciting without error detection.';
 
   @override
   String get offElsewhere =>
-      'Mistake detection moved to your newer recitation on the same account. Following goes on.';
+      'Mistake detection now follows your latest recitation. Following goes on.';
 
   @override
   String offWords(String when) {
@@ -1909,12 +1917,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String offHours(String when) {
-    return 'This week\'s hours are used up; they come back $when. Following goes on.';
+    return 'You\'ve used up this week\'s hours, which renew $when. You can keep reciting without mistake detection.';
   }
 
   @override
   String get offPlan =>
-      'Your plan has no mistake detection. Following goes on.';
+      'The mistake detection feature isn\'t available in your plan. You can continue reciting without it.';
 
   @override
   String get offSignIn => 'Sign in for mistake detection. Following goes on.';

@@ -1334,16 +1334,20 @@ class _Dock extends StatelessWidget {
     };
     final Widget end;
     if (r.busy) {
+      // the place not known yet: told it is looked for (the words heard so far, or to recite), dots moving
+      final searching = r.searching;
+      final heard = r.said.isNotEmpty || r.candidates.isNotEmpty;
       final (statusText, dot) = switch (r.status) {
         Status.connecting => (r.loadingModel ? t.statusLoadingModel : t.statusConnecting, Palette.amber500),
         Status.finishing => (t.statusFinishing, Palette.amber500),
+        _ when searching => (heard ? t.statusSearching : t.statusSearchStart, Palette.red500),
         _ => (t.statusListening, Palette.red500),
       };
       end = Row(mainAxisSize: MainAxisSize.min, children: [
         Flexible(
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
             Row(mainAxisSize: MainAxisSize.min, children: [
-              StatusDot(color: dot),
+              searching ? SearchingDots(color: dot, size: 5) : StatusDot(color: dot),
               const SizedBox(width: 6),
               Flexible(child: Text(statusText, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: c.text))),
             ]),
@@ -1417,12 +1421,18 @@ class _Dock extends StatelessWidget {
               ),
             ),
           ),
-          MicButton(
-            state: mic,
+          // while the place is looked for: rings that grow with the voice (it is heard), gone once found
+          VoiceRings(
+            voice: r.voice,
+            on: r.searching,
             size: 50,
-            halo: 1.36,
-            tooltip: r.status == Status.mic ? t.stop : t.startReciting,
-            onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+            child: MicButton(
+              state: mic,
+              size: 50,
+              halo: 1.36,
+              tooltip: r.status == Status.mic ? t.stop : t.startReciting,
+              onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+            ),
           ),
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
         ]),

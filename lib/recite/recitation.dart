@@ -155,6 +155,10 @@ class Recitation extends ChangeNotifier {
   String? get id => _began?.millisecondsSinceEpoch.toString();
   int? get current => marker.value.current;
 
+  /// Listening with no place yet: none given (a word to start from) and none found; the words heard are being looked
+  /// for. The screens show it moving (a moment, until found), so the reader knows the app is at work.
+  bool get searching => status == Status.mic && found == null && startedAt == null && marker.value.current == null;
+
   void _haptic(Buzz b) {
     if (settings.haptics) buzz(b);
   }

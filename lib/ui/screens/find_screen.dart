@@ -4,7 +4,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -231,7 +230,10 @@ class _FindScreenState extends State<FindScreen> {
               ),
             Expanded(
               child: places.isEmpty
-                  ? _Prompt(key: ValueKey(listening), listening: listening)
+                  ? _Prompt(
+                      key: ValueKey(listening),
+                      listening: listening,
+                      heard: r.said.isNotEmpty || r.candidates.isNotEmpty || r.pieces.isNotEmpty)
                   : ListView.builder(
                       key: const ValueKey('places'),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -251,7 +253,7 @@ class _FindScreenState extends State<FindScreen> {
             ),
             Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12, top: 4),
-              child: _VoiceRings(
+              child: VoiceRings(
                 voice: r.voice,
                 on: listening,
                 size: 84,
@@ -274,40 +276,11 @@ class _FindScreenState extends State<FindScreen> {
   }
 }
 
-/// While listening: two soft rings behind the microphone that grow with the voice (a few times a second, drawn apart
-/// from the page: the finding is not slowed).
-class _VoiceRings extends StatelessWidget {
-  final ValueListenable<double> voice;
-  final bool on;
-  final double size;
-  final Widget child;
-  const _VoiceRings({required this.voice, required this.on, required this.size, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget ring(double grow, double alpha) => ValueListenableBuilder<double>(
-          valueListenable: voice,
-          builder: (context, v, _) => AnimatedScale(
-            scale: 1 + grow * v,
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.red500.withValues(alpha: alpha * v)),
-            ),
-          ),
-        );
-    return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-      if (on) RepaintBoundary(child: Stack(alignment: Alignment.center, children: [ring(0.75, 0.18), ring(0.4, 0.3)])),
-      child,
-    ]);
-  }
-}
-
+/// Before a place is shown: what to do; listening, a search moving (it is at work), and once words are heard, that the
+/// ayah is being looked for.
 class _Prompt extends StatelessWidget {
-  final bool listening;
-  const _Prompt({super.key, required this.listening});
+  final bool listening, heard;
+  const _Prompt({super.key, required this.listening, this.heard = false});
 
   @override
   Widget build(BuildContext context) {
@@ -321,15 +294,64 @@ class _Prompt extends StatelessWidget {
             width: 86,
             height: 86,
             decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(28)),
-            child: Icon(listening ? Icons.graphic_eq_rounded : Icons.manage_search_rounded, size: 42, color: c.primary),
+            child: listening
+                ? _Scanning(color: c.primary)
+                : Icon(Icons.manage_search_rounded, size: 42, color: c.primary),
           ),
           const SizedBox(height: 22),
-          Text(listening ? t.findListening : t.findPrompt,
+          Text(listening ? (heard ? t.findSearching : t.findListening) : t.findPrompt,
               textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text, height: 1.6)),
           const SizedBox(height: 8),
           Text(t.modeFindHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.7)),
         ]),
       ),
+    );
+  }
+}
+
+/// A magnifier going round over lines, as through the pages: at work while listening (drawn apart; still when the
+/// phone asks for less motion). Gone once a place is shown.
+class _Scanning extends StatefulWidget {
+  final Color color;
+  const _Scanning({required this.color});
+
+  @override
+  State<_Scanning> createState() => _ScanningState();
+}
+
+class _ScanningState extends State<_Scanning> with SingleTickerProviderStateMixin {
+  late final AnimationController _t = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.disableAnimationsOf(context) ? _t.stop() : _t.repeat();
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.color;
+    Widget line(double w) => Container(
+        width: w, height: 4, margin: const EdgeInsets.symmetric(vertical: 3.5), decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.28), borderRadius: BorderRadius.circular(2)));
+    return RepaintBoundary(
+      child: Stack(alignment: Alignment.center, children: [
+        Column(mainAxisSize: MainAxisSize.min, children: [line(44), line(36), line(44), line(28)]),
+        AnimatedBuilder(
+          animation: _t,
+          builder: (context, child) {
+            final a = _t.value * 2 * pi;
+            return Transform.translate(offset: Offset(10 * cos(a), 7 * sin(a)), child: child);
+          },
+          child: Icon(Icons.search_rounded, size: 34, color: c),
+        ),
+      ]),
     );
   }
 }

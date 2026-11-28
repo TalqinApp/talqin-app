@@ -109,6 +109,8 @@
   "startReciting": "ابدأ التلاوة",
   "stop": "إيقاف",
   "statusIdle": "جاهز",
+  "statusSearchStart": "اتلُ من أي موضع…",
+  "statusSearching": "يبحث عن موضعك…",
   "statusListening": "يستمع…",
   "statusFinishing": "ينهي تحليل آخر مقطع…",
   "statusConnecting": "يتصل…",
@@ -192,6 +194,7 @@
   "pause": "إيقاف مؤقت",
   "resume": "متابعة",
   "findPrompt": "اضغط على الميكروفون واتلُ بضع كلمات.",
+  "findSearching": "يبحث عن الآية…",
   "findListening": "اتلُ بضع كلمات…",
   "findPlaces": "{count, plural, =1{موضع واحد، اضغط عليه لتفتحه} =2{موضعان، اختر أحدهما} few{{count} مواضع، اختر أحدها} many{{count} موضعًا، اختر أحدها} other{{count} موضع، اختر أحدها}}",
   "@findPlaces": {

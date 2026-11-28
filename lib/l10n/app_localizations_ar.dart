@@ -182,6 +182,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusIdle => 'جاهز';
 
   @override
+  String get statusSearchStart => 'اتلُ من أي موضع…';
+
+  @override
+  String get statusSearching => 'يبحث عن موضعك…';
+
+  @override
   String get statusListening => 'يستمع…';
 
   @override
@@ -354,6 +360,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get findPrompt => 'اضغط على الميكروفون واتلُ بضع كلمات.';
+
+  @override
+  String get findSearching => 'يبحث عن الآية…';
 
   @override
   String get findListening => 'اتلُ بضع كلمات…';
@@ -817,7 +826,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdPick => 'اختر وردك اليومي';
 
   @override
-  String get wirdPickHelp => 'دقائق أو صفحات أو آيات كل يوم، مع تذكير';
+  String get wirdPickHelp => 'حدّد هدفك اليومي مع التذكير';
 
   @override
   String get wirdDoneToday => 'أتممت وردك اليوم';
@@ -955,7 +964,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wirdRemindDenied =>
-      'الإشعارات متوقفة لتلقين. فعّلها من إعدادات الهاتف لتصلك التذكيرات.';
+      'الإشعارات غير مفعّلة. فعّلها من إعدادات هاتفك لاستقبال التذكيرات.';
 
   @override
   String get wirdBattery =>
@@ -966,7 +975,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wirdReminderBody(String goal) {
-    return 'حان وقت وردك: $goal. تابع من حيث توقفت.';
+    return 'تذكير بوردك: $goal. أكمل تلاوتك.';
   }
 
   @override
@@ -976,7 +985,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeSignInTitle => 'الحفظ والورد والإحصائيات';
 
   @override
-  String get homeSignInHelp => 'سجّل الدخول لتبدأ خطة حفظ وتختار وردك اليومي';
+  String get homeSignInHelp =>
+      'سجّل الدخول لإدارة خطط الحفظ والورد اليومي والمزيد';
 
   @override
   String lessonAyah(String surah, int ayah) {
@@ -1001,7 +1011,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String listenHint(String reciter) {
-    return 'استمع إلى $reciter وتابع الآيات';
+    return 'استمع إلى $reciter';
   }
 
   @override
@@ -1013,7 +1023,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get audioUnavailable =>
-      'صوت القارئ غير متاح الآن. تخطَّ الاستماع أو جرّب لاحقًا.';
+      'تعذّر تشغيل تلاوة القارئ حاليًا. يمكنك تخطيها أو المحاولة لاحقًا.';
 
   @override
   String reviewDone(String title) {
@@ -1157,7 +1167,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get badgeStreak30 => 'شهر';
 
   @override
-  String get badgeStreak30Why => 'تلوت ثلاثين يومًا متتالية';
+  String get badgeStreak30Why => 'ثلاثين يومًا من التلاوة دون انقطاع';
 
   @override
   String get badgePages100 => 'مئة صفحة';
@@ -1181,8 +1191,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreBelow => 'المزيد في الأسفل';
 
   @override
-  String get plansSignIn =>
-      'سجّل الدخول لتبدأ خطة حفظ: استمع، ثم ردّد، ثم سمّع غيبًا.';
+  String get plansSignIn => 'سجّل الدخول لبدء خطة حفظك: استمع، ردّد، ثم سمّع.';
 
   @override
   String get planStart => 'ابدأ خطة الحفظ';
@@ -1200,7 +1209,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planEdit => 'تعديل الخطة';
 
   @override
-  String get planDeleteAsk => 'تحذف هذه الخطة وتقدّمك فيها؟';
+  String get planDeleteAsk => 'هل تريد حذف الخطة وتقدّمك فيها؟';
 
   @override
   String planLessonsOf(int done, int total) {
@@ -1362,7 +1371,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planPace => 'الآيات والإيقاع';
 
   @override
-  String get planPaceHelp => 'كم آية في اليوم، أو متى تتمّها.';
+  String get planPaceHelp => 'حدّد هدفك اليومي أو موعد إتمام الحفظ.';
 
   @override
   String get planPaceKept =>
@@ -1409,7 +1418,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteServerFailed =>
-      'تعذّر الوصول إلى الخادم، فلم يُحذف شيء. تحقّق من الإنترنت وأعد المحاولة.';
+      'تعذّر الحذف. تحقّق من اتصالك بالإنترنت وحاول مجددًا.';
 
   @override
   String get shareSwitch => 'مشاركة تلاواتي';
@@ -1418,7 +1427,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareSwitchHelp => 'لتطوير وتحسين نموذج الذكاء الاصطناعي.';
 
   @override
-  String get shareSwitchHelpGuest => 'تُرسل بلا اسمك ويراجعها فريقنا.';
+  String get shareSwitchHelpGuest => 'تُرسل دون بياناتك الشخصية.';
 
   @override
   String get aboutYouTitle => 'عنك (اختياري)';
@@ -1456,7 +1465,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tajweedLabel => 'التجويد';
 
   @override
-  String get tajweedKnows => 'أعرف أحكامه';
+  String get tajweedKnows => 'أعرف الأحكام';
 
   @override
   String get tajweedUnknown => 'لا أعرفها';
@@ -1469,7 +1478,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String contactDeleteShared(String id) {
-    return 'أريد حذف التلاوات التي شاركتها مع تلقين.\n\nمعرّف نسخة التطبيق: $id';
+    return 'أريد حذف التلاوات التي شاركتها.\n\nمعرّف نسخة التطبيق: $id';
   }
 
   @override
@@ -1477,7 +1486,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAlsoSharedHelp =>
-      'إن أبقيتها، تبقى لتدريب تلقين بلا اسمك أو بريدك، ولن يمكن حذفها بعد ذلك.';
+      'تساعد مشاركة تلاوتك على تحسين دقة نموذج الذكاء الاصطناعي.';
 
   @override
   String get bookmarks => 'العلامات';
@@ -1486,13 +1495,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookmarkAyah => 'احفظ هذه الآية';
 
   @override
-  String get bookmarkedAyah => 'عليها علامة (اضغط لإزالتها)';
+  String get bookmarkedAyah => 'محفوظة (اضغط لإزالتها)';
 
   @override
   String get bookmarkPage => 'احفظ هذه الصفحة';
 
   @override
-  String get bookmarkedPage => 'على هذه الصفحة علامة (اضغط لإزالتها)';
+  String get bookmarkedPage => 'الصفحة محفوظة (اضغط لإزالتها)';
 
   @override
   String get bookmarkDelete => 'حذف';
@@ -1510,7 +1519,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiNoteIcon => 'عن كشف الأخطاء';
 
   @override
-  String get streakGuestHelp => 'اتلُ كل يوم، ونحسب لك أيامك ووقت تلاوتك';
+  String get streakGuestHelp =>
+      'داوم على تلاوة القرآن، وتابع عدد أيام التزامك ومدة قراءتك';
 
   @override
   String licensesCount(int count) {
@@ -1554,21 +1564,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playSpeed => 'سرعة التلاوة';
 
   @override
-  String get lessonPaused =>
-      'متوقف مؤقتًا. اضغط على الميكروفون لتكمل، وما سمّعته يبقى كما هو.';
+  String get lessonPaused => 'متوقف. اضغط على الميكروفون للمتابعة.';
 
   @override
   String get lessonSkipped =>
-      'فاتتك كلمات (بالأحمر) أو آيات، سمّعها ليكتمل الدرس.';
+      'أكمل تسميع الكلمات والآيات المتبقية لإنهاء الدرس.';
 
   @override
   String get startOver => 'من البداية';
 
   @override
-  String get bookmarkRename => 'سمِّ العلامة';
+  String get bookmarkRename => 'تسمية العلامة';
 
   @override
-  String get bookmarkNameHint => 'مثلًا: الورد';
+  String get bookmarkNameHint => 'مثلًا: الورد اليومي';
 
   @override
   String get bookmarkPages => 'الصفحات';
@@ -1587,16 +1596,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get bookmarksEmptyPages =>
-      'لا صفحات بعد. ضع علامة على هذه الصفحة من الزر أعلاه.';
+  String get bookmarksEmptyPages => 'لا توجد صفحات محفوظة بعد.';
 
   @override
-  String get bookmarksEmptyPagesHome =>
-      'لا صفحات بعد. افتح صفحة وضع عليها علامة من الشريط العلوي.';
+  String get bookmarksEmptyPagesHome => 'لا توجد صفحات محفوظة بعد.';
 
   @override
-  String get bookmarksEmptyAyahs =>
-      'لا آيات بعد. اضغط على آية لتضع عليها علامة.';
+  String get bookmarksEmptyAyahs => 'لا توجد آيات محفوظة بعد.';
 
   @override
   String get undo => 'تراجع';
@@ -1618,8 +1624,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planReadyOpen => 'تصفّح الخطط الجاهزة';
 
   @override
-  String get planReadyList =>
-      'جزء عمّ، وسورة الملك في أسبوع، والكهف في شهر، وغيرها.';
+  String get planReadyList => 'تصفّح خطط الحفظ الجاهزة واختر ما يناسبك.';
 
   @override
   String get planOwnHelp =>
@@ -1681,7 +1686,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contactEmail => 'البريد الإلكتروني';
 
   @override
-  String get contactBadEmail => 'اكتب بريدًا إلكترونيًا صحيحًا لنردّ عليك.';
+  String get contactBadEmail => 'أدخل بريد إلكتروني صحيح.';
 
   @override
   String get contactRequired => 'هذا الحقل مطلوب.';
@@ -1690,7 +1695,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contactMessageQuestion => 'سؤالك';
 
   @override
-  String get contactMessageProblem => 'ما المشكلة؟ ماذا فعلت وماذا حدث؟';
+  String get contactMessageProblem =>
+      'ما الذي حدث؟ أخبرنا بالمشكلة التي واجهتك.';
 
   @override
   String get contactMessageIdea => 'اقتراحك';
@@ -1705,7 +1711,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contactSent => 'وصلتنا رسالتك';
 
   @override
-  String get contactSentHelp => 'شكرًا، سنردّ عليك على بريدك قريبًا.';
+  String get contactSentHelp => 'شكرًا لتواصلك معنا، تم استلام رسالتك.';
 
   @override
   String get contactBack => 'رجوع';
@@ -1773,7 +1779,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get subTrialOver => 'انتهت تجربتك المجانية. اختر باقة لتواصل.';
+  String get subTrialOver =>
+      'انتهت فترتك التجريبية. اشترك في إحدى الباقات للمتابعة.';
 
   @override
   String subWordsLeft(int count) {
@@ -1837,13 +1844,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subSubscribe => 'اشترك';
 
   @override
-  String get subPaySoon => 'الدفع قريبًا. لتجرّب الآن، اطلب منا باقة.';
+  String get subPaySoon =>
+      'الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.';
 
   @override
   String get subYours => 'باقتك';
 
   @override
-  String get subCheckingDown => 'كشف الأخطاء لا يعمل الآن، وسيعود قريبًا.';
+  String get subCheckingDown =>
+      'ميزة كشف الأخطاء غير متاحة حاليًا، ونعمل على إعادتها قريبًا.';
 
   @override
   String get featFollow => 'تتبّع التلاوة';
@@ -1883,7 +1892,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lockedMemorization =>
-      'خطط الحفظ وسلسلة الأيام والإحصائيات متاحة من الباقة الأساسية.';
+      ' خطط الحفظ وسلسلة الأيام والإحصائيات متوفرة ابتداءً من الباقة العادية.';
 
   @override
   String get lockedSee => 'عرض الباقات';
@@ -1896,7 +1905,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lineQueue(int position, String wait) {
-    return 'أنت رقم $position في الانتظار، نحو $wait. تابع تلاوتك، وسنكشف أخطاءك حين يأتي دورك.';
+    return 'أنت رقم $position في الانتظار (نحو $wait). تابع تلاوتك، وسنعرض لك الأخطاء إن وجدت فور وصول دورك.';
   }
 
   @override
@@ -1927,18 +1936,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offBusy =>
-      'كشف الأخطاء مزدحم الآن، جرّب بعد قليل. يمكنك مواصلة التلاوة.';
+      'خادم كشف الأخطاء مزدحم الآن، جرّب بعد قليل. يمكنك مواصلة التلاوة دون كشف الأخطاء.';
 
   @override
   String get offFull =>
-      'الخادم ممتلئ الآن، جرّب بعد دقائق. يمكنك مواصلة التلاوة.';
+      'خادم كشف الأخطاء ممتلئ الآن، جرّب بعد قليل. يمكنك مواصلة التلاوة دون كشف الأخطاء. ';
 
   @override
-  String get offDown => 'كشف الأخطاء متوقف الآن. يمكنك مواصلة التلاوة.';
+  String get offDown =>
+      'خادم كشف الأخطاء متوقف الآن، جرّب بعد قليل. يمكنك مواصلة التلاوة دون كشف الأخطاء. ';
 
   @override
   String get offElsewhere =>
-      'انتقل كشف الأخطاء إلى تلاوة أحدث بنفس حسابك. يمكنك مواصلة التلاوة.';
+      'كشف الأخطاء الآن يتبع أحدث تلاوة لك، يمكنك مواصلة التلاوة.';
 
   @override
   String offWords(String when) {
@@ -1947,11 +1957,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String offHours(String when) {
-    return 'انتهت ساعات هذا الأسبوع، وتتجدد $when. يمكنك مواصلة التلاوة.';
+    return 'نفدت ساعاتك لهذا الأسبوع، وتتجدد $when. يمكنك متابعة التلاوة دون كشف الأخطاء.';
   }
 
   @override
-  String get offPlan => 'كشف الأخطاء ليس في باقتك. يمكنك مواصلة التلاوة.';
+  String get offPlan =>
+      'ميزة كشف الأخطاء غير متاحة في باقتك. يمكنك مواصلة التلاوة دونها.';
 
   @override
   String get offSignIn => 'سجّل الدخول لتكشف أخطاءك. يمكنك مواصلة التلاوة.';
