@@ -48,6 +48,7 @@ import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart';
 import 'package:talqin/ui/screens/quran_screen.dart';
+import 'package:talqin/ui/share_sheet.dart' show ShareAsk;
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
@@ -302,6 +303,29 @@ void main() {
     }
     expect(find.byType(BottomSheet), findsNothing);
     await take('00c_home'); // following only
+    // had they said no thanks, two days later: reminded (not now, or don't ask me again); don't ask me again: never
+    s.settings.setShareNoOf('guest', 1, DateTime.now().subtract(const Duration(days: 2)).millisecondsSinceEpoch);
+    s.settings.setShareOf('guest', false);
+    ShareAsk.debugAskAgain();
+    router.go('/settings');
+    await tester.pump(const Duration(milliseconds: 500));
+    router.go('/');
+    final askLater = find.text(arT.shareAskLater);
+    for (var i = 0; i < 30 && askLater.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(s.recordings.reminding, isTrue);
+    await take('00c3_share_remind');
+    final noMore = find.text(arT.shareNoMore);
+    await tester.ensureVisible(noMore);
+    await tester.tap(noMore);
+    for (var i = 0; i < 20 && find.byType(BottomSheet).evaluate().isNotEmpty || i < 8; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // what waited here, deleted
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect((s.recordings.asks, s.settings.shareOffOf('guest'), find.byType(BottomSheet).evaluate().isEmpty),
+        (false, true, true));
+    await tester.runAsync(() => s.recordings.setSharing(true)); // back as it was: sharing, for the steps below
 
     final index = s.library.index!;
     // the Mushaf page in the middle of the list (the one being read)

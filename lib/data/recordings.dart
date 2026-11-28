@@ -186,9 +186,34 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   /// The reader (or the guest) shares now: kept and sent.
   bool get on => _on(_who);
 
-  /// The question is to be asked: never answered here, nor with the account (once its choices were read), and sharing
-  /// not turned off.
-  bool get asks => choicesKnown && sharing != false && !settings.shareAskedOf(_who);
+  /// After a "no thanks", how long until the question comes back (the first reminder, then the last one); after the
+  /// last, never again. Asked at most once each time the app opens (share_sheet.dart).
+  static const remindAfter = [Duration(days: 1), Duration(days: 3)];
+
+  /// The question is to be asked now: never answered (here, or with the account once its choices were read), or a
+  /// "no thanks" long enough ago ([remindAfter]). Never once sharing was turned off, or after "don't ask me again".
+  bool get asks {
+    if (!choicesKnown) return false;
+    final who = _who;
+    final share = settings.shareOf(who);
+    if (share == null) return true;
+    if (share) return !settings.shareAskedOf(who); // an older version's yes, never asked
+    if (settings.shareOffOf(who)) return false;
+    final n = math.max(settings.shareNoOf(who), 1); // an older version's "not now": one no
+    if (n > remindAfter.length) return false;
+    return DateTime.now().millisecondsSinceEpoch - settings.shareNoAtOf(who) >= remindAfter[n - 1].inMilliseconds;
+  }
+
+  /// The question asked now is a reminder (they said no thanks before); [lastReminder]: none after it.
+  bool get reminding => settings.shareOf(_who) == false;
+  bool get lastReminder => math.max(settings.shareNoOf(_who), 1) >= remindAfter.length;
+
+  /// "No thanks" (or "not now") to the question: nothing shared, reminded later ([remindAfter]).
+  Future<void> notNow() async {
+    final who = _who;
+    settings.setShareNoOf(who, settings.shareNoOf(who) + 1, DateTime.now().millisecondsSinceEpoch);
+    await setSharing(false, notNow: true);
+  }
 
   /// Sharing on or off; off deletes the parts not sent yet (what was sent stays until the reader deletes it). A
   /// signed-in reader's off drops the guest's parts waiting here too. Off by the reader is kept as theirs ([notNow]:
@@ -309,6 +334,8 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     return {
       'share': settings.shareOf(uid),
       'asked': settings.shareAskedOf(uid), // answered after being told what is sent (a yes counts only then)
+      'no': settings.shareNoOf(uid), // its "no thanks" answers, the last one when: reminded later
+      'noAt': settings.shareNoAtOf(uid),
       'off': settings.shareOffOf(uid),
       'publish': settings.publishOf(uid),
       'details': _said(uid),
@@ -330,6 +357,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     settings
       ..setShareOf(uid, share)
       ..setShareAskedOf(uid, d['asked'] == true)
+      ..setShareNoOf(uid, d['no'] is int ? d['no'] as int : 0, d['noAt'] is int ? d['noAt'] as int : 0)
       ..setShareOffOf(uid, d['off'] == true)
       ..setPublishOf(uid, d['publish'] is bool ? d['publish'] as bool : null)
       ..setReaderOf(uid, said.isEmpty ? null : jsonEncode(said))
@@ -482,6 +510,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     settings
       ..setShareOf(uid, null)
       ..setShareAskedOf(uid, false)
+      ..setShareNoOf(uid, 0, 0)
       ..setReaderOf(uid, null)
       ..setPublishOf(uid, null)
       ..setPublishSentOf(uid, null)

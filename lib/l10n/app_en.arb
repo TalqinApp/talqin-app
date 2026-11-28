@@ -704,6 +704,8 @@
   "shareAskWhat": "Only the sound of your recitation is sent, nothing else from your phone, with your account, or without your name if you are not signed in.",
   "shareAskNot": "We never sell them or give them to anyone, and they are only published if you allow it yourself in the settings.",
   "shareAskStop": "You can stop at any time, and delete what you sent, under Privacy in the settings.",
+  "shareAskAgainTitle": "Will you help us improve Talqin?",
+  "shareAskLater": "Not now",
   "shareAskOk": "OK, I agree",
   "shareAskNo": "No, thanks",
   "shareAskThanks": "Thank you, may God reward you!",

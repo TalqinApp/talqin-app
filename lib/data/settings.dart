@@ -181,6 +181,14 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Their "no thanks" answers to that question so far, and when the last one was (ms; 0: never): reminded later.
+  int shareNoOf(String uid) => _p.getInt('shareNo:$uid') ?? 0;
+  int shareNoAtOf(String uid) => _p.getInt('shareNoAt:$uid') ?? 0;
+  void setShareNoOf(String uid, int n, int at) {
+    n == 0 ? _p.remove('shareNo:$uid') : _p.setInt('shareNo:$uid', n);
+    at == 0 ? _p.remove('shareNoAt:$uid') : _p.setInt('shareNoAt:$uid', at);
+  }
+
   /// Their choice to have their shared recitations published in an open dataset (recordings.dart), by their uid
   /// ('guest' when not signed in): null until asked (not published); and the choice the server last took.
   bool? publishOf(String uid) => _p.getBool('publish:$uid');

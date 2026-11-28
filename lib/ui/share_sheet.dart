@@ -1,8 +1,9 @@
-// Sharing recitations to train Talqin (recordings.dart): asked once over the dashboard, with what is sent, where, and
-// why, before anything is kept (Google Play's User Data policy: told in the app as it is used, not only in the terms,
-// and a tap to agree, with a way to say no). OK is the big button; then, optionally, what they say about themselves.
-// The settings turn it on or off later (and ask for what was shared to be deleted). A reader who turned it off keeps
-// their choice.
+// Sharing recitations to train Talqin (recordings.dart): asked over the dashboard, with what is sent, where, and why,
+// before anything is kept (Google Play's User Data policy: told in the app as it is used, not only in the terms, and a
+// tap to agree, with a way to say no). OK is the big button; then, optionally, what they say about themselves. After a
+// "no thanks", reminded twice at most (a day later, then three days after: Recordings.remindAfter), the first reminder
+// with "don't ask me again". The settings turn it on or off later (and ask for what was shared to be deleted); a reader
+// who turned it off there is never asked.
 import 'package:flutter/material.dart';
 
 import '../data/countries.dart';
@@ -153,21 +154,41 @@ class _CountryPickerState extends State<_CountryPicker> {
   }
 }
 
-/// Around the dashboard: the question about sharing, once, for the reader (or the guest) who never answered it, once
-/// the choices kept with their account were read (another install's answer comes first). Closed without an answer
-/// (back, a tap beside it): nothing shared, asked again the next time the app opens.
+/// Around the dashboard: the question about sharing, for the reader (or the guest) who never answered it, or said no
+/// thanks long enough ago (Recordings.asks), once the choices kept with their account were read (another install's
+/// answer comes first). Looked at when the dashboard shows and when the app comes back to the front (a phone keeps it
+/// in memory for days), shown at most once in 12 hours. Closed without an answer (back, a tap beside it): nothing
+/// shared, asked again later.
 class ShareAsk extends StatefulWidget {
   final Widget child;
   const ShareAsk({super.key, required this.child});
+
+  /// Tests: asked again in this same run of the app.
+  @visibleForTesting
+  static void debugAskAgain() => _ShareAskState._shownAt = null;
 
   @override
   State<ShareAsk> createState() => _ShareAskState();
 }
 
-class _ShareAskState extends State<ShareAsk> {
-  static bool _shown = false; // this time the app opened
+class _ShareAskState extends State<ShareAsk> with WidgetsBindingObserver {
+  static DateTime? _shownAt; // the last time it was shown, while the app stays in memory
+  static const _gap = Duration(hours: 12);
   Services? _s;
   bool _waiting = false;
+
+  bool get _shownLately => _shownAt != null && DateTime.now().difference(_shownAt!) < _gap;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _later(); // back to the front: as if opened again
+  }
 
   @override
   void didChangeDependencies() {
@@ -188,20 +209,22 @@ class _ShareAskState extends State<ShareAsk> {
 
   Future<void> _check() async {
     final s = _s;
-    if (_shown || _waiting || !mounted || s == null || s.account.busy) return;
+    if (_shownLately || _waiting || !mounted || s == null || s.account.busy) return;
     _waiting = true;
     try {
       await s.recordings.untilKnown(const Duration(seconds: 8));
     } finally {
       _waiting = false;
     }
-    if (_shown || !mounted || !s.recordings.asks || ModalRoute.of(context)?.isCurrent == false) return;
-    _shown = true;
-    await showSheet<void>(context, builder: (_) => const _AskSheet());
+    if (_shownLately || !mounted || !s.recordings.asks || ModalRoute.of(context)?.isCurrent == false) return;
+    _shownAt = DateTime.now();
+    final r = s.recordings;
+    await showSheet<void>(context, builder: (_) => _AskSheet(reminder: r.reminding, last: r.lastReminder));
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _s?.account.removeListener(_later);
     _s?.recordings.removeListener(_later);
     super.dispose();
@@ -211,10 +234,11 @@ class _ShareAskState extends State<ShareAsk> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// What is sent, where and why, what is not done with it, and how to stop; OK (big) or no thanks. After OK: thanks,
-/// and what they may say about themselves (optional).
+/// What is sent, where and why, what is not done with it, and how to stop; OK (big) or no thanks. A [reminder] (not
+/// the [last]): not now, or don't ask me again. After OK: thanks, and what they may say about themselves (optional).
 class _AskSheet extends StatefulWidget {
-  const _AskSheet();
+  final bool reminder, last;
+  const _AskSheet({required this.reminder, required this.last});
 
   @override
   State<_AskSheet> createState() => _AskSheetState();
@@ -223,12 +247,16 @@ class _AskSheet extends StatefulWidget {
 class _AskSheetState extends State<_AskSheet> {
   bool _agreed = false;
 
-  Future<void> _answer(bool yes) async {
+  Future<void> _agree() async {
+    await context.talqin.recordings.setSharing(true);
+    if (mounted) setState(() => _agreed = true);
+  }
+
+  /// No thanks (or not now): reminded later; [never]: don't ask me again (as off in the settings).
+  Future<void> _decline({bool never = false}) async {
     final r = context.talqin.recordings;
-    await r.setSharing(yes);
-    if (!mounted) return;
-    if (yes) return setState(() => _agreed = true);
-    Navigator.pop(context);
+    never ? await r.setSharing(false) : await r.notNow();
+    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -255,7 +283,7 @@ class _AskSheetState extends State<_AskSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          Text(_agreed ? t.shareAskThanks : t.shareAskTitle,
+          Text(_agreed ? t.shareAskThanks : (widget.reminder ? t.shareAskAgainTitle : t.shareAskTitle),
               textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text)),
           const SizedBox(height: 8),
           if (!_agreed) ...[
@@ -271,13 +299,32 @@ class _AskSheetState extends State<_AskSheet> {
                 ]),
               ),
             const SizedBox(height: 22),
-            SizedBox(height: 52, child: FilledButton(onPressed: () => _answer(true), child: Text(t.shareAskOk))),
+            SizedBox(height: 52, child: FilledButton(onPressed: _agree, child: Text(t.shareAskOk))),
             const SizedBox(height: 4),
-            TextButton(
-              onPressed: () => _answer(false),
-              style: TextButton.styleFrom(foregroundColor: c.soft),
-              child: Text(t.shareAskNo),
-            ),
+            // the first question, or the last reminder: no thanks; a reminder before it: not now, or never again
+            if (!widget.reminder || widget.last)
+              TextButton(
+                onPressed: _decline,
+                style: TextButton.styleFrom(foregroundColor: c.soft),
+                child: Text(t.shareAskNo),
+              )
+            else
+              Row(children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: _decline,
+                    style: TextButton.styleFrom(foregroundColor: c.soft),
+                    child: Text(t.shareAskLater),
+                  ),
+                ),
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => _decline(never: true),
+                    style: TextButton.styleFrom(foregroundColor: c.soft),
+                    child: Text(t.shareNoMore, textAlign: TextAlign.center),
+                  ),
+                ),
+              ]),
           ] else ...[
             Text(t.shareAskAbout, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
             const SizedBox(height: 6),

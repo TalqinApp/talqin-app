@@ -2497,6 +2497,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can stop at any time, and delete what you sent, under Privacy in the settings.';
 
   @override
+  String get shareAskAgainTitle => 'Will you help us improve Talqin?';
+
+  @override
+  String get shareAskLater => 'Not now';
+
+  @override
   String get shareAskOk => 'OK, I agree';
 
   @override

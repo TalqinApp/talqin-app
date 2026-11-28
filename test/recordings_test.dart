@@ -137,6 +137,32 @@ void main() {
       expect(r.waiting, 1);
     });
 
+    test('a "no thanks" is asked again a day later, then three days after, then never; "don\'t ask me again" stops it',
+        () async {
+      final uid = account.uid!;
+      int ago(Duration d) => DateTime.now().subtract(d).millisecondsSinceEpoch;
+      r.accountRead(uid);
+      expect((r.asks, r.reminding), (true, false)); // never asked
+      await r.notNow();
+      expect((r.on, r.asks, r.reminding, r.lastReminder), (false, false, true, false)); // not again at once
+      settings.setShareNoOf(uid, 1, ago(const Duration(hours: 25)));
+      expect(r.asks, isTrue); // the first reminder
+      await r.notNow();
+      expect((r.asks, r.lastReminder), (false, true));
+      settings.setShareNoOf(uid, 2, ago(const Duration(days: 2)));
+      expect(r.asks, isFalse); // not yet: three days
+      settings.setShareNoOf(uid, 2, ago(const Duration(days: 3, hours: 1)));
+      expect(r.asks, isTrue); // the last one
+      await r.notNow();
+      settings.setShareNoOf(uid, 3, ago(const Duration(days: 60)));
+      expect(r.asks, isFalse); // never again
+      // "don't ask me again" at the first reminder (as off in the settings): never asked
+      settings.setShareNoOf(uid, 1, ago(const Duration(days: 2)));
+      expect(r.asks, isTrue);
+      await r.setSharing(false);
+      expect(r.asks, isFalse);
+    });
+
     test('a "not now" may be asked again, sharing turned off by the reader never', () async {
       await r.setSharing(false, notNow: true);
       expect((r.sharing, settings.shareOffOf(account.uid!)), (false, false));

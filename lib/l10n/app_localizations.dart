@@ -4136,6 +4136,18 @@ abstract class AppLocalizations {
   /// **'يمكنك إيقافها متى شئت، وحذف ما أرسلته، من قسم الخصوصية في الإعدادات.'**
   String get shareAskStop;
 
+  /// No description provided for @shareAskAgainTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تساعدنا في تحسين تلقين؟'**
+  String get shareAskAgainTitle;
+
+  /// No description provided for @shareAskLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get shareAskLater;
+
   /// No description provided for @shareAskOk.
   ///
   /// In ar, this message translates to:
