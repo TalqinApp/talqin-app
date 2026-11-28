@@ -1078,10 +1078,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get badgeFirstSurahWhy => 'حفظت سورة كاملة';
 
   @override
-  String get badgeJuzAmma => 'جزء عمّ';
+  String get badgeAyahs100 => 'مئة آية';
 
   @override
-  String get badgeJuzAmmaWhy => 'حفظت جزء عمّ كله';
+  String get badgeAyahs100Why => 'حفظت مئة آية في دروسك';
 
   @override
   String get badgeReviewer => 'مراجِع';

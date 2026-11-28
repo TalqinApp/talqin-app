@@ -376,7 +376,7 @@ int pointsFor(int level) => 50 * level * (level - 1);
 
 /// The badges, in the order shown.
 const badgeIds = [
-  'first_lesson', 'ten_lessons', 'first_surah', 'juz_amma', 'reviewer', 'challenge', //
+  'first_lesson', 'ten_lessons', 'first_surah', 'ayahs_100', 'reviewer', 'challenge', //
   'streak_7', 'streak_30', 'pages_100', 'khatma',
 ];
 
@@ -705,7 +705,8 @@ class Plans extends ChangeNotifier {
       if (lessons >= 1) 'first_lesson',
       if (lessons >= 10) 'ten_lessons',
       if (learned.keys.any(whole)) 'first_surah',
-      if ([for (var s = 78; s <= 114; s++) s].every(whole)) 'juz_amma',
+      // a hundred ayahs learned in the lessons (what the reader knew before the app is no matter)
+      if (learned.values.fold(0, (n, a) => n + a.length) >= 100) 'ayahs_100',
       if (_reviews >= 10) 'reviewer',
       if (_plans.any((p) => p.deadline != null && p.finished && p.done.values.every((d) => d.$1.compareTo(p.deadline!) <= 0)))
         'challenge',

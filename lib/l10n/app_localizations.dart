@@ -1766,17 +1766,17 @@ abstract class AppLocalizations {
   /// **'حفظت سورة كاملة'**
   String get badgeFirstSurahWhy;
 
-  /// No description provided for @badgeJuzAmma.
+  /// No description provided for @badgeAyahs100.
   ///
   /// In ar, this message translates to:
-  /// **'جزء عمّ'**
-  String get badgeJuzAmma;
+  /// **'مئة آية'**
+  String get badgeAyahs100;
 
-  /// No description provided for @badgeJuzAmmaWhy.
+  /// No description provided for @badgeAyahs100Why.
   ///
   /// In ar, this message translates to:
-  /// **'حفظت جزء عمّ كله'**
-  String get badgeJuzAmmaWhy;
+  /// **'حفظت مئة آية في دروسك'**
+  String get badgeAyahs100Why;
 
   /// No description provided for @badgeReviewer.
   ///

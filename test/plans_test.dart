@@ -219,6 +219,22 @@ void main() {
     expect(p.reviews[0], (0, '2026-11-14', 0)); // forgotten: tomorrow, from the start
   });
 
+  test('a hundred ayahs learned in the lessons: its badge (whatever the reader knew before)', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final day = DateTime(2026, 11, 6);
+    final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 110)], perDay: 10, reciter: 'r', now: day))!;
+    final earned = <String>[];
+    for (final l in p.lessons.take(9)) {
+      earned.addAll(await plans.learned(p, l, 3, index: index, now: day)); // 90 ayahs
+    }
+    expect(earned, isNot(contains('ayahs_100')));
+    expect(await plans.learned(p, p.lessons[9], 3, index: index, now: day), contains('ayahs_100')); // 100
+  });
+
   test('at most so many reviews a day: the weakest first; the rest the next days', () async {
     final dir = Directory.systemTemp.createTempSync('talqin_plans');
     addTearDown(() => dir.deleteSync(recursive: true));
