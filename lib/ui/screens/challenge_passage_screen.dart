@@ -1,0 +1,571 @@
+// A passage recited from memory (challenges.dart's Passage): «اختبر حفظك» (a stretch picked, its words hidden as the
+// level says: easy each ayah's first and last word shown, medium its first, hard none), «اعرض ثم أخفِ» (a few ayahs of
+// what the reader memorizes shown for some seconds, then hidden), and a weak spot practised. In the Mushaf being read:
+// its page images page by page (the page look the reader chose), or the text in runs of ayahs that fit the screen; it
+// turns as the reader goes on. The words show as they are heard; a hidden word held shows (it counts against the
+// score); words the tracker heard left out are red until recited. Silence pauses the microphone, never the game: a tap
+// goes on from where the reader stopped (an ayah left out first). Done: the stars, the ayahs that needed help (kept as
+// weak spots), the badges.
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict;
+
+import '../../data/challenges.dart';
+import '../../data/library.dart';
+import '../../data/settings.dart' show Mode;
+import '../../l10n/app_localizations.dart';
+import '../../recite/haptics.dart';
+import '../../recite/recitation.dart';
+import '../../services.dart';
+import '../challenge_ui.dart';
+import '../errors.dart';
+import '../mushaf/mushaf_page.dart' show markerWord;
+import '../page_look.dart';
+import '../plan_ui.dart' show LockedPage;
+import '../reading_mode.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/lesson_text.dart' show WordLook;
+import '../widgets/mic_button.dart';
+
+/// Seconds of silence before the microphone pauses (the Quran page's: 25): a reader thinking is part of the game.
+const challengeQuietS = 60.0;
+
+class PassageScreen extends StatefulWidget {
+  final GameSetup setup;
+  const PassageScreen({super.key, required this.setup});
+
+  @override
+  State<PassageScreen> createState() => _PassageScreenState();
+}
+
+class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserver {
+  late final Services s = context.talqin;
+  Recitation get _r => s.recitation;
+  Passage? _p;
+  List<(int, int)> _sheets = const [];
+  final _pages = PageController();
+  int _sheet = 0;
+  bool _mine = false, _paused = false, _done = false, _started = false;
+  // «اعرض ثم أخفِ»: the passage shown for [_previewS] seconds first, then hidden
+  Timer? _timer;
+  int _left = 0, _previewS = 0;
+  bool _previewing = false;
+
+  Game get _game => widget.setup.game;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _r.addListener(_onRecitation);
+    _r.marker.addListener(_onMarker);
+    s.settings.addListener(_redraw); // the page's look
+    s.mushafs.addListener(_layout); // another Mushaf chosen
+    s.subscription.addListener(_onPlan); // the plan lost (or signed out) meanwhile: locked
+    s.account.addListener(_onPlan);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _begin());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _r.removeListener(_onRecitation);
+    _r.marker.removeListener(_onMarker);
+    s.settings.removeListener(_redraw);
+    s.subscription.removeListener(_onPlan);
+    s.account.removeListener(_onPlan);
+    s.mushafs.removeListener(_layout);
+    if (_mine && _r.status == Status.mic) _r.stop();
+    _timer?.cancel();
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _redraw() {
+    if (mounted) setState(() {});
+  }
+
+  /// The plan changed: no longer open, the microphone stops (the page shows the lock).
+  void _onPlan() {
+    if (!challengesOpen(s) && _mine && _r.status == Status.mic) _r.stop();
+    _redraw();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && _mine && _r.status == Status.mic) {
+      _paused = true; // a phone cannot listen in the background: on from here when the reader is back
+      _r.stop();
+    }
+  }
+
+  /// The passage: the stretch picked, or (a flash) a few ayahs of what the reader memorizes.
+  Future<void> _begin() async {
+    final index = s.library.index;
+    if (index == null || !challengesOpen(s)) return _redraw();
+    (int, int)? words;
+    if (_game == Game.flash) {
+      words = _flashPassage(index, MemoRange(widget.setup.spans).words(index));
+    } else {
+      words = widget.setup.spans.firstOrNull?.words(index);
+    }
+    if (words == null) return _redraw();
+    final p = Passage(index, words, _game == Game.flash ? Level.hard : widget.setup.level);
+    _p = p;
+    _layout();
+    if (_game == Game.flash) {
+      // shown for a moment: longer on easy, about a second for each word to recite there
+      final perWord = [1.0, 0.7, 0.45][widget.setup.level.index];
+      _previewS = max(5, (p.toRecite * perWord).round());
+      _left = _previewS;
+      _previewing = true;
+      _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+        if (!mounted) return t.cancel();
+        setState(() => _left--);
+        if (_left <= 0) {
+          t.cancel();
+          _endPreview();
+        }
+      });
+    }
+    _redraw();
+  }
+
+  /// A few ayahs (one to three, twelve words at least, forty-five at most) from what the reader memorizes.
+  (int, int)? _flashPassage(QuranIndex index, List<(int, int)> ranges) {
+    final ayahs = ayahsIn(index, ranges);
+    if (ayahs.isEmpty) return null;
+    final rnd = Random();
+    final from = ayahs[rnd.nextInt(ayahs.length)];
+    var to = ayahEnd(index, from);
+    for (var n = 1; n < 3 && to - from + 1 < 12; n++) {
+      final next = to + 1;
+      if (next >= index.length || !inRanges(ranges, next) || index.q.sura[next] != index.q.sura[from]) break;
+      final end = ayahEnd(index, next);
+      if (end - from + 1 > 45 || !inRanges(ranges, end)) break;
+      to = end;
+    }
+    return (from, to);
+  }
+
+  /// The preview is over: hidden, and the microphone on.
+  void _endPreview() {
+    _timer?.cancel();
+    setState(() => _previewing = false);
+    if (s.settings.haptics) buzz(Buzz.medium);
+    _mic();
+  }
+
+  /// The passage cut for the screen (the Mushaf being read decides how), on the sheet where the reader is.
+  void _layout() {
+    final p = _p, index = s.library.index;
+    if (p == null || index == null || !mounted) return;
+    final sheets = sheetsOf(index, p.words, images: readsImages(s));
+    setState(() => _sheets = sheets);
+    final at = max(p.reach, p.first);
+    final i = sheets.indexWhere((x) => at >= x.$1 && at <= x.$2);
+    if (i >= 0) _goTo(i, jump: true);
+  }
+
+  void _goTo(int i, {bool jump = false}) {
+    if (i == _sheet && !jump) return;
+    _sheet = i;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_pages.hasClients) return;
+      jump ? _pages.jumpToPage(i) : _pages.animateToPage(i, duration: const Duration(milliseconds: 380), curve: Curves.easeOut);
+    });
+  }
+
+  /// What the tracker heard: the words shown, those left out (red), the passage done.
+  void _onRecitation() {
+    final p = _p;
+    // the microphone came on after the passage was done (it was still connecting), or the plan no longer opens the
+    // challenges: it stops
+    if (_mine && _r.status == Status.mic && (_done || !challengesOpen(s))) _r.stop();
+    if (p == null || !_mine || _done) return _redraw();
+    // stopped by itself (no recitation heard for a while): a pause, on from where the reader stopped
+    if (_r.error is QuietStop && _r.status != Status.mic) _paused = true;
+    _takeAll();
+  }
+
+  /// The marker moved: how far the reader got, and the sheet turned to it. Once the recitation's news is all in (the
+  /// marker moves first, the words heard with it come right after, in the same message).
+  void _onMarker() {
+    final m = _r.marker.value;
+    if (_p == null || !_mine || _r.status != Status.mic || _done || m.current == null || m.before) return;
+    scheduleMicrotask(() {
+      if (mounted && !_done && _mine) _takeAll();
+    });
+  }
+
+  /// All the recitation tells now, taken together (the marker and the words come apart: the end reached by the
+  /// marker must not finish the passage before the words heard with it are taken): the words heard (said live, and
+  /// the phrases placed: those said while the place was looked for are there only), those left out, the marker; the
+  /// sheet turned to the reader; done.
+  void _takeAll() {
+    final p = _p!;
+    final missing = [for (final e in _r.verdicts.entries) if (e.value.v == Verdict.missing) e.key];
+    final said = heardWords(_r.said, {for (final e in _r.verdicts.entries) e.key: e.value.v != Verdict.missing});
+    final m = _r.marker.value;
+    final at = _r.status == Status.mic && m.current != null && !m.before ? markerWord(m, Mode.follow) : null;
+    final before = p.reach;
+    p.take(said, missing, at != null && at >= p.first ? at : null);
+    if (p.reach != before) _follow(at: at);
+    if (p.done) _finish();
+    _redraw();
+  }
+
+  /// The sheet where the reader is (the marker, else the furthest word heard), turned to.
+  void _follow({int? at}) {
+    final p = _p!;
+    final w = at ?? p.reach;
+    final i = _sheets.indexWhere((x) => w >= x.$1 && w <= x.$2);
+    if (i >= 0 && i != _sheet) _goTo(i);
+  }
+
+  /// The microphone: listening, a pause; paused (or started), on from where the reader stopped.
+  Future<void> _mic() async {
+    final p = _p;
+    if (p == null) return;
+    if (_r.status == Status.mic) {
+      _paused = true;
+      await _r.stop();
+      return _redraw();
+    }
+    if (_r.status != Status.idle || _previewing) return;
+    final index = s.library.index!;
+    final from = _paused || _started ? p.resumeAt : p.first;
+    _paused = false;
+    _mine = true;
+    _started = true;
+    // only the passage's words are searched (from the surah's basmala when it starts at ayah 1: a basmala said first
+    // is taken for it): the reciter is never taken elsewhere
+    final q = index.q;
+    final start = q.ayah[p.first] == 1 ? index.startWord(q.sura[p.first], 1) ?? p.first : p.first;
+    await _r.start(from, Mode.follow, within: (min(start, p.first), p.last), quietS: challengeQuietS);
+    _redraw();
+  }
+
+  /// A hidden word held: shown (it counts).
+  void _peek(int w) {
+    if (_p?.peek(w) ?? false) {
+      if (s.settings.haptics) buzz(Buzz.light);
+      _redraw();
+    }
+  }
+
+  /// Done (the end reached, nothing left out), or ended by the reader ([early]: what they got to is scored).
+  Future<void> _finish({bool early = false}) async {
+    final p = _p;
+    if (p == null || _done) return;
+    _done = true;
+    if (_r.status == Status.mic) await _r.stop();
+    if (!mounted) return;
+    if (s.settings.haptics) buzz(Buzz.heavy);
+    final t = AppLocalizations.of(context);
+    final index = s.library.index!;
+    final q = index.q;
+    // ended early: the score is the whole passage's (what was not reached was not recited), but only the ayahs it got
+    // to are weak spots (a passage left half way is not all of it forgotten)
+    final upTo = early ? max(p.reach, p.first - 1) : p.last;
+    final part = Passage(index, (p.first, max(p.first, upTo)), p.level)
+      ..heard.addAll(p.heard)
+      ..peeked.addAll(p.peeked)
+      ..skipped.addAll(p.skipped)
+      ..reach = p.reach;
+    final score = p.score;
+    final weak = early && upTo < p.first ? <int>[] : part.weakAyahs();
+    final ayahs = {for (var w = part.first; w <= part.last; w++) if (q.ayah[w] != 0) ayahFirst(index, w)};
+    final fixed = [for (final a in ayahs) if (!weak.contains(a)) (q.sura[a], q.ayah[a])];
+    final span = widget.setup.spans.firstOrNull;
+    final badges = s.challenges.played(_game, score,
+        weak: [for (final a in weak) (q.sura[a], q.ayah[a])],
+        fixed: fixed,
+        hardWords: p.level == Level.hard && _game == Game.hidden && !early ? p.toRecite : null,
+        juz: span?.kind == SpanKind.juz);
+    if (!mounted) return;
+    final again = await showChallengeResult(context,
+        game: _game,
+        score: score,
+        details: [t.chPassageDetails(p.unaided, p.toRecite), if (p.peeked.isNotEmpty) t.chPeeks(p.peeked.length)].join(' · '),
+        weak: weak,
+        badges: badges);
+    if (!mounted) return;
+    if (again) {
+      context.pushReplacement(widget.setup.address);
+    } else {
+      context.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final p = _p;
+    final look = gameLook(t, _game);
+    final reciting = _mine && _r.busy;
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(look.name),
+            if (p != null)
+              Text(_passageName(context, p),
+                  style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400), overflow: TextOverflow.ellipsis),
+          ]),
+          actions: [
+            if (!reciting && p != null) ...[
+              IconButton(
+                  tooltip: t.pageLook, onPressed: () => showPageLook(context, images: readsImages(s)), icon: const Icon(Icons.palette_outlined)),
+              IconButton(
+                tooltip: t.readingMode,
+                onPressed: () => showReadingMode(context,
+                    turning: false,
+                    chosen: s.mushafs.chosen,
+                    onMushaf: (kind) => s.settings.mushaf = kind.name).then((_) => _layout()),
+                icon: const Icon(Icons.menu_book_rounded),
+              ),
+            ],
+            const HomeButton(),
+          ],
+        ),
+        body: !challengesOpen(s)
+            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
+            : p == null
+                ? (s.library.index == null
+                    ? const Center(child: LoadingDot(size: 12))
+                    : Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoPassage, textAlign: TextAlign.center))))
+                : Column(children: [
+                    _Progress(p: p, sheet: _sheet, sheets: _sheets.length, previewing: _previewing, left: _left, total: _previewS),
+                    Expanded(
+                      child: TextPageArea(
+                        text: !readsImages(s),
+                        child: PageView.builder(
+                          controller: _pages,
+                          itemCount: _sheets.length,
+                          onPageChanged: (i) => _sheet = i,
+                          itemBuilder: (context, i) => _Sheet(
+                            words: _sheets[i],
+                            p: p,
+                            done: _done,
+                            previewing: _previewing,
+                            marker: reciting,
+                            onPeek: _previewing || _done ? null : _peek,
+                          ),
+                        ),
+                      ),
+                    ),
+                    _Dock(
+                      r: _r,
+                      mine: _mine,
+                      paused: _paused,
+                      previewing: _previewing,
+                      started: _started,
+                      skipped: p.skipped.isNotEmpty || (p.reach >= p.last && p.gaps().isNotEmpty),
+                      onMic: _mic,
+                      onFinish: () => _finish(early: true),
+                      onShowNow: _endPreview,
+                    ),
+                  ]),
+      ),
+    );
+  }
+
+  String _passageName(BuildContext context, Passage p) {
+    final t = AppLocalizations.of(context);
+    final q = p.index.q;
+    final a = p.first, b = p.last;
+    final sa = q.sura[a], sb = q.sura[b];
+    final aa = max(1, q.ayah[a]), ab = q.ayah[b];
+    if (sa == sb) return aa == ab ? '${context.surahName(sa)} $aa' : t.chAyahsIn(context.surahName(sa), aa, ab);
+    return t.chAyahsSpan(context.surahName(sa), aa, context.surahName(sb), ab);
+  }
+}
+
+/// Over the words: how far, the sheet, the peeks; a flash's countdown.
+class _Progress extends StatelessWidget {
+  final Passage p;
+  final int sheet, sheets, left, total;
+  final bool previewing;
+  const _Progress(
+      {required this.p, required this.sheet, required this.sheets, required this.previewing, required this.left, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    if (previewing) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: Column(children: [
+          Text(t.chMemorizeNow(left), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primaryText)),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(value: total == 0 ? 0 : left / total, minHeight: 6),
+          ),
+        ]),
+      );
+    }
+    final done = p.unaided + p.peeked.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+      child: Column(children: [
+        Row(children: [
+          Expanded(
+            child: Text(t.chWordsDone(min(done, p.toRecite), p.toRecite),
+                style: TextStyle(fontSize: 12.5, color: c.soft)),
+          ),
+          if (p.peeked.isNotEmpty) ...[
+            Icon(Icons.visibility_rounded, size: 15, color: c.unsureText),
+            const SizedBox(width: 3),
+            Text('${p.peeked.length}', style: TextStyle(fontSize: 12.5, color: c.unsureText)),
+            const SizedBox(width: 10),
+          ],
+          if (sheets > 1) Text(t.chSheetOf(sheet + 1, sheets), style: TextStyle(fontSize: 12.5, color: c.soft)),
+        ]),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(value: p.toRecite == 0 ? 1 : min(done, p.toRecite) / p.toRecite, minHeight: 5),
+        ),
+      ]),
+    );
+  }
+}
+
+/// One sheet of the passage: its words as they are now (hidden, cues, heard, peeked, left out), the marker on them.
+class _Sheet extends StatelessWidget {
+  final (int, int) words;
+  final Passage p;
+  final bool done, previewing, marker;
+  final void Function(int w)? onPeek;
+  const _Sheet(
+      {required this.words, required this.p, required this.done, required this.previewing, required this.marker, this.onPeek});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = context.talqin.recitation;
+    WordLook look(int w) {
+      if (previewing || p.cues.contains(w)) return WordLook.plain;
+      if (p.skipped.contains(w)) return WordLook.skipped;
+      if (p.peeked.contains(w)) return WordLook.peeked;
+      if (p.heard.contains(w)) return WordLook.heard;
+      return done ? WordLook.peeked : WordLook.hidden; // the end: what was never heard shown, as an answer
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 6, bottom: 24),
+      child: ValueListenableBuilder<Marker>(
+        valueListenable: r.marker,
+        builder: (context, m, _) {
+          final at = marker ? markerWord(m, Mode.follow) : null;
+          return ChallengeWords(
+            words: words,
+            look: look,
+            marker: at != null && at >= words.$1 && at <= words.$2 ? at : null,
+            guess: m.next != null,
+            onPeek: onPeek,
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The microphone (a pause while listening: on from where the reader stopped), Finish, and what to do now.
+class _Dock extends StatelessWidget {
+  final Recitation r;
+  final bool mine, paused, previewing, started, skipped;
+  final VoidCallback onMic, onFinish, onShowNow;
+  const _Dock(
+      {required this.r,
+      required this.mine,
+      required this.paused,
+      required this.previewing,
+      required this.started,
+      required this.skipped,
+      required this.onMic,
+      required this.onFinish,
+      required this.onShowNow});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final listening = mine && r.status == Status.mic;
+    final mic = !mine
+        ? MicState.idle
+        : switch (r.status) {
+            Status.idle => MicState.idle,
+            Status.connecting => MicState.connecting,
+            Status.mic => MicState.listening,
+            Status.finishing => MicState.finishing,
+          };
+    final String hint;
+    if (previewing) {
+      hint = t.chPreviewHint;
+    } else if (mine && r.error is QuietStop && r.status == Status.idle) {
+      hint = t.chQuietPaused;
+    } else if (skipped) {
+      hint = t.chSkippedHint;
+    } else if (listening) {
+      hint = t.chReciteHint;
+    } else if (paused) {
+      hint = t.chPausedHint;
+    } else {
+      hint = t.chStartHint;
+    }
+    return Container(
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.paddingOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (mine && r.error != null && r.error is! QuietStop) ...[
+          Note(kind: NoteKind.danger, child: Text(errorText(context, r.error!, Mode.follow))),
+          const SizedBox(height: 8),
+        ],
+        Text(hint, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.5)),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: previewing
+                  ? TextButton(onPressed: onShowNow, child: Text(t.chReady))
+                  : started
+                      ? TextButton.icon(
+                          onPressed: onFinish, // listening too: the microphone stops first
+                          icon: const Icon(Icons.flag_rounded, size: 19),
+                          label: Text(t.chFinish))
+                      : const SizedBox.shrink(),
+            ),
+          ),
+          VoiceRings(
+            voice: r.voice,
+            on: listening,
+            size: 64,
+            child: MicButton(
+              state: mic,
+              size: 64,
+              halo: 1.3,
+              pause: true,
+              tooltip: listening ? t.chPause : t.startReciting,
+              onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
+            ),
+          ),
+          const Expanded(child: SizedBox()),
+        ]),
+      ]),
+    );
+  }
+}

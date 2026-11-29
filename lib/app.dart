@@ -22,6 +22,11 @@ import 'ui/screens/find_screen.dart';
 import 'ui/screens/gift_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/licenses_screen.dart';
+import 'data/challenges.dart' show Game;
+import 'ui/challenge_ui.dart' show GameSetup;
+import 'ui/screens/challenge_passage_screen.dart';
+import 'ui/screens/challenge_round_screen.dart';
+import 'ui/screens/challenges_screen.dart';
 import 'ui/screens/mistakes_screen.dart';
 import 'ui/screens/mutashabihat_screen.dart';
 import 'ui/screens/lesson_screen.dart';
@@ -148,6 +153,28 @@ final router = GoRouter(
         GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
         GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
+        // تحدّيات الحفظ: the games' page, and a game played (?g=game&l=level&n=questions&r=stretches; the screen kept on)
+        GoRoute(
+          path: 'challenges',
+          pageBuilder: (_, s) => _page(s, const ChallengesScreen()),
+          routes: [
+            GoRoute(
+              path: 'play',
+              pageBuilder: (_, s) {
+                final setup = GameSetup.parse(s.uri.queryParameters);
+                final key = ValueKey(s.uri.toString());
+                final Widget screen = setup == null
+                    ? const ChallengesScreen()
+                    : switch (setup.game) {
+                        Game.hidden || Game.flash => PassageScreen(key: key, setup: setup),
+                        Game.whereIs => WhereScreen(key: key, setup: setup),
+                        _ => RoundScreen(key: key, setup: setup),
+                      };
+                return _page(s, ScreenOn(child: screen));
+              },
+            ),
+          ],
+        ),
         // the ayahs that look alike: a surah's, or one ayah's (?sura=&ayah=, held on the Quran page)
         GoRoute(
             path: 'mutashabihat',

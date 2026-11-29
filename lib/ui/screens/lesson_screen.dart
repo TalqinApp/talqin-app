@@ -574,7 +574,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   }
                   return LessonText(
                     index: index,
-                    lesson: l,
+                    words: _words,
                     look: look,
                     marker: marker,
                     guess: guess,

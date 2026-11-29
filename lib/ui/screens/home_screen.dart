@@ -15,6 +15,7 @@ import '../widgets/contact_button.dart';
 import '../share_sheet.dart';
 import '../update_sheet.dart';
 import '../theme.dart';
+import '../challenge_ui.dart' show ChallengesCard;
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
@@ -116,6 +117,9 @@ class _Home extends StatelessWidget {
           FadeIn(delay: d(), child: const _Pair(PlanCard(), MistakesCard())),
           const SizedBox(height: 12),
           FadeIn(delay: d(), child: const _Pair(WirdCard(), StatsSummary())),
+          const SizedBox(height: 12),
+          // تحدّيات الحفظ: today's challenge and its streak (from Basic: locked for the others)
+          FadeIn(delay: d(), child: const ChallengesCard()),
           const SizedBox(height: 12),
           // the ayahs that look alike (mutashabihat_screen.dart): for everyone
           FadeIn(

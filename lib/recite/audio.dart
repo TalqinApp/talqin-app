@@ -93,7 +93,12 @@ class Mic {
     _fake = null;
     await _sub?.cancel();
     _sub = null;
-    if (fakeMic.isEmpty && _recorder != null && await _rec.isRecording()) await _rec.stop();
+    // a recorder that never came up (no microphone, its plugin missing): nothing to stop, never an error here
+    try {
+      if (fakeMic.isEmpty && _recorder != null && await _rec.isRecording()) await _rec.stop();
+    } on Object catch (e) {
+      debugPrint('mic: not stopped ($e)');
+    }
   }
 
   Future<void> dispose() async {

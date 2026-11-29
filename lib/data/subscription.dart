@@ -23,6 +23,7 @@ abstract final class Feature {
   static const voiceSession = 'voice_session'; // the reader's own voice for a tapped word, this recitation
   static const voiceHistory = 'voice_history'; // ...and the saved mistakes of past ones
   static const mistakeStats = 'mistake_stats';
+  static const challenges = 'challenges'; // تحدّيات الحفظ, the memorization games (from Basic)
 }
 
 /// A plan on offer (GET /v1/plans).

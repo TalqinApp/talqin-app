@@ -14,6 +14,7 @@ import '../platform/store.dart';
 import 'account.dart';
 import 'activity.dart';
 import 'bookmarks.dart';
+import 'challenges.dart';
 import 'api.dart';
 import 'plans.dart';
 import 'wird.dart';
@@ -111,6 +112,7 @@ class Sync {
   final Wird wird;
   final Bookmarks? bookmarks; // copied too, when given (the tests of the other documents go without)
   final ReaderChoices? reader; // ...and the reader's choices about their recitations
+  final Challenges? challenges; // ...and their challenges (records, weak spots, badges, streak)
   final SyncServer server;
   final Directory? dir; // the tests' folder (else the app's own)
   late final Store _store = dir != null ? Store.at(dir!) : Store.app('sync');
@@ -131,7 +133,7 @@ class Sync {
   DateTime? lastDone; // the last time all was copied
 
   Sync({required this.account, required this.activity, required this.plans, required this.wird, required this.server,
-      this.bookmarks, this.reader, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true,
+      this.bookmarks, this.reader, this.challenges, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true,
       bool Function(String)? allowed})
       : allowed = allowed ?? _everything {
     account.addListener(_follow);
@@ -140,6 +142,7 @@ class Sync {
     wird.addListener(_changed);
     bookmarks?.addListener(_changed);
     reader?.changed.addListener(_changed);
+    challenges?.addListener(_changed);
     _follow();
   }
 
@@ -241,6 +244,12 @@ class Sync {
       if (marks != null) {
         await _doc(token, 'bookmarks', marks.toDoc, (server, mine) => mergeBookmarkDocs(mine, server), marks.applyDoc,
             empty: (d) => (d['marks'] as List).isEmpty && (d['deleted'] as Map).isEmpty);
+      }
+      final games = challenges;
+      if (games != null) {
+        await _part('challenges', () => _doc(token, 'challenges', games.toDoc,
+            (server, mine) => mergeChallengeDocs(mine, server), (d) async => games.applyDoc(d),
+            empty: (d) => (d['updated'] as int? ?? 0) == 0));
       }
       lastDone = DateTime.now();
     } on Object catch (e) {
@@ -361,6 +370,7 @@ class Sync {
     activity.removeListener(_changed);
     plans.removeListener(_changed);
     wird.removeListener(_changed);
+    challenges?.removeListener(_changed);
   }
 }
 

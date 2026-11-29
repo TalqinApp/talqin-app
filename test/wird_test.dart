@@ -86,7 +86,7 @@ void main() {
     expect(reminders.times, isNull); // no reminder asked for
     wird.remindAt = 20 * 60;
     expect(reminders.times, isNotEmpty);
-    expect(reminders.body, 'حان وقت وردك: 10 دقائق. تابع من حيث توقفت.');
+    expect(reminders.body, 'تذكير بوردك: 10 دقائق. أكمل تلاوتك.'); // the text as worded on 2026-11-28
 
     account.debugProfile = null; // signed out: no wird, no reminders
     expect(wird.goal, isNull);

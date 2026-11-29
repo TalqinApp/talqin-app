@@ -31,6 +31,9 @@ class Mutashabihat {
 
   /// How many groups start in each surah (none: not there).
   Future<Map<int, int>> counts() async => {for (final e in (await _all).bySurah.entries) e.key: e.value.length};
+
+  /// Every group, in the Mushaf's order (the challenges pick from those in the reader's range).
+  Future<List<MutGroup>> all() async => [for (final g in (await _all).bySurah.values) ...g];
 }
 
 class _Data {

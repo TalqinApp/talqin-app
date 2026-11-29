@@ -1,0 +1,481 @@
+// تحدّيات الحفظ in odd situations, the whole app running (its routes, sheets, screens, recitation): locked and
+// unlocked, nothing memorized yet, a passage left and come back to (the app in the background, silence, a pause),
+// the plan lost or the reader signed out mid-game, a juz turning its pages, the phone on its side, a round with
+// hints, answers shown, gone past, moving on by itself and left while it would, today's challenge (once a day, the
+// streak), the tap quiz, a flash, a range too small, and a weak spot practised away. The recitation is played as the
+// screen tests do (no microphone: its messages taken as the phone's own).
+//   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/challenges_flow_test.dart
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:talqin/app.dart';
+import 'package:talqin/data/api.dart';
+import 'package:talqin/data/challenges.dart';
+import 'package:talqin/data/library.dart';
+import 'package:talqin/data/settings.dart';
+import 'package:talqin/l10n/app_localizations.dart';
+import 'package:talqin/recite/ear.dart';
+import 'package:talqin/recite/recitation.dart';
+import 'package:talqin/services.dart';
+import 'package:talqin/ui/challenge_ui.dart';
+import 'package:talqin/ui/plan_ui.dart' show LockedPage;
+import 'package:talqin/ui/screens/challenge_passage_screen.dart';
+import 'package:talqin/ui/screens/challenge_round_screen.dart';
+import 'package:talqin/ui/screens/challenges_screen.dart';
+import 'package:talqin/ui/widgets/mic_button.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+
+final data = Platform.environment['TALQIN_TEST_DATA'];
+
+void main() {
+  late Services s;
+  late QuranIndex index;
+  late AppLocalizations t;
+  const basic = {
+    'plan': 'basic',
+    'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'challenges'],
+    'checking_now': true,
+  };
+
+  Future<void> start(WidgetTester tester, {bool signedIn = true, bool open = true}) async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
+      'setupDone': true, 'aiNoteHidden': true, 'launchSeen': true, 'locale': 'ar',
+      // the question about sharing recitations: answered (nothing over the dashboard)
+      'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
+    });
+    final dir = Directory.systemTemp.createTempSync('talqin_challenges');
+    for (final f in ['info.json', 'quran.json', 'sounds.json']) {
+      if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
+    }
+    await tester.runAsync(() async {
+      final settings = await Settings.load();
+      final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
+      final ear = Ear();
+      s = Services(settings, library, ear, Recitation(settings, library, ear), dataDir: Directory('${dir.path}/data'), sync: false);
+      await library.open();
+    });
+    index = s.library.index!;
+    if (signedIn) s.account.debugProfile = ('Reader', 'r@example.com');
+    s.subscription.apply(open ? basic : {'plan': 'free', 'features': ['wird'], 'checking_now': true});
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(TalqinApp(services: s, loader: false));
+    await tester.pump(const Duration(seconds: 1));
+    t = AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+  }
+
+  Future<void> settle(WidgetTester tester, [int frames = 10]) async {
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> go(WidgetTester tester, String to) async {
+    router.go(to);
+    await settle(tester, 12);
+  }
+
+  /// The microphone tapped (none in the tests: its failure settled), then the recitation as if listening.
+  Future<void> micOn(WidgetTester tester) async {
+    await tester.tap(find.byType(MicButton));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 300));
+    s.recitation.dismissError();
+    s.recitation.debugState(Status.mic, Tracking.device);
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  Future<void> hear(WidgetTester tester, int a, int b) async {
+    s.recitation.debugTake(Interim(word: b, hasSaid: true, said: (a, b)), fromServer: false);
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+
+  int w(int sura, int ayah) => index.firstWord(sura, ayah)!;
+
+  /// The test's end: the app gone, its timers run out (a reminder planned, a recitation's give-up...).
+  Future<void> end(WidgetTester tester) async {
+    s.recitation.debugState(Status.idle);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 1));
+  }
+
+  group('locked', () {
+    testWidgets('signed out or Free: the page, a game and the dashboard\'s card are locked', (tester) async {
+      await start(tester, signedIn: false);
+      await go(tester, '/challenges');
+      expect(find.byType(LockedPage), findsOneWidget);
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.surah(1)]).address);
+      expect(find.byType(LockedPage), findsOneWidget);
+      expect(find.byType(MicButton), findsNothing);
+      s.account.debugProfile = ('Reader', 'r@example.com');
+      s.subscription.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true});
+      await settle(tester);
+      expect(find.byType(LockedPage), findsOneWidget);
+      await go(tester, '/');
+      expect(find.text(t.chCardHelp), findsOneWidget); // the locked card says what they are
+      // the plan bought meanwhile: open at once
+      s.subscription.apply(basic);
+      await go(tester, '/challenges');
+      expect(find.byType(LockedPage), findsNothing);
+      expect(find.text(t.chDaily), findsOneWidget);
+      await end(tester);
+    }, skip: data == null);
+  });
+
+  group('what I memorize', () {
+    testWidgets('nothing yet: a game asks for it first; added, removed, kept', (tester) async {
+      await start(tester);
+      await go(tester, '/challenges');
+      expect(find.text(t.chRangeFirst), findsOneWidget);
+      await tester.tap(find.text(t.chNextAyah));
+      await settle(tester);
+      expect(find.text(t.chRangeHelp), findsOneWidget, reason: 'the range sheet, not the game\'s');
+      // a surah added (the first one picked), then a juz; one removed; saved
+      await tester.tap(find.text(t.chAdd));
+      await settle(tester, 3);
+      await tester.tap(find.text(t.chJuz).first);
+      await settle(tester, 3);
+      await tester.tap(find.text(t.chAdd));
+      await settle(tester, 3);
+      expect(find.byType(InputChip), findsNWidgets(2));
+      await tester.tap(find.byIcon(Icons.clear).first);
+      await settle(tester, 3);
+      expect(find.byType(InputChip), findsOneWidget);
+      await tester.ensureVisible(find.text(t.save));
+      await tester.tap(find.text(t.save));
+      await settle(tester);
+      expect(s.challenges.range.spans, const [Span.juz(30)]);
+      expect(Challenges(s.settings, s.account).range.spans, const [Span.juz(30)], reason: 'kept');
+      expect(find.text(t.chRangeFirst), findsNothing);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('a game\'s sheet: a stretch that is not one (backwards) cannot start', (tester) async {
+      await start(tester);
+      s.challenges.range = const MemoRange([Span.surah(1)]);
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chHidden));
+      await settle(tester);
+      expect(find.text(t.chWhichPassage), findsOneWidget);
+      await tester.tap(find.text(t.chAyahsKind));
+      await settle(tester, 3);
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), '5');
+      await tester.enterText(fields.at(1), '2'); // Al-Fatiha 5 to Al-Fatiha 2
+      await settle(tester, 3);
+      final go2 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton));
+      await tester.ensureVisible(go2);
+      expect(tester.widget<ButtonStyleButton>(go2).onPressed, isNull);
+      await tester.enterText(fields.at(1), '7');
+      await settle(tester, 3);
+      expect(tester.widget<ButtonStyleButton>(go2).onPressed, isNotNull);
+      await tester.tap(go2);
+      await settle(tester, 12);
+      expect(find.byType(PassageScreen), findsOneWidget);
+      await end(tester);
+    }, skip: data == null);
+  });
+
+  group('a passage from memory', () {
+    testWidgets('left and come back: the app in the background, silence, a pause; the words heard kept', (tester) async {
+      await start(tester);
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.ayahs(78, 1, 78, 11)]).address);
+      final n1 = w(78, 1), a4 = w(78, 4);
+      await micOn(tester);
+      await hear(tester, n1, a4 - 1); // ayahs 1-3
+      expect(find.text(t.chReciteHint), findsOneWidget);
+      // to the background (as Android goes: inactive, hidden, paused): the microphone stops, and goes on from there
+      for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        tester.binding.handleAppLifecycleStateChanged(st);
+      }
+      await settle(tester, 3);
+      expect(s.recitation.status, Status.idle);
+      for (final st in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(st);
+      }
+      await settle(tester, 3);
+      expect(find.text(t.chPausedHint), findsOneWidget);
+      expect(find.text(t.chWordsDone(a4 - n1, a4 - n1 + 0)).evaluate().isNotEmpty ||
+          find.textContaining('${a4 - n1} ').evaluate().isNotEmpty, isTrue, reason: 'the words heard kept');
+      // on again; then silence: paused by itself, said so, nothing lost
+      await micOn(tester);
+      await hear(tester, a4, a4 + 2);
+      s.recitation.error = const QuietStop();
+      s.recitation.debugState(Status.idle);
+      await settle(tester, 3);
+      expect(find.text(t.chQuietPaused), findsOneWidget);
+      // and on to the end: done, the result (no word peeked: the best)
+      await micOn(tester);
+      await hear(tester, a4 + 3, ayahEnd(index, w(78, 11)));
+      s.recitation.debugTake(Interim(word: ayahEnd(index, w(78, 11)), hasSaid: true), fromServer: false);
+      await settle(tester, 12);
+      expect(find.text(t.chResult3), findsOneWidget);
+      expect(s.challenges.record(Game.hidden).plays, 1);
+      expect(s.challenges.record(Game.hidden).best, 100);
+      // again: the same passage, afresh
+      await tester.tap(find.text(t.chAgain));
+      await settle(tester, 12);
+      expect(find.byType(PassageScreen), findsOneWidget);
+      expect(find.text(t.chStartHint), findsOneWidget, reason: 'nothing heard yet');
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('left half way: nothing kept, the microphone off; the plan lost mid-game: locked, the microphone off',
+        (tester) async {
+      await start(tester);
+      await go(tester, '/challenges');
+      await go(tester, GameSetup(Game.hidden, Level.medium, 1, const [Span.surah(1)]).address);
+      await micOn(tester);
+      await hear(tester, w(1, 1), w(1, 3));
+      router.go('/challenges');
+      await settle(tester, 12);
+      expect(s.recitation.status, Status.idle);
+      expect(s.challenges.record(Game.hidden).plays, 0);
+      // the plan lost while playing
+      await go(tester, GameSetup(Game.hidden, Level.medium, 1, const [Span.surah(1)]).address);
+      await micOn(tester);
+      s.subscription.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true});
+      await settle(tester, 5);
+      expect(find.byType(LockedPage), findsOneWidget);
+      expect(s.recitation.status, Status.idle);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('a whole juz: its pages turn as the reader goes on; on its side; ended early, scored as a whole',
+        (tester) async {
+      await start(tester);
+      await go(tester, GameSetup(Game.hidden, Level.easy, 1, const [Span.juz(30)]).address);
+      final pages = tester.widget<PageView>(find.byType(PageView));
+      expect(pages.controller!.page, 0);
+      await micOn(tester);
+      // An-Naba recited to its end, then An-Nazi'at's start: the sheet turned to where the reader is
+      await hear(tester, w(78, 1), ayahEnd(index, w(78, 40)));
+      await hear(tester, w(79, 1), w(79, 3));
+      await settle(tester, 8);
+      expect(pages.controller!.page, greaterThan(1));
+      // on its side: still drawn (no overflow)
+      tester.view.physicalSize = const Size(2340, 1080);
+      await settle(tester, 5);
+      expect(tester.takeException(), isNull);
+      tester.view.physicalSize = const Size(1080, 2340);
+      await settle(tester, 5);
+      // ended early: a low score (most of the juz not recited), the weak spots only where it got to
+      s.recitation.debugState(Status.idle);
+      await settle(tester, 3);
+      await tester.tap(find.text(t.chFinish));
+      await settle(tester, 12);
+      expect(find.text(t.chBackToChallenges), findsOneWidget);
+      expect(s.challenges.record(Game.hidden).best, lessThan(40));
+      expect(s.challenges.weakSpots.every((x) => x.sura <= 79), isTrue);
+      expect(s.challenges.badges.containsKey('hardJuz'), isFalse);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('a flash: shown, counted down, hidden; "I\'m ready" goes at once', (tester) async {
+      await start(tester);
+      s.challenges.range = const MemoRange([Span.surah(112)]);
+      await go(tester, GameSetup(Game.flash, Level.hard, 1, const [Span.surah(112)]).address);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text(t.chPreviewHint), findsOneWidget);
+      await tester.tap(find.text(t.chReady));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // the microphone tried
+      await settle(tester, 5);
+      expect(find.text(t.chPreviewHint), findsNothing);
+      await end(tester);
+    }, skip: data == null);
+  });
+
+  group('a round', () {
+    Future<List<Question>> draw(WidgetTester tester, List<Span> spans, Game g, int n, int seed) async =>
+        (await tester.runAsync(() => questions(index, s.mutashabihat, MemoRange(spans).words(index), g, n, seed)))!;
+
+    testWidgets('a hint then right; the answer shown; gone past then right; on by itself; the result', (tester) async {
+      await start(tester);
+      final qs = await draw(tester, const [Span.juz(30)], Game.nextAyah, 4, 11);
+      await go(tester, GameSetup(Game.nextAyah, Level.medium, 4, const [Span.juz(30)], seed: 11).address);
+      // 1: a hint (its first word shown), then right: half the points
+      await tester.tap(find.text(t.chHint));
+      await settle(tester, 2);
+      await micOn(tester);
+      final t0 = qs[0].target;
+      await hear(tester, t0.$1, t0.$1 + 3 > t0.$2 ? t0.$2 : t0.$1 + 3);
+      expect(find.text(t.chRight), findsOneWidget);
+      // on by itself in a moment
+      await tester.pump(const Duration(milliseconds: 1800));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await settle(tester, 3);
+      expect(find.text(t.chRight), findsNothing, reason: 'the next question');
+      s.recitation.dismissError();
+      // 2: the answer shown
+      await tester.tap(find.text(t.chShowMe));
+      await settle(tester, 3);
+      expect(find.textContaining(t.chShownAnswer('').trim()), findsOneWidget);
+      await tester.tap(find.text(t.next));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await settle(tester, 3);
+      s.recitation.dismissError();
+      // 3: gone past it (heard two ayahs on), told; recited again: right
+      s.recitation.clear();
+      s.recitation.debugState(Status.mic, Tracking.device);
+      final t2 = qs[2].target;
+      final on = ayahEnd(index, t2.$2 + 1) + 1;
+      if (index.q.sura[on] == index.q.sura[t2.$1]) {
+        await hear(tester, on, on + 4);
+        expect(find.textContaining(t.chWentPast('').split('(').first.trim()), findsOneWidget);
+        expect(s.recitation.status, Status.idle, reason: 'the microphone stopped');
+        await micOn(tester);
+      }
+      await hear(tester, t2.$1, t2.$1 + 3 > t2.$2 ? t2.$2 : t2.$1 + 3);
+      expect(find.text(t.chRight), findsOneWidget);
+      await tester.tap(find.text(t.next));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await settle(tester, 3);
+      s.recitation.dismissError();
+      // 4: right, then the result: a hint, a shown, two right
+      s.recitation.debugState(Status.mic, Tracking.device);
+      final t3 = qs[3].target;
+      await hear(tester, t3.$1, t3.$1 + 3 > t3.$2 ? t3.$2 : t3.$1 + 3);
+      await tester.tap(find.text(t.chSeeResult));
+      await settle(tester, 12);
+      expect(find.text(t.chRoundDetails(3, 4)), findsOneWidget);
+      expect(s.challenges.record(Game.nextAyah).best, roundScore([Answered.hinted, Answered.shown, Answered.right, Answered.right]));
+      expect(s.challenges.weakSpots.map((x) => (x.sura, x.ayah)),
+          contains((index.q.sura[qs[1].target.$1], index.q.ayah[qs[1].target.$1])));
+      await tester.tap(find.text(t.chBackToChallenges));
+      await settle(tester, 12);
+      expect(find.byType(ChallengesScreen), findsOneWidget);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('left while it would go on by itself; signed out mid-round', (tester) async {
+      await start(tester);
+      final qs = await draw(tester, const [Span.juz(30)], Game.nextAyah, 3, 5);
+      await go(tester, '/challenges');
+      await go(tester, GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 5).address);
+      await micOn(tester);
+      await hear(tester, qs[0].target.$1, qs[0].target.$1 + 3);
+      expect(find.text(t.chRight), findsOneWidget);
+      router.go('/challenges'); // left before it went on
+      await settle(tester, 25);
+      expect(find.byType(RoundScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+      // signed out mid-round: locked, the microphone off
+      await go(tester, GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 5).address);
+      await micOn(tester);
+      s.account.debugProfile = null;
+      await settle(tester, 5);
+      expect(find.byType(LockedPage), findsOneWidget);
+      expect(s.recitation.status, Status.idle);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('today\'s challenge: the streak once a day, its card says so; more questions are not today\'s',
+        (tester) async {
+      await start(tester);
+      s.challenges.range = const MemoRange([Span.juz(30)]);
+      final seed = s.challenges.dailySeed(DateTime.now());
+      final qs = await draw(tester, const [Span.juz(30)], Game.daily, 5, seed);
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chDaily));
+      await settle(tester);
+      await tester.ensureVisible(find.text(t.chStart));
+      await tester.tap(find.text(t.chStart));
+      for (var i = 0; i < 30 && find.byType(RoundScreen).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await settle(tester, 12);
+      for (final (i, x) in qs.indexed) {
+        if (i == 0) {
+          await micOn(tester);
+        } else {
+          s.recitation.dismissError();
+          s.recitation.clear();
+          s.recitation.debugState(Status.mic, Tracking.device);
+        }
+        // a look-alike's own words count once placed: the answer as a placed phrase too
+        await hear(tester, x.target.$1, x.target.$2);
+        s.recitation.debugTake(
+            Piece(
+                w0: x.target.$1,
+                w1: x.target.$2,
+                t0: 0,
+                t1: 1,
+                heard: '',
+                score: 1,
+                words: [for (var k = x.target.$1; k <= x.target.$2; k++) WordVerdict(w: k, v: Verdict.ok, t0: 0, t1: 0)],
+                extras: const []),
+            fromServer: false);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text(t.chRight), findsOneWidget, reason: 'question ${i + 1} (${x.game.name})');
+        await tester.tap(find.text(i + 1 == qs.length ? t.chSeeResult : t.next));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await settle(tester, 4);
+      }
+      expect(find.text(t.chResult3), findsOneWidget);
+      expect((s.challenges.streak, s.challenges.dailyDone(DateTime.now())), (1, true));
+      // more questions: a round of the next ayah, not today's again (the streak not counted twice)
+      await tester.tap(find.text(t.chResultMore));
+      await settle(tester, 12);
+      expect(find.text(t.chNextAyah), findsOneWidget);
+      await go(tester, '/challenges');
+      expect(find.text(t.chDailyDone), findsOneWidget);
+      await go(tester, '/');
+      expect(find.textContaining(t.chDailyDoneShort), findsOneWidget);
+      expect(s.challenges.streak, 1);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('the tap quiz: a second tap does not count again; a range too small; a weak spot practised away',
+        (tester) async {
+      await start(tester);
+      await go(tester, GameSetup(Game.whereIs, Level.easy, 2, const [Span.juz(30)], seed: 3).address);
+      final choice = find.byType(OutlinedButton).first;
+      await tester.tap(choice);
+      await settle(tester, 2);
+      await tester.tap(choice, warnIfMissed: false); // a second tap
+      await settle(tester, 2);
+      await tester.tap(find.text(t.next));
+      await settle(tester, 2);
+      await tester.tap(find.byType(OutlinedButton).first);
+      await settle(tester, 2);
+      await tester.tap(find.text(t.chSeeResult));
+      await settle(tester, 12);
+      expect(s.challenges.questionsAnswered, 2);
+      await tester.tap(find.text(t.chBackToChallenges));
+      await settle(tester, 12);
+      // Al-Kawthar: no look-alikes in it, said so
+      await go(tester, GameSetup(Game.similar, Level.medium, 5, const [Span.surah(108)]).address);
+      for (var i = 0; i < 30 && find.text(t.chNoSimilar).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(t.chNoSimilar), findsOneWidget);
+      // a weak spot practised: recited unaided, it leaves the list
+      s.challenges.played(Game.nextAyah, 50, weak: [(112, 2)]);
+      await go(tester, '/challenges');
+      // the first of the weak spots (the latest): Al-Ikhlas 2
+      final practise = find.text(t.chPractise, skipOffstage: false).first;
+      await tester.ensureVisible(practise);
+      await settle(tester, 5);
+      await tester.tap(practise);
+      await settle(tester, 12);
+      expect(find.byType(PassageScreen), findsOneWidget);
+      await micOn(tester);
+      final a2 = w(112, 2);
+      await hear(tester, a2, ayahEnd(index, a2));
+      s.recitation.debugTake(Interim(word: ayahEnd(index, a2), hasSaid: true), fromServer: false);
+      await settle(tester, 12);
+      expect(s.challenges.weakSpots.map((x) => x.key), isNot(contains('112:2')), reason: 'practised away');
+      expect(s.challenges.record(Game.hidden).best, 100);
+      await tester.tap(find.text(t.chBackToChallenges));
+      await settle(tester, 12);
+      expect(find.text('${t.surahName(index.surahName(112))} · ${t.ayahN(2)}'), findsNothing);
+      await end(tester);
+    }, skip: data == null);
+  });
+}

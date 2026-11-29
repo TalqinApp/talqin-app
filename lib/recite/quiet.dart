@@ -12,6 +12,7 @@ class QuietWatch {
   static const int minWords = 3;
   static const double sureScore = 0.7; // a likely ayah this sure (the place still unknown) is the Quran heard
 
+  double window = windowS; // seconds with (almost) none of the Quran before it stops: longer in the challenges
   final List<(double, int, int)> _heard = []; // when (seconds of the recitation), first word, last word
   double _from = 0; // counted from here: the start, or when the reader came back from looking at a word
 
@@ -40,10 +41,10 @@ class QuietWatch {
       _ => null,
     };
 
-  /// At [t] seconds: the last [windowS] seconds had (almost) none of the Quran.
+  /// At [t] seconds: the last [window] seconds had (almost) none of the Quran.
   bool quiet(double t) {
-    if (t - _from < windowS) return false;
-    _heard.removeWhere((h) => h.$1 <= t - windowS);
+    if (t - _from < window) return false;
+    _heard.removeWhere((h) => h.$1 <= t - window);
     final words = <int>{};
     for (final (_, w0, w1) in _heard) {
       for (var w = w0; w <= w1 && words.length < minWords; w++) {

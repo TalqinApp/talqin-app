@@ -275,6 +275,7 @@ class _Offer extends StatelessWidget {
     final o = offer;
     final lines = [
       if (o.plan == 'basic') t.featMemorization,
+      if (o.plan == 'basic') t.featChallenges, // the plans after it have it too ("+ Basic")
       if (o.wordsDay != null) t.featWordsDay(o.wordsDay!),
       // Pro: said unlimited (the server still counts its hours: mistake detection is not open yet)
       if (o.plan == 'pro') t.featUnlimited else if (o.hoursWeek != null) t.featHoursWeek(hoursText(o.hoursWeek!)),

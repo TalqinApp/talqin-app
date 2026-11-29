@@ -26,6 +26,7 @@ import 'data/settings.dart';
 import 'data/subscription.dart';
 import 'data/surah_names.dart';
 import 'data/sync.dart';
+import 'data/challenges.dart';
 import 'data/mutashabihat.dart';
 import 'data/tafsir.dart';
 import 'data/updates.dart';
@@ -56,6 +57,7 @@ class Services {
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
   final Tafsirs tafsirs; // what an ayah means (al-Muyassar in the app, the others from core)
   final mutashabihat = Mutashabihat(); // the ayahs that look alike (read when first asked for)
+  final Challenges challenges; // تحدّيات الحفظ: the reader's range, records, weak spots, badges and streak
   late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts
   // one phone and one browser at a time for each account: this device's place (made as the app starts)
   late final DevicePlace place =
@@ -66,7 +68,7 @@ class Services {
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
       this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.subscription,
-      this.mushafs, this.tafsirs)
+      this.mushafs, this.tafsirs, this.challenges)
       : player = ReciterPlayer(audio, settings) {
     // checking mistakes: who recites (their sign-in, this app, this phone for the trial), and what it used
     recitation.whoAmI = () async {
@@ -120,6 +122,7 @@ class Services {
     account.onDeleted = (uid) {
       activity.forget(uid);
       wird.forget(uid);
+      challenges.forget(uid);
       plans.forget(uid);
       sync.forget(uid);
       recordings.forget(uid);
@@ -161,6 +164,7 @@ class Services {
     final rem = reminders ?? Reminders.off();
     final plans = Plans(a, dir: sub('plans'));
     final wird = Wird(settings, a, activity, library, rem);
+    final challenges = Challenges(settings, a);
     final bookmarks = Bookmarks(a, dir: sub('bookmarks'));
     final subscription = Subscription(a, () => library.api, enabled: sync, store: dataDir == null ? null : Store.at(sub('plan')!));
     final recordings = Recordings(
@@ -176,6 +180,7 @@ class Services {
         wird: wird,
         bookmarks: bookmarks,
         reader: recordings, // whether they share their recitations, and what they said about themselves
+        challenges: challenges,
         server: HttpSyncServer(() => library.api),
         dir: sub('sync'),
         enabled: sync,
@@ -184,7 +189,8 @@ class Services {
     return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
         copy, recordings, devices, bookmarks, subscription,
         Mushafs(settings, library, images: MushafImages(dir: sub('mushaf'))),
-        Tafsirs(api: () => library.api, dir: sub('tafsir')));
+        Tafsirs(api: () => library.api, dir: sub('tafsir')),
+        challenges);
   }
 
   static Future<Services> create() async {

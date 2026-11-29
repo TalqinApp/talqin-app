@@ -246,6 +246,11 @@ class Settings extends ChangeNotifier {
   String? wirdOf(String uid) => _p.getString('wird:$uid');
   void setWirdOf(String uid, String? json) => json == null ? _p.remove('wird:$uid') : _p.setString('wird:$uid', json);
 
+  /// A signed-in reader's challenges (challenges.dart's JSON: their range, records, weak spots, badges, streak).
+  String? challengesOf(String uid) => _p.getString('challenges:$uid');
+  void setChallengesOf(String uid, String? json) =>
+      json == null ? _p.remove('challenges:$uid') : _p.setString('challenges:$uid', json);
+
   void _set(String key, Object? v) {
     if (v == null) {
       _p.remove(key);

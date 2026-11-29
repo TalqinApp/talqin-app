@@ -1,0 +1,652 @@
+// What the challenges' screens share (challenges.dart): each game's name, help, icon and colour; "what I memorize"
+// as text and its sheet; a stretch of the Quran picked (a surah, a juz, pages, from an ayah to an ayah); each game's
+// sheet before it starts; the words of a passage or a question in the Mushaf being read (its page images, or the text);
+// the result at the end; the badges; and the dashboard's card.
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/challenges.dart';
+import '../data/library.dart';
+import '../data/mushafs.dart';
+import '../data/subscription.dart';
+import '../l10n/app_localizations.dart';
+import '../services.dart';
+import 'mushaf/image_page.dart' show LessonImages;
+import 'mushaf/paper.dart' show PaperLook;
+import 'plan_ui.dart';
+import 'theme.dart';
+import 'widgets/common.dart';
+import 'widgets/lesson_text.dart';
+import 'widgets/sheet.dart';
+
+/// A game's look: its name, what it is, its icon and colour.
+({String name, String help, IconData icon, Color color}) gameLook(AppLocalizations t, Game g) => switch (g) {
+      Game.hidden => (name: t.chHidden, help: t.chHiddenHelp, icon: Icons.visibility_off_rounded, color: const Color(0xFF0D9488)),
+      Game.flash => (name: t.chFlash, help: t.chFlashHelp, icon: Icons.bolt_rounded, color: const Color(0xFFD97706)),
+      Game.pageStarts =>
+        (name: t.chPageStarts, help: t.chPageStartsHelp, icon: Icons.auto_stories_rounded, color: const Color(0xFF2563EB)),
+      Game.nextAyah => (name: t.chNextAyah, help: t.chNextAyahHelp, icon: Icons.redo_rounded, color: const Color(0xFF7C3AED)),
+      Game.similar => (name: t.chSimilar, help: t.chSimilarHelp, icon: Icons.compare_arrows_rounded, color: const Color(0xFFDB2777)),
+      Game.whereIs => (name: t.chWhereIs, help: t.chWhereIsHelp, icon: Icons.travel_explore_rounded, color: const Color(0xFF0891B2)),
+      Game.daily => (name: t.chDaily, help: t.chDailyHelp, icon: Icons.today_rounded, color: const Color(0xFF059669)),
+    };
+
+/// A game's colour as text and lines in this theme (lighter in the dark one).
+Color gameTint(BuildContext context, Game g) => planTint(context, gameLook(AppLocalizations.of(context), g).color);
+
+/// A stretch of the Quran as text: سورة البقرة, الجزء 30, الصفحات 3–5, البقرة 1 – آل عمران 4.
+String spanText(BuildContext context, Span s) {
+  final t = AppLocalizations.of(context);
+  return switch (s.kind) {
+    SpanKind.surah => t.surahName(context.surahName(s.a)),
+    SpanKind.juz => t.juzN(s.a),
+    SpanKind.pages => s.a == s.b ? t.pageN(s.a) : t.chPages(min(s.a, s.b), max(s.a, s.b)),
+    SpanKind.ayahs => s.a == s.c
+        ? (s.b == s.d ? '${context.surahName(s.a)} ${s.b}' : t.chAyahsIn(context.surahName(s.a), s.b, s.d))
+        : t.chAyahsSpan(context.surahName(s.a), s.b, context.surahName(s.c), s.d),
+  };
+}
+
+/// What the reader memorized, in a line: its first spans, and how many more.
+String rangeText(BuildContext context, MemoRange r) {
+  final t = AppLocalizations.of(context);
+  if (r.isEmpty) return t.chRangeNone;
+  final shown = [for (final s in r.spans.take(3)) spanText(context, s)].join('، ');
+  return r.spans.length > 3 ? t.chRangeMore(shown, r.spans.length - 3) : shown;
+}
+
+/// The plan opens the challenges (signed in; the plan not known yet: open, the server decides).
+bool challengesOpen(Services s) =>
+    s.account.signedIn && (!s.subscription.known || s.subscription.has(Feature.challenges));
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Picking a stretch
+
+/// Picks a stretch: its kind (surah, juz, pages, ayahs), then the surah, the juz, the pages, or the ayahs; [onChanged]
+/// with it, or null while it is not a stretch of this Mushaf.
+class SpanPicker extends StatefulWidget {
+  final Span? initial;
+  final ValueChanged<Span?> onChanged;
+  const SpanPicker({super.key, this.initial, required this.onChanged});
+
+  @override
+  State<SpanPicker> createState() => _SpanPickerState();
+}
+
+class _SpanPickerState extends State<SpanPicker> {
+  late SpanKind _kind = widget.initial?.kind ?? SpanKind.surah;
+  late int _sura = widget.initial?.kind == SpanKind.surah ? widget.initial!.a : 1;
+  late int _juz = widget.initial?.kind == SpanKind.juz ? widget.initial!.a : 30;
+  late final _p1 = TextEditingController(text: widget.initial?.kind == SpanKind.pages ? '${widget.initial!.a}' : '');
+  late final _p2 = TextEditingController(text: widget.initial?.kind == SpanKind.pages ? '${widget.initial!.b}' : '');
+  late int _s1 = widget.initial?.kind == SpanKind.ayahs ? widget.initial!.a : 1;
+  late int _s2 = widget.initial?.kind == SpanKind.ayahs ? widget.initial!.c : 1;
+  late final _a1 = TextEditingController(text: widget.initial?.kind == SpanKind.ayahs ? '${widget.initial!.b}' : '1');
+  late final _a2 = TextEditingController(text: widget.initial?.kind == SpanKind.ayahs ? '${widget.initial!.d}' : '');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tell());
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_p1, _p2, _a1, _a2]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Span? get _span {
+    int? n(TextEditingController c) => int.tryParse(c.text.trim());
+    return switch (_kind) {
+      SpanKind.surah => Span.surah(_sura),
+      SpanKind.juz => Span.juz(_juz),
+      SpanKind.pages => n(_p1) == null ? null : Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!),
+      SpanKind.ayahs => n(_a1) == null ? null : Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!),
+    };
+  }
+
+  void _tell() {
+    final s = _span, index = context.talqin.library.index!;
+    widget.onChanged(s != null && s.words(index) != null ? s : null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final index = context.talqin.library.index!;
+    Widget surahs(int value, ValueChanged<int> on, {String? label}) => DropdownButtonFormField<int>(
+          key: ValueKey('$label$value'),
+          initialValue: value,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: label ?? t.chSurah),
+          items: [
+            for (var s = 1; s <= index.surahCount; s++)
+              DropdownMenuItem(value: s, child: Text('$s · ${context.surahName(s)}', overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: (v) {
+            if (v == null) return;
+            setState(() => on(v));
+            _tell();
+          },
+        );
+    Widget number(TextEditingController c, String label) => TextField(
+          controller: c,
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.center,
+          decoration: InputDecoration(labelText: label),
+          onChanged: (_) => _tell(),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SegmentedButton<SpanKind>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(value: SpanKind.surah, label: Text(t.chSurah)),
+          ButtonSegment(value: SpanKind.juz, label: Text(t.chJuz)),
+          ButtonSegment(value: SpanKind.pages, label: Text(t.chPagesKind)),
+          ButtonSegment(value: SpanKind.ayahs, label: Text(t.chAyahsKind)),
+        ],
+        selected: {_kind},
+        onSelectionChanged: (v) {
+          setState(() => _kind = v.first);
+          _tell();
+        },
+      ),
+      const SizedBox(height: 14),
+      switch (_kind) {
+        SpanKind.surah => surahs(_sura, (v) => _sura = v),
+        SpanKind.juz => DropdownButtonFormField<int>(
+            initialValue: _juz,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: t.chJuz),
+            items: [for (var j = 1; j <= 30; j++) DropdownMenuItem(value: j, child: Text(t.juzN(j)))],
+            onChanged: (v) {
+              if (v == null) return;
+              setState(() => _juz = v);
+              _tell();
+            },
+          ),
+        SpanKind.pages => Row(children: [
+            Expanded(child: number(_p1, t.chFromPage)),
+            const SizedBox(width: 12),
+            Expanded(child: number(_p2, t.chToPage)),
+          ]),
+        SpanKind.ayahs => Column(children: [
+            Row(children: [
+              Expanded(flex: 3, child: surahs(_s1, (v) => _s1 = v, label: t.chFrom)),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: number(_a1, t.chAyah)),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(flex: 3, child: surahs(_s2, (v) => _s2 = v, label: t.chTo)),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: number(_a2, t.chAyah)),
+            ]),
+          ]),
+      },
+    ]);
+  }
+}
+
+/// "What I memorize": its stretches (each can be removed), one more to add, or those of the memorization plans.
+Future<void> showMemoRange(BuildContext context) =>
+    showSheet<void>(context, builder: (_) => const _RangeSheet());
+
+class _RangeSheet extends StatefulWidget {
+  const _RangeSheet();
+
+  @override
+  State<_RangeSheet> createState() => _RangeSheetState();
+}
+
+class _RangeSheetState extends State<_RangeSheet> {
+  late final Services s = context.talqin;
+  late final List<Span> _spans = [...s.challenges.range.spans];
+  Span? _new;
+  int _picker = 0; // a new picker after each add
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final index = s.library.index!;
+    final learned = rangeFromLearned(index, s.plans.learnedAyahs());
+    return MoreBelow(
+      inSheet: true,
+      builder: (scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(t.chRangeTitle,
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 4),
+          Text(t.chRangeHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+          const SizedBox(height: 14),
+          if (_spans.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(t.chRangeNone, textAlign: TextAlign.center, style: TextStyle(color: c.faint)),
+            )
+          else
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final sp in _spans)
+                InputChip(
+                  label: Text(spanText(context, sp)),
+                  onDeleted: () => setState(() => _spans.remove(sp)),
+                  deleteButtonTooltipMessage: t.chRemove,
+                ),
+            ]),
+          if (learned.spans.isNotEmpty && !learned.spans.every(_spans.contains)) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => setState(() {
+                for (final sp in learned.spans) {
+                  if (!_spans.contains(sp)) _spans.add(sp);
+                }
+              }),
+              icon: const Icon(Icons.school_rounded, size: 19),
+              label: Text(t.chFromPlans),
+            ),
+          ],
+          Divider(height: 30, color: c.line),
+          Text(t.chAddStretch, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 10),
+          SpanPicker(key: ValueKey(_picker), onChanged: (sp) => setState(() => _new = sp)),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _new == null || _spans.contains(_new)
+                ? null
+                : () => setState(() {
+                      _spans.add(_new!);
+                      _new = null;
+                      _picker++;
+                    }),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(t.chAdd),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            height: 52,
+            child: FilledButton(
+              onPressed: () {
+                s.challenges.range = MemoRange(_spans);
+                Navigator.pop(context);
+              },
+              child: Text(t.save),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Before a game
+
+/// How a game is played: the stretch (a passage: one; the others: the memorized range, or one stretch), the level, how
+/// many questions.
+class GameSetup {
+  final Game game;
+  final Level level;
+  final int count;
+  final List<Span> spans; // the stretch(es) played in
+  final int? seed; // the questions drawn the same way each time (the tests); else a new draw
+  const GameSetup(this.game, this.level, this.count, this.spans, {this.seed});
+
+  /// The play page's address (app.dart).
+  String get address => Uri(path: '/challenges/play', queryParameters: {
+        'g': game.name,
+        'l': '${level.index}',
+        'n': '$count',
+        'r': [for (final s in spans) s.toJson().join('.')].join(','),
+        if (seed != null) 's': '$seed',
+      }).toString();
+
+  static GameSetup? parse(Map<String, String> p) {
+    final g = Game.values.where((g) => g.name == p['g']).firstOrNull;
+    if (g == null) return null;
+    final l = int.tryParse(p['l'] ?? '') ?? 1;
+    final spans = <Span>[
+      for (final part in (p['r'] ?? '').split(','))
+        if (part.isNotEmpty) ?Span.fromJson([for (final x in part.split('.')) int.tryParse(x)].nonNulls.toList()),
+    ];
+    return GameSetup(g, Level.values[l.clamp(0, 2)], (int.tryParse(p['n'] ?? '') ?? 5).clamp(1, 30), spans,
+        seed: int.tryParse(p['s'] ?? ''));
+  }
+}
+
+/// A game's sheet: what it is, its stretch (a passage: picked; the others: what I memorize, or a stretch picked), its
+/// level, how many questions; Start opens it.
+Future<void> showGameSetup(BuildContext context, Game game) =>
+    showSheet<void>(context, builder: (_) => _SetupSheet(game: game));
+
+class _SetupSheet extends StatefulWidget {
+  final Game game;
+  const _SetupSheet({required this.game});
+
+  @override
+  State<_SetupSheet> createState() => _SetupSheetState();
+}
+
+class _SetupSheetState extends State<_SetupSheet> {
+  late final Services s = context.talqin;
+  Level _level = Level.medium;
+  int _count = 5;
+  bool _own = false; // a stretch of their own, not all they memorize
+  late Span? _span = s.challenges.range.spans.firstOrNull;
+
+  bool get _passage => widget.game == Game.hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final look = gameLook(t, widget.game);
+    final g = widget.game;
+    final levels = switch (g) {
+      Game.whereIs => [t.chLevelSurah, t.chLevelJuz, t.chLevelPage],
+      Game.flash => [t.chFlashLong, t.chFlashMid, t.chFlashShort],
+      _ => [t.chEasy, t.chMedium, t.chHard],
+    };
+    final levelHelp = switch (g) {
+      Game.hidden => [t.chEasyHelp, t.chMediumHelp, t.chHardHelp][_level.index],
+      _ => null,
+    };
+    final memo = s.challenges.range;
+    final ok = _passage || _own ? _span != null : !memo.isEmpty;
+    return MoreBelow(
+      inSheet: true,
+      builder: (scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(child: TileIcon(look.icon, background: look.color.withValues(alpha: 0.14), color: gameTint(context, g))),
+          const SizedBox(height: 10),
+          Text(look.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 4),
+          Text(look.help, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
+          const SizedBox(height: 18),
+          // the stretch: a passage always picks one; the others play in what they memorize, or one picked
+          if (_passage) ...[
+            Text(t.chWhichPassage, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 10),
+            SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
+          ] else if (g != Game.daily) ...[
+            Text(t.chPlayIn, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+            RadioGroup<bool>(
+              groupValue: _own,
+              onChanged: (v) => setState(() => _own = v ?? false),
+              child: Column(children: [
+                RadioListTile<bool>(
+                  contentPadding: EdgeInsets.zero,
+                  value: false,
+                  title: Text(t.chAllMemorized),
+                  subtitle: Text(rangeText(context, memo), maxLines: 2, overflow: TextOverflow.ellipsis),
+                ),
+                RadioListTile<bool>(contentPadding: EdgeInsets.zero, value: true, title: Text(t.chOneStretch)),
+              ]),
+            ),
+            if (_own) SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
+          ],
+          if (g != Game.daily && g != Game.pageStarts && g != Game.nextAyah && g != Game.similar) ...[
+            const SizedBox(height: 18),
+            Text(t.chLevel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 8),
+            SegmentedButton<Level>(
+              showSelectedIcon: false,
+              segments: [for (final l in Level.values) ButtonSegment(value: l, label: Text(levels[l.index]))],
+              selected: {_level},
+              onSelectionChanged: (v) => setState(() => _level = v.first),
+            ),
+            if (levelHelp != null) ...[
+              const SizedBox(height: 6),
+              Text(levelHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+            ],
+          ],
+          if (g != Game.hidden && g != Game.flash && g != Game.daily) ...[
+            const SizedBox(height: 18),
+            Text(t.chQuestions, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 8),
+            SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: [for (final n in const [5, 10, 20]) ButtonSegment(value: n, label: Text('$n'))],
+              selected: {_count},
+              onSelectionChanged: (v) => setState(() => _count = v.first),
+            ),
+          ],
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 52,
+            child: FilledButton.icon(
+              onPressed: !ok
+                  ? null
+                  : () {
+                      final spans = _passage || _own ? [_span!] : memo.spans;
+                      final setup = GameSetup(g, _level, g == Game.daily ? 5 : _count, spans);
+                      final go = GoRouter.of(context);
+                      Navigator.pop(context);
+                      go.push(setup.address);
+                    },
+              icon: Icon(usesVoice(g) ? Icons.mic_rounded : Icons.touch_app_rounded),
+              label: Text(t.chStart),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The words on the screen
+
+/// Words [words] of the Mushaf being read: its page images (the lines of these words, with the reader's page look), or
+/// the text. [look] tells each word's (hidden, shown, heard...), [marker] where the reader is; [onPeek] a hidden word
+/// held; [text] the text whatever Mushaf is read (a page's look would tell the answer: its number, its surah).
+class ChallengeWords extends StatelessWidget {
+  final (int, int) words;
+  final WordLook Function(int w) look;
+  final int? marker;
+  final bool guess, text;
+  final void Function(int w)? onPeek;
+  const ChallengeWords(
+      {super.key, required this.words, required this.look, this.marker, this.guess = false, this.text = false, this.onPeek});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.talqin;
+    final index = s.library.index!;
+    final boxes = s.mushafs.boxes;
+    if (!text && s.mushafs.current == MushafKind.maarifah && boxes != null) {
+      return LessonImages(
+        index: index,
+        boxes: boxes,
+        first: words.$1,
+        last: words.$2,
+        look: look,
+        marker: marker,
+        guess: guess,
+        onPeek: onPeek,
+        paper: PaperLook.of(s.settings),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: LessonText(index: index, words: words, look: look, marker: marker, guess: guess, onPeek: onPeek),
+    );
+  }
+}
+
+/// The page-image Mushaf is the one read now.
+bool readsImages(Services s) => s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
+
+/// A passage cut for the screen: the page images' pages (the passage's words on each), else (the text) runs of whole
+/// ayahs of about [words] words each, so that each fits the screen.
+List<(int, int)> sheetsOf(QuranIndex index, (int, int) passage, {required bool images, int words = 45}) {
+  final out = <(int, int)>[];
+  if (images) {
+    final p = index.pages;
+    for (var page = index.pageOf(passage.$1); page <= index.pageOf(passage.$2); page++) {
+      final a = max(passage.$1, p.pageFirst[page - 1]), b = min(passage.$2, p.pageLast[page - 1]);
+      if (a <= b) out.add((a, b));
+    }
+    return out;
+  }
+  var from = passage.$1;
+  while (from <= passage.$2) {
+    var to = min(ayahEnd(index, from), passage.$2);
+    while (to < passage.$2) {
+      final next = min(ayahEnd(index, to + 1), passage.$2);
+      if (next - from + 1 > words) break;
+      to = next;
+    }
+    out.add((from, to));
+    from = to + 1;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The end
+
+/// The badges' looks (challenges.dart's [challengeBadges]).
+({IconData icon, String name, String help}) badgeLook(AppLocalizations t, String id) => switch (id) {
+      'first' => (icon: Icons.flag_rounded, name: t.chBadgeFirst, help: t.chBadgeFirstHelp),
+      'allGames' => (icon: Icons.apps_rounded, name: t.chBadgeAll, help: t.chBadgeAllHelp),
+      'daily7' => (icon: Icons.local_fire_department_rounded, name: t.chBadgeDaily7, help: t.chBadgeDaily7Help),
+      'daily30' => (icon: Icons.whatshot_rounded, name: t.chBadgeDaily30, help: t.chBadgeDaily30Help),
+      'right100' => (icon: Icons.verified_rounded, name: t.chBadgeRight100, help: t.chBadgeRight100Help),
+      'similar25' => (icon: Icons.compare_arrows_rounded, name: t.chBadgeSimilar, help: t.chBadgeSimilarHelp),
+      'hardPage' => (icon: Icons.visibility_off_rounded, name: t.chBadgeHardPage, help: t.chBadgeHardPageHelp),
+      'hardJuz' => (icon: Icons.workspace_premium_rounded, name: t.chBadgeHardJuz, help: t.chBadgeHardJuzHelp),
+      _ => (icon: Icons.star_rounded, name: id, help: ''),
+    };
+
+/// What the end shows: stars, the score, a line of details, the ayahs that needed help, badges earned; Again or
+/// Done (true: again).
+Future<bool> showChallengeResult(BuildContext context,
+    {required Game game,
+    required int score,
+    required String details,
+    List<int> weak = const [],
+    List<String> badges = const []}) async {
+  final again = await showSheet<bool>(context,
+      mustAnswer: true,
+      builder: (_) => _Result(game: game, score: score, details: details, weak: weak, badges: badges));
+  return again ?? false;
+}
+
+class _Result extends StatelessWidget {
+  final Game game;
+  final int score;
+  final String details;
+  final List<int> weak;
+  final List<String> badges;
+  const _Result({required this.game, required this.score, required this.details, required this.weak, required this.badges});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final index = context.talqin.library.index!;
+    final q = index.q;
+    final stars = starsOf(score);
+    final title = switch (stars) { 3 => t.chResult3, 2 => t.chResult2, 1 => t.chResult1, _ => t.chResult0 };
+    return MoreBelow(
+      inSheet: true,
+      builder: (scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (var i = 0; i < 3; i++)
+              Padding(
+                padding: EdgeInsets.only(bottom: i == 1 ? 12 : 0),
+                child: Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                    size: i == 1 ? 58 : 46, color: i < stars ? Palette.amber500 : c.faint),
+              ),
+          ]),
+          Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 4),
+          Text(t.chScore(score), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.primaryText, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(details, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
+          for (final b in badges) ...[
+            const SizedBox(height: 12),
+            Note(
+              kind: NoteKind.success,
+              icon: badgeLook(t, b).icon,
+              child: Text(t.chBadgeEarned(badgeLook(t, b).name)),
+            ),
+          ],
+          if (weak.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(t.chResultWeak, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final w in weak.take(12))
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text('${context.surahName(q.sura[w])} ${q.ayah[w]}', style: const TextStyle(fontSize: 12.5)),
+                ),
+              if (weak.length > 12) Chip(visualDensity: VisualDensity.compact, label: Text('+${weak.length - 12}')),
+            ]),
+            const SizedBox(height: 4),
+            Text(t.chResultWeakHelp, style: TextStyle(fontSize: 12, color: c.soft)),
+          ],
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 52,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.pop(context, true),
+              icon: const Icon(Icons.replay_rounded),
+              label: Text(game == Game.daily ? t.chResultMore : t.chAgain),
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.chBackToChallenges)),
+        ]),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The dashboard's card
+
+/// On the dashboard: the challenges, with today's challenge and the streak (locked for Free, and signed out).
+class ChallengesCard extends StatelessWidget {
+  const ChallengesCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.account, s.subscription, s.challenges]),
+      builder: (context, _) {
+        if (!challengesOpen(s)) {
+          return LockedCard(icon: Icons.emoji_events_rounded, title: t.chTitle, help: t.chCardHelp, compact: true);
+        }
+        final now = DateTime.now();
+        final streak = s.challenges.streakNow(now);
+        final done = s.challenges.dailyDone(now);
+        final look = gameLook(t, Game.daily);
+        return DashTile(
+          compact: true,
+          leading: TileIcon(Icons.emoji_events_rounded,
+              size: 40, background: look.color.withValues(alpha: 0.14), color: gameTint(context, Game.daily)),
+          title: t.chTitle,
+          subtitle: Text([done ? t.chDailyDoneShort : t.chDailyWaiting, if (streak > 0) t.chStreakDays(streak)].join(' · ')),
+          onTap: () => context.push('/challenges'),
+        );
+      },
+    );
+  }
+}

@@ -1814,6 +1814,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get featUnlimited => 'كشف الأخطاء: غير محدود';
 
   @override
+  String get featChallenges =>
+      'تحدّيات الحفظ: اختبر حفظك، أوائل الصفحات، المتشابهات وغيرها';
+
+  @override
   String get featFuture => 'وجميع الميزات القادمة';
 
   @override
@@ -3041,4 +3045,496 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get chTitle => 'تحدّيات الحفظ';
+
+  @override
+  String get chCardHelp => 'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم';
+
+  @override
+  String get chLocked =>
+      'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها. متاحة من الباقة العادية.';
+
+  @override
+  String get chDaily => 'تحدّي اليوم';
+
+  @override
+  String get chDailyHelp => 'خمسة أسئلة مما تحفظه، جديدة كل يوم';
+
+  @override
+  String get chDailyDone => 'أنجزته اليوم، أحسنت! عُد غدًا لتحافظ على سلسلتك';
+
+  @override
+  String get chDailyDoneShort => 'تحدّي اليوم ✓';
+
+  @override
+  String get chDailyWaiting => 'تحدّي اليوم ينتظرك';
+
+  @override
+  String chStreakDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يوم متتالٍ',
+      many: '$n يومًا متتاليًا',
+      few: '$n أيام متتالية',
+      two: 'يومان متتاليان',
+      one: 'يوم متتالٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chHidden => 'اختبر حفظك';
+
+  @override
+  String get chHiddenHelp => 'اتلُ مقطعًا تختاره والكلمات مخفية';
+
+  @override
+  String get chFlash => 'اعرض ثم أخفِ';
+
+  @override
+  String get chFlashHelp => 'آيات تظهر لثوانٍ ثم تختفي، فاتلُها';
+
+  @override
+  String get chPageStarts => 'أوائل الصفحات';
+
+  @override
+  String get chPageStartsHelp => 'نذكر رقم صفحة، فاتلُ أولها';
+
+  @override
+  String get chNextAyah => 'أكمل الآية';
+
+  @override
+  String get chNextAyahHelp => 'نعرض آية، فاتلُ التي بعدها';
+
+  @override
+  String get chSimilar => 'المتشابهات';
+
+  @override
+  String get chSimilarHelp => 'اتلُ الآية الصحيحة دون الخلط بمتشابهاتها';
+
+  @override
+  String get chWhereIs => 'أين هذه الآية؟';
+
+  @override
+  String get chWhereIsHelp => 'اختر سورتها أو جزءها أو صفحتها، بلا صوت';
+
+  @override
+  String get chGames => 'التحدّيات';
+
+  @override
+  String get chRangeTitle => 'ما أحفظه';
+
+  @override
+  String get chRangeHelp =>
+      'تختار التحدّيات أسئلتها مما تحفظه. أضف السور أو الأجزاء أو الصفحات أو الآيات التي تحفظها.';
+
+  @override
+  String get chRangeNone => 'لم تحدّد ما تحفظه بعد';
+
+  @override
+  String chRangeMore(String list, int n) {
+    return '$list و$n أخرى';
+  }
+
+  @override
+  String get chRangeFirst => 'ابدأ بتحديد ما تحفظه، لتأتي الأسئلة منه.';
+
+  @override
+  String get chFromPlans => 'أضف ما حفظته في خطط الحفظ';
+
+  @override
+  String get chAddStretch => 'إضافة';
+
+  @override
+  String get chAdd => 'أضف';
+
+  @override
+  String get chRemove => 'احذف';
+
+  @override
+  String get chSurah => 'سورة';
+
+  @override
+  String get chJuz => 'جزء';
+
+  @override
+  String get chPagesKind => 'صفحات';
+
+  @override
+  String get chAyahsKind => 'آيات';
+
+  @override
+  String get chFromPage => 'من الصفحة';
+
+  @override
+  String get chToPage => 'إلى الصفحة';
+
+  @override
+  String get chFrom => 'من سورة';
+
+  @override
+  String get chTo => 'إلى سورة';
+
+  @override
+  String get chAyah => 'الآية';
+
+  @override
+  String chPages(int from, int to) {
+    return 'الصفحات $from–$to';
+  }
+
+  @override
+  String chAyahsIn(String name, int from, int to) {
+    return '$name $from–$to';
+  }
+
+  @override
+  String chAyahsSpan(String name1, int from, String name2, int to) {
+    return '$name1 $from – $name2 $to';
+  }
+
+  @override
+  String get chWhichPassage => 'أي مقطع تريد أن تختبر؟';
+
+  @override
+  String get chPlayIn => 'الأسئلة من';
+
+  @override
+  String get chAllMemorized => 'كل ما أحفظه';
+
+  @override
+  String get chOneStretch => 'مقطع أحدّده';
+
+  @override
+  String get chLevel => 'المستوى';
+
+  @override
+  String get chEasy => 'سهل';
+
+  @override
+  String get chMedium => 'متوسط';
+
+  @override
+  String get chHard => 'صعب';
+
+  @override
+  String get chEasyHelp => 'تظهر أول كلمة وآخر كلمة من كل آية';
+
+  @override
+  String get chMediumHelp => 'تظهر أول كلمة من كل آية فقط';
+
+  @override
+  String get chHardHelp => 'كل الكلمات مخفية';
+
+  @override
+  String get chFlashLong => 'وقت طويل';
+
+  @override
+  String get chFlashMid => 'متوسط';
+
+  @override
+  String get chFlashShort => 'لمحة';
+
+  @override
+  String get chLevelSurah => 'السورة';
+
+  @override
+  String get chLevelJuz => 'الجزء';
+
+  @override
+  String get chLevelPage => 'الصفحة';
+
+  @override
+  String get chQuestions => 'عدد الأسئلة';
+
+  @override
+  String get chStart => 'ابدأ';
+
+  @override
+  String chBest(int score) {
+    return 'الأفضل: $score';
+  }
+
+  @override
+  String get chWeakTitle => 'مواضع تحتاج مراجعة';
+
+  @override
+  String get chWeakHelp =>
+      'آيات احتجت فيها إلى مساعدة. راجعها لتثبيتها، وتختفي من هنا حين تتلوها دون مساعدة.';
+
+  @override
+  String chWeakTimes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'احتجت مساعدة $n مرة',
+      many: 'احتجت مساعدة $n مرة',
+      few: 'احتجت مساعدة $n مرات',
+      two: 'احتجت مساعدة مرتين',
+      one: 'احتجت مساعدة مرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chWeakAside => 'ثبّتها';
+
+  @override
+  String get chPractise => 'راجِع';
+
+  @override
+  String chShowAll(int n) {
+    return 'عرض الكل ($n)';
+  }
+
+  @override
+  String get chShowLess => 'عرض أقل';
+
+  @override
+  String get chRecords => 'إنجازاتك';
+
+  @override
+  String get chBestStreak => 'أطول سلسلة';
+
+  @override
+  String get chRightAnswers => 'إجابة صحيحة';
+
+  @override
+  String get chPlayed => 'تحدٍّ لعبته';
+
+  @override
+  String get chBadgeFirst => 'البداية';
+
+  @override
+  String get chBadgeFirstHelp => 'أنهيت أول تحدٍّ';
+
+  @override
+  String get chBadgeAll => 'المستكشف';
+
+  @override
+  String get chBadgeAllHelp => 'جرّبت كل التحدّيات';
+
+  @override
+  String get chBadgeDaily7 => 'أسبوع ثابت';
+
+  @override
+  String get chBadgeDaily7Help => 'تحدّي اليوم سبعة أيام متتالية';
+
+  @override
+  String get chBadgeDaily30 => 'شهر ثابت';
+
+  @override
+  String get chBadgeDaily30Help => 'تحدّي اليوم ثلاثين يومًا متتاليًا';
+
+  @override
+  String get chBadgeRight100 => 'مئة إجابة';
+
+  @override
+  String get chBadgeRight100Help => 'مئة إجابة صحيحة';
+
+  @override
+  String get chBadgeSimilar => 'مميّز المتشابهات';
+
+  @override
+  String get chBadgeSimilarHelp => 'خمس وعشرون آية متشابهة تلوتها صحيحة';
+
+  @override
+  String get chBadgeHardPage => 'صفحة دون نظرة';
+
+  @override
+  String get chBadgeHardPageHelp => 'صفحة كاملة على «صعب» دون أي مساعدة';
+
+  @override
+  String get chBadgeHardJuz => 'حافظ الجزء';
+
+  @override
+  String get chBadgeHardJuzHelp => 'جزء كامل على «صعب» بنتيجة ٩٠ فأكثر';
+
+  @override
+  String chBadgeEarned(String name) {
+    return 'وسام جديد: $name';
+  }
+
+  @override
+  String chPeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'نظرت إلى $n كلمة',
+      many: 'نظرت إلى $n كلمة',
+      few: 'نظرت إلى $n كلمات',
+      two: 'نظرت إلى كلمتين',
+      one: 'نظرت إلى كلمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chCompare => 'قارن بينهما';
+
+  @override
+  String get chResult3 => 'ممتاز، بارك الله فيك!';
+
+  @override
+  String get chResult2 => 'أحسنت!';
+
+  @override
+  String get chResult1 => 'جيد، واصل المراجعة';
+
+  @override
+  String get chResult0 => 'تحتاج مراجعة أكثر';
+
+  @override
+  String chScore(int score) {
+    return '$score من 100';
+  }
+
+  @override
+  String chPassageDetails(int done, int total) {
+    return 'تلوت $done من $total كلمة دون مساعدة';
+  }
+
+  @override
+  String chRoundDetails(int right, int total) {
+    return '$right صحيحة من $total';
+  }
+
+  @override
+  String get chResultWeak => 'آيات تحتاج مراجعة';
+
+  @override
+  String get chResultWeakHelp =>
+      'أضفناها إلى «مواضع تحتاج مراجعة» في صفحة التحدّيات.';
+
+  @override
+  String get chAgain => 'العب مرة أخرى';
+
+  @override
+  String get chResultMore => 'المزيد من الأسئلة';
+
+  @override
+  String get chBackToChallenges => 'العودة إلى التحدّيات';
+
+  @override
+  String get chNoPassage => 'تعذّر عرض هذا المقطع. اختر مقطعًا آخر.';
+
+  @override
+  String get chNoQuestions =>
+      'لا أسئلة كافية فيما تحفظه. أضف المزيد إلى «ما أحفظه».';
+
+  @override
+  String get chNoSimilar =>
+      'لا توجد آيات متشابهة فيما تحفظه. أضف سورًا أخرى إلى «ما أحفظه».';
+
+  @override
+  String chMemorizeNow(int seconds) {
+    return 'احفظها جيدًا، تختفي بعد $seconds ث';
+  }
+
+  @override
+  String chWordsDone(int done, int total) {
+    return '$done من $total كلمة';
+  }
+
+  @override
+  String chSheetOf(int n, int total) {
+    return '$n / $total';
+  }
+
+  @override
+  String get chPreviewHint => 'ستختفي الكلمات ويبدأ الاستماع تلقائيًا';
+
+  @override
+  String get chReady => 'جاهز';
+
+  @override
+  String get chQuietPaused =>
+      'توقّف الاستماع لطول الصمت، ولم يضع شيء. اضغط الميكروفون لتكمل من حيث توقفت.';
+
+  @override
+  String get chQuietPausedRound =>
+      'توقّف الاستماع لطول الصمت. اضغط الميكروفون لتجيب، أو استعن بالتلميح.';
+
+  @override
+  String get chSkippedHint => 'تركتَ كلمات (باللون الأحمر). اتلُها لتكمل.';
+
+  @override
+  String get chReciteHint =>
+      'اتلُ من حفظك، وتظهر الكلمات كلما تلوتها. اضغط مطولًا على كلمة لتراها.';
+
+  @override
+  String get chPausedHint => 'متوقف مؤقتًا. اضغط الميكروفون لتكمل.';
+
+  @override
+  String get chStartHint => 'اضغط الميكروفون وابدأ التلاوة من حفظك';
+
+  @override
+  String get chFinish => 'إنهاء';
+
+  @override
+  String get chPause => 'إيقاف مؤقت';
+
+  @override
+  String chAskPage(int page) {
+    return 'اتلُ أول الصفحة $page';
+  }
+
+  @override
+  String get chAskNext => 'اتلُ الآية التي بعد هذه';
+
+  @override
+  String get chAskSimilar => 'اتلُ الآية التي بعد هذه، وانتبه لمتشابهاتها';
+
+  @override
+  String get chRight => 'إجابة صحيحة، أحسنت!';
+
+  @override
+  String get chWrong => 'ليست هذه الآية المطلوبة';
+
+  @override
+  String chWrongAt(String where) {
+    return 'تلوتَ من موضع آخر: $where';
+  }
+
+  @override
+  String chWrongAlike(String where) {
+    return 'خلطتَ بآية مشابهة: $where';
+  }
+
+  @override
+  String chWentPast(String where) {
+    return 'تجاوزتَ الآية المطلوبة دون أن نسمعها بوضوح (سمعناك عند $where). اضغط الميكروفون واتلُها هي.';
+  }
+
+  @override
+  String chShownAnswer(String where) {
+    return 'الإجابة: $where';
+  }
+
+  @override
+  String get chHint => 'تلميح';
+
+  @override
+  String get chShowMe => 'أظهر الإجابة';
+
+  @override
+  String get chSeeResult => 'النتيجة';
+
+  @override
+  String get chListeningRound => 'نستمع… اتلُ الإجابة';
+
+  @override
+  String get chTapToAnswer => 'اضغط الميكروفون وأجب بالتلاوة';
+
+  @override
+  String get chWhichSurah => 'في أي سورة هذه الآية؟';
+
+  @override
+  String get chWhichJuz => 'في أي جزء هذه الآية؟';
+
+  @override
+  String get chWhichPage => 'في أي صفحة هذه الآية؟';
 }

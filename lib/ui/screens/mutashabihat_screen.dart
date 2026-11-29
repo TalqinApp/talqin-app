@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app.dart' show quranAddress;
+import '../../data/challenges.dart' show differingWords;
 import '../../data/library.dart';
 import '../../data/mutashabihat.dart';
 import '../../l10n/app_localizations.dart';
@@ -204,7 +205,7 @@ class _Ayahs extends StatelessWidget {
     final ayahs = first.ayah == last.ayah
         ? (first.ayah == 0 ? t.basmala : t.ayahN(first.ayah))
         : t.mutAyahRange(first.ayah, last.ayah);
-    final differ = against == null ? const <int>{} : _differing(index, words, against!);
+    final differ = against == null ? const <int>{} : differingWords(index, words, against!);
     // what follows: the next ayah's first words (the ayah after the last, in its surah)
     final after = ctx > 0 ? ReciterPlayer.wordsOf(index, last.sura, last.ayah + 1).take(4).toList() : const <int>[];
     return InkWell(
@@ -239,29 +240,4 @@ class _Ayahs extends StatelessWidget {
       ]),
     );
   }
-}
-
-/// The words of [a] not in [b], by their letters (the longest run of words they share, in order, left out).
-Set<int> _differing(QuranIndex index, List<int> a, List<int> b) {
-  final x = [for (final w in a) index.lettersOf(w)], y = [for (final w in b) index.lettersOf(w)];
-  final n = x.length, m = y.length;
-  final l = List.generate(n + 1, (_) => List<int>.filled(m + 1, 0));
-  for (var i = n - 1; i >= 0; i--) {
-    for (var j = m - 1; j >= 0; j--) {
-      l[i][j] = x[i] == y[j] ? l[i + 1][j + 1] + 1 : max(l[i + 1][j], l[i][j + 1]);
-    }
-  }
-  final same = <int>{};
-  for (var i = 0, j = 0; i < n && j < m;) {
-    if (x[i] == y[j]) {
-      same.add(i);
-      i++;
-      j++;
-    } else if (l[i + 1][j] >= l[i][j + 1]) {
-      i++;
-    } else {
-      j++;
-    }
-  }
-  return {for (var i = 0; i < n; i++) if (!same.contains(i)) a[i]};
 }

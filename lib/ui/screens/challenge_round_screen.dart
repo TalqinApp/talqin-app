@@ -1,0 +1,692 @@
+// A round of questions (challenges.dart): «أوائل الصفحات» (a page's number: recite how it starts), «أكمل الآية» (an
+// ayah shown: recite the next), «المتشابهات» (the ayah before one with look-alikes: recite the right one), today's
+// challenge (five of them, mixed), each answered by reciting; and «أين هذه الآية؟» (an ayah: tap its surah, juz or
+// page), with no microphone. A spoken answer is judged from what the tracker heard ([judge]): right once the needed
+// words are heard, wrong when the reader is placed elsewhere (where, told: a look-alike named). A hint shows the first
+// word (half the points); "show me" the answer (none; the ayah kept as a weak spot). Silence pauses the microphone,
+// never the round. The words are the Mushaf being read's (its page images, or the text); an ayah to place is always
+// the text (a page image's frame would tell its surah and page).
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict;
+
+import '../../data/challenges.dart';
+import '../../data/settings.dart' show Mode;
+import '../../l10n/app_localizations.dart';
+import '../../recite/haptics.dart';
+import '../../recite/recitation.dart';
+import '../../services.dart';
+import '../challenge_ui.dart';
+import '../errors.dart';
+import '../mushaf/mushaf_page.dart' show markerWord;
+import '../page_look.dart';
+import '../plan_ui.dart' show LockedPage;
+import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/lesson_text.dart' show WordLook;
+import '../widgets/mic_button.dart';
+import 'challenge_passage_screen.dart' show challengeQuietS;
+
+class RoundScreen extends StatefulWidget {
+  final GameSetup setup;
+  const RoundScreen({super.key, required this.setup});
+
+  @override
+  State<RoundScreen> createState() => _RoundScreenState();
+}
+
+class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
+  late final Services s = context.talqin;
+  Recitation get _r => s.recitation;
+  List<Question>? _qs;
+  int _i = 0;
+  final List<Answered> _answers = [];
+  final List<int> _weak = [], _fixed = []; // the targets' first words
+  int _similarRight = 0;
+  // the question now
+  bool _mine = false, _hint = false, _shown = false;
+  Outcome _outcome = Outcome.pending;
+  int? _place; // a wrong answer: where the reader was
+  int? _pastAt; // gone past the ayah asked without it heard: where (asked to recite it, the microphone afresh)
+  Timer? _next;
+
+  Game get _game => widget.setup.game;
+  Question? get _q => _qs != null && _i < _qs!.length ? _qs![_i] : null;
+  bool get _answered => _outcome != Outcome.pending || _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _r.addListener(_onRecitation);
+    s.settings.addListener(_redraw);
+    s.mushafs.addListener(_redraw);
+    s.subscription.addListener(_onPlan); // the plan lost (or signed out) meanwhile: locked
+    s.account.addListener(_onPlan);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _r.removeListener(_onRecitation);
+    s.settings.removeListener(_redraw);
+    s.subscription.removeListener(_onPlan);
+    s.account.removeListener(_onPlan);
+    s.mushafs.removeListener(_redraw);
+    if (_mine && _r.status == Status.mic) _r.stop();
+    _next?.cancel();
+    super.dispose();
+  }
+
+  void _redraw() {
+    if (mounted) setState(() {});
+  }
+
+  /// The plan changed: no longer open, the microphone stops (the page shows the lock).
+  void _onPlan() {
+    if (!challengesOpen(s) && _mine && _r.status == Status.mic) _r.stop();
+    _redraw();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && _mine && _r.status == Status.mic) {
+      _r.stop(); // a phone cannot listen in the background: a tap goes on when the reader is back
+    }
+  }
+
+  Future<void> _load() async {
+    final index = s.library.index;
+    if (index == null || !challengesOpen(s)) return _redraw();
+    final ranges = MemoRange(widget.setup.spans).words(index);
+    final seed = widget.setup.seed ??
+        (_game == Game.daily ? s.challenges.dailySeed(DateTime.now()) : Random().nextInt(1 << 30));
+    final qs = await questions(index, s.mutashabihat, ranges, _game, widget.setup.count, seed);
+    if (!mounted) return;
+    setState(() => _qs = qs);
+  }
+
+  /// What was heard: the answer judged (right: the next question soon; wrong: where the reader was).
+  void _onRecitation() {
+    final q = _q;
+    // the microphone came on after the question was answered (it was still connecting), or the plan no longer opens
+    // the challenges: it stops
+    if (_mine && _r.status == Status.mic && (_answered || !challengesOpen(s))) _r.stop();
+    if (q == null || !_mine || _answered) return _redraw();
+    final index = s.library.index!;
+    final e = _r.elsewhere;
+    final at = _r.marker.value.before ? null : markerWord(_r.marker.value, Mode.follow);
+    final j = judge(index, q,
+        heardOf(_r.said, _placed(_r), at: at, elsewhere: e == null ? null : (e.w0, e.w1)));
+    if (j.past && _pastAt == null) {
+      // gone past the ayah asked without it heard: told, and asked to recite it (the microphone afresh)
+      _pastAt = j.place;
+      if (s.settings.haptics) buzz(Buzz.medium);
+      if (_r.status == Status.mic) _r.stop();
+      return _redraw();
+    }
+    if (j.outcome == Outcome.pending) return _redraw();
+    _outcome = j.outcome;
+    _place = j.place;
+    final right = j.outcome == Outcome.right;
+    _answers.add(right ? (_hint ? Answered.hinted : Answered.right) : Answered.wrong);
+    (right && !_hint ? _fixed : _weak).add(q.target.$1);
+    if (right && q.game == Game.similar && !_hint) _similarRight++;
+    if (s.settings.haptics) buzz(right ? Buzz.heavy : Buzz.medium);
+    if (_r.status == Status.mic) _r.stop();
+    // right: on to the next in a moment (a tap goes now)
+    if (right) _next = Timer(const Duration(milliseconds: 1600), _advance);
+    _redraw();
+  }
+
+  /// The microphone for this question: looked for near it first, the whole Quran after (a wrong place is told).
+  Future<void> _mic() async {
+    final q = _q;
+    if (q == null) return;
+    if (_r.status == Status.mic) {
+      await _r.stop();
+      return _redraw();
+    }
+    if (_r.status != Status.idle || _answered) return;
+    final index = s.library.index!;
+    _mine = true;
+    _pastAt = null;
+    _r.clear();
+    final shown = q.shown(index);
+    await _r.start(null, Mode.follow, near: (shown.$1, max(shown.$2, q.target.$2)), quietS: challengeQuietS);
+    _redraw();
+  }
+
+  /// The first word of the answer shown: right after it is half the points.
+  void _giveHint() {
+    if (_answered) return;
+    setState(() => _hint = true);
+  }
+
+  /// The answer shown: none of the points, the ayah kept as a weak spot.
+  void _showAnswer() {
+    final q = _q;
+    if (q == null || _answered) return;
+    if (_r.status == Status.mic) _r.stop();
+    _answers.add(Answered.shown);
+    _weak.add(q.target.$1);
+    setState(() => _shown = true);
+  }
+
+  /// The next question (its microphone on at once: the reader is in the round), or the end.
+  Future<void> _advance() async {
+    _next?.cancel();
+    if (!mounted) return;
+    if (_r.status == Status.mic) await _r.stop();
+    final qs = _qs!;
+    if (_i + 1 >= qs.length) return _finish();
+    setState(() {
+      _i++;
+      _hint = _shown = false;
+      _outcome = Outcome.pending;
+      _place = null;
+      _pastAt = null;
+    });
+    await _mic();
+  }
+
+  Future<void> _finish() async {
+    final index = s.library.index!;
+    final q = index.q;
+    final t = AppLocalizations.of(context);
+    final score = roundScore(_answers);
+    final badges = s.challenges.played(_game, score,
+        answers: _answers,
+        weak: [for (final w in _weak) (q.sura[w], q.ayah[w])],
+        fixed: [for (final w in _fixed) (q.sura[w], q.ayah[w])],
+        similarRight: _similarRight);
+    final right = _answers.where((a) => a == Answered.right || a == Answered.hinted).length;
+    final again = await showChallengeResult(context,
+        game: _game, score: score, details: t.chRoundDetails(right, _answers.length), weak: _weak, badges: badges);
+    if (!mounted) return;
+    if (again) {
+      // today's challenge again: another round of the same mix (a new draw), not today's
+      final setup = _game == Game.daily
+          ? GameSetup(Game.nextAyah, widget.setup.level, 5, widget.setup.spans)
+          : widget.setup;
+      context.pushReplacement(setup.address);
+    } else {
+      context.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final qs = _qs;
+    final q = _q;
+    final look = gameLook(t, _game);
+    final reciting = _mine && _r.busy;
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(look.name),
+          actions: [
+            if (!reciting)
+              IconButton(
+                  tooltip: t.pageLook, onPressed: () => showPageLook(context, images: readsImages(s)), icon: const Icon(Icons.palette_outlined)),
+            const HomeButton(),
+          ],
+        ),
+        body: !challengesOpen(s)
+            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
+            : qs == null
+                ? const Center(child: LoadingDot(size: 12))
+                : qs.isEmpty
+                    ? Center(
+                        child: Padding(
+                            padding: const EdgeInsets.all(28),
+                            child: Text(_game == Game.similar ? t.chNoSimilar : t.chNoQuestions, textAlign: TextAlign.center)))
+                    : Column(children: [
+                        _Dots(answers: _answers, count: qs.length, at: _i),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                          child: Text(_ask(context, q!),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
+                        ),
+                        Expanded(
+                          child: TextPageArea(
+                            text: !readsImages(s),
+                            child: LayoutBuilder(
+                              builder: (context, box) => SingleChildScrollView(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+                                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                    if (q.prompt != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(bottom: 6),
+                                        child: Text(t.surahName(context.surahName(s.library.index!.q.sura[q.prompt!.$1])),
+                                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
+                                      ),
+                                    _QuestionWords(q: q, hint: _hint, reveal: _answered, marker: reciting),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        _Verdict(q: q, outcome: _outcome, shown: _shown, place: _place, pastAt: _pastAt),
+                        _RoundDock(
+                          r: _r,
+                          mine: _mine,
+                          answered: _answered,
+                          hint: _hint,
+                          last: _i + 1 >= qs.length,
+                          onMic: _mic,
+                          onHint: _giveHint,
+                          onShow: _showAnswer,
+                          onNext: _advance,
+                        ),
+                      ]),
+      ),
+    );
+  }
+
+  String _ask(BuildContext context, Question q) {
+    final t = AppLocalizations.of(context);
+    return switch (q.game) {
+      Game.pageStarts => t.chAskPage(q.page!),
+      Game.similar => t.chAskSimilar,
+      _ => t.chAskNext,
+    };
+  }
+}
+
+/// Each word of [r]'s phrases placed: recited (true) or left out.
+Map<int, bool> _placed(Recitation r) => {for (final e in r.verdicts.entries) e.key: e.value.v != Verdict.missing};
+
+/// The words [r] heard: said live, and its phrases placed (less those left out).
+Set<int> _heard(Recitation r) => heardWords(r.said, _placed(r));
+
+/// A dot for each question: green right, amber with a hint, red wrong or shown, the one now ringed.
+class _Dots extends StatelessWidget {
+  final List<Answered> answers;
+  final int count, at;
+  const _Dots({required this.answers, required this.count, required this.at});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+        for (var i = 0; i < count; i++)
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < answers.length
+                  ? switch (answers[i]) {
+                      Answered.right => Palette.emerald500,
+                      Answered.hinted => Palette.amber500,
+                      _ => Palette.red500,
+                    }
+                  : c.cardHigh,
+              border: i == at ? Border.all(color: c.primary, width: 2) : null,
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// The question's words: the ayah before shown, the answer hidden (its first word with a hint) until heard; once
+/// answered, all of it.
+class _QuestionWords extends StatelessWidget {
+  final Question q;
+  final bool hint, reveal, marker;
+  const _QuestionWords({required this.q, required this.hint, required this.reveal, required this.marker});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.talqin;
+    final index = s.library.index!;
+    final r = s.recitation;
+    final heard = _heard(r);
+    // a page's start in the text: only its first ayah (the whole page is the page images', as printed)
+    final words = q.page != null && !readsImages(s) ? q.target : q.shown(index);
+    WordLook look(int w) {
+      final inTarget = w >= q.target.$1 && w <= q.target.$2;
+      final inPrompt = q.prompt != null && w >= q.prompt!.$1 && w <= q.prompt!.$2;
+      if (inPrompt) return WordLook.plain;
+      if (heard.contains(w) && (inTarget || q.page != null)) return WordLook.heard;
+      if (inTarget && reveal) return WordLook.peeked;
+      if (inTarget && hint && w == q.need.first) return WordLook.peeked;
+      if (index.q.ayah[w] == 0) return WordLook.plain; // a basmala: not asked
+      return WordLook.hidden;
+    }
+
+    return ValueListenableBuilder<Marker>(
+      valueListenable: r.marker,
+      builder: (context, m, _) {
+        final at = marker ? markerWord(m, Mode.follow) : null;
+        return ChallengeWords(
+          words: words,
+          look: look,
+          marker: at != null && at >= words.$1 && at <= words.$2 ? at : null,
+          guess: m.next != null,
+        );
+      },
+    );
+  }
+}
+
+/// Right, wrong (where the reader was: a look-alike named), or the answer shown.
+class _Verdict extends StatelessWidget {
+  final Question q;
+  final Outcome outcome;
+  final bool shown;
+  final int? place, pastAt;
+  const _Verdict({required this.q, required this.outcome, required this.shown, required this.place, this.pastAt});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    final index = s.library.index!;
+    final qq = index.q;
+    String where(int w) => '${t.surahName(context.surahName(qq.sura[w]))} · ${t.ayahN(max(1, qq.ayah[w]))}';
+    final (NoteKind, IconData, String)? note = switch (outcome) {
+      Outcome.right => (NoteKind.success, Icons.check_circle_rounded, t.chRight),
+      Outcome.wrong => (
+          NoteKind.danger,
+          Icons.cancel_rounded,
+          place == null
+              ? t.chWrong
+              : (q.alike.any((m) => place! >= m.$1 && place! <= m.$2) ? t.chWrongAlike(where(place!)) : t.chWrongAt(where(place!))),
+        ),
+      Outcome.pending when shown => (NoteKind.info, Icons.lightbulb_rounded, t.chShownAnswer(where(q.target.$1))),
+      Outcome.pending when pastAt != null => (NoteKind.warn, Icons.fast_forward_rounded, t.chWentPast(where(pastAt!))),
+      _ => null,
+    };
+    if (note == null) return const SizedBox.shrink();
+    final alike = outcome == Outcome.wrong && place != null && q.alike.any((m) => place! >= m.$1 && place! <= m.$2);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Note(
+        kind: note.$1,
+        icon: note.$2,
+        // a look-alike recited: what tells them apart, on the mutashabihat page
+        action: alike
+            ? TextButton(
+                onPressed: () => context.push('/mutashabihat?sura=${qq.sura[q.target.$1]}&ayah=${qq.ayah[q.target.$1]}'),
+                child: Text(t.chCompare),
+              )
+            : null,
+        child: Text(note.$3),
+      ),
+    );
+  }
+}
+
+/// The microphone; a hint and the answer before; Next after.
+class _RoundDock extends StatelessWidget {
+  final Recitation r;
+  final bool mine, answered, hint, last;
+  final VoidCallback onMic, onHint, onShow, onNext;
+  const _RoundDock(
+      {required this.r,
+      required this.mine,
+      required this.answered,
+      required this.hint,
+      required this.last,
+      required this.onMic,
+      required this.onHint,
+      required this.onShow,
+      required this.onNext});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final listening = mine && r.status == Status.mic;
+    final mic = !mine
+        ? MicState.idle
+        : switch (r.status) {
+            Status.idle => MicState.idle,
+            Status.connecting => MicState.connecting,
+            Status.mic => MicState.listening,
+            Status.finishing => MicState.finishing,
+          };
+    final String text;
+    if (answered) {
+      text = '';
+    } else if (mine && r.error is QuietStop && r.status == Status.idle) {
+      text = t.chQuietPausedRound;
+    } else if (listening) {
+      text = r.said.isEmpty ? t.chListeningRound : t.statusSearching;
+    } else {
+      text = t.chTapToAnswer;
+    }
+    return Container(
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.paddingOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (mine && r.error != null && r.error is! QuietStop) ...[
+          Note(kind: NoteKind.danger, child: Text(errorText(context, r.error!, Mode.follow))),
+          const SizedBox(height: 8),
+        ],
+        if (text.isNotEmpty) ...[
+          Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.5)),
+          const SizedBox(height: 8),
+        ],
+        if (answered)
+          SizedBox(
+            height: 52,
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onNext,
+              icon: Icon(last ? Icons.flag_rounded : Icons.arrow_back_rounded),
+              label: Text(last ? t.chSeeResult : t.next),
+            ),
+          )
+        else
+          Row(children: [
+            Expanded(
+              child: TextButton.icon(
+                onPressed: hint ? null : onHint,
+                icon: const Icon(Icons.lightbulb_outline_rounded, size: 19),
+                label: Text(t.chHint),
+              ),
+            ),
+            VoiceRings(
+              voice: r.voice,
+              on: listening,
+              size: 64,
+              child: MicButton(
+                state: mic,
+                size: 64,
+                halo: 1.3,
+                tooltip: listening ? t.stop : t.startReciting,
+                onPressed: mine && r.status != Status.idle && r.status != Status.mic ? null : onMic,
+              ),
+            ),
+            Expanded(
+              child: TextButton.icon(
+                onPressed: onShow,
+                icon: const Icon(Icons.visibility_rounded, size: 19),
+                label: Text(t.chShowMe),
+              ),
+            ),
+          ]),
+      ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// «أين هذه الآية؟»
+
+class WhereScreen extends StatefulWidget {
+  final GameSetup setup;
+  const WhereScreen({super.key, required this.setup});
+
+  @override
+  State<WhereScreen> createState() => _WhereScreenState();
+}
+
+class _WhereScreenState extends State<WhereScreen> {
+  late final Services s = context.talqin;
+  List<WhereQuestion>? _qs;
+  int _i = 0;
+  int? _picked;
+  final List<Answered> _answers = [];
+  final List<int> _weak = [], _fixed = [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final index = s.library.index;
+      if (index == null || !challengesOpen(s)) return setState(() {});
+      final ranges = MemoRange(widget.setup.spans).words(index);
+      final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
+      setState(() => _qs = whereQuestions(index, ranges, widget.setup.level, widget.setup.count, seed));
+    });
+  }
+
+  void _pick(int choice) {
+    final q = _qs![_i];
+    if (_picked != null) return;
+    final right = choice == q.answer;
+    _answers.add(right ? Answered.right : Answered.wrong);
+    (right ? _fixed : _weak).add(q.ayah.$1);
+    if (s.settings.haptics) buzz(right ? Buzz.heavy : Buzz.medium);
+    setState(() => _picked = choice);
+  }
+
+  Future<void> _next() async {
+    if (_i + 1 < _qs!.length) {
+      setState(() {
+        _i++;
+        _picked = null;
+      });
+      return;
+    }
+    final index = s.library.index!;
+    final q = index.q;
+    final t = AppLocalizations.of(context);
+    final score = roundScore(_answers);
+    final badges = s.challenges.played(Game.whereIs, score,
+        answers: _answers,
+        weak: [for (final w in _weak) (q.sura[w], q.ayah[w])],
+        fixed: [for (final w in _fixed) (q.sura[w], q.ayah[w])]);
+    final right = _answers.where((a) => a == Answered.right).length;
+    final again = await showChallengeResult(context,
+        game: Game.whereIs, score: score, details: t.chRoundDetails(right, _answers.length), weak: _weak, badges: badges);
+    if (!mounted) return;
+    again ? context.pushReplacement(widget.setup.address) : context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final qs = _qs;
+    final look = gameLook(t, Game.whereIs);
+    String label(WhereQuestion q, int v) => switch (q.level) {
+          Level.easy => t.surahName(context.surahName(v)),
+          Level.medium => t.juzN(v),
+          Level.hard => t.pageN(v),
+        };
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
+        body: !challengesOpen(s)
+            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
+            : qs == null
+                ? const Center(child: LoadingDot(size: 12))
+                : qs.isEmpty
+                    ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoQuestions, textAlign: TextAlign.center)))
+                    : Builder(builder: (context) {
+                        final q = qs[_i];
+                        return Column(children: [
+                          _Dots(answers: _answers, count: qs.length, at: _i),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                            child: Text(switch (q.level) { Level.easy => t.chWhichSurah, Level.medium => t.chWhichJuz, Level.hard => t.chWhichPage },
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text)),
+                          ),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+                              child: SoftCard(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                // the text always: a page image's frame would tell its surah and page
+                                child: ChallengeWords(words: q.ayah, text: true, look: (_) => WordLook.plain),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: c.card,
+                              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                              border: Border(top: BorderSide(color: c.line)),
+                            ),
+                            padding: EdgeInsets.fromLTRB(16, 14, 16, 12 + MediaQuery.paddingOf(context).bottom),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              for (final v in q.choices) ...[
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 48,
+                                  child: OutlinedButton(
+                                    onPressed: _picked == null ? () => _pick(v) : null,
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: _picked == null
+                                          ? null
+                                          : v == q.answer
+                                              ? c.primarySoft
+                                              : v == _picked
+                                                  ? c.missingBg
+                                                  : null,
+                                      side: BorderSide(
+                                          color: _picked != null && v == q.answer
+                                              ? c.primary
+                                              : _picked == v
+                                                  ? Palette.red500
+                                                  : c.line),
+                                    ),
+                                    child: Row(children: [
+                                      Expanded(child: Text(label(q, v), style: TextStyle(fontSize: 15, color: c.text))),
+                                      if (_picked != null && v == q.answer) Icon(Icons.check_circle_rounded, color: c.primary),
+                                      if (_picked == v && v != q.answer) const Icon(Icons.cancel_rounded, color: Palette.red500),
+                                    ]),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              if (_picked != null)
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 52,
+                                  child: FilledButton(
+                                      onPressed: _next, child: Text(_i + 1 >= qs.length ? t.chSeeResult : t.next)),
+                                ),
+                            ]),
+                          ),
+                        ]);
+                      }),
+      ),
+    );
+  }
+}

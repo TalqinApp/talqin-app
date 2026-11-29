@@ -29,6 +29,8 @@ import 'package:talqin/data/subscription.dart';
 import 'package:talqin/data/updates.dart';
 import 'package:talqin/data/reciters.dart';
 import 'package:talqin/data/wird.dart';
+import 'package:talqin/data/challenges.dart';
+import 'package:talqin/ui/challenge_ui.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
@@ -1602,6 +1604,137 @@ void main() {
       await tester.tap(find.byType(SwitchListTile));
       await take('16p_mutashabihat_review_$tag');
       expect(find.widgetWithIcon(OutlinedButton, Icons.visibility_rounded), findsWidgets);
+      // تحدّيات الحفظ (from Basic): locked for Free; the page (what I memorize, today's challenge, the games, the ayahs
+      // to review, the badges), what I memorize, a game's sheet; a passage from memory (heard, a word peeked at,
+      // finished early: the result); a round (right, then words elsewhere: wrong, told where); a look-alike recited
+      // (told as such); an ayah placed by tapping
+      Future<void> slide() async {
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
+        }
+      }
+
+      Future<void> micOn() async {
+        await tester.tap(find.byType(MicButton));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here
+        await tester.pump(const Duration(milliseconds: 300)); // ...its failure settled
+        s.recitation.dismissError();
+        s.recitation.debugState(Status.mic, Tracking.device);
+      }
+
+      sub.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true});
+      router.go('/challenges');
+      await slide();
+      expect(find.text(tOf(lang).chLocked), findsOneWidget);
+      await take('18a_challenges_locked_$tag');
+      sub.apply({
+        'plan': 'basic',
+        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'challenges'],
+        'checking_now': true,
+      });
+      s.challenges.range = const MemoRange([Span.surah(1), Span.juz(30), Span.surah(2)]);
+      if (s.challenges.weakSpots.isEmpty) {
+        s.challenges.played(Game.nextAyah, 70, weak: [(78, 3), (2, 2)], answers: [Answered.right, Answered.wrong]);
+      }
+      router.go('/');
+      await slide();
+      router.go('/challenges');
+      await slide();
+      expect(find.text(tOf(lang).chDaily), findsOneWidget);
+      await take('18b_challenges_$tag');
+      await tester.dragFrom(const Offset(180, 600), const Offset(0, -1600)); // the ayahs to review, the badges
+      await slide();
+      await take('18c_challenges_end_$tag');
+      unawaited(showMemoRange(tester.element(find.byType(Scaffold).last)));
+      await slide();
+      await take('18d_range_$tag');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await slide();
+      unawaited(showGameSetup(tester.element(find.byType(Scaffold).last), Game.hidden));
+      await slide();
+      await take('18e_setup_hidden_$tag');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await slide();
+      // a passage: An-Naba 1-11 on medium (each ayah's first word shown)
+      final n1 = index.firstWord(78, 1)!;
+      router.go(GameSetup(Game.hidden, Level.medium, 1, const [Span.ayahs(78, 1, 78, 11)]).address);
+      await slide();
+      expect(find.text(tOf(lang).chHidden), findsOneWidget);
+      await take('18f_hidden_$tag');
+      await micOn();
+      s.recitation.debugTake(Interim(word: n1 + 8, hasSaid: true, said: (n1, n1 + 8)), fromServer: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.longPress(find.text(index.q.text[n1 + 13]).first); // ayah 4's second word: hidden
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byIcon(Icons.visibility_rounded), findsOneWidget); // one word peeked at, counted
+      await take('18g_hidden_reciting_$tag');
+      s.recitation.debugState(Status.idle);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(tOf(lang).chFinish));
+      await slide();
+      expect(find.text(tOf(lang).chBackToChallenges), findsOneWidget);
+      await take('18h_result_$tag');
+      await tester.tap(find.text(tOf(lang).chBackToChallenges));
+      await slide();
+      s.recitation.clear();
+      // a round: the next ayah, three questions drawn as the test draws them
+      final juz30 = const MemoRange([Span.juz(30)]).words(index);
+      final qs = (await tester.runAsync(() => questions(index, s.mutashabihat, juz30, Game.nextAyah, 3, 7)))!;
+      router.go(GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 7).address);
+      await slide();
+      expect(find.text(tOf(lang).chAskNext), findsOneWidget);
+      await take('18i_round_$tag');
+      await micOn();
+      s.recitation.debugTake(Interim(word: qs[0].need.last, hasSaid: true, said: (qs[0].need.first, qs[0].need.last)),
+          fromServer: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(tOf(lang).chRight), findsOneWidget);
+      await take('18j_round_right_$tag');
+      await tester.tap(find.text(tOf(lang).next));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await slide();
+      s.recitation.dismissError();
+      s.recitation.clear();
+      s.recitation.debugState(Status.mic, Tracking.device);
+      final far = index.firstWord(2, 40)!;
+      s.recitation.debugTake(Interim(word: far + 3, hasSaid: true, said: (far, far + 3)), fromServer: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.textContaining(tOf(lang).chWrongAt('').trim()), findsOneWidget);
+      await take('18k_round_wrong_$tag');
+      s.recitation.debugState(Status.idle);
+      s.recitation.clear();
+      // a look-alike: Al-Anfal 3 asked, Al-Baqarah 2 recited (its own words)
+      final sim = const MemoRange([Span.surah(8)]).words(index);
+      final sq = (await tester.runAsync(() => questions(index, s.mutashabihat, sim, Game.similar, 5, 3)))!;
+      final asked = sq.indexWhere((x) => x.alike.isNotEmpty);
+      expect(asked, isNonNegative);
+      router.go(GameSetup(Game.similar, Level.medium, 5, const [Span.surah(8)], seed: 3).address);
+      for (var i = 0; i < 40 && find.text(tOf(lang).chAskSimilar).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the look-alikes read
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await slide();
+      await take('18l_similar_$tag');
+      if (asked == 0) {
+        await micOn();
+        final (m0, _) = sq[0].alike.first;
+        s.recitation.debugTake(Interim(word: m0 + 4, hasSaid: true, said: (m0 + 1, m0 + 4)), fromServer: false);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.textContaining(tOf(lang).chWrongAlike('').trim()), findsOneWidget);
+        await take('18m_similar_alike_$tag');
+        s.recitation.debugState(Status.idle);
+        s.recitation.clear();
+      }
+      // an ayah to place: its surah, by a tap
+      router.go(GameSetup(Game.whereIs, Level.easy, 3, const [Span.juz(30)], seed: 5).address);
+      await slide();
+      expect(find.text(tOf(lang).chWhichSurah), findsOneWidget);
+      await take('18n_where_$tag');
+      await tester.tap(find.byType(OutlinedButton).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('18o_where_answered_$tag');
+      router.go('/');
+      await slide();
       // for the website: Al-Fatiha recited from memory and checked (made up, as the reader's progress): a letter heard as
       // another (the ض of ٱلضَّآلِّينَ as a د), a fatha heard as a damma (أَنْعَمْتَ), a word it is not sure of; the
       // result, then the word's sheet: what was expected, and what was heard

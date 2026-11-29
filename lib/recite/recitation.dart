@@ -521,8 +521,10 @@ class Recitation extends ChangeNotifier {
 
   /// A new recitation from [word] (null: found from the recitation, first on the pages [near]: the page in view and
   /// those around it); [within]: a lesson's first and last word, the only ones the reciter is looked for in (the
-  /// recitation is never taken elsewhere).
-  Future<void> start(int? word, Mode m, {(int, int)? within, (int, int)? near}) async {
+  /// recitation is never taken elsewhere); [quietS]: seconds with none of the Quran heard before it stops by itself
+  /// (the challenges: longer, the reader thinks).
+  Future<void> start(int? word, Mode m, {(int, int)? within, (int, int)? near, double quietS = QuietWatch.windowS}) async {
+    _watch.window = quietS;
     if (busy) return;
     error = null;
     mode = m;

@@ -1775,6 +1775,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featUnlimited => 'Mistake detection: unlimited';
 
   @override
+  String get featChallenges =>
+      'Memorization challenges: test your memory, page starts, look-alikes and more';
+
+  @override
   String get featFuture => 'And every feature to come';
 
   @override
@@ -3010,4 +3014,495 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get chTitle => 'Memorization challenges';
+
+  @override
+  String get chCardHelp =>
+      'Strengthen your memorization with teacher-style challenges';
+
+  @override
+  String get chLocked =>
+      'Strengthen your memorization with teacher-style challenges: hidden words, the start of pages, continue the ayah, the look-alike ayahs and more. Available from the Basic plan.';
+
+  @override
+  String get chDaily => 'Today\'s challenge';
+
+  @override
+  String get chDailyHelp =>
+      'Five questions from what you memorize, new every day';
+
+  @override
+  String get chDailyDone =>
+      'Done for today, well done! Come back tomorrow to keep your streak';
+
+  @override
+  String get chDailyDoneShort => 'Today\'s challenge ✓';
+
+  @override
+  String get chDailyWaiting => 'Today\'s challenge is waiting';
+
+  @override
+  String chStreakDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days in a row',
+      one: '1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chHidden => 'Test your memory';
+
+  @override
+  String get chHiddenHelp => 'Recite a passage you pick, its words hidden';
+
+  @override
+  String get chFlash => 'Show, then hide';
+
+  @override
+  String get chFlashHelp =>
+      'Ayahs show for a few seconds, then hide: recite them';
+
+  @override
+  String get chPageStarts => 'Page starts';
+
+  @override
+  String get chPageStartsHelp => 'We name a page: recite how it starts';
+
+  @override
+  String get chNextAyah => 'Continue the ayah';
+
+  @override
+  String get chNextAyahHelp => 'We show an ayah: recite the next one';
+
+  @override
+  String get chSimilar => 'Look-alikes';
+
+  @override
+  String get chSimilarHelp =>
+      'Recite the right ayah without mixing it with its look-alikes';
+
+  @override
+  String get chWhereIs => 'Where is this ayah?';
+
+  @override
+  String get chWhereIsHelp => 'Pick its surah, juz or page, no voice needed';
+
+  @override
+  String get chGames => 'Challenges';
+
+  @override
+  String get chRangeTitle => 'What I memorize';
+
+  @override
+  String get chRangeHelp =>
+      'The challenges draw their questions from what you memorize. Add the surahs, juz, pages or ayahs you know.';
+
+  @override
+  String get chRangeNone => 'Not set yet';
+
+  @override
+  String chRangeMore(String list, int n) {
+    return '$list and $n more';
+  }
+
+  @override
+  String get chRangeFirst =>
+      'Start by setting what you memorize, so the questions come from it.';
+
+  @override
+  String get chFromPlans => 'Add what I learned in my memorization plans';
+
+  @override
+  String get chAddStretch => 'Add';
+
+  @override
+  String get chAdd => 'Add';
+
+  @override
+  String get chRemove => 'Remove';
+
+  @override
+  String get chSurah => 'Surah';
+
+  @override
+  String get chJuz => 'Juz';
+
+  @override
+  String get chPagesKind => 'Pages';
+
+  @override
+  String get chAyahsKind => 'Ayahs';
+
+  @override
+  String get chFromPage => 'From page';
+
+  @override
+  String get chToPage => 'To page';
+
+  @override
+  String get chFrom => 'From surah';
+
+  @override
+  String get chTo => 'To surah';
+
+  @override
+  String get chAyah => 'Ayah';
+
+  @override
+  String chPages(int from, int to) {
+    return 'Pages $from–$to';
+  }
+
+  @override
+  String chAyahsIn(String name, int from, int to) {
+    return '$name $from–$to';
+  }
+
+  @override
+  String chAyahsSpan(String name1, int from, String name2, int to) {
+    return '$name1 $from – $name2 $to';
+  }
+
+  @override
+  String get chWhichPassage => 'Which passage do you want to test?';
+
+  @override
+  String get chPlayIn => 'Questions from';
+
+  @override
+  String get chAllMemorized => 'Everything I memorize';
+
+  @override
+  String get chOneStretch => 'A stretch I pick';
+
+  @override
+  String get chLevel => 'Level';
+
+  @override
+  String get chEasy => 'Easy';
+
+  @override
+  String get chMedium => 'Medium';
+
+  @override
+  String get chHard => 'Hard';
+
+  @override
+  String get chEasyHelp => 'Each ayah\'s first and last words show';
+
+  @override
+  String get chMediumHelp => 'Only each ayah\'s first word shows';
+
+  @override
+  String get chHardHelp => 'Every word is hidden';
+
+  @override
+  String get chFlashLong => 'Long look';
+
+  @override
+  String get chFlashMid => 'Medium';
+
+  @override
+  String get chFlashShort => 'A glance';
+
+  @override
+  String get chLevelSurah => 'Surah';
+
+  @override
+  String get chLevelJuz => 'Juz';
+
+  @override
+  String get chLevelPage => 'Page';
+
+  @override
+  String get chQuestions => 'Questions';
+
+  @override
+  String get chStart => 'Start';
+
+  @override
+  String chBest(int score) {
+    return 'Best: $score';
+  }
+
+  @override
+  String get chWeakTitle => 'Needs review';
+
+  @override
+  String get chWeakHelp =>
+      'Ayahs where you needed help. Practise them; they leave this list once you recite them unaided.';
+
+  @override
+  String chWeakTimes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Needed help $n times',
+      one: 'Needed help once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chWeakAside => 'Mark as fixed';
+
+  @override
+  String get chPractise => 'Practise';
+
+  @override
+  String chShowAll(int n) {
+    return 'Show all ($n)';
+  }
+
+  @override
+  String get chShowLess => 'Show less';
+
+  @override
+  String get chRecords => 'Your achievements';
+
+  @override
+  String get chBestStreak => 'Best streak';
+
+  @override
+  String get chRightAnswers => 'Right answers';
+
+  @override
+  String get chPlayed => 'Challenges played';
+
+  @override
+  String get chBadgeFirst => 'First step';
+
+  @override
+  String get chBadgeFirstHelp => 'Finished your first challenge';
+
+  @override
+  String get chBadgeAll => 'Explorer';
+
+  @override
+  String get chBadgeAllHelp => 'Tried every challenge';
+
+  @override
+  String get chBadgeDaily7 => 'Steady week';
+
+  @override
+  String get chBadgeDaily7Help => 'Today\'s challenge seven days in a row';
+
+  @override
+  String get chBadgeDaily30 => 'Steady month';
+
+  @override
+  String get chBadgeDaily30Help => 'Today\'s challenge thirty days in a row';
+
+  @override
+  String get chBadgeRight100 => 'A hundred answers';
+
+  @override
+  String get chBadgeRight100Help => 'A hundred right answers';
+
+  @override
+  String get chBadgeSimilar => 'Look-alike master';
+
+  @override
+  String get chBadgeSimilarHelp => 'Twenty-five look-alike ayahs recited right';
+
+  @override
+  String get chBadgeHardPage => 'A page unseen';
+
+  @override
+  String get chBadgeHardPageHelp => 'A whole page on Hard with no help at all';
+
+  @override
+  String get chBadgeHardJuz => 'Juz keeper';
+
+  @override
+  String get chBadgeHardJuzHelp => 'A whole juz on Hard, scoring 90 or more';
+
+  @override
+  String chBadgeEarned(String name) {
+    return 'New badge: $name';
+  }
+
+  @override
+  String chPeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n words peeked',
+      one: '1 word peeked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chCompare => 'Compare them';
+
+  @override
+  String get chResult3 => 'Excellent, may Allah bless you!';
+
+  @override
+  String get chResult2 => 'Well done!';
+
+  @override
+  String get chResult1 => 'Good, keep reviewing';
+
+  @override
+  String get chResult0 => 'This needs more review';
+
+  @override
+  String chScore(int score) {
+    return '$score out of 100';
+  }
+
+  @override
+  String chPassageDetails(int done, int total) {
+    return '$done of $total words recited unaided';
+  }
+
+  @override
+  String chRoundDetails(int right, int total) {
+    return '$right right of $total';
+  }
+
+  @override
+  String get chResultWeak => 'Ayahs to review';
+
+  @override
+  String get chResultWeakHelp =>
+      'Added to “Needs review” on the challenges page.';
+
+  @override
+  String get chAgain => 'Play again';
+
+  @override
+  String get chResultMore => 'More questions';
+
+  @override
+  String get chBackToChallenges => 'Back to the challenges';
+
+  @override
+  String get chNoPassage => 'This passage can\'t be shown. Pick another one.';
+
+  @override
+  String get chNoQuestions =>
+      'Not enough questions in what you memorize. Add more to “What I memorize”.';
+
+  @override
+  String get chNoSimilar =>
+      'None of what you memorize has look-alike ayahs. Add more surahs to “What I memorize”.';
+
+  @override
+  String chMemorizeNow(int seconds) {
+    return 'Memorize them: they hide in ${seconds}s';
+  }
+
+  @override
+  String chWordsDone(int done, int total) {
+    return '$done of $total words';
+  }
+
+  @override
+  String chSheetOf(int n, int total) {
+    return '$n / $total';
+  }
+
+  @override
+  String get chPreviewHint =>
+      'The words will hide and listening starts by itself';
+
+  @override
+  String get chReady => 'I\'m ready';
+
+  @override
+  String get chQuietPaused =>
+      'Listening paused after a long silence; nothing is lost. Tap the microphone to go on from where you stopped.';
+
+  @override
+  String get chQuietPausedRound =>
+      'Listening paused after a long silence. Tap the microphone to answer, or use a hint.';
+
+  @override
+  String get chSkippedHint =>
+      'You left out some words (in red). Recite them to finish.';
+
+  @override
+  String get chReciteHint =>
+      'Recite from memory; the words show as you go. Hold a word to see it.';
+
+  @override
+  String get chPausedHint => 'Paused. Tap the microphone to go on.';
+
+  @override
+  String get chStartHint => 'Tap the microphone and recite from memory';
+
+  @override
+  String get chFinish => 'Finish';
+
+  @override
+  String get chPause => 'Pause';
+
+  @override
+  String chAskPage(int page) {
+    return 'Recite the start of page $page';
+  }
+
+  @override
+  String get chAskNext => 'Recite the ayah after this one';
+
+  @override
+  String get chAskSimilar => 'Recite the next ayah, careful of its look-alikes';
+
+  @override
+  String get chRight => 'Right, well done!';
+
+  @override
+  String get chWrong => 'That\'s not the ayah asked for';
+
+  @override
+  String chWrongAt(String where) {
+    return 'You recited from elsewhere: $where';
+  }
+
+  @override
+  String chWrongAlike(String where) {
+    return 'You mixed it with a look-alike: $where';
+  }
+
+  @override
+  String chWentPast(String where) {
+    return 'You went past the ayah asked without us hearing it clearly (we heard you at $where). Tap the microphone and recite it.';
+  }
+
+  @override
+  String chShownAnswer(String where) {
+    return 'The answer: $where';
+  }
+
+  @override
+  String get chHint => 'Hint';
+
+  @override
+  String get chShowMe => 'Show me';
+
+  @override
+  String get chSeeResult => 'See the result';
+
+  @override
+  String get chListeningRound => 'Listening… recite the answer';
+
+  @override
+  String get chTapToAnswer => 'Tap the microphone and answer by reciting';
+
+  @override
+  String get chWhichSurah => 'Which surah is this ayah in?';
+
+  @override
+  String get chWhichJuz => 'Which juz is this ayah in?';
+
+  @override
+  String get chWhichPage => 'Which page is this ayah on?';
 }

@@ -2954,6 +2954,12 @@ abstract class AppLocalizations {
   /// **'كشف الأخطاء: غير محدود'**
   String get featUnlimited;
 
+  /// No description provided for @featChallenges.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّيات الحفظ: اختبر حفظك، أوائل الصفحات، المتشابهات وغيرها'**
+  String get featChallenges;
+
   /// No description provided for @featFuture.
   ///
   /// In ar, this message translates to:
@@ -5017,6 +5023,834 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{days, plural, =1{يعود للمراجعة غدًا} =2{يعود للمراجعة بعد يومين} few{يعود للمراجعة بعد {days} أيام} other{يعود للمراجعة بعد {days} يومًا}}'**
   String reviewNext(int days);
+
+  /// No description provided for @chTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّيات الحفظ'**
+  String get chTitle;
+
+  /// No description provided for @chCardHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم'**
+  String get chCardHelp;
+
+  /// No description provided for @chLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها. متاحة من الباقة العادية.'**
+  String get chLocked;
+
+  /// No description provided for @chDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّي اليوم'**
+  String get chDaily;
+
+  /// No description provided for @chDailyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'خمسة أسئلة مما تحفظه، جديدة كل يوم'**
+  String get chDailyHelp;
+
+  /// No description provided for @chDailyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنجزته اليوم، أحسنت! عُد غدًا لتحافظ على سلسلتك'**
+  String get chDailyDone;
+
+  /// No description provided for @chDailyDoneShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّي اليوم ✓'**
+  String get chDailyDoneShort;
+
+  /// No description provided for @chDailyWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّي اليوم ينتظرك'**
+  String get chDailyWaiting;
+
+  /// No description provided for @chStreakDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{يوم متتالٍ} =2{يومان متتاليان} few{{n} أيام متتالية} many{{n} يومًا متتاليًا} other{{n} يوم متتالٍ}}'**
+  String chStreakDays(int n);
+
+  /// No description provided for @chHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبر حفظك'**
+  String get chHidden;
+
+  /// No description provided for @chHiddenHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ مقطعًا تختاره والكلمات مخفية'**
+  String get chHiddenHelp;
+
+  /// No description provided for @chFlash.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض ثم أخفِ'**
+  String get chFlash;
+
+  /// No description provided for @chFlashHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات تظهر لثوانٍ ثم تختفي، فاتلُها'**
+  String get chFlashHelp;
+
+  /// No description provided for @chPageStarts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوائل الصفحات'**
+  String get chPageStarts;
+
+  /// No description provided for @chPageStartsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نذكر رقم صفحة، فاتلُ أولها'**
+  String get chPageStartsHelp;
+
+  /// No description provided for @chNextAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الآية'**
+  String get chNextAyah;
+
+  /// No description provided for @chNextAyahHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعرض آية، فاتلُ التي بعدها'**
+  String get chNextAyahHelp;
+
+  /// No description provided for @chSimilar.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتشابهات'**
+  String get chSimilar;
+
+  /// No description provided for @chSimilarHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ الآية الصحيحة دون الخلط بمتشابهاتها'**
+  String get chSimilarHelp;
+
+  /// No description provided for @chWhereIs.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين هذه الآية؟'**
+  String get chWhereIs;
+
+  /// No description provided for @chWhereIsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورتها أو جزءها أو صفحتها، بلا صوت'**
+  String get chWhereIsHelp;
+
+  /// No description provided for @chGames.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحدّيات'**
+  String get chGames;
+
+  /// No description provided for @chRangeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما أحفظه'**
+  String get chRangeTitle;
+
+  /// No description provided for @chRangeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تختار التحدّيات أسئلتها مما تحفظه. أضف السور أو الأجزاء أو الصفحات أو الآيات التي تحفظها.'**
+  String get chRangeHelp;
+
+  /// No description provided for @chRangeNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحدّد ما تحفظه بعد'**
+  String get chRangeNone;
+
+  /// No description provided for @chRangeMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{list} و{n} أخرى'**
+  String chRangeMore(String list, int n);
+
+  /// No description provided for @chRangeFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بتحديد ما تحفظه، لتأتي الأسئلة منه.'**
+  String get chRangeFirst;
+
+  /// No description provided for @chFromPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ما حفظته في خطط الحفظ'**
+  String get chFromPlans;
+
+  /// No description provided for @chAddStretch.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get chAddStretch;
+
+  /// No description provided for @chAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف'**
+  String get chAdd;
+
+  /// No description provided for @chRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف'**
+  String get chRemove;
+
+  /// No description provided for @chSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة'**
+  String get chSurah;
+
+  /// No description provided for @chJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء'**
+  String get chJuz;
+
+  /// No description provided for @chPagesKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات'**
+  String get chPagesKind;
+
+  /// No description provided for @chAyahsKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات'**
+  String get chAyahsKind;
+
+  /// No description provided for @chFromPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الصفحة'**
+  String get chFromPage;
+
+  /// No description provided for @chToPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الصفحة'**
+  String get chToPage;
+
+  /// No description provided for @chFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من سورة'**
+  String get chFrom;
+
+  /// No description provided for @chTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى سورة'**
+  String get chTo;
+
+  /// No description provided for @chAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية'**
+  String get chAyah;
+
+  /// No description provided for @chPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات {from}–{to}'**
+  String chPages(int from, int to);
+
+  /// No description provided for @chAyahsIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} {from}–{to}'**
+  String chAyahsIn(String name, int from, int to);
+
+  /// No description provided for @chAyahsSpan.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name1} {from} – {name2} {to}'**
+  String chAyahsSpan(String name1, int from, String name2, int to);
+
+  /// No description provided for @chWhichPassage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي مقطع تريد أن تختبر؟'**
+  String get chWhichPassage;
+
+  /// No description provided for @chPlayIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة من'**
+  String get chPlayIn;
+
+  /// No description provided for @chAllMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما أحفظه'**
+  String get chAllMemorized;
+
+  /// No description provided for @chOneStretch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقطع أحدّده'**
+  String get chOneStretch;
+
+  /// No description provided for @chLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى'**
+  String get chLevel;
+
+  /// No description provided for @chEasy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهل'**
+  String get chEasy;
+
+  /// No description provided for @chMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get chMedium;
+
+  /// No description provided for @chHard.
+  ///
+  /// In ar, this message translates to:
+  /// **'صعب'**
+  String get chHard;
+
+  /// No description provided for @chEasyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر أول كلمة وآخر كلمة من كل آية'**
+  String get chEasyHelp;
+
+  /// No description provided for @chMediumHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر أول كلمة من كل آية فقط'**
+  String get chMediumHelp;
+
+  /// No description provided for @chHardHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الكلمات مخفية'**
+  String get chHardHelp;
+
+  /// No description provided for @chFlashLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت طويل'**
+  String get chFlashLong;
+
+  /// No description provided for @chFlashMid.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get chFlashMid;
+
+  /// No description provided for @chFlashShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمحة'**
+  String get chFlashShort;
+
+  /// No description provided for @chLevelSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get chLevelSurah;
+
+  /// No description provided for @chLevelJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء'**
+  String get chLevelJuz;
+
+  /// No description provided for @chLevelPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة'**
+  String get chLevelPage;
+
+  /// No description provided for @chQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأسئلة'**
+  String get chQuestions;
+
+  /// No description provided for @chStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get chStart;
+
+  /// No description provided for @chBest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأفضل: {score}'**
+  String chBest(int score);
+
+  /// No description provided for @chWeakTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواضع تحتاج مراجعة'**
+  String get chWeakTitle;
+
+  /// No description provided for @chWeakHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات احتجت فيها إلى مساعدة. راجعها لتثبيتها، وتختفي من هنا حين تتلوها دون مساعدة.'**
+  String get chWeakHelp;
+
+  /// No description provided for @chWeakTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{احتجت مساعدة مرة} =2{احتجت مساعدة مرتين} few{احتجت مساعدة {n} مرات} many{احتجت مساعدة {n} مرة} other{احتجت مساعدة {n} مرة}}'**
+  String chWeakTimes(int n);
+
+  /// No description provided for @chWeakAside.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّتها'**
+  String get chWeakAside;
+
+  /// No description provided for @chPractise.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجِع'**
+  String get chPractise;
+
+  /// No description provided for @chShowAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل ({n})'**
+  String chShowAll(int n);
+
+  /// No description provided for @chShowLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض أقل'**
+  String get chShowLess;
+
+  /// No description provided for @chRecords.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنجازاتك'**
+  String get chRecords;
+
+  /// No description provided for @chBestStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول سلسلة'**
+  String get chBestStreak;
+
+  /// No description provided for @chRightAnswers.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجابة صحيحة'**
+  String get chRightAnswers;
+
+  /// No description provided for @chPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدٍّ لعبته'**
+  String get chPlayed;
+
+  /// No description provided for @chBadgeFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get chBadgeFirst;
+
+  /// No description provided for @chBadgeFirstHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهيت أول تحدٍّ'**
+  String get chBadgeFirstHelp;
+
+  /// No description provided for @chBadgeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستكشف'**
+  String get chBadgeAll;
+
+  /// No description provided for @chBadgeAllHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّبت كل التحدّيات'**
+  String get chBadgeAllHelp;
+
+  /// No description provided for @chBadgeDaily7.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع ثابت'**
+  String get chBadgeDaily7;
+
+  /// No description provided for @chBadgeDaily7Help.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّي اليوم سبعة أيام متتالية'**
+  String get chBadgeDaily7Help;
+
+  /// No description provided for @chBadgeDaily30.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر ثابت'**
+  String get chBadgeDaily30;
+
+  /// No description provided for @chBadgeDaily30Help.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّي اليوم ثلاثين يومًا متتاليًا'**
+  String get chBadgeDaily30Help;
+
+  /// No description provided for @chBadgeRight100.
+  ///
+  /// In ar, this message translates to:
+  /// **'مئة إجابة'**
+  String get chBadgeRight100;
+
+  /// No description provided for @chBadgeRight100Help.
+  ///
+  /// In ar, this message translates to:
+  /// **'مئة إجابة صحيحة'**
+  String get chBadgeRight100Help;
+
+  /// No description provided for @chBadgeSimilar.
+  ///
+  /// In ar, this message translates to:
+  /// **'مميّز المتشابهات'**
+  String get chBadgeSimilar;
+
+  /// No description provided for @chBadgeSimilarHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'خمس وعشرون آية متشابهة تلوتها صحيحة'**
+  String get chBadgeSimilarHelp;
+
+  /// No description provided for @chBadgeHardPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة دون نظرة'**
+  String get chBadgeHardPage;
+
+  /// No description provided for @chBadgeHardPageHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة كاملة على «صعب» دون أي مساعدة'**
+  String get chBadgeHardPageHelp;
+
+  /// No description provided for @chBadgeHardJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'حافظ الجزء'**
+  String get chBadgeHardJuz;
+
+  /// No description provided for @chBadgeHardJuzHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء كامل على «صعب» بنتيجة ٩٠ فأكثر'**
+  String get chBadgeHardJuzHelp;
+
+  /// No description provided for @chBadgeEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسام جديد: {name}'**
+  String chBadgeEarned(String name);
+
+  /// No description provided for @chPeeks.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{نظرت إلى كلمة} =2{نظرت إلى كلمتين} few{نظرت إلى {n} كلمات} many{نظرت إلى {n} كلمة} other{نظرت إلى {n} كلمة}}'**
+  String chPeeks(int n);
+
+  /// No description provided for @chCompare.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن بينهما'**
+  String get chCompare;
+
+  /// No description provided for @chResult3.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتاز، بارك الله فيك!'**
+  String get chResult3;
+
+  /// No description provided for @chResult2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت!'**
+  String get chResult2;
+
+  /// No description provided for @chResult1.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيد، واصل المراجعة'**
+  String get chResult1;
+
+  /// No description provided for @chResult0.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج مراجعة أكثر'**
+  String get chResult0;
+
+  /// No description provided for @chScore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{score} من 100'**
+  String chScore(int score);
+
+  /// No description provided for @chPassageDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوت {done} من {total} كلمة دون مساعدة'**
+  String chPassageDetails(int done, int total);
+
+  /// No description provided for @chRoundDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'{right} صحيحة من {total}'**
+  String chRoundDetails(int right, int total);
+
+  /// No description provided for @chResultWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات تحتاج مراجعة'**
+  String get chResultWeak;
+
+  /// No description provided for @chResultWeakHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضفناها إلى «مواضع تحتاج مراجعة» في صفحة التحدّيات.'**
+  String get chResultWeakHelp;
+
+  /// No description provided for @chAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب مرة أخرى'**
+  String get chAgain;
+
+  /// No description provided for @chResultMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد من الأسئلة'**
+  String get chResultMore;
+
+  /// No description provided for @chBackToChallenges.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى التحدّيات'**
+  String get chBackToChallenges;
+
+  /// No description provided for @chNoPassage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر عرض هذا المقطع. اختر مقطعًا آخر.'**
+  String get chNoPassage;
+
+  /// No description provided for @chNoQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أسئلة كافية فيما تحفظه. أضف المزيد إلى «ما أحفظه».'**
+  String get chNoQuestions;
+
+  /// No description provided for @chNoSimilar.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد آيات متشابهة فيما تحفظه. أضف سورًا أخرى إلى «ما أحفظه».'**
+  String get chNoSimilar;
+
+  /// No description provided for @chMemorizeNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظها جيدًا، تختفي بعد {seconds} ث'**
+  String chMemorizeNow(int seconds);
+
+  /// No description provided for @chWordsDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} كلمة'**
+  String chWordsDone(int done, int total);
+
+  /// No description provided for @chSheetOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} / {total}'**
+  String chSheetOf(int n, int total);
+
+  /// No description provided for @chPreviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستختفي الكلمات ويبدأ الاستماع تلقائيًا'**
+  String get chPreviewHint;
+
+  /// No description provided for @chReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز'**
+  String get chReady;
+
+  /// No description provided for @chQuietPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقّف الاستماع لطول الصمت، ولم يضع شيء. اضغط الميكروفون لتكمل من حيث توقفت.'**
+  String get chQuietPaused;
+
+  /// No description provided for @chQuietPausedRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقّف الاستماع لطول الصمت. اضغط الميكروفون لتجيب، أو استعن بالتلميح.'**
+  String get chQuietPausedRound;
+
+  /// No description provided for @chSkippedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تركتَ كلمات (باللون الأحمر). اتلُها لتكمل.'**
+  String get chSkippedHint;
+
+  /// No description provided for @chReciteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ من حفظك، وتظهر الكلمات كلما تلوتها. اضغط مطولًا على كلمة لتراها.'**
+  String get chReciteHint;
+
+  /// No description provided for @chPausedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف مؤقتًا. اضغط الميكروفون لتكمل.'**
+  String get chPausedHint;
+
+  /// No description provided for @chStartHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الميكروفون وابدأ التلاوة من حفظك'**
+  String get chStartHint;
+
+  /// No description provided for @chFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء'**
+  String get chFinish;
+
+  /// No description provided for @chPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get chPause;
+
+  /// No description provided for @chAskPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ أول الصفحة {page}'**
+  String chAskPage(int page);
+
+  /// No description provided for @chAskNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ الآية التي بعد هذه'**
+  String get chAskNext;
+
+  /// No description provided for @chAskSimilar.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ الآية التي بعد هذه، وانتبه لمتشابهاتها'**
+  String get chAskSimilar;
+
+  /// No description provided for @chRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجابة صحيحة، أحسنت!'**
+  String get chRight;
+
+  /// No description provided for @chWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليست هذه الآية المطلوبة'**
+  String get chWrong;
+
+  /// No description provided for @chWrongAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوتَ من موضع آخر: {where}'**
+  String chWrongAt(String where);
+
+  /// No description provided for @chWrongAlike.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلطتَ بآية مشابهة: {where}'**
+  String chWrongAlike(String where);
+
+  /// No description provided for @chWentPast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوزتَ الآية المطلوبة دون أن نسمعها بوضوح (سمعناك عند {where}). اضغط الميكروفون واتلُها هي.'**
+  String chWentPast(String where);
+
+  /// No description provided for @chShownAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابة: {where}'**
+  String chShownAnswer(String where);
+
+  /// No description provided for @chHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلميح'**
+  String get chHint;
+
+  /// No description provided for @chShowMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر الإجابة'**
+  String get chShowMe;
+
+  /// No description provided for @chSeeResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get chSeeResult;
+
+  /// No description provided for @chListeningRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'نستمع… اتلُ الإجابة'**
+  String get chListeningRound;
+
+  /// No description provided for @chTapToAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الميكروفون وأجب بالتلاوة'**
+  String get chTapToAnswer;
+
+  /// No description provided for @chWhichSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أي سورة هذه الآية؟'**
+  String get chWhichSurah;
+
+  /// No description provided for @chWhichJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أي جزء هذه الآية؟'**
+  String get chWhichJuz;
+
+  /// No description provided for @chWhichPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أي صفحة هذه الآية؟'**
+  String get chWhichPage;
 }
 
 class _AppLocalizationsDelegate

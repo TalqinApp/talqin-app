@@ -30,7 +30,7 @@ enum WordLook { plain, heard, hidden, peeked, skipped, tashkeel, letter, unsure 
 
 class LessonText extends StatefulWidget {
   final QuranIndex index;
-  final Lesson lesson;
+  final (int, int) words; // the first and last word shown (a lesson's: [lessonWords]; a challenge's passage)
   final WordLook Function(int w) look;
   final int? marker; // the word the marker is on (null: none)
   final bool guess; // ...a guess, until the model hears it
@@ -40,7 +40,7 @@ class LessonText extends StatefulWidget {
   const LessonText(
       {super.key,
       required this.index,
-      required this.lesson,
+      required this.words,
       required this.look,
       this.marker,
       this.guess = false,
@@ -72,7 +72,7 @@ class _LessonTextState extends State<LessonText> {
     final lines = <Rect>[];
     if (w != null) {
       final q = widget.index.q;
-      final (first, last) = lessonWords(widget.index, widget.lesson);
+      final (first, last) = widget.words;
       for (var x = first; x <= last; x++) {
         if (q.sura[x] != q.sura[w] || q.ayah[x] != q.ayah[w]) continue;
         for (final b in [at(_keys[x]), at(_ends[x])]) {
@@ -104,7 +104,7 @@ class _LessonTextState extends State<LessonText> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final q = widget.index.q;
-    final (first, last) = lessonWords(widget.index, widget.lesson);
+    final (first, last) = widget.words;
     const size = 25.0;
     final children = <Widget>[];
     for (var w = first; w <= last; w++) {

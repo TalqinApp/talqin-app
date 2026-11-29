@@ -21,11 +21,20 @@ Future<T?> showSheet<T>(
       barrierColor: barrierColor,
       // above the phone's own bar (useSafeArea keeps the top and sides only): a sheet adding that room itself gets none
       // twice, as the padding is taken off under this
-      builder: (context) => SafeArea(
-        top: false,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const SizedBox(height: 22),
-          Flexible(child: builder(context)),
-        ]),
+      // ...and above the keyboard while one is open (a number typed in a sheet: its field and its buttons in view)
+      // (taken here: the sheet's own content no longer sees it, not to add it twice)
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: SafeArea(
+            top: false,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SizedBox(height: 22),
+              Flexible(child: Builder(builder: builder)),
+            ]),
+          ),
+        ),
       ),
     );
