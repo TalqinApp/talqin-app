@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// The home screen's big line
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ، وتلقين يتابعك كلمة بكلمة'**
+  /// **'اتلُ، وتلقين يتابعك كلمةً كلمة'**
   String get homeHeadline;
 
   /// No description provided for @homeTools.
@@ -146,18 +146,6 @@ abstract class AppLocalizations {
   /// **'الفهرس'**
   String get tileSurahTitle;
 
-  /// No description provided for @tileMistakesHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'يكشف أخطاء تلاوتك'**
-  String get tileMistakesHelp;
-
-  /// No description provided for @comingSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'قريبًا'**
-  String get comingSoon;
-
   /// No description provided for @mistakesComingTitle.
   ///
   /// In ar, this message translates to:
@@ -188,35 +176,11 @@ abstract class AppLocalizations {
   /// **'كشف الأخطاء'**
   String get modeMemorizeTitle;
 
-  /// No description provided for @modeMemorizeHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتلُ، وستظهر الكلمات التي أخطأت فيها بلون مختلف.'**
-  String get modeMemorizeHelp;
-
-  /// No description provided for @modeMemorizeNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'يكشف أخطاء النطق والتشكيل، وينبّهك إلى الكلمات التي تركتها أو أضفتها.'**
-  String get modeMemorizeNote;
-
   /// No description provided for @modeFollowTitle.
   ///
   /// In ar, this message translates to:
   /// **'التتبّع فقط'**
   String get modeFollowTitle;
-
-  /// No description provided for @modeFollowHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتلُ، وستنتقل الكلمات مع قراءتك.'**
-  String get modeFollowHelp;
-
-  /// No description provided for @modeFollowNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'تتبّع فقط، بلا كشف أخطاء.'**
-  String get modeFollowNote;
 
   /// No description provided for @modeFindTitle.
   ///
@@ -235,12 +199,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يعمل اكتشاف الأخطاء بالذكاء الاصطناعي، وما زال في مراحله الأولى؛ لذلك قد يخطئ. هو وسيلة لمساعدتك، ولا يغنيك عن التعلّم على يد شيخ متقن.'**
   String get disclaimer;
-
-  /// No description provided for @disclaimerTapWord.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط على الكلمة واسمع تلاوتك لتتأكد بنفسك.'**
-  String get disclaimerTapWord;
 
   /// No description provided for @deviceReady.
   ///
@@ -289,12 +247,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ من أي موضع'**
   String get startAuto;
-
-  /// No description provided for @startAutoHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتعرّف التطبيق على موضعك بعد بضع كلمات من التلاوة.'**
-  String get startAutoHelp;
 
   /// No description provided for @searchSurah.
   ///
@@ -374,12 +326,6 @@ abstract class AppLocalizations {
   /// **'إيقاف'**
   String get stop;
 
-  /// No description provided for @statusIdle.
-  ///
-  /// In ar, this message translates to:
-  /// **'جاهز'**
-  String get statusIdle;
-
   /// No description provided for @statusSearchStart.
   ///
   /// In ar, this message translates to:
@@ -451,18 +397,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إخفاء النص'**
   String get hideText;
-
-  /// No description provided for @hideTextHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'تظهر الكلمة حين تتلوها'**
-  String get hideTextHelp;
-
-  /// No description provided for @textSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'حجم الخط'**
-  String get textSize;
 
   /// No description provided for @countOk.
   ///
@@ -1034,12 +968,6 @@ abstract class AppLocalizations {
   /// **'الرئيسية'**
   String get homeTitle;
 
-  /// No description provided for @backToQuran.
-  ///
-  /// In ar, this message translates to:
-  /// **'العودة إلى المصحف'**
-  String get backToQuran;
-
   /// No description provided for @optionMistakes.
   ///
   /// In ar, this message translates to:
@@ -1075,12 +1003,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط مطولًا على كلمة مخفية لتراها'**
   String get peekHint;
-
-  /// No description provided for @accountTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حسابك'**
-  String get accountTitle;
 
   /// No description provided for @signIn.
   ///
@@ -1370,12 +1292,6 @@ abstract class AppLocalizations {
   /// **'الآيات'**
   String get statsAyahs;
 
-  /// No description provided for @statsWords.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكلمات'**
-  String get statsWords;
-
   /// No description provided for @statsDays.
   ///
   /// In ar, this message translates to:
@@ -1453,12 +1369,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{h} س {m} د'**
   String durationHM(int h, int m);
-
-  /// No description provided for @statsSignInShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول لتتبّع الأيام التي تلوت فيها القرآن'**
-  String get statsSignInShort;
 
   /// No description provided for @wirdTitle.
   ///
@@ -1687,12 +1597,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الدرس {n}'**
   String planLesson(int n);
-
-  /// No description provided for @listenHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'استمع إلى {reciter}'**
-  String listenHint(String reciter);
 
   /// No description provided for @repeatHint.
   ///
@@ -2065,12 +1969,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جزء عمّ'**
   String get presetJuzAmma;
-
-  /// No description provided for @presetJuzAmmaHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'من الناس إلى النبأ'**
-  String get presetJuzAmmaHelp;
 
   /// No description provided for @presetMulkWeek.
   ///
@@ -2660,18 +2558,6 @@ abstract class AppLocalizations {
   /// **'خطط جاهزة، ابدأ بضغطة واحدة.'**
   String get planReadyHelp;
 
-  /// No description provided for @planReadyOpen.
-  ///
-  /// In ar, this message translates to:
-  /// **'تصفّح الخطط الجاهزة'**
-  String get planReadyOpen;
-
-  /// No description provided for @planReadyList.
-  ///
-  /// In ar, this message translates to:
-  /// **'تصفّح خطط الحفظ الجاهزة واختر ما يناسبك.'**
-  String get planReadyList;
-
   /// No description provided for @planOwnHelp.
   ///
   /// In ar, this message translates to:
@@ -2689,12 +2575,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أتممتها'**
   String get planReadyDone;
-
-  /// No description provided for @planReadyContinue.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابعها من خططك'**
-  String get planReadyContinue;
 
   /// No description provided for @presetJuzAmmaAbout.
   ///
@@ -3032,12 +2912,6 @@ abstract class AppLocalizations {
   /// **'ميزة كشف الأخطاء غير متاحة حاليًا، ونعمل على إعادتها قريبًا.'**
   String get subCheckingDown;
 
-  /// No description provided for @featFollow.
-  ///
-  /// In ar, this message translates to:
-  /// **'تتبّع التلاوة'**
-  String get featFollow;
-
   /// No description provided for @featMemorization.
   ///
   /// In ar, this message translates to:
@@ -3085,12 +2959,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وجميع الميزات القادمة'**
   String get featFuture;
-
-  /// No description provided for @lockedFrom.
-  ///
-  /// In ar, this message translates to:
-  /// **'متاح من الباقة {plan}'**
-  String lockedFrom(String plan);
 
   /// No description provided for @lockedMemorization.
   ///
@@ -3301,12 +3169,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.'**
   String get mistakesClipFailed;
-
-  /// No description provided for @mistakesWeekOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسبوع {date}'**
-  String mistakesWeekOf(String date);
 
   /// No description provided for @mistakesNeedInternet.
   ///
@@ -3649,18 +3511,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مثال على اكتشاف الأخطاء'**
   String get demoExample;
-
-  /// No description provided for @demoWritten.
-  ///
-  /// In ar, this message translates to:
-  /// **'المكتوب'**
-  String get demoWritten;
-
-  /// No description provided for @demoSaid.
-  ///
-  /// In ar, this message translates to:
-  /// **'ما تلوته'**
-  String get demoSaid;
 
   /// No description provided for @demoMistakesTitle.
   ///
@@ -4669,12 +4519,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفسير الآية'**
   String get tafsirAction;
-
-  /// No description provided for @tafsirTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'التفسير'**
-  String get tafsirTitle;
 
   /// No description provided for @tafsirInApp.
   ///

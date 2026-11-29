@@ -456,22 +456,23 @@ class DashTile extends StatelessWidget {
         ]),
       );
     }
+    // the dashboard's tiles, two side by side: the icon (or ring) drawn at 40, whatever size it was made at
     return SoftCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          leading,
+          SizedBox.square(dimension: 40, child: FittedBox(child: leading)),
           const Spacer(),
-          if (locked) Icon(Icons.lock_rounded, size: 17, color: c.faint),
+          if (locked) Icon(Icons.lock_rounded, size: 15, color: c.faint),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: 9),
         Text(title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: locked ? c.soft : c.text, height: 1.35)),
-        const SizedBox(height: 3),
-        DefaultTextStyle.merge(style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5), child: subtitle),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: locked ? c.soft : c.text, height: 1.35)),
+        const SizedBox(height: 2),
+        DefaultTextStyle.merge(style: TextStyle(fontSize: 12, color: c.soft, height: 1.45), child: subtitle),
       ]),
     );
   }

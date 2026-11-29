@@ -1,7 +1,7 @@
 {
   "@@locale": "ar",
   "appName": "Talqin - تلقين",
-  "homeHeadline": "اتلُ، وتلقين يتابعك كلمة بكلمة",
+  "homeHeadline": "اتلُ، وتلقين يتابعك كلمةً كلمة",
   "@homeHeadline": {
     "description": "The home screen's big line"
   },
@@ -11,22 +11,15 @@
   "startFatiha": "ابدأ التلاوة",
   "continueAction": "تابع",
   "tileSurahTitle": "الفهرس",
-  "tileMistakesHelp": "يكشف أخطاء تلاوتك",
-  "comingSoon": "قريبًا",
   "mistakesComingTitle": "كشف الأخطاء قريبًا",
   "mistakesComingBody": "نعمل على تحسين دقة نموذج الذكاء الاصطناعي في اكتشاف أخطاء التلاوة. وستتوفر هذه الميزة قريبًا بإذن الله. وإلى ذلك الحين، يمكنك استخدام التطبيق لمتابعة تلاوتك كلمةً بكلمة.",
   "mistakesSoonTitle": "كشف الأخطاء غير متاح الآن",
   "mistakesSoonBody": "الخادم لا يستجيب الآن. اتلُ بالتتبّع، وجرّب بعد قليل.",
   "modeMemorizeTitle": "كشف الأخطاء",
-  "modeMemorizeHelp": "اتلُ، وستظهر الكلمات التي أخطأت فيها بلون مختلف.",
-  "modeMemorizeNote": "يكشف أخطاء النطق والتشكيل، وينبّهك إلى الكلمات التي تركتها أو أضفتها.",
   "modeFollowTitle": "التتبّع فقط",
-  "modeFollowHelp": "اتلُ، وستنتقل الكلمات مع قراءتك.",
-  "modeFollowNote": "تتبّع فقط، بلا كشف أخطاء.",
   "modeFindTitle": "ابحث عن آية",
   "modeFindHelp": "اتلُ بضع كلمات من أي آية، ويمكنك الضغط عليها للانتقال إليها.",
   "disclaimer": "يعمل اكتشاف الأخطاء بالذكاء الاصطناعي، وما زال في مراحله الأولى؛ لذلك قد يخطئ. هو وسيلة لمساعدتك، ولا يغنيك عن التعلّم على يد شيخ متقن.",
-  "disclaimerTapWord": "اضغط على الكلمة واسمع تلاوتك لتتأكد بنفسك.",
   "deviceReady": "جاهز",
   "deviceLoading": "جارٍ التجهيز {percent}%",
   "@deviceLoading": {
@@ -42,7 +35,6 @@
   "deviceError": "تعذّر التجهيز",
   "startTitle": "ابحث عن سورة",
   "startAuto": "ابدأ من أي موضع",
-  "startAutoHelp": "يتعرّف التطبيق على موضعك بعد بضع كلمات من التلاوة.",
   "searchSurah": "ابحث عن سورة",
   "searchHint": "اسم سورة أو رقم صفحة",
   "goToPage": "انتقل إلى الصفحة {page}",
@@ -108,7 +100,6 @@
   },
   "startReciting": "ابدأ التلاوة",
   "stop": "إيقاف",
-  "statusIdle": "جاهز",
   "statusSearchStart": "اتلُ من أي موضع…",
   "statusSearching": "يبحث عن موضعك…",
   "statusListening": "يستمع…",
@@ -138,8 +129,6 @@
   "notPlacedYet": "لم نجد موضعك بعد، واصل التلاوة…",
   "startToShowText": "اضغط على الميكروفون وابدأ التلاوة.",
   "hideText": "إخفاء النص",
-  "hideTextHelp": "تظهر الكلمة حين تتلوها",
-  "textSize": "حجم الخط",
   "countOk": "صحيحة",
   "countTashkeel": "تشكيل",
   "countLetter": "الحروف",
@@ -284,14 +273,12 @@
   "statusLoadingModel": "جارٍ التجهيز…",
   "loadingModelHint": "تجهيز التتبّع، ثوانٍ ويبدأ الاستماع.",
   "homeTitle": "الرئيسية",
-  "backToQuran": "العودة إلى المصحف",
   "optionMistakes": "الأخطاء",
   "optionHide": "إخفاء",
   "mistakesOnHint": "كشف الأخطاء مفعّل",
   "mistakesOffHint": "كشف الأخطاء متوقف، تتبّع فقط",
   "memorizeTapHint": "اضغط على الميكروفون واتلُ",
   "peekHint": "اضغط مطولًا على كلمة مخفية لتراها",
-  "accountTitle": "حسابك",
   "signIn": "سجّل الدخول",
   "signInGoogle": "المتابعة باستخدام Google",
   "signingIn": "جارٍ تسجيل الدخول…",
@@ -365,7 +352,6 @@
   "statsToday": "اليوم",
   "statsTime": "الوقت",
   "statsAyahs": "الآيات",
-  "statsWords": "الكلمات",
   "statsDays": "أيام التلاوة",
   "statsWeek": "آخر 7 أيام",
   "statsWeekTotal": "المجموع {time}",
@@ -423,7 +409,6 @@
       }
     }
   },
-  "statsSignInShort": "سجّل الدخول لتتبّع الأيام التي تلوت فيها القرآن",
   "wirdTitle": "وردك اليومي",
   "wirdPick": "اختر وردك اليومي",
   "wirdPickHelp": "حدّد هدفك اليومي مع التذكير",
@@ -561,14 +546,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "listenHint": "استمع إلى {reciter}",
-  "@listenHint": {
-    "placeholders": {
-      "reciter": {
-        "type": "String"
       }
     }
   },
@@ -714,7 +691,6 @@
     }
   },
   "presetJuzAmma": "جزء عمّ",
-  "presetJuzAmmaHelp": "من الناس إلى النبأ",
   "presetMulkWeek": "سورة الملك في أسبوع",
   "presetKahfMonth": "سورة الكهف في شهر",
   "presetYasinWeeks": "سورة يس في أسبوعين",
@@ -870,8 +846,6 @@
   "planPractice": "إعدادات التمرين",
   "planPracticeHelp": "كم مرة تستمع إلى القارئ، وكم مرة يكرّر كل آية، وكم مرة تردّد، في كل درس.",
   "planReadyHelp": "خطط جاهزة، ابدأ بضغطة واحدة.",
-  "planReadyOpen": "تصفّح الخطط الجاهزة",
-  "planReadyList": "تصفّح خطط الحفظ الجاهزة واختر ما يناسبك.",
   "planOwnHelp": "حدّد ما تريد حفظه، ثم اختر مقدار الحفظ اليومي أو موعد إتمامه.",
   "planReadyStarted": "بدأتها · {percent}٪",
   "@planReadyStarted": {
@@ -882,7 +856,6 @@
     }
   },
   "planReadyDone": "أتممتها",
-  "planReadyContinue": "تابعها من خططك",
   "presetJuzAmmaAbout": "من سورة الناس إلى سورة النبأ، القصيرة أولًا.",
   "presetMulkAbout": "احفظ سورة الملك في سبعة أيام، بضع آيات كل يوم.",
   "presetKahfAbout": "سورة الكهف في ثلاثين يومًا.",
@@ -998,7 +971,6 @@
   "subPaySoon": "الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.",
   "subYours": "باقتك",
   "subCheckingDown": "ميزة كشف الأخطاء غير متاحة حاليًا، ونعمل على إعادتها قريبًا.",
-  "featFollow": "تتبّع التلاوة",
   "featMemorization": "خطط الحفظ وسلسلة الأيام والإحصائيات",
   "featWordsDay": "كشف الأخطاء: {count} كلمة في اليوم",
   "@featWordsDay": {
@@ -1021,14 +993,6 @@
   "featMistakeStats": "حفظ أخطائك وإحصائياتها",
   "featUnlimited": "كشف الأخطاء: غير محدود",
   "featFuture": "وجميع الميزات القادمة",
-  "lockedFrom": "متاح من الباقة {plan}",
-  "@lockedFrom": {
-    "placeholders": {
-      "plan": {
-        "type": "String"
-      }
-    }
-  },
   "lockedMemorization": " خطط الحفظ وسلسلة الأيام والإحصائيات متوفرة ابتداءً من الباقة العادية.",
   "lockedSee": "عرض الباقات",
   "lockedVoice": "سماع تلاوتك متاح من الباقة المتوسطة",
@@ -1144,14 +1108,6 @@
   "mistakesLocked": "حفظ أخطائك وسماعها وإحصائياتها متاح في الباقة الاحترافية.",
   "mistakesMore": "المزيد",
   "mistakesClipFailed": "تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.",
-  "mistakesWeekOf": "أسبوع {date}",
-  "@mistakesWeekOf": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "mistakesNeedInternet": "كشف الأخطاء يحتاج إلى الإنترنت",
   "quotaLow": "كشف الأخطاء: {left}",
   "@quotaLow": {
@@ -1247,8 +1203,6 @@
   "demoCantRecite": "تخطي",
   "demoChecking": "يراجع تلاوتك",
   "demoExample": "مثال على اكتشاف الأخطاء",
-  "demoWritten": "المكتوب",
-  "demoSaid": "ما تلوته",
   "demoMistakesTitle": "أخطاؤك بعد كل وقفة",
   "demoMistakesBody": "اتلُ، ودع تلقين يكشف لك أخطاءك واحدةً تلو الأخرى.",
   "demoTajweedSoon": "أخطاء التجويد (طريقة نطق الحروف) لا تُكشف بعد، ونحن نعمل عليها.",
@@ -1492,7 +1446,6 @@
   "statsLockedShort": "سلسلة أيامك",
   "statsShort": "إحصائياتك",
   "tafsirAction": "تفسير الآية",
-  "tafsirTitle": "التفسير",
   "tafsirInApp": "في التطبيق",
   "tafsirOffline": "تعذّر تحميل التفسير من الإنترنت.",
   "tafsirUseMuyassar": "اقرأ التفسير الميسر (دون إنترنت)",

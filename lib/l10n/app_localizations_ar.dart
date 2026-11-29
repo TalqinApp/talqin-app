@@ -13,7 +13,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'Talqin - تلقين';
 
   @override
-  String get homeHeadline => 'اتلُ، وتلقين يتابعك كلمة بكلمة';
+  String get homeHeadline => 'اتلُ، وتلقين يتابعك كلمةً كلمة';
 
   @override
   String get homeTools => 'أدوات التطبيق';
@@ -34,12 +34,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tileSurahTitle => 'الفهرس';
 
   @override
-  String get tileMistakesHelp => 'يكشف أخطاء تلاوتك';
-
-  @override
-  String get comingSoon => 'قريبًا';
-
-  @override
   String get mistakesComingTitle => 'كشف الأخطاء قريبًا';
 
   @override
@@ -57,21 +51,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeMemorizeTitle => 'كشف الأخطاء';
 
   @override
-  String get modeMemorizeHelp =>
-      'اتلُ، وستظهر الكلمات التي أخطأت فيها بلون مختلف.';
-
-  @override
-  String get modeMemorizeNote =>
-      'يكشف أخطاء النطق والتشكيل، وينبّهك إلى الكلمات التي تركتها أو أضفتها.';
-
-  @override
   String get modeFollowTitle => 'التتبّع فقط';
-
-  @override
-  String get modeFollowHelp => 'اتلُ، وستنتقل الكلمات مع قراءتك.';
-
-  @override
-  String get modeFollowNote => 'تتبّع فقط، بلا كشف أخطاء.';
 
   @override
   String get modeFindTitle => 'ابحث عن آية';
@@ -83,9 +63,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get disclaimer =>
       'يعمل اكتشاف الأخطاء بالذكاء الاصطناعي، وما زال في مراحله الأولى؛ لذلك قد يخطئ. هو وسيلة لمساعدتك، ولا يغنيك عن التعلّم على يد شيخ متقن.';
-
-  @override
-  String get disclaimerTapWord => 'اضغط على الكلمة واسمع تلاوتك لتتأكد بنفسك.';
 
   @override
   String get deviceReady => 'جاهز';
@@ -112,10 +89,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startAuto => 'ابدأ من أي موضع';
-
-  @override
-  String get startAutoHelp =>
-      'يتعرّف التطبيق على موضعك بعد بضع كلمات من التلاوة.';
 
   @override
   String get searchSurah => 'ابحث عن سورة';
@@ -179,9 +152,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stop => 'إيقاف';
 
   @override
-  String get statusIdle => 'جاهز';
-
-  @override
   String get statusSearchStart => 'اتلُ من أي موضع…';
 
   @override
@@ -220,12 +190,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hideText => 'إخفاء النص';
-
-  @override
-  String get hideTextHelp => 'تظهر الكلمة حين تتلوها';
-
-  @override
-  String get textSize => 'حجم الخط';
 
   @override
   String get countOk => 'صحيحة';
@@ -552,9 +516,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeTitle => 'الرئيسية';
 
   @override
-  String get backToQuran => 'العودة إلى المصحف';
-
-  @override
   String get optionMistakes => 'الأخطاء';
 
   @override
@@ -571,9 +532,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get peekHint => 'اضغط مطولًا على كلمة مخفية لتراها';
-
-  @override
-  String get accountTitle => 'حسابك';
 
   @override
   String get signIn => 'سجّل الدخول';
@@ -764,9 +722,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statsAyahs => 'الآيات';
 
   @override
-  String get statsWords => 'الكلمات';
-
-  @override
   String get statsDays => 'أيام التلاوة';
 
   @override
@@ -814,10 +769,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String durationHM(int h, int m) {
     return '$h س $m د';
   }
-
-  @override
-  String get statsSignInShort =>
-      'سجّل الدخول لتتبّع الأيام التي تلوت فيها القرآن';
 
   @override
   String get wirdTitle => 'وردك اليومي';
@@ -1007,11 +958,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String planLesson(int n) {
     return 'الدرس $n';
-  }
-
-  @override
-  String listenHint(String reciter) {
-    return 'استمع إلى $reciter';
   }
 
   @override
@@ -1270,9 +1216,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get presetJuzAmma => 'جزء عمّ';
-
-  @override
-  String get presetJuzAmmaHelp => 'من الناس إلى النبأ';
 
   @override
   String get presetMulkWeek => 'سورة الملك في أسبوع';
@@ -1621,12 +1564,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planReadyHelp => 'خطط جاهزة، ابدأ بضغطة واحدة.';
 
   @override
-  String get planReadyOpen => 'تصفّح الخطط الجاهزة';
-
-  @override
-  String get planReadyList => 'تصفّح خطط الحفظ الجاهزة واختر ما يناسبك.';
-
-  @override
   String get planOwnHelp =>
       'حدّد ما تريد حفظه، ثم اختر مقدار الحفظ اليومي أو موعد إتمامه.';
 
@@ -1637,9 +1574,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planReadyDone => 'أتممتها';
-
-  @override
-  String get planReadyContinue => 'تابعها من خططك';
 
   @override
   String get presetJuzAmmaAbout =>
@@ -1855,9 +1789,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'ميزة كشف الأخطاء غير متاحة حاليًا، ونعمل على إعادتها قريبًا.';
 
   @override
-  String get featFollow => 'تتبّع التلاوة';
-
-  @override
   String get featMemorization => 'خطط الحفظ وسلسلة الأيام والإحصائيات';
 
   @override
@@ -1884,11 +1815,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get featFuture => 'وجميع الميزات القادمة';
-
-  @override
-  String lockedFrom(String plan) {
-    return 'متاح من الباقة $plan';
-  }
 
   @override
   String get lockedMemorization =>
@@ -2048,11 +1974,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mistakesClipFailed =>
       'تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.';
-
-  @override
-  String mistakesWeekOf(String date) {
-    return 'أسبوع $date';
-  }
 
   @override
   String get mistakesNeedInternet => 'كشف الأخطاء يحتاج إلى الإنترنت';
@@ -2248,12 +2169,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoExample => 'مثال على اكتشاف الأخطاء';
-
-  @override
-  String get demoWritten => 'المكتوب';
-
-  @override
-  String get demoSaid => 'ما تلوته';
 
   @override
   String get demoMistakesTitle => 'أخطاؤك بعد كل وقفة';
@@ -2826,9 +2741,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tafsirAction => 'تفسير الآية';
-
-  @override
-  String get tafsirTitle => 'التفسير';
 
   @override
   String get tafsirInApp => 'في التطبيق';
