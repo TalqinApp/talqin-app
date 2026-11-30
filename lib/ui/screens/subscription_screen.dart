@@ -273,9 +273,10 @@ class _Offer extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final o = offer;
+    // all it opens, each plan in full (not "+ Basic"): the plans compared at a glance
     final lines = [
-      if (o.plan == 'basic') t.featMemorization,
-      if (o.plan == 'basic') t.featChallenges, // the plans after it have it too ("+ Basic")
+      if (o.features.contains(Feature.memorization)) t.featMemorization,
+      if (o.features.contains(Feature.challenges)) t.featChallenges,
       if (o.wordsDay != null) t.featWordsDay(o.wordsDay!),
       // Pro: said unlimited (the server still counts its hours: mistake detection is not open yet)
       if (o.plan == 'pro') t.featUnlimited else if (o.hoursWeek != null) t.featHoursWeek(hoursText(o.hoursWeek!)),
@@ -301,12 +302,6 @@ class _Offer extends StatelessWidget {
           else if (!playBuild && o.price != null)
             Text(t.subPrice(o.price!), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.primaryText)),
         ]),
-        if (o.plan != 'basic')
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text('+ ${planName(t, o.plan == 'pro' ? 'medium' : 'basic')}',
-                style: TextStyle(fontSize: 12, color: c.soft)),
-          ),
         const SizedBox(height: 8),
         for (final l in lines)
           Padding(

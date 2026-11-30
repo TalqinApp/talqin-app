@@ -62,14 +62,16 @@ final launchEnds = DateTime(2027);
 
 /// What the plans are when the server cannot be asked yet (the same as its settings).
 const defaultOffers = [
-  PlanOffer('basic', 350, 100, null,
-      [Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking]),
+  PlanOffer('basic', 350, 100, null, [
+    Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.challenges, //
+  ]),
   PlanOffer('medium', 750, null, 5, [
-    Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession, //
+    Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.challenges,
+    Feature.voiceSession, //
   ]),
   PlanOffer('pro', 900, null, 12, [
-    Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.voiceSession,
-    Feature.voiceHistory, Feature.mistakeStats, //
+    Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.challenges,
+    Feature.voiceSession, Feature.voiceHistory, Feature.mistakeStats, //
   ]),
 ];
 

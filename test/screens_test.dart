@@ -319,6 +319,28 @@ void main() {
     }
     expect(s.recordings.reminding, isTrue);
     await take('00c3_share_remind');
+    // a tap beside it, a drag down, the phone's back: it stays (closed only by its buttons or its X)
+    await tester.tapAt(const Offset(30, 30));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(BottomSheet), findsOneWidget, reason: 'closed by chance');
+    // its X: closed with no answer (asked again another time)
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(Icons.close_rounded)));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect((find.byType(BottomSheet).evaluate().isEmpty, s.recordings.asks), (true, true));
+    ShareAsk.debugAskAgain();
+    router.go('/settings');
+    await tester.pump(const Duration(milliseconds: 500));
+    router.go('/');
+    for (var i = 0; i < 30 && askLater.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200)); // slid in
+    }
     final noMore = find.text(arT.shareNoMore);
     await tester.ensureVisible(noMore);
     await tester.tap(noMore);

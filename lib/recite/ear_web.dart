@@ -21,6 +21,7 @@ class _Session {
   final void Function() onDone;
   final void Function() onLag;
   double sentS = 0, heardS = 0;
+  double soughtS = -1; // the audio sent when the app last sent the reciter on: what was heard up to it, not taken
   _Session(this.id, this.onOut, this.onDone, this.onLag);
 }
 
@@ -119,6 +120,8 @@ class Ear extends ChangeNotifier {
       case 'out':
         if (s == null || s.id != (m['session'] as num).toInt()) return; // an earlier recitation
         s.heardS = (m['t'] as num).toDouble();
+        // heard from audio given before the reciter was sent on (in flight as the app sent them): said before it
+        if (s.heardS <= s.soughtS) return;
         final msgs = [
           for (final j in jsonDecode(m['json'] as String) as List) ?Message.fromJson(j as Map<String, dynamic>),
         ];
@@ -193,7 +196,10 @@ class Ear extends ChangeNotifier {
   }
 
   void seek(int word) {
-    if (_session != null) _worker?.postMessage({'type': 'seek', 'word': word}.jsify());
+    final s = _session;
+    if (s == null) return;
+    s.soughtS = s.sentS;
+    _worker?.postMessage({'type': 'seek', 'word': word}.jsify());
   }
 
   /// The recitation ended: the last phrase is placed, then onDone.

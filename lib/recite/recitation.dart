@@ -538,6 +538,17 @@ class Recitation extends ChangeNotifier {
     _within = within;
     this.near = word == null ? near : null;
     final check = m == Mode.memorize;
+    // what the last recitation heard goes now, before anyone is told this one starts: a screen reading it while this
+    // one connects would take it as this one's (a lesson's last pass, seen as recited from memory)
+    verdicts = {};
+    extras = [];
+    said = {};
+    _sureAt = null;
+    _saidSince.clear();
+    candidates = [];
+    found = null;
+    elsewhere = null;
+    _elsewhereSaid = {};
     status = Status.connecting;
     _dropEarSoon();
     notifyListeners();
@@ -566,16 +577,7 @@ class Recitation extends ChangeNotifier {
       final sock = local && !check ? null : await _connect();
       await playback.stop();
       _rec = Recording();
-      verdicts = {};
-      extras = [];
-      said = {};
-      _sureAt = null;
-      _saidSince.clear();
-      candidates = [];
       pieces = [];
-      found = null;
-      elsewhere = null;
-      _elsewhereSaid = {};
       startedAt = word;
       marker.value = Marker(word != null ? word - 1 : null, null, before: true);
       _steady.reset();

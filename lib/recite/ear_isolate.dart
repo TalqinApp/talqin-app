@@ -208,7 +208,7 @@ void earMain(EarSetup setup) {
           if (tracker.canRestart() && hearing.segmentTokens > 0) hearing.restart();
           setup.reply.send(EarOut(session, outs, hearing.fedS));
         case EarSeek(:final word):
-          tracker.at(word);
+          tracker.seek(word); // what was said before it is not heard again from there
         case EarStop():
           final outs = tracker.update(Float32List(0), hearing.flush(), hearing.fedS + 0.5);
           setup.reply.send(EarOut(session, [...outs, ...tracker.stop()], hearing.fedS));

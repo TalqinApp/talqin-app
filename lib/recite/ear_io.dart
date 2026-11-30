@@ -24,6 +24,7 @@ class _Session {
   final void Function() onDone;
   final void Function() onLag;
   double sentS = 0, heardS = 0;
+  double soughtS = -1; // the audio sent when the app last sent the reciter on: what was heard up to it, not taken
   _Session(this.id, this.onOut, this.onDone, this.onLag);
 }
 
@@ -187,6 +188,8 @@ class Ear extends ChangeNotifier {
       case EarOut(:final session, :final msgs, :final heardS):
         if (s == null || s.id != session) return; // an earlier recitation
         s.heardS = heardS;
+        // heard from audio given before the reciter was sent on (in flight as the app sent them): said before it
+        if (heardS <= s.soughtS) return;
         if (msgs.isNotEmpty) s.onOut(msgs);
       case EarDone(:final session):
         if (s != null && s.id == session) s.onDone();
@@ -226,7 +229,10 @@ class Ear extends ChangeNotifier {
   }
 
   void seek(int word) {
-    if (_session != null) _port?.send(EarSeek(word));
+    final s = _session;
+    if (s == null) return;
+    s.soughtS = s.sentS;
+    _port?.send(EarSeek(word));
   }
 
   /// The recitation ended: the last phrase is placed, then onDone.

@@ -3,6 +3,7 @@
 // and back. Each case says what must hold now: the marker stays on the words said, never goes back, goes back with the
 // reciter when they repeat, stays while another surah is offered (the words that were that surah's taken back), or
 // gets to the reciter who skipped ahead.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -102,5 +103,22 @@ void main() {
     ]), fromServer: false);
     expect(r.said.contains(206), isFalse, reason: 'said live, left out in the phrase');
     expect(r.verdicts[206]?.v, Verdict.missing);
+  });
+
+  // (last: this one leaves a recitation starting, with no model nor server to start it)
+  test('a new recitation forgets what the last one heard before it says it starts (a lesson\'s last pass is not '
+      'taken as recited from memory while the next connects)', () async {
+    r.clear();
+    r.debugState(Status.mic, Tracking.device);
+    r.debugTake(Interim(word: 20, hasSaid: true, said: (10, 20)), fromServer: false);
+    expect(r.said, isNotEmpty);
+    r.debugState(Status.idle);
+    Set<int>? seen;
+    void first() => seen ??= {...r.said};
+    r.addListener(first);
+    unawaited(r.start(10, Mode.memorize).catchError((Object _) {}));
+    expect(r.status, Status.connecting);
+    expect(seen, isEmpty, reason: 'the last recitation\'s words, told as this one starts');
+    r.removeListener(first);
   });
 }

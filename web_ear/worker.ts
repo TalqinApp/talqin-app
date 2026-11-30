@@ -172,7 +172,7 @@ function handle(e: MessageEvent) {
       if (tracker.canRestart() && hearing.segmentTokens) hearing.restart()
       post({ type: 'out', session, json: JSON.stringify(outs), t: hearing.fedS })
     } else if (msg.type === 'seek') {
-      tracker.at(msg.word)
+      tracker.seek(msg.word) // what was said before it is not heard again from there
     } else if (msg.type === 'stop') {
       const outs = tracker.update(new Float32Array(0), hearing.flush(), hearing.fedS + 0.5)
       post({ type: 'out', session, json: JSON.stringify([...outs, ...tracker.stop()]), t: hearing.fedS })

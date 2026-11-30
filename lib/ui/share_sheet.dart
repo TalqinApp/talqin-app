@@ -219,7 +219,10 @@ class _ShareAskState extends State<ShareAsk> with WidgetsBindingObserver {
     if (_shownLately || !mounted || !s.recordings.asks || ModalRoute.of(context)?.isCurrent == false) return;
     _shownAt = DateTime.now();
     final r = s.recordings;
-    await showSheet<void>(context, builder: (_) => _AskSheet(reminder: r.reminding, last: r.lastReminder));
+    // closed only by its own buttons or its X (not a tap beside it, a drag down, or the phone's back): never by chance
+    await showSheet<void>(context,
+        mustAnswer: true,
+        builder: (_) => PopScope(canPop: false, child: _AskSheet(reminder: r.reminding, last: r.lastReminder)));
   }
 
   @override
@@ -268,7 +271,7 @@ class _AskSheetState extends State<_AskSheet> {
       (Icons.lock_rounded, t.shareAskNot),
       (Icons.toggle_on_rounded, t.shareAskStop),
     ];
-    return MoreBelow(
+    final sheet = MoreBelow(
       inSheet: true,
       builder: (scroll) => SingleChildScrollView(
         controller: scroll,
@@ -335,5 +338,18 @@ class _AskSheetState extends State<_AskSheet> {
         ]),
       ),
     );
+    // its X at the line's end (left in Arabic, right in English): closed with no answer (asked again another time)
+    return Stack(children: [
+      sheet,
+      PositionedDirectional(
+        top: -14,
+        end: 6,
+        child: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => Navigator.pop(context),
+          icon: Icon(Icons.close_rounded, color: c.soft),
+        ),
+      ),
+    ]);
   }
 }
