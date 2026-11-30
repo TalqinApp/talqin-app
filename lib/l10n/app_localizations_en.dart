@@ -3074,10 +3074,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chPageStartsHelp => 'We name a page: recite how it starts';
 
   @override
-  String get chNextAyah => 'Continue the ayah';
+  String get chNextAyah => 'Recite the next ayah';
 
   @override
   String get chNextAyahHelp => 'We show an ayah: recite the next one';
+
+  @override
+  String get chFinishAyah => 'Finish the ayah';
+
+  @override
+  String get chFinishAyahHelp =>
+      'We show an ayah without its end: pick how it ends';
 
   @override
   String get chSimilar => 'Look-alikes';
@@ -3478,11 +3485,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String chShownAnswer(String where) {
-    return 'The answer: $where';
-  }
-
-  @override
   String get chHint => 'Hint';
 
   @override
@@ -3505,6 +3507,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chWhichPage => 'Which page is this ayah on?';
+
+  @override
+  String get chHowItEnds => 'How does this ayah end?';
+
+  @override
+  String get chFinishEasyHelp =>
+      'The last word is hidden; the choices are unlike it';
+
+  @override
+  String get chFinishMediumHelp =>
+      'The last word is hidden; the choices rhyme with it';
+
+  @override
+  String get chFinishHardHelp =>
+      'The last two words are hidden; the choices are as close to them as can be';
 
   @override
   String get badgesLessons => 'Lessons and reciting';

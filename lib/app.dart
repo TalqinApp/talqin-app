@@ -170,6 +170,7 @@ final router = GoRouter(
                     : switch (setup.game) {
                         Game.hidden || Game.flash => PassageScreen(key: key, setup: setup),
                         Game.whereIs => WhereScreen(key: key, setup: setup),
+                        Game.finishAyah => FinishScreen(key: key, setup: setup),
                         _ => RoundScreen(key: key, setup: setup),
                       };
                 return _page(s, ScreenOn(child: screen));

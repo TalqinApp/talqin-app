@@ -1692,7 +1692,8 @@ void main() {
       expect(find.text(tOf(lang).chAskNext), findsOneWidget);
       await take('18i_round_$tag');
       await micOn();
-      s.recitation.debugTake(Interim(word: qs[0].need.last, hasSaid: true, said: (qs[0].need.first, qs[0].need.last)),
+      // the ayah recited to its end
+      s.recitation.debugTake(Interim(word: qs[0].target.$2, hasSaid: true, said: (qs[0].target.$1, qs[0].target.$2)),
           fromServer: false);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text(tOf(lang).chRight), findsOneWidget);

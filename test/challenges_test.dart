@@ -58,12 +58,14 @@ void main() {
 
     test('how many a round can ask: what is drawn, no more; quick for the whole Quran', () async {
       final fatiha = const MemoRange([Span.surah(1)]).words(index);
-      for (final g in [Game.pageStarts, Game.nextAyah, Game.similar, Game.whereIs]) {
+      for (final g in [Game.pageStarts, Game.nextAyah, Game.similar, Game.whereIs, Game.finishAyah]) {
         final most = await questionCount(index, muts, juz30, g);
         expect(most, greaterThan(0), reason: '$g in juz 30');
-        final drawn = g == Game.whereIs
-            ? whereQuestions(index, juz30, Level.easy, most + 50, 3).length
-            : (await questions(index, muts, juz30, g, most + 50, 3)).length;
+        final drawn = switch (g) {
+          Game.whereIs => whereQuestions(index, juz30, Level.easy, most + 50, 3).length,
+          Game.finishAyah => finishQuestions(index, juz30, Level.medium, most + 50, 3).length,
+          _ => (await questions(index, muts, juz30, g, most + 50, 3)).length,
+        };
         expect(drawn, most, reason: '$g: never more than counted');
       }
       expect(await questionCount(index, muts, fatiha, Game.nextAyah), 6); // 7 ayahs, 6 that have a next one
@@ -71,11 +73,11 @@ void main() {
       final all = const MemoRange([Span.juz(1), Span.juz(30)]).words(index);
       final whole = [for (var j = 1; j <= 30; j++) ...MemoRange([Span.juz(j)]).words(index)];
       final watch = Stopwatch()..start();
-      for (final g in [Game.pageStarts, Game.nextAyah, Game.similar, Game.whereIs]) {
+      for (final g in [Game.pageStarts, Game.nextAyah, Game.similar, Game.whereIs, Game.finishAyah]) {
         await questionCount(index, muts, whole, g);
       }
       // ignore: avoid_print
-      print('the whole Quran, the four counted: ${watch.elapsedMilliseconds} ms');
+      print('the whole Quran, the five counted: ${watch.elapsedMilliseconds} ms');
       expect(watch.elapsedMilliseconds, lessThan(1500));
       expect(await questionCount(index, muts, all, Game.pageStarts), greaterThan(20));
     });
@@ -160,19 +162,110 @@ void main() {
     });
   });
 
+  group('finishing an ayah', () {
+    final juz30 = const MemoRange([Span.juz(30)]).words(index);
+    final baqara = const MemoRange([Span.surah(2)]).words(index);
+    String text((int, int) r) => [for (var w = r.$1; w <= r.$2; w++) q.text[w]].join(' ');
+    String letters((int, int) r) => [for (var w = r.$1; w <= r.$2; w++) index.lettersOf(w)].join(' ');
+
+    test('four different endings, its own among them; another ayah\'s reading never offered', () {
+      for (final level in Level.values) {
+        for (final range in [juz30, baqara]) {
+          final watch = Stopwatch()..start();
+          final qs = finishQuestions(index, range, level, 20, 5);
+          final ms = watch.elapsedMilliseconds;
+          expect(qs, hasLength(20));
+          expect(ms, lessThan(1500), reason: 'a round of 20 drawn quickly');
+          for (final x in qs) {
+            expect(x.choices, hasLength(4));
+            expect({for (final c in x.choices) letters(c)}.length, 4, reason: 'no two endings alike');
+            expect(x.choices[x.answer], x.ending);
+            expect(x.ending.$2, ayahEnd(index, x.ayah.$1));
+            expect(x.hidden, level == Level.hard && x.ayah.$2 - x.ayah.$1 + 1 >= 5 ? 2 : 1);
+            for (final c in x.choices) {
+              expect(c.$2 - c.$1 + 1, x.hidden);
+              expect(c.$2, ayahEnd(index, c.$1), reason: 'an ayah\'s ending');
+            }
+          }
+          // ignore: avoid_print
+          print('${level.name} ${range == juz30 ? 'juz 30' : 'al-Baqara'} ($ms ms):\n${[
+            for (final x in qs.take(3))
+              '  ${text((x.ayah.$1, x.ending.$1 - 1))} … [${text(x.ending)}] | ${[
+                for (final c in x.choices) if (c != x.ending) text(c)
+              ].join(' / ')}'
+          ].join('\n')}');
+        }
+      }
+    });
+
+    test('rhyming on medium, unlike on easy', () {
+      String last((int, int) r) {
+        final l = letters(r);
+        return l.substring(l.length - 1);
+      }
+
+      var rhymes = 0, unlike = 0, all = 0;
+      for (final x in finishQuestions(index, juz30, Level.medium, 30, 9)) {
+        for (final c in x.choices) {
+          if (c != x.ending && last(c) == last(x.ending)) rhymes++;
+        }
+        all += 3;
+      }
+      expect(rhymes / all, greaterThan(0.9));
+      for (final x in finishQuestions(index, juz30, Level.easy, 30, 9)) {
+        for (final c in x.choices) {
+          if (c != x.ending && last(c) != last(x.ending)) unlike++;
+        }
+      }
+      expect(unlike / all, greaterThan(0.9));
+    });
+
+    test('an ending another ayah has after the same words is never offered', () {
+      // «فَبِأَيِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ» (al-Rahman): every one alike, the answer the same; and
+      // «إِنَّ اللَّهَ غَفُورٌ رَّحِيمٌ»-like endings: whatever is shown, no choice makes another real ayah
+      final rahman = const MemoRange([Span.surah(55)]).words(index);
+      for (final level in Level.values) {
+        for (final x in finishQuestions(index, [...rahman, ...baqara], level, 40, 11)) {
+          final shown = letters((x.ayah.$1, x.ending.$1 - 1));
+          for (final c in x.choices) {
+            if (c == x.ending) continue;
+            final reads = '$shown ${letters(c)}';
+            for (var a = 0; a < index.length; a = ayahEnd(index, a) + 1) {
+              if (q.ayah[a] == 0 || a == x.ayah.$1) continue;
+              final l = letters((a, ayahEnd(index, a)));
+              expect(l == reads || l.endsWith(' $reads'), isFalse, reason: reads);
+            }
+          }
+        }
+      }
+    });
+  });
+
   group('judging an answer from what was heard', () {
     final next = Question(Game.nextAyah,
         prompt: (w(2, 2), ayahEnd(index, w(2, 2))),
         target: (w(2, 3), ayahEnd(index, w(2, 3))),
         need: needOf(index, (w(2, 3), ayahEnd(index, w(2, 3)))));
 
-    test('right: four of the target\'s words heard, wherever in it', () {
+    final all = [for (var x = next.target.$1; x <= next.target.$2; x++) x];
+
+    test('right: the target recited to its end, most of its words heard, wherever in it', () {
       expect(judge(index, next, heard({})).outcome, Outcome.pending);
       expect(judge(index, next, heard(next.need.take(2))).outcome, Outcome.pending);
-      expect(judge(index, next, heard(next.need)).outcome, Outcome.right);
-      // its first word missed (said while the place was looked for), four others heard: right
-      expect(judge(index, next, heard([next.need[1], next.need[2], next.need[3], next.need[3] + 1])).outcome, Outcome.right);
-      expect(judge(index, next, heard([next.need[1], next.need[2], next.need[3]])).outcome, Outcome.pending); // three
+      // its first words only (the reader stopped there): not the answer yet
+      expect(judge(index, next, heard(next.need)).outcome, Outcome.pending);
+      expect(judge(index, next, heard(all.sublist(0, all.length - 1))).outcome, Outcome.pending, reason: 'its last word');
+      expect(judge(index, next, heard(all)).outcome, Outcome.right);
+      // its first word missed (said while the place was looked for), the rest heard: right
+      expect(judge(index, next, heard(all.skip(1))).outcome, Outcome.right);
+      // a word or two the model missed on the way: right; half of it skipped: not yet
+      expect(judge(index, next, heard([...all]..removeAt(3)..removeAt(5))).outcome, Outcome.right);
+      expect(judge(index, next, heard([all.first, ...all.skip(all.length ~/ 2)])).outcome, Outcome.pending);
+      // Al-Baqara 4 after 3 (أولئك على هدى من ربهم...): «أولئك على هدى من» alone is not it
+      final b4 = (w(2, 4), ayahEnd(index, w(2, 4)));
+      final q4 = Question(Game.nextAyah, prompt: (w(2, 3), b4.$1 - 1), target: b4, need: needOf(index, b4));
+      expect(judge(index, q4, heard([for (var x = b4.$1; x < b4.$1 + 4; x++) x])).outcome, Outcome.pending);
+      expect(judge(index, q4, heard([for (var x = b4.$1; x <= b4.$2; x++) x])).outcome, Outcome.right);
       // the prompt said again first: not wrong
       final prompt = [for (var x = next.prompt!.$1; x <= next.prompt!.$2; x++) x];
       expect(judge(index, next, heard(prompt)).outcome, Outcome.pending);
@@ -199,8 +292,10 @@ void main() {
       // further on (four ayahs after it): wrong
       final far = [for (var x = w(2, 9); x < w(2, 9) + 5; x++) x];
       expect(judge(index, next, heard(far)).outcome, Outcome.wrong);
-      // the target heard too: not gone past (right once enough of it)
-      expect(judge(index, next, heard([...next.need, ...ahead])).outcome, Outcome.right);
+      // its start heard, then on past it: gone past it too (asked again); right once recited to its end
+      final started = judge(index, next, heard([...next.need, ...ahead]));
+      expect((started.outcome, started.past), (Outcome.pending, true));
+      expect(judge(index, next, heard([...all, ...ahead])).outcome, Outcome.right);
     });
 
     test('a look-alike: its own words count once placed in a phrase (the live marker may run ahead on them)', () {
@@ -226,7 +321,8 @@ void main() {
       final own = [for (var i = m.$1 + 1; i <= m.$1 + 3; i++) i]; // يومنون بالغيب ويقيمون: Al-Baqarah's own
       final r = judge(index, x, heard([m.$1, ...own]));
       expect((r.outcome, r.place), (Outcome.wrong, m.$1));
-      expect(judge(index, x, heard(x.need)).outcome, Outcome.right);
+      expect(judge(index, x, heard(x.need)).outcome, Outcome.pending, reason: 'its start only');
+      expect(judge(index, x, heard([for (var i = t.$1; i <= t.$2; i++) i])).outcome, Outcome.right);
     });
 
     test('scores and stars', () {
@@ -318,7 +414,7 @@ void main() {
       account.debugProfile = ('Reader', 'r@example.com');
       expect(c.played(Game.hidden, 100, hardWords: 120), ['first', 'hardPage']);
       expect(c.played(Game.hidden, 100, hardWords: 120), isEmpty);
-      for (final g in [Game.flash, Game.pageStarts, Game.nextAyah, Game.similar]) {
+      for (final g in [Game.flash, Game.pageStarts, Game.nextAyah, Game.finishAyah, Game.similar]) {
         expect(c.played(g, 50), isEmpty);
       }
       expect(c.played(Game.whereIs, 50), ['allGames']);

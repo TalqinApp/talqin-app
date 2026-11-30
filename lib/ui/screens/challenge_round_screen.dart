@@ -486,7 +486,6 @@ class _Verdict extends StatelessWidget {
               ? t.chWrong
               : (q.alike.any((m) => place! >= m.$1 && place! <= m.$2) ? t.chWrongAlike(where(place!)) : t.chWrongAt(where(place!))),
         ),
-      Outcome.pending when shown => (NoteKind.info, Icons.lightbulb_rounded, t.chShownAnswer(where(q.target.$1))),
       Outcome.pending when pastAt != null => (NoteKind.warn, Icons.fast_forward_rounded, t.chWentPast(where(pastAt!))),
       _ => null,
     };
@@ -557,15 +556,7 @@ class _RoundDock extends StatelessWidget {
     final said = text.isEmpty
         ? null
         : Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.35));
-    final next = SizedBox(
-      height: 46,
-      width: double.infinity,
-      child: FilledButton.icon(
-        onPressed: onNext,
-        icon: Icon(last ? Icons.flag_rounded : Icons.arrow_back_rounded),
-        label: Text(last ? t.chSeeResult : t.next),
-      ),
-    );
+    final next = NextButton(last: last, onPressed: onNext, height: 46);
     // still: no rings round it (the Quran recited, not a game)
     final micButton = MicButton(
       state: mic,
@@ -726,52 +717,234 @@ class _WhereScreenState extends State<WhereScreen> {
                               ),
                             ),
                           ),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: c.card,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                              border: Border(top: BorderSide(color: c.line)),
+                          ChoiceDock(
+                            count: q.choices.length,
+                            answer: q.choices.indexOf(q.answer),
+                            picked: _picked == null ? null : q.choices.indexOf(_picked!),
+                            label: (i) => Text(label(q, q.choices[i]), style: TextStyle(fontSize: 15, color: c.text)),
+                            onPick: (i) => _pick(q.choices[i]),
+                            last: _i + 1 >= qs.length,
+                            onNext: _next,
+                          ),
+                        ]);
+                      }),
+      ),
+    );
+  }
+}
+
+/// Next (the result after the last question): its arrow pointing the way the reader reads, after the word.
+class NextButton extends StatelessWidget {
+  final bool last;
+  final VoidCallback onPressed;
+  final double height;
+  const NextButton({super.key, required this.last, required this.onPressed, this.height = 52});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: onPressed,
+        iconAlignment: IconAlignment.end,
+        // arrow_forward turns with the language: ← in Arabic, → in English
+        icon: Icon(last ? Icons.flag_rounded : Icons.arrow_forward_rounded),
+        label: Text(last ? t.chSeeResult : t.next),
+      ),
+    );
+  }
+}
+
+/// The choices of a question answered by a tap, at the bottom; once one is picked, the right one green (and the one
+/// picked red, if not it), then Next.
+class ChoiceDock extends StatelessWidget {
+  final int count, answer;
+  final int? picked;
+  final Widget Function(int i) label;
+  final void Function(int i) onPick;
+  final bool last;
+  final VoidCallback onNext;
+  const ChoiceDock(
+      {super.key,
+      required this.count,
+      required this.answer,
+      required this.picked,
+      required this.label,
+      required this.onPick,
+      required this.last,
+      required this.onNext});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      padding: EdgeInsets.fromLTRB(16, 14, 16, 12 + MediaQuery.paddingOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 0; i < count; i++) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: picked == null ? () => onPick(i) : null,
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  backgroundColor: picked == null
+                      ? null
+                      : i == answer
+                          ? c.primarySoft
+                          : i == picked
+                              ? c.missingBg
+                              : null,
+                  side: BorderSide(
+                      color: picked != null && i == answer
+                          ? c.primary
+                          : picked == i
+                              ? Palette.red500
+                              : c.line),
+                ),
+                child: Row(children: [
+                  Expanded(child: label(i)),
+                  if (picked != null && i == answer) Icon(Icons.check_circle_rounded, color: c.primary),
+                  if (picked == i && i != answer) const Icon(Icons.cancel_rounded, color: Palette.red500),
+                ]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (picked != null) NextButton(last: last, onPressed: onNext),
+      ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// «أكمل الآية»
+
+class FinishScreen extends StatefulWidget {
+  final GameSetup setup;
+  const FinishScreen({super.key, required this.setup});
+
+  @override
+  State<FinishScreen> createState() => _FinishScreenState();
+}
+
+class _FinishScreenState extends State<FinishScreen> {
+  late final Services s = context.talqin;
+  List<FinishQuestion>? _qs;
+  int _i = 0;
+  int? _picked;
+  final List<Answered> _answers = [];
+  final List<int> _weak = [], _fixed = [];
+
+  static const _before = 40; // the words shown before the ending, at most (a long ayah: its end)
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final index = s.library.index;
+      if (index == null || !challengesOpen(s)) return setState(() {});
+      final ranges = MemoRange(widget.setup.spans).words(index);
+      final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
+      setState(() => _qs = finishQuestions(index, ranges, widget.setup.level, widget.setup.count, seed));
+    });
+  }
+
+  void _pick(int i) {
+    final q = _qs![_i];
+    if (_picked != null) return;
+    final right = i == q.answer;
+    _answers.add(right ? Answered.right : Answered.wrong);
+    (right ? _fixed : _weak).add(q.ayah.$1);
+    if (s.settings.haptics) buzz(right ? Buzz.heavy : Buzz.medium);
+    setState(() => _picked = i);
+  }
+
+  Future<void> _next() async {
+    if (_i + 1 < _qs!.length) {
+      setState(() {
+        _i++;
+        _picked = null;
+      });
+      return;
+    }
+    final q = s.library.index!.q;
+    final t = AppLocalizations.of(context);
+    final score = roundScore(_answers);
+    final badges = s.challenges.played(Game.finishAyah, score,
+        answers: _answers,
+        weak: [for (final w in _weak) (q.sura[w], q.ayah[w])],
+        fixed: [for (final w in _fixed) (q.sura[w], q.ayah[w])]);
+    final right = _answers.where((a) => a == Answered.right).length;
+    final again = await showChallengeResult(context,
+        game: Game.finishAyah, score: score, details: t.chRoundDetails(right, _answers.length), weak: _weak, badges: badges);
+    if (!mounted) return;
+    again ? context.pushReplacement(widget.setup.address) : context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final qs = _qs;
+    final look = gameLook(t, Game.finishAyah);
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
+        body: !challengesOpen(s)
+            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
+            : qs == null
+                ? const Center(child: LoadingDot(size: 12))
+                : qs.isEmpty
+                    ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoQuestions, textAlign: TextAlign.center)))
+                    : Builder(builder: (context) {
+                        final q = qs[_i];
+                        final quran = s.library.index!.q;
+                        final e0 = q.ending.$1;
+                        String words((int, int) r) => [for (var w = r.$1; w <= r.$2; w++) quran.text[w]].join(' ');
+                        return Column(children: [
+                          _Dots(answers: _answers, count: qs.length, at: _i),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                            child: Text(t.chHowItEnds,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text)),
+                          ),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+                              child: SoftCard(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                // the text always (a page image would show the ending); its end a blank until picked
+                                child: ChallengeWords(
+                                    words: (max(q.ayah.$1, e0 - _before), q.ayah.$2),
+                                    text: true,
+                                    titles: false,
+                                    look: (w) => w >= e0 && _picked == null ? WordLook.blank : WordLook.plain),
+                              ),
                             ),
-                            padding: EdgeInsets.fromLTRB(16, 14, 16, 12 + MediaQuery.paddingOf(context).bottom),
-                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              for (final v in q.choices) ...[
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 48,
-                                  child: OutlinedButton(
-                                    onPressed: _picked == null ? () => _pick(v) : null,
-                                    style: OutlinedButton.styleFrom(
-                                      backgroundColor: _picked == null
-                                          ? null
-                                          : v == q.answer
-                                              ? c.primarySoft
-                                              : v == _picked
-                                                  ? c.missingBg
-                                                  : null,
-                                      side: BorderSide(
-                                          color: _picked != null && v == q.answer
-                                              ? c.primary
-                                              : _picked == v
-                                                  ? Palette.red500
-                                                  : c.line),
-                                    ),
-                                    child: Row(children: [
-                                      Expanded(child: Text(label(q, v), style: TextStyle(fontSize: 15, color: c.text))),
-                                      if (_picked != null && v == q.answer) Icon(Icons.check_circle_rounded, color: c.primary),
-                                      if (_picked == v && v != q.answer) const Icon(Icons.cancel_rounded, color: Palette.red500),
-                                    ]),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                              ],
-                              if (_picked != null)
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 52,
-                                  child: FilledButton(
-                                      onPressed: _next, child: Text(_i + 1 >= qs.length ? t.chSeeResult : t.next)),
-                                ),
-                            ]),
+                          ),
+                          ChoiceDock(
+                            count: q.choices.length,
+                            answer: q.answer,
+                            picked: _picked,
+                            label: (i) => Text(words(q.choices[i]),
+                                textDirection: TextDirection.rtl,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontFamily: quranFont, fontSize: 21, height: 1.7, color: c.quranText)),
+                            onPick: _pick,
+                            last: _i + 1 >= qs.length,
+                            onNext: _next,
                           ),
                         ]);
                       }),

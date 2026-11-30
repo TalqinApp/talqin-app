@@ -4,10 +4,12 @@
 //     shown; medium: its first; hard: none); they show as the reader recites them, a word held shows at a cost.
 //   - flash («اعرض ثم أخفِ»): a short passage shown for a few seconds, then hidden, then recited.
 //   - pageStarts («أوائل الصفحات»): a page's number; the reader recites how it starts.
-//   - nextAyah («أكمل الآية»): an ayah shown; the reader recites the one after it.
+//   - nextAyah («اقرأ الآية التالية»): an ayah shown; the reader recites the one after it.
+//   - finishAyah («أكمل الآية»): an ayah shown without its last words; the reader taps how it ends, among four
+//     (easy: endings unlike it; medium: endings that rhyme with it; hard: its last two words, endings closest to them).
 //   - similar («المتشابهات»): the ayah before one that has look-alikes (mutashabihat.dart); the reader recites the
 //     right one (the tracker finds where they are: a look-alike recited is told as such).
-//   - whereIs («أين هذه الآية؟»): an ayah shown; the reader taps its surah, juz or page (no microphone).
+//   - whereIs («أين هذه الآية؟»): an ayah shown; the reader taps its surah, juz or page (no microphone either).
 //   - daily: five questions a day (pageStarts, nextAyah, similar), the same all day, with a streak.
 // The answers come from what the tracker heard ([judge]), so they need no mistake detection; when it is back, its
 // verdicts can add to the score. Records, weak spots (ayahs that needed help), badges and the daily streak are kept
@@ -22,12 +24,12 @@ import 'library.dart';
 import 'mutashabihat.dart';
 import 'settings.dart';
 
-enum Game { hidden, flash, pageStarts, nextAyah, similar, whereIs, daily }
+enum Game { hidden, flash, pageStarts, nextAyah, finishAyah, similar, whereIs, daily }
 
 enum Level { easy, medium, hard }
 
-/// The games that use the microphone (all but whereIs).
-bool usesVoice(Game g) => g != Game.whereIs;
+/// The games that use the microphone (all but those answered by a tap).
+bool usesVoice(Game g) => g != Game.whereIs && g != Game.finishAyah;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // What the reader memorized
@@ -163,8 +165,9 @@ List<int> ayahsIn(QuranIndex index, List<(int, int)> ranges) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Questions
 
-/// A question to answer by reciting: [prompt] shown (the ayah before; none for a page's start), [target] to recite,
-/// of which the words [need] must be heard (its start, past the words it shares with any look-alike); [page] the page
+/// A question to answer by reciting: [prompt] shown (the ayah before; none for a page's start), [target] to recite
+/// to its end ([judge]); [need]: its start (past the words it shares with any look-alike; a hint shows its first);
+/// [page] the page
 /// asked (pageStarts); [alike]: the look-alikes' words (similar), told apart when one is recited.
 class Question {
   final Game game;
@@ -191,6 +194,19 @@ class WhereQuestion {
   final List<int> choices;
   final int answer;
   const WhereQuestion(this.ayah, this.level, this.choices, this.answer);
+}
+
+/// An ayah to finish by tapping: its words, the last [hidden] of them hidden; the endings offered (runs of words, its
+/// own among them) and which is right.
+class FinishQuestion {
+  final (int, int) ayah;
+  final int hidden;
+  final List<(int, int)> choices;
+  final int answer; // in [choices]
+  const FinishQuestion(this.ayah, this.hidden, this.choices, this.answer);
+
+  /// The words hidden: its ending.
+  (int, int) get ending => (ayah.$2 - hidden + 1, ayah.$2);
 }
 
 /// The words of [target] that must be heard: its first ones (four, or all of a shorter one), past the words it starts
@@ -304,9 +320,11 @@ Future<List<Question>> questions(QuranIndex index, Mutashabihat? muts, List<(int
 
 /// How many different questions [game] can ask in [ranges]: the most a round of it can have there.
 Future<int> questionCount(QuranIndex index, Mutashabihat? muts, List<(int, int)> ranges, Game game) async =>
-    game == Game.whereIs
-        ? whereQuestions(index, ranges, Level.easy, 1 << 30, 0).length
-        : (await questions(index, muts, ranges, game, 1 << 30, 0)).length;
+    switch (game) {
+      Game.whereIs => whereQuestions(index, ranges, Level.easy, 1 << 30, 0).length,
+      Game.finishAyah => _finishable(index, ranges).length,
+      _ => (await questions(index, muts, ranges, game, 1 << 30, 0)).length,
+    };
 
 /// The words of [a] not in [b] (by their letters: the longest run of words they share, in order, left out); a
 /// basmala's never.
@@ -404,6 +422,81 @@ List<WhereQuestion> whereQuestions(QuranIndex index, List<(int, int)> ranges, Le
   return out;
 }
 
+/// The ayahs of [ranges] that can be finished: three words or more (two shown at least).
+List<int> _finishable(QuranIndex index, List<(int, int)> ranges) =>
+    [for (final a in ayahsIn(index, ranges)) if (ayahEnd(index, a) - a + 1 >= 3) a];
+
+/// [n] ayahs of [ranges] to finish, drawn with [seed]: the last word hidden (hard: the last two, in an ayah of five
+/// words or more), and three other endings of the Quran offered with it: on easy, unlike it (another last letter);
+/// on medium, rhyming with it (its last two letters: the same surah's first); on hard, sharing a word with it, then
+/// rhyming. Never an ending another ayah has after the same words (it would be right too), never two alike.
+List<FinishQuestion> finishQuestions(QuranIndex index, List<(int, int)> ranges, Level level, int n, int seed) {
+  final rnd = Random(seed);
+  final q = index.q;
+  String letters(int a, int b) => [for (var w = a; w <= b; w++) index.lettersOf(w)].join(' ');
+  String rhyme(String s, int k) => s.length <= k ? s : s.substring(s.length - k);
+  // without a word's و or ف before it: «ولا تظلمون» and «لا تظلمون» are not told apart by memory, only by a letter
+  String bare(String s) => s.split(' ').map((x) => x.length > 2 && (x[0] == 'و' || x[0] == 'ف') ? x.substring(1) : x).join(' ');
+  // every ayah of the Quran, by its first word, and its letters
+  final starts = <int>[];
+  for (var w = 0; w < index.length; w++) {
+    if (q.ayah[w] != 0 && (w == 0 || q.sura[w - 1] != q.sura[w] || q.ayah[w - 1] != q.ayah[w])) starts.add(w);
+  }
+  final mine = {for (final a in ayahsIn(index, ranges)) a};
+  // the endings of [k] words of every ayah longer than that (no surah's opening letters), by their letters
+  final pools = <int, List<({int a, (int, int) words, String text})>>{};
+  List<({int a, (int, int) words, String text})> pool(int k) => pools[k] ??= [
+        for (final a in starts)
+          if (ayahEnd(index, a) - a + 1 > k)
+            if ((ayahEnd(index, a) - k + 1, ayahEnd(index, a)) case final e
+                when !letters(e.$1, e.$2).contains('*'))
+              (a: a, words: e, text: letters(e.$1, e.$2)),
+      ];
+  final ayahText = <int, String>{}; // an ayah's letters, by its first word
+  String whole(int a) => ayahText[a] ??= letters(a, ayahEnd(index, a));
+
+  final out = <FinishQuestion>[];
+  for (final a in (_finishable(index, ranges)..shuffle(rnd)).take(n)) {
+    final e = ayahEnd(index, a);
+    final k = level == Level.hard && e - a + 1 >= 5 ? 2 : 1;
+    final right = letters(e - k + 1, e), shown = letters(a, e - k);
+    // those they memorize first, each part in a new order
+    final mineFirst = [
+      ...[for (final c in pool(k)) if (mine.contains(c.a)) c]..shuffle(rnd),
+      ...[for (final c in pool(k)) if (!mine.contains(c.a)) c]..shuffle(rnd),
+    ];
+    final rightWords = right.split(' ').toSet();
+    // the endings by how well they fit the level, best first
+    final tiers = <bool Function(({int a, (int, int) words, String text}) c)>[
+      if (level == Level.easy) (c) => rhyme(c.text, 1) != rhyme(right, 1),
+      if (level == Level.medium) (c) => q.sura[c.a] == q.sura[a] && rhyme(c.text, 2) == rhyme(right, 2),
+      if (level == Level.hard) (c) => rhyme(c.text, 1) == rhyme(right, 1) && c.text.split(' ').any(rightWords.contains),
+      if (level == Level.hard) (c) => q.sura[c.a] == q.sura[a] && rhyme(c.text, 2) == rhyme(right, 2),
+      if (level != Level.easy) (c) => rhyme(c.text, 2) == rhyme(right, 2),
+      if (level != Level.easy) (c) => rhyme(c.text, 1) == rhyme(right, 1),
+      (c) => true,
+    ];
+    final picked = <(int, int)>[];
+    final seen = {right}, seenBare = {bare(right)};
+    for (final fits in tiers) {
+      for (final c in mineFirst) {
+        if (picked.length >= 3) break;
+        if (seen.contains(c.text) || seenBare.contains(bare(c.text)) || !fits(c)) continue;
+        // another ayah reading so (the words shown, then this ending): right too, not offered
+        final reads = '$shown ${c.text}';
+        if (starts.any((b) => b != a && (whole(b) == reads || whole(b).endsWith(' $reads')))) continue;
+        seen.add(c.text);
+        seenBare.add(bare(c.text));
+        picked.add(c.words);
+      }
+    }
+    if (picked.length < 3) continue;
+    final choices = [(e - k + 1, e), ...picked]..shuffle(rnd);
+    out.add(FinishQuestion((a, e), k, choices, choices.indexOf((e - k + 1, e))));
+  }
+  return out;
+}
+
 /// What the reader recited, as the screen saw it: the words heard (live, and those of the phrases placed: the words
 /// said while the place was still looked for are there only), those of the phrases placed alone (confirmed at a
 /// pause: the live marker may run ahead on words it only guesses), where the marker is (null: no place yet), and a
@@ -426,21 +519,25 @@ Heard heardOf(Set<int> said, Map<int, bool> placed, {int? at, (int, int)? elsewh
 enum Outcome { pending, right, wrong }
 
 /// The answer to [q] so far ([h]: what was heard), checked on readers' own recordings (challenge_clips_test.dart):
-/// - right: four of the target's words heard (all of a shorter one), wherever in it (the first ones may have been
-///   said while the place was still looked for); with look-alikes, two of its own words in a phrase placed too (the
+/// - right: the target recited to its end: its last word heard, and most of its words (seven in ten; all of one of
+///   four words or fewer), wherever in it (the first ones may have been said while the place was still looked for):
+///   its first words alone are not the answer; with look-alikes, two of its own words in a phrase placed too (the
 ///   words it shares with them prove nothing: the search near the question places them there whichever was
 ///   recited; and a noisy voice can lead the live marker on along them);
 /// - wrong: another surah offered; two of a look-alike's own words; four words or more heard outside the prompt, the
 ///   target and the ayah after it (going on reciting is no mistake);
-/// - [past]: heard only just after the target (in the three ayahs after it), not the target itself: gone past it
-///   without it heard (a noisy voice, or skipped): the reader is asked to recite it (not judged wrong).
+/// - [past]: heard just after the target (in the three ayahs after it), the target not heard to its end: gone past
+///   it (a noisy voice, or skipped): the reader is asked to recite it (not judged wrong).
 /// [place]: where the reader was, for a wrong one (or gone past).
 ({Outcome outcome, int? place, bool past}) judge(QuranIndex index, Question q, Heard h) {
   final said = h.said, qq = index.q;
   final target = [for (var w = q.target.$1; w <= q.target.$2; w++) if (qq.ayah[w] != 0) w];
   final hits = target.where(said.contains).length;
   final told = q.alike.isEmpty || q.own.where(h.placed.contains).length >= min(2, q.own.length);
-  if (hits >= min(target.length, 4) && told) return (outcome: Outcome.right, place: null, past: false);
+  final most = target.length <= 4 ? target.length : max(4, (target.length * 0.7).ceil());
+  if (target.isNotEmpty && said.contains(target.last) && hits >= most && told) {
+    return (outcome: Outcome.right, place: null, past: false);
+  }
   if (h.elsewhere case final e?) return (outcome: Outcome.wrong, place: e.$1, past: false);
   // a look-alike's own words (not those it shares with the target)
   for (final (m0, m1) in q.alike) {
@@ -459,8 +556,8 @@ enum Outcome { pending, right, wrong }
   final hi = afterAyahs(1), ahead = afterAyahs(3);
   final out = [for (final w in said) if ((w < lo || w > hi) && qq.ayah[w] != 0) w]..sort();
   if (out.length >= 4) {
-    // only just after the target, the target itself not heard: gone past it (asked again, not wrong)
-    if (hits == 0 && out.first > q.target.$2 && out.last <= ahead) {
+    // just after the target, the target not heard to its end: gone past it (asked again, not wrong)
+    if (out.first > q.target.$2 && out.last <= ahead) {
       return (outcome: Outcome.pending, place: out.first, past: true);
     }
     return (outcome: Outcome.wrong, place: out.first, past: false);

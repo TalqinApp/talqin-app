@@ -19,7 +19,8 @@ import '../mushaf/ornaments.dart' show SurahTitle;
 import '../theme.dart';
 import 'common.dart';
 
-enum WordLook { plain, heard, hidden, peeked, skipped, tashkeel, letter, unsure }
+/// [blank]: hidden as a line of one length, whatever the word (its size tells nothing: an answer to pick).
+enum WordLook { plain, heard, hidden, blank, peeked, skipped, tashkeel, letter, unsure }
 
 /// The first and last word of [l] in the Mushaf text.
 (int, int) lessonWords(QuranIndex index, Lesson l) {
@@ -161,7 +162,7 @@ class _LessonTextState extends State<LessonText> {
             fontSize: size,
             height: 1.9,
             color: switch (l) {
-              WordLook.hidden => Colors.transparent,
+              WordLook.hidden || WordLook.blank => Colors.transparent,
               WordLook.heard => c.quranText, // as the text: the marker shows where the reader is
               WordLook.peeked => c.unsureText,
               WordLook.skipped => c.missingText,
@@ -171,21 +172,19 @@ class _LessonTextState extends State<LessonText> {
               WordLook.unsure => c.unsureText,
             },
           ));
-      // a hidden word: a line where it is (the marker on it: its box only)
-      final text = l == WordLook.hidden && !here
-          ? Stack(children: [
-              shown,
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 9,
-                child: Container(
-                    height: 2.5, decoration: BoxDecoration(color: c.hiddenLine, borderRadius: BorderRadius.circular(2))),
-              ),
-            ])
-          : shown;
+      final line = Container(
+          height: 2.5, decoration: BoxDecoration(color: c.hiddenLine, borderRadius: BorderRadius.circular(2)));
+      // a hidden word: a line where it is (the marker on it: its box only); a blank: a line of one length
+      final text = switch (l) {
+        WordLook.blank => SizedBox(
+            width: 64,
+            height: size * 1.9,
+            child: Padding(padding: const EdgeInsets.only(top: size * 1.9 - 11.5, bottom: 9), child: line)),
+        WordLook.hidden when !here => Stack(children: [shown, Positioned(left: 0, right: 0, bottom: 9, child: line)]),
+        _ => shown,
+      };
       children.add(GestureDetector(
-        onTap: l == WordLook.hidden || widget.onWord == null ? null : () => widget.onWord!(w),
+        onTap: l == WordLook.hidden || l == WordLook.blank || widget.onWord == null ? null : () => widget.onWord!(w),
         onLongPress: l == WordLook.hidden && widget.onPeek != null ? () => widget.onPeek!(w) : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),

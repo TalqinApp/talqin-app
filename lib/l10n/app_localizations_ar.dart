@@ -3104,10 +3104,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chPageStartsHelp => 'نذكر رقم صفحة، فاتلُ أولها';
 
   @override
-  String get chNextAyah => 'أكمل الآية';
+  String get chNextAyah => 'اقرأ الآية التالية';
 
   @override
   String get chNextAyahHelp => 'نعرض آية، فاتلُ التي بعدها';
+
+  @override
+  String get chFinishAyah => 'أكمل الآية';
+
+  @override
+  String get chFinishAyahHelp => 'نعرض آية بلا آخرها، فاختر خاتمتها';
 
   @override
   String get chSimilar => 'المتشابهات';
@@ -3510,11 +3516,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String chShownAnswer(String where) {
-    return 'الإجابة: $where';
-  }
-
-  @override
   String get chHint => 'تلميح';
 
   @override
@@ -3537,6 +3538,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chWhichPage => 'في أي صفحة هذه الآية؟';
+
+  @override
+  String get chHowItEnds => 'بمَ تُختم هذه الآية؟';
+
+  @override
+  String get chFinishEasyHelp => 'تُخفى الكلمة الأخيرة، والخيارات مختلفة عنها';
+
+  @override
+  String get chFinishMediumHelp =>
+      'تُخفى الكلمة الأخيرة، والخيارات على فاصلتها';
+
+  @override
+  String get chFinishHardHelp =>
+      'تُخفى الكلمتان الأخيرتان، والخيارات أقرب ما تكون إليهما';
 
   @override
   String get badgesLessons => 'الدروس والتلاوة';

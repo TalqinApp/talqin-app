@@ -90,9 +90,12 @@ class _Hub extends StatelessWidget {
           _WeakList(spots: weak),
         ],
         SectionLabel(t.chGames),
+        // the first across (seven: one, then pairs), the next ayah beside finishing one
+        _GameTile(game: Game.hidden, wide: true, onTap: () => play(Game.hidden)),
+        const SizedBox(height: 12),
         for (final pair in const [
-          [Game.hidden, Game.flash],
-          [Game.pageStarts, Game.nextAyah],
+          [Game.flash, Game.pageStarts],
+          [Game.nextAyah, Game.finishAyah],
           [Game.similar, Game.whereIs],
         ]) ...[
           IntrinsicHeight(
@@ -171,7 +174,8 @@ class _Daily extends StatelessWidget {
 class _GameTile extends StatelessWidget {
   final Game game;
   final VoidCallback onTap;
-  const _GameTile({required this.game, required this.onTap});
+  final bool wide; // across the page: its icon beside the words
+  const _GameTile({required this.game, required this.onTap, this.wide = false});
 
   @override
   Widget build(BuildContext context) {
@@ -179,31 +183,37 @@ class _GameTile extends StatelessWidget {
     final c = context.colors;
     final look = gameLook(t, game);
     final best = context.talqin.challenges.record(game);
+    final icon = TileIcon(look.icon, size: 38, background: look.color.withValues(alpha: 0.14), color: gameTint(context, game));
+    final words = [
+      Text(look.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
+      const SizedBox(height: 2),
+      Text(look.help, style: TextStyle(fontSize: 12, color: c.soft, height: 1.45)),
+      const SizedBox(height: 6),
+      Row(children: [
+        for (var i = 0; i < 3; i++)
+          Icon(i < best.stars ? Icons.star_rounded : Icons.star_outline_rounded,
+              size: 16, color: i < best.stars ? Palette.amber500 : c.faint),
+        if (best.plays > 0) ...[
+          const SizedBox(width: 6),
+          // a narrow phone: the score cut rather than over the tile's edge
+          Flexible(
+            child: Text(t.chBest(best.best),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: c.soft)),
+          ),
+        ],
+      ]),
+    ];
     return SoftCard(
       onTap: onTap,
       radius: 18,
       padding: const EdgeInsets.all(12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TileIcon(look.icon, size: 38, background: look.color.withValues(alpha: 0.14), color: gameTint(context, game)),
-        const SizedBox(height: 8),
-        Text(look.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
-        const SizedBox(height: 2),
-        Text(look.help, style: TextStyle(fontSize: 12, color: c.soft, height: 1.45)),
-        const SizedBox(height: 6),
-        Row(children: [
-          for (var i = 0; i < 3; i++)
-            Icon(i < best.stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: 16, color: i < best.stars ? Palette.amber500 : c.faint),
-          if (best.plays > 0) ...[
-            const SizedBox(width: 6),
-            // a narrow phone: the score cut rather than over the tile's edge
-            Flexible(
-              child: Text(t.chBest(best.best),
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: c.soft)),
-            ),
-          ],
-        ]),
-      ]),
+      child: wide
+          ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              icon,
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: words)),
+            ])
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [icon, const SizedBox(height: 8), ...words]),
     );
   }
 }

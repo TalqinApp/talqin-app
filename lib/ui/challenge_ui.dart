@@ -30,6 +30,8 @@ import 'widgets/sheet.dart';
       Game.pageStarts =>
         (name: t.chPageStarts, help: t.chPageStartsHelp, icon: Icons.auto_stories_rounded, color: const Color(0xFF2563EB)),
       Game.nextAyah => (name: t.chNextAyah, help: t.chNextAyahHelp, icon: Icons.redo_rounded, color: const Color(0xFF7C3AED)),
+      Game.finishAyah =>
+        (name: t.chFinishAyah, help: t.chFinishAyahHelp, icon: Icons.short_text_rounded, color: const Color(0xFF65A30D)),
       Game.similar => (name: t.chSimilar, help: t.chSimilarHelp, icon: Icons.compare_arrows_rounded, color: const Color(0xFFDB2777)),
       Game.whereIs => (name: t.chWhereIs, help: t.chWhereIsHelp, icon: Icons.travel_explore_rounded, color: const Color(0xFF0891B2)),
       Game.daily => (name: t.chDaily, help: t.chDailyHelp, icon: Icons.today_rounded, color: const Color(0xFF059669)),
@@ -395,6 +397,7 @@ class _SetupSheetState extends State<_SetupSheet> {
     };
     final levelHelp = switch (g) {
       Game.hidden => [t.chEasyHelp, t.chMediumHelp, t.chHardHelp][_level.index],
+      Game.finishAyah => [t.chFinishEasyHelp, t.chFinishMediumHelp, t.chFinishHardHelp][_level.index],
       _ => null,
     };
     final memo = s.challenges.range;

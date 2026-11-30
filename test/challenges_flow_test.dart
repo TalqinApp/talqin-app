@@ -27,7 +27,7 @@ import 'package:talqin/ui/screens/challenge_round_screen.dart';
 import 'package:talqin/ui/screens/challenges_screen.dart';
 import 'package:talqin/ui/mushaf/ornaments.dart' show SurahTitle;
 import 'package:talqin/ui/rotation.dart' show TurnsHere;
-import 'package:talqin/ui/widgets/common.dart' show NumberBadge;
+import 'package:talqin/ui/widgets/common.dart' show Note, NumberBadge;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -399,7 +399,12 @@ void main() {
       await settle(tester, 2);
       await micOn(tester);
       final t0 = qs[0].target;
-      await hear(tester, t0.$1, t0.$1 + 3 > t0.$2 ? t0.$2 : t0.$1 + 3);
+      // its first words only: not the answer yet; recited to its end: right
+      if (t0.$2 - t0.$1 > 4) {
+        await hear(tester, t0.$1, t0.$1 + 3);
+        expect(find.text(t.chRight), findsNothing, reason: 'its first words only');
+      }
+      await hear(tester, t0.$1, t0.$2);
       expect(find.text(t.chRight), findsOneWidget);
       // on by itself in a moment
       await tester.pump(const Duration(milliseconds: 1800));
@@ -407,10 +412,11 @@ void main() {
       await settle(tester, 3);
       expect(find.text(t.chRight), findsNothing, reason: 'the next question');
       s.recitation.dismissError();
-      // 2: the answer shown
+      // 2: the answer shown (on the page: no note telling it again), Next its arrow the way Arabic reads
       await tester.tap(find.text(t.chShowMe));
       await settle(tester, 3);
-      expect(find.textContaining(t.chShownAnswer('').trim()), findsOneWidget);
+      expect(find.byType(Note), findsNothing);
+      expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
       await tester.tap(find.text(t.next));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await settle(tester, 3);
@@ -426,7 +432,7 @@ void main() {
         expect(s.recitation.status, Status.idle, reason: 'the microphone stopped');
         await micOn(tester);
       }
-      await hear(tester, t2.$1, t2.$1 + 3 > t2.$2 ? t2.$2 : t2.$1 + 3);
+      await hear(tester, t2.$1, t2.$2);
       expect(find.text(t.chRight), findsOneWidget);
       await tester.tap(find.text(t.next));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -435,7 +441,7 @@ void main() {
       // 4: right, then the result: a hint, a shown, two right
       s.recitation.debugState(Status.mic, Tracking.device);
       final t3 = qs[3].target;
-      await hear(tester, t3.$1, t3.$1 + 3 > t3.$2 ? t3.$2 : t3.$1 + 3);
+      await hear(tester, t3.$1, t3.$2);
       await tester.tap(find.text(t.chSeeResult));
       await settle(tester, 12);
       expect(find.text(t.chRoundDetails(3, 4)), findsOneWidget);
@@ -454,7 +460,7 @@ void main() {
       await go(tester, '/challenges');
       await go(tester, GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 5).address);
       await micOn(tester);
-      await hear(tester, qs[0].target.$1, qs[0].target.$1 + 3);
+      await hear(tester, qs[0].target.$1, qs[0].target.$2);
       expect(find.text(t.chRight), findsOneWidget);
       router.go('/challenges'); // left before it went on
       await settle(tester, 25);
@@ -576,6 +582,40 @@ void main() {
       await tester.tap(find.text(t.chBackToChallenges));
       await settle(tester, 12);
       expect(find.text('${t.surahName(index.surahName(112))} · ${t.ayahN(2)}'), findsNothing);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('finishing an ayah: its end a blank until picked; the right one counts, a wrong one a weak spot',
+        (tester) async {
+      await start(tester);
+      final qs = finishQuestions(index, const MemoRange([Span.juz(30)]).words(index), Level.medium, 2, 4);
+      await go(tester, GameSetup(Game.finishAyah, Level.medium, 2, const [Span.juz(30)], seed: 4).address);
+      expect(find.text(t.chHowItEnds), findsOneWidget);
+      final choices = find.byType(OutlinedButton);
+      expect(choices, findsNWidgets(4));
+      // the ending's words not on the page yet (a blank of one length), the rest shown
+      String text(int w) => index.q.text[w];
+      expect(find.text(text(qs[0].ending.$2)), findsOneWidget, reason: 'only among the choices');
+      expect(find.text(text(qs[0].ayah.$1)), findsWidgets);
+      await tester.tap(choices.at(qs[0].answer));
+      await settle(tester, 2);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.text(text(qs[0].ending.$2)), findsNWidgets(2), reason: 'now on the page too');
+      await tester.tap(choices.at(qs[0].answer), warnIfMissed: false); // a second tap: nothing
+      await tester.tap(find.text(t.next));
+      await settle(tester, 2);
+      await tester.tap(choices.at((qs[1].answer + 1) % 4)); // a wrong one
+      await settle(tester, 2);
+      expect(find.byIcon(Icons.cancel_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget, reason: "the right one shown too");
+      await tester.tap(find.text(t.chSeeResult));
+      await settle(tester, 12);
+      expect(s.challenges.questionsAnswered, 2);
+      expect(s.challenges.record(Game.finishAyah).plays, 1);
+      final a = qs[1].ayah.$1;
+      expect(s.challenges.weakSpots.map((x) => x.key), contains('${index.q.sura[a]}:${index.q.ayah[a]}'));
+      await tester.tap(find.text(t.chBackToChallenges));
+      await settle(tester, 12);
       await end(tester);
     }, skip: data == null);
   });

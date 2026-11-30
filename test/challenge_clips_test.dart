@@ -119,7 +119,7 @@ void main() {
     }
 
     final counts = <String, Map<Outcome, int>>{};
-    final wrongly = <String>[];
+    final wrongly = <String>[], unfinished = <String>[];
     String where(int? w) => w == null ? '-' : '${index.q.sura[w]}:${index.q.ayah[w]}';
     String said() {
       final xs = heardWords(r.said, {for (final e in r.verdicts.entries) e.key: e.value.v != Verdict.missing}).toList()
@@ -139,6 +139,13 @@ void main() {
     final past = <String, int>{};
     void count(String what, String name, Outcome o, {required Outcome want, Outcome? never}) {
       if (o == Outcome.pending && lastPast) past[what] = (past[what] ?? 0) + 1;
+      if (o == Outcome.pending && want == Outcome.right) {
+        // not judged right: what of the target was heard (its last word?), and how much
+        final x = lastAsked!, t = [for (var w = x.target.$1; w <= x.target.$2; w++) w];
+        final all = heardWords(r.said, {for (final e in r.verdicts.entries) e.key: e.value.v != Verdict.missing});
+        unfinished.add('$what: $name asked ${where(x.target.$1)} (${t.length} words): heard ${t.where(all.contains).length}, '
+            'its last ${all.contains(t.last) ? 'heard' : 'not heard'}; heard: ${said()}');
+      }
       (counts[what] ??= {})[o] = (counts[what]![o] ?? 0) + 1;
       if (o == never) {
         final x = lastAsked!;
@@ -220,6 +227,7 @@ void main() {
           'median ${(100 * heardShare[heardShare.length ~/ 2]).round()}%, lowest ${(100 * heardShare.first).round()}% '
           '(${heardShare.length} clips)',
       if (wrongly.isNotEmpty) 'WRONGLY JUDGED:\n  ${wrongly.join('\n  ')}',
+      if (unfinished.isNotEmpty) 'not judged right:\n  ${unfinished.join('\n  ')}',
     ].join('\n'));
     final right = counts['next: the ayah recited'] ?? {};
     expect(wrongly, isEmpty, reason: 'a reader judged wrong for the right ayah, or right for the wrong one');

@@ -878,7 +878,7 @@ class _LessonMarks extends CustomPainter {
     for (final w in mine) {
       final ink = px(b.ink(w));
       switch (l.look(w)) {
-        case WordLook.hidden:
+        case WordLook.hidden || WordLook.blank:
           canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), Paint()..color = paper);
           if (w != at) {
             final box = px(b.tap(w)), y = box.top + box.height * 0.8;

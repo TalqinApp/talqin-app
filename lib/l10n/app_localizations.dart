@@ -5117,7 +5117,7 @@ abstract class AppLocalizations {
   /// No description provided for @chNextAyah.
   ///
   /// In ar, this message translates to:
-  /// **'أكمل الآية'**
+  /// **'اقرأ الآية التالية'**
   String get chNextAyah;
 
   /// No description provided for @chNextAyahHelp.
@@ -5125,6 +5125,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نعرض آية، فاتلُ التي بعدها'**
   String get chNextAyahHelp;
+
+  /// No description provided for @chFinishAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الآية'**
+  String get chFinishAyah;
+
+  /// No description provided for @chFinishAyahHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعرض آية بلا آخرها، فاختر خاتمتها'**
+  String get chFinishAyahHelp;
 
   /// No description provided for @chSimilar.
   ///
@@ -5798,12 +5810,6 @@ abstract class AppLocalizations {
   /// **'تجاوزتَ الآية المطلوبة دون أن نسمعها بوضوح (سمعناك عند {where}). اضغط الميكروفون واتلُها هي.'**
   String chWentPast(String where);
 
-  /// No description provided for @chShownAnswer.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإجابة: {where}'**
-  String chShownAnswer(String where);
-
   /// No description provided for @chHint.
   ///
   /// In ar, this message translates to:
@@ -5851,6 +5857,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'في أي صفحة هذه الآية؟'**
   String get chWhichPage;
+
+  /// No description provided for @chHowItEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'بمَ تُختم هذه الآية؟'**
+  String get chHowItEnds;
+
+  /// No description provided for @chFinishEasyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخفى الكلمة الأخيرة، والخيارات مختلفة عنها'**
+  String get chFinishEasyHelp;
+
+  /// No description provided for @chFinishMediumHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخفى الكلمة الأخيرة، والخيارات على فاصلتها'**
+  String get chFinishMediumHelp;
+
+  /// No description provided for @chFinishHardHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخفى الكلمتان الأخيرتان، والخيارات أقرب ما تكون إليهما'**
+  String get chFinishHardHelp;
 
   /// No description provided for @badgesLessons.
   ///
