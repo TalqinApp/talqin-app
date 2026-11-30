@@ -12,6 +12,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:http/http.dart' as http;
 
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
@@ -155,15 +156,19 @@ Uint8List plainPixels(Uint8List rgba, int width, int height, List<Int32List> tex
 }
 
 /// A page image with its ink black: drawn by the GPU (shaders/plain_ink.frag, a few milliseconds), else (no shader
-/// there) worked out by plainPixels away from the screen's thread (much longer). Kept in the images' cache as any
-/// image is.
+/// there) worked out by plainPixels away from the screen's thread (much longer; a phone's only). From the page's file
+/// on the phone, or (a browser) its address. Kept in the images' cache as any image is.
 @immutable
 class PlainPageImage extends ImageProvider<PlainPageImage> {
-  final File file;
+  final File? file;
+  final String? url; // a browser: the page's address (its server lets the app read its pixels: CORS)
   final int page;
   final List<Int32List> text; // pageText: the same for the same page
 
-  const PlainPageImage(this.file, this.page, this.text);
+  const PlainPageImage(File this.file, this.page, this.text) : url = null;
+  const PlainPageImage.network(String this.url, this.page, this.text) : file = null;
+
+  String get _source => file?.path ?? url!;
 
   static Future<ui.FragmentProgram?>? _program;
 
@@ -182,8 +187,16 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
   ImageStreamCompleter loadImage(PlainPageImage key, ImageDecoderCallback decode) =>
       OneFrameImageStreamCompleter(_load(), informationCollector: () => [DiagnosticsProperty('page', page)]);
 
+  Future<Uint8List> _bytes() async {
+    final f = file;
+    if (f != null) return f.readAsBytes();
+    final got = await http.get(Uri.parse(url!));
+    if (got.statusCode != 200) throw StateError('page $page: ${got.statusCode}');
+    return got.bodyBytes;
+  }
+
   Future<ImageInfo> _load() async {
-    final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+    final codec = await ui.instantiateImageCodec(await _bytes());
     final frame = await codec.getNextFrame();
     codec.dispose();
     final image = frame.image;
@@ -196,6 +209,7 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
           debugPrint('mushaf: page $page in black on the GPU: $e');
         }
       }
+      if (kIsWeb) throw StateError('page $page: no black ink here'); // a browser: as printed (Image's errorBuilder)
       return ImageInfo(image: await _onCpu(image));
     } finally {
       image.dispose();
@@ -219,10 +233,10 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
   }
 
   @override
-  bool operator ==(Object other) => other is PlainPageImage && other.file.path == file.path && other.page == page;
+  bool operator ==(Object other) => other is PlainPageImage && other._source == _source && other.page == page;
 
   @override
-  int get hashCode => Object.hash(file.path, page);
+  int get hashCode => Object.hash(_source, page);
 }
 
 /// [image] with its ink black, drawn by [program] (shaders/plain_ink.frag) at its own size: the ornament everywhere,

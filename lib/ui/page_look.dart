@@ -1,7 +1,6 @@
 // The page's look, from the Quran page's top bar: for the page images, the tajweed colours (or every word in black),
 // the frame and the colours' key (or the text alone) and a warmer paper; for the King Fahd text, the page's colours
 // (as the app, light, dark, or warm and how warm). Each change shows at once on the page, kept in sight behind.
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../data/settings.dart';
@@ -40,14 +39,13 @@ class _PageLook extends StatelessWidget {
             ]);
         final rows = images
             ? [
-                if (!kIsWeb) // a browser cannot rework the page's pixels
-                  SwitchRow(
-                    icon: Icons.format_paint_outlined,
-                    title: t.pageColors,
-                    subtitle: t.pageColorsHelp,
-                    value: s.pageColors,
-                    onChanged: (v) => s.pageColors = v,
-                  ),
+                SwitchRow(
+                  icon: Icons.format_paint_outlined,
+                  title: t.pageColors,
+                  subtitle: t.pageColorsHelp,
+                  value: s.pageColors,
+                  onChanged: (v) => s.pageColors = v,
+                ),
                 SwitchRow(
                   icon: Icons.crop_free_rounded,
                   title: t.pageFrame,

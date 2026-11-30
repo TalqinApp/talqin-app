@@ -50,6 +50,30 @@ Widget _fromFile(File f, int page, PlainText? plain, {bool gapless = true, Color
       });
 }
 
+/// The page's image in a browser, from its address: as printed, or its ink black ([plain]; as printed if that fails);
+/// [tint] multiplied with it (a warmer paper). [waiting]: what shows while it comes.
+Widget _fromNetwork(int page, PlainText? plain, {Color? tint, Widget? waiting, Widget? failed}) {
+  final blend = tint == null ? null : BlendMode.multiply;
+  Widget printed() => Image.network(maarifahPage(page),
+      fit: BoxFit.fill,
+      color: tint,
+      colorBlendMode: blend,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback, // (an <img> if its pixels cannot be read)
+      loadingBuilder: waiting == null ? null : (context, child, progress) => progress == null ? child : waiting,
+      errorBuilder: failed == null ? null : (context, e, _) => failed);
+  if (plain == null) return printed();
+  return Image(
+      image: PlainPageImage.network(maarifahPage(page), page, plain(page)),
+      fit: BoxFit.fill,
+      color: tint,
+      colorBlendMode: blend,
+      loadingBuilder: waiting == null ? null : (context, child, progress) => progress == null ? child : waiting,
+      errorBuilder: (context, e, _) {
+        debugPrint('mushaf: page $page in black: $e');
+        return printed();
+      });
+}
+
 /// [child] (the whole page, [width] by [height] image pixels) showing [shown] of it alone, stretched to the space.
 class _ShownPart extends StatelessWidget {
   final Rect shown;
@@ -220,7 +244,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
   @override
   Widget build(BuildContext context) {
     final b = widget.boxes, paper = widget.paper;
-    final plain = paper.colors || kIsWeb ? null : (int p) => pageText(b, widget.index, p);
+    final plain = paper.colors ? null : (int p) => pageText(b, widget.index, p);
     final image = widget.image ?? (context, p) => _DownloadedPage(page: p, plain: plain, tint: paperTint(paper.warmth));
     SchedulerBinding.instance.addPostFrameCallback((_) => _keep()); // after this frame's layout
     final marks = LayoutBuilder(builder: (context, box) {
@@ -438,7 +462,14 @@ class _DownloadedPageState extends State<_DownloadedPage> {
     // in black, the pages before and after made ready too (each takes a moment)
     final plain = widget.plain;
     if (plain == null) return;
+    final pages = context.talqin.library.index!.pageCount;
     for (final p in [widget.page + 1, widget.page - 1]) {
+      if (kIsWeb) {
+        if (p >= 1 && p <= pages) {
+          precacheImage(PlainPageImage.network(maarifahPage(p), p, plain(p)), context, onError: (e, _) {});
+        }
+        continue;
+      }
       final f = p >= 1 ? images.kept(p) : null;
       if (f != null) precacheImage(PlainPageImage(f, p, plain(p)), context, onError: (e, _) {});
     }
@@ -447,13 +478,8 @@ class _DownloadedPageState extends State<_DownloadedPage> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      return Image.network(maarifahPage(widget.page),
-          fit: BoxFit.fill,
-          color: widget.tint,
-          colorBlendMode: BlendMode.multiply,
-          webHtmlElementStrategy: WebHtmlElementStrategy.fallback, // without CORS on the images' server: as an <img>
-          loadingBuilder: (context, child, progress) => progress == null ? child : const _Waiting(),
-          errorBuilder: (context, e, _) => const _Waiting(failed: true));
+      return _fromNetwork(widget.page, widget.plain,
+          tint: widget.tint, waiting: const _Waiting(), failed: const _Waiting(failed: true));
     }
     final kept = images.kept(widget.page);
     if (kept != null) return _fromFile(kept, widget.page, widget.plain, tint: widget.tint);
@@ -473,7 +499,14 @@ class _DownloadedPageState extends State<_DownloadedPage> {
 /// [page]'s image made ready before it is shown (downloaded if need be, then decoded, in black ink if [paper] says
 /// so): it then shows at once. Quietly (a failure: as if not asked).
 Future<void> warmPage(BuildContext context, int page, PaperLook paper, WordBoxes boxes, QuranIndex index) async {
-  if (kIsWeb || page < 1 || page > index.pageCount) return;
+  if (page < 1 || page > index.pageCount) return;
+  if (kIsWeb) {
+    // a browser: from the page's address
+    final ImageProvider<Object> provider = paper.colors
+        ? NetworkImage(maarifahPage(page))
+        : PlainPageImage.network(maarifahPage(page), page, pageText(boxes, index, page));
+    return precacheImage(provider, context, onError: (e, _) {});
+  }
   final images = context.talqin.mushafs.images;
   final File f;
   try {
@@ -666,7 +699,7 @@ class _LessonStripState extends State<_LessonStrip> {
     super.didChangeDependencies();
     // the page after made ready meanwhile (a passage's next sheet)
     final l = widget.lesson;
-    if (!kIsWeb && !_own && widget.page < l.index.pageCount) warmPage(context, widget.page + 1, l.paper, l.boxes, l.index);
+    if (!_own && widget.page < l.index.pageCount) warmPage(context, widget.page + 1, l.paper, l.boxes, l.index);
   }
 
   void _load() {
@@ -677,16 +710,10 @@ class _LessonStripState extends State<_LessonStrip> {
   /// The page's image: on the phone (at once, or once downloaded), or from its address in a browser.
   Widget _image() {
     if (_own) return widget.lesson.image!(context, widget.page);
-    if (kIsWeb) {
-      return Image.network(maarifahPage(widget.page),
-          fit: BoxFit.fill,
-          color: paperTint(widget.lesson.paper.warmth),
-          colorBlendMode: BlendMode.multiply,
-          webHtmlElementStrategy: WebHtmlElementStrategy.fallback);
-    }
     final l = widget.lesson;
     final plain = l.paper.colors ? null : (int p) => pageText(l.boxes, l.index, p);
     final tint = paperTint(l.paper.warmth);
+    if (kIsWeb) return _fromNetwork(widget.page, plain, tint: tint);
     final kept = images.kept(widget.page);
     if (kept != null) return _fromFile(kept, widget.page, plain, tint: tint);
     return FutureBuilder<File>(
