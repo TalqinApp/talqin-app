@@ -375,6 +375,8 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
                         onPressed: () => showReadingMode(context,
                             turning: false,
                             chosen: s.mushafs.chosen,
+                            // a browser: full screen, the words alone (a phone: the button turns the screen)
+                            onFullscreen: () => _full ? null : _toggleBars(),
                             onMushaf: (kind) => s.settings.mushaf = kind.name).then((_) => _layout()),
                         icon: const Icon(Icons.menu_book_rounded),
                       ),
