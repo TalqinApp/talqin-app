@@ -16,6 +16,7 @@ import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict;
 import '../../data/challenges.dart';
 import '../../data/library.dart';
 import '../../data/settings.dart' show Mode;
+import '../../platform/fullscreen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/haptics.dart';
 import '../../recite/recitation.dart';
@@ -54,6 +55,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
   Timer? _timer;
   int _left = 0, _previewS = 0;
   bool _previewing = false;
+  bool _full = false; // a tap on the page hid the bars (as on the Quran page): the words and the controls
 
   Game get _game => widget.setup.game;
 
@@ -82,7 +84,20 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     if (_mine && _r.status == Status.mic) _r.stop();
     _timer?.cancel();
     _pages.dispose();
+    if (_full) leaveFullscreen();
     super.dispose();
+  }
+
+  /// A tap on the page: the bars hide (a browser: full screen); another tap shows them again.
+  void _toggleBars() {
+    if (_full) {
+      leaveFullscreen();
+      return setState(() => _full = false);
+    }
+    setState(() => _full = true);
+    enterFullscreen(() {
+      if (mounted && _full) setState(() => _full = false); // the browser's own full screen left (Esc)
+    });
   }
 
   void _redraw() {
@@ -309,72 +324,92 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final p = _p;
     final look = gameLook(t, _game);
     final reciting = _mine && _r.busy;
-    return Backdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(look.name),
-            if (p != null)
-              Text(_passageName(context, p),
-                  style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400), overflow: TextOverflow.ellipsis),
-          ]),
-          actions: [
-            if (!reciting && p != null) ...[
-              IconButton(
-                  tooltip: t.pageLook, onPressed: () => showPageLook(context, images: readsImages(s)), icon: const Icon(Icons.palette_outlined)),
-              IconButton(
-                tooltip: t.readingMode,
-                onPressed: () => showReadingMode(context,
-                    turning: false,
-                    chosen: s.mushafs.chosen,
-                    onMushaf: (kind) => s.settings.mushaf = kind.name).then((_) => _layout()),
-                icon: const Icon(Icons.menu_book_rounded),
-              ),
-            ],
-            const HomeButton(),
-          ],
-        ),
-        body: !challengesOpen(s)
-            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
-            : p == null
-                ? (s.library.index == null
-                    ? const Center(child: LoadingDot(size: 12))
-                    : Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoPassage, textAlign: TextAlign.center))))
-                : Column(children: [
-                    _Progress(p: p, sheet: _sheet, sheets: _sheets.length, previewing: _previewing, left: _left, total: _previewS),
-                    Expanded(
-                      child: TextPageArea(
-                        text: !readsImages(s),
-                        child: PageView.builder(
-                          controller: _pages,
-                          itemCount: _sheets.length,
-                          onPageChanged: (i) => _sheet = i,
-                          itemBuilder: (context, i) => _Sheet(
-                            words: _sheets[i],
-                            p: p,
-                            done: _done,
-                            previewing: _previewing,
-                            marker: reciting,
-                            onPeek: _previewing || _done ? null : _peek,
-                          ),
-                        ),
-                      ),
-                    ),
-                    _Dock(
-                      r: _r,
-                      mine: _mine,
-                      paused: _paused,
-                      previewing: _previewing,
-                      started: _started,
-                      skipped: p.skipped.isNotEmpty || (p.reach >= p.last && p.gaps().isNotEmpty),
-                      onMic: _mic,
-                      onFinish: () => _finish(early: true),
-                      onShowNow: _endPreview,
-                    ),
+    return PopScope(
+      canPop: !_full,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _full) _toggleBars(); // back: the bars shown again first
+      },
+      child: Backdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: _full
+              ? null
+              : AppBar(
+                  title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(look.name),
+                    if (p != null)
+                      Text(_passageName(context, p),
+                          style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400),
+                          overflow: TextOverflow.ellipsis),
                   ]),
+                  actions: [
+                    if (!reciting && p != null) ...[
+                      IconButton(
+                          tooltip: t.pageLook,
+                          onPressed: () => showPageLook(context, images: readsImages(s)),
+                          icon: const Icon(Icons.palette_outlined)),
+                      IconButton(
+                        tooltip: t.readingMode,
+                        onPressed: () => showReadingMode(context,
+                            turning: false,
+                            chosen: s.mushafs.chosen,
+                            onMushaf: (kind) => s.settings.mushaf = kind.name).then((_) => _layout()),
+                        icon: const Icon(Icons.menu_book_rounded),
+                      ),
+                    ],
+                    const HomeButton(),
+                  ],
+                ),
+          // no bar above: clear of the phone's own
+          body: SafeArea(top: _full, bottom: false, child: _body(context, p, reciting)),
+        ),
       ),
     );
+  }
+
+  Widget _body(BuildContext context, Passage? p, bool reciting) {
+    final t = AppLocalizations.of(context);
+    if (!challengesOpen(s)) return LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked);
+    if (p == null) {
+      return s.library.index == null
+          ? const Center(child: LoadingDot(size: 12))
+          : Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoPassage, textAlign: TextAlign.center)));
+    }
+    return Column(children: [
+      // the bars hidden: how far too (a flash's countdown stays)
+      if (!_full || _previewing)
+        _Progress(p: p, sheet: _sheet, sheets: _sheets.length, previewing: _previewing, left: _left, total: _previewS),
+      Expanded(
+        child: TextPageArea(
+          text: !readsImages(s),
+          child: PageView.builder(
+            controller: _pages,
+            itemCount: _sheets.length,
+            onPageChanged: (i) => _sheet = i,
+            itemBuilder: (context, i) => _Sheet(
+              words: _sheets[i],
+              p: p,
+              done: _done,
+              previewing: _previewing,
+              marker: reciting,
+              onPeek: _previewing || _done ? null : _peek,
+              onTapPage: _toggleBars,
+            ),
+          ),
+        ),
+      ),
+      _Dock(
+        r: _r,
+        mine: _mine,
+        paused: _paused,
+        previewing: _previewing,
+        started: _started,
+        skipped: p.skipped.isNotEmpty || (p.reach >= p.last && p.gaps().isNotEmpty),
+        onMic: _mic,
+        onFinish: () => _finish(early: true),
+        onShowNow: _endPreview,
+      ),
+    ]);
   }
 
   String _passageName(BuildContext context, Passage p) {
@@ -446,8 +481,15 @@ class _Sheet extends StatelessWidget {
   final Passage p;
   final bool done, previewing, marker;
   final void Function(int w)? onPeek;
+  final VoidCallback onTapPage;
   const _Sheet(
-      {required this.words, required this.p, required this.done, required this.previewing, required this.marker, this.onPeek});
+      {required this.words,
+      required this.p,
+      required this.done,
+      required this.previewing,
+      required this.marker,
+      this.onPeek,
+      required this.onTapPage});
 
   @override
   Widget build(BuildContext context) {
@@ -472,6 +514,7 @@ class _Sheet extends StatelessWidget {
             marker: at != null && at >= words.$1 && at <= words.$2 ? at : null,
             guess: m.next != null,
             onPeek: onPeek,
+            onTapPage: onTapPage,
           );
         },
       ),
@@ -550,18 +593,14 @@ class _Dock extends StatelessWidget {
                       : const SizedBox.shrink(),
             ),
           ),
-          VoiceRings(
-            voice: r.voice,
-            on: listening,
+          // still: no rings round it (the Quran recited, not a game)
+          MicButton(
+            state: mic,
             size: 64,
-            child: MicButton(
-              state: mic,
-              size: 64,
-              halo: 1.3,
-              pause: true,
-              tooltip: listening ? t.chPause : t.startReciting,
-              onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
-            ),
+            halo: 1.3,
+            pause: true,
+            tooltip: listening ? t.chPause : t.startReciting,
+            onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
           ),
           const Expanded(child: SizedBox()),
         ]),

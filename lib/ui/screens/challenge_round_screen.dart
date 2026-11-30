@@ -15,12 +15,15 @@ import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict;
 
 import '../../data/challenges.dart';
 import '../../data/settings.dart' show Mode;
+import '../../platform/fullscreen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/haptics.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../challenge_ui.dart';
 import '../errors.dart';
+import '../mushaf/image_page.dart' show warmPage;
+import '../mushaf/paper.dart' show PaperLook;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../page_look.dart';
 import '../plan_ui.dart' show LockedPage;
@@ -52,6 +55,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   int? _place; // a wrong answer: where the reader was
   int? _pastAt; // gone past the ayah asked without it heard: where (asked to recite it, the microphone afresh)
   Timer? _next;
+  bool _full = false; // a tap on the page hid the bars (as on the Quran page): the question, the page, the controls
 
   Game get _game => widget.setup.game;
   Question? get _q => _qs != null && _i < _qs!.length ? _qs![_i] : null;
@@ -79,7 +83,33 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     s.mushafs.removeListener(_redraw);
     if (_mine && _r.status == Status.mic) _r.stop();
     _next?.cancel();
+    if (_full) leaveFullscreen();
     super.dispose();
+  }
+
+  /// A tap on the page: the bars hide (a browser: full screen); another tap shows them again.
+  void _toggleBars() {
+    if (_full) {
+      leaveFullscreen();
+      return setState(() => _full = false);
+    }
+    setState(() => _full = true);
+    enterFullscreen(() {
+      if (mounted && _full) setState(() => _full = false); // the browser's own full screen left (Esc)
+    });
+  }
+
+  /// The next question's page made ready while this one is answered: it shows at once when it comes.
+  void _warmNext() {
+    final qs = _qs, index = s.library.index, boxes = s.mushafs.boxes;
+    if (qs == null || index == null || boxes == null || !readsImages(s)) return;
+    for (final i in [_i, _i + 1]) {
+      if (i >= qs.length) continue;
+      final words = qs[i].shown(index);
+      for (final page in {boxes.pages.wordPage[words.$1], boxes.pages.wordPage[words.$2]}) {
+        warmPage(context, page, PaperLook.of(s.settings), boxes, index);
+      }
+    }
   }
 
   void _redraw() {
@@ -108,6 +138,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     final qs = await questions(index, s.mutashabihat, ranges, _game, widget.setup.count, seed);
     if (!mounted) return;
     setState(() => _qs = qs);
+    _warmNext();
   }
 
   /// What was heard: the answer judged (right: the next question soon; wrong: where the reader was).
@@ -191,6 +222,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
       _place = null;
       _pastAt = null;
     });
+    _warmNext();
     await _mic();
   }
 
@@ -222,77 +254,96 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final c = context.colors;
     final qs = _qs;
     final q = _q;
     final look = gameLook(t, _game);
     final reciting = _mine && _r.busy;
-    return Backdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(look.name),
-          actions: [
-            if (!reciting)
-              IconButton(
-                  tooltip: t.pageLook, onPressed: () => showPageLook(context, images: readsImages(s)), icon: const Icon(Icons.palette_outlined)),
-            const HomeButton(),
-          ],
+    return PopScope(
+      canPop: !_full,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _full) _toggleBars(); // back: the bars shown again first
+      },
+      child: Backdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: _full
+              ? null
+              : AppBar(
+                  title: Text(look.name),
+                  actions: [
+                    if (!reciting)
+                      IconButton(
+                          tooltip: t.pageLook,
+                          onPressed: () => showPageLook(context, images: readsImages(s)),
+                          icon: const Icon(Icons.palette_outlined)),
+                    const HomeButton(),
+                  ],
+                ),
+          // no bar above: clear of the phone's own
+          body: SafeArea(top: _full, bottom: false, child: _body(context, qs, q, reciting)),
         ),
-        body: !challengesOpen(s)
-            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
-            : qs == null
-                ? const Center(child: LoadingDot(size: 12))
-                : qs.isEmpty
-                    ? Center(
-                        child: Padding(
-                            padding: const EdgeInsets.all(28),
-                            child: Text(_game == Game.similar ? t.chNoSimilar : t.chNoQuestions, textAlign: TextAlign.center)))
-                    : Column(children: [
-                        _Dots(answers: _answers, count: qs.length, at: _i),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                          child: Text(_ask(context, q!),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
-                        ),
-                        Expanded(
-                          child: TextPageArea(
-                            text: !readsImages(s),
-                            child: LayoutBuilder(
-                              builder: (context, box) => SingleChildScrollView(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(minHeight: box.maxHeight - 16),
-                                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                    if (q.prompt != null)
-                                      Padding(
-                                        padding: const EdgeInsets.only(bottom: 6),
-                                        child: Text(t.surahName(context.surahName(s.library.index!.q.sura[q.prompt!.$1])),
-                                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
-                                      ),
-                                    _QuestionWords(q: q, hint: _hint, reveal: _answered, marker: reciting),
-                                  ]),
-                                ),
-                              ),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, List<Question>? qs, Question? q, bool reciting) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return !challengesOpen(s)
+        ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
+        : qs == null
+            ? const Center(child: LoadingDot(size: 12))
+            : qs.isEmpty
+                ? Center(
+                    child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Text(_game == Game.similar ? t.chNoSimilar : t.chNoQuestions, textAlign: TextAlign.center)))
+                : Column(children: [
+                    if (!_full) _Dots(answers: _answers, count: qs.length, at: _i),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                      child: Text(_ask(context, q!),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
+                    ),
+                    Expanded(
+                      // each question its own page (never the last one's image while the new one comes)
+                      key: ValueKey(_i),
+                      child: TextPageArea(
+                        text: !readsImages(s),
+                        child: LayoutBuilder(
+                          builder: (context, box) => SingleChildScrollView(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                if (q.prompt != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 6),
+                                    child: Text(t.surahName(context.surahName(s.library.index!.q.sura[q.prompt!.$1])),
+                                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
+                                  ),
+                                _QuestionWords(
+                                    q: q, hint: _hint, reveal: _answered, marker: reciting, onTapPage: _toggleBars),
+                              ]),
                             ),
                           ),
                         ),
-                        _Verdict(q: q, outcome: _outcome, shown: _shown, place: _place, pastAt: _pastAt),
-                        _RoundDock(
-                          r: _r,
-                          mine: _mine,
-                          answered: _answered,
-                          hint: _hint,
-                          last: _i + 1 >= qs.length,
-                          onMic: _mic,
-                          onHint: _giveHint,
-                          onShow: _showAnswer,
-                          onNext: _advance,
-                        ),
-                      ]),
-      ),
-    );
+                      ),
+                    ),
+                    _Verdict(q: q, outcome: _outcome, shown: _shown, place: _place, pastAt: _pastAt),
+                    _RoundDock(
+                      r: _r,
+                      mine: _mine,
+                      answered: _answered,
+                      hint: _hint,
+                      last: _i + 1 >= qs.length,
+                      onMic: _mic,
+                      onHint: _giveHint,
+                      onShow: _showAnswer,
+                      onNext: _advance,
+                    ),
+                  ]);
   }
 
   String _ask(BuildContext context, Question q) {
@@ -349,7 +400,9 @@ class _Dots extends StatelessWidget {
 class _QuestionWords extends StatelessWidget {
   final Question q;
   final bool hint, reveal, marker;
-  const _QuestionWords({required this.q, required this.hint, required this.reveal, required this.marker});
+  final VoidCallback onTapPage;
+  const _QuestionWords(
+      {required this.q, required this.hint, required this.reveal, required this.marker, required this.onTapPage});
 
   @override
   Widget build(BuildContext context) {
@@ -379,6 +432,7 @@ class _QuestionWords extends StatelessWidget {
           look: look,
           marker: at != null && at >= words.$1 && at <= words.$2 ? at : null,
           guess: m.next != null,
+          onTapPage: onTapPage,
         );
       },
     );
@@ -507,17 +561,13 @@ class _RoundDock extends StatelessWidget {
                 label: Text(t.chHint),
               ),
             ),
-            VoiceRings(
-              voice: r.voice,
-              on: listening,
+            // still: no rings round it (the Quran recited, not a game)
+            MicButton(
+              state: mic,
               size: 64,
-              child: MicButton(
-                state: mic,
-                size: 64,
-                halo: 1.3,
-                tooltip: listening ? t.stop : t.startReciting,
-                onPressed: mine && r.status != Status.idle && r.status != Status.mic ? null : onMic,
-              ),
+              halo: 1.3,
+              tooltip: listening ? t.stop : t.startReciting,
+              onPressed: mine && r.status != Status.idle && r.status != Status.mic ? null : onMic,
             ),
             Expanded(
               child: TextButton.icon(

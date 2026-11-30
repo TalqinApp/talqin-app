@@ -289,6 +289,40 @@ void main() {
     }, skip: data == null);
   });
 
+  group('the page alone', () {
+    testWidgets('a tap on the page hides the bars, another (or back) brings them; the microphone still, no rings',
+        (tester) async {
+      await start(tester);
+      // a round
+      await go(tester, GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 5).address);
+      expect(find.byType(AppBar), findsOneWidget);
+      await tester.tap(find.byType(ChallengeWords));
+      await settle(tester, 3);
+      expect(find.byType(AppBar), findsNothing, reason: 'the page alone');
+      expect(find.byType(MicButton), findsOneWidget, reason: 'the controls stay');
+      await tester.binding.handlePopRoute(); // back: the bars first, not out
+      await settle(tester, 3);
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byType(RoundScreen), findsOneWidget);
+      await micOn(tester);
+      expect(find.byType(VoiceRings), findsNothing, reason: 'still while listening');
+      s.recitation.debugState(Status.idle);
+      // a passage: its progress hidden with the bars
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.ayahs(78, 1, 78, 11)]).address);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      await tester.tap(find.byType(ChallengeWords));
+      await settle(tester, 3);
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      await micOn(tester);
+      expect(find.byType(VoiceRings), findsNothing);
+      await tester.tap(find.byType(ChallengeWords));
+      await settle(tester, 3);
+      expect(find.byType(AppBar), findsOneWidget);
+      await end(tester);
+    }, skip: data == null);
+  });
+
   group('a round', () {
     Future<List<Question>> draw(WidgetTester tester, List<Span> spans, Game g, int n, int seed) async =>
         (await tester.runAsync(() => questions(index, s.mutashabihat, MemoRange(spans).words(index), g, n, seed)))!;
@@ -458,6 +492,10 @@ void main() {
       // a weak spot practised: recited unaided, it leaves the list
       s.challenges.played(Game.nextAyah, 50, weak: [(112, 2)]);
       await go(tester, '/challenges');
+      // folded under today's challenge (how many shown): opened with a tap
+      expect(find.text(t.chPractise), findsNothing);
+      await tester.tap(find.text(t.chWeakTitle));
+      await settle(tester, 3);
       // the first of the weak spots (the latest): Al-Ikhlas 2
       final practise = find.text(t.chPractise, skipOffstage: false).first;
       await tester.ensureVisible(practise);

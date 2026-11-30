@@ -470,6 +470,22 @@ class _DownloadedPageState extends State<_DownloadedPage> {
   }
 }
 
+/// [page]'s image made ready before it is shown (downloaded if need be, then decoded, in black ink if [paper] says
+/// so): it then shows at once. Quietly (a failure: as if not asked).
+Future<void> warmPage(BuildContext context, int page, PaperLook paper, WordBoxes boxes, QuranIndex index) async {
+  if (kIsWeb || page < 1 || page > index.pageCount) return;
+  final images = context.talqin.mushafs.images;
+  final File f;
+  try {
+    f = images.kept(page) ?? await images.page(page);
+  } on Object {
+    return;
+  }
+  if (!context.mounted) return;
+  final provider = paper.colors ? FileImage(f) : PlainPageImage(f, page, pageText(boxes, index, page));
+  await precacheImage(provider as ImageProvider<Object>, context, onError: (e, _) {});
+}
+
 /// The page while its image comes: blank paper, a dot and "loading the page"; failed (no internet, most likely): said
 /// so, a way to try again, (on a phone) the whole Mushaf to download for reading without internet, or the King Fahd
 /// text instead (which needs none): the top bar's book changes it, or a tap here.
@@ -599,9 +615,12 @@ class LessonImages extends StatelessWidget {
           for (var i = 0; i < pages.length; i += 2) ...[
             if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: _LessonStrip(lesson: this, page: pages[i])),
+              Expanded(child: _LessonStrip(key: ValueKey(pages[i]), lesson: this, page: pages[i])),
               const SizedBox(width: 10),
-              Expanded(child: i + 1 < pages.length ? _LessonStrip(lesson: this, page: pages[i + 1]) : const SizedBox()),
+              Expanded(
+                  child: i + 1 < pages.length
+                      ? _LessonStrip(key: ValueKey(pages[i + 1]), lesson: this, page: pages[i + 1])
+                      : const SizedBox()),
             ]),
           ],
         ]),
@@ -610,7 +629,7 @@ class LessonImages extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final (i, p) in pages.indexed) ...[
         if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
-        _LessonStrip(lesson: this, page: p),
+        _LessonStrip(key: ValueKey(p), lesson: this, page: p), // another page: another strip (never the last one's image)
       ],
     ]);
   }
@@ -619,7 +638,7 @@ class LessonImages extends StatelessWidget {
 class _LessonStrip extends StatefulWidget {
   final LessonImages lesson;
   final int page;
-  const _LessonStrip({required this.lesson, required this.page});
+  const _LessonStrip({super.key, required this.lesson, required this.page});
 
   @override
   State<_LessonStrip> createState() => _LessonStripState();
@@ -637,6 +656,14 @@ class _LessonStripState extends State<_LessonStrip> {
   void initState() {
     super.initState();
     if (!kIsWeb && !_own) _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // the page after made ready meanwhile (a passage's next sheet)
+    final l = widget.lesson;
+    if (!kIsWeb && !_own && widget.page < l.index.pageCount) warmPage(context, widget.page + 1, l.paper, l.boxes, l.index);
   }
 
   void _load() {

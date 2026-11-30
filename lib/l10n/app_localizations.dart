@@ -5465,7 +5465,7 @@ abstract class AppLocalizations {
   /// No description provided for @chPlayed.
   ///
   /// In ar, this message translates to:
-  /// **'تحدٍّ لعبته'**
+  /// **'تحدٍّ أتممته'**
   String get chPlayed;
 
   /// No description provided for @chBadgeFirst.
@@ -5639,7 +5639,7 @@ abstract class AppLocalizations {
   /// No description provided for @chAgain.
   ///
   /// In ar, this message translates to:
-  /// **'العب مرة أخرى'**
+  /// **'أعِد التحدّي'**
   String get chAgain;
 
   /// No description provided for @chResultMore.

@@ -102,4 +102,29 @@ void main() {
       expect(pageShown(boxes, 3, frame: true).height, boxes.height);
     });
   });
+
+  // the GPU's black ink (shaders/plain_ink.frag) as plainPixels's, on a real page (the one inside the app)
+  test('the GPU draws the same black ink as plainPixels', () async {
+    final program = await PlainPageImage.program();
+    expect(program, isNotNull, reason: 'the shader is in the app');
+    final codec = await instantiateImageCodec(File(maarifahSample).readAsBytesSync());
+    final image = (await codec.getNextFrame()).image;
+    final w = image.width, h = image.height;
+    final rgba = (await image.toByteData(format: ImageByteFormat.rawRgba))!.buffer.asUint8List();
+    final text = pageText(boxes, index, maarifahInside);
+    final cpu = plainPixels(rgba, w, h, text);
+    final gpu = (await (await plainOnGpu(program!, image, text)).toByteData(format: ImageByteFormat.rawRgba))!
+        .buffer
+        .asUint8List();
+    expect(gpu.length, cpu.length);
+    var worst = 0, off = 0;
+    for (var i = 0; i < cpu.length; i += 4) {
+      final d = (gpu[i] - cpu[i]).abs();
+      if (d > worst) worst = d;
+      if (d > 0) off++;
+    }
+    // ignore: avoid_print
+    print('GPU and CPU: ${off * 100 / (w * h)}% of the pixels differ, by $worst at most');
+    expect(worst, lessThanOrEqualTo(1), reason: 'a rounding at most');
+  });
 }

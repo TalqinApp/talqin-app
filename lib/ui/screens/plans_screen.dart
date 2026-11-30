@@ -16,6 +16,7 @@ import '../widgets/sheet.dart';
 import '../widgets/stats_charts.dart';
 import '../../data/subscription.dart';
 import '../plan_ui.dart';
+import 'achievements_screen.dart' show BadgesLink;
 import 'lesson_screen.dart';
 import 'new_plan_screen.dart' show PlanHeader;
 import 'ready_plans_screen.dart' show ReadyPlans, presetTitle;
@@ -140,6 +141,9 @@ class _PlansScreenState extends State<PlansScreen> {
                             set: (at) => s.settings.lessonRemindAt = at,
                           ),
                       ],
+                      // the reader's badges and level (their card is on the account page)
+                      const SizedBox(height: 14),
+                      const BadgesLink(),
                     ],
                   ),
                 ),

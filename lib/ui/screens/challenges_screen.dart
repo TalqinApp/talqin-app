@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../challenge_ui.dart';
 import '../plan_ui.dart';
+import 'achievements_screen.dart' show BadgesLink;
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -83,6 +84,11 @@ class _Hub extends StatelessWidget {
         ],
         const SizedBox(height: 14),
         _Daily(done: ch.dailyDone(now), streak: ch.streakNow(now), onPlay: () => play(Game.daily)),
+        // the ayahs that needed help: folded, how many shown (a tap opens them)
+        if (weak.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _WeakList(spots: weak),
+        ],
         SectionLabel(t.chGames),
         for (final pair in const [
           [Game.hidden, Game.flash],
@@ -97,10 +103,6 @@ class _Hub extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: 12),
-        ],
-        if (weak.isNotEmpty) ...[
-          SectionLabel(t.chWeakTitle),
-          _WeakList(spots: weak),
         ],
         SectionLabel(t.chRecords),
         _Records(), // not const: its numbers change
@@ -165,7 +167,7 @@ class _Daily extends StatelessWidget {
   }
 }
 
-/// A game: its icon, name, what it is, its best stars, and whether it needs the voice.
+/// A challenge: its icon, name, what it is, its best stars.
 class _GameTile extends StatelessWidget {
   final Game game;
   final VoidCallback onTap;
@@ -182,11 +184,7 @@ class _GameTile extends StatelessWidget {
       radius: 18,
       padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          TileIcon(look.icon, size: 38, background: look.color.withValues(alpha: 0.14), color: gameTint(context, game)),
-          const Spacer(),
-          Icon(usesVoice(game) ? Icons.mic_none_rounded : Icons.touch_app_outlined, size: 17, color: c.faint),
-        ]),
+        TileIcon(look.icon, size: 38, background: look.color.withValues(alpha: 0.14), color: gameTint(context, game)),
         const SizedBox(height: 8),
         Text(look.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
         const SizedBox(height: 2),
@@ -210,8 +208,8 @@ class _GameTile extends StatelessWidget {
   }
 }
 
-/// The ayahs that needed help, the latest first: each practised again with a tap (its words hidden but the first of
-/// each ayah), or put aside.
+/// The ayahs that needed help, folded (its title and how many); opened, the latest first: each practised again with a
+/// tap (its words hidden but the first of each ayah), or put aside. Opened and closed at once (no sliding).
 class _WeakList extends StatefulWidget {
   final List<WeakSpot> spots;
   const _WeakList({required this.spots});
@@ -221,7 +219,7 @@ class _WeakList extends StatefulWidget {
 }
 
 class _WeakListState extends State<_WeakList> {
-  bool _all = false;
+  bool _open = false, _all = false;
 
   @override
   Widget build(BuildContext context) {
@@ -230,39 +228,69 @@ class _WeakListState extends State<_WeakList> {
     final s = context.talqin;
     final shown = _all ? widget.spots : widget.spots.take(4).toList();
     return SoftCard(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: EdgeInsets.zero,
       child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
-          child: Text(t.chWeakHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+        Semantics(
+          button: true,
+          expanded: _open,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
+              child: Row(children: [
+                const Icon(Icons.healing_rounded, color: Palette.amber500),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(t.chWeakTitle, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                  decoration: BoxDecoration(
+                      color: Palette.amber500.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
+                  child: Text('${widget.spots.length}',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+                ),
+                const SizedBox(width: 4),
+                Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: c.soft),
+              ]),
+            ),
+          ),
         ),
-        for (final w in shown)
-          ListTile(
-            dense: true,
-            leading: Icon(Icons.healing_rounded, color: Palette.amber500),
-            title: Text('${t.surahName(context.surahName(w.sura))} · ${t.ayahN(w.ayah)}',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-            subtitle: Text(t.chWeakTimes(w.misses), style: TextStyle(fontSize: 12, color: c.soft)),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(
-                tooltip: t.chWeakAside,
-                onPressed: () => s.challenges.dismiss(w),
-                icon: Icon(Icons.check_rounded, color: c.soft),
-              ),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 12)),
-                onPressed: () => context.push(GameSetup(Game.hidden, Level.medium, 1,
-                    [Span.ayahs(w.sura, w.ayah, w.sura, w.ayah)]).address),
-                child: Text(t.chPractise),
-              ),
-            ]),
+        if (_open) ...[
+          Divider(height: 1, color: c.line),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+            child: Text(t.chWeakHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
           ),
-        if (widget.spots.length > 4)
-          TextButton(
-            onPressed: () => setState(() => _all = !_all),
-            child: Text(_all ? t.chShowLess : t.chShowAll(widget.spots.length)),
-          ),
+          for (final w in shown)
+            ListTile(
+              dense: true,
+              title: Text('${t.surahName(context.surahName(w.sura))} · ${t.ayahN(w.ayah)}',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+              subtitle: Text(t.chWeakTimes(w.misses), style: TextStyle(fontSize: 12, color: c.soft)),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  tooltip: t.chWeakAside,
+                  onPressed: () => s.challenges.dismiss(w),
+                  icon: Icon(Icons.check_rounded, color: c.soft),
+                ),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                      visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 12)),
+                  onPressed: () => context.push(GameSetup(Game.hidden, Level.medium, 1,
+                      [Span.ayahs(w.sura, w.ayah, w.sura, w.ayah)]).address),
+                  child: Text(t.chPractise),
+                ),
+              ]),
+            ),
+          if (widget.spots.length > 4)
+            TextButton(
+              onPressed: () => setState(() => _all = !_all),
+              child: Text(_all ? t.chShowLess : t.chShowAll(widget.spots.length)),
+            ),
+          const SizedBox(height: 4),
+        ],
       ]),
     );
   }
@@ -279,7 +307,6 @@ class _Records extends StatelessWidget {
     final c = context.colors;
     final ch = context.talqin.challenges;
     final plays = Game.values.fold(0, (n, g) => n + ch.record(g).plays);
-    final badges = ch.badges.length;
     Widget stat(IconData icon, String value, String label) => Expanded(
           child: Column(children: [
             Icon(icon, color: c.primary, size: 22),
@@ -294,19 +321,11 @@ class _Records extends StatelessWidget {
         Row(children: [
           stat(Icons.local_fire_department_rounded, '${ch.bestStreak}', t.chBestStreak),
           stat(Icons.check_circle_rounded, '${ch.rightAnswers}', t.chRightAnswers),
-          stat(Icons.sports_esports_rounded, '$plays', t.chPlayed),
+          stat(Icons.task_alt_rounded, '$plays', t.chPlayed),
         ]),
         Divider(height: 22, color: c.line),
         // the badges: with the lessons', on the achievements page
-        ListTile(
-          dense: true,
-          contentPadding: const EdgeInsetsDirectional.only(start: 4),
-          leading: Icon(Icons.workspace_premium_rounded, color: badges > 0 ? Palette.amber500 : c.faint),
-          title: Text(t.chBadgesThere, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-          subtitle: Text(t.badgesN(badges), style: TextStyle(fontSize: 12, color: c.soft)),
-          trailing: Icon(Icons.chevron_right_rounded, color: c.faint),
-          onTap: () => context.push('/achievements'),
-        ),
+        const BadgesLink(bare: true),
       ]),
     );
   }

@@ -3272,7 +3272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chRightAnswers => 'Right answers';
 
   @override
-  String get chPlayed => 'Challenges played';
+  String get chPlayed => 'Challenges completed';
 
   @override
   String get chBadgeFirst => 'First step';
@@ -3376,7 +3376,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Added to “Needs review” on the challenges page.';
 
   @override
-  String get chAgain => 'Play again';
+  String get chAgain => 'Try again';
 
   @override
   String get chResultMore => 'More questions';

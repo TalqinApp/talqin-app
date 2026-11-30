@@ -154,8 +154,9 @@ Uint8List plainPixels(Uint8List rgba, int width, int height, List<Int32List> tex
   return out;
 }
 
-/// A page image with its ink black (plainPixels), worked out away from the screen's thread. Kept in the images'
-/// cache as any image is.
+/// A page image with its ink black: drawn by the GPU (shaders/plain_ink.frag, a few milliseconds), else (no shader
+/// there) worked out by plainPixels away from the screen's thread (much longer). Kept in the images' cache as any
+/// image is.
 @immutable
 class PlainPageImage extends ImageProvider<PlainPageImage> {
   final File file;
@@ -163,6 +164,16 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
   final List<Int32List> text; // pageText: the same for the same page
 
   const PlainPageImage(this.file, this.page, this.text);
+
+  static Future<ui.FragmentProgram?>? _program;
+
+  /// The shader, read once (null where it cannot be had).
+  static Future<ui.FragmentProgram?> program() => _program ??= ui.FragmentProgram.fromAsset('shaders/plain_ink.frag')
+      .then<ui.FragmentProgram?>((p) => p)
+      .catchError((Object e) {
+    debugPrint('mushaf: no shader for black ink ($e)');
+    return null;
+  });
 
   @override
   Future<PlainPageImage> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
@@ -175,9 +186,25 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
     final codec = await ui.instantiateImageCodec(await file.readAsBytes());
     final frame = await codec.getNextFrame();
     codec.dispose();
-    final image = frame.image, width = image.width, height = image.height;
+    final image = frame.image;
+    try {
+      final shader = await program();
+      if (shader != null) {
+        try {
+          return ImageInfo(image: await plainOnGpu(shader, image, text));
+        } on Object catch (e) {
+          debugPrint('mushaf: page $page in black on the GPU: $e');
+        }
+      }
+      return ImageInfo(image: await _onCpu(image));
+    } finally {
+      image.dispose();
+    }
+  }
+
+  Future<ui.Image> _onCpu(ui.Image image) async {
+    final width = image.width, height = image.height;
     final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    image.dispose();
     if (data == null) throw StateError('page $page: no pixels');
     final pixels = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), text = this.text;
     final out = await Isolate.run(() => plainPixels(pixels, width, height, text));
@@ -188,7 +215,7 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
     plain.dispose();
     descriptor.dispose();
     buffer.dispose();
-    return ImageInfo(image: done.image);
+    return done.image;
   }
 
   @override
@@ -196,4 +223,35 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
 
   @override
   int get hashCode => Object.hash(file.path, page);
+}
+
+/// [image] with its ink black, drawn by [program] (shaders/plain_ink.frag) at its own size: the ornament everywhere,
+/// then the words inside their boxes ([text], pageText).
+Future<ui.Image> plainOnGpu(ui.FragmentProgram program, ui.Image image, List<Int32List> text) async {
+  final w = image.width.toDouble(), h = image.height.toDouble();
+  ui.FragmentShader shader(double words) => program.fragmentShader()
+    ..setFloat(0, w)
+    ..setFloat(1, h)
+    ..setFloat(2, words)
+    ..setImageSampler(0, image); // a pixel to a pixel: no smoothing
+  final all = Rect.fromLTWH(0, 0, w, h);
+  final words = Path();
+  for (final r in text) {
+    final box = Rect.fromLTRB(r[0].toDouble(), r[1].toDouble(), r[2].toDouble(), r[3].toDouble()).intersect(all);
+    if (!box.isEmpty) words.addRect(box);
+  }
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  canvas.drawRect(all, Paint()..shader = shader(0));
+  canvas
+    ..save()
+    ..clipPath(words, doAntiAlias: false)
+    ..drawRect(all, Paint()..shader = shader(1))
+    ..restore();
+  final picture = recorder.endRecording();
+  try {
+    return await picture.toImage(image.width, image.height);
+  } finally {
+    picture.dispose();
+  }
 }

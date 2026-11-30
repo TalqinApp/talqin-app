@@ -3303,7 +3303,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chRightAnswers => 'إجابة صحيحة';
 
   @override
-  String get chPlayed => 'تحدٍّ لعبته';
+  String get chPlayed => 'تحدٍّ أتممته';
 
   @override
   String get chBadgeFirst => 'البداية';
@@ -3410,7 +3410,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'أضفناها إلى «مواضع تحتاج مراجعة» في صفحة التحدّيات.';
 
   @override
-  String get chAgain => 'العب مرة أخرى';
+  String get chAgain => 'أعِد التحدّي';
 
   @override
   String get chResultMore => 'المزيد من الأسئلة';

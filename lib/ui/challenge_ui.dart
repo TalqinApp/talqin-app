@@ -456,8 +456,16 @@ class ChallengeWords extends StatelessWidget {
   final int? marker;
   final bool guess, text;
   final void Function(int w)? onPeek;
+  final VoidCallback? onTapPage; // a tap on the page (not a word held): the bars hidden or shown
   const ChallengeWords(
-      {super.key, required this.words, required this.look, this.marker, this.guess = false, this.text = false, this.onPeek});
+      {super.key,
+      required this.words,
+      required this.look,
+      this.marker,
+      this.guess = false,
+      this.text = false,
+      this.onPeek,
+      this.onTapPage});
 
   @override
   Widget build(BuildContext context) {
@@ -474,12 +482,17 @@ class ChallengeWords extends StatelessWidget {
         marker: marker,
         guess: guess,
         onPeek: onPeek,
+        onTapPage: onTapPage,
         paper: PaperLook.of(s.settings),
       );
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: LessonText(index: index, words: words, look: look, marker: marker, guess: guess, onPeek: onPeek),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTapPage,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: LessonText(index: index, words: words, look: look, marker: marker, guess: guess, onPeek: onPeek),
+      ),
     );
   }
 }

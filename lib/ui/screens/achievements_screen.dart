@@ -182,3 +182,37 @@ class LevelCard extends StatelessWidget {
     );
   }
 }
+
+/// A row to the reader's badges and level (their level, how many badges): on the plans' page and the challenges'.
+/// [bare]: inside a card already.
+class BadgesLink extends StatelessWidget {
+  final bool bare;
+  const BadgesLink({super.key, this.bare = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.talqin;
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.plans, s.challenges, s.activity, s.library]),
+      builder: (context, _) {
+        final t = AppLocalizations.of(context);
+        final c = context.colors;
+        final index = s.library.index;
+        final st = index == null ? null : s.activity.stats(index, s.library.riwayah);
+        final badges = s.badges.length;
+        final row = ListTile(
+          dense: true,
+          contentPadding: EdgeInsetsDirectional.only(start: bare ? 4 : 14, end: bare ? 0 : 8),
+          leading: Icon(Icons.workspace_premium_rounded, color: badges > 0 ? Palette.amber500 : c.faint),
+          title: Text(t.chBadgesThere, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+          subtitle: Text(
+              s.activity.statsReady ? '${t.levelN(levelOf(s.points(st)))} · ${t.badgesN(badges)}' : t.badgesN(badges),
+              style: TextStyle(fontSize: 12, color: c.soft)),
+          trailing: Icon(Icons.chevron_right_rounded, color: c.faint),
+          onTap: () => context.push('/achievements'),
+        );
+        return bare ? row : SoftCard(padding: const EdgeInsets.symmetric(vertical: 2), child: row);
+      },
+    );
+  }
+}
