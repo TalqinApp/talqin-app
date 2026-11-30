@@ -17,6 +17,7 @@ import 'package:http/http.dart' as http;
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../data/settings.dart';
+import '../../data/storage.dart';
 
 /// The page images' look the reader chose (settings.dart: pageColors, pageFrame, pageWarmth).
 @immutable
@@ -190,7 +191,7 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
   Future<Uint8List> _bytes() async {
     final f = file;
     if (f != null) return f.readAsBytes();
-    final got = await http.get(Uri.parse(url!));
+    final got = await http.get(Uri.parse(url!), headers: storageHeadersOf(url!)); // the key Cloudflare asks
     if (got.statusCode != 200) throw StateError('page $page: ${got.statusCode}');
     return got.bodyBytes;
   }

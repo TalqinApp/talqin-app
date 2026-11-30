@@ -4,7 +4,8 @@
 // checked by its SHA-256), and @talqin/tracker (the TypeScript copy of the tracker, the same as the phone's Dart one).
 // From talqin-web's src/device/worker.ts, with a session number on each recitation's messages.
 //
-// Page -> worker: init {base, model: [urls], tokens: [urls], sha, sounds (JSON text), version, sura, ayah, check},
+// Page -> worker: init {base, model: [urls], tokens: [urls], headers ({url: {name: value}}: the key Talqin's files ask),
+//   sha, sounds (JSON text), version, sura, ayah, check},
 //   start {session, word, opts, within (a lesson's first and last word), near (the pages in view, first and last
 //   word)}, audio {pcm} (16 kHz, about 0.1 s each), seek {word}, stop.
 // Worker -> page: progress {loaded, total}, starting, ready {speed}, error {message},
@@ -31,7 +32,8 @@ async function sha256(data: Uint8Array): Promise<string> {
 
 /** A file from the first address that gives it (whole, and right when its SHA-256 is known); from the browser's cache
  * when it has it (the address carries the model's version). */
-async function cached(urls: string[], version: string, sha?: string, progress?: (loaded: number, total: number) => void): Promise<Uint8Array> {
+async function cached(urls: string[], version: string, headers: Record<string, Record<string, string>>, sha?: string,
+  progress?: (loaded: number, total: number) => void): Promise<Uint8Array> {
   let cache: Cache | null = null
   try {
     cache = await caches.open(CACHE)
@@ -45,7 +47,7 @@ async function cached(urls: string[], version: string, sha?: string, progress?: 
   let last: unknown = null
   for (const url of urls) {
     try {
-      const res = await fetch(url)
+      const res = await fetch(url, { headers: headers[url] ?? {} })
       if (!res.ok || !res.body) throw new Error(`${url}: ${res.status}`)
       const total = Number(res.headers.get('Content-Length')) || 0
       const reader = res.body.getReader()
@@ -116,6 +118,7 @@ interface Init {
   base: string
   model: string[]
   tokens: string[]
+  headers?: Record<string, Record<string, string>>
   sha?: string
   sounds: string
   version: string
@@ -127,8 +130,8 @@ interface Init {
 async function init(msg: Init) {
   try {
     const [model, tokens] = await Promise.all([
-      cached(msg.model, msg.version, msg.sha, (loaded, total) => post({ type: 'progress', loaded, total })),
-      cached(msg.tokens, msg.version),
+      cached(msg.model, msg.version, msg.headers ?? {}, msg.sha, (loaded, total) => post({ type: 'progress', loaded, total })),
+      cached(msg.tokens, msg.version, msg.headers ?? {}),
     ])
     post({ type: 'starting' })
     const rt = await loadRuntime(msg.base)

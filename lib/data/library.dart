@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import 'api.dart';
+import 'storage.dart';
 
 /// Where every word is in a Mushaf's pages: the page of every word, the first and last word of every page.
 class PageMap {
@@ -182,8 +183,8 @@ class ModelSource {
         name: j['name'] as String,
         version: j['version'] as String,
         size: j['size'] as int,
-        model: j['model'] as String,
-        tokens: j['tokens'] as String,
+        model: storageAddress(j['model'] as String), // storage:<path>: Talqin's files (storage.dart)
+        tokens: storageAddress(j['tokens'] as String),
         sha256: (j['sha256'] as Map? ?? const {}).cast<String, String>(),
       );
 }

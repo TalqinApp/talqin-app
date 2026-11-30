@@ -104,10 +104,11 @@ class ReciterPlayer extends ChangeNotifier {
     notifyListeners();
     final p = await _get();
     Object? failed;
-    // on a phone, each ayah's file is downloaded once and kept; a browser plays it from its address (and caches it)
+    // on a phone, each ayah's file is downloaded once and kept; a browser fetches it (with the key Cloudflare asks of
+    // Talqin's files: an address alone is refused) and plays it from memory (the browser caches the file)
     Future<Source?> fetch((int, int) a) async {
-      if (kIsWeb) return UrlSource(audio.address(riwayah, reciter, a.$1, a.$2).toString());
       try {
+        if (kIsWeb) return BytesSource(await audio.webBytes(riwayah, reciter, a.$1, a.$2), mimeType: 'audio/mpeg');
         return DeviceFileSource((await audio.file(riwayah, reciter, a.$1, a.$2)).path);
       } on Object catch (e) {
         failed = e;

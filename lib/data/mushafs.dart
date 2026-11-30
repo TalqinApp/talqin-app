@@ -16,12 +16,13 @@ import 'package:path_provider/path_provider.dart';
 
 import 'library.dart';
 import 'settings.dart';
+import 'storage.dart';
 
 /// The page-image Mushaf is offered (the publisher's written permission first).
 const maarifahOn = bool.fromEnvironment('TALQIN_MAARIFAH');
 
 /// Where its pages are (page001.webp ... page604.webp, 1260 x 1929).
-const maarifahImages = 'https://quran-images.talqin.app/maarifah/v1';
+final maarifahImages = '$imagesOrigin/maarifah/v1'; // (its host written scrambled: storage.dart)
 
 String maarifahPage(int page) => '$maarifahImages/page${page.toString().padLeft(3, '0')}.webp';
 
@@ -123,7 +124,7 @@ class MushafImages {
 
   Future<void> _untilShown() => _shown ? Future.value() : (_back ??= Completer<void>()).future;
 
-  MushafImages({this.dir, this.base = maarifahImages, this.idle = const Duration(seconds: 20)});
+  MushafImages({this.dir, String? base, this.idle = const Duration(seconds: 20)}) : base = base ?? maarifahImages;
 
   Future<Directory> _folder() async {
     final d = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/mushafs/maarifah');
@@ -168,7 +169,9 @@ class MushafImages {
 
   Future<File> _download(int page, File f) async {
     final watch = Stopwatch()..start();
-    final req = await _http.getUrl(Uri.parse('$base/${_name(page)}'));
+    final address = Uri.parse('$base/${_name(page)}');
+    final req = await _http.getUrl(address);
+    storageHeaders(address).forEach(req.headers.set); // the key Cloudflare asks of Talqin's files
     _requests.add(req);
     try {
       final res = await req.close().timeout(idle);

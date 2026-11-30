@@ -2,13 +2,13 @@
   info.json, quran.json, sounds.json   what the API answers (GET /v1/riwayat/<id>, .../quran, .../sounds), built by
                                        talqin-api's own code, byte for byte
   quran.etag, sounds.etag              the API's tags for them: a server with the same texts sends nothing again
-  model.json                           where the streaming model is downloaded from (Talqin's R2 bucket behind
-                                       quran-images.talqin.app, model/<version>/), with each file's size and SHA-256,
-                                       checked by the app
+  model.json                           where the streaming model is downloaded from (storage:model/<version>/...:
+                                       Talqin's R2 bucket, its host scrambled in the app, lib/data/storage.dart), with
+                                       each file's size and SHA-256, checked by the app
 
 Run with talqin-api's Python environment, after a new Mushaf index or a new streaming model:
   STREAM_MODEL_DIR=<streaming model folder> python tool/bundle_data.py <talqin-api folder> <vocab.json> \
-      [https://quran-images.talqin.app/model/v1.1]
+      [model/v1.1]
 """
 import hashlib
 import json
@@ -18,7 +18,11 @@ from pathlib import Path
 
 api = Path(sys.argv[1]).resolve()
 vocab = json.load(open(sys.argv[2], encoding="utf-8"))
-hub = (sys.argv[3] if len(sys.argv) > 3 else "https://quran-images.talqin.app/model/v1.1").rstrip("/")
+# the model's folder in Talqin's files (R2): checked there with the key Cloudflare asks (____TALQIN_STUFF____/
+# STORAGE_KEY, tool/hide_storage.py); written in model.json as storage:<folder>/<file>, the host not in clear
+folder = (sys.argv[3] if len(sys.argv) > 3 else "model/v1.1").strip("/")
+STORAGE = "https://quran-images.talqin.app"
+storage_key = Path("/path/to/storage-key").read_text().strip()
 sys.path.insert(0, str(api))
 from talqin.locate import Locator  # noqa: E402
 from talqin.quran import Quran  # noqa: E402
@@ -44,15 +48,20 @@ stream = load(r, vocab)
 assert stream, "the streaming model is needed (STREAM_MODEL_DIR)"
 packed("quran", quran.display())
 packed("sounds", sounds(quran, loc, istiadha))
-manifest = json.load(urllib.request.urlopen(f"{hub}/manifest.json"))
-for f in ("model.int8.onnx", "tokens.txt"):  # the files on the hub are this very model
+sha = {}
+for f in ("model.int8.onnx", "tokens.txt"):  # the files in R2 are this very model
     local = hashlib.sha256((stream.dir / f).read_bytes()).hexdigest()
-    assert manifest["files"][f]["sha256"] == local, f"{f} on the hub differs from {stream.dir / f}"
+    req = urllib.request.Request(f"{STORAGE}/{folder}/{f}", headers={"X-Talqin-Key": storage_key})
+    there = hashlib.sha256(urllib.request.urlopen(req).read()).hexdigest()
+    assert there == local, f"{f} in R2 ({folder}) differs from {stream.dir / f}"
+    sha[f] = local
+# the server's copy as the API itself answers it (GET /v1/riwayat/<id>): the app's second source
 info = {"id": r.id, "name": r.name, "short": r.short, "model": {"name": r.model, "device": "", "int8": False},
         "stream": {"name": stream.name, "version": stream.version, "size": stream.size,
-                   "model": f"{hub}/model.int8.onnx", "tokens": f"{hub}/tokens.txt"}}
+                   "model": f"/v1/files/stream/{stream.version}/model.int8.onnx",
+                   "tokens": f"/v1/files/stream/{stream.version}/tokens.txt"}}
 (out / "info.json").write_text(json.dumps(info, ensure_ascii=False))
-model = {"name": stream.name, "version": stream.version, "size": stream.size, "model": f"{hub}/model.int8.onnx",
-         "tokens": f"{hub}/tokens.txt", "sha256": {f: v["sha256"] for f, v in manifest["files"].items()}}
+model = {"name": stream.name, "version": stream.version, "size": stream.size,
+         "model": f"storage:{folder}/model.int8.onnx", "tokens": f"storage:{folder}/tokens.txt", "sha256": sha}
 (out / "model.json").write_text(json.dumps(model, indent=2))
 print(f"{out}: " + ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(out.iterdir())))

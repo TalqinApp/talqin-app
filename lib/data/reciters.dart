@@ -11,6 +11,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import 'storage.dart';
+
 class Reciter {
   final String id, ar, en;
   final (String, String) short; // as known, in a few letters (where room is short): Arabic, English
@@ -35,9 +37,10 @@ const wordsFolder = 'words_v2';
 Reciter reciterOf(String id) => reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
 /// Where the files are: `<audioBase>/<riwayah>/<reciter>/<sss><aaa>.mp3` (ayah 000: the surah's basmala). A
-/// R2 bucket talqin-reciters; `--dart-define=TALQIN_AUDIO=...` uses another (a computer of the local
-/// network, after `adb reverse`).
-const audioBase = String.fromEnvironment('TALQIN_AUDIO', defaultValue: 'https://reciters.talqin.app');
+/// R2 bucket talqin-reciters (its host written scrambled: storage.dart); `--dart-define=TALQIN_AUDIO=...` uses another
+/// (a computer of the local network, after `adb reverse`).
+const _audioHere = String.fromEnvironment('TALQIN_AUDIO');
+final audioBase = _audioHere.isNotEmpty ? _audioHere : audioOrigin;
 
 /// Bytes of a second of the reciters' files (40 kbps): a surah's size from its seconds, before it is downloaded.
 const audioBytesPerSecond = 5000;
@@ -78,7 +81,7 @@ class AyahAudio {
   bool _shown = true; // the app on the screen
   int _hidings = 0;
   Completer<void>? _back;
-  AyahAudio({this.dir, this.base = audioBase, this.keepBytes = 150 * 1024 * 1024});
+  AyahAudio({this.dir, String? base, this.keepBytes = 150 * 1024 * 1024}) : base = base ?? audioBase;
 
   /// The app left the screen (the phone cuts a hidden app's network): a download cut then waits for it to be back.
   void appHidden() {
@@ -99,6 +102,7 @@ class AyahAudio {
   /// [address] into [f] (through a .part file: whole or not at all); at least [min] bytes.
   Future<void> _download(Uri address, File f, {int min = 1}) async {
     final req = await _http.getUrl(address);
+    storageHeaders(address).forEach(req.headers.set); // the key Cloudflare asks of Talqin's files
     final res = await req.close().timeout(const Duration(seconds: 30));
     if (res.statusCode != 200) {
       await res.drain<void>();
@@ -123,7 +127,7 @@ class AyahAudio {
       final String text;
       if (kIsWeb) {
         // a browser keeps it in its own cache (the bucket needs CORS for this site)
-        final res = await http.get(address).timeout(const Duration(seconds: 20));
+        final res = await http.get(address, headers: storageHeaders(address)).timeout(const Duration(seconds: 20));
         if (res.statusCode != 200) throw StateError('${res.statusCode}');
         text = utf8.decode(res.bodyBytes);
       } else {
@@ -146,6 +150,15 @@ class AyahAudio {
 
   Uri address(String riwayah, String reciter, int sura, int ayah) =>
       Uri.parse('$base/$riwayah/$reciter/${name(sura, ayah)}');
+
+  /// A browser: the ayah's file as it is, fetched with the key Cloudflare asks of Talqin's files (an <audio> element
+  /// cannot send it); the browser keeps it in its cache.
+  Future<Uint8List> webBytes(String riwayah, String reciter, int sura, int ayah) async {
+    final at = address(riwayah, reciter, sura, ayah);
+    final res = await http.get(at, headers: storageHeaders(at)).timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) throw AudioUnavailable('$at: ${res.statusCode}');
+    return res.bodyBytes;
+  }
 
   /// The ayah's file on the phone (ayah 0: the basmala), downloaded the first time; heard now, so kept longest.
   Future<File> file(String riwayah, String reciter, int sura, int ayah) async {

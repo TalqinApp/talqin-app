@@ -18,6 +18,7 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../data/settings.dart';
+import '../../data/storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
@@ -55,6 +56,7 @@ Widget _fromFile(File f, int page, PlainText? plain, {bool gapless = true, Color
 Widget _fromNetwork(int page, PlainText? plain, {Color? tint, Widget? waiting, Widget? failed}) {
   final blend = tint == null ? null : BlendMode.multiply;
   Widget printed() => Image.network(maarifahPage(page),
+      headers: storageHeadersOf(maarifahPage(page)), // the key Cloudflare asks (with it, never a bare <img>)
       fit: BoxFit.fill,
       color: tint,
       colorBlendMode: blend,
@@ -503,7 +505,7 @@ Future<void> warmPage(BuildContext context, int page, PaperLook paper, WordBoxes
   if (kIsWeb) {
     // a browser: from the page's address
     final ImageProvider<Object> provider = paper.colors
-        ? NetworkImage(maarifahPage(page))
+        ? NetworkImage(maarifahPage(page), headers: storageHeadersOf(maarifahPage(page)))
         : PlainPageImage.network(maarifahPage(page), page, pageText(boxes, index, page));
     return precacheImage(provider, context, onError: (e, _) {});
   }

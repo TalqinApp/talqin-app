@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'api.dart';
 import 'settings.dart' show appVersion;
+import 'storage.dart';
 
 class Api {
   final String base; // like http://localhost:8000
@@ -54,7 +55,9 @@ class Api {
   Future<void> download(String path, File dest, {void Function(int got, int total)? progress}) async {
     final part = File('${dest.path}.part');
     try {
-      final req = await _http.getUrl(uri(path)).timeout(const Duration(seconds: 20));
+      final address = uri(path);
+      final req = await _http.getUrl(address).timeout(const Duration(seconds: 20));
+      storageHeaders(address).forEach(req.headers.set); // one of Talqin's files (the model): the key Cloudflare asks
       final res = await req.close().timeout(const Duration(seconds: 20));
       if (res.statusCode != HttpStatus.ok) {
         await res.drain<void>();

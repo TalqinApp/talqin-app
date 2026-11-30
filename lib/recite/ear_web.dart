@@ -12,6 +12,7 @@ import 'package:web/web.dart' as web;
 
 import '../data/library.dart';
 import '../data/settings.dart';
+import '../data/storage.dart';
 import 'ear.dart';
 
 class _Session {
@@ -80,6 +81,11 @@ class Ear extends ChangeNotifier {
         'base': base.resolve('ear/sherpa-onnx/').toString(),
         'model': [for (final s in sources) lib.api.uri(s.model).toString()],
         'tokens': [for (final s in sources) lib.api.uri(s.tokens).toString()],
+        // the key Cloudflare asks of Talqin's files (none for the server's copy)
+        'headers': {
+          for (final s in sources)
+            for (final u in [lib.api.uri(s.model), lib.api.uri(s.tokens)]) u.toString(): storageHeaders(u),
+        },
         'sha': stream.sha256['model.int8.onnx'],
         'sounds': sounds,
         'version': version,
