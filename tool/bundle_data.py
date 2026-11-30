@@ -2,12 +2,13 @@
   info.json, quran.json, sounds.json   what the API answers (GET /v1/riwayat/<id>, .../quran, .../sounds), built by
                                        talqin-api's own code, byte for byte
   quran.etag, sounds.etag              the API's tags for them: a server with the same texts sends nothing again
-  model.json                           where the streaming model is downloaded from (Hugging Face, a fixed version),
-                                       with each file's size and SHA-256, checked by the app
+  model.json                           where the streaming model is downloaded from (Talqin's R2 bucket behind
+                                       quran-images.talqin.app, model/<version>/), with each file's size and SHA-256,
+                                       checked by the app
 
 Run with talqin-api's Python environment, after a new Mushaf index or a new streaming model:
   STREAM_MODEL_DIR=<streaming model folder> python tool/bundle_data.py <talqin-api folder> <vocab.json> \
-      [https://huggingface.co/talqin/talqin-stream-warsh/resolve/v1.0]
+      [https://quran-images.talqin.app/model/v1.1]
 """
 import hashlib
 import json
@@ -17,7 +18,7 @@ from pathlib import Path
 
 api = Path(sys.argv[1]).resolve()
 vocab = json.load(open(sys.argv[2], encoding="utf-8"))
-hub = (sys.argv[3] if len(sys.argv) > 3 else "https://huggingface.co/talqin/talqin-stream-warsh/resolve/v1.0").rstrip("/")
+hub = (sys.argv[3] if len(sys.argv) > 3 else "https://quran-images.talqin.app/model/v1.1").rstrip("/")
 sys.path.insert(0, str(api))
 from talqin.locate import Locator  # noqa: E402
 from talqin.quran import Quran  # noqa: E402

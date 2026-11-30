@@ -20,9 +20,9 @@ The phone app of Talqin: AI Quran recitation recognition and mistake detection, 
 - **Find an ayah** (ابحث): recite a few words; the likely places come up, and once the place is clear the text follows
   you from there.
 - **No server needed to follow and find.** The Mushaf text comes inside the app, and the phone follows you itself
-  with the streaming model, downloaded once (26 MB) from Hugging Face
-  ([talqin/talqin-stream-warsh](https://huggingface.co/talqin/talqin-stream-warsh), version v1.0, checked by SHA-256),
-  or from the server if Hugging Face cannot be reached. Only reciting from memory needs the server: it sends the
+  with the streaming model, downloaded once (26 MB) from Talqin's R2 bucket
+  (`https://quran-images.talqin.app/model/v1.1/`, checked by SHA-256), or from the server if that cannot be reached.
+  Only reciting from memory needs the server: it sends the
   audio for the verdicts. A phone that is too slow gets followed by the server instead, when there is one.
 - Arabic and English (and room for more languages), light and dark, the phone's text size.
 
@@ -253,8 +253,9 @@ For testing on a phone:
   plugin needs compileSdk 37, core library desugaring and its receivers in `AndroidManifest.xml`.
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
-  model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload the model
-  to Hugging Face with a new tag, then run it with that tag's address).
+  model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload
+  `model.int8.onnx` and `tokens.txt` to the `quran-images` bucket under `model/<new version>/` with
+  `rclone copyto ... r2:quran-images/model/<version>/<file>`, then run it with that folder's address).
 - `lib/l10n/`: every text, in `app_ar.arb` (the template) and `app_en.arb`. A new language: one more `app_xx.arb`
   (and, for surah names, a list in `lib/data/surah_names.dart`).
 - `tool/`: the app icon (`icons_test.dart`, `make_icons.sh`) and the data for the screen tests (`make_test_data.py`,

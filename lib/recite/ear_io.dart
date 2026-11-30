@@ -1,5 +1,5 @@
 // The streaming model on a phone (ear.dart; ear_web.dart in the browser), in an isolate (ear_isolate.dart): getting it
-// ready once (the model is downloaded once from Hugging Face, or the server, checked, then kept), whether this phone
+// ready once (the model is downloaded once from R2, or the server, checked, then kept), whether this phone
 // is fast enough, and following one recitation at a time. When it cannot run here, or falls behind, the server follows
 // the reciter instead.
 import 'dart:async';
