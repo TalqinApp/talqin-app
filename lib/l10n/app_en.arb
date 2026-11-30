@@ -916,7 +916,6 @@
   "chLevelPage": "Page",
   "chQuestions": "Questions",
   "chStart": "Start",
-  "chBest": "Best: {score}",
   "chWeakTitle": "Needs review",
   "chWeakHelp": "Ayahs where you needed help. Practise them; they leave this list once you recite them unaided.",
   "chWeakTimes": "{n, plural, =1{Needed help once} other{Needed help {n} times}}",

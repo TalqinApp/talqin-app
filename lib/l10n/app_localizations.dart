@@ -5408,12 +5408,6 @@ abstract class AppLocalizations {
   /// **'ابدأ'**
   String get chStart;
 
-  /// No description provided for @chBest.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأفضل: {score}'**
-  String chBest(int score);
-
   /// No description provided for @chWeakTitle.
   ///
   /// In ar, this message translates to:

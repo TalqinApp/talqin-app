@@ -3233,11 +3233,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chStart => 'Start';
 
   @override
-  String chBest(int score) {
-    return 'Best: $score';
-  }
-
-  @override
   String get chWeakTitle => 'Needs review';
 
   @override

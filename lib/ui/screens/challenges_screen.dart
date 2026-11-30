@@ -182,26 +182,13 @@ class _GameTile extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final look = gameLook(t, game);
-    final best = context.talqin.challenges.record(game);
     final icon = TileIcon(look.icon, size: 38, background: look.color.withValues(alpha: 0.14), color: gameTint(context, game));
+    // its name and what it is only: no stars nor best score here (the Quran practised, not a game; a round's result
+    // tells them)
     final words = [
       Text(look.name, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
       const SizedBox(height: 2),
       Text(look.help, style: TextStyle(fontSize: 12, color: c.soft, height: 1.45)),
-      const SizedBox(height: 6),
-      Row(children: [
-        for (var i = 0; i < 3; i++)
-          Icon(i < best.stars ? Icons.star_rounded : Icons.star_outline_rounded,
-              size: 16, color: i < best.stars ? Palette.amber500 : c.faint),
-        if (best.plays > 0) ...[
-          const SizedBox(width: 6),
-          // a narrow phone: the score cut rather than over the tile's edge
-          Flexible(
-            child: Text(t.chBest(best.best),
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: c.soft)),
-          ),
-        ],
-      ]),
     ];
     return SoftCard(
       onTap: onTap,
