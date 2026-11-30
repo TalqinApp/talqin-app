@@ -5,6 +5,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/challenges.dart';
@@ -339,10 +340,47 @@ class _SetupSheetState extends State<_SetupSheet> {
   late final Services s = context.talqin;
   Level _level = Level.medium;
   int _count = 5;
+  bool _custom = false; // a number of their own (else 5, 10 or 20)
+  final _typed = TextEditingController();
   bool _own = false; // a stretch of their own, not all they memorize
   late Span? _span = s.challenges.range.spans.firstOrNull;
+  String? _countedFor; // the stretch [_most] was counted for
+  int? _most; // the most questions it can ask there (null: being counted)
+
+  static const _roundMost = 100; // a round is never longer
 
   bool get _passage => widget.game == Game.hidden;
+  bool get _counts => widget.game != Game.hidden && widget.game != Game.flash && widget.game != Game.daily;
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  /// How many different questions the game can ask in [spans] (counted again when they change).
+  void _countFor(List<Span> spans) {
+    final key = spans.map((x) => x.toJson()).toString();
+    if (key == _countedFor) return;
+    _countedFor = key;
+    _most = null;
+    final index = s.library.index;
+    if (index == null) return;
+    // after this frame: the sheet first
+    Future<void>.delayed(Duration.zero, () async {
+      final n = await questionCount(index, s.mutashabihat, MemoRange(spans).words(index), widget.game);
+      if (!mounted || key != _countedFor) return;
+      setState(() {
+        _most = min(n, _roundMost);
+        if (_count > _most! && _most! > 0) {
+          // more than there is: the most there is (as a number of their own when no choice fits)
+          _custom = ![5, 10, 20].any((x) => x <= _most!);
+          _count = _custom ? _most! : [5, 10, 20].lastWhere((x) => x <= _most!);
+          if (_custom) _typed.text = '$_count';
+        }
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -360,7 +398,10 @@ class _SetupSheetState extends State<_SetupSheet> {
       _ => null,
     };
     final memo = s.challenges.range;
-    final ok = _passage || _own ? _span != null : !memo.isEmpty;
+    final spans = _passage || _own ? [?_span] : memo.spans;
+    if (_counts && spans.isNotEmpty) _countFor(spans);
+    final most = _counts ? _most : null;
+    final ok = (_passage || _own ? _span != null : !memo.isEmpty) && most != 0;
     return MoreBelow(
       inSheet: true,
       builder: (scroll) => SingleChildScrollView(
@@ -414,12 +455,60 @@ class _SetupSheetState extends State<_SetupSheet> {
             const SizedBox(height: 18),
             Text(t.chQuestions, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(height: 8),
+            // 5, 10, 20 (those more than the stretch has: off), or a number of their own up to what it has
             SegmentedButton<int>(
               showSelectedIcon: false,
-              segments: [for (final n in const [5, 10, 20]) ButtonSegment(value: n, label: Text('$n'))],
-              selected: {_count},
-              onSelectionChanged: (v) => setState(() => _count = v.first),
+              segments: [
+                for (final n in const [5, 10, 20])
+                  ButtonSegment(value: n, label: Text('$n'), enabled: most == null || n <= most),
+                ButtonSegment(
+                    value: 0,
+                    label: Text(t.chCountOther, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    enabled: most != 0),
+              ],
+              selected: {_custom ? 0 : _count},
+              onSelectionChanged: (v) => setState(() {
+                _custom = v.first == 0;
+                if (_custom) {
+                  _typed.text = '$_count';
+                } else {
+                  _count = v.first;
+                }
+              }),
             ),
+            if (_custom) ...[
+              const SizedBox(height: 10),
+              TextField(
+                controller: _typed,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                textAlign: TextAlign.center,
+                decoration: InputDecoration(
+                  labelText: t.chQuestions,
+                  helperText: most == null ? null : t.chCountRange(most),
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (v) {
+                  final n = int.tryParse(v);
+                  if (n == null) return;
+                  final top = most ?? _roundMost;
+                  setState(() => _count = n.clamp(1, max(1, top)));
+                  // more than there is: put back to the most (the reader sees it)
+                  if (n > top || n < 1) {
+                    _typed.value = TextEditingValue(
+                        text: '$_count', selection: TextSelection.collapsed(offset: '$_count'.length));
+                  }
+                },
+              ),
+            ],
+            // how many there are (a number of their own: said under its field)
+            if (most != null && !_custom) ...[
+              const SizedBox(height: 6),
+              Text(t.chCountUpTo(most),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, color: most == 0 ? c.missingText : c.soft)),
+            ],
           ],
           const SizedBox(height: 22),
           SizedBox(
@@ -428,8 +517,7 @@ class _SetupSheetState extends State<_SetupSheet> {
               onPressed: !ok
                   ? null
                   : () {
-                      final spans = _passage || _own ? [_span!] : memo.spans;
-                      final setup = GameSetup(g, _level, g == Game.daily ? 5 : _count, spans);
+                      final setup = GameSetup(g, _level, g == Game.daily ? 5 : min(_count, most ?? _count), spans);
                       final go = GoRouter.of(context);
                       Navigator.pop(context);
                       go.push(setup.address);
@@ -457,6 +545,8 @@ class ChallengeWords extends StatelessWidget {
   final bool guess, text;
   final void Function(int w)? onPeek;
   final VoidCallback? onTapPage; // a tap on the page (not a word held): the bars hidden or shown
+  final bool two; // on its side: two pages side by side (the page images)
+  final bool titles; // the text: a surah's title and basmala where it starts (false: the surah not told)
   const ChallengeWords(
       {super.key,
       required this.words,
@@ -465,7 +555,9 @@ class ChallengeWords extends StatelessWidget {
       this.guess = false,
       this.text = false,
       this.onPeek,
-      this.onTapPage});
+      this.onTapPage,
+      this.two = false,
+      this.titles = true});
 
   @override
   Widget build(BuildContext context) {
@@ -483,6 +575,7 @@ class ChallengeWords extends StatelessWidget {
         guess: guess,
         onPeek: onPeek,
         onTapPage: onTapPage,
+        two: two,
         paper: PaperLook.of(s.settings),
       );
     }
@@ -491,7 +584,8 @@ class ChallengeWords extends StatelessWidget {
       onTap: onTapPage,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: LessonText(index: index, words: words, look: look, marker: marker, guess: guess, onPeek: onPeek),
+        child: LessonText(
+            index: index, words: words, look: look, marker: marker, guess: guess, onPeek: onPeek, titles: titles),
       ),
     );
   }

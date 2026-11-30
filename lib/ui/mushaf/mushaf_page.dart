@@ -556,7 +556,9 @@ class PageEnd extends StatelessWidget {
   final String label;
   final Color? paper;
   final EdgeInsets padding;
-  const PageEnd(this.label, {super.key, this.paper, this.padding = const EdgeInsets.fromLTRB(4, 18, 4, 6)});
+  final bool small; // under a page half as wide (two side by side)
+  const PageEnd(this.label,
+      {super.key, this.paper, this.padding = const EdgeInsets.fromLTRB(4, 18, 4, 6), this.small = false});
 
   @override
   Widget build(BuildContext context) {
@@ -566,14 +568,16 @@ class PageEnd extends StatelessWidget {
       child: Row(children: [
         Expanded(child: Divider(color: c.line, thickness: 1)),
         Container(
-          margin: const EdgeInsets.symmetric(horizontal: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          margin: EdgeInsets.symmetric(horizontal: small ? 6 : 10),
+          padding: small
+              ? const EdgeInsets.symmetric(horizontal: 8, vertical: 1)
+              : const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
             color: paper ?? c.card,
             borderRadius: BorderRadius.circular(99),
             border: Border.all(color: c.line),
           ),
-          child: Text(label, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w700)),
+          child: Text(label, style: TextStyle(fontSize: small ? 10 : 12.5, color: c.soft, fontWeight: FontWeight.w700)),
         ),
         Expanded(child: Divider(color: c.line, thickness: 1)),
       ]),

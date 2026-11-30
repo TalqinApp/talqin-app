@@ -3638,4 +3638,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noticeYesterday => 'أمس';
+
+  @override
+  String get chCountOther => 'عدد آخر';
+
+  @override
+  String chCountUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حتى $count سؤال فيما اخترت',
+      many: 'حتى $count سؤالًا فيما اخترت',
+      few: 'حتى $count أسئلة فيما اخترت',
+      two: 'سؤالان فقط فيما اخترت',
+      one: 'سؤال واحد فقط فيما اخترت',
+      zero: 'لا أسئلة فيما اخترت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chCountRange(int most) {
+    return 'من 1 إلى $most';
+  }
 }

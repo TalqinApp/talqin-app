@@ -56,6 +56,30 @@ void main() {
   group('questions', () {
     final juz30 = const MemoRange([Span.juz(30)]).words(index);
 
+    test('how many a round can ask: what is drawn, no more; quick for the whole Quran', () async {
+      final fatiha = const MemoRange([Span.surah(1)]).words(index);
+      for (final g in [Game.pageStarts, Game.nextAyah, Game.similar, Game.whereIs]) {
+        final most = await questionCount(index, muts, juz30, g);
+        expect(most, greaterThan(0), reason: '$g in juz 30');
+        final drawn = g == Game.whereIs
+            ? whereQuestions(index, juz30, Level.easy, most + 50, 3).length
+            : (await questions(index, muts, juz30, g, most + 50, 3)).length;
+        expect(drawn, most, reason: '$g: never more than counted');
+      }
+      expect(await questionCount(index, muts, fatiha, Game.nextAyah), 6); // 7 ayahs, 6 that have a next one
+      expect(await questionCount(index, muts, fatiha, Game.pageStarts), 1);
+      final all = const MemoRange([Span.juz(1), Span.juz(30)]).words(index);
+      final whole = [for (var j = 1; j <= 30; j++) ...MemoRange([Span.juz(j)]).words(index)];
+      final watch = Stopwatch()..start();
+      for (final g in [Game.pageStarts, Game.nextAyah, Game.similar, Game.whereIs]) {
+        await questionCount(index, muts, whole, g);
+      }
+      // ignore: avoid_print
+      print('the whole Quran, the four counted: ${watch.elapsedMilliseconds} ms');
+      expect(watch.elapsedMilliseconds, lessThan(1500));
+      expect(await questionCount(index, muts, all, Game.pageStarts), greaterThan(20));
+    });
+
     test('a page\'s start: pages of the range only, its first ayah (after a surah\'s basmala) to recite', () async {
       final qs = await questions(index, muts, juz30, Game.pageStarts, 8, 1);
       expect(qs, hasLength(8));

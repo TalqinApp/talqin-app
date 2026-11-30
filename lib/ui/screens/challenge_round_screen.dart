@@ -27,6 +27,7 @@ import '../mushaf/paper.dart' show PaperLook;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../page_look.dart';
 import '../plan_ui.dart' show LockedPage;
+import '../rotation.dart' show TurnsHere, isLandscape;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
@@ -251,8 +252,11 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     }
   }
 
+  // the screen turns with the reading mode's button (rotation.dart)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TurnsHere(child: Builder(builder: _screen));
+
+  Widget _screen(BuildContext context) {
     final t = AppLocalizations.of(context);
     final qs = _qs;
     final q = _q;
@@ -269,6 +273,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
           appBar: _full
               ? null
               : AppBar(
+                  toolbarHeight: isLandscape(context) ? 48 : null, // on its side: lower
                   title: Text(look.name),
                   actions: [
                     if (!reciting)
@@ -289,61 +294,76 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   Widget _body(BuildContext context, List<Question>? qs, Question? q, bool reciting) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    return !challengesOpen(s)
-        ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
-        : qs == null
-            ? const Center(child: LoadingDot(size: 12))
-            : qs.isEmpty
-                ? Center(
-                    child: Padding(
-                        padding: const EdgeInsets.all(28),
-                        child: Text(_game == Game.similar ? t.chNoSimilar : t.chNoQuestions, textAlign: TextAlign.center)))
-                : Column(children: [
-                    if (!_full) _Dots(answers: _answers, count: qs.length, at: _i),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                      child: Text(_ask(context, q!),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
-                    ),
-                    Expanded(
-                      // each question its own page (never the last one's image while the new one comes)
-                      key: ValueKey(_i),
-                      child: TextPageArea(
-                        text: !readsImages(s),
-                        child: LayoutBuilder(
-                          builder: (context, box) => SingleChildScrollView(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: box.maxHeight - 16),
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                if (q.prompt != null)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 6),
-                                    child: Text(t.surahName(context.surahName(s.library.index!.q.sura[q.prompt!.$1])),
-                                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
-                                  ),
-                                _QuestionWords(
-                                    q: q, hint: _hint, reveal: _answered, marker: reciting, onTapPage: _toggleBars),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    _Verdict(q: q, outcome: _outcome, shown: _shown, place: _place, pastAt: _pastAt),
-                    _RoundDock(
-                      r: _r,
-                      mine: _mine,
-                      answered: _answered,
-                      hint: _hint,
-                      last: _i + 1 >= qs.length,
-                      onMic: _mic,
-                      onHint: _giveHint,
-                      onShow: _showAnswer,
-                      onNext: _advance,
-                    ),
-                  ]);
+    if (!challengesOpen(s)) return LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked);
+    if (qs == null) return const Center(child: LoadingDot(size: 12));
+    if (qs.isEmpty) {
+      return Center(
+          child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Text(_game == Game.similar ? t.chNoSimilar : t.chNoQuestions, textAlign: TextAlign.center)));
+    }
+    final side = isLandscape(context);
+    final dots = _full ? null : _Dots(answers: _answers, count: qs.length, at: _i);
+    final ask = Padding(
+      padding: EdgeInsets.fromLTRB(16, side ? 2 : 6, 16, 6),
+      child: Text(_ask(context, q!),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: side ? 15 : 16.5, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
+    );
+    // each question its own page (never the last one's image while the new one comes)
+    final words = KeyedSubtree(
+      key: ValueKey(_i),
+      child: TextPageArea(
+        text: !readsImages(s),
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                if (q.prompt != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(t.surahName(context.surahName(s.library.index!.q.sura[q.prompt!.$1])),
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
+                  ),
+                _QuestionWords(q: q, hint: _hint, reveal: _answered, marker: reciting, onTapPage: _toggleBars),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+    final verdict = _Verdict(q: q, outcome: _outcome, shown: _shown, place: _place, pastAt: _pastAt);
+    final dock = _RoundDock(
+      r: _r,
+      mine: _mine,
+      answered: _answered,
+      hint: _hint,
+      last: _i + 1 >= qs.length,
+      side: side,
+      onMic: _mic,
+      onHint: _giveHint,
+      onShow: _showAnswer,
+      onNext: _advance,
+    );
+    if (side) {
+      // on its side: the page the whole height; the question, the verdict and the controls beside it
+      return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: words),
+        DecoratedBox(
+          decoration: BoxDecoration(color: c.card, border: BorderDirectional(start: BorderSide(color: c.line))),
+          child: SizedBox(
+            width: 230,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(top: 8, bottom: 8 + MediaQuery.paddingOf(context).bottom),
+              child: Column(children: [?dots, ask, verdict, dock]),
+            ),
+          ),
+        ),
+      ]);
+    }
+    return Column(children: [?dots, ask, Expanded(child: words), verdict, dock]);
   }
 
   String _ask(BuildContext context, Question q) {
@@ -491,6 +511,7 @@ class _Verdict extends StatelessWidget {
 class _RoundDock extends StatelessWidget {
   final Recitation r;
   final bool mine, answered, hint, last;
+  final bool side; // on its side: beside the page, one under the other
   final VoidCallback onMic, onHint, onShow, onNext;
   const _RoundDock(
       {required this.r,
@@ -498,6 +519,7 @@ class _RoundDock extends StatelessWidget {
       required this.answered,
       required this.hint,
       required this.last,
+      this.side = false,
       required this.onMic,
       required this.onHint,
       required this.onShow,
@@ -526,57 +548,71 @@ class _RoundDock extends StatelessWidget {
     } else {
       text = t.chTapToAnswer;
     }
+    final error = mine && r.error != null && r.error is! QuietStop
+        ? Note(kind: NoteKind.danger, child: Text(errorText(context, r.error!, Mode.follow)))
+        : null;
+    final said = text.isEmpty
+        ? null
+        : Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.35));
+    final next = SizedBox(
+      height: 46,
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: onNext,
+        icon: Icon(last ? Icons.flag_rounded : Icons.arrow_back_rounded),
+        label: Text(last ? t.chSeeResult : t.next),
+      ),
+    );
+    // still: no rings round it (the Quran recited, not a game)
+    final micButton = MicButton(
+      state: mic,
+      size: 54,
+      halo: 1.12,
+      tooltip: listening ? t.stop : t.startReciting,
+      onPressed: mine && r.status != Status.idle && r.status != Status.mic ? null : onMic,
+    );
+    // compact: each on one line beside the microphone
+    final small = TextButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700));
+    final hintButton = TextButton.icon(
+      style: small,
+      onPressed: hint ? null : onHint,
+      icon: const Icon(Icons.lightbulb_outline_rounded, size: 19),
+      label: Text(t.chHint),
+    );
+    final showButton = TextButton.icon(
+      style: small,
+      onPressed: onShow,
+      icon: const Icon(Icons.visibility_rounded, size: 19),
+      label: Text(t.chShowMe),
+    );
+    if (side) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (error != null) ...[error, const SizedBox(height: 6)],
+          if (said != null) ...[said, const SizedBox(height: 6)],
+          if (answered) next else ...[micButton, hintButton, showButton],
+        ]),
+      );
+    }
+    // small: the page gets the room
     return Container(
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
         border: Border(top: BorderSide(color: c.line)),
       ),
-      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(12, 6, 12, (answered ? 8 : 4) + MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (mine && r.error != null && r.error is! QuietStop) ...[
-          Note(kind: NoteKind.danger, child: Text(errorText(context, r.error!, Mode.follow))),
-          const SizedBox(height: 8),
-        ],
-        if (text.isNotEmpty) ...[
-          Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.5)),
-          const SizedBox(height: 8),
-        ],
+        if (error != null) ...[error, const SizedBox(height: 6)],
+        if (said != null) ...[said, SizedBox(height: answered ? 6 : 2)],
         if (answered)
-          SizedBox(
-            height: 52,
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: onNext,
-              icon: Icon(last ? Icons.flag_rounded : Icons.arrow_back_rounded),
-              label: Text(last ? t.chSeeResult : t.next),
-            ),
-          )
+          next
         else
-          Row(children: [
-            Expanded(
-              child: TextButton.icon(
-                onPressed: hint ? null : onHint,
-                icon: const Icon(Icons.lightbulb_outline_rounded, size: 19),
-                label: Text(t.chHint),
-              ),
-            ),
-            // still: no rings round it (the Quran recited, not a game)
-            MicButton(
-              state: mic,
-              size: 64,
-              halo: 1.3,
-              tooltip: listening ? t.stop : t.startReciting,
-              onPressed: mine && r.status != Status.idle && r.status != Status.mic ? null : onMic,
-            ),
-            Expanded(
-              child: TextButton.icon(
-                onPressed: onShow,
-                icon: const Icon(Icons.visibility_rounded, size: 19),
-                label: Text(t.chShowMe),
-              ),
-            ),
-          ]),
+          Row(children: [Expanded(child: hintButton), micButton, Expanded(child: showButton)]),
       ]),
     );
   }
@@ -683,7 +719,7 @@ class _WhereScreenState extends State<WhereScreen> {
                               child: SoftCard(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 // the text always: a page image's frame would tell its surah and page
-                                child: ChallengeWords(words: q.ayah, text: true, look: (_) => WordLook.plain),
+                                child: ChallengeWords(words: q.ayah, text: true, titles: false, look: (_) => WordLook.plain),
                               ),
                             ),
                           ),

@@ -5977,6 +5977,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أمس'**
   String get noticeYesterday;
+
+  /// No description provided for @chCountOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد آخر'**
+  String get chCountOther;
+
+  /// No description provided for @chCountUpTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أسئلة فيما اخترت} =1{سؤال واحد فقط فيما اخترت} =2{سؤالان فقط فيما اخترت} few{حتى {count} أسئلة فيما اخترت} many{حتى {count} سؤالًا فيما اخترت} other{حتى {count} سؤال فيما اخترت}}'**
+  String chCountUpTo(int count);
+
+  /// No description provided for @chCountRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى {most}'**
+  String chCountRange(int most);
 }
 
 class _AppLocalizationsDelegate

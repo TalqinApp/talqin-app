@@ -570,7 +570,8 @@ class _Waiting extends StatelessWidget {
 /// ([look]: hidden, peeked at, skipped, judged), the marker on its word and a box behind its ayah, kept in view (the
 /// lesson's first words at first). A hidden word held is [onPeek] (to see it), a word shown tapped [onWord] (its
 /// verdict); any other tap (a hidden word's too: never seen by a tap) [onTapPage]. With
-/// [two] (the phone on its side), two pages side by side, the first on the right.
+/// [two] (the phone on its side), two pages side by side, the first on the right; a page with none beside it (the
+/// last of an odd number, or one alone) as wide as the screen.
 class LessonImages extends StatelessWidget {
   final QuranIndex index;
   final WordBoxes boxes;
@@ -614,14 +615,15 @@ class LessonImages extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (var i = 0; i < pages.length; i += 2) ...[
             if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: _LessonStrip(key: ValueKey(pages[i]), lesson: this, page: pages[i])),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: i + 1 < pages.length
-                      ? _LessonStrip(key: ValueKey(pages[i + 1]), lesson: this, page: pages[i + 1])
-                      : const SizedBox()),
-            ]),
+            if (i + 1 < pages.length)
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: _LessonStrip(key: ValueKey(pages[i]), lesson: this, page: pages[i], half: true)),
+                const SizedBox(width: 10),
+                Expanded(child: _LessonStrip(key: ValueKey(pages[i + 1]), lesson: this, page: pages[i + 1], half: true)),
+              ])
+            else
+              // no second page: this one as wide as the screen
+              _LessonStrip(key: ValueKey(pages[i]), lesson: this, page: pages[i]),
           ],
         ]),
       );
@@ -638,7 +640,8 @@ class LessonImages extends StatelessWidget {
 class _LessonStrip extends StatefulWidget {
   final LessonImages lesson;
   final int page;
-  const _LessonStrip({super.key, required this.lesson, required this.page});
+  final bool half; // one of two pages side by side (its page and juz smaller under it)
+  const _LessonStrip({super.key, required this.lesson, required this.page, this.half = false});
 
   @override
   State<_LessonStrip> createState() => _LessonStripState();
@@ -734,7 +737,10 @@ class _LessonStripState extends State<_LessonStrip> {
           padding: const EdgeInsets.all(6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             strip,
-            PageEnd(label, paper: paper, padding: const EdgeInsets.fromLTRB(4, 8, 4, 0)),
+            PageEnd(label,
+                paper: paper,
+                small: widget.half,
+                padding: widget.half ? const EdgeInsets.fromLTRB(4, 4, 4, 0) : const EdgeInsets.fromLTRB(4, 8, 4, 0)),
           ]),
         ),
       ),

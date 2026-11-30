@@ -25,6 +25,9 @@ import 'package:talqin/ui/plan_ui.dart' show LockedPage;
 import 'package:talqin/ui/screens/challenge_passage_screen.dart';
 import 'package:talqin/ui/screens/challenge_round_screen.dart';
 import 'package:talqin/ui/screens/challenges_screen.dart';
+import 'package:talqin/ui/mushaf/ornaments.dart' show SurahTitle;
+import 'package:talqin/ui/rotation.dart' show TurnsHere;
+import 'package:talqin/ui/widgets/common.dart' show NumberBadge;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -176,6 +179,65 @@ void main() {
       await tester.tap(go2);
       await settle(tester, 12);
       expect(find.byType(PassageScreen), findsOneWidget);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('how many questions: those more than the stretch has are off; a number of their own, up to it',
+        (tester) async {
+      await start(tester);
+      s.challenges.range = const MemoRange([Span.surah(1)]); // Al-Fatiha: 6 ayahs that have a next one
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chNextAyah));
+      await settle(tester);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await settle(tester, 3);
+      expect(find.text(t.chCountUpTo(6)), findsOneWidget);
+      final counts = tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>));
+      expect([for (final x in counts.segments) x.enabled], [true, false, false, true]);
+      await tester.tap(find.text(t.chCountOther));
+      await settle(tester, 3);
+      expect(find.text(t.chCountOther), findsOneWidget, reason: 'its button keeps its name: the number is in the field');
+      await tester.enterText(find.byType(TextField), '50');
+      await settle(tester, 3);
+      expect(find.text(t.chCountRange(6)), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '6', reason: 'put back to the most');
+      final go2 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton));
+      await tester.ensureVisible(go2);
+      await tester.tap(go2);
+      await settle(tester, 12);
+      expect(tester.widget<RoundScreen>(find.byType(RoundScreen)).setup.count, 6);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('on its side: the words the whole height, the controls beside them (a passage and a round)',
+        (tester) async {
+      await start(tester);
+      tester.view.physicalSize = const Size(2340, 1080);
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.ayahs(78, 1, 78, 11)]).address);
+      final width = 2340 / 2.625, height = 1080 / 2.625;
+      expect(tester.getCenter(find.byType(MicButton)).dx, lessThan(width / 2), reason: 'beside the words (on the left)');
+      expect(tester.getSize(find.byType(PageView)).height, greaterThan(height * 0.75), reason: 'the words: the height');
+      await go(tester, GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 5).address);
+      expect(tester.getCenter(find.byType(MicButton)).dx, lessThan(width / 2));
+      expect(tester.getCenter(find.text(t.chHint)).dx, lessThan(width / 2));
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets("the text Mushaf: a surah's title and its basmala alone, no number; the screen can turn", (tester) async {
+      await start(tester);
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.ayahs(78, 1, 78, 11)]).address);
+      expect(find.byType(TurnsHere), findsOneWidget);
+      expect(find.byType(SurahTitle), findsOneWidget);
+      expect(find.text(t.surahName(index.surahName(78))), findsOneWidget);
+      // the basmala's words: shown, with no ayah number 0 after them
+      final q = index.q;
+      final basmala = index.firstWord(78, 1)! - 1;
+      expect(q.ayah[basmala], 0);
+      expect(find.text(q.text[basmala]), findsOneWidget);
+      expect(find.byWidgetPredicate((x) => x is NumberBadge && x.n == 0), findsNothing);
+      // the where-quiz: never its surah told
+      await go(tester, GameSetup(Game.whereIs, Level.easy, 5, const [Span.surah(1), Span.juz(30)]).address);
+      expect(find.byType(SurahTitle), findsNothing);
       await end(tester);
     }, skip: data == null);
   });

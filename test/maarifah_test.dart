@@ -294,4 +294,38 @@ void main() {
       expect(first.width, lessThan(whole.width / 2), reason: 'each half as wide');
     }
   });
+
+  testWidgets('two pages side by side, and a page with none beside it as wide as the screen', (tester) async {
+    final w1 = index.firstWord(2, 5)!, last = index.firstWord(2, 25)! - 1; // pages 2, 3 and 4
+    final pages = {for (var w = w1; w <= last; w++) boxes.pages.wordPage[w]};
+    expect(pages.length, 3);
+    await tester.pumpWidget(MaterialApp(
+      theme: talqinTheme(Brightness.light),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('ar'),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: LessonImages(
+            index: index,
+            boxes: boxes,
+            first: w1,
+            last: last,
+            look: (w) => WordLook.plain,
+            two: true,
+            image: (context, page) => const ColoredBox(color: Colors.white),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    final whole = tester.getRect(find.byType(LessonImages));
+    final strips = find.descendant(of: find.byType(LessonImages), matching: find.byType(GestureDetector));
+    expect(strips, findsNWidgets(3));
+    final a = tester.getRect(strips.at(0)), b = tester.getRect(strips.at(1)), lone = tester.getRect(strips.at(2));
+    expect((a.top, a.width < whole.width / 2), (b.top, true), reason: 'the first two side by side');
+    expect(lone.top, greaterThan(a.bottom));
+    expect(lone.width, greaterThan(whole.width * 0.9), reason: 'no second page: as wide as the screen');
+  });
 }

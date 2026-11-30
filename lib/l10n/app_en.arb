@@ -1010,5 +1010,8 @@
   "noticeNow": "Just now",
   "noticeMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
   "noticeHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
-  "noticeYesterday": "Yesterday"
+  "noticeYesterday": "Yesterday",
+  "chCountOther": "Other",
+  "chCountUpTo": "{count, plural, =0{No questions in what you chose} =1{Only 1 question in what you chose} other{Up to {count} questions in what you chose}}",
+  "chCountRange": "From 1 to {most}"
 }

@@ -4,7 +4,8 @@
 // number. The marker is a green box behind the text, as on the Quran page: on the word the reciter reads (listening),
 // or where the reader is (reciting, the text hidden or not, a repeat too); a guess as the voice comes back is a soft
 // box with a dashed edge. It goes to the word at once (nothing moves for nothing). Under it, a light box behind the
-// marker's ayah, line by line.
+// marker's ayah, line by line. As in the Mushaf: a surah's title where it starts, its basmala on a line of its own
+// (no number).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -12,6 +13,9 @@ import 'package:path_drawing/path_drawing.dart';
 
 import '../../data/library.dart';
 import '../../data/plans.dart';
+import '../../l10n/app_localizations.dart';
+import '../../services.dart';
+import '../mushaf/ornaments.dart' show SurahTitle;
 import '../theme.dart';
 import 'common.dart';
 
@@ -36,6 +40,7 @@ class LessonText extends StatefulWidget {
   final bool guess; // ...a guess, until the model hears it
   final void Function(int w)? onPeek; // a hidden word held (to see it; a tap is the page's: never seen by a tap)
   final void Function(int w)? onWord; // a word shown tapped (its verdict)
+  final bool titles; // a surah's title and basmala where it starts (false: an ayah alone, its surah not told)
 
   const LessonText(
       {super.key,
@@ -45,7 +50,8 @@ class LessonText extends StatefulWidget {
       this.marker,
       this.guess = false,
       this.onPeek,
-      this.onWord});
+      this.onWord,
+      this.titles = true});
 
   @override
   State<LessonText> createState() => _LessonTextState();
@@ -106,8 +112,47 @@ class _LessonTextState extends State<LessonText> {
     final q = widget.index.q;
     final (first, last) = widget.words;
     const size = 25.0;
-    final children = <Widget>[];
-    for (var w = first; w <= last; w++) {
+    final t = AppLocalizations.of(context);
+    // the blocks one under the other: a surah's title, its basmala (centred, alone), its ayahs flowing
+    final blocks = <Widget>[];
+    var children = <Widget>[];
+    void flush() {
+      if (children.isEmpty) return;
+      blocks.add(Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 4,
+        children: children,
+      ));
+      children = <Widget>[];
+    }
+
+    // from a surah's first ayah: its basmala shown above it too, as in the Mushaf (not among the words asked)
+    var from = first;
+    if (widget.titles && q.ayah[first] == 1) {
+      while (from > 0 && q.sura[from - 1] == q.sura[first] && q.ayah[from - 1] == 0) {
+        from--;
+      }
+    }
+    for (var w = from; w <= last; w++) {
+      final sura = q.sura[w], ayah = q.ayah[w];
+      // a surah starting here: its title
+      if (widget.titles && (w == 0 || q.sura[w - 1] != sura)) {
+        flush();
+        blocks.add(SurahTitle(t.surahName(context.surahName(sura))));
+      }
+      // the basmala: a line of its own, before and after
+      if (ayah == 0 && w > from && q.ayah[w - 1] != 0) flush();
+      if (ayah != 0 && w > from && q.ayah[w - 1] == 0 && q.sura[w - 1] == sura) flush();
+      if (w < first) {
+        // the basmala above the first ayah asked: as printed, nothing to tap
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+          child: Text(q.text[w],
+              style: TextStyle(fontFamily: quranFont, fontSize: size, height: 1.9, color: c.quranText)),
+        ));
+        continue;
+      }
       final l = widget.look(w);
       final here = w == widget.marker;
       final shown = Text(q.text[w],
@@ -164,14 +209,15 @@ class _LessonTextState extends State<LessonText> {
           ),
         ),
       ));
-      if (w == last || q.ayah[w + 1] != q.ayah[w]) {
+      if (ayah != 0 && (w == last || q.ayah[w + 1] != ayah)) {
         children.add(Padding(
           key: _ends.putIfAbsent(w, GlobalKey.new),
           padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: NumberBadge(q.ayah[w], size: 30),
+          child: NumberBadge(ayah, size: 30),
         ));
       }
     }
+    flush();
     SchedulerBinding.instance.addPostFrameCallback((_) => _measure());
     final box = widget.marker == null ? null : _box;
     return Directionality(
@@ -186,12 +232,7 @@ class _LessonTextState extends State<LessonText> {
               child: CustomPaint(painter: _Box(widget.guess ? c.markerSoft : c.marker, widget.guess ? c.markerLine : null)),
             ),
           ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 4,
-          children: children,
-        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: blocks),
       ]),
     );
   }

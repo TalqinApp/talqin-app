@@ -3599,4 +3599,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeYesterday => 'Yesterday';
+
+  @override
+  String get chCountOther => 'Other';
+
+  @override
+  String chCountUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $count questions in what you chose',
+      one: 'Only 1 question in what you chose',
+      zero: 'No questions in what you chose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chCountRange(int most) {
+    return 'From 1 to $most';
+  }
 }

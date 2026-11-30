@@ -27,6 +27,7 @@ import '../mushaf/mushaf_page.dart' show markerWord;
 import '../page_look.dart';
 import '../plan_ui.dart' show LockedPage;
 import '../reading_mode.dart';
+import '../rotation.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
@@ -56,6 +57,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
   int _left = 0, _previewS = 0;
   bool _previewing = false;
   bool _full = false; // a tap on the page hid the bars (as on the Quran page): the words and the controls
+  bool? _laidTwo; // the sheets cut for two pages side by side (the phone on its side), or one
 
   Game get _game => widget.setup.game;
 
@@ -175,11 +177,22 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     _mic();
   }
 
-  /// The passage cut for the screen (the Mushaf being read decides how), on the sheet where the reader is.
+  /// On its side, two pages side by side, if the reader chose so (as in a lesson).
+  bool get _two => readsImages(s) && isLandscape(context) && s.settings.landscapeTwo;
+
+  /// The passage cut for the screen (the Mushaf being read decides how; on its side, two pages a sheet if so chosen),
+  /// on the sheet where the reader is.
   void _layout() {
     final p = _p, index = s.library.index;
     if (p == null || index == null || !mounted) return;
-    final sheets = sheetsOf(index, p.words, images: readsImages(s));
+    var sheets = sheetsOf(index, p.words, images: readsImages(s));
+    final two = _two;
+    if (two) {
+      sheets = [
+        for (var i = 0; i < sheets.length; i += 2) (sheets[i].$1, sheets[min(i + 1, sheets.length - 1)].$2),
+      ];
+    }
+    _laidTwo = two;
     setState(() => _sheets = sheets);
     final at = max(p.reach, p.first);
     final i = sheets.indexWhere((x) => at >= x.$1 && at <= x.$2);
@@ -317,13 +330,18 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     }
   }
 
+  // the screen turns with the reading mode's button (rotation.dart)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TurnsHere(child: Builder(builder: _screen));
+
+  Widget _screen(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final p = _p;
     final look = gameLook(t, _game);
     final reciting = _mine && _r.busy;
+    // turned (or the choice of two pages changed): the sheets cut again
+    if (_p != null && _laidTwo != null && _laidTwo != _two) WidgetsBinding.instance.addPostFrameCallback((_) => _layout());
     return PopScope(
       canPop: !_full,
       onPopInvokedWithResult: (didPop, _) {
@@ -335,13 +353,17 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
           appBar: _full
               ? null
               : AppBar(
-                  title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(look.name),
-                    if (p != null)
-                      Text(_passageName(context, p),
-                          style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400),
-                          overflow: TextOverflow.ellipsis),
-                  ]),
+                  toolbarHeight: isLandscape(context) ? 48 : null, // on its side: lower, on one line
+                  title: isLandscape(context)
+                      ? Text(p == null ? look.name : '${look.name} · ${_passageName(context, p)}',
+                          style: const TextStyle(fontSize: 17), overflow: TextOverflow.ellipsis)
+                      : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(look.name),
+                          if (p != null)
+                            Text(_passageName(context, p),
+                                style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400),
+                                overflow: TextOverflow.ellipsis),
+                        ]),
                   actions: [
                     if (!reciting && p != null) ...[
                       IconButton(
@@ -375,41 +397,59 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
           ? const Center(child: LoadingDot(size: 12))
           : Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoPassage, textAlign: TextAlign.center)));
     }
-    return Column(children: [
-      // the bars hidden: how far too (a flash's countdown stays)
-      if (!_full || _previewing)
-        _Progress(p: p, sheet: _sheet, sheets: _sheets.length, previewing: _previewing, left: _left, total: _previewS),
-      Expanded(
-        child: TextPageArea(
-          text: !readsImages(s),
-          child: PageView.builder(
-            controller: _pages,
-            itemCount: _sheets.length,
-            onPageChanged: (i) => _sheet = i,
-            itemBuilder: (context, i) => _Sheet(
-              words: _sheets[i],
-              p: p,
-              done: _done,
-              previewing: _previewing,
-              marker: reciting,
-              onPeek: _previewing || _done ? null : _peek,
-              onTapPage: _toggleBars,
+    // the bars hidden: how far too (a flash's countdown stays)
+    final progress = !_full || _previewing
+        ? _Progress(p: p, sheet: _sheet, sheets: _sheets.length, previewing: _previewing, left: _left, total: _previewS)
+        : null;
+    final words = TextPageArea(
+      text: !readsImages(s),
+      child: PageView.builder(
+        controller: _pages,
+        itemCount: _sheets.length,
+        onPageChanged: (i) => setState(() => _sheet = i), // swiped by hand too: the sheet's number with it
+        itemBuilder: (context, i) => _Sheet(
+          words: _sheets[i],
+          p: p,
+          done: _done,
+          previewing: _previewing,
+          marker: reciting,
+          onPeek: _previewing || _done ? null : _peek,
+          onTapPage: _toggleBars,
+          two: _laidTwo ?? false,
+        ),
+      ),
+    );
+    final side = isLandscape(context);
+    final dock = _Dock(
+      r: _r,
+      mine: _mine,
+      paused: _paused,
+      previewing: _previewing,
+      started: _started,
+      skipped: p.skipped.isNotEmpty || (p.reach >= p.last && p.gaps().isNotEmpty),
+      side: side,
+      onMic: _mic,
+      onFinish: () => _finish(early: true),
+      onShowNow: _endPreview,
+    );
+    if (side) {
+      // on its side: the words the whole height; how far and the controls beside them
+      final c = context.colors;
+      return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: words),
+        DecoratedBox(
+          decoration: BoxDecoration(color: c.card, border: BorderDirectional(start: BorderSide(color: c.line))),
+          child: SizedBox(
+            width: 210,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(top: 8, bottom: 8 + MediaQuery.paddingOf(context).bottom),
+              child: Column(children: [?progress, dock]),
             ),
           ),
         ),
-      ),
-      _Dock(
-        r: _r,
-        mine: _mine,
-        paused: _paused,
-        previewing: _previewing,
-        started: _started,
-        skipped: p.skipped.isNotEmpty || (p.reach >= p.last && p.gaps().isNotEmpty),
-        onMic: _mic,
-        onFinish: () => _finish(early: true),
-        onShowNow: _endPreview,
-      ),
-    ]);
+      ]);
+    }
+    return Column(children: [?progress, Expanded(child: words), dock]);
   }
 
   String _passageName(BuildContext context, Passage p) {
@@ -482,6 +522,7 @@ class _Sheet extends StatelessWidget {
   final bool done, previewing, marker;
   final void Function(int w)? onPeek;
   final VoidCallback onTapPage;
+  final bool two; // two pages side by side
   const _Sheet(
       {required this.words,
       required this.p,
@@ -489,7 +530,8 @@ class _Sheet extends StatelessWidget {
       required this.previewing,
       required this.marker,
       this.onPeek,
-      required this.onTapPage});
+      required this.onTapPage,
+      this.two = false});
 
   @override
   Widget build(BuildContext context) {
@@ -515,6 +557,7 @@ class _Sheet extends StatelessWidget {
             guess: m.next != null,
             onPeek: onPeek,
             onTapPage: onTapPage,
+            two: two,
           );
         },
       ),
@@ -526,6 +569,7 @@ class _Sheet extends StatelessWidget {
 class _Dock extends StatelessWidget {
   final Recitation r;
   final bool mine, paused, previewing, started, skipped;
+  final bool side; // on its side: beside the words, one under the other
   final VoidCallback onMic, onFinish, onShowNow;
   const _Dock(
       {required this.r,
@@ -534,6 +578,7 @@ class _Dock extends StatelessWidget {
       required this.previewing,
       required this.started,
       required this.skipped,
+      this.side = false,
       required this.onMic,
       required this.onFinish,
       required this.onShowNow});
@@ -565,43 +610,54 @@ class _Dock extends StatelessWidget {
     } else {
       hint = t.chStartHint;
     }
+    final error = mine && r.error != null && r.error is! QuietStop
+        ? Note(kind: NoteKind.danger, child: Text(errorText(context, r.error!, Mode.follow)))
+        : null;
+    final said = Text(hint, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.35));
+    final Widget? action = previewing
+        ? TextButton(onPressed: onShowNow, child: Text(t.chReady))
+        : started
+            ? TextButton.icon(
+                onPressed: onFinish, // listening too: the microphone stops first
+                icon: const Icon(Icons.flag_rounded, size: 19),
+                label: Text(t.chFinish))
+            : null;
+    // still: no rings round it (the Quran recited, not a game)
+    final micButton = MicButton(
+      state: mic,
+      size: 54,
+      halo: 1.12,
+      pause: true,
+      tooltip: listening ? t.chPause : t.startReciting,
+      onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
+    );
+    if (side) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (error != null) ...[error, const SizedBox(height: 6)],
+          said,
+          const SizedBox(height: 6),
+          micButton,
+          if (action != null) ...[const SizedBox(height: 4), action],
+        ]),
+      );
+    }
+    // small: the words get the room
     return Container(
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
         border: Border(top: BorderSide(color: c.line)),
       ),
-      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(12, 6, 12, 4 + MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (mine && r.error != null && r.error is! QuietStop) ...[
-          Note(kind: NoteKind.danger, child: Text(errorText(context, r.error!, Mode.follow))),
-          const SizedBox(height: 8),
-        ],
-        Text(hint, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.5)),
-        const SizedBox(height: 8),
+        if (error != null) ...[error, const SizedBox(height: 6)],
+        said,
+        const SizedBox(height: 2),
         Row(children: [
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: previewing
-                  ? TextButton(onPressed: onShowNow, child: Text(t.chReady))
-                  : started
-                      ? TextButton.icon(
-                          onPressed: onFinish, // listening too: the microphone stops first
-                          icon: const Icon(Icons.flag_rounded, size: 19),
-                          label: Text(t.chFinish))
-                      : const SizedBox.shrink(),
-            ),
-          ),
-          // still: no rings round it (the Quran recited, not a game)
-          MicButton(
-            state: mic,
-            size: 64,
-            halo: 1.3,
-            pause: true,
-            tooltip: listening ? t.chPause : t.startReciting,
-            onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
-          ),
+          Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: action ?? const SizedBox.shrink())),
+          micButton,
           const Expanded(child: SizedBox()),
         ]),
       ]),

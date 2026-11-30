@@ -302,6 +302,12 @@ Future<List<Question>> questions(QuranIndex index, Mutashabihat? muts, List<(int
   }
 }
 
+/// How many different questions [game] can ask in [ranges]: the most a round of it can have there.
+Future<int> questionCount(QuranIndex index, Mutashabihat? muts, List<(int, int)> ranges, Game game) async =>
+    game == Game.whereIs
+        ? whereQuestions(index, ranges, Level.easy, 1 << 30, 0).length
+        : (await questions(index, muts, ranges, game, 1 << 30, 0)).length;
+
 /// The words of [a] not in [b] (by their letters: the longest run of words they share, in order, left out); a
 /// basmala's never.
 Set<int> differingWords(QuranIndex index, List<int> a, List<int> b) {

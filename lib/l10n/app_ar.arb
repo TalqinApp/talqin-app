@@ -1808,5 +1808,10 @@
   "@noticeMinutes": {"placeholders": {"count": {"type": "int"}}},
   "noticeHours": "{count, plural, =1{منذ ساعة} =2{منذ ساعتين} few{منذ {count} ساعات} other{منذ {count} ساعة}}",
   "@noticeHours": {"placeholders": {"count": {"type": "int"}}},
-  "noticeYesterday": "أمس"
+  "noticeYesterday": "أمس",
+  "chCountOther": "عدد آخر",
+  "chCountUpTo": "{count, plural, =0{لا أسئلة فيما اخترت} =1{سؤال واحد فقط فيما اخترت} =2{سؤالان فقط فيما اخترت} few{حتى {count} أسئلة فيما اخترت} many{حتى {count} سؤالًا فيما اخترت} other{حتى {count} سؤال فيما اخترت}}",
+  "@chCountUpTo": {"placeholders": {"count": {"type": "int"}}},
+  "chCountRange": "من 1 إلى {most}",
+  "@chCountRange": {"placeholders": {"most": {"type": "int"}}}
 }
