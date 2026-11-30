@@ -1,7 +1,7 @@
 // What the challenges' screens share (challenges.dart): each game's name, help, icon and colour; "what I memorize"
 // as text and its sheet; a stretch of the Quran picked (a surah, a juz, pages, from an ayah to an ayah); each game's
 // sheet before it starts; the words of a passage or a question in the Mushaf being read (its page images, or the text);
-// the result at the end; the badges; and the dashboard's card.
+// the result at the end (the points and any badge: badges.dart); and the dashboard's card.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -13,6 +13,7 @@ import '../data/mushafs.dart';
 import '../data/subscription.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
+import 'badges.dart';
 import 'mushaf/image_page.dart' show LessonImages;
 import 'mushaf/paper.dart' show PaperLook;
 import 'plan_ui.dart';
@@ -515,19 +516,6 @@ List<(int, int)> sheetsOf(QuranIndex index, (int, int) passage, {required bool i
 // ---------------------------------------------------------------------------------------------------------------------
 // The end
 
-/// The badges' looks (challenges.dart's [challengeBadges]).
-({IconData icon, String name, String help}) badgeLook(AppLocalizations t, String id) => switch (id) {
-      'first' => (icon: Icons.flag_rounded, name: t.chBadgeFirst, help: t.chBadgeFirstHelp),
-      'allGames' => (icon: Icons.apps_rounded, name: t.chBadgeAll, help: t.chBadgeAllHelp),
-      'daily7' => (icon: Icons.local_fire_department_rounded, name: t.chBadgeDaily7, help: t.chBadgeDaily7Help),
-      'daily30' => (icon: Icons.whatshot_rounded, name: t.chBadgeDaily30, help: t.chBadgeDaily30Help),
-      'right100' => (icon: Icons.verified_rounded, name: t.chBadgeRight100, help: t.chBadgeRight100Help),
-      'similar25' => (icon: Icons.compare_arrows_rounded, name: t.chBadgeSimilar, help: t.chBadgeSimilarHelp),
-      'hardPage' => (icon: Icons.visibility_off_rounded, name: t.chBadgeHardPage, help: t.chBadgeHardPageHelp),
-      'hardJuz' => (icon: Icons.workspace_premium_rounded, name: t.chBadgeHardJuz, help: t.chBadgeHardJuzHelp),
-      _ => (icon: Icons.star_rounded, name: id, help: ''),
-    };
-
 /// What the end shows: stars, the score, a line of details, the ayahs that needed help, badges earned; Again or
 /// Done (true: again).
 Future<bool> showChallengeResult(BuildContext context,
@@ -577,13 +565,28 @@ class _Result extends StatelessWidget {
           Text(t.chScore(score), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.primaryText, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(details, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
+          // the points it brought to the reader's level, and any badge (with the lessons', achievements_screen.dart)
+          const SizedBox(height: 10),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(99)),
+              child: Text('+${t.pointsN(challengePoints(score))}',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.primaryText)),
+            ),
+          ),
           for (final b in badges) ...[
             const SizedBox(height: 12),
-            Note(
-              kind: NoteKind.success,
-              icon: badgeLook(t, b).icon,
-              child: Text(t.chBadgeEarned(badgeLook(t, b).name)),
-            ),
+            Row(children: [
+              BadgeIcon('ch:$b', size: 44),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t.badgeNew, style: TextStyle(fontSize: 12, color: c.soft)),
+                  Text(badgeName(t, 'ch:$b'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                ]),
+              ),
+            ]),
           ],
           if (weak.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -632,16 +635,15 @@ class ChallengesCard extends StatelessWidget {
       listenable: Listenable.merge([s.account, s.subscription, s.challenges]),
       builder: (context, _) {
         if (!challengesOpen(s)) {
-          return LockedCard(icon: Icons.emoji_events_rounded, title: t.chTitle, help: t.chCardHelp, compact: true);
+          return LockedCard(icon: Icons.emoji_events_rounded, title: t.chTitle, help: t.chCardHelp);
         }
         final now = DateTime.now();
         final streak = s.challenges.streakNow(now);
         final done = s.challenges.dailyDone(now);
         final look = gameLook(t, Game.daily);
         return DashTile(
-          compact: true,
           leading: TileIcon(Icons.emoji_events_rounded,
-              size: 40, background: look.color.withValues(alpha: 0.14), color: gameTint(context, Game.daily)),
+              background: look.color.withValues(alpha: 0.14), color: gameTint(context, Game.daily)),
           title: t.chTitle,
           subtitle: Text([done ? t.chDailyDoneShort : t.chDailyWaiting, if (streak > 0) t.chStreakDays(streak)].join(' · ')),
           onTap: () => context.push('/challenges'),

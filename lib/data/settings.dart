@@ -251,6 +251,10 @@ class Settings extends ChangeNotifier {
   void setChallengesOf(String uid, String? json) =>
       json == null ? _p.remove('challenges:$uid') : _p.setString('challenges:$uid', json);
 
+  /// The notifications inside the app (inbox.dart's JSON), for this phone and every account on it.
+  String? get inbox => _p.getString('inbox');
+  set inbox(String? json) => _set('inbox', json);
+
   void _set(String key, Object? v) {
     if (v == null) {
       _p.remove(key);

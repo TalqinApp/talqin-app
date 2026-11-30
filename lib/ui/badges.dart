@@ -1,12 +1,21 @@
-// The badges as the reader sees them: an icon, a name, what earned it; and the celebration when a lesson or a review
-// is done (its stars, the points it brought, any badge earned) with a small burst of light.
+// The badges as the reader sees them (the lessons' and reciting's, plans.dart, and the challenges', as `ch:id`,
+// challenges.dart): an icon, a name, what earned it; and the celebration when a lesson or a review is done (its stars,
+// the points it brought, any badge earned) with a small burst of light.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../data/challenges.dart' show challengeBadges;
+import '../data/plans.dart' show badgeIds;
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+
+/// The challenges' badges among all of them.
+final challengeBadgeIds = [for (final b in challengeBadges) 'ch:$b'];
+
+/// Every badge, in the order shown: the lessons' and reciting's, then the challenges'.
+final allBadges = [...badgeIds, ...challengeBadgeIds];
 
 IconData badgeIcon(String id) => switch (id) {
       'first_lesson' => Icons.school_rounded,
@@ -19,6 +28,14 @@ IconData badgeIcon(String id) => switch (id) {
       'streak_30' => Icons.whatshot_rounded,
       'pages_100' => Icons.import_contacts_rounded,
       'khatma' => Icons.workspace_premium_rounded,
+      'ch:first' => Icons.emoji_events_rounded,
+      'ch:allGames' => Icons.apps_rounded,
+      'ch:daily7' => Icons.event_available_rounded,
+      'ch:daily30' => Icons.calendar_month_rounded,
+      'ch:right100' => Icons.verified_rounded,
+      'ch:similar25' => Icons.compare_arrows_rounded,
+      'ch:hardPage' => Icons.visibility_off_rounded,
+      'ch:hardJuz' => Icons.diamond_rounded,
       _ => Icons.star_rounded,
     };
 
@@ -33,6 +50,14 @@ String badgeName(AppLocalizations t, String id) => switch (id) {
       'streak_30' => t.badgeStreak30,
       'pages_100' => t.badgePages100,
       'khatma' => t.badgeKhatma,
+      'ch:first' => t.chBadgeFirst,
+      'ch:allGames' => t.chBadgeAll,
+      'ch:daily7' => t.chBadgeDaily7,
+      'ch:daily30' => t.chBadgeDaily30,
+      'ch:right100' => t.chBadgeRight100,
+      'ch:similar25' => t.chBadgeSimilar,
+      'ch:hardPage' => t.chBadgeHardPage,
+      'ch:hardJuz' => t.chBadgeHardJuz,
       _ => id,
     };
 
@@ -47,6 +72,14 @@ String badgeWhy(AppLocalizations t, String id) => switch (id) {
       'streak_30' => t.badgeStreak30Why,
       'pages_100' => t.badgePages100Why,
       'khatma' => t.badgeKhatmaWhy,
+      'ch:first' => t.chBadgeFirstHelp,
+      'ch:allGames' => t.chBadgeAllHelp,
+      'ch:daily7' => t.chBadgeDaily7Help,
+      'ch:daily30' => t.chBadgeDaily30Help,
+      'ch:right100' => t.chBadgeRight100Help,
+      'ch:similar25' => t.chBadgeSimilarHelp,
+      'ch:hardPage' => t.chBadgeHardPageHelp,
+      'ch:hardJuz' => t.chBadgeHardJuzHelp,
       _ => '',
     };
 

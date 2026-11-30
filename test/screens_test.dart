@@ -617,7 +617,7 @@ void main() {
       await take('01b_home_$tag');
       if (s.update.value == null) {
         // a newer version announced (once each time the app opens): told over the dashboard
-        s.update.value = const Release('1.2.0', {'ar': 'أضفنا الإشارات المرجعية وملء الشاشة، وأصلحنا أخطاء.', 'en': 'Bookmarks and full screen, and fixes.'}, {
+        s.update.value = const Release('9.0.0', {'ar': 'أضفنا الإشارات المرجعية وملء الشاشة، وأصلحنا أخطاء.', 'en': 'Bookmarks and full screen, and fixes.'}, {
           'ar': ['الإشارات المرجعية للآيات والصفحات', 'وضع ملء الشاشة', 'تحسينات في المتابعة'],
           'en': ['Bookmarks for ayahs and pages', 'Full screen', 'Better following'],
         }, 'https://play.google.com/store/apps/details?id=app.talqin.mobile');
@@ -627,8 +627,10 @@ void main() {
         Navigator.of(tester.element(find.byType(AlertDialog))).pop();
         await tester.pump(const Duration(milliseconds: 500));
       }
-      // the bookmarks from the dashboard's top bar: to open one (no page on the screen to mark here)
-      await tester.tap(find.byIcon(Icons.bookmarks_outlined));
+      // the bookmarks from the dashboard's row, swiped to them: to open one (no page on the screen to mark here)
+      await tester.drag(find.text(tOf(lang).modeFindTitle), Offset(lang == 'ar' ? 160 : -160, 0));
+      await take('01k_home_swiped_$tag');
+      await tester.tap(find.text(tOf(lang).bookmarks));
       await take('01l_home_bookmarks_$tag');
       expect(find.byIcon(Icons.bookmark_add_outlined), findsNothing);
       expect(find.byIcon(Icons.bookmark_added_outlined), findsNothing);
@@ -636,6 +638,10 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('01m_bookmark_opened_$tag');
       expect(find.byType(MushafPage), findsWidgets);
+      // the notifications: the newer version told above (the bell counted it)
+      router.go('/notifications');
+      await take('01n_notifications_$tag');
+      expect(find.text(tOf(lang).noticeUpdate('9.0.0')), findsOneWidget);
       router.go('/');
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));

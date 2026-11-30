@@ -1715,7 +1715,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointsHow.
   ///
   /// In ar, this message translates to:
-  /// **'كل آية تتلوها تمنحك نقطة، وتكسب نقاطًا إضافية بالاستماع والترديد وإكمال الدروس والمراجعات. وكلما جمعت نجومًا أكثر، حصلت على نقاط أكثر.'**
+  /// **'كل آية تتلوها تمنحك نقطة، وتكسب نقاطًا إضافية بالاستماع والترديد وإكمال الدروس والمراجعات وتحدّيات الحفظ. وكلما جمعت نجومًا أكثر، حصلت على نقاط أكثر.'**
   String get pointsHow;
 
   /// No description provided for @achievementsTitle.
@@ -5447,7 +5447,7 @@ abstract class AppLocalizations {
   /// No description provided for @chRecords.
   ///
   /// In ar, this message translates to:
-  /// **'إنجازاتك'**
+  /// **'أرقامك'**
   String get chRecords;
 
   /// No description provided for @chBestStreak.
@@ -5851,6 +5851,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'في أي صفحة هذه الآية؟'**
   String get chWhichPage;
+
+  /// No description provided for @badgesLessons.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدروس والتلاوة'**
+  String get badgesLessons;
+
+  /// No description provided for @levelLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستواك ونقاطك وأوسمتك'**
+  String get levelLocked;
+
+  /// No description provided for @chBadgesThere.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوسمتك ومستواك'**
+  String get chBadgesThere;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{إشعار جديد} =2{إشعاران جديدان} few{{count} إشعارات جديدة} many{{count} إشعارًا جديدًا} other{{count} إشعار جديد}}'**
+  String notificationsNew(int count);
+
+  /// No description provided for @noticesHideAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الكل'**
+  String get noticesHideAll;
+
+  /// No description provided for @noticeHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get noticeHide;
+
+  /// No description provided for @noticeHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُخفي الإشعار'**
+  String get noticeHidden;
+
+  /// No description provided for @noticesHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُخفيت الإشعارات'**
+  String get noticesHidden;
+
+  /// No description provided for @noticesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا إشعارات الآن'**
+  String get noticesEmpty;
+
+  /// No description provided for @noticesEmptyHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنا تجد أوسمتك الجديدة، والمستويات التي تبلغها، وكل جديد في تلقين.'**
+  String get noticesEmptyHelp;
+
+  /// No description provided for @noticeLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلغت المستوى {n}'**
+  String noticeLevel(int n);
+
+  /// No description provided for @noticeLevelHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت! اضغط لترى نقاطك وأوسمتك.'**
+  String get noticeLevelHelp;
+
+  /// No description provided for @noticeUpdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار جديد من تلقين: {version}'**
+  String noticeUpdate(String version);
+
+  /// No description provided for @noticeUpdateHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث التطبيق لتحصل على الجديد.'**
+  String get noticeUpdateHelp;
+
+  /// No description provided for @noticePlanEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي باقتك قريبًا'**
+  String get noticePlanEnds;
+
+  /// No description provided for @noticePlanEndsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{plan}: حتى {date}'**
+  String noticePlanEndsHelp(String plan, String date);
+
+  /// No description provided for @noticeNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get noticeNow;
+
+  /// No description provided for @noticeMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{منذ دقيقة} =2{منذ دقيقتين} few{منذ {count} دقائق} other{منذ {count} دقيقة}}'**
+  String noticeMinutes(int count);
+
+  /// No description provided for @noticeHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{منذ ساعة} =2{منذ ساعتين} few{منذ {count} ساعات} other{منذ {count} ساعة}}'**
+  String noticeHours(int count);
+
+  /// No description provided for @noticeYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get noticeYesterday;
 }
 
 class _AppLocalizationsDelegate

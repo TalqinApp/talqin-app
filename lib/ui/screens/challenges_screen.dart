@@ -1,7 +1,7 @@
 // تحدّيات الحفظ (challenges.dart): what the reader memorizes (the range every game draws from: set once, changed any
 // time), today's challenge with its streak, the games (each with its best stars; a microphone or a finger says how it
-// is played), the ayahs that needed help (each practised again with a tap), and the badges. Locked for Free (and
-// signed out): the plans.
+// is played), the ayahs that needed help (each practised again with a tap), and the reader's numbers (the badges are
+// with their level: achievements_screen.dart). Locked for Free (and signed out): the plans.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -268,7 +268,7 @@ class _WeakListState extends State<_WeakList> {
   }
 }
 
-/// The best streak, the answers right, the games played, and the badges (earned in colour, the others grey).
+/// The best streak, the answers right, the games played; the badges are with the reader's level (a tap there).
 class _Records extends StatelessWidget {
   // ignore: prefer_const_constructors_in_immutables
   _Records();
@@ -279,6 +279,7 @@ class _Records extends StatelessWidget {
     final c = context.colors;
     final ch = context.talqin.challenges;
     final plays = Game.values.fold(0, (n, g) => n + ch.record(g).plays);
+    final badges = ch.badges.length;
     Widget stat(IconData icon, String value, String label) => Expanded(
           child: Column(children: [
             Icon(icon, color: c.primary, size: 22),
@@ -288,27 +289,24 @@ class _Records extends StatelessWidget {
           ]),
         );
     return SoftCard(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
       child: Column(children: [
         Row(children: [
           stat(Icons.local_fire_department_rounded, '${ch.bestStreak}', t.chBestStreak),
           stat(Icons.check_circle_rounded, '${ch.rightAnswers}', t.chRightAnswers),
           stat(Icons.sports_esports_rounded, '$plays', t.chPlayed),
         ]),
-        Divider(height: 26, color: c.line),
-        Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-          for (final id in challengeBadges)
-            Tooltip(
-              message: badgeLook(t, id).help,
-              triggerMode: TooltipTriggerMode.tap,
-              child: Chip(
-                avatar: Icon(badgeLook(t, id).icon,
-                    size: 18, color: ch.badges.containsKey(id) ? Palette.amber500 : c.faint),
-                label: Text(badgeLook(t, id).name,
-                    style: TextStyle(fontSize: 12.5, color: ch.badges.containsKey(id) ? c.text : c.faint)),
-              ),
-            ),
-        ]),
+        Divider(height: 22, color: c.line),
+        // the badges: with the lessons', on the achievements page
+        ListTile(
+          dense: true,
+          contentPadding: const EdgeInsetsDirectional.only(start: 4),
+          leading: Icon(Icons.workspace_premium_rounded, color: badges > 0 ? Palette.amber500 : c.faint),
+          title: Text(t.chBadgesThere, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+          subtitle: Text(t.badgesN(badges), style: TextStyle(fontSize: 12, color: c.soft)),
+          trailing: Icon(Icons.chevron_right_rounded, color: c.faint),
+          onTap: () => context.push('/achievements'),
+        ),
       ]),
     );
   }

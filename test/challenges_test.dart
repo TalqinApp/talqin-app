@@ -324,7 +324,7 @@ void main() {
         'weak': [const WeakSpot(2, 3, 1, 100, 200).toJson(), const WeakSpot(3, 1, 2, 150).toJson()],
         'badges': {'first': 40, 'daily7': 60},
         'daily': {'day': '2026-12-01', 'streak': 7, 'best': 7},
-        'totals': {'right': 3, 'asked': 9, 'similar': 1},
+        'totals': {'right': 3, 'asked': 9, 'similar': 1, 'points': 33},
         'updated': 90,
       };
       final m = mergeChallengeDocs(a, b);
@@ -335,7 +335,7 @@ void main() {
       expect((weak['2:3']!.open, weak['3:1']!.open), (false, true)); // fixed on the other phone
       expect(m['badges'], {'first': 40, 'daily7': 60});
       expect(m['daily'], {'day': '2026-12-02', 'streak': 2, 'best': 7});
-      expect(m['totals'], {'right': 5, 'asked': 9, 'similar': 1});
+      expect(m['totals'], {'right': 5, 'asked': 9, 'similar': 1, 'points': 33}); // a copy from before points: 0
       expect(mergeChallengeDocs(a, null), a);
       // applied on a phone: merged, and kept
       account.debugProfile = ('Reader', 'r@example.com');

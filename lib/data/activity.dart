@@ -98,6 +98,7 @@ class Activity extends ChangeNotifier {
   String? _uid; // whose recitations are loaded (null: signed out)
   List<Session> _sessions = const [];
   Future<void> _loading = Future.value();
+  String? _loaded; // whose recitations have been read
   int _version = 0; // goes up with every change, for the statistics worked out from them
   (int, String, PageMap, String)? _statsOf; // the Mushaf's pages (its text, and the Mushaf being read)
   Stats? _stats;
@@ -120,6 +121,7 @@ class Activity extends ChangeNotifier {
 
   /// The signed-in reader's recitations are read from the phone.
   Future<void> get ready => _loading;
+  bool get loaded => _uid != null && _loaded == _uid;
 
   /// The signed-in reader's recitations, oldest first.
   List<Session> get sessions => _sessions;
@@ -183,6 +185,7 @@ class Activity extends ChangeNotifier {
     final uid = account.uid;
     if (uid == _uid) return;
     _uid = uid;
+    _loaded = null;
     _sessions = const [];
     _list++;
     _version++;
@@ -206,6 +209,7 @@ class Activity extends ChangeNotifier {
     }
     if (_uid != uid) return; // signed out, or in as someone else, meanwhile
     _sessions = [...list, ..._sessions]; // any added while reading come after
+    _loaded = uid;
     _list++;
     _version++;
     notifyListeners();

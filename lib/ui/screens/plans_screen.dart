@@ -1,7 +1,7 @@
-// The memorization plans: the reader's level and badges, each plan with how far it has come, today's lesson, the
-// reviews due, and (a challenge) the days left; with none yet, the ready plans at once; a reminder for the lessons; a
-// new plan; how the plans work (the top bar's "?"). For a signed-in reader (a guest is asked to sign in). On the
-// dashboard, PlanCard shows what is to do today.
+// The memorization plans: each plan with how far it has come, today's lesson, the reviews due, and (a challenge) the
+// days left; with none yet, the ready plans at once; a reminder for the lessons; a new plan; how the plans work (the
+// top bar's "?"). For a signed-in reader (a guest is asked to sign in). On the dashboard, PlanCard shows what is to do
+// today. The level and badges: the account page (achievements_screen.dart).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +10,6 @@ import '../../data/plans.dart';
 import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
-import '../badges.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/sheet.dart';
@@ -119,7 +118,6 @@ class _PlansScreenState extends State<PlansScreen> {
                     controller: scroll,
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     children: [
-                      const LevelCard(),
                       if (s.plans.plans.isNotEmpty) PlanHeader(icon: Icons.menu_book_rounded, title: t.plansYours),
                       for (final p in s.plans.plans) ...[
                         SectionLabel(planTitle(context, p)),
@@ -161,65 +159,6 @@ class _PlansScreenState extends State<PlansScreen> {
           },
         ),
       ),
-    );
-  }
-}
-
-/// The reader's level, points and badges, to their achievements.
-class LevelCard extends StatelessWidget {
-  const LevelCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.talqin;
-    // listened to here: this widget is const in its parent, so it is not built again with it
-    return ListenableBuilder(listenable: Listenable.merge([s.plans, s.activity, s.library]), builder: (context, _) => _build(context));
-  }
-
-  Widget _build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final s = context.talqin;
-    final index = s.library.index;
-    final st = index == null ? null : s.activity.stats(index, s.library.riwayah);
-    final ready = st == null || s.activity.statsReady; // the points count the ayahs recited: a dot meanwhile
-    final points = s.plans.points(st);
-    final level = levelOf(points);
-    final from = pointsFor(level), to = pointsFor(level + 1);
-    return SoftCard(
-      onTap: () => context.push('/achievements'),
-      padding: const EdgeInsets.all(14),
-      child: Row(children: [
-        ProgressRing(
-          share: ready ? (points - from) / (to - from) : 0,
-          size: 54,
-          stroke: 6,
-          child: ready
-              ? Text('$level', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text))
-              : const LoadingDot(),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Pending(
-              ready: ready,
-              dot: false,
-              child: Text(t.levelN(level),
-                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
-            ),
-            const SizedBox(height: 2),
-            Pending(
-              ready: ready,
-              dot: false,
-              child: Text('${t.pointsN(points)} · ${t.badgesN(s.plans.badges.length)}',
-                  style: TextStyle(fontSize: 12.5, color: c.soft)),
-            ),
-          ]),
-        ),
-        for (final b in badgeIds.where(s.plans.badges.containsKey).take(3))
-          Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: BadgeIcon(b, size: 30)),
-        Icon(Icons.chevron_right_rounded, color: c.faint),
-      ]),
     );
   }
 }

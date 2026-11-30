@@ -131,6 +131,7 @@ class Sync {
   bool _applying = false; // this phone's stores taking the server's: no copying back of it
   String? _deleting; // the account being deleted: nothing more copied for it (a copy after would make it again)
   DateTime? lastDone; // the last time all was copied
+  VoidCallback? onDone; // ...told each time
 
   Sync({required this.account, required this.activity, required this.plans, required this.wird, required this.server,
       this.bookmarks, this.reader, this.challenges, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true,
@@ -252,6 +253,7 @@ class Sync {
             empty: (d) => (d['updated'] as int? ?? 0) == 0));
       }
       lastDone = DateTime.now();
+      onDone?.call();
     } on Object catch (e) {
       debugPrint('sync: $e'); // no server, no internet: next time
     } finally {

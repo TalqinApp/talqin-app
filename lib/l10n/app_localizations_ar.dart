@@ -1054,7 +1054,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pointsHow =>
-      'كل آية تتلوها تمنحك نقطة، وتكسب نقاطًا إضافية بالاستماع والترديد وإكمال الدروس والمراجعات. وكلما جمعت نجومًا أكثر، حصلت على نقاط أكثر.';
+      'كل آية تتلوها تمنحك نقطة، وتكسب نقاطًا إضافية بالاستماع والترديد وإكمال الدروس والمراجعات وتحدّيات الحفظ. وكلما جمعت نجومًا أكثر، حصلت على نقاط أكثر.';
 
   @override
   String get achievementsTitle => 'إنجازاتك';
@@ -3294,7 +3294,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chShowLess => 'عرض أقل';
 
   @override
-  String get chRecords => 'إنجازاتك';
+  String get chRecords => 'أرقامك';
 
   @override
   String get chBestStreak => 'أطول سلسلة';
@@ -3537,4 +3537,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chWhichPage => 'في أي صفحة هذه الآية؟';
+
+  @override
+  String get badgesLessons => 'الدروس والتلاوة';
+
+  @override
+  String get levelLocked => 'مستواك ونقاطك وأوسمتك';
+
+  @override
+  String get chBadgesThere => 'أوسمتك ومستواك';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String notificationsNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إشعار جديد',
+      many: '$count إشعارًا جديدًا',
+      few: '$count إشعارات جديدة',
+      two: 'إشعاران جديدان',
+      one: 'إشعار جديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticesHideAll => 'إخفاء الكل';
+
+  @override
+  String get noticeHide => 'إخفاء';
+
+  @override
+  String get noticeHidden => 'أُخفي الإشعار';
+
+  @override
+  String get noticesHidden => 'أُخفيت الإشعارات';
+
+  @override
+  String get noticesEmpty => 'لا إشعارات الآن';
+
+  @override
+  String get noticesEmptyHelp =>
+      'هنا تجد أوسمتك الجديدة، والمستويات التي تبلغها، وكل جديد في تلقين.';
+
+  @override
+  String noticeLevel(int n) {
+    return 'بلغت المستوى $n';
+  }
+
+  @override
+  String get noticeLevelHelp => 'أحسنت! اضغط لترى نقاطك وأوسمتك.';
+
+  @override
+  String noticeUpdate(String version) {
+    return 'إصدار جديد من تلقين: $version';
+  }
+
+  @override
+  String get noticeUpdateHelp => 'حدّث التطبيق لتحصل على الجديد.';
+
+  @override
+  String get noticePlanEnds => 'تنتهي باقتك قريبًا';
+
+  @override
+  String noticePlanEndsHelp(String plan, String date) {
+    return '$plan: حتى $date';
+  }
+
+  @override
+  String get noticeNow => 'الآن';
+
+  @override
+  String noticeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count دقيقة',
+      few: 'منذ $count دقائق',
+      two: 'منذ دقيقتين',
+      one: 'منذ دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count ساعة',
+      few: 'منذ $count ساعات',
+      two: 'منذ ساعتين',
+      one: 'منذ ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeYesterday => 'أمس';
 }

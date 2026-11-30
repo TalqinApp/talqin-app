@@ -1,7 +1,7 @@
-// The reader's profile: who they are (Google or an email account; its email to confirm first), since when,
-// their plan and the plans, signing out; Talqin's pages (about, contact, sharing the app, rating it, the terms and
-// privacy), an email account's password, deleting the account, then its social media. Sharing recitations is in the
-// settings (privacy).
+// The reader's profile: who they are (Google or an email account; its email to confirm first), since when, their
+// level and badges, their plan and the plans, signing out; Talqin's pages (about, contact, sharing the app, rating it,
+// the terms and privacy), an email account's password, deleting the account, then its social media. Sharing
+// recitations is in the settings (privacy).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -17,6 +17,7 @@ import '../widgets/common.dart';
 import '../widgets/social.dart';
 import 'contact_screen.dart';
 import 'email_screen.dart';
+import 'achievements_screen.dart' show LevelCard;
 import 'settings_screen.dart' show SettingRow;
 
 class AccountScreen extends StatelessWidget {
@@ -40,6 +41,8 @@ class AccountScreen extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 _Who(onSignIn: (by) => _signIn(context, by)),
+                // their level, points and badges (achievements_screen.dart)
+                if (a.signedIn) ...[const SizedBox(height: 16), const LevelCard()],
                 const SizedBox(height: 18),
                 const _Plan(),
                 if (a.signedIn) ...[

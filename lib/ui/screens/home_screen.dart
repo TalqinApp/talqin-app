@@ -1,6 +1,7 @@
-// The dashboard, where the app opens: where the reader stopped (small), the index and finding an ayah, then the app's
-// tools (today's lesson and reviews, the saved mistakes, today's wird, the statistics); a bar at the bottom for the
-// account, the settings, the bookmarks and the plans.
+// The dashboard, where the app opens: where the reader stopped (small), the index, finding an ayah and the bookmarks
+// (a row swiped sideways), then the app's tools (today's wird, the days in a row, today's lesson, the challenges, the
+// saved mistakes, the ayahs that look alike); a bar at the bottom for the account, the plans, the notifications (with
+// how many are new) and the settings.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +60,8 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+const _side = 20.0; // the dashboard's margin at each side
+
 class _Home extends StatelessWidget {
   const _Home();
 
@@ -70,16 +73,18 @@ class _Home extends StatelessWidget {
     final index = s.library.index!;
     var n = 0;
     Duration d() => Duration(milliseconds: 50 * n++);
+    // the sides padded here, not by the list: the swiped row goes to the screen's edges
+    Widget pad(Widget w) => Padding(padding: const EdgeInsets.symmetric(horizontal: _side), child: w);
     // more below: a fade and a round arrow that scrolls on (as on the plans' list)
     return MoreBelow(
       builder: (scroll) => ListView(
         controller: scroll,
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 84), // room for contact us (the bar keeps clear of the phone's)
+        padding: const EdgeInsets.fromLTRB(0, 14, 0, 84), // room for contact us (the bar keeps clear of the phone's)
         children: [
-          // the mark beside the headline (the account, settings, bookmarks and plans: the bar at the bottom)
+          // the mark beside the headline (the account, plans, notifications and settings: the bar at the bottom)
           FadeIn(
             delay: d(),
-            child: Row(children: [
+            child: pad(Row(children: [
               Semantics(label: t.appName, child: const LogoMark(size: 26)),
               const SizedBox(width: 10),
               // on one line: smaller when the screen (or the language) needs it
@@ -92,46 +97,30 @@ class _Home extends StatelessWidget {
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 19, height: 1.4, color: c.text)),
                 ),
               ),
-            ]),
+            ])),
           ),
           const SizedBox(height: 14),
           FadeIn(
             delay: d(),
-            child: ValueListenableBuilder<int?>(
+            child: pad(ValueListenableBuilder<int?>(
               valueListenable: s.settings.lastWordChanged, // where the reader last was, as it changes
               builder: (context, last, _) =>
                   _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
-            ),
+            )),
           ),
           const SizedBox(height: 12),
-          // the index and finding an ayah: small, side by side
-          FadeIn(
-            delay: d(),
-            child: _Pair(
-              _SmallTile(icon: Icons.menu_book_rounded, title: t.tileSurahTitle, onTap: () => context.push('/search')),
-              _SmallTile(icon: Icons.manage_search_rounded, title: t.modeFindTitle, onTap: () => context.push('/find')),
-            ),
-          ),
-          FadeIn(delay: d(), child: _ToolsLabel(t.homeTools)),
-          // the app's tools: today's lesson and the mistakes, today's wird and the statistics
-          FadeIn(delay: d(), child: const _Pair(PlanCard(), MistakesCard())),
+          // the index, finding an ayah and the bookmarks: small, two at a time and the third peeking, swiped sideways
+          FadeIn(delay: d(), child: const _Quick()),
+          FadeIn(delay: d(), child: pad(_ToolsLabel(t.homeTools))),
+          // the app's tools: today's wird and the days in a row, today's lesson and the challenges, the saved mistakes and
+          // the ayahs that look alike
+          FadeIn(delay: d(), child: pad(const _Pair(WirdCard(), StatsSummary()))),
           const SizedBox(height: 12),
-          FadeIn(delay: d(), child: const _Pair(WirdCard(), StatsSummary())),
-          const SizedBox(height: 12),
-          // تحدّيات الحفظ: today's challenge and its streak (from Basic: locked for the others)
-          FadeIn(delay: d(), child: const ChallengesCard()),
+          // تحدّيات الحفظ (from Basic: locked for the others)
+          FadeIn(delay: d(), child: pad(const _Pair(PlanCard(), ChallengesCard()))),
           const SizedBox(height: 12),
           // the ayahs that look alike (mutashabihat_screen.dart): for everyone
-          FadeIn(
-            delay: d(),
-            child: DashTile(
-              compact: true,
-              leading: const TileIcon(Icons.compare_arrows_rounded, size: 40),
-              title: t.mutTitle,
-              subtitle: Text(t.mutCardHelp),
-              onTap: () => context.push('/mutashabihat'),
-            ),
-          ),
+          FadeIn(delay: d(), child: pad(const _Pair(MistakesCard(), _MutashabihatCard()))),
         ],
       ),
     );
@@ -151,6 +140,130 @@ class _Pair extends StatelessWidget {
           Expanded(child: b),
         ]),
       );
+}
+
+/// The index, finding an ayah and the bookmarks: two side by side and the third peeking at the edge, so the row shows
+/// it goes on; swiped (it stops at either end), with a dot for each end under it (a tap goes there).
+class _Quick extends StatefulWidget {
+  const _Quick();
+
+  @override
+  State<_Quick> createState() => _QuickState();
+}
+
+class _QuickState extends State<_Quick> {
+  final _scroll = ScrollController();
+  static const _gap = 10.0, _peek = 60.0; // between the tiles; the third's part showing (from the screen's edge)
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _go(bool end) {
+    if (!_scroll.hasClients) return;
+    final p = _scroll.position;
+    _scroll.animateTo(end ? p.maxScrollExtent : p.minScrollExtent,
+        duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final tiles = [
+      _SmallTile(icon: Icons.menu_book_rounded, title: t.tileSurahTitle, onTap: () => context.push('/search')),
+      _SmallTile(icon: Icons.manage_search_rounded, title: t.modeFindTitle, onTap: () => context.push('/find')),
+      _SmallTile(
+        icon: Icons.bookmarks_rounded,
+        title: t.bookmarks,
+        onTap: () => showBookmarks(context,
+            index: s.library.index!, onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah))),
+      ),
+    ];
+    return LayoutBuilder(builder: (context, box) {
+      final width = box.maxWidth;
+      // two whole and the third's start; no wider than 200 (on a wide screen all three fit: no swiping, no dots)
+      final w = ((width - 2 * _side - 2 * _gap - _peek + _side) / 2).clamp(96.0, 200.0);
+      final swiped = tiles.length * w + (tiles.length - 1) * _gap + 2 * _side > width;
+      return Column(children: [
+        SizedBox(
+          height: 58,
+          child: ListView.separated(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            physics: const _EndsSnap(),
+            padding: const EdgeInsets.symmetric(horizontal: _side),
+            itemCount: tiles.length,
+            separatorBuilder: (_, _) => const SizedBox(width: _gap),
+            itemBuilder: (_, i) => SizedBox(width: w, child: tiles[i]),
+          ),
+        ),
+        if (swiped)
+          AnimatedBuilder(
+            animation: _scroll,
+            builder: (context, _) {
+              final p = _scroll.hasClients && _scroll.position.hasContentDimensions ? _scroll.position : null;
+              final atEnd = p != null && p.maxScrollExtent > 0 && p.pixels > p.maxScrollExtent / 2;
+              Widget dot(bool on, bool end) => GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _go(end),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        width: on ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                            color: on ? c.primary : c.faint.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(3)),
+                      ),
+                    ),
+                  );
+              return ExcludeSemantics(
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [dot(!atEnd, false), dot(atEnd, true)]),
+              );
+            },
+          ),
+      ]);
+    });
+  }
+}
+
+/// A short row that stops at either end: where it starts, or the rest shown (no stop in between).
+class _EndsSnap extends ScrollPhysics {
+  const _EndsSnap({super.parent});
+
+  @override
+  _EndsSnap applyTo(ScrollPhysics? ancestor) => _EndsSnap(parent: buildParent(ancestor));
+
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+    if (position.outOfRange) return super.createBallisticSimulation(position, velocity);
+    final tolerance = toleranceFor(position);
+    final lo = position.minScrollExtent, hi = position.maxScrollExtent;
+    // a flick goes its way; else the nearer end
+    final to = velocity.abs() > 300 ? (velocity > 0 ? hi : lo) : (position.pixels - lo < hi - position.pixels ? lo : hi);
+    if ((to - position.pixels).abs() < tolerance.distance) return null;
+    return ScrollSpringSimulation(spring, position.pixels, to, velocity, tolerance: tolerance);
+  }
+}
+
+/// The ayahs that look alike (mutashabihat_screen.dart): for everyone.
+class _MutashabihatCard extends StatelessWidget {
+  const _MutashabihatCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return DashTile(
+      leading: const TileIcon(Icons.compare_arrows_rounded),
+      title: t.mutTitle,
+      subtitle: Text(t.mutCardHelp),
+      onTap: () => context.push('/mutashabihat'),
+    );
+  }
 }
 
 /// Where the reader stopped (or Al-Fatihah the first time): the surah, the ayah's first words, a tap to go on.
@@ -260,15 +373,15 @@ class _SmallTile extends StatelessWidget {
   Widget build(BuildContext context) => SoftCard(
         onTap: onTap,
         radius: 18,
-        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 10, 10),
         child: Row(children: [
-          TileIcon(icon, size: 36),
-          const SizedBox(width: 10),
+          TileIcon(icon, size: 34),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: context.colors.text)),
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: context.colors.text, height: 1.25)),
           ),
         ]),
       );
@@ -283,7 +396,7 @@ class _ToolsLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 20, 2, 12),
+      padding: const EdgeInsets.fromLTRB(2, 10, 2, 12), // the row's dots above it make room too
       child: Row(children: [
         Text(text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
         const SizedBox(width: 10),
@@ -293,7 +406,7 @@ class _ToolsLabel extends StatelessWidget {
   }
 }
 
-/// At the bottom: the account (its picture ringed in the plan's colour), the plans, the bookmarks, the settings.
+/// At the bottom: the account (its picture ringed in the plan's colour), the plans, the notifications, the settings.
 class _BottomBar extends StatelessWidget {
   const _BottomBar();
 
@@ -302,7 +415,8 @@ class _BottomBar extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;
-    Widget item(String label, Widget icon, VoidCallback onTap) => Expanded(
+    // [text] under the icon ([label] for screen readers, when it says more)
+    Widget item(String label, Widget icon, VoidCallback onTap, {String? text}) => Expanded(
           child: Semantics(
             button: true,
             label: label,
@@ -315,7 +429,7 @@ class _BottomBar extends StatelessWidget {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   SizedBox(height: 26, child: Center(child: icon)),
                   const SizedBox(height: 3),
-                  Text(label,
+                  Text(text ?? label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c.text)),
@@ -351,10 +465,24 @@ class _BottomBar extends StatelessWidget {
               () => context.push('/account'),
             ),
             item(t.subPlans, glyph(Icons.workspace_premium_outlined), () => context.push('/plan')),
-            item(t.bookmarks, glyph(Icons.bookmarks_outlined), () {
-              showBookmarks(context,
-                  index: s.library.index!, onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah)));
-            }),
+            // the notifications, with how many are new (inbox.dart)
+            ListenableBuilder(
+              listenable: s.inbox,
+              builder: (context, _) {
+                final n = s.inbox.unread;
+                return item(
+                  n > 0 ? t.notificationsNew(n) : t.notificationsTitle,
+                  Badge.count(
+                    count: n,
+                    maxCount: 99,
+                    isLabelVisible: n > 0,
+                    child: glyph(n > 0 ? Icons.notifications_rounded : Icons.notifications_outlined),
+                  ),
+                  () => context.push('/notifications'),
+                  text: t.notificationsTitle,
+                );
+              },
+            ),
             item(t.settingsTitle, glyph(Icons.settings_outlined), () => context.push('/settings')),
           ]),
         ),

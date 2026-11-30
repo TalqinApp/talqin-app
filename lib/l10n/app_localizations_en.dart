@@ -1033,7 +1033,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointsHow =>
-      'Earn one point for every ayah you recite, and bonus points for listening, repeating, lessons, and revision. The more stars you earn, the more points you get.';
+      'Earn one point for every ayah you recite, and bonus points for listening, repeating, lessons, revision and memorization challenges. The more stars you earn, the more points you get.';
 
   @override
   String get achievementsTitle => 'Your achievements';
@@ -3263,7 +3263,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chShowLess => 'Show less';
 
   @override
-  String get chRecords => 'Your achievements';
+  String get chRecords => 'Your numbers';
 
   @override
   String get chBestStreak => 'Best streak';
@@ -3505,4 +3505,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chWhichPage => 'Which page is this ayah on?';
+
+  @override
+  String get badgesLessons => 'Lessons and reciting';
+
+  @override
+  String get levelLocked => 'Your level, points and badges';
+
+  @override
+  String get chBadgesThere => 'Your badges and level';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String notificationsNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new notifications',
+      one: '1 new notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticesHideAll => 'Hide all';
+
+  @override
+  String get noticeHide => 'Hide';
+
+  @override
+  String get noticeHidden => 'Notification hidden';
+
+  @override
+  String get noticesHidden => 'Notifications hidden';
+
+  @override
+  String get noticesEmpty => 'No notifications';
+
+  @override
+  String get noticesEmptyHelp =>
+      'Your new badges, the levels you reach, and what\'s new in Talqin show here.';
+
+  @override
+  String noticeLevel(int n) {
+    return 'You reached level $n';
+  }
+
+  @override
+  String get noticeLevelHelp => 'Well done! Tap to see your points and badges.';
+
+  @override
+  String noticeUpdate(String version) {
+    return 'A new version of Talqin: $version';
+  }
+
+  @override
+  String get noticeUpdateHelp => 'Update the app to get what\'s new.';
+
+  @override
+  String get noticePlanEnds => 'Your plan ends soon';
+
+  @override
+  String noticePlanEndsHelp(String plan, String date) {
+    return '$plan: until $date';
+  }
+
+  @override
+  String get noticeNow => 'Just now';
+
+  @override
+  String noticeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeYesterday => 'Yesterday';
 }

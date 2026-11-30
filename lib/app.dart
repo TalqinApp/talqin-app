@@ -31,6 +31,7 @@ import 'ui/screens/mistakes_screen.dart';
 import 'ui/screens/mutashabihat_screen.dart';
 import 'ui/screens/lesson_screen.dart';
 import 'ui/screens/new_plan_screen.dart';
+import 'ui/screens/notifications_screen.dart';
 import 'ui/screens/plans_screen.dart';
 import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
@@ -150,6 +151,7 @@ final router = GoRouter(
             path: 'wird',
             pageBuilder: (_, s) => _page(s, WirdScreen(toReminder: s.uri.queryParameters['remind'] == '1'))),
         GoRoute(path: 'achievements', pageBuilder: (_, s) => _page(s, const AchievementsScreen())),
+        GoRoute(path: 'notifications', pageBuilder: (_, s) => _page(s, const NotificationsScreen())),
         GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
         GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),

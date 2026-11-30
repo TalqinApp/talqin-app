@@ -391,6 +391,7 @@ class Plans extends ChangeNotifier {
   Map<String, String> _badges = {}; // badge -> the day it was earned
   Map<String, int> _deleted = {}; // plans deleted -> when (so another phone's copy is not brought back)
   Future<void> _loading = Future.value();
+  String? _loaded; // whose plans have been read (their badges and points are known)
   Future<void> _writing = Future.value(); // one write after another
 
   Plans(this.account, {this.dir}) {
@@ -400,6 +401,7 @@ class Plans extends ChangeNotifier {
 
   bool get on => _uid != null;
   Future<void> get ready => _loading;
+  bool get loaded => _uid != null && _loaded == _uid;
   List<Plan> get plans => _plans;
   Map<String, String> get badges => _badges;
   int get reviewsDone => _reviews;
@@ -413,6 +415,7 @@ class Plans extends ChangeNotifier {
     final uid = account.uid;
     if (uid == _uid) return;
     _uid = uid;
+    _loaded = null;
     _plans = [];
     _points = _reviews = 0;
     _badges = {};
@@ -424,13 +427,15 @@ class Plans extends ChangeNotifier {
   Future<void> _load(String uid) async {
     try {
       final text = await _store.read(_name(uid));
-      if (text == null || _uid != uid) return;
-      final j = jsonDecode(text) as Map<String, dynamic>;
-      if (_uid != uid) return;
-      _take(j);
+      if (text != null && _uid == uid) {
+        final j = jsonDecode(text) as Map<String, dynamic>;
+        if (_uid == uid) _take(j);
+      }
     } on Object catch (e) {
       debugPrint('plans: could not read: $e');
     }
+    if (_uid != uid) return; // signed out, or in as someone else, meanwhile
+    _loaded = uid; // none kept yet counts too
     notifyListeners();
   }
 

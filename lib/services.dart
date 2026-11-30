@@ -19,10 +19,12 @@ import 'data/mushafs.dart';
 import 'data/plans.dart';
 import 'data/device_place.dart';
 import 'data/devices.dart';
+import 'data/inbox.dart';
 import 'data/reciters.dart';
 import 'data/recordings.dart';
 import 'data/reminders.dart';
 import 'data/settings.dart';
+import 'data/stats.dart';
 import 'data/subscription.dart';
 import 'data/surah_names.dart';
 import 'data/sync.dart';
@@ -63,6 +65,7 @@ class Services {
   late final DevicePlace place =
       DevicePlace(account, (method, token) => library.api.send(method, '/v1/me/device', token: token));
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
+  late final Inbox inbox = Inbox(settings); // the notifications inside the app (the bell on the dashboard)
   String? _phone;
   String _features = '';
 
@@ -119,7 +122,14 @@ class Services {
       final index = library.index;
       if (index != null) plans.check(index, activity.stats(index, library.riwayah));
     });
+    // the notifications: a badge or a level reached, a newer version, the plan ending soon
+    for (final l in <Listenable>[account, plans, challenges, activity, library, subscription, update]) {
+      l.addListener(_notify);
+    }
+    sync.onDone = _notify;
+    _notify();
     account.onDeleted = (uid) {
+      inbox.forget(uid);
       activity.forget(uid);
       wird.forget(uid);
       challenges.forget(uid);
@@ -129,6 +139,41 @@ class Services {
       bookmarks.forget(uid);
       subscription.forget(uid);
     };
+  }
+
+  /// Every badge the reader has (the challenges' as `ch:id`), with when it was earned (ms; a lesson's: its day).
+  Map<String, int> get badges => {
+        for (final e in plans.badges.entries) e.key: _localDay(dateOf(e.value)),
+        for (final e in challenges.badges.entries) 'ch:${e.key}': e.value,
+      };
+
+  static int _localDay(DateTime d) => DateTime(d.year, d.month, d.day).millisecondsSinceEpoch;
+
+  /// The reader's points, for their level: the lessons', the reviews', the challenges', and one for each ayah recited
+  /// whole ([stats]).
+  int points(Stats? stats) => plans.points(stats) + challenges.points;
+
+  /// What the notifications tell, as the stores change (inbox.dart). Badges and levels once the reader's plan has
+  /// the achievements, and once all that counts for them is read from the phone.
+  void _notify() {
+    final uid = account.uid;
+    inbox.uid = uid;
+    inbox.release(update.value?.version, appVersion, link: update.value?.url);
+    if (uid == null || !subscription.known) return;
+    final index = library.index;
+    if (subscription.has(Feature.statistics) &&
+        index != null &&
+        plans.loaded &&
+        activity.loaded &&
+        activity.statsReady) {
+      final level = levelOf(points(activity.stats(index, library.riwayah)));
+      inbox.achievements(uid, badges, level, settled: sync.lastDone != null || !sync.enabled);
+    }
+    final ends = subscription.ends;
+    if (subscription.plan != 'free' && ends != null) {
+      final left = ends.difference(DateTime.now());
+      if (!left.isNegative && left < const Duration(days: 3)) inbox.planEnds(uid, subscription.plan, dayOf(ends));
+    }
   }
 
   /// A place opened from a search (by name or number, or found by reciting): as the reader left checking, off when

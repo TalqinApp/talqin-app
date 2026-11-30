@@ -620,6 +620,9 @@ class WeakSpot {
   }
 }
 
+/// The points a game brings to the reader's level: 5, and 2 for each star (a lesson brings 20 and 5 for each).
+int challengePoints(int score) => 5 + 2 * starsOf(score);
+
 /// The badges of the challenges (their names: the screens'), in the order shown.
 const challengeBadges = ['first', 'allGames', 'daily7', 'daily30', 'right100', 'similar25', 'hardPage', 'hardJuz'];
 
@@ -642,6 +645,7 @@ class Challenges extends ChangeNotifier {
   String _dailyDay = ''; // the last day the daily challenge was done
   int _streak = 0, _bestStreak = 0;
   int _right = 0, _asked = 0, _similarRight = 0; // answers right, questions answered, look-alikes told apart
+  int _points = 0; // the games' points, for the reader's level (achievements_screen.dart)
   int _updated = 0;
   static const _maxWeak = 200;
 
@@ -659,6 +663,7 @@ class Challenges extends ChangeNotifier {
   int get bestStreak => _bestStreak;
   int get rightAnswers => _right;
   int get questionsAnswered => _asked;
+  int get points => _points;
 
   /// The streak today: the last daily challenge done today or yesterday keeps it.
   int streakNow(DateTime now) {
@@ -702,7 +707,7 @@ class Challenges extends ChangeNotifier {
     _weak = {};
     _badges = {};
     _dailyDay = '';
-    _streak = _bestStreak = _right = _asked = _similarRight = _updated = 0;
+    _streak = _bestStreak = _right = _asked = _similarRight = _points = _updated = 0;
   }
 
   void _take(Map<String, dynamic> d) {
@@ -730,6 +735,7 @@ class Challenges extends ChangeNotifier {
     _right = t['right'] as int? ?? 0;
     _asked = t['asked'] as int? ?? 0;
     _similarRight = t['similar'] as int? ?? 0;
+    _points = t['points'] as int? ?? 0;
     _updated = d['updated'] as int? ?? 0;
   }
 
@@ -740,7 +746,7 @@ class Challenges extends ChangeNotifier {
         'weak': [for (final w in _weak.values) w.toJson()],
         'badges': _badges,
         'daily': {'day': _dailyDay, 'streak': _streak, 'best': _bestStreak},
-        'totals': {'right': _right, 'asked': _asked, 'similar': _similarRight},
+        'totals': {'right': _right, 'asked': _asked, 'similar': _similarRight, 'points': _points},
         'updated': _updated,
       };
 
@@ -795,6 +801,7 @@ class Challenges extends ChangeNotifier {
     _asked += answers.length;
     _right += answers.where((a) => a == Answered.right).length;
     _similarRight += similarRight;
+    _points += challengePoints(score);
     if (game == Game.daily) {
       final today = dayKey(t), yesterday = dayKey(t.subtract(const Duration(days: 1)));
       if (_dailyDay != today) {
@@ -884,7 +891,7 @@ Map<String, dynamic> mergeChallengeDocs(Map<String, dynamic> mine, Map<String, d
       'best': max(ofI(dm, 'best'), ofI(ds, 'best')),
     },
     'totals': {
-      for (final k in ['right', 'asked', 'similar']) k: max(ofI(tm, k), ofI(ts, k)),
+      for (final k in ['right', 'asked', 'similar', 'points']) k: max(ofI(tm, k), ofI(ts, k)),
     },
     'updated': max(ofI(mine, 'updated'), ofI(server, 'updated')),
   };
