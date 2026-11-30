@@ -103,6 +103,7 @@ void main() {
       SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
       final settings = await Settings.load();
       final dir = Directory.systemTemp.createTempSync('talqin_sub');
+      addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
       r = Recitation(settings, Library(api, 'warsh', dir: dir), Ear());
     });
 
@@ -179,6 +180,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final settings = await Settings.load();
     final dir = Directory.systemTemp.createTempSync('talqin_check');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
     final library = Library(api, 'warsh', dir: dir), ear = Ear();
     final s = Services(settings, library, ear, Recitation(settings, library, ear),
         dataDir: Directory('${dir.path}/data'), sync: false);

@@ -22,7 +22,9 @@ void main() {
   setUpAll(() async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final settings = await Settings.load();
-    final library = Library(Api('http://localhost:9'), 'warsh', dir: Directory.systemTemp.createTempSync('talqin_bas'));
+    final dir = Directory.systemTemp.createTempSync('talqin_bas');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
+    final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
     index = QuranIndex(QuranData.fromJson(
         jsonDecode(File('assets/riwayat/warsh/quran.json').readAsStringSync()) as Map<String, dynamic>));
     library.index = index;

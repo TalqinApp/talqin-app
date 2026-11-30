@@ -373,7 +373,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     // first is taken for the basmala, not for alike words of the lesson): the reciter is never taken elsewhere
     final l = _lesson!;
     await _r.start(from, check ? Mode.memorize : Mode.follow,
-        within: (s.library.index!.startWord(l.sura, l.from) ?? _first, _last));
+        within: (s.library.index!.startWord(l.sura, l.from) ?? _first, _last),
+        // its shared recording says it was a lesson (or a review), and which step
+        at: RecitedAt(widget.review != null ? 'review' : 'lesson', {'step': _step.name}));
     _redraw();
   }
 

@@ -181,6 +181,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final dir = Directory.systemTemp.createTempSync('talqin_test');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {
       if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
     }

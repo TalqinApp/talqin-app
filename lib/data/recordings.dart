@@ -5,28 +5,34 @@
 // what they say about themselves and whether their recordings may be published in an open dataset are theirs to
 // choose there. A guest's yes carries over when they
 // sign in. Each recitation is kept here as it ends (its audio, in parts of at most 10 minutes, with the phrases the
-// tracker heard), sent on any network, and deleted here once the server has it (kept until then when there is no
-// internet, or the server is away). The server cuts the phrases at their pauses and times each word.
+// tracker heard, and where it was recited: the Quran page, a lesson, a challenge, finding an ayah...), sent on any
+// network (Wi-Fi or mobile data), and deleted here once the server has it. With no internet they wait, across
+// restarts (files on a phone, the browser's own storage on the web: a closed tab loses none), and go once it is back.
+// The server cuts the phrases at their pauses and times each word.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory, File;
 import 'dart:math' as math;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
+import '../platform/browser_parts.dart';
 import '../recite/audio.dart';
-import '../recite/recitation.dart' show Tracking;
+import '../recite/recitation.dart' show RecitedAt, Tracking;
 import 'account.dart';
 import 'activity.dart';
 import 'api.dart';
+import 'recording_parts.dart';
 import 'settings.dart';
 import 'sync.dart' show ReaderChoices;
 
 const maxPartS = 10 * 60.0; // seconds of audio in one part (the server takes up to 12 minutes)
 const restS = 30.0; // a longer silence between phrases ends a part (the silence is not sent)
-const keptBytes = 300 * 1024 * 1024; // parts waiting to be sent, at most: the oldest go first
+const keptBytes = 300 * 1024 * 1024; // parts waiting to be sent on a phone, at most: the oldest go first
+const keptBytesWeb = 100 * 1024 * 1024; // ...in a browser (less room there: some give a site little)
 const guest = 'guest'; // whose choices and parts, when not signed in (an account's are under its uid)
 
 /// The server will never take this part (not a recitation it can use): it is not kept here either.
@@ -134,7 +140,9 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   final bool fromAccount;
   String? _readFor; // the account whose kept choices were read (or found to be none)
   final _choices = ValueNotifier<int>(0); // a choice made here: to be copied
-  late final _Parts _parts = kIsWeb ? _MemoryParts() : _FileParts(dir);
+  late final RecordingParts _parts = (kIsWeb ? browserParts() : null) ?? _FileParts(dir);
+  final Future<bool> Function() _sendable; // connected now (the tests: their own)
+  final int maxBytes; // the most audio kept waiting (whoever's): the oldest parts go first
   int waiting = 0; // parts kept here, not sent yet: the guest's, and the signed-in reader's
   bool sending = false;
   bool keepOnDelete = true; // deleting the account: its shared recordings stay (linked to no one), unless false
@@ -149,9 +157,23 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     required this.server,
     this.dir,
     this.fromAccount = true,
-  }) {
+    Future<bool> Function()? online,
+    int? maxBytes,
+  })  : _sendable = online ?? _onlineNow,
+        maxBytes = maxBytes ?? (kIsWeb ? keptBytesWeb : keptBytes) {
     account.addListener(_onAccount);
     _onAccount();
+  }
+
+  /// Connected to a network (Wi-Fi, mobile data, a cable...): recordings go; with none, they wait for it.
+  static Future<bool> _onlineNow() async {
+    if (kIsWeb) return true; // a browser: tried, and kept if it fails
+    try {
+      final c = await Connectivity().checkConnectivity();
+      return c.any((n) => n != ConnectivityResult.none);
+    } on Object {
+      return true; // not known (no plugin): tried
+    }
   }
 
   /// Whose choices and parts: the signed-in reader's, else the guest's.
@@ -374,8 +396,10 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     notifyListeners();
   }
 
-  /// A recitation ended: kept here to send, if the reader (or the guest) shares (Recitation.onRecorded).
-  Future<void> keep(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking) async {
+  /// A recitation ended: kept here to send, if the reader (or the guest) shares (Recitation.onRecorded), with where it
+  /// was recited ([where]).
+  Future<void> keep(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking,
+      [RecitedAt where = RecitedAt.quran]) async {
     final who = _who;
     if (!_on(who)) return;
     final phrases = [
@@ -393,6 +417,8 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
         final meta = {
           'riwayah': session.riwayah,
           'mode': session.mode,
+          'screen': where.screen, // the Quran page, a lesson, a review, a challenge, finding an ayah, the demo
+          if (where.context.isNotEmpty) 'context': where.context, // a lesson's step, a challenge's game and level
           'app': appVersion,
           'tracking': tracking?.name,
           'at': began.add(Duration(milliseconds: (a * 1000).round())).toUtc().toIso8601String(),
@@ -414,7 +440,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
         };
         await _parts.put(who, id, wav(pcm), jsonEncode(meta));
       }
-      await _parts.trim(who);
+      await _parts.trim(who, maxBytes);
     } on Object catch (e) {
       debugPrint('recordings: not kept: $e');
     }
@@ -428,8 +454,9 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     _soon = Timer(wait, send);
   }
 
-  /// Sends the parts waiting, oldest first, on any network: the guest's and the
-  /// signed-in reader's, each with its own yes; the guest's, while a reader is signed in, with theirs too.
+  /// Sends the parts waiting, oldest first, on any network (with none, or the server away, they wait and go later): the
+  /// guest's and the signed-in reader's, each with its own yes; the guest's, while a reader is signed in, with theirs
+  /// too.
   Future<void> send() async {
     await _syncPublish();
     final uid = account.uid;
@@ -439,6 +466,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
         (who != guest || uid == null || _on(uid));
     final whose = [guest, ?uid].where(go).toList();
     if (sending || whose.isEmpty) return;
+    if (!await _sendable()) return; // no network: kept until there is one
     sending = true;
     notifyListeners();
     try {
@@ -447,8 +475,18 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
           if (!go(who)) break;
           final token = who == guest ? null : await account.token();
           if (who != guest && token == null) break;
+          final String meta;
+          final Uint8List audio;
           try {
-            final (meta, audio) = await _parts.get(who, id);
+            (meta, audio) = await _parts.get(who, id);
+            jsonDecode(meta) as Map<String, dynamic>;
+          } on Object catch (e) {
+            // a part that cannot be read (half written, its audio gone): dropped, or it would hold up the others
+            debugPrint('recordings: $id unreadable, dropped: $e');
+            await _parts.drop(who, id);
+            continue;
+          }
+          try {
             final m = jsonDecode(meta) as Map<String, dynamic>;
             final publish = m['publish'] = settings.publishOf(who) == true; // the choice now, not when it was kept
             await server.upload(token, settings.deviceId, id, jsonEncode(m), audio);
@@ -553,26 +591,8 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   }
 }
 
-/// Where the parts wait to be sent: files on a phone (they wait for a network, even across restarts), memory in the
-/// browser (sent right away; one not sent before the page closes is lost).
-abstract class _Parts {
-  Future<void> put(String who, String id, Uint8List wav, String meta);
-
-  /// The parts ready to send, oldest first.
-  Future<List<String>> ids(String who);
-
-  /// A part's description (JSON) and audio (WAV).
-  Future<(String, Uint8List)> get(String who, String id);
-
-  Future<void> drop(String who, String id);
-
-  Future<void> clear(String who);
-
-  /// At most [keptBytes] waiting: the oldest go.
-  Future<void> trim(String who);
-}
-
-class _FileParts implements _Parts {
+/// The parts as files on a phone (they wait for a network, even across restarts).
+class _FileParts implements RecordingParts {
   final Directory? dir;
 
   _FileParts(this.dir);
@@ -635,45 +655,14 @@ class _FileParts implements _Parts {
   }
 
   @override
-  Future<void> trim(String who) async {
+  Future<void> trim(String who, int bytes) async {
     final folder = await _folder(who);
     final all = await ids(who);
     final sizes = [for (final id in all) await File('${folder.path}/$id.wav').length().catchError((_) => 0)];
     var total = sizes.fold(0, (a, b) => a + b);
-    for (var i = 0; i < all.length && total > keptBytes; i++) {
+    for (var i = 0; i < all.length && total > bytes; i++) {
       await drop(who, all[i]);
       total -= sizes[i];
-    }
-  }
-}
-
-class _MemoryParts implements _Parts {
-  final _waiting = <String, Map<String, (String, Uint8List)>>{}; // who -> id -> part, in the order kept
-
-  @override
-  Future<void> put(String who, String id, Uint8List wav, String meta) async =>
-      (_waiting[who] ??= {})[id] = (meta, wav);
-
-  @override
-  Future<List<String>> ids(String who) async => [...?_waiting[who]?.keys];
-
-  @override
-  Future<(String, Uint8List)> get(String who, String id) async => _waiting[who]![id]!;
-
-  @override
-  Future<void> drop(String who, String id) async => _waiting[who]?.remove(id);
-
-  @override
-  Future<void> clear(String who) async => _waiting.remove(who);
-
-  @override
-  Future<void> trim(String who) async {
-    final parts = _waiting[who];
-    if (parts == null) return;
-    var total = parts.values.fold(0, (a, p) => a + p.$2.length);
-    for (final id in [...parts.keys]) {
-      if (total <= keptBytes ~/ 3) break; // a browser tab has less room than a phone's storage
-      total -= parts.remove(id)!.$2.length;
     }
   }
 }

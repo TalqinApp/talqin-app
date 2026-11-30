@@ -6,6 +6,7 @@
 // dataset only as they agree: said with each recording as it is when sent, and a change told for all they shared.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +18,7 @@ import 'package:talqin/data/api.dart';
 import 'package:talqin/data/recordings.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/recite/audio.dart';
-import 'package:talqin/recite/recitation.dart' show Tracking;
+import 'package:talqin/recite/recitation.dart' show RecitedAt, Tracking;
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 class FakeServer implements RecordingsServer {
@@ -135,6 +136,94 @@ void main() {
       expect((r.on, r.asks), (true, false));
       await recite([phrase(1, 5, 10, 14)], 8);
       expect(r.waiting, 1);
+    });
+
+    test('with no internet they wait (across restarts); back online (Wi-Fi or mobile data) they go', () async {
+      var connected = false; // a network now (Wi-Fi or mobile data)
+      r = Recordings(settings: settings, account: account, server: server, dir: dir, online: () async => connected);
+      await r.setSharing(true);
+      await recite([phrase(1, 5, 10, 14)], 8);
+      await r.send();
+      expect(server.got, isEmpty);
+      expect(r.waiting, 1);
+      // the app closed and opened again, still offline: still waiting, on the phone
+      r = Recordings(settings: settings, account: account, server: server, dir: dir, online: () async => connected);
+      await r.send();
+      expect(server.got, isEmpty);
+      connected = true; // a network again
+      await r.send();
+      expect((server.got.length, r.waiting), (1, 0));
+    });
+
+    test('weeks offline: what waits never passes the cap (the oldest go), keeping stays quick, all sent once online',
+        () async {
+      var connected = false; // a network now (Wi-Fi or mobile data)
+      const cap = 3 * 1024 * 1024; // 3 MB here (300 MB in the app, 100 MB in a browser)
+      r = Recordings(
+          settings: settings, account: account, server: server, dir: dir, online: () async => connected, maxBytes: cap);
+      await r.setSharing(true);
+      final folder = Directory('${dir.path}/${account.uid}');
+      int onDisk() => folder
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.wav'))
+          .fold(0, (n, f) => n + f.lengthSync());
+      final ids = <String>[];
+      var slowest = 0, most = 0;
+      for (var i = 0; i < 120; i++) {
+        // 120 recitations of 6 s (about 24 MB of audio: eight times the cap)
+        final watch = Stopwatch()..start();
+        ids.add((await recite([phrase(1, 5, 10, 14)], 6)).id);
+        await r.send(); // after each one, as the app does: no network, nothing goes
+        slowest = max(slowest, watch.elapsedMilliseconds);
+        most = max(most, onDisk());
+      }
+      expect(server.got, isEmpty);
+      // ignore: avoid_print
+      print('120 recitations offline: at most ${most ~/ 1024} KB waiting (cap ${cap ~/ 1024} KB), '
+          '${r.waiting} parts kept, the slowest keep $slowest ms');
+      expect(most, lessThanOrEqualTo(cap), reason: 'never more than the cap on the phone');
+      final waiting = r.waiting;
+      expect(waiting, inInclusiveRange(10, 20));
+      expect(folder.listSync().whereType<File>().where((f) => f.path.endsWith('.json')).length, waiting);
+      expect(slowest, lessThan(1000), reason: 'a recitation kept and checked quickly, even with the queue full');
+      // the restart of the app, still offline: the same waiting
+      r = Recordings(
+          settings: settings, account: account, server: server, dir: dir, online: () async => connected, maxBytes: cap);
+      await Future<void>.delayed(const Duration(milliseconds: 200)); // it counts what waits on the phone
+      await r.send();
+      expect((server.got.length, r.waiting), (0, waiting));
+      connected = true; // online again
+      await r.send();
+      // the newest ones, oldest first; the queue empty, nothing left on the phone
+      expect(server.got.map((g) => g.$1), [for (final id in ids.sublist(ids.length - waiting)) '$id-0']);
+      expect((r.waiting, onDisk()), (0, 0));
+    });
+
+    test('a damaged part (its audio gone) is dropped: it never holds up the others', () async {
+      await r.setSharing(true);
+      final s1 = await recite([phrase(1, 5, 10, 14)], 8);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      final s2 = await recite([phrase(1, 5, 15, 18)], 8);
+      File('${dir.path}/${account.uid}/${s1.id}-0.wav').deleteSync(); // the oldest: half gone
+      await r.send();
+      expect(server.got.map((g) => g.$1), ['${s2.id}-0']);
+      expect(r.waiting, 0);
+      expect(Directory('${dir.path}/${account.uid}').listSync(), isEmpty, reason: 'the damaged one gone too');
+    });
+
+    test('where it was recited goes with it: a lesson, a challenge (its game and level), finding an ayah', () async {
+      await r.setSharing(true);
+      final s = Session.of(DateTime.utc(2026, 11, 7, 9), 'follow', 'warsh', 8, [1, 2, 3]);
+      await r.keep(DateTime.utc(2026, 11, 7, 9), s, audioOf(8), [phrase(1, 5, 10, 14)], Tracking.device,
+          const RecitedAt('challenge', {'game': 'hidden', 'level': 'hard'}));
+      await recite([phrase(1, 5, 15, 18)], 8); // the Quran page (as said nothing)
+      await r.send();
+      final metas = [for (final g in server.got) g.$2];
+      expect(metas[0]['screen'], 'challenge');
+      expect(metas[0]['context'], {'game': 'hidden', 'level': 'hard'});
+      expect(metas[1]['screen'], 'quran');
+      expect(metas[1].containsKey('context'), isFalse);
     });
 
     test('a "no thanks" is asked again a day later, then three days after, then never; "don\'t ask me again" stops it',

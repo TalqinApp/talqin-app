@@ -189,7 +189,10 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     _pastAt = null;
     _r.clear();
     final shown = q.shown(index);
-    await _r.start(null, Mode.follow, near: (shown.$1, max(shown.$2, q.target.$2)), quietS: challengeQuietS);
+    await _r.start(null, Mode.follow,
+        near: (shown.$1, max(shown.$2, q.target.$2)),
+        quietS: challengeQuietS,
+        at: RecitedAt('challenge', {'game': _game.name, 'question': q.game.name})); // for its shared recording
     _redraw();
   }
 

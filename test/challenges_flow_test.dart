@@ -50,6 +50,7 @@ void main() {
       'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
     });
     final dir = Directory.systemTemp.createTempSync('talqin_challenges');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {
       if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
     }

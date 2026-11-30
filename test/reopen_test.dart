@@ -24,6 +24,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData(
         {'setupDone': true, 'reopenQuran': true, 'aiNoteHidden': true, 'launchSeen': true});
     final dir = Directory.systemTemp.createTempSync('talqin_reopen');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {
       if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
     }

@@ -116,8 +116,13 @@ class Recitation extends ChangeNotifier {
   double sentS = 0; // ...and seconds of audio sent to be judged
   bool _checkedTold = false;
   void Function(Session)? onSession; // a recitation ended: what was recited, for the reader's statistics
-  // ...and its audio with the phrases heard in it, for the reader's shared recordings (recordings.dart)
-  void Function(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking)? onRecorded;
+  // ...and its audio with the phrases heard in it, for the reader's shared recordings (recordings.dart), with where
+  // it was recited
+  void Function(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking,
+      RecitedAt where)? onRecorded;
+
+  /// Where this recitation is recited ([RecitedAt]), set as it starts: its shared recording says so.
+  RecitedAt where = RecitedAt.quran;
 
   Recording _rec = Recording();
   double _heardS = 0; // seconds of audio from the microphone in this recitation
@@ -523,11 +528,13 @@ class Recitation extends ChangeNotifier {
   /// those around it); [within]: a lesson's first and last word, the only ones the reciter is looked for in (the
   /// recitation is never taken elsewhere); [quietS]: seconds with none of the Quran heard before it stops by itself
   /// (the challenges: longer, the reader thinks).
-  Future<void> start(int? word, Mode m, {(int, int)? within, (int, int)? near, double quietS = QuietWatch.windowS}) async {
+  Future<void> start(int? word, Mode m,
+      {(int, int)? within, (int, int)? near, double quietS = QuietWatch.windowS, RecitedAt? at}) async {
     _watch.window = quietS;
     if (busy) return;
     error = null;
     mode = m;
+    where = at ?? (m == Mode.find ? RecitedAt.find : RecitedAt.quran);
     _within = within;
     this.near = word == null ? near : null;
     final check = m == Mode.memorize;
@@ -711,10 +718,11 @@ class Recitation extends ChangeNotifier {
   }
 
   /// What this recitation was, for the reader's statistics: the words heard (live, and in the placed phrases) and
-  /// the reciting time. Finding an ayah is not reciting.
+  /// the reciting time (finding an ayah is not reciting: not counted there); and its audio, for their shared
+  /// recordings (finding an ayah too), with where it was recited.
   void _keep() {
     final began = _began;
-    if (_kept || began == null || mode == Mode.find) return;
+    if (_kept || began == null) return;
     _kept = true;
     final placed = [for (final p in pieces) if (p.w0 != null && p.w1 != null) p]..sort((a, b) => a.t0.compareTo(b.t0));
     final words = {
@@ -726,8 +734,8 @@ class Recitation extends ChangeNotifier {
     if (words.isEmpty) return;
     final session =
         Session.of(began, mode.name, library.riwayah, recitingSeconds(placed), words, followed: tracking?.name);
-    onSession?.call(session);
-    onRecorded?.call(began, session, _rec, pieces, tracking);
+    if (mode != Mode.find) onSession?.call(session);
+    onRecorded?.call(began, session, _rec, pieces, tracking, where);
   }
 
   /// Seconds of reciting: the placed phrases, and the pauses between them up to 10 s (a longer one is a rest).
@@ -909,4 +917,15 @@ class Recitation extends ChangeNotifier {
     _notify?.cancel();
     super.dispose();
   }
+}
+
+/// Where a recitation was recited, for its shared recording (recordings.dart: the meta's `screen` and `context`): the
+/// Quran page, a lesson or a review (its step), a memorization challenge (its game and level), finding an ayah, the
+/// first-run demo.
+class RecitedAt {
+  final String screen; // quran, lesson, review, challenge, find, demo
+  final Map<String, Object?> context; // a little more: {step}, {game, level}
+  const RecitedAt(this.screen, [this.context = const {}]);
+
+  static const quran = RecitedAt('quran'), find = RecitedAt('find'), demo = RecitedAt('demo');
 }

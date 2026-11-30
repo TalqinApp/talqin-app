@@ -274,7 +274,10 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     // is taken for it): the reciter is never taken elsewhere
     final q = index.q;
     final start = q.ayah[p.first] == 1 ? index.startWord(q.sura[p.first], 1) ?? p.first : p.first;
-    await _r.start(from, Mode.follow, within: (min(start, p.first), p.last), quietS: challengeQuietS);
+    await _r.start(from, Mode.follow,
+        within: (min(start, p.first), p.last),
+        quietS: challengeQuietS,
+        at: RecitedAt('challenge', {'game': _game.name, 'level': widget.setup.level.name})); // its shared recording
     _redraw();
   }
 

@@ -32,6 +32,7 @@ void main() {
   test('the challenges judge readers\' own recitations right', () async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final dir = Directory.systemTemp.createTempSync('talqin_clips');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {
       if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
     }

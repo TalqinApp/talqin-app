@@ -21,6 +21,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final settings = await Settings.load();
     final dir = Directory.systemTemp.createTempSync('talqin_deafen');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
     r = Recitation(settings, Library(Api('http://localhost:9'), 'warsh', dir: dir), Ear());
   });
 

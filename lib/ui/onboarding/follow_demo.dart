@@ -66,7 +66,7 @@ class FollowDemoState extends State<FollowDemo> {
       _reach = null;
       _done = false;
     });
-    await r.start(start, Mode.follow, within: (start, to));
+    await r.start(start, Mode.follow, within: (start, to), at: RecitedAt.demo); // the first-run demo
   }
 
   @override
