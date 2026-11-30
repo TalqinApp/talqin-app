@@ -2457,9 +2457,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareAskAgainTitle => 'هل تساعدنا في تحسين تلقين؟';
 
   @override
-  String get shareAskLater => 'ليس الآن';
-
-  @override
   String get shareAskOk => 'حسنًا، أوافق';
 
   @override

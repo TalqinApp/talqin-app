@@ -292,6 +292,7 @@ void main() {
     }
     expect((s.recordings.on, s.recordings.asks), (false, true));
     await take('00c1_share_ask');
+    expect(find.text(arT.shareAskNo), findsNothing, reason: 'one button, OK; no thanks is its X');
     await tester.ensureVisible(askOk);
     await tester.tap(askOk);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the choice kept
@@ -306,50 +307,37 @@ void main() {
     }
     expect(find.byType(BottomSheet), findsNothing);
     await take('00c_home'); // following only
-    // had they said no thanks, two days later: reminded (not now, or don't ask me again); don't ask me again: never
+    // had they said no thanks, two days later: reminded (its title says so), the same one button and X
     s.settings.setShareNoOf('guest', 1, DateTime.now().subtract(const Duration(days: 2)).millisecondsSinceEpoch);
     s.settings.setShareOf('guest', false);
     ShareAsk.debugAskAgain();
     router.go('/settings');
     await tester.pump(const Duration(milliseconds: 500));
     router.go('/');
-    final askLater = find.text(arT.shareAskLater);
-    for (var i = 0; i < 30 && askLater.evaluate().isEmpty; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    expect(s.recordings.reminding, isTrue);
-    await take('00c3_share_remind');
-    // a tap beside it, a drag down, the phone's back: it stays (closed only by its buttons or its X)
-    await tester.tapAt(const Offset(30, 30));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.binding.handlePopRoute();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(BottomSheet), findsOneWidget, reason: 'closed by chance');
-    // its X: closed with no answer (asked again another time)
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(Icons.close_rounded)));
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    expect((find.byType(BottomSheet).evaluate().isEmpty, s.recordings.asks), (true, true));
-    ShareAsk.debugAskAgain();
-    router.go('/settings');
-    await tester.pump(const Duration(milliseconds: 500));
-    router.go('/');
-    for (var i = 0; i < 30 && askLater.evaluate().isEmpty; i++) {
+    final again = find.text(arT.shareAskAgainTitle);
+    for (var i = 0; i < 30 && again.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200)); // slid in
     }
-    final noMore = find.text(arT.shareNoMore);
-    await tester.ensureVisible(noMore);
-    await tester.tap(noMore);
+    expect(s.recordings.reminding, isTrue);
+    expect(find.text(arT.shareAskNo), findsNothing, reason: 'no "no" button: its X');
+    await take('00c3_share_remind');
+    // a tap beside it, a drag down, the phone's back: it stays (closed only by OK or its X)
+    await tester.tapAt(const Offset(30, 30));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(BottomSheet), findsOneWidget, reason: 'closed by chance');
+    // its X: no thanks (the second one: asked once more, three days later, then never)
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(Icons.close_rounded)));
     for (var i = 0; i < 20 && find.byType(BottomSheet).evaluate().isNotEmpty || i < 8; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // what waited here, deleted
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump(const Duration(milliseconds: 200));
     }
-    expect((s.recordings.asks, s.settings.shareOffOf('guest'), find.byType(BottomSheet).evaluate().isEmpty),
-        (false, true, true));
+    expect((find.byType(BottomSheet).evaluate().isEmpty, s.recordings.asks, s.settings.shareNoOf('guest'),
+        s.settings.shareOffOf('guest'), s.recordings.on), (true, false, 2, false, false));
     await tester.runAsync(() => s.recordings.setSharing(true)); // back as it was: sharing, for the steps below
 
     final index = s.library.index!;

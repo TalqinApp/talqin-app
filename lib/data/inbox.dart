@@ -1,6 +1,7 @@
 // The reader's notifications inside the app (the bell at the bottom of the dashboard): a badge earned, a level
 // reached, a newer version, their plan ending soon. Kept on this phone; each told once (a hidden one is not told
-// again); new until the notifications page is opened.
+// again); new until the notifications page is opened (the bell's number), and standing out there until it is opened
+// itself (a tap).
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -15,25 +16,34 @@ class Notice {
   final String value; // the badge's id, the level, the version, or the plan and its last day (pro|2027-01-31)
   final String? uid; // the account it is for (null: this phone)
   final int at; // when it came (ms)
-  final bool read;
+  final bool read; // seen on the notifications page (the bell's number no longer counts it)
+  final bool opened; // tapped there: no longer standing out
   final String? link; // a newer version's store page
-  const Notice(this.kind, this.value, {this.uid, required this.at, this.read = false, this.link});
+  const Notice(this.kind, this.value,
+      {this.uid, required this.at, this.read = false, this.opened = false, this.link});
 
   /// What it tells (one notice for each): badge:first_lesson, level:5, update:1.4.0, planEnds:pro|2027-01-31.
   String get id => '${kind.name}:$value';
   String get _key => '${uid ?? ''}/$id';
 
-  Notice get asRead => Notice(kind, value, uid: uid, at: at, read: true, link: link);
+  Notice get asRead => Notice(kind, value, uid: uid, at: at, read: true, opened: opened, link: link);
+  Notice get asOpened => Notice(kind, value, uid: uid, at: at, read: true, opened: true, link: link);
 
   Map<String, dynamic> toJson() =>
-      {'k': kind.name, 'v': value, 'u': ?uid, 'at': at, if (read) 'read': true, 'l': ?link};
+      {'k': kind.name, 'v': value, 'u': ?uid, 'at': at, if (read) 'read': true, 'o': opened, 'l': ?link};
 
   static Notice? of(Object? j) {
     if (j is! Map || j['v'] is! String || j['at'] is! int) return null;
     final kind = NoticeKind.values.where((k) => k.name == j['k']).firstOrNull;
     if (kind == null) return null;
+    final read = j['read'] == true;
     return Notice(kind, j['v'] as String,
-        uid: j['u'] as String?, at: j['at'] as int, read: j['read'] == true, link: j['l'] as String?);
+        uid: j['u'] as String?,
+        at: j['at'] as int,
+        read: read,
+        // kept before "opened" was (1.4.0+3025): one seen then stood out no more
+        opened: j['o'] == true || (read && !j.containsKey('o')),
+        link: j['l'] as String?);
   }
 }
 
@@ -130,6 +140,14 @@ class Inbox extends ChangeNotifier {
   void markRead() {
     if (unread == 0) return;
     _all = [for (final n in _all) n.uid == null || n.uid == _uid ? n.asRead : n];
+    _save();
+  }
+
+  /// A notice tapped (opened): it no longer stands out.
+  void open(Notice n) {
+    final i = _all.indexWhere((m) => m._key == n._key);
+    if (i < 0 || _all[i].opened) return;
+    _all[i] = _all[i].asOpened;
     _save();
   }
 

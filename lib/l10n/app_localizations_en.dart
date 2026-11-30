@@ -2424,9 +2424,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareAskAgainTitle => 'Will you help us improve Talqin?';
 
   @override
-  String get shareAskLater => 'Not now';
-
-  @override
   String get shareAskOk => 'OK, I agree';
 
   @override

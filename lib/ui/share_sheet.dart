@@ -222,7 +222,7 @@ class _ShareAskState extends State<ShareAsk> with WidgetsBindingObserver {
     // closed only by its own buttons or its X (not a tap beside it, a drag down, or the phone's back): never by chance
     await showSheet<void>(context,
         mustAnswer: true,
-        builder: (_) => PopScope(canPop: false, child: _AskSheet(reminder: r.reminding, last: r.lastReminder)));
+        builder: (_) => PopScope(canPop: false, child: _AskSheet(reminder: r.reminding)));
   }
 
   @override
@@ -240,8 +240,8 @@ class _ShareAskState extends State<ShareAsk> with WidgetsBindingObserver {
 /// What is sent, where and why, what is not done with it, and how to stop; OK (big) or no thanks. A [reminder] (not
 /// the [last]): not now, or don't ask me again. After OK: thanks, and what they may say about themselves (optional).
 class _AskSheet extends StatefulWidget {
-  final bool reminder, last;
-  const _AskSheet({required this.reminder, required this.last});
+  final bool reminder; // they said no thanks before: its title says so
+  const _AskSheet({required this.reminder});
 
   @override
   State<_AskSheet> createState() => _AskSheetState();
@@ -255,10 +255,9 @@ class _AskSheetState extends State<_AskSheet> {
     if (mounted) setState(() => _agreed = true);
   }
 
-  /// No thanks (or not now): reminded later; [never]: don't ask me again (as off in the settings).
-  Future<void> _decline({bool never = false}) async {
-    final r = context.talqin.recordings;
-    never ? await r.setSharing(false) : await r.notNow();
+  /// No thanks (its X): reminded later, twice at most (then never; the settings still turn it on or off).
+  Future<void> _decline() async {
+    await context.talqin.recordings.notNow();
     if (mounted) Navigator.pop(context);
   }
 
@@ -302,32 +301,8 @@ class _AskSheetState extends State<_AskSheet> {
                 ]),
               ),
             const SizedBox(height: 22),
+            // one button: OK (a tap is the only yes); no thanks is the X above
             SizedBox(height: 52, child: FilledButton(onPressed: _agree, child: Text(t.shareAskOk))),
-            const SizedBox(height: 4),
-            // the first question, or the last reminder: no thanks; a reminder before it: not now, or never again
-            if (!widget.reminder || widget.last)
-              TextButton(
-                onPressed: _decline,
-                style: TextButton.styleFrom(foregroundColor: c.soft),
-                child: Text(t.shareAskNo),
-              )
-            else
-              Row(children: [
-                Expanded(
-                  child: TextButton(
-                    onPressed: _decline,
-                    style: TextButton.styleFrom(foregroundColor: c.soft),
-                    child: Text(t.shareAskLater),
-                  ),
-                ),
-                Expanded(
-                  child: TextButton(
-                    onPressed: () => _decline(never: true),
-                    style: TextButton.styleFrom(foregroundColor: c.soft),
-                    child: Text(t.shareNoMore, textAlign: TextAlign.center),
-                  ),
-                ),
-              ]),
           ] else ...[
             Text(t.shareAskAbout, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
             const SizedBox(height: 6),
@@ -338,16 +313,17 @@ class _AskSheetState extends State<_AskSheet> {
         ]),
       ),
     );
-    // its X at the line's end (left in Arabic, right in English): closed with no answer (asked again another time)
+    // its X at the line's end (left in Arabic, right in English): no thanks (reminded later); once they agreed, it only
+    // closes. Fainter than the text, yet plain to see (Google Play: the choice clear, no one led into a yes)
     return Stack(children: [
       sheet,
       PositionedDirectional(
         top: -14,
         end: 6,
         child: IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.close_rounded, color: c.soft),
+          tooltip: _agreed ? MaterialLocalizations.of(context).closeButtonTooltip : t.shareAskNo,
+          onPressed: _agreed ? () => Navigator.pop(context) : _decline,
+          icon: Icon(Icons.close_rounded, color: c.soft.withValues(alpha: 0.6)),
         ),
       ),
     ]);

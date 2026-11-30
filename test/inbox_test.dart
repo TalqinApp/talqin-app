@@ -93,6 +93,24 @@ void main() {
     expect(ids(), contains('planEnds:pro|2026-12-03'));
   });
 
+  test('seen on the page: the bell\'s number goes; each stands out until it is opened (kept so)', () {
+    inbox.achievements('a', {}, 3, settled: true, now: day1);
+    inbox.achievements('a', {'ch:first': ms(day1), 'streak_7': ms(day1)}, 4, settled: true, now: day1);
+    expect((inbox.unread, inbox.notices.where((n) => n.opened).length), (3, 0));
+    inbox.markRead(); // the page seen
+    expect((inbox.unread, inbox.notices.where((n) => n.opened).length), (0, 0), reason: 'still standing out');
+    final badge = inbox.notices.firstWhere((n) => n.id == 'badge:ch:first');
+    inbox.open(badge); // tapped
+    expect([for (final n in inbox.notices) if (n.opened) n.id], ['badge:ch:first']);
+    final again = Inbox(settings)..uid = 'a';
+    expect([for (final n in again.notices) if (n.opened) n.id], ['badge:ch:first'], reason: 'kept on the phone');
+    // kept by an older version (no "opened" then): one seen stands out no more, one not seen yet still does
+    settings.inbox = '{"notices": [{"k": "badge", "v": "streak_7", "u": "a", "at": 1, "read": true}, '
+        '{"k": "level", "v": "4", "u": "a", "at": 2}]}';
+    final old = Inbox(settings)..uid = 'a';
+    expect([for (final n in old.notices) (n.id, n.read, n.opened)], [('level:4', false, false), ('badge:streak_7', true, true)]);
+  });
+
   test('kept on the phone: read again as left', () {
     inbox.achievements('a', {}, 3, settled: true, now: day1);
     inbox.achievements('a', {'ch:first': ms(day1)}, 4, settled: true, now: day1);

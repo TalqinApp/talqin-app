@@ -1,6 +1,7 @@
 // The notifications (inbox.dart), from the bell at the bottom of the dashboard: a badge earned or a level reached (a
 // tap: the achievements), a newer version (its store), the reader's plan ending soon (the plans). The new ones stand
-// out this time; once seen, the bell's number goes. Each can be hidden (a swipe or its ×), or all of them, with undo.
+// out until each is opened (a tap); once the page is seen, the bell's number goes. Each can be hidden (a swipe or its ×), or
+// all of them, with undo.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -24,13 +25,9 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  final _fresh = <String>{}; // new when seen here (as the page opened, or coming while it is open): they stand out
-
-  /// The new ones seen: they stand out here, and the bell's number goes.
+  /// The new ones seen: the bell's number goes (each stands out here until it is opened).
   void _seen(Inbox inbox, List<Notice> ns) {
-    final unseen = [for (final n in ns) if (!n.read) n.id];
-    if (unseen.isEmpty) return;
-    _fresh.addAll(unseen);
+    if (ns.every((n) => n.read)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => inbox.markRead());
   }
 
@@ -85,7 +82,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       },
                       child: _Item(
                         notice: n,
-                        fresh: _fresh.contains(n.id),
+                        fresh: !n.opened,
                         onHide: () {
                           inbox.hide(n);
                           _hidden(t.noticeHidden, [n]);
@@ -104,12 +101,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
 class _Item extends StatelessWidget {
   final Notice notice;
-  final bool fresh; // new when the page opened
+  final bool fresh; // not opened yet: it stands out
   final VoidCallback onHide;
   const _Item({required this.notice, required this.fresh, required this.onHide});
 
   void _open(BuildContext context) {
     final s = context.talqin;
+    s.inbox.open(notice); // opened: back here, it no longer stands out
     switch (notice.kind) {
       case NoticeKind.badge || NoticeKind.level:
         context.push('/achievements');

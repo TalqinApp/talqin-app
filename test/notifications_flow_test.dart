@@ -153,6 +153,11 @@ void main() {
     await settle(tester);
     expect(find.byType(AchievementsScreen), findsOneWidget);
     expect(find.text(t.levelN(2)).evaluate().isNotEmpty || find.text('2').evaluate().isNotEmpty, isTrue);
+    // back: the badge's notice opened (no longer standing out), the level's still new
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await settle(tester);
+    expect([for (final n in s.inbox.notices) (n.id, n.opened)],
+        unorderedEquals([('badge:ch:first', true), ('level:2', false)]));
     await go(tester, '/');
     expect(find.byType(Badge), findsOneWidget);
     expect(bellCount('2'), findsNothing, reason: 'none new now');
