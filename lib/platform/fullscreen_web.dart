@@ -1,9 +1,21 @@
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
 
 JSFunction? _onChange;
+
+/// This browser can show a page in full screen (a computer's, an iPad's; not an iPhone's, which has it for videos only:
+/// its document has no fullscreenEnabled at all).
+bool get canFullscreen {
+  try {
+    final v = (web.document as JSObject).getProperty<JSAny?>('fullscreenEnabled'.toJS);
+    return v != null && v.isA<JSBoolean>() && (v as JSBoolean).toDart;
+  } on Object {
+    return false;
+  }
+}
 
 void enterFullscreen(void Function() onLeft) {
   leaveFullscreen();

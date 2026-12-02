@@ -2,4 +2,7 @@
 // navigation bars always stay, so they are never left hidden on the pages after.
 void enterFullscreen(void Function() onLeft) {}
 
+/// A browser's own full screen: none on a phone (the app turns the screen instead).
+bool get canFullscreen => false;
+
 void leaveFullscreen() {}

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../data/mushafs.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
+import '../platform/fullscreen.dart' show canFullscreen;
 import 'rotation.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -125,9 +126,10 @@ class _ReadingMode extends StatelessWidget {
           ])
         else
           for (final (i, p) in parts.indexed) ...[if (i > 0) const SizedBox(height: 16), p],
-        // a phone: a button that turns the screen; a browser (it turns with the device itself): full screen, the page
-        // alone (the tap is the browser's leave for it: done at once, in that tap)
-        if (!kIsWeb) ...[
+        // a phone, or a browser with no full screen (an iPhone's: the app turns itself, the reader turns the phone): a
+        // button that turns the screen; a browser that has it (a computer's): full screen, the page alone (the tap is
+        // the browser's leave for it: done at once, in that tap)
+        if (!kIsWeb || !canFullscreen) ...[
           SizedBox(height: landscape ? 12 : 16),
           OutlinedButton.icon(
             onPressed: () => then(() => turnScreen(context)),

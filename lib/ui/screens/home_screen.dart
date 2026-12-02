@@ -14,7 +14,6 @@ import '../bookmarks_sheet.dart';
 import '../plan_ui.dart';
 import '../widgets/contact_button.dart';
 import '../share_sheet.dart';
-import '../update_sheet.dart';
 import '../theme.dart';
 import '../challenge_ui.dart' show ChallengesCard;
 import '../widgets/common.dart';
@@ -31,26 +30,24 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    // over the dashboard: the question about sharing recitations (once), the launch's gift (once), then a newer
-    // version if there is one
+    // over the dashboard: the question about sharing recitations (once), then the launch's gift (once); a newer version
+    // covers every screen (app.dart)
     return ShareAsk(
       child: GiftOnce(
-        child: UpdateAsk(
-          child: Backdrop(
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              floatingActionButton: const _Floating(), // contact us and the launch's gift, floating
-              bottomNavigationBar: const _BottomBar(),
-              body: SafeArea(
-                bottom: false,
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([s.library, s.settings]),
-                  builder: (context, _) => switch (s.library.state) {
-                    LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
-                    LibraryState.failed => const SetupFailed(),
-                    LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
-                  },
-                ),
+        child: Backdrop(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            floatingActionButton: const _Floating(), // contact us and the launch's gift, floating
+            bottomNavigationBar: const _BottomBar(),
+            body: SafeArea(
+              bottom: false,
+              child: ListenableBuilder(
+                listenable: Listenable.merge([s.library, s.settings]),
+                builder: (context, _) => switch (s.library.state) {
+                  LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
+                  LibraryState.failed => const SetupFailed(),
+                  LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
+                },
               ),
             ),
           ),
@@ -77,6 +74,7 @@ class _Home extends StatelessWidget {
     Widget pad(Widget w) => Padding(padding: const EdgeInsets.symmetric(horizontal: _side), child: w);
     // more below: a fade and a round arrow that scrolls on (as on the plans' list)
     return MoreBelow(
+      end: 84,
       builder: (scroll) => ListView(
         controller: scroll,
         padding: const EdgeInsets.fromLTRB(0, 14, 0, 84), // room for contact us (the bar keeps clear of the phone's)
@@ -309,37 +307,37 @@ class _ContinueCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           // that page, from its top (or the surah's title): the reader is found as they recite
           onTap: () => context.go(quranAddress(word: from)),
-          // small: what and where on top, the surah and "continue" beside it, its first words under
+          // what and where on top, the surah and "continue" beside it, its first words under
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 11, 16, 8),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded, color: white.withValues(alpha: 0.85), size: 14),
+                Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded, color: white.withValues(alpha: 0.85), size: 15),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(first ? t.startFatiha : t.continueTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 12, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w700)),
                 ),
                 Text('${t.pageN(page)} · ${t.juzN(index.juzOf(opens))}',
-                    style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 11.5)),
+                    style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
               ]),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Row(children: [
                 Expanded(
                   child: Text(t.surahName(context.surahName(sura)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: white, fontSize: 17.5, fontWeight: FontWeight.w700, height: 1.3)),
+                      style: const TextStyle(color: white, fontSize: 20, fontWeight: FontWeight.w700, height: 1.3)),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(99)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 12.5)),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, color: c.primary, size: 15),
+                    Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 14.5)),
+                    const SizedBox(width: 5),
+                    Icon(Icons.arrow_forward_rounded, color: c.primary, size: 17),
                   ]),
                 ),
               ]),
@@ -351,7 +349,7 @@ class _ContinueCard extends StatelessWidget {
                   child: Text(words.join(' '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontFamily: quranFont, fontSize: 16.5, color: white.withValues(alpha: 0.95), height: 1.8)),
+                      style: TextStyle(fontFamily: quranFont, fontSize: 19, color: white.withValues(alpha: 0.95), height: 1.8)),
                 ),
               ),
             ]),

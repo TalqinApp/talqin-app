@@ -575,12 +575,16 @@ class MoreBelow extends StatefulWidget {
   final Widget Function(ScrollController scroll) builder;
   final ScrollController? controller; // the list's own (a sheet dragged up): else one made here
   final bool inSheet; // on a sheet's colour (the fade into it), not the page's
-  const MoreBelow({super.key, required this.builder, this.controller, this.inSheet = false});
+  // the room left empty at the list's end (its padding): not "more below" (a tall screen shows all but that); null:
+  // the usual, 20 and the phone's own bar
+  final double? end;
+  const MoreBelow({super.key, required this.builder, this.controller, this.inSheet = false, this.end});
 
   /// In place of a ListView of [children] (with its [controller], if it has one).
   MoreBelow.list(
       {super.key, this.controller, EdgeInsetsGeometry? padding, required List<Widget> children, this.inSheet = false})
-      : builder = ((scroll) => ListView(controller: scroll, padding: padding, children: children));
+      : builder = ((scroll) => ListView(controller: scroll, padding: padding, children: children)),
+        end = padding?.resolve(TextDirection.ltr).bottom ?? 0;
 
   @override
   State<MoreBelow> createState() => _MoreBelowState();
@@ -605,7 +609,9 @@ class _MoreBelowState extends State<MoreBelow> {
   void _check() {
     // not laid out yet (a page built under another one): asked again when it scrolls
     if (!mounted || !_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
-    final more = _scroll.position.extentAfter > 24;
+    // only the list's empty end below: nothing more to see
+    final end = widget.end ?? 20 + MediaQuery.paddingOf(context).bottom;
+    final more = _scroll.position.extentAfter > end + 24;
     if (more == _more) return;
     // told during a layout (the list's height changed while scrolled): shown once the frame is done
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {

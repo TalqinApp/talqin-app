@@ -12,7 +12,9 @@ import 'data/library.dart';
 import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
+import 'ui/update_sheet.dart';
 import 'ui/device_ask.dart';
+import 'ui/rotation.dart' show AppTurned, turnedInBrowser;
 import 'ui/screens/about_screen.dart';
 import 'ui/screens/reciter_download_screen.dart';
 import 'ui/screens/achievements_screen.dart';
@@ -307,36 +309,51 @@ class _TalqinAppState extends State<TalqinApp> {
           builder: (context, child) {
             // a browser on an Android phone: the app on Google Play instead (the web app is for computers)
             if (kIsWeb && defaultTargetPlatform == TargetPlatform.android) return const GetTheApp();
-            final media = MediaQuery.of(context);
-            // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle;
-            // a phone on its side (a short screen) keeps its whole width, for the Mushaf's pages
-            final short = media.size.height < 500;
-            final width = media.size.width > maxAppWidth && !short ? maxAppWidth : media.size.width;
-            final app = MediaQuery(
-              // the reader's text size, within what the screens can hold
-              data: media.copyWith(
-                  size: Size(width, media.size.height),
-                  textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
-              child: Stack(children: [
-                child!,
-                // another device holds the account's place (go on here?), or took it (signed out here): over any screen
-                DeviceAsk(place: s.place),
-                if (!_loaderGone)
-                  ListenableBuilder(
-                    listenable: s.library,
-                    builder: (context, _) => BasmalaLoader(
-                      done: s.library.state != LibraryState.loading,
-                      onGone: () => setState(() => _loaderGone = true),
-                    ),
-                  ),
-              ]),
+            // an iPhone's browser, its button pressed: the app turned sideways by itself (rotation.dart)
+            return ValueListenableBuilder<bool>(
+              valueListenable: turnedInBrowser,
+              builder: (context, turned, _) => AppTurned(on: turned, builder: (media) => _framed(media, child!)),
             );
-            if (width == media.size.width) return app;
-            return _Wide(width: width, child: app);
           },
         ),
       ),
     );
+  }
+
+  /// The app as the screen holds it: the reader's text size, a wide screen's reading width, what covers every page.
+  Widget _framed(MediaQueryData media, Widget child) {
+    final s = widget.services;
+    // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle;
+    // a phone on its side (a short screen) keeps its whole width, for the Mushaf's pages
+    final short = media.size.height < 500;
+    final width = media.size.width > maxAppWidth && !short ? maxAppWidth : media.size.width;
+    final app = MediaQuery(
+      // the reader's text size, within what the screens can hold
+      data: media.copyWith(
+          size: Size(width, media.size.height),
+          textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
+      child: Stack(children: [
+        child,
+        // another device holds the account's place (go on here?), or took it (signed out here): over any screen
+        DeviceAsk(place: s.place),
+        // a newer version announced: over everything, nothing else usable until the app is updated
+        ValueListenableBuilder(
+          valueListenable: s.update,
+          builder: (context, r, _) =>
+              r == null ? const SizedBox.shrink() : Positioned.fill(child: UpdateWall(release: r)),
+        ),
+        if (!_loaderGone)
+          ListenableBuilder(
+            listenable: s.library,
+            builder: (context, _) => BasmalaLoader(
+              done: s.library.state != LibraryState.loading,
+              onGone: () => setState(() => _loaderGone = true),
+            ),
+          ),
+      ]),
+    );
+    if (width == media.size.width) return app;
+    return _Wide(width: width, child: app);
   }
 }
 

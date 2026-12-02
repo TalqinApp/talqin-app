@@ -1449,7 +1449,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateNow => 'Update';
 
   @override
-  String get updateLater => 'Later';
+  String get updateRequired =>
+      'This version of Talqin no longer works. Update the app to go on using it.';
 
   @override
   String get countryLabel => 'Country';

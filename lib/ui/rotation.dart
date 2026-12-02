@@ -1,6 +1,8 @@
 // Turning the screen on the Quran's pages (the Quran page, a lesson): a button turns it sideways or back, whatever the
 // phone's own setting, while that page is shown. Under another page, and once it is left, the phone decides again (a
-// phone that turns by itself turns them too).
+// phone that turns by itself turns them too). In a browser that can neither hold the screen sideways nor show the page
+// full screen (an iPhone's), the app turns itself a quarter instead ([AppTurned]), the reader turning the phone.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -9,9 +11,16 @@ import 'widgets/screen_on.dart' show screenRoutes;
 _TurnsHereState? _shown; // the page shown now where the button turns the screen
 bool? _applied; // the way the screen is held to: sideways, upright, or null (as the phone is held)
 
+/// In a browser: the app turned sideways by its button (app.dart's [AppTurned]).
+final turnedInBrowser = ValueNotifier<bool>(false);
+
 void _hold(bool? sideways) {
   if (sideways == _applied) return;
   _applied = sideways;
+  if (kIsWeb) {
+    turnedInBrowser.value = sideways == true;
+    return;
+  }
   SystemChrome.setPreferredOrientations(switch (sideways) {
     true => const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight],
     false => const [DeviceOrientation.portraitUp],
@@ -81,4 +90,24 @@ class _TurnsHereState extends State<TurnsHere> with RouteAware {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// The app turned a quarter (clockwise: as when the phone is turned to its left) while [on] and the window is upright:
+/// laid out as on a screen on its side ([builder], given that screen), the edges kept clear turned with it. A window
+/// already on its side (the phone turned with its own turning on) is left as it is.
+class AppTurned extends StatelessWidget {
+  final bool on;
+  final Widget Function(MediaQueryData media) builder;
+  const AppTurned({super.key, required this.on, required this.builder});
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context);
+    if (!on || m.size.height <= m.size.width) return builder(m);
+    // turned clockwise: the screen's top edge is the app's left one, its bottom the app's right
+    EdgeInsets turn(EdgeInsets p) => EdgeInsets.fromLTRB(p.top, p.left, p.bottom, p.right);
+    final turned = m.copyWith(
+        size: m.size.flipped, padding: turn(m.padding), viewPadding: turn(m.viewPadding), viewInsets: EdgeInsets.zero);
+    return RotatedBox(quarterTurns: 1, child: MediaQuery(data: turned, child: builder(turned)));
+  }
 }

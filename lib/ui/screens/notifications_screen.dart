@@ -13,7 +13,6 @@ import '../badges.dart';
 import '../links.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
-import '../update_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart' show longDay;
 
@@ -112,12 +111,8 @@ class _Item extends StatelessWidget {
       case NoticeKind.badge || NoticeKind.level:
         context.push('/achievements');
       case NoticeKind.update:
-        final r = s.update.value;
-        if (r != null && r.version == notice.value) {
-          showUpdate(context, r);
-        } else if (notice.link != null) {
-          openLink(context, notice.link!);
-        }
+        // its store (while that version is not this one, the update covers the app anyway)
+        if (notice.link != null) openLink(context, notice.link!);
       case NoticeKind.planEnds:
         context.push('/plan');
     }

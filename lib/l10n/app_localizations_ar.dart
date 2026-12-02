@@ -1484,7 +1484,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateNow => 'حدّث الآن';
 
   @override
-  String get updateLater => 'لاحقًا';
+  String get updateRequired =>
+      'هذا الإصدار من تلقين لم يعد يعمل. حدّث التطبيق لتتابع استعماله.';
 
   @override
   String get countryLabel => 'البلد';

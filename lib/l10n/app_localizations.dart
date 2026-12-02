@@ -2408,11 +2408,11 @@ abstract class AppLocalizations {
   /// **'حدّث الآن'**
   String get updateNow;
 
-  /// No description provided for @updateLater.
+  /// No description provided for @updateRequired.
   ///
   /// In ar, this message translates to:
-  /// **'لاحقًا'**
-  String get updateLater;
+  /// **'هذا الإصدار من تلقين لم يعد يعمل. حدّث التطبيق لتتابع استعماله.'**
+  String get updateRequired;
 
   /// No description provided for @countryLabel.
   ///

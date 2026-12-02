@@ -30,6 +30,7 @@ import 'package:talqin/data/updates.dart';
 import 'package:talqin/data/reciters.dart';
 import 'package:talqin/data/wird.dart';
 import 'package:talqin/data/challenges.dart';
+import 'package:talqin/ui/update_sheet.dart' show UpdateWall;
 import 'package:talqin/ui/challenge_ui.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
@@ -627,16 +628,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
       if (s.update.value == null) {
-        // a newer version announced (once each time the app opens): told over the dashboard
+        // a newer version announced: it covers the app (nothing else usable until it is updated)
         s.update.value = const Release('9.0.0', {'ar': 'أضفنا الإشارات المرجعية وملء الشاشة، وأصلحنا أخطاء.', 'en': 'Bookmarks and full screen, and fixes.'}, {
           'ar': ['الإشارات المرجعية للآيات والصفحات', 'وضع ملء الشاشة', 'تحسينات في المتابعة'],
           'en': ['Bookmarks for ayahs and pages', 'Full screen', 'Better following'],
         }, 'https://play.google.com/store/apps/details?id=app.talqin.mobile');
         await tester.pump(const Duration(milliseconds: 500));
         await take('01i_update_$tag');
-        expect(find.byType(AlertDialog), findsOneWidget);
-        Navigator.of(tester.element(find.byType(AlertDialog))).pop();
+        expect(find.byType(UpdateWall), findsOneWidget);
+        expect(find.text(tOf(lang).updateRequired), findsOneWidget, reason: 'no "later": it must be updated');
+        // the phone's back: still there
+        await tester.binding.handlePopRoute();
         await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(UpdateWall), findsOneWidget);
+        s.update.value = null; // updated (the next start finds nothing newer)
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(UpdateWall), findsNothing);
       }
       // the bookmarks from the dashboard's row, swiped to them: to open one (no page on the screen to mark here)
       await tester.drag(find.text(tOf(lang).modeFindTitle), Offset(lang == 'ar' ? 160 : -160, 0));

@@ -20,6 +20,7 @@ import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
+import 'package:talqin/ui/update_sheet.dart' show UpdateWall;
 import 'package:talqin/ui/challenge_ui.dart' show ChallengesCard;
 import 'package:talqin/ui/plan_ui.dart' show LockedCard, MistakesCard;
 import 'package:talqin/ui/screens/achievements_screen.dart';
@@ -190,13 +191,12 @@ void main() {
     s.subscription.apply({...basic, 'ends': DateTime.now().add(const Duration(days: 2)).toUtc().toIso8601String()});
     await settle(tester);
     expect([for (final n in s.inbox.notices) n.kind], unorderedEquals([NoticeKind.update, NoticeKind.planEnds]));
+    // the newer version covers the app until it is updated
+    expect(find.byType(UpdateWall), findsOneWidget);
+    s.update.value = null; // updated
+    await settle(tester);
     expect(find.text(t.noticeUpdate('99.0.0')), findsOneWidget);
     expect(find.text(t.noticePlanEnds), findsOneWidget);
-    await tester.tap(find.text(t.noticeUpdate('99.0.0')));
-    await settle(tester);
-    expect(find.byType(AlertDialog), findsOneWidget);
-    Navigator.of(tester.element(find.byType(AlertDialog))).pop();
-    await settle(tester);
     await tester.tap(find.text(t.noticePlanEnds));
     await settle(tester);
     expect(find.byType(SubscriptionScreen), findsOneWidget);

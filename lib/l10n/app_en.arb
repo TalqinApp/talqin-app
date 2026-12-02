@@ -392,7 +392,7 @@
   "updateTitle": "A new version of Talqin",
   "updateWhatsNew": "What's new",
   "updateNow": "Update",
-  "updateLater": "Later",
+  "updateRequired": "This version of Talqin no longer works. Update the app to go on using it.",
   "countryLabel": "Country",
   "countrySearch": "Search for a country",
   "ayahBefore": "Previous ayah",
