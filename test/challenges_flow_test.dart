@@ -1,8 +1,8 @@
 // تحدّيات الحفظ in odd situations, the whole app running (its routes, sheets, screens, recitation): locked and
 // unlocked, nothing memorized yet, a passage left and come back to (the app in the background, silence, a pause),
 // the plan lost or the reader signed out mid-game, a juz turning its pages, the phone on its side, a round with
-// hints, answers shown, gone past, moving on by itself and left while it would, today's challenge (once a day, the
-// streak), the tap quiz, a flash, a range too small, and a weak spot practised away. The recitation is played as the
+// hints, answers shown, gone past, moving on by itself and left while it would, the tap quiz, a flash, a range too
+// small, and a weak spot practised away. The recitation is played as the
 // screen tests do (no microphone: its messages taken as the phone's own).
 //   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/challenges_flow_test.dart
 import 'dart:io';
@@ -125,35 +125,57 @@ void main() {
       s.subscription.apply(basic);
       await go(tester, '/challenges');
       expect(find.byType(LockedPage), findsNothing);
-      expect(find.text(t.chDaily), findsOneWidget);
+      expect(find.text(t.chHidden), findsOneWidget);
       await end(tester);
     }, skip: data == null);
   });
 
   group('what I memorize', () {
-    testWidgets('nothing yet: a game asks for it first; added, removed, kept', (tester) async {
+    testWidgets('nothing yet: a game asks for it first; surahs searched and ticked, juz ticked, pages typed; one '
+        'button saves it all, kept', (tester) async {
       await start(tester);
       await go(tester, '/challenges');
       expect(find.text(t.chRangeFirst), findsOneWidget);
       await tester.tap(find.text(t.chNextAyah));
       await settle(tester);
       expect(find.text(t.chRangeHelp), findsOneWidget, reason: 'the range sheet, not the game\'s');
-      // a surah added (the first one picked), then a juz; one removed; saved
-      await tester.tap(find.text(t.chAdd));
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(t.chRangeNone)), findsOneWidget);
+      // a surah searched by its name (typed without harakat), ticked; another by its number
+      await tester.enterText(find.byType(TextField).first, 'البقرة');
       await settle(tester, 3);
-      await tester.tap(find.text(t.chJuz).first);
+      expect(find.byType(CheckboxListTile), findsOneWidget);
+      await tester.tap(find.byType(CheckboxListTile));
       await settle(tester, 3);
-      await tester.tap(find.text(t.chAdd));
+      await tester.enterText(find.byType(TextField).first, '1');
       await settle(tester, 3);
-      expect(find.byType(InputChip), findsNWidgets(2));
-      await tester.tap(find.byIcon(Icons.clear).first);
+      await tester.tap(find.byType(CheckboxListTile).first);
       await settle(tester, 3);
-      expect(find.byType(InputChip), findsOneWidget);
+      expect(find.textContaining('${t.chSurah} · 2'), findsOneWidget, reason: 'two surahs ticked');
+      // two juz ticked, one of them unticked
+      Finder tab(String label) => find.descendant(of: find.byType(SegmentedButton<SpanKind>), matching: find.textContaining(label));
+      await tester.tap(tab(t.chJuz));
+      await settle(tester, 3);
+      await tester.tap(find.widgetWithText(FilterChip, '30'));
+      await tester.tap(find.widgetWithText(FilterChip, '29'));
+      await settle(tester, 3);
+      await tester.tap(find.widgetWithText(FilterChip, '29'));
+      await settle(tester, 3);
+      // pages typed: told they are added on saving; a page that is not one: told, no saving
+      await tester.tap(tab(t.chPagesKind));
+      await settle(tester, 3);
+      await tester.enterText(find.byType(TextField).at(0), '900');
+      await settle(tester, 3);
+      expect(find.text(t.chNotHere), findsOneWidget);
+      await tester.enterText(find.byType(TextField).at(0), '3');
+      await tester.enterText(find.byType(TextField).at(1), '5');
+      await settle(tester, 3);
+      expect(find.textContaining(t.chWillAdd('').trim()), findsOneWidget);
       await tester.ensureVisible(find.text(t.save));
       await tester.tap(find.text(t.save));
       await settle(tester);
-      expect(s.challenges.range.spans, const [Span.juz(30)]);
-      expect(Challenges(s.settings, s.account).range.spans, const [Span.juz(30)], reason: 'kept');
+      const want = [Span.surah(2), Span.surah(1), Span.juz(30), Span.pages(3, 5)];
+      expect(s.challenges.range.spans, want);
+      expect(Challenges(s.settings, s.account).range.spans, want, reason: 'kept');
       expect(find.text(t.chRangeFirst), findsNothing);
       await end(tester);
     }, skip: data == null);
@@ -473,63 +495,6 @@ void main() {
       await settle(tester, 5);
       expect(find.byType(LockedPage), findsOneWidget);
       expect(s.recitation.status, Status.idle);
-      await end(tester);
-    }, skip: data == null);
-
-    testWidgets('today\'s challenge: the streak once a day, its card says so; more questions are not today\'s',
-        (tester) async {
-      await start(tester);
-      s.challenges.range = const MemoRange([Span.juz(30)]);
-      final seed = s.challenges.dailySeed(DateTime.now());
-      final qs = await draw(tester, const [Span.juz(30)], Game.daily, 5, seed);
-      await go(tester, '/challenges');
-      await tester.tap(find.text(t.chDaily));
-      await settle(tester);
-      await tester.ensureVisible(find.text(t.chStart));
-      await tester.tap(find.text(t.chStart));
-      for (var i = 0; i < 30 && find.byType(RoundScreen).evaluate().isEmpty; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await settle(tester, 12);
-      for (final (i, x) in qs.indexed) {
-        if (i == 0) {
-          await micOn(tester);
-        } else {
-          s.recitation.dismissError();
-          s.recitation.clear();
-          s.recitation.debugState(Status.mic, Tracking.device);
-        }
-        // a look-alike's own words count once placed: the answer as a placed phrase too
-        await hear(tester, x.target.$1, x.target.$2);
-        s.recitation.debugTake(
-            Piece(
-                w0: x.target.$1,
-                w1: x.target.$2,
-                t0: 0,
-                t1: 1,
-                heard: '',
-                score: 1,
-                words: [for (var k = x.target.$1; k <= x.target.$2; k++) WordVerdict(w: k, v: Verdict.ok, t0: 0, t1: 0)],
-                extras: const []),
-            fromServer: false);
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text(t.chRight), findsOneWidget, reason: 'question ${i + 1} (${x.game.name})');
-        await tester.tap(find.text(i + 1 == qs.length ? t.chSeeResult : t.next));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-        await settle(tester, 4);
-      }
-      expect(find.text(t.chResult3), findsOneWidget);
-      expect((s.challenges.streak, s.challenges.dailyDone(DateTime.now())), (1, true));
-      // more questions: a round of the next ayah, not today's again (the streak not counted twice)
-      await tester.tap(find.text(t.chResultMore));
-      await settle(tester, 12);
-      expect(find.text(t.chNextAyah), findsOneWidget);
-      await go(tester, '/challenges');
-      expect(find.text(t.chDailyDone), findsOneWidget);
-      await go(tester, '/');
-      expect(find.textContaining(t.chDailyDoneShort), findsOneWidget);
-      expect(s.challenges.streak, 1);
       await end(tester);
     }, skip: data == null);
 

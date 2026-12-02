@@ -962,10 +962,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repeatHint =>
-      'اضغط على الميكروفون وردّد الآيات. تُحتسب كل مرة تُكمل فيها الآيات.';
+      'اضغط على الميكروفون وردّد الآيات والنص أمامك. تُحتسب كل مرة تُكملها.';
 
   @override
-  String get reciteHint => 'اضغط على الميكروفون واختبر حفظك';
+  String get reciteHint =>
+      'النص مخفي: اضغط على الميكروفون وسمّع الآيات من حفظك.';
+
+  @override
+  String get listenHint => 'اضغط ▶ في الأسفل واستمع إلى القارئ يتلو الآيات.';
 
   @override
   String get audioUnavailable =>
@@ -1242,9 +1246,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planReady => 'خطط جاهزة';
 
   @override
-  String get planOwn => 'أنشئ خطتك';
-
-  @override
   String get planSurah => 'السورة';
 
   @override
@@ -1309,12 +1310,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planCreate => 'ابدأ الخطة';
-
-  @override
-  String get planPace => 'الآيات والإيقاع';
-
-  @override
-  String get planPaceHelp => 'حدّد هدفك اليومي أو موعد إتمام الحفظ.';
 
   @override
   String get planPaceKept =>
@@ -1564,8 +1559,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planReadyHelp => 'خطط جاهزة، ابدأ بضغطة واحدة.';
 
   @override
-  String get planOwnHelp =>
-      'حدّد ما تريد حفظه، ثم اختر مقدار الحفظ اليومي أو موعد إتمامه.';
+  String get planWhat => 'ماذا تريد أن تحفظ؟';
+
+  @override
+  String get planHowMuch => 'كم تحفظ كل يوم؟';
+
+  @override
+  String get planHowMuchHelp =>
+      'عدد الآيات أو الصفحات كل يوم، أو الأيام التي تتمّها فيها.';
 
   @override
   String planReadyStarted(int percent) {
@@ -3054,35 +3055,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها. متاحة من الباقة العادية.';
 
   @override
-  String get chDaily => 'تحدّي اليوم';
-
-  @override
-  String get chDailyHelp => 'خمسة أسئلة مما تحفظه، جديدة كل يوم';
-
-  @override
-  String get chDailyDone => 'أنجزته اليوم، أحسنت! عُد غدًا لتحافظ على سلسلتك';
-
-  @override
-  String get chDailyDoneShort => 'تحدّي اليوم ✓';
-
-  @override
-  String get chDailyWaiting => 'تحدّي اليوم ينتظرك';
-
-  @override
-  String chStreakDays(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n يوم متتالٍ',
-      many: '$n يومًا متتاليًا',
-      few: '$n أيام متتالية',
-      two: 'يومان متتاليان',
-      one: 'يوم متتالٍ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get chHidden => 'اختبر حفظك';
 
   @override
@@ -3131,11 +3103,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chRangeTitle => 'ما أحفظه';
 
   @override
+  String get chStepRange => 'حدّد ما تحفظه';
+
+  @override
+  String get chStepGames => 'اختر تحدّيًا';
+
+  @override
   String get chRangeHelp =>
-      'تختار التحدّيات أسئلتها مما تحفظه. أضف السور أو الأجزاء أو الصفحات أو الآيات التي تحفظها.';
+      'اختر السور أو الأجزاء التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.';
 
   @override
   String get chRangeNone => 'لم تحدّد ما تحفظه بعد';
+
+  @override
+  String get chSearchSurah => 'ابحث عن سورة بالاسم أو الرقم';
+
+  @override
+  String get chNoSurahFound => 'لا سورة بهذا الاسم';
+
+  @override
+  String get chClearAll => 'مسح الكل';
+
+  @override
+  String get chNotHere => 'هذا المقطع غير موجود في المصحف، راجع الأرقام';
+
+  @override
+  String chWillAdd(String what) {
+    return 'سيُضاف عند الحفظ: $what';
+  }
 
   @override
   String chRangeMore(String list, int n) {
@@ -3147,12 +3142,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chFromPlans => 'أضف ما حفظته في خطط الحفظ';
-
-  @override
-  String get chAddStretch => 'إضافة';
-
-  @override
-  String get chAdd => 'أضف';
 
   @override
   String get chRemove => 'احذف';
@@ -3295,9 +3284,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chRecords => 'أرقامك';
 
   @override
-  String get chBestStreak => 'أطول سلسلة';
-
-  @override
   String get chRightAnswers => 'إجابة صحيحة';
 
   @override
@@ -3409,9 +3395,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chAgain => 'أعِد التحدّي';
-
-  @override
-  String get chResultMore => 'المزيد من الأسئلة';
 
   @override
   String get chBackToChallenges => 'العودة إلى التحدّيات';

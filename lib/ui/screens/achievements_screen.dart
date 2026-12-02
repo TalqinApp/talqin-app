@@ -74,7 +74,10 @@ class AchievementsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Note(kind: NoteKind.info, child: Text(t.pointsHow)),
-                for (final (title, ids) in [(t.badgesLessons, badgeIds), (t.chTitle, challengeBadgeIds)]) ...[
+                for (final (title, ids) in [
+                  (t.badgesLessons, badgeIds),
+                  (t.chTitle, [...challengeBadgeIds, for (final b in retiredBadgeIds) if (earned[b] != null) b]),
+                ]) ...[
                   SectionLabel(title),
                   for (final b in ids) ...[
                     _Badge(id: b, earned: earned[b]),

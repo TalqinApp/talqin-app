@@ -946,10 +946,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatHint =>
-      'Tap the microphone and recite the verses. Each time you complete them, it will be counted.';
+      'Tap the microphone and repeat the ayahs with the text in front of you. Each time you finish them counts.';
 
   @override
-  String get reciteHint => 'Tap the microphone and test your memorization';
+  String get reciteHint =>
+      'The text is hidden: tap the microphone and recite the ayahs from memory.';
+
+  @override
+  String get listenHint =>
+      'Tap ▶ below and listen to the reciter read the ayahs.';
 
   @override
   String get audioUnavailable =>
@@ -1214,9 +1219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planReady => 'Ready plans';
 
   @override
-  String get planOwn => 'Create your plan';
-
-  @override
   String get planSurah => 'Surah';
 
   @override
@@ -1281,12 +1283,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planCreate => 'Start the plan';
-
-  @override
-  String get planPace => 'Ayahs and pace';
-
-  @override
-  String get planPaceHelp => 'Set your daily goal or completion date.';
 
   @override
   String get planPaceKept =>
@@ -1528,8 +1524,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planReadyHelp => 'Plans made for you, started with one tap.';
 
   @override
-  String get planOwnHelp =>
-      'Choose what you want to memorize, then set your daily memorization goal or completion date.';
+  String get planWhat => 'What do you want to memorize?';
+
+  @override
+  String get planHowMuch => 'How much each day?';
+
+  @override
+  String get planHowMuchHelp =>
+      'Ayahs or pages each day, or the days to finish it in.';
 
   @override
   String planReadyStarted(int percent) {
@@ -3024,34 +3026,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Strengthen your memorization with teacher-style challenges: hidden words, the start of pages, continue the ayah, the look-alike ayahs and more. Available from the Basic plan.';
 
   @override
-  String get chDaily => 'Today\'s challenge';
-
-  @override
-  String get chDailyHelp =>
-      'Five questions from what you memorize, new every day';
-
-  @override
-  String get chDailyDone =>
-      'Done for today, well done! Come back tomorrow to keep your streak';
-
-  @override
-  String get chDailyDoneShort => 'Today\'s challenge ✓';
-
-  @override
-  String get chDailyWaiting => 'Today\'s challenge is waiting';
-
-  @override
-  String chStreakDays(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n days in a row',
-      one: '1 day in a row',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get chHidden => 'Test your memory';
 
   @override
@@ -3103,11 +3077,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chRangeTitle => 'What I memorize';
 
   @override
+  String get chStepRange => 'Set what you memorize';
+
+  @override
+  String get chStepGames => 'Pick a challenge';
+
+  @override
   String get chRangeHelp =>
-      'The challenges draw their questions from what you memorize. Add the surahs, juz, pages or ayahs you know.';
+      'Tick the surahs or juz you memorize (as many as you like), or type pages or ayahs, then save.';
 
   @override
   String get chRangeNone => 'Not set yet';
+
+  @override
+  String get chSearchSurah => 'Search a surah by name or number';
+
+  @override
+  String get chNoSurahFound => 'No surah by that name';
+
+  @override
+  String get chClearAll => 'Clear all';
+
+  @override
+  String get chNotHere => 'Not a stretch of this Mushaf: check the numbers';
+
+  @override
+  String chWillAdd(String what) {
+    return 'Added when you save: $what';
+  }
 
   @override
   String chRangeMore(String list, int n) {
@@ -3120,12 +3117,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chFromPlans => 'Add what I learned in my memorization plans';
-
-  @override
-  String get chAddStretch => 'Add';
-
-  @override
-  String get chAdd => 'Add';
 
   @override
   String get chRemove => 'Remove';
@@ -3265,9 +3256,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chRecords => 'Your numbers';
 
   @override
-  String get chBestStreak => 'Best streak';
-
-  @override
   String get chRightAnswers => 'Right answers';
 
   @override
@@ -3376,9 +3364,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chAgain => 'Try again';
-
-  @override
-  String get chResultMore => 'More questions';
 
   @override
   String get chBackToChallenges => 'Back to the challenges';

@@ -590,9 +590,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
               padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const SizedBox(height: 12),
-                // listening: the reciter is chosen in the bar at the bottom (its name there says who reads)
-                if (step != _Step.listen)
-                  Text(step == _Step.repeat ? t.repeatHint : t.reciteHint,
+                // a review (no steps above, where a lesson says what to do): what to do, here
+                if (widget.review != null)
+                  Text(t.reciteHint,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
                 if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
@@ -806,7 +806,8 @@ class _Steps extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    Widget one(_Step s, IconData icon, String name, String? count) {
+    // each step's number (done: its check), the one now in green: what to do, in order
+    Widget one(_Step s, String name, String? count) {
       final now = s == step, past = s.index < step.index;
       return Expanded(
         child: Container(
@@ -821,7 +822,10 @@ class _Steps extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(past ? Icons.check_circle_rounded : icon, size: 17, color: now || past ? c.primary : c.faint),
+              if (past)
+                Icon(Icons.check_circle_rounded, size: 18, color: c.primary)
+              else
+                StepNumber(s.index + 1, size: 18, muted: !now),
               const SizedBox(width: 5),
               Text(name,
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: now ? c.primaryText : c.soft)),
@@ -837,12 +841,26 @@ class _Steps extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
-      child: Row(children: [
-        one(_Step.listen, Icons.headphones_rounded, t.stepListen, '${min(plan.listened, plan.listens)}/${plan.listens}'),
-        const SizedBox(width: 8),
-        one(_Step.repeat, Icons.record_voice_over_rounded, t.stepRepeat, '${min(plan.repeated, plan.repeats)}/${plan.repeats}'),
-        const SizedBox(width: 8),
-        one(_Step.recite, Icons.visibility_off_rounded, t.stepRecite, null),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          one(_Step.listen, t.stepListen, '${min(plan.listened, plan.listens)}/${plan.listens}'),
+          const SizedBox(width: 8),
+          one(_Step.repeat, t.stepRepeat, '${min(plan.repeated, plan.repeats)}/${plan.repeats}'),
+          const SizedBox(width: 8),
+          one(_Step.recite, t.stepRecite, null),
+        ]),
+        // what to do now, in one line under the steps
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+              switch (step) {
+                _Step.listen => t.listenHint,
+                _Step.repeat => t.repeatHint,
+                _Step.recite => t.reciteHint,
+              },
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.text, height: 1.5)),
+        ),
       ]),
     );
   }

@@ -1601,14 +1601,20 @@ abstract class AppLocalizations {
   /// No description provided for @repeatHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على الميكروفون وردّد الآيات. تُحتسب كل مرة تُكمل فيها الآيات.'**
+  /// **'اضغط على الميكروفون وردّد الآيات والنص أمامك. تُحتسب كل مرة تُكملها.'**
   String get repeatHint;
 
   /// No description provided for @reciteHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على الميكروفون واختبر حفظك'**
+  /// **'النص مخفي: اضغط على الميكروفون وسمّع الآيات من حفظك.'**
   String get reciteHint;
+
+  /// No description provided for @listenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط ▶ في الأسفل واستمع إلى القارئ يتلو الآيات.'**
+  String get listenHint;
 
   /// No description provided for @audioUnavailable.
   ///
@@ -2018,12 +2024,6 @@ abstract class AppLocalizations {
   /// **'خطط جاهزة'**
   String get planReady;
 
-  /// No description provided for @planOwn.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنشئ خطتك'**
-  String get planOwn;
-
   /// No description provided for @planSurah.
   ///
   /// In ar, this message translates to:
@@ -2143,18 +2143,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ الخطة'**
   String get planCreate;
-
-  /// No description provided for @planPace.
-  ///
-  /// In ar, this message translates to:
-  /// **'الآيات والإيقاع'**
-  String get planPace;
-
-  /// No description provided for @planPaceHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'حدّد هدفك اليومي أو موعد إتمام الحفظ.'**
-  String get planPaceHelp;
 
   /// No description provided for @planPaceKept.
   ///
@@ -2558,11 +2546,23 @@ abstract class AppLocalizations {
   /// **'خطط جاهزة، ابدأ بضغطة واحدة.'**
   String get planReadyHelp;
 
-  /// No description provided for @planOwnHelp.
+  /// No description provided for @planWhat.
   ///
   /// In ar, this message translates to:
-  /// **'حدّد ما تريد حفظه، ثم اختر مقدار الحفظ اليومي أو موعد إتمامه.'**
-  String get planOwnHelp;
+  /// **'ماذا تريد أن تحفظ؟'**
+  String get planWhat;
+
+  /// No description provided for @planHowMuch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم تحفظ كل يوم؟'**
+  String get planHowMuch;
+
+  /// No description provided for @planHowMuchHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الآيات أو الصفحات كل يوم، أو الأيام التي تتمّها فيها.'**
+  String get planHowMuchHelp;
 
   /// No description provided for @planReadyStarted.
   ///
@@ -5036,42 +5036,6 @@ abstract class AppLocalizations {
   /// **'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها. متاحة من الباقة العادية.'**
   String get chLocked;
 
-  /// No description provided for @chDaily.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحدّي اليوم'**
-  String get chDaily;
-
-  /// No description provided for @chDailyHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'خمسة أسئلة مما تحفظه، جديدة كل يوم'**
-  String get chDailyHelp;
-
-  /// No description provided for @chDailyDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنجزته اليوم، أحسنت! عُد غدًا لتحافظ على سلسلتك'**
-  String get chDailyDone;
-
-  /// No description provided for @chDailyDoneShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحدّي اليوم ✓'**
-  String get chDailyDoneShort;
-
-  /// No description provided for @chDailyWaiting.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحدّي اليوم ينتظرك'**
-  String get chDailyWaiting;
-
-  /// No description provided for @chStreakDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'{n, plural, =1{يوم متتالٍ} =2{يومان متتاليان} few{{n} أيام متتالية} many{{n} يومًا متتاليًا} other{{n} يوم متتالٍ}}'**
-  String chStreakDays(int n);
-
   /// No description provided for @chHidden.
   ///
   /// In ar, this message translates to:
@@ -5168,10 +5132,22 @@ abstract class AppLocalizations {
   /// **'ما أحفظه'**
   String get chRangeTitle;
 
+  /// No description provided for @chStepRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد ما تحفظه'**
+  String get chStepRange;
+
+  /// No description provided for @chStepGames.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تحدّيًا'**
+  String get chStepGames;
+
   /// No description provided for @chRangeHelp.
   ///
   /// In ar, this message translates to:
-  /// **'تختار التحدّيات أسئلتها مما تحفظه. أضف السور أو الأجزاء أو الصفحات أو الآيات التي تحفظها.'**
+  /// **'اختر السور أو الأجزاء التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.'**
   String get chRangeHelp;
 
   /// No description provided for @chRangeNone.
@@ -5179,6 +5155,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم تحدّد ما تحفظه بعد'**
   String get chRangeNone;
+
+  /// No description provided for @chSearchSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سورة بالاسم أو الرقم'**
+  String get chSearchSurah;
+
+  /// No description provided for @chNoSurahFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا سورة بهذا الاسم'**
+  String get chNoSurahFound;
+
+  /// No description provided for @chClearAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الكل'**
+  String get chClearAll;
+
+  /// No description provided for @chNotHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المقطع غير موجود في المصحف، راجع الأرقام'**
+  String get chNotHere;
+
+  /// No description provided for @chWillAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُضاف عند الحفظ: {what}'**
+  String chWillAdd(String what);
 
   /// No description provided for @chRangeMore.
   ///
@@ -5197,18 +5203,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أضف ما حفظته في خطط الحفظ'**
   String get chFromPlans;
-
-  /// No description provided for @chAddStretch.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة'**
-  String get chAddStretch;
-
-  /// No description provided for @chAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف'**
-  String get chAdd;
 
   /// No description provided for @chRemove.
   ///
@@ -5450,12 +5444,6 @@ abstract class AppLocalizations {
   /// **'أرقامك'**
   String get chRecords;
 
-  /// No description provided for @chBestStreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'أطول سلسلة'**
-  String get chBestStreak;
-
   /// No description provided for @chRightAnswers.
   ///
   /// In ar, this message translates to:
@@ -5641,12 +5629,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أعِد التحدّي'**
   String get chAgain;
-
-  /// No description provided for @chResultMore.
-  ///
-  /// In ar, this message translates to:
-  /// **'المزيد من الأسئلة'**
-  String get chResultMore;
 
   /// No description provided for @chBackToChallenges.
   ///

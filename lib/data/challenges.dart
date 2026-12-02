@@ -10,9 +10,8 @@
 //   - similar («المتشابهات»): the ayah before one that has look-alikes (mutashabihat.dart); the reader recites the
 //     right one (the tracker finds where they are: a look-alike recited is told as such).
 //   - whereIs («أين هذه الآية؟»): an ayah shown; the reader taps its surah, juz or page (no microphone either).
-//   - daily: five questions a day (pageStarts, nextAyah, similar), the same all day, with a streak.
 // The answers come from what the tracker heard ([judge]), so they need no mistake detection; when it is back, its
-// verdicts can add to the score. Records, weak spots (ayahs that needed help), badges and the daily streak are kept
+// verdicts can add to the score. Records, weak spots (ayahs that needed help) and badges are kept
 // for the account (shared prefs) and copied with it (sync.dart's "challenges" document, merged, never overwritten).
 import 'dart:convert';
 import 'dart:math';
@@ -24,7 +23,7 @@ import 'library.dart';
 import 'mutashabihat.dart';
 import 'settings.dart';
 
-enum Game { hidden, flash, pageStarts, nextAyah, finishAyah, similar, whereIs, daily }
+enum Game { hidden, flash, pageStarts, nextAyah, finishAyah, similar, whereIs }
 
 enum Level { easy, medium, hard }
 
@@ -226,7 +225,7 @@ List<int> needOf(QuranIndex index, (int, int) target, [List<(int, int)> alike = 
   return words.sublist(0, k);
 }
 
-/// The questions of a round ([n] of them, [game]: pageStarts, nextAyah, similar, or daily: a mix), drawn with [seed]
+/// The questions of a round ([n] of them, [game]: pageStarts, nextAyah or similar), drawn with [seed]
 /// from [ranges]. Fewer when the range has fewer (similar: those with look-alikes).
 Future<List<Question>> questions(QuranIndex index, Mutashabihat? muts, List<(int, int)> ranges, Game game, int n,
     int seed) async {
@@ -308,11 +307,6 @@ Future<List<Question>> questions(QuranIndex index, Mutashabihat? muts, List<(int
       return nextAyah(n);
     case Game.similar:
       return similar(n);
-    case Game.daily:
-      // a mix: two of a page's start, two of the next ayah, one look-alike (else another next ayah), shuffled
-      final sim = await similar(1);
-      final mix = [...pageStarts(2), ...nextAyah(sim.isEmpty ? 3 : 2), ...sim]..shuffle(rnd);
-      return mix.take(n).toList();
     default:
       return [];
   }
@@ -727,14 +721,17 @@ class WeakSpot {
 int challengePoints(int score) => 5 + 2 * starsOf(score);
 
 /// The badges of the challenges (their names: the screens'), in the order shown.
-const challengeBadges = ['first', 'allGames', 'daily7', 'daily30', 'right100', 'similar25', 'hardPage', 'hardJuz'];
+const challengeBadges = ['first', 'allGames', 'right100', 'similar25', 'hardPage', 'hardJuz'];
+
+/// ...and those no longer given (today's challenge and its streak, removed in 1.4): shown to whoever earned them.
+const retiredChallengeBadges = ['daily7', 'daily30'];
 
 /// A day as yyyy-mm-dd (the phone's own day).
 String dayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// The challenges' record for the signed-in reader: their range, each game's record, the weak spots, badges, the
-/// daily streak and some totals. Kept with the account (shared prefs) and copied with it (sync.dart).
+/// The challenges' record for the signed-in reader: their range, each game's record, the weak spots, badges and some
+/// totals. Kept with the account (shared prefs) and copied with it (sync.dart).
 class Challenges extends ChangeNotifier {
   final Settings settings;
   final Account account;
@@ -745,7 +742,8 @@ class Challenges extends ChangeNotifier {
   Map<Game, GameRecord> _records = {};
   Map<String, WeakSpot> _weak = {};
   Map<String, int> _badges = {};
-  String _dailyDay = ''; // the last day the daily challenge was done
+  // today's challenge's day and streak (removed in 1.4): kept as they were and copied on, for the older versions
+  String _dailyDay = '';
   int _streak = 0, _bestStreak = 0;
   int _right = 0, _asked = 0, _similarRight = 0; // answers right, questions answered, look-alikes told apart
   int _points = 0; // the games' points, for the reader's level (achievements_screen.dart)
@@ -762,22 +760,9 @@ class Challenges extends ChangeNotifier {
   GameRecord record(Game g) => _records[g] ?? const GameRecord(0, 0, 0, 0);
   List<WeakSpot> get weakSpots => [for (final w in _weak.values) if (w.open) w]..sort((a, b) => b.at.compareTo(a.at));
   Map<String, int> get badges => Map.unmodifiable(_badges);
-  int get streak => _streak; // as of the last daily challenge (0 if a day was missed: see [streakNow])
-  int get bestStreak => _bestStreak;
   int get rightAnswers => _right;
   int get questionsAnswered => _asked;
   int get points => _points;
-
-  /// The streak today: the last daily challenge done today or yesterday keeps it.
-  int streakNow(DateTime now) {
-    final today = dayKey(now), yesterday = dayKey(now.subtract(const Duration(days: 1)));
-    return _dailyDay == today || _dailyDay == yesterday ? _streak : 0;
-  }
-
-  bool dailyDone(DateTime now) => _dailyDay == dayKey(now);
-
-  /// The daily challenge's questions are the same all day (and differ from one reader to another).
-  int dailySeed(DateTime now) => Object.hash(dayKey(now), _uid ?? '');
 
   set range(MemoRange r) {
     _range = [...r.spans];
@@ -905,14 +890,6 @@ class Challenges extends ChangeNotifier {
     _right += answers.where((a) => a == Answered.right).length;
     _similarRight += similarRight;
     _points += challengePoints(score);
-    if (game == Game.daily) {
-      final today = dayKey(t), yesterday = dayKey(t.subtract(const Duration(days: 1)));
-      if (_dailyDay != today) {
-        _streak = _dailyDay == yesterday ? _streak + 1 : 1;
-        _dailyDay = today;
-        _bestStreak = max(_bestStreak, _streak);
-      }
-    }
     final earned = <String>[];
     void award(String id, bool ok) {
       if (ok && !_badges.containsKey(id)) {
@@ -922,9 +899,7 @@ class Challenges extends ChangeNotifier {
     }
 
     award('first', true);
-    award('allGames', Game.values.where((g) => g != Game.daily).every((g) => record(g).plays > 0));
-    award('daily7', _streak >= 7);
-    award('daily30', _streak >= 30);
+    award('allGames', Game.values.every((g) => record(g).plays > 0));
     award('right100', _right >= 100);
     award('similar25', _similarRight >= 25);
     award('hardPage', hardWords != null && hardWords >= 100 && score >= 100);

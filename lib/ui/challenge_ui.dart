@@ -34,7 +34,6 @@ import 'widgets/sheet.dart';
         (name: t.chFinishAyah, help: t.chFinishAyahHelp, icon: Icons.short_text_rounded, color: const Color(0xFF65A30D)),
       Game.similar => (name: t.chSimilar, help: t.chSimilarHelp, icon: Icons.compare_arrows_rounded, color: const Color(0xFFDB2777)),
       Game.whereIs => (name: t.chWhereIs, help: t.chWhereIsHelp, icon: Icons.travel_explore_rounded, color: const Color(0xFF0891B2)),
-      Game.daily => (name: t.chDaily, help: t.chDailyHelp, icon: Icons.today_rounded, color: const Color(0xFF059669)),
     };
 
 /// A game's colour as text and lines in this theme (lighter in the dark one).
@@ -197,7 +196,8 @@ class _SpanPickerState extends State<SpanPicker> {
   }
 }
 
-/// "What I memorize": its stretches (each can be removed), one more to add, or those of the memorization plans.
+/// "What I memorize": surahs and juz ticked in a list (many at once; the surahs searched by name or number), pages or
+/// ayahs typed, those of the memorization plans with a tap; one button saves it all.
 Future<void> showMemoRange(BuildContext context) =>
     showSheet<void>(context, builder: (_) => const _RangeSheet());
 
@@ -211,8 +211,56 @@ class _RangeSheet extends StatefulWidget {
 class _RangeSheetState extends State<_RangeSheet> {
   late final Services s = context.talqin;
   late final List<Span> _spans = [...s.challenges.range.spans];
-  Span? _new;
-  int _picker = 0; // a new picker after each add
+  SpanKind _kind = SpanKind.surah;
+  final _search = TextEditingController();
+  final _p1 = TextEditingController(), _p2 = TextEditingController(); // pages: from, to
+  final _a1 = TextEditingController(), _a2 = TextEditingController(); // ayahs: from, to
+  int _s1 = 1, _s2 = 1; // ...in these surahs
+
+  @override
+  void dispose() {
+    for (final c in [_search, _p1, _p2, _a1, _a2]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// The pages and the ayahs typed (null: none typed; [_bad]: typed, not in this Mushaf).
+  (Span?, Span?) get _typed {
+    int? n(TextEditingController c) => int.tryParse(c.text.trim());
+    final index = s.library.index!;
+    Span? ok(Span? x) => x != null && x.words(index) != null ? x : null;
+    return (
+      n(_p1) == null ? null : ok(Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!)),
+      n(_a1) == null ? null : ok(Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!)),
+    );
+  }
+
+  bool get _bad {
+    final (pages, ayahs) = _typed;
+    return (_p1.text.trim().isNotEmpty && pages == null) || (_a1.text.trim().isNotEmpty && ayahs == null);
+  }
+
+  void _toggle(Span x) => setState(() => _spans.contains(x) ? _spans.remove(x) : _spans.add(x));
+
+  void _save() {
+    final (pages, ayahs) = _typed;
+    final all = [..._spans];
+    for (final x in [?pages, ?ayahs]) {
+      if (!all.contains(x)) all.add(x);
+    }
+    s.challenges.range = MemoRange(all);
+    Navigator.pop(context);
+  }
+
+  /// A name as typed when searched: no harakat nor the Mushaf's signs, one alif, ة as ه, ى as ي.
+  static String _plain(String x) => x
+      .replaceAll(RegExp('[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]'), '')
+      .replaceAll(RegExp('[أإآٱ]'), 'ا')
+      .replaceAll('ة', 'ه')
+      .replaceAll('ى', 'ي')
+      .toLowerCase()
+      .trim();
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +268,35 @@ class _RangeSheetState extends State<_RangeSheet> {
     final c = context.colors;
     final index = s.library.index!;
     final learned = rangeFromLearned(index, s.plans.learnedAyahs());
+    final (pages, ayahs) = _typed;
+    int count(SpanKind k) => _spans.where((x) => x.kind == k).length;
+    String withCount(String label, SpanKind k) => count(k) > 0 ? '$label · ${count(k)}' : label;
+    final ranges = [for (final x in _spans) if (x.kind == SpanKind.pages || x.kind == SpanKind.ayahs) x];
+    Widget number(TextEditingController ctl, String label) => TextField(
+          controller: ctl,
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.center,
+          decoration: InputDecoration(labelText: label),
+          onChanged: (_) => setState(() {}),
+        );
+    Widget surahField(int value, ValueChanged<int> on, String label) => DropdownButtonFormField<int>(
+          key: ValueKey('$label$value'),
+          initialValue: value,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: label),
+          items: [
+            for (var x = 1; x <= index.surahCount; x++)
+              DropdownMenuItem(value: x, child: Text('$x · ${context.surahName(x)}', overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: (v) => v == null ? null : setState(() => on(v)),
+        );
+    // the surahs found by what is typed (a name, part of one, or a number)
+    final q = _plain(_search.text);
+    final found = [
+      for (var x = 1; x <= index.surahCount; x++)
+        if (q.isEmpty || '$x' == q || _plain(context.surahName(x)).contains(q) || _plain(index.surahName(x)).contains(q)) x,
+    ];
+    final listHeight = (MediaQuery.sizeOf(context).height * 0.38).clamp(220.0, 420.0);
     return MoreBelow(
       inSheet: true,
       builder: (scroll) => SingleChildScrollView(
@@ -230,60 +307,145 @@ class _RangeSheetState extends State<_RangeSheet> {
               textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
           const SizedBox(height: 4),
           Text(t.chRangeHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-          const SizedBox(height: 14),
-          if (_spans.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(t.chRangeNone, textAlign: TextAlign.center, style: TextStyle(color: c.faint)),
-            )
-          else
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final sp in _spans)
-                InputChip(
-                  label: Text(spanText(context, sp)),
-                  onDeleted: () => setState(() => _spans.remove(sp)),
-                  deleteButtonTooltipMessage: t.chRemove,
-                ),
-            ]),
+          const SizedBox(height: 10),
+          // what is chosen now, in a line (or nothing yet), and a way to start again
+          Row(children: [
+            Expanded(
+              child: Text(_spans.isEmpty ? t.chRangeNone : rangeText(context, MemoRange(_spans)),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w700, color: _spans.isEmpty ? c.faint : c.primaryText)),
+            ),
+            if (_spans.isNotEmpty)
+              TextButton(onPressed: () => setState(_spans.clear), child: Text(t.chClearAll)),
+          ]),
           if (learned.spans.isNotEmpty && !learned.spans.every(_spans.contains)) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             OutlinedButton.icon(
               onPressed: () => setState(() {
-                for (final sp in learned.spans) {
-                  if (!_spans.contains(sp)) _spans.add(sp);
+                for (final x in learned.spans) {
+                  if (!_spans.contains(x)) _spans.add(x);
                 }
               }),
               icon: const Icon(Icons.school_rounded, size: 19),
               label: Text(t.chFromPlans),
             ),
           ],
-          Divider(height: 30, color: c.line),
-          Text(t.chAddStretch, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-          const SizedBox(height: 10),
-          SpanPicker(key: ValueKey(_picker), onChanged: (sp) => setState(() => _new = sp)),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _new == null || _spans.contains(_new)
-                ? null
-                : () => setState(() {
-                      _spans.add(_new!);
-                      _new = null;
-                      _picker++;
-                    }),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(t.chAdd),
+          const SizedBox(height: 12),
+          SegmentedButton<SpanKind>(
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
+            segments: [
+              for (final (k, label) in [
+                (SpanKind.surah, withCount(t.chSurah, SpanKind.surah)),
+                (SpanKind.juz, withCount(t.chJuz, SpanKind.juz)),
+                (SpanKind.pages, withCount(t.chPagesKind, SpanKind.pages)),
+                (SpanKind.ayahs, withCount(t.chAyahsKind, SpanKind.ayahs)),
+              ])
+                ButtonSegment(
+                    value: k, label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
+            ],
+            selected: {_kind},
+            onSelectionChanged: (v) => setState(() => _kind = v.first),
           ),
+          const SizedBox(height: 12),
+          ...switch (_kind) {
+            // the surahs: searched, ticked (as many as they like)
+            SpanKind.surah => [
+                TextField(
+                  controller: _search,
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    hintText: t.chSearchSurah,
+                    isDense: true,
+                    suffixIcon: _search.text.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: () => setState(_search.clear), icon: const Icon(Icons.close_rounded, size: 18)),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: listHeight,
+                  child: found.isEmpty
+                      ? Center(child: Text(t.chNoSurahFound, style: TextStyle(color: c.faint)))
+                      : ListView.builder(
+                          itemCount: found.length,
+                          itemBuilder: (context, i) {
+                            final x = found[i], sp = Span.surah(found[i]);
+                            return CheckboxListTile(
+                              dense: true,
+                              contentPadding: const EdgeInsetsDirectional.only(start: 4, end: 0),
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: _spans.contains(sp),
+                              onChanged: (_) => _toggle(sp),
+                              title: Text('$x · ${context.surahName(x)}', style: const TextStyle(fontSize: 15)),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            // the juz: thirty to tick
+            SpanKind.juz => [
+                Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+                  for (var j = 1; j <= 30; j++)
+                    SizedBox(
+                      width: 52,
+                      child: FilterChip(
+                        showCheckmark: false,
+                        label: SizedBox(width: double.infinity, child: Text('$j', textAlign: TextAlign.center)),
+                        selected: _spans.contains(Span.juz(j)),
+                        onSelected: (_) => _toggle(Span.juz(j)),
+                        tooltip: t.juzN(j),
+                      ),
+                    ),
+                ]),
+              ],
+            // pages and ayahs: typed (added as the sheet is saved)
+            SpanKind.pages => [
+                Row(children: [
+                  Expanded(child: number(_p1, t.chFromPage)),
+                  const SizedBox(width: 12),
+                  Expanded(child: number(_p2, t.chToPage)),
+                ]),
+              ],
+            SpanKind.ayahs => [
+                Row(children: [
+                  Expanded(flex: 3, child: surahField(_s1, (v) => _s1 = v, t.chFrom)),
+                  const SizedBox(width: 10),
+                  Expanded(flex: 2, child: number(_a1, t.chAyah)),
+                ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(flex: 3, child: surahField(_s2, (v) => _s2 = v, t.chTo)),
+                  const SizedBox(width: 10),
+                  Expanded(flex: 2, child: number(_a2, t.chAyah)),
+                ]),
+              ],
+          },
+          // pages and ayahs chosen before: each can be removed; those typed now: added on saving
+          if (_kind == SpanKind.pages || _kind == SpanKind.ayahs) ...[
+            const SizedBox(height: 10),
+            if (_bad)
+              Text(t.chNotHere, style: const TextStyle(fontSize: 12.5, color: Palette.red500))
+            else if ((_kind == SpanKind.pages ? pages : ayahs) case final x?)
+              Text(t.chWillAdd(spanText(context, x)), style: TextStyle(fontSize: 12.5, color: c.primaryText)),
+            if (ranges.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final x in ranges)
+                  InputChip(
+                    label: Text(spanText(context, x)),
+                    onDeleted: () => setState(() => _spans.remove(x)),
+                    deleteButtonTooltipMessage: t.chRemove,
+                  ),
+              ]),
+            ],
+          ],
           const SizedBox(height: 18),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              onPressed: () {
-                s.challenges.range = MemoRange(_spans);
-                Navigator.pop(context);
-              },
-              child: Text(t.save),
-            ),
-          ),
+          SizedBox(height: 52, child: FilledButton(onPressed: _bad ? null : _save, child: Text(t.save))),
         ]),
       ),
     );
@@ -352,7 +514,7 @@ class _SetupSheetState extends State<_SetupSheet> {
   static const _roundMost = 100; // a round is never longer
 
   bool get _passage => widget.game == Game.hidden;
-  bool get _counts => widget.game != Game.hidden && widget.game != Game.flash && widget.game != Game.daily;
+  bool get _counts => widget.game != Game.hidden && widget.game != Game.flash;
 
   @override
   void dispose() {
@@ -422,7 +584,7 @@ class _SetupSheetState extends State<_SetupSheet> {
             Text(t.chWhichPassage, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(height: 10),
             SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
-          ] else if (g != Game.daily) ...[
+          ] else ...[
             Text(t.chPlayIn, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
             RadioGroup<bool>(
               groupValue: _own,
@@ -439,7 +601,7 @@ class _SetupSheetState extends State<_SetupSheet> {
             ),
             if (_own) SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
           ],
-          if (g != Game.daily && g != Game.pageStarts && g != Game.nextAyah && g != Game.similar) ...[
+          if (g != Game.pageStarts && g != Game.nextAyah && g != Game.similar) ...[
             const SizedBox(height: 18),
             Text(t.chLevel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(height: 8),
@@ -454,7 +616,7 @@ class _SetupSheetState extends State<_SetupSheet> {
               Text(levelHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
             ],
           ],
-          if (g != Game.hidden && g != Game.flash && g != Game.daily) ...[
+          if (g != Game.hidden && g != Game.flash) ...[
             const SizedBox(height: 18),
             Text(t.chQuestions, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(height: 8),
@@ -520,7 +682,7 @@ class _SetupSheetState extends State<_SetupSheet> {
               onPressed: !ok
                   ? null
                   : () {
-                      final setup = GameSetup(g, _level, g == Game.daily ? 5 : min(_count, most ?? _count), spans);
+                      final setup = GameSetup(g, _level, min(_count, most ?? _count), spans);
                       final go = GoRouter.of(context);
                       Navigator.pop(context);
                       go.push(setup.address);
@@ -719,7 +881,7 @@ class _Result extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => Navigator.pop(context, true),
               icon: const Icon(Icons.replay_rounded),
-              label: Text(game == Game.daily ? t.chResultMore : t.chAgain),
+              label: Text(t.chAgain),
             ),
           ),
           const SizedBox(height: 6),
@@ -733,7 +895,7 @@ class _Result extends StatelessWidget {
 // ---------------------------------------------------------------------------------------------------------------------
 // The dashboard's card
 
-/// On the dashboard: the challenges, with today's challenge and the streak (locked for Free, and signed out).
+/// On the dashboard: the challenges, with the ayahs waiting to be reviewed (locked for Free, and signed out).
 class ChallengesCard extends StatelessWidget {
   const ChallengesCard({super.key});
 
@@ -747,15 +909,11 @@ class ChallengesCard extends StatelessWidget {
         if (!challengesOpen(s)) {
           return LockedCard(icon: Icons.emoji_events_rounded, title: t.chTitle, help: t.chCardHelp);
         }
-        final now = DateTime.now();
-        final streak = s.challenges.streakNow(now);
-        final done = s.challenges.dailyDone(now);
-        final look = gameLook(t, Game.daily);
+        final weak = s.challenges.weakSpots.length;
         return DashTile(
-          leading: TileIcon(Icons.emoji_events_rounded,
-              background: look.color.withValues(alpha: 0.14), color: gameTint(context, Game.daily)),
+          leading: const TileIcon(Icons.emoji_events_rounded),
           title: t.chTitle,
-          subtitle: Text([done ? t.chDailyDoneShort : t.chDailyWaiting, if (streak > 0) t.chStreakDays(streak)].join(' · ')),
+          subtitle: Text(weak > 0 ? '${t.chWeakTitle}: $weak' : t.chCardHelp),
           onTap: () => context.push('/challenges'),
         );
       },

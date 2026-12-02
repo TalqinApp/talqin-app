@@ -341,6 +341,62 @@ class SectionLabel extends StatelessWidget {
       );
 }
 
+/// A step's number on a page read in order (1, 2, 3...): a green disc ([muted]: a step not reached yet, its ring
+/// only; [onColor]: on a green button, white with green figures).
+class StepNumber extends StatelessWidget {
+  final int n;
+  final double size;
+  final bool muted, onColor;
+  const StepNumber(this.n, {super.key, this.size = 26, this.muted = false, this.onColor = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (bg, fg) = onColor
+        ? (Colors.white, c.primary)
+        : muted
+            ? (Colors.transparent, c.faint)
+            : (c.primary, Colors.white);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle, border: muted ? Border.all(color: c.faint, width: 1.5) : null),
+      child: Text('$n',
+          style: TextStyle(fontSize: size * 0.52, fontWeight: FontWeight.w700, color: fg, height: 1.1)),
+    );
+  }
+}
+
+/// A numbered step's title on a page read in order, with a line under it if need be.
+class StepHeader extends StatelessWidget {
+  final int n;
+  final String title;
+  final String? help;
+  const StepHeader(this.n, this.title, {super.key, this.help});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(2, 20, 2, 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        StepNumber(n, size: 28),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(title, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
+            ),
+            if (help != null) Text(help!, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
 /// A surah's number in a little eight-pointed star (as the Mushaf's ayah ornaments).
 class NumberBadge extends StatelessWidget {
   final int n;

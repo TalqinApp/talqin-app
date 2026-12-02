@@ -1657,7 +1657,7 @@ void main() {
       await slide();
       router.go('/challenges');
       await slide();
-      expect(find.text(tOf(lang).chDaily), findsOneWidget);
+      expect(find.text(tOf(lang).chHidden), findsOneWidget);
       await take('18b_challenges_$tag');
       await tester.dragFrom(const Offset(180, 600), const Offset(0, -1600)); // the ayahs to review, the badges
       await slide();

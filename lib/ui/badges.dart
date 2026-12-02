@@ -5,7 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../data/challenges.dart' show challengeBadges;
+import '../data/challenges.dart' show challengeBadges, retiredChallengeBadges;
 import '../data/plans.dart' show badgeIds;
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
@@ -13,6 +13,9 @@ import 'widgets/common.dart';
 
 /// The challenges' badges among all of them.
 final challengeBadgeIds = [for (final b in challengeBadges) 'ch:$b'];
+
+/// ...and those no longer given (shown only to whoever earned them).
+final retiredBadgeIds = [for (final b in retiredChallengeBadges) 'ch:$b'];
 
 /// Every badge, in the order shown: the lessons' and reciting's, then the challenges'.
 final allBadges = [...badgeIds, ...challengeBadgeIds];

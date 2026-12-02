@@ -1,7 +1,7 @@
 // تحدّيات الحفظ (challenges.dart), on the app's own Warsh text: what the reader memorized as words, the questions of
 // each game (from that range only, the right words to hear, the look-alikes told apart), the answer judged from what
 // the tracker heard, a passage recited from memory (cues, peeks, words left out, the score, where it goes on), and the
-// records kept: stars, weak spots, badges, the daily streak, and two phones' copies merged.
+// records kept: stars, weak spots, badges, and two phones' copies merged.
 import 'dart:convert';
 import 'dart:io';
 
@@ -127,18 +127,10 @@ void main() {
       }
     });
 
-    test('the daily challenge: five, the same all day, a mix', () async {
-      final a = await questions(index, muts, juz30, Game.daily, 5, 42);
-      final b = await questions(index, muts, juz30, Game.daily, 5, 42);
-      expect(a, hasLength(5));
-      expect([for (final x in a) x.target], [for (final x in b) x.target]);
-      expect({for (final x in a) x.game}.length, greaterThan(1));
-    });
-
     test('a range too small has fewer; none has none', () async {
       final one = const MemoRange([Span.surah(108)]).words(index); // Al-Kawthar: three ayahs
       expect(await questions(index, muts, one, Game.nextAyah, 5, 1), hasLength(2));
-      expect(await questions(index, muts, const [], Game.daily, 5, 1), isEmpty);
+      expect(await questions(index, muts, const [], Game.nextAyah, 5, 1), isEmpty);
     });
 
     test('where is this ayah: four different choices in bounds, the answer among them', () {
@@ -396,18 +388,16 @@ void main() {
       expect((again.rightAnswers, again.questionsAnswered), (1, 2));
     });
 
-    test('the daily streak: one a day, a day missed starts again', () {
+    test('today\'s challenge is gone (1.4): its streak, kept by an older version, is copied on untouched', () {
       account.debugProfile = ('Reader', 'r@example.com');
-      final d1 = DateTime(2026, 12, 1, 20);
-      c.played(Game.daily, 100, now: d1);
-      c.played(Game.daily, 100, now: d1.add(const Duration(hours: 2))); // the same day: once
-      expect((c.streak, c.dailyDone(d1)), (1, true));
-      c.played(Game.daily, 100, now: d1.add(const Duration(days: 1)));
-      expect(c.streak, 2);
-      expect(c.streakNow(d1.add(const Duration(days: 2))), 2); // not done yet today: kept
-      expect(c.streakNow(d1.add(const Duration(days: 3))), 0); // a day missed
-      c.played(Game.daily, 100, now: d1.add(const Duration(days: 3)));
-      expect((c.streak, c.bestStreak), (1, 2));
+      c.applyDoc({
+        'daily': {'day': '2026-11-29', 'streak': 3, 'best': 5},
+        'badges': {'daily7': 10},
+      });
+      c.played(Game.nextAyah, 100, answers: [Answered.right]);
+      expect(c.toDoc()['daily'], {'day': '2026-11-29', 'streak': 3, 'best': 5});
+      expect(c.badges.keys, containsAll(['daily7', 'first']), reason: 'an earned one kept');
+      expect(challengeBadges, isNot(contains('daily7')));
     });
 
     test('badges once each; weak spots fixed by a later unaided recitation', () {
@@ -460,8 +450,9 @@ void main() {
       // applied on a phone: merged, and kept
       account.debugProfile = ('Reader', 'r@example.com');
       c.applyDoc(m);
-      expect((c.bestStreak, c.record(Game.similar).plays, c.weakSpots.length), (7, 1, 1));
-      expect(Challenges(settings, account).bestStreak, 7);
+      expect((c.toDoc()['daily'] as Map)['best'], 7);
+      expect((c.record(Game.similar).plays, c.weakSpots.length), (1, 1));
+      expect((Challenges(settings, account).toDoc()['daily'] as Map)['best'], 7);
     });
 
     test('the account deleted: its challenges go', () {

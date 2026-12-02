@@ -230,6 +230,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       // deleted meanwhile
       return Backdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(actions: const [HomeButton()])));
     }
+    // the page read in numbered steps, as shown: the practice, the Mushaf, what to memorize (while it can still be
+    // chosen), how much each day, then the button
+    final steps = ['practice', if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'go'];
+    int step(String s) => steps.indexOf(s) + 1;
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -252,6 +256,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                   // the practice: as most readers keep it, folded (for every plan made here)
                   _Folded(
                     key: const ValueKey('practice'),
+                    step: step('practice'),
                     icon: Icons.tune_rounded,
                     title: t.planPractice,
                     subtitle: t.planPracticeNow(_listens, _ayahRepeats, _repeats),
@@ -282,7 +287,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                   ),
                   // the Mushaf its lessons are learned in (a ready plan's too)
                   if (maarifahOn) ...[
-                    PlanHeader(icon: Icons.menu_book_rounded, title: t.planMushaf),
+                    PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf),
                     IntrinsicHeight(
                       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Expanded(child: _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages)),
@@ -291,20 +296,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       ]),
                     ),
                   ],
-                  plan == null
-                      ? PlanHeader(icon: Icons.edit_note_rounded, title: t.planOwn, help: t.planOwnHelp)
-                      : PlanHeader(
-                          icon: Icons.edit_note_rounded,
-                          title: t.planPace,
-                          help: plan.through > 0 ? t.planPaceKept : t.planPaceHelp),
-                  SoftCard(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      if (!_free) ...[
-                        // a ready plan, or lessons done: its ayahs stay
-                        Text(planTitle(context, plan!),
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                        const SizedBox(height: 8),
-                      ] else ...[
+                  if (_free) ...[
+                    PlanHeader(step: step('what'), icon: Icons.edit_note_rounded, title: t.planWhat),
+                    SoftCard(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         // what to learn: a surah's ayahs, a juz, or surahs or juzs from one to another
                         SegmentedButton<Scope>(
                           showSelectedIcon: false,
@@ -404,8 +399,22 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                                 [t.ayahCount(_chosen), if (_scope == Scope.pages) t.mushafPages(_chosenPages)].join(' · '),
                                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                           ),
+                      ]),
+                    ),
+                  ],
+                  PlanHeader(
+                      step: step('pace'),
+                      icon: Icons.speed_rounded,
+                      title: t.planHowMuch,
+                      help: plan != null && plan.through > 0 ? t.planPaceKept : t.planHowMuchHelp),
+                  SoftCard(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (!_free) ...[
+                        // a ready plan, or lessons done: its ayahs stay
+                        Text(planTitle(context, plan!),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                        const SizedBox(height: 8),
                       ],
-                      const SizedBox(height: 4),
                       SegmentedButton<_Pace>(
                         showSelectedIcon: false,
                         style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
@@ -476,10 +485,11 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(context).bottom),
             child: SizedBox(
               width: double.infinity,
-              child: plan != null
-                  ? FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check_rounded), label: Text(t.save))
-                  : FilledButton.icon(
-                      onPressed: _create, icon: const Icon(Icons.play_arrow_rounded), label: Text(t.planCreate)),
+              // the last step's number on it
+              child: FilledButton.icon(
+                  onPressed: plan != null ? _save : _create,
+                  icon: StepNumber(step('go'), size: 22, onColor: true),
+                  label: Text(plan != null ? t.save : t.planCreate)),
             ),
           ),
         ]),
@@ -518,9 +528,11 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
 /// A part of the page folded (opened by a tap): an icon, its name, a line under it, and what it holds.
 class _Folded extends StatelessWidget {
   final IconData icon;
+  final int? step; // its number on a page of numbered steps (in place of its icon)
   final String title, subtitle;
   final List<Widget> children;
-  const _Folded({super.key, required this.icon, required this.title, required this.subtitle, required this.children});
+  const _Folded(
+      {super.key, required this.icon, this.step, required this.title, required this.subtitle, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -531,7 +543,7 @@ class _Folded extends StatelessWidget {
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           shape: const Border(),
-          leading: Icon(icon, color: c.primary),
+          leading: step != null ? StepNumber(step!, size: 28) : Icon(icon, color: c.primary),
           title: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
           subtitle: Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 4, 12),
@@ -543,12 +555,14 @@ class _Folded extends StatelessWidget {
   }
 }
 
-/// A section of the plan pages: an icon, a clear title, and a line under it.
+/// A section of the plan pages: an icon (or, on a page of numbered steps, its number), a clear title, and a line under
+/// it.
 class PlanHeader extends StatelessWidget {
   final IconData icon;
+  final int? step;
   final String title;
   final String? help;
-  const PlanHeader({super.key, required this.icon, required this.title, this.help});
+  const PlanHeader({super.key, required this.icon, this.step, required this.title, this.help});
 
   @override
   Widget build(BuildContext context) {
@@ -556,12 +570,15 @@ class PlanHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
-          child: Icon(icon, size: 18, color: c.primary),
-        ),
+        if (step != null)
+          StepNumber(step!, size: 30)
+        else
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: c.primary),
+          ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

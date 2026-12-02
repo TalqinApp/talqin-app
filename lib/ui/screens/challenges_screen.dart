@@ -52,13 +52,13 @@ class _Hub extends StatelessWidget {
     final s = context.talqin;
     final ch = s.challenges;
     final memo = ch.range;
-    final now = DateTime.now();
     final weak = ch.weakSpots;
     void play(Game g) => memo.isEmpty && g != Game.hidden ? showMemoRange(context) : showGameSetup(context, g);
     return MoreBelow.list(
       padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
       children: [
-        // what they memorize: every game draws from it
+        // in two numbered steps: 1, what they memorize (every game draws from it); 2, a game
+        StepHeader(1, t.chStepRange, help: memo.isEmpty ? t.chRangeFirst : null),
         SoftCard(
           onTap: () => showMemoRange(context),
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
@@ -78,18 +78,12 @@ class _Hub extends StatelessWidget {
             Icon(memo.isEmpty ? Icons.add_circle_rounded : Icons.edit_rounded, color: c.primary),
           ]),
         ),
-        if (memo.isEmpty) ...[
-          const SizedBox(height: 8),
-          Note(kind: NoteKind.info, icon: Icons.lightbulb_outline_rounded, child: Text(t.chRangeFirst)),
-        ],
-        const SizedBox(height: 14),
-        _Daily(done: ch.dailyDone(now), streak: ch.streakNow(now), onPlay: () => play(Game.daily)),
         // the ayahs that needed help: folded, how many shown (a tap opens them)
         if (weak.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           _WeakList(spots: weak),
         ],
-        SectionLabel(t.chGames),
+        StepHeader(2, t.chStepGames),
         // the first across (seven: one, then pairs), the next ayah beside finishing one
         _GameTile(game: Game.hidden, wide: true, onTap: () => play(Game.hidden)),
         const SizedBox(height: 12),
@@ -110,62 +104,6 @@ class _Hub extends StatelessWidget {
         SectionLabel(t.chRecords),
         _Records(), // not const: its numbers change
       ],
-    );
-  }
-}
-
-/// Today's challenge: five questions from what they memorize, the streak of days.
-class _Daily extends StatelessWidget {
-  final bool done;
-  final int streak;
-  final VoidCallback onPlay;
-  const _Daily({required this.done, required this.streak, required this.onPlay});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final look = gameLook(t, Game.daily);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      borderRadius: BorderRadius.circular(22),
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: dark ? const [Color(0xFF065F46), Color(0xFF064E3B)] : const [Palette.emerald500, Palette.emerald800],
-          ),
-        ),
-        child: InkWell(
-          onTap: onPlay,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: Row(children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(16)),
-                child: Icon(done ? Icons.check_rounded : look.icon, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(look.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
-                  const SizedBox(height: 2),
-                  Text(done ? t.chDailyDone : look.help,
-                      style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.88), height: 1.4)),
-                ]),
-              ),
-              const SizedBox(width: 8),
-              Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.local_fire_department_rounded, color: streak > 0 ? Palette.amber400 : Colors.white54, size: 26),
-                Text('$streak', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
-              ]),
-            ]),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -316,7 +254,6 @@ class _Records extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
       child: Column(children: [
         Row(children: [
-          stat(Icons.local_fire_department_rounded, '${ch.bestStreak}', t.chBestStreak),
           stat(Icons.check_circle_rounded, '${ch.rightAnswers}', t.chRightAnswers),
           stat(Icons.task_alt_rounded, '$plays', t.chPlayed),
         ]),

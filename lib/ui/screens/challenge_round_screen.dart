@@ -134,8 +134,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     final index = s.library.index;
     if (index == null || !challengesOpen(s)) return _redraw();
     final ranges = MemoRange(widget.setup.spans).words(index);
-    final seed = widget.setup.seed ??
-        (_game == Game.daily ? s.challenges.dailySeed(DateTime.now()) : Random().nextInt(1 << 30));
+    final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
     final qs = await questions(index, s.mutashabihat, ranges, _game, widget.setup.count, seed);
     if (!mounted) return;
     setState(() => _qs = qs);
@@ -245,11 +244,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
         game: _game, score: score, details: t.chRoundDetails(right, _answers.length), weak: _weak, badges: badges);
     if (!mounted) return;
     if (again) {
-      // today's challenge again: another round of the same mix (a new draw), not today's
-      final setup = _game == Game.daily
-          ? GameSetup(Game.nextAyah, widget.setup.level, 5, widget.setup.spans)
-          : widget.setup;
-      context.pushReplacement(setup.address);
+      context.pushReplacement(widget.setup.address);
     } else {
       context.pop();
     }
