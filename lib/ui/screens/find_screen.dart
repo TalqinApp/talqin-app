@@ -234,32 +234,38 @@ class _FindScreenState extends State<FindScreen> {
                       key: ValueKey(listening),
                       listening: listening,
                       heard: r.said.isNotEmpty || r.candidates.isNotEmpty || r.pieces.isNotEmpty)
-                  : ListView.builder(
+                  // the places found: an arrow while more are below
+                  : MoreBelow(
                       key: const ValueKey('places'),
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                      itemCount: places.length + 1,
-                      itemBuilder: (context, i) => i == 0
-                          ? Padding(
-                              padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
-                              child: Text(t.findPlaces(places.length), style: TextStyle(color: c.soft, fontSize: 13.5)),
-                            )
-                          : Padding(
-                              key: ValueKey(places[i - 1].$1),
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: _PlaceCard(
-                                  w0: places[i - 1].$1, w1: places[i - 1].$2, onTap: () => _open(places[i - 1].$1)),
-                            ),
+                      end: 16,
+                      builder: (scroll) => ListView.builder(
+                        controller: scroll,
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                        itemCount: places.length + 1,
+                        itemBuilder: (context, i) => i == 0
+                            ? Padding(
+                                padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
+                                child: Text(t.findPlaces(places.length), style: TextStyle(color: c.soft, fontSize: 13.5)),
+                              )
+                            : Padding(
+                                key: ValueKey(places[i - 1].$1),
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _PlaceCard(
+                                    w0: places[i - 1].$1, w1: places[i - 1].$2, onTap: () => _open(places[i - 1].$1)),
+                              ),
+                        ),
                     ),
             ),
+            // the microphone: smaller once places are shown (they get the room)
             Padding(
-              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12, top: 4),
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 8, top: 2),
               child: VoiceRings(
                 voice: r.voice,
                 on: listening,
-                size: 84,
+                size: places.isEmpty ? 72 : 58,
                 child: MicButton(
                   state: mic,
-                  size: 84,
+                  size: places.isEmpty ? 72 : 58,
                   tooltip: listening ? t.stop : t.startReciting,
                   onPressed: r.status == Status.idle
                       ? _start

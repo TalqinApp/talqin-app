@@ -569,8 +569,9 @@ class HomeButton extends StatelessWidget {
 
 /// A list ([builder], with its controller) that shows, while more of it is below, a fade at its bottom and a small
 /// round arrow that scrolls on: the reader sees there is more. As tall as it is given, or (given room to spare, as in a
-/// sheet) as its list. On every page of cards that can be longer than the screen; not on the Quran's pages (it would
-/// hide words), nor on long lists of the same rows (the surahs, search results), plainly scrolled.
+/// sheet) as its list. On every page of cards that can be longer than the screen (the places an ayah was found at
+/// too); not on the Quran's pages (it would hide words), nor on long lists of the same rows (the surahs), plainly
+/// scrolled.
 class MoreBelow extends StatefulWidget {
   final Widget Function(ScrollController scroll) builder;
   final ScrollController? controller; // the list's own (a sheet dragged up): else one made here

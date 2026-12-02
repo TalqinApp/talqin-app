@@ -257,6 +257,14 @@ void main() {
     await take('00b_welcome_en');
     await tester.tap(find.text('العربية'));
     await tester.pump(const Duration(milliseconds: 500));
+    // the theme, chosen there too (then back as it was, for the pictures below)
+    final theme = s.settings.themeMode;
+    await tester.tap(find.byIcon(theme == ThemeMode.dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(s.settings.themeMode, theme == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
+    await take('00b_welcome_theme');
+    s.settings.themeMode = theme;
+    await tester.pump(const Duration(milliseconds: 500));
     Future<void> tapText(String text) async {
       await tester.tap(find.text(text));
       await tester.pump(const Duration(milliseconds: 700));

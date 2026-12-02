@@ -386,7 +386,7 @@ class _Buttons extends StatelessWidget {
   }
 }
 
-/// Welcome: the name, what Talqin does, the language.
+/// Welcome: the name, what Talqin does, the language and the theme.
 class _Intro extends StatelessWidget {
   final VoidCallback? onStart; // null until the Mushaf text is ready
   const _Intro({required this.onStart});
@@ -419,18 +419,28 @@ class _Intro extends StatelessWidget {
                     const LogoMark(size: 30),
                     const SizedBox(width: 8),
                     Text(t.appShortName, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
-                    const Spacer(),
-                    // the other language, a tap away (both say their own name)
-                    OutlinedButton.icon(
-                      onPressed: () => settings.locale = Locale(arabic ? 'en' : 'ar'),
-                      style: OutlinedButton.styleFrom(
-                        shape: const StadiumBorder(),
-                        foregroundColor: c.text,
-                        side: BorderSide(color: c.line),
-                        backgroundColor: c.card,
-                      ),
-                      icon: const Icon(Icons.language_rounded, size: 19),
-                      label: Text(arabic ? 'English' : 'العربية'),
+                  ]),
+                ),
+                // the language (each named in its own) and the theme, chosen here before anything else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  child: Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
+                    _Segments(
+                      icon: Icons.language_rounded,
+                      items: [
+                        (arabic, const Text('العربية'), () => settings.locale = const Locale('ar'), null),
+                        (!arabic, const Text('English'), () => settings.locale = const Locale('en'), null),
+                      ],
+                    ),
+                    _Segments(
+                      items: [
+                        for (final (mode, icon, name) in [
+                          (ThemeMode.system, Icons.brightness_auto_rounded, t.themeSystem),
+                          (ThemeMode.light, Icons.light_mode_rounded, t.themeLight),
+                          (ThemeMode.dark, Icons.dark_mode_rounded, t.themeDark),
+                        ])
+                          (settings.themeMode == mode, Icon(icon, size: 19), () => settings.themeMode = mode, name),
+                      ],
                     ),
                   ]),
                 ),
@@ -480,6 +490,52 @@ class _Intro extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// A choice of a few, side by side in one rounded frame (the language, the theme): the one chosen filled, a tap on
+/// another chooses it; [icon] before them; each item's name said (an icon's: its tooltip).
+class _Segments extends StatelessWidget {
+  final IconData? icon;
+  final List<(bool on, Widget child, VoidCallback onTap, String? name)> items;
+  const _Segments({this.icon, required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: c.line)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null)
+          Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 4), child: Icon(icon, size: 18, color: c.soft)),
+        for (final (on, child, onTap, name) in items)
+          _tip(
+            name,
+            Material(
+              color: on ? c.primary : Colors.transparent,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: on ? null : onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: on ? Colors.white : c.soft),
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: on ? Colors.white : c.text),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  /// An icon's name: held, shown (and read aloud); a word says its own.
+  static Widget _tip(String? name, Widget child) => name == null ? child : Tooltip(message: name, child: child);
 }
 
 class _Chip extends StatelessWidget {

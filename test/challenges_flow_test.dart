@@ -306,6 +306,11 @@ void main() {
       await settle(tester, 12);
       expect(find.byType(PassageScreen), findsOneWidget);
       expect(find.text(t.chStartHint), findsOneWidget, reason: 'nothing heard yet');
+      // ...and the microphone on: still nothing (the last round's words are not this one's)
+      await micOn(tester);
+      await settle(tester, 3);
+      final all = [for (var x = n1; x <= ayahEnd(index, w(78, 11)); x++) if (index.q.ayah[x] != 0) x].length;
+      expect(find.text(t.chWordsDone(0, all)), findsOneWidget, reason: 'the last round\'s words shown');
       await end(tester);
     }, skip: data == null);
 
