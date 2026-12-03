@@ -69,7 +69,7 @@ class QuranScreen extends StatefulWidget {
 class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   late final Services s = context.talqin;
   late final Recitation r = s.recitation;
-  QuranIndex get index => s.library.index!;
+  QuranIndex get index => s.mushafs.reading ?? s.library.index!; // as the Mushaf read counts its ayat
   // The pages: a list from page 1 to the last, built around the page it was opened (or last jumped) at ([_anchor]:
   // at the list's offset 0), so any page is there at once whatever the pages' heights.
   int _anchor = 1;
@@ -649,7 +649,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final near = p == null
         ? null
         : (index.pageFirst[(p - 1).clamp(1, index.pageCount) - 1], index.pageLast[(p + 1).clamp(1, index.pageCount) - 1]);
-    await r.start(from, _wanted, near: near);
+    await r.start(from == null ? null : index.recitedFrom(from), _wanted,
+        near: near, fatihaBasmala: index.fatihaBasmala);
   }
 
   /// A word tapped: its verdict (reciting from memory), else as a tap beside the words (the bars). A hidden word is

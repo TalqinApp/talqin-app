@@ -43,8 +43,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
   int _juz = 30, _fromSura = 67, _toSura = 114, _fromJuz = 1, _toJuz = 3, _fromPage = 1, _toPage = 20;
   bool _juzBack = false;
-  late final QuranIndex _index = context.talqin.library.index!;
-  late final List<int> _juzFirsts = juzFirstSurahs(_index); // each juz's first surah, beside its number
+  /// The text as the plan's Mushaf counts its ayahs (the Shathili one: Kufan): what it learns is chosen so.
+  QuranIndex get _index => context.talqin.plans.countOf?.call(_mushaf) ?? context.talqin.library.index!;
+  late final List<int> _juzFirsts = juzFirstSurahs(context.talqin.library.index!); // each juz's first surah
   _Pace _pace = _Pace.ayahs;
   int _perDay = 5, _days = 7, _pagesPerDay = 1;
   final Map<MushafKind, WordBoxes> _boxes = {}; // the page-image Mushafs', once read: their pages
@@ -97,7 +98,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     }
   }
 
-  int _count(int sura) => context.talqin.library.index!.ayahCount(sura);
+  int _count(int sura) => _index.ayahCount(sura);
 
   /// The pages of the Mushaf the plan is learned in (the text's own until the page images' are read).
   PageMap get _pageMap => _boxes[MushafKind.named(_mushaf)]?.pages ?? _index.fontPages;
@@ -512,7 +513,12 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => setState(() => _mushaf = kind.name),
+        onTap: () => setState(() {
+          _mushaf = kind.name;
+          // its count may have fewer ayahs in the surah (the Kufan count: a few more or fewer)
+          final n = _count(_sura).toDouble();
+          _ayahs = RangeValues(_ayahs.start.clamp(1, n), _ayahs.end.clamp(1, n));
+        }),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
           child: Column(mainAxisSize: MainAxisSize.min, children: [

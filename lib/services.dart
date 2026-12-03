@@ -73,6 +73,8 @@ class Services {
       this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.subscription,
       this.mushafs, this.tafsirs, this.challenges)
       : player = ReciterPlayer(audio, settings) {
+    // a plan's ayahs, as its Mushaf counts them (the Shathili one's own count: Kufan)
+    plans.countOf = (mushaf) => mushafs.indexOf(MushafKind.named(mushaf) ?? MushafKind.font);
     // checking mistakes: who recites (their sign-in, this app, this phone for the trial), and what it used
     recitation.whoAmI = () async {
       // the trial starts with this recitation: what it has left shows a moment later

@@ -122,7 +122,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
 
   /// The passage: the stretch picked, or (a flash) a few ayahs of what the reader memorizes.
   Future<void> _begin() async {
-    final index = s.library.index;
+    final index = s.mushafs.reading;
     if (index == null || !challengesOpen(s)) return _redraw();
     (int, int)? words;
     if (_game == Game.flash) {
@@ -183,7 +183,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
   /// The passage cut for the screen (the Mushaf being read decides how; on its side, two pages a sheet if so chosen),
   /// on the sheet where the reader is.
   void _layout() {
-    final p = _p, index = s.library.index;
+    final p = _p, index = s.mushafs.reading;
     if (p == null || index == null || !mounted) return;
     var sheets = sheetsOf(index, p.words, images: readsImages(s));
     final two = _two;
@@ -265,7 +265,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
       return _redraw();
     }
     if (_r.status != Status.idle || _previewing) return;
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final from = _paused || _started ? p.resumeAt : p.first;
     _paused = false;
     _mine = true;
@@ -274,8 +274,9 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     // is taken for it): the reciter is never taken elsewhere
     final q = index.q;
     final start = q.ayah[p.first] == 1 ? index.startWord(q.sura[p.first], 1) ?? p.first : p.first;
-    await _r.start(from, Mode.follow,
+    await _r.start(index.recitedFrom(from), Mode.follow,
         within: (min(start, p.first), p.last),
+        fatihaBasmala: index.fatihaBasmala,
         quietS: challengeQuietS,
         at: RecitedAt('challenge', {'game': _game.name, 'level': widget.setup.level.name})); // its shared recording
     _redraw();
@@ -298,7 +299,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     if (!mounted) return;
     if (s.settings.haptics) buzz(Buzz.heavy);
     final t = AppLocalizations.of(context);
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final q = index.q;
     // ended early: the score is the whole passage's (what was not reached was not recited), but only the ayahs it got
     // to are weak spots (a passage left half way is not all of it forgotten)
@@ -398,7 +399,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final t = AppLocalizations.of(context);
     if (!challengesOpen(s)) return LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked);
     if (p == null) {
-      return s.library.index == null
+      return s.mushafs.reading == null
           ? const Center(child: LoadingDot(size: 12))
           : Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoPassage, textAlign: TextAlign.center)));
     }

@@ -357,7 +357,7 @@ class _Marks extends CustomPainter {
     if (boxed != null && b.has(boxed)) {
       final lines = <int, Rect>{};
       for (final x in words) {
-        if (q.sura[x] != q.sura[boxed] || q.ayah[x] != q.ayah[boxed]) continue;
+        if (!b.sameAyah(x, boxed, w.index)) continue; // as this Mushaf counts its ayat
         final r = px(b.tap(x));
         lines[b.line[x]] = lines[b.line[x]]?.expandToInclude(r) ?? r;
       }
@@ -860,11 +860,11 @@ class _LessonMarks extends CustomPainter {
       if (w < l.first || w > l.last) canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), veil);
     }
     // the marker's ayah: one box per line, from its first word's edge to its last's
-    final at = l.marker, words = l.index.q;
+    final at = l.marker;
     if (at != null && b.has(at)) {
       final lines = <int, Rect>{};
       for (final w in mine) {
-        if (!b.has(w) || words.sura[w] != words.sura[at] || words.ayah[w] != words.ayah[at]) continue;
+        if (!b.has(w) || !b.sameAyah(w, at, l.index)) continue; // as this Mushaf counts its ayat
         final r = px(b.tap(w));
         lines[b.line[w]] = lines[b.line[w]]?.expandToInclude(r) ?? r;
       }

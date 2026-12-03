@@ -27,7 +27,7 @@ import 'stats_screen.dart' show SignInFirst;
 /// A plan's name: a ready plan's, or its surahs'.
 String planTitle(BuildContext context, Plan p) {
   final t = AppLocalizations.of(context);
-  final index = context.talqin.library.index!;
+  final index = context.talqin.plans.countOf?.call(p.mushaf) ?? context.talqin.library.index!; // its Mushaf's count
   if (const {'juz_amma', 'mulk_week', 'kahf_month', 'yasin_weeks', 'baqara'}.contains(p.preset)) {
     return presetTitle(t, p.preset);
   }

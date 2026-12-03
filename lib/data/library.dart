@@ -46,8 +46,10 @@ class QuranIndex {
   final Map<String, int> _first = {}; // "sura:ayah" -> its first word (ayah 0: the basmala)
   late final PageMap fontPages; // the text's own pages
   late PageMap _pages;
+  final QuranIndex? _text; // counted another way (a Mushaf's own count): the text as it comes, counted as it does
 
-  QuranIndex(this.q) {
+  /// The text [q]; [text]: the same words as [text]'s, counted otherwise ([WordBoxes.countedIndex]).
+  QuranIndex(this.q, [QuranIndex? text]) : _text = text {
     final n = q.length;
     final wordPage = Int16List(n);
     for (var w = 0; w < n; w++) {
@@ -59,6 +61,54 @@ class QuranIndex {
 
   /// The pages of the Mushaf being read.
   PageMap get pages => _pages;
+
+  /// The text as it comes, counted as the riwayah's files are (the reciters' audio, the mutashabihat, word times):
+  /// itself, unless this is a Mushaf's own count of it (the Shathili Mushaf's, Kufan, as Hafs counts: the tafsir's).
+  QuranIndex get text => _text ?? this;
+
+  /// [text]'s words counted another way: each ayah begins at one of [starts] (their first words, in order); a basmala
+  /// before a surah is not counted (ayah 0) unless it begins one (the Fatiha's, Kufan). Each ayah's page and juz: of the
+  /// text's ayah its first word is in.
+  factory QuranIndex.countedBy(QuranIndex text, List<int> starts) {
+    final q = text.q, n = q.length;
+    final begins = Uint8List(n);
+    for (final w in starts) {
+      begins[w] = 1;
+    }
+    final ayah = List<int>.filled(n, 0);
+    final counts = List<int>.filled(q.surahs.length + 2, 0);
+    final pages = <String, List<int>>{};
+    for (var w = 0; w < n; w++) {
+      final s = q.sura[w];
+      if (begins[w] == 1) {
+        counts[s]++;
+        final (page, juz) = text.pageJuz(s, q.ayah[w]);
+        pages['$s:${counts[s]}'] = [page, juz];
+      }
+      if (q.ayah[w] == 0 && counts[s] == 0) continue; // its basmala, not counted
+      ayah[w] = counts[s];
+    }
+    return QuranIndex(
+        QuranData.fromJson({
+          'surahs': [for (final (number, name, _) in q.surahs) [number, name, counts[number]]],
+          // each ayah's end in the text's font: its number's glyph, as the text's own are
+          'markers': {for (final k in pages.keys) k: String.fromCharCode(0xFC00 + int.parse(k.split(':')[1]) - 1)},
+          'pages': pages,
+          'words': [for (var w = 0; w < n; w++) [q.text[w], q.sura[w], ayah[w]]],
+          'istiadha': q.istiadha,
+        }),
+        text);
+  }
+
+  /// Counted as a Mushaf counts its own ayat, not as the text does ([text]).
+  bool get counted => _text != null;
+
+  /// The Fatiha's basmala is its first ayah in this count (the Kufan one), not a basmala before it.
+  bool get fatihaBasmala => counted && q.length > 0 && q.ayah[0] != 0;
+
+  /// Where a recitation from word [w] starts, for the tracker (which counts as the text does): a word of a basmala that
+  /// is an ayah here (the Fatiha's, Kufan) is the text's basmala, said before its first ayah: from that ayah.
+  int recitedFrom(int w) => counted && text.q.ayah[w] == 0 ? text.ayahStart(w) : w;
 
   /// Another Mushaf's pages (null: the text's own).
   void usePages(PageMap? map) => _pages = map ?? fontPages;
@@ -205,6 +255,34 @@ class Library extends ChangeNotifier {
   static bool _soon(String infoJson) => (jsonDecode(infoJson) as Map<String, dynamic>)['mistakes_soon'] == true;
   QuranIndex? index;
 
+  /// The text counted the Kufan way, as the Shathili Mushaf numbers its ayat (Hafs counts so too: the tafsir's ayahs):
+  /// the same words, each with its ayah in that count; null when not known for this text (made with the Mushaf's
+  /// boxes: tool/make_shathili_boxes.py, assets/mushafs/shathili/ayat.json).
+  QuranIndex? get kufan {
+    final text = index, starts = _kufanStarts;
+    if (text == null || starts == null || starts.$1 != text.length) return null;
+    if (_kufanOf != text) {
+      _kufan = QuranIndex.countedBy(text, starts.$2);
+      _kufanOf = text;
+    }
+    return _kufan;
+  }
+
+  QuranIndex? _kufan, _kufanOf;
+  (int, List<int>)? _kufanStarts; // the text's number of words, the first word of each Kufan ayah
+  bool _countsRead = false;
+
+  Future<void> _readCounts() async {
+    if (_countsRead) return;
+    _countsRead = true;
+    try {
+      final j = jsonDecode(await rootBundle.loadString('assets/mushafs/shathili/ayat.json')) as Map<String, dynamic>;
+      _kufanStarts = (j['words'] as int, [for (final w in j['starts'] as List) w as int]);
+    } on Object catch (e) {
+      debugPrint('library: the Kufan count could not be read ($e)');
+    }
+  }
+
   /// The Quran as sounds (/v1/riwayat/{id}/sounds), as text for the device's tracker; null without a streaming model.
   String? sounds;
 
@@ -282,6 +360,7 @@ class Library extends ChangeNotifier {
         debugPrint('library: the Mushaf text read in ${watch.elapsedMilliseconds} ms');
         final s = _file(d, 'sounds.json');
         sounds = await s.exists() ? await s.readAsString() : null;
+        await _readCounts();
         state = LibraryState.ready;
         notifyListeners();
         await refresh();
@@ -292,6 +371,7 @@ class Library extends ChangeNotifier {
     }
     try {
       await refresh(first: true);
+      await _readCounts();
       state = LibraryState.ready;
     } on Object catch (e) {
       error = e;
@@ -310,6 +390,7 @@ class Library extends ChangeNotifier {
       final text = await rootBundle.loadString('$base/quran.json');
       index = QuranIndex(QuranData.fromJson(jsonDecode(text) as Map<String, dynamic>));
       sounds = await rootBundle.loadString('$base/sounds.json');
+      await _readCounts();
       state = LibraryState.ready;
       notifyListeners();
     } on Object catch (e) {

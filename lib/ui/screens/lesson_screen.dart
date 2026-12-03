@@ -25,6 +25,7 @@ import '../../services.dart';
 import '../badges.dart';
 import '../errors.dart';
 import '../mistakes_soon.dart';
+import '../../data/library.dart' show QuranIndex;
 import '../../data/mushafs.dart';
 import '../mushaf/image_page.dart' show LessonImages;
 import '../mushaf/mushaf_page.dart' show markerWord;
@@ -63,11 +64,14 @@ class LessonScreen extends StatefulWidget {
 
 class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver {
   late final Services s = context.talqin;
-  late final Plan? _plan = s.plans.byId(widget.planId);
-  late final Lesson? _lesson = _plan == null
+  late Plan? _plan = s.plans.byId(widget.planId);
+  late Lesson? _lesson = _plan == null
       ? null
-      : (widget.review != null && widget.review! < _plan.lessons.length ? _plan.lessons[widget.review!] : _plan.current);
-  late final (int, int) _words = lessonWords(s.library.index!, _lesson!);
+      : (widget.review != null && widget.review! < _plan!.lessons.length ? _plan!.lessons[widget.review!] : _plan!.current);
+  late (int, int) _words = lessonWords(_index, _lesson!);
+
+  /// The text as the plan's Mushaf counts its ayahs (the Shathili one's own count: Kufan), its lessons so numbered.
+  QuranIndex get _index => s.plans.countOf?.call(_plan?.mushaf ?? 'font') ?? s.library.index!;
   bool _passCounted = false; // repeating: this pass reached the end (until following starts again from the top)
   final Set<int> _passSeen = {}; // repeating: the words the marker went through in this pass
   _Step? _recStep; // the step the microphone was started in: a recitation's late news is never another step's
@@ -141,8 +145,19 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         chosen: _kind,
         onFullscreen: () => _full ? null : _toggleBars(), // a browser: the lesson's page alone, full screen
         onMushaf: (kind) async {
-      await s.plans.setMushaf(_plan!, kind.name);
-      if (mounted) _loadMushaf();
+      final was = _plan!;
+      final now = await s.plans.setMushaf(was, kind.name);
+      if (!mounted) return;
+      if (!identical(now, was)) {
+        // counted otherwise there (the Shathili Mushaf's Kufan count): the same lesson, its ayahs as numbered now
+        setState(() {
+          _plan = now;
+          _lesson = now.lessons[_lesson!.index];
+          _words = lessonWords(_index, _lesson!);
+          _fresh();
+        });
+      }
+      _loadMushaf();
     }).then((_) => _redraw()); // one page or two on its side, as just chosen
   }
 
@@ -348,7 +363,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       _paused = false;
       if (_r.status == Status.mic) await _r.stop(); // next: from memory, a recitation of its own
     } else if (_r.status == Status.mic) {
-      _r.seek(_first); // again from the first word
+      _r.seek(_index.recitedFrom(_first)); // again from the first word
     }
     _redraw();
   }
@@ -378,8 +393,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     // only the lesson's ayahs are searched (from the surah's basmala when it starts at ayah 1, so that a basmala said
     // first is taken for the basmala, not for alike words of the lesson): the reciter is never taken elsewhere
     final l = _lesson!;
-    await _r.start(from, check ? Mode.memorize : Mode.follow,
-        within: (s.library.index!.startWord(l.sura, l.from) ?? _first, _last),
+    await _r.start(_index.recitedFrom(from), check ? Mode.memorize : Mode.follow,
+        within: (_index.startWord(l.sura, l.from) ?? _first, _last),
+        fatihaBasmala: _index.fatihaBasmala, // said first, lit as the lesson's first ayah
         // its shared recording says it was a lesson (or a review), and which step
         at: RecitedAt(widget.review != null ? 'review' : 'lesson', {'step': _step.name}));
     _redraw();
@@ -398,7 +414,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   void _onWord(int w) {
     final v = _judged[w];
     if (v == null) return;
-    showWordSheet(context, _r, WordOf(v, s.library.index!.q.text[w]), playable: identical(_r.verdicts[w], v));
+    showWordSheet(context, _r, WordOf(v, _index.q.text[w]), playable: identical(_r.verdicts[w], v));
   }
 
   /// Nothing heard yet in this step (the words peeked at stay shown: the stars they cost are spent).
@@ -424,7 +440,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final p = _plan!, l = _lesson!;
     if (_player.playing) return _player.paused ? _player.resume() : _player.pause();
     if (_r.status == Status.mic) await _r.stop();
-    final index = s.library.index!;
+    final index = _index;
     await _player.play(
       index: index,
       riwayah: s.library.riwayah,
@@ -473,12 +489,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final stats = s.activity.stats(index, s.library.riwayah);
     final before = s.plans.points(stats);
     final badges = widget.review != null
-        ? await s.plans.reviewed(_plan!, _lesson, _stars, index: index, stats: stats)
-        : await s.plans.learned(_plan!, _lesson, _stars, index: index, stats: stats);
+        ? await s.plans.reviewed(_plan!, _lesson!, _stars, index: index, stats: stats)
+        : await s.plans.learned(_plan!, _lesson!, _stars, index: index, stats: stats);
     if (!mounted) return;
     final checked = _judged.isNotEmpty, mistakes = _mistakes;
     // when it comes back: later as it was recited well, sooner with peeks, tomorrow when forgotten
-    final next = _plan.reviews[_lesson.index]?.$2;
+    final next = _plan!.reviews[_lesson!.index]?.$2;
     final days = next == null ? null : dateOf(next).difference(dateOf(dayOf(DateTime.now()))).inDays;
     await celebrate(context,
         title: widget.review != null ? t.reviewDone(title) : t.lessonDone(title),
@@ -503,7 +519,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (p == null || l == null) {
       return Backdrop(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(actions: const [HomeButton()])));
     }
-    final index = s.library.index!;
+    final index = _index;
     final step = _step;
     // the words heard, not every word up to the marker: an ayah skipped stays as it was
     WordLook look(int w) => switch (step) {

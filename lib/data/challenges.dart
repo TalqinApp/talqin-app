@@ -276,19 +276,21 @@ Future<List<Question>> questions(QuranIndex index, Mutashabihat? muts, List<(int
     final out = <Question>[];
     final groups = (await muts.all()).toList()..shuffle(rnd);
     final seen = <int>{};
+    final text = index.text; // the look-alikes are the text's ayahs (counted as it does): their words
     for (final g in groups) {
       if (out.length >= k) break;
       final s = g.src.first, e = g.src.last;
-      final t0 = index.firstWord(s.sura, s.ayah), t1Start = index.firstWord(e.sura, e.ayah);
-      if (t0 == null || t1Start == null || s.ayah < 2 || !seen.add(t0)) continue;
-      final p0 = index.firstWord(s.sura, s.ayah - 1);
-      if (p0 == null) continue;
-      final t = (t0, ayahEnd(index, t1Start)), p = (p0, ayahEnd(index, p0));
+      final t0 = text.firstWord(s.sura, s.ayah), t1Start = text.firstWord(e.sura, e.ayah);
+      if (t0 == null || t1Start == null || t0 == 0 || !seen.add(t0)) continue;
+      // the ayah before it, as [index] counts them (in its surah, not its basmala)
+      final before = t0 - 1;
+      if (q.sura[before] != q.sura[t0] || q.ayah[before] == 0) continue;
+      final t = (t0, ayahEnd(text, t1Start)), p = (ayahFirst(index, before), before);
       if (!inRanges(ranges, p.$1) || !inRanges(ranges, t.$2)) continue;
       final alike = <(int, int)>[
         for (final m in g.muts)
-          if (index.firstWord(m.first.sura, m.first.ayah) case final f? when index.firstWord(m.last.sura, m.last.ayah) != null)
-            (f, ayahEnd(index, index.firstWord(m.last.sura, m.last.ayah)!)),
+          if (text.firstWord(m.first.sura, m.first.ayah) case final f? when text.firstWord(m.last.sura, m.last.ayah) != null)
+            (f, ayahEnd(text, text.firstWord(m.last.sura, m.last.ayah)!)),
       ];
       // a look-alike written the same, word for word, cannot be told apart by what is recited: not asked; nor one with
       // fewer than two words of its own

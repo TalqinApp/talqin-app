@@ -102,7 +102,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
 
   /// The next question's page made ready while this one is answered: it shows at once when it comes.
   void _warmNext() {
-    final qs = _qs, index = s.library.index, boxes = s.mushafs.boxes;
+    final qs = _qs, index = s.mushafs.reading, boxes = s.mushafs.boxes;
     if (qs == null || index == null || boxes == null || !readsImages(s)) return;
     for (final i in [_i, _i + 1]) {
       if (i >= qs.length) continue;
@@ -131,7 +131,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _load() async {
-    final index = s.library.index;
+    final index = s.mushafs.reading;
     if (index == null || !challengesOpen(s)) return _redraw();
     final ranges = MemoRange(widget.setup.spans).words(index);
     final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
@@ -148,7 +148,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     // the challenges: it stops
     if (_mine && _r.status == Status.mic && (_answered || !challengesOpen(s))) _r.stop();
     if (q == null || !_mine || _answered) return _redraw();
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final e = _r.elsewhere;
     final at = _r.marker.value.before ? null : markerWord(_r.marker.value, Mode.follow);
     final j = judge(index, q,
@@ -183,13 +183,14 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
       return _redraw();
     }
     if (_r.status != Status.idle || _answered) return;
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     _mine = true;
     _pastAt = null;
     _r.clear();
     final shown = q.shown(index);
     await _r.start(null, Mode.follow,
         near: (shown.$1, max(shown.$2, q.target.$2)),
+        fatihaBasmala: index.fatihaBasmala,
         quietS: challengeQuietS,
         at: RecitedAt('challenge', {'game': _game.name, 'question': q.game.name})); // for its shared recording
     _redraw();
@@ -230,7 +231,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _finish() async {
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final q = index.q;
     final t = AppLocalizations.of(context);
     final score = roundScore(_answers);
@@ -322,7 +323,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
                 if (q.prompt != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(t.surahName(context.surahName(s.library.index!.q.sura[q.prompt!.$1])),
+                    child: Text(t.surahName(context.surahName(s.mushafs.reading!.q.sura[q.prompt!.$1])),
                         style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
                   ),
                 _QuestionWords(q: q, hint: _hint, reveal: _answered, marker: reciting, onTapPage: _toggleBars),
@@ -425,7 +426,7 @@ class _QuestionWords extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final r = s.recitation;
     final heard = _heard(r);
     // a page's start in the text: only its first ayah (the whole page is the page images', as printed)
@@ -469,7 +470,7 @@ class _Verdict extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final s = context.talqin;
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final qq = index.q;
     String where(int w) => '${t.surahName(context.surahName(qq.sura[w]))} · ${t.ayahN(max(1, qq.ayah[w]))}';
     final (NoteKind, IconData, String)? note = switch (outcome) {
@@ -630,7 +631,7 @@ class _WhereScreenState extends State<WhereScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final index = s.library.index;
+      final index = s.mushafs.reading;
       if (index == null || !challengesOpen(s)) return setState(() {});
       final ranges = MemoRange(widget.setup.spans).words(index);
       final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
@@ -656,7 +657,7 @@ class _WhereScreenState extends State<WhereScreen> {
       });
       return;
     }
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final q = index.q;
     final t = AppLocalizations.of(context);
     final score = roundScore(_answers);
@@ -846,7 +847,7 @@ class _FinishScreenState extends State<FinishScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final index = s.library.index;
+      final index = s.mushafs.reading;
       if (index == null || !challengesOpen(s)) return setState(() {});
       final ranges = MemoRange(widget.setup.spans).words(index);
       final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
@@ -872,7 +873,7 @@ class _FinishScreenState extends State<FinishScreen> {
       });
       return;
     }
-    final q = s.library.index!.q;
+    final q = s.mushafs.reading!.q;
     final t = AppLocalizations.of(context);
     final score = roundScore(_answers);
     final badges = s.challenges.played(Game.finishAyah, score,
@@ -904,7 +905,7 @@ class _FinishScreenState extends State<FinishScreen> {
                     ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoQuestions, textAlign: TextAlign.center)))
                     : Builder(builder: (context) {
                         final q = qs[_i];
-                        final quran = s.library.index!.q;
+                        final quran = s.mushafs.reading!.q;
                         final e0 = q.ending.$1;
                         String words((int, int) r) => [for (var w = r.$1; w <= r.$2; w++) quran.text[w]].join(' ');
                         return Column(children: [

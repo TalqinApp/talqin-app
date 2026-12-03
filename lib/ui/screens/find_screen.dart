@@ -108,7 +108,7 @@ class _FindScreenState extends State<FindScreen> {
 
   /// Candidate [c] is only a basmala: not a place (written the same, it would be shown as An-Naml 30).
   bool _basmala(Candidate c) {
-    final ayah = context.talqin.library.index!.q.ayah;
+    final ayah = context.talqin.library.index!.q.ayah; // the text's: any basmala (the Fatiha's too) is no place
     for (var w = c.w0; w <= c.w1; w++) {
       if (ayah[w] != 0) return false;
     }
@@ -125,7 +125,7 @@ class _FindScreenState extends State<FindScreen> {
   /// heard poorly; unsure, only those as good as the best), the best first and a surah's opening letters before other
   /// words as good, each with every other place written the same, in the Quran's order. And whether it is unsure.
   (List<(int, int)>, bool) _places() {
-    final index = context.talqin.library.index!;
+    final index = (context.talqin.mushafs.reading ?? context.talqin.library.index!);
     final bases = <(int, int)>[];
     var unsure = false;
     final found = r.found;
@@ -372,7 +372,7 @@ class _PlaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final q = context.talqin.library.index!.q;
+    final q = (context.talqin.mushafs.reading ?? context.talqin.library.index!).q;
     final sura = q.sura[w0], ayah = q.ayah[w0], ayahEnd = q.ayah[w1];
     bool inAyah(int w, int a) => w >= 0 && w < q.length && q.sura[w] == sura && q.ayah[w] == a;
     var from = w0, to = w1;

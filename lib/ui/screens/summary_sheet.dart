@@ -33,7 +33,7 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final q = context.talqin.library.index!.q;
+    final q = (context.talqin.mushafs.reading ?? context.talqin.library.index!).q;
     final n = <Verdict, int>{};
     for (final v in r.verdicts.values) {
       n[v.v] = (n[v.v] ?? 0) + 1;

@@ -97,7 +97,9 @@ final maarifahSample = imageMushafs[maarifah]!.sample;
 
 /// Every word's boxes on its page, in the page image's pixels: where a tap finds it and the marker is drawn (boxes on
 /// a line meet edge to edge, the line's full height), and its ink (a mistake's tint). The basmala's words have none
-/// (drawn in the image); 72:16's «وَأَن لَّوِ», one word here, has the two words' boxes joined.
+/// (drawn in the image), but in a Mushaf counting the Fatiha's basmala as its first ayah (the Kufan count: the
+/// Shathili one); 72:16's «وَأَن لَّوِ», one word here, has the two words' boxes joined. A Mushaf with its own count
+/// marks the words its ayat begin with: an ayah is boxed as printed on its pages ([sameAyah]).
 class WordBoxes {
   final ImageMushaf mushaf;
   final int width, height;
@@ -105,8 +107,24 @@ class WordBoxes {
   final Uint8List line; // the word's line on its page (0: no box)
   final PageMap pages;
   final List<List<int>> pageWords; // every page's words with a box, in order
+  final Int32List? _printedAyah; // each word's ayah as printed on these pages (null: the app's own count)
 
-  WordBoxes._(this.mushaf, this.width, this.height, this._box, this.line, this.pages, this.pageWords);
+  WordBoxes._(this.mushaf, this.width, this.height, this._box, this.line, this.pages, this.pageWords, this._printedAyah);
+
+  /// Words [a] and [b] are in the same ayah as this Mushaf counts them.
+  bool sameAyah(int a, int b, QuranIndex index) {
+    final p = _printedAyah;
+    if (p != null) return p[a] == p[b];
+    final q = index.q;
+    return q.sura[a] == q.sura[b] && q.ayah[a] == q.ayah[b];
+  }
+
+  /// The Fatiha's basmala is an ayah on these pages (its words have boxes): lit and boxed as the others.
+  bool get fatihaBasmala => line[0] != 0;
+
+  /// This Mushaf counts its own ayat (marks where each begins): the Shathili one, the Kufan way.
+  bool get ownCount => _printedAyah != null;
+
 
   bool has(int w) => line[w] != 0;
   Rect tap(int w) => Rect.fromLTRB(_box[w * 8].toDouble(), _box[w * 8 + 2].toDouble(), _box[w * 8 + 1].toDouble(),
@@ -123,10 +141,12 @@ class WordBoxes {
     final words = d.getUint32(12, Endian.little), count = d.getUint32(16, Endian.little);
     if (d.getUint16(4, Endian.little) != 1 || words != index.length || d.lengthInBytes != 20 + count * 24) return null;
     final box = Uint16List(words * 8), line = Uint8List(words), page = Int16List(words);
+    final starts = Uint8List(words); // the words its own ayat begin with (none: the app's count)
     for (var i = 0, o = 20; i < count; i++, o += 24) {
       final w = d.getUint32(o, Endian.little);
       page[w] = d.getUint16(o + 4, Endian.little);
       line[w] = d.getUint8(o + 6);
+      starts[w] = d.getUint8(o + 7) & 1;
       for (var k = 0; k < 8; k++) {
         box[w * 8 + k] = d.getUint16(o + 8 + 2 * k, Endian.little);
       }
@@ -145,7 +165,16 @@ class WordBoxes {
       for (var p = 1; p <= map.pageCount; p++)
         [for (var w = map.pageFirst[p - 1]; w >= 0 && w <= map.pageLast[p - 1]; w++) if (line[w] != 0) w],
     ];
-    return WordBoxes._(mushaf, width, height, box, line, map, pageWords);
+    // its own count: each word's printed ayah (the words without a box, another surah's basmala, with the one before)
+    Int32List? printed;
+    if (starts.contains(1)) {
+      printed = Int32List(words);
+      for (var w = 0, n = 0; w < words; w++) {
+        if (starts[w] == 1) n++;
+        printed[w] = n;
+      }
+    }
+    return WordBoxes._(mushaf, width, height, box, line, map, pageWords, printed);
   }
 }
 
@@ -466,6 +495,22 @@ class Mushafs extends ChangeNotifier {
 
   /// [kind]'s boxes, once read for the text being read.
   WordBoxes? boxesOf(MushafKind kind) => _boxesOf[kind] == library.index ? _boxes[kind] : null;
+
+  /// The text as [kind] counts its ayat (the Shathili Mushaf: the Kufan way, [Library.kufan], its pages that Mushaf's
+  /// once its boxes are read); else the text itself (the Madani count of the Warsh text: the King Fahd text and Dar
+  /// Al-Maarifah's).
+  QuranIndex? indexOf(MushafKind kind) {
+    final index = library.index;
+    if (kind != MushafKind.shathili) return index;
+    final kufan = library.kufan;
+    if (kufan == null) return index;
+    final b = boxesOf(kind);
+    if (b != null && kufan.pages != b.pages) kufan.usePages(b.pages);
+    return kufan;
+  }
+
+  /// The text as the Mushaf being read counts it: what is done by ayah follows the numbers on its pages.
+  QuranIndex? get reading => indexOf(current);
 
   /// The pages on the phone of the page-image Mushaf being read (Dar Al-Maarifah's while the font one is).
   MushafImages get images => imagesOf(current.images ? current : maarifah);

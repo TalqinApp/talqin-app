@@ -3,7 +3,9 @@
 // memory with the text hidden (each word peeked at costs a star). A lesson done comes back for review after 1, 3, 7,
 // 14 and 30 days, then every 60 and 90 days for good, sooner when a review needed peeks; at most [reviewsADay] a day. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
 // with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next.
-// For a signed-in reader: kept on the phone for their account, in plans/<uid>.json.
+// For a signed-in reader: kept on the phone for their account, in plans/<uid>.json. A plan's ayahs are numbered as its
+// Mushaf counts them ([Plans.countOf]: the Shathili one's own count is Kufan, the others the text's): its lessons are
+// so many of that Mushaf's ayahs; another Mushaf chosen for it with another count, they are counted again ([recount]).
 import 'dart:convert';
 import 'dart:io' show Directory;
 import 'dart:math';
@@ -348,6 +350,51 @@ class Plan {
         ..updated = j['updated'] as int? ?? 0;
 }
 
+/// [parts], ayahs as [from] counts them, as [to] counts them: each the ayahs of [to] that begin in its words (a surah's
+/// first ayah from its basmala: the Fatiha's is its first ayah in the Kufan count), at least the one its first word is
+/// in.
+List<Part> recount(List<Part> parts, QuranIndex from, QuranIndex to) {
+  final out = <Part>[];
+  for (final p in parts) {
+    final w0 = (p.from == 1 ? from.startWord(p.sura, 1) : null) ?? from.firstWord(p.sura, p.from);
+    var w1 = from.firstWord(p.sura, p.to);
+    if (w0 == null || w1 == null) continue;
+    final q = from.q;
+    while (w1! + 1 < from.length && q.sura[w1 + 1] == p.sura && q.ayah[w1 + 1] == p.to) {
+      w1++;
+    }
+    int? a, b;
+    for (var w = w0; w <= w1; w++) {
+      final ay = to.q.ayah[w];
+      if (ay != 0 && to.firstWord(p.sura, ay) == w) {
+        a ??= ay;
+        b = ay;
+      }
+    }
+    if (a == null) {
+      var w = w0;
+      while (w < w1 && to.q.ayah[w] == 0) {
+        w++;
+      }
+      a = b = to.q.ayah[w] == 0 ? 1 : to.q.ayah[w];
+    }
+    out.add(Part(p.sura, a, b!));
+  }
+  return out;
+}
+
+/// Plan [p] learned in [mushaf], whose count is [to] (its own: [from]): its ayahs and all its lessons counted again
+/// ([recount]), each lesson the same words as near as the counts allow; kept as they fall (what is done and the
+/// reviews are the lessons', by their place in the plan).
+Plan recountPlan(Plan p, String mushaf, QuranIndex from, QuranIndex to) {
+  final lessons = [for (final l in p.lessons) Part(l.sura, l.from, l.to)];
+  final j = p.toJson()
+    ..['parts'] = [for (final x in recount(p.parts, from, to)) x.toJson()]
+    ..['kept'] = [for (final x in recount(lessons, from, to)) x.toJson()]
+    ..['mushaf'] = mushaf;
+  return Plan.fromJson(jsonDecode(jsonEncode(j)) as Map<String, dynamic>);
+}
+
 /// The ready plans: (id, its parts, ayahs a lesson, days to finish it in or null).
 List<(String, List<Part>, int, int?)> presets(QuranIndex index) {
   Part whole(int sura) => Part(sura, 1, index.ayahCount(sura));
@@ -393,6 +440,10 @@ class Plans extends ChangeNotifier {
   Future<void> _loading = Future.value();
   String? _loaded; // whose plans have been read (their badges and points are known)
   Future<void> _writing = Future.value(); // one write after another
+
+  /// How the ayahs are counted in a Mushaf ('font', 'maarifah', 'shathili'): the text as that Mushaf counts it (the
+  /// app's services set it; null, or none known: all count as the text does).
+  QuranIndex? Function(String mushaf)? countOf;
 
   Plans(this.account, {this.dir}) {
     account.addListener(_follow);
@@ -556,6 +607,11 @@ class Plans extends ChangeNotifier {
   }) async {
     final i = _plans.indexWhere((x) => x.id == p.id);
     if (i < 0) return null;
+    // another Mushaf counting its ayahs otherwise, its ayahs not chosen again: the plan as it would count them there
+    final from = countOf?.call(p.mushaf), to = mushaf == null ? null : countOf?.call(mushaf);
+    if (from != null && to != null && from != to && (p.through > 0 || parts == null || parts.isEmpty)) {
+      p = recountPlan(p, mushaf!, from, to);
+    }
     final today = dayOf(now ?? DateTime.now());
     final learned = p.through;
     final kept = [for (final l in p.lessons.take(learned)) Part(l.sura, l.from, l.to)];
@@ -602,12 +658,21 @@ class Plans extends ChangeNotifier {
     await _save();
   }
 
-  /// The Mushaf its lessons are learned in, changed from a lesson.
-  Future<void> setMushaf(Plan p, String mushaf) async {
-    if (p.mushaf == mushaf) return;
+  /// The Mushaf its lessons are learned in, changed from a lesson: its ayahs counted again if it counts them otherwise
+  /// ([recountPlan]); the plan as it is now comes back.
+  Future<Plan> setMushaf(Plan p, String mushaf) async {
+    if (p.mushaf == mushaf) return p;
+    final from = countOf?.call(p.mushaf), to = countOf?.call(mushaf);
+    if (from != null && to != null && from != to) {
+      final q = recountPlan(p, mushaf, from, to)..updated = _now();
+      _plans = [for (final x in _plans) x.id == p.id ? q : x];
+      await _save();
+      return q;
+    }
     p.mushaf = mushaf;
     p.updated = _now();
     await _save();
+    return p;
   }
 
   /// The current lesson was listened to once more.
@@ -690,12 +755,21 @@ class Plans extends ChangeNotifier {
     return earned;
   }
 
-  /// The ayahs learned in all the plans: sura -> its ayahs.
-  Map<int, Set<int>> learnedAyahs() {
+  /// The ayahs learned in all the plans: sura -> its ayahs, as [text] counts them (a plan counting its ayahs otherwise,
+  /// the Shathili Mushaf's: the ayahs of [text] its lessons' words are in).
+  Map<int, Set<int>> learnedAyahs([QuranIndex? text]) {
     final out = <int, Set<int>>{};
     for (final p in _plans) {
+      final own = text == null ? null : countOf?.call(p.mushaf);
       for (final l in p.lessons) {
-        if (p.done.containsKey(l.index)) out.putIfAbsent(l.sura, () => {}).addAll([for (var a = l.from; a <= l.to; a++) a]);
+        if (!p.done.containsKey(l.index)) continue;
+        if (own == null || own == text) {
+          out.putIfAbsent(l.sura, () => {}).addAll([for (var a = l.from; a <= l.to; a++) a]);
+          continue;
+        }
+        for (final x in recount([Part(l.sura, l.from, l.to)], own, text!)) {
+          out.putIfAbsent(x.sura, () => {}).addAll([for (var a = x.from; a <= x.to; a++) a]);
+        }
       }
     }
     return out;
@@ -703,8 +777,8 @@ class Plans extends ChangeNotifier {
 
   /// The badges earned now and not before (kept with the day). [stats]: the reciting ones.
   List<String> _award(QuranIndex index, Stats? stats, String today) {
-    final learned = learnedAyahs();
-    bool whole(int sura) => (learned[sura]?.length ?? 0) >= index.ayahCount(sura);
+    final learned = learnedAyahs(index.text);
+    bool whole(int sura) => (learned[sura]?.length ?? 0) >= index.text.ayahCount(sura);
     final lessons = _plans.fold(0, (n, p) => n + p.done.length);
     final have = {
       if (lessons >= 1) 'first_lesson',

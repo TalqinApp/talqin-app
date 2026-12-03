@@ -2,8 +2,11 @@
 // times over: the listen step of a memorization plan, and listening on the Quran page. The word being read is told as
 // it goes ([word]), from the word times made with the files (the training repo's word_times.py); without them, each
 // word gets its share of the ayah's time by its letters. The reader can pause, go to the ayah before or after, and
-// choose the speed (kept for the next time).
+// choose the speed (kept for the next time). The ayahs are counted as the Mushaf being read counts them: in the
+// Shathili one's (Kufan) count, an ayah is read from the reciter's files of the text's ayahs its words are in, each from
+// its first word's time to the next word's (where it starts or ends inside one).
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -40,6 +43,7 @@ class ReciterPlayer extends ChangeNotifier {
   int? _goTo; // the ayah to play next instead of the one after (the reader went back or on)
   Future<void>? _stopping; // ...the file playing stopped for it: the next one plays once that is done
   bool _free = false; // going back or on may leave the list (the Quran page: the surah's ayahs before and after)
+  Duration? _until; // the part of the file playing ends here (the ayah ends inside it): stopped then
 
   ReciterPlayer(this.audio, [this.settings]);
 
@@ -116,37 +120,64 @@ class ReciterPlayer extends ChangeNotifier {
       }
     }
 
-    var fetched = (_ayahs.first, fetch(_ayahs.first)); // the next file, downloading while one plays
+    var fetched = ((0, 0), Future<Source?>.value()); // the next file, downloading while one plays
+    Future<Source?> file((int, int) a) => fetched.$1 == a ? fetched.$2 : fetch(a);
     var r = 0;
     while (r < times && run == _run) {
       final a = _ayahs[_at];
-      final (sura, ayah) = a;
-      final f = await (fetched.$1 == a ? fetched.$2 : fetch(a));
-      if (run != _run) return;
-      if (f == null) {
-        error = failed is AudioUnavailable ? failed : AudioUnavailable(failed ?? 'no file');
-        return _stopped();
+      final pieces = piecesOf(index, a.$1, a.$2);
+      for (final (k, piece) in pieces.indexed) {
+        final (sura, ayah, from, to) = piece;
+        final f = await file((sura, ayah));
+        if (run != _run) return;
+        if (f == null) {
+          error = failed is AudioUnavailable ? failed : AudioUnavailable(failed ?? 'no file');
+          return _stopped();
+        }
+        final after = _at + 1 < _ayahs.length ? _ayahs[_at + 1] : (r + 1 < times ? _ayahs.first : null);
+        final next = k + 1 < pieces.length
+            ? pieces[k + 1]
+            : after == null
+                ? null
+                : piecesOf(index, after.$1, after.$2).firstOrNull;
+        if (next != null && (next.$1, next.$2) != (sura, ayah)) fetched = ((next.$1, next.$2), fetch((next.$1, next.$2)));
+        final starts = await audio.words(riwayah, reciter, sura);
+        if (run != _run) return;
+        _words = wordsOf(index.text, sura, ayah);
+        _starts = starts?[ayah];
+        _duration = null;
+        _until = null;
+        now = a;
+        loading = false;
+        word.value = _words.isEmpty ? null : _words[from];
+        notifyListeners();
+        // a part of the file: from its first word's time (a little before: its first sound), to the next word's
+        Duration? at;
+        if (from > 0 || to < _words.length - 1) {
+          var times = _starts;
+          if (times == null || times.length != _words.length) {
+            await p.setSource(f); // no word times: each word its share of the file's time, by its letters
+            _duration = await p.getDuration();
+            if (run != _run) return;
+            times = _starts = _shares();
+          }
+          Duration secs(double t) => Duration(milliseconds: (t * 1000).round());
+          if (times != null) {
+            if (from > 0) at = secs(max(0, times[from] - 0.1));
+            if (to + 1 < times.length) _until = secs(times[to + 1]);
+          }
+        }
+        _ended = Completer<void>();
+        // (audioplayers: a stop still going on when a play starts would undo the play, leaving it silent)
+        final stopping = _stopping;
+        _stopping = null;
+        if (stopping != null) await stopping;
+        if (run != _run) return;
+        await p.play(f, position: at);
+        await _ended!.future;
+        if (run != _run) return;
+        if (_goTo != null) break;
       }
-      final more = _at + 1 < _ayahs.length ? _ayahs[_at + 1] : (r + 1 < times ? _ayahs.first : null);
-      if (more != null) fetched = (more, fetch(more));
-      final starts = await audio.words(riwayah, reciter, sura);
-      if (run != _run) return;
-      _words = wordsOf(index, sura, ayah);
-      _starts = starts?[ayah];
-      _duration = null;
-      now = (sura, ayah);
-      loading = false;
-      word.value = _words.firstOrNull;
-      notifyListeners();
-      _ended = Completer<void>();
-      // (audioplayers: a stop still going on when a play starts would undo the play, leaving it silent)
-      final stopping = _stopping;
-      _stopping = null;
-      if (stopping != null) await stopping;
-      if (run != _run) return;
-      await p.play(f);
-      await _ended!.future;
-      if (run != _run) return;
       final go = _goTo;
       _goTo = null;
       if (go != null) {
@@ -160,6 +191,25 @@ class ReciterPlayer extends ChangeNotifier {
       notifyListeners();
     }
     if (run == _run) _stopped();
+  }
+
+  /// The files ayah [ayah] of [sura] in [index]'s count is read from, in order: each the text's ayah (sura, ayah) and
+  /// the words of it read (from, to: their places in it); one whole file when [index] counts as the text does.
+  static List<(int, int, int, int)> piecesOf(QuranIndex index, int sura, int ayah) {
+    final text = index.text;
+    if (!index.counted) return [(sura, ayah, 0, wordsOf(text, sura, ayah).length - 1)];
+    final out = <(int, int, int, int)>[];
+    final q = text.q;
+    for (final w in wordsOf(index, sura, ayah)) {
+      final a = (q.sura[w], q.ayah[w]);
+      final first = text.firstWord(a.$1, a.$2) ?? w;
+      if (out.isNotEmpty && (out.last.$1, out.last.$2) == a) {
+        out.last = (a.$1, a.$2, out.last.$3, w - first);
+      } else {
+        out.add((a.$1, a.$2, w - first, w - first));
+      }
+    }
+    return out;
   }
 
   /// The words of an ayah (ayah 0: the surah's basmala), in order.
@@ -250,18 +300,18 @@ class ReciterPlayer extends ChangeNotifier {
   void _onPosition(Duration d) {
     final words = _words;
     if (words.isEmpty || !playing) return;
+    final until = _until;
+    if (until != null && d >= until) {
+      // the ayah ends inside this file: on to the next
+      _until = null;
+      _stopping = _player?.stop();
+      _end();
+      return;
+    }
     var starts = _starts;
     if (starts == null || starts.length != words.length) {
-      // no word times: each word its share of the ayah's time, by its letters
-      final total = (_duration ?? Duration.zero).inMilliseconds / 1000;
-      if (total <= 0) return;
-      final q = _index!.q;
-      final n = [for (final w in words) _letters.allMatches(q.text[w]).length.clamp(1, 99)];
-      final all = n.fold(0, (a, b) => a + b);
-      var at = 0.0;
-      starts = [for (final k in n) (at += k) - k];
-      starts = [for (final s in starts) s / all * total * 0.92]; // the end of an ayah is mostly the last word's madd
-      _starts = starts;
+      starts = _starts = _shares();
+      if (starts == null) return;
     }
     final t = d.inMilliseconds / 1000 + 0.05;
     var i = 0;
@@ -269,6 +319,19 @@ class ReciterPlayer extends ChangeNotifier {
       i++;
     }
     if (word.value != words[i]) word.value = words[i];
+  }
+
+  /// No word times: when each word starts (seconds), by its share of the file's time by its letters (null: its length
+  /// not known yet).
+  List<double>? _shares() {
+    final total = (_duration ?? Duration.zero).inMilliseconds / 1000;
+    if (total <= 0) return null;
+    final q = _index!.q;
+    final n = [for (final w in _words) _letters.allMatches(q.text[w]).length.clamp(1, 99)];
+    final all = n.fold(0, (a, b) => a + b);
+    var at = 0.0;
+    final starts = [for (final k in n) (at += k) - k];
+    return [for (final s in starts) s / all * total * 0.92]; // the end of an ayah is mostly the last word's madd
   }
 
   void _end() {
@@ -282,6 +345,7 @@ class ReciterPlayer extends ChangeNotifier {
     _words = const [];
     _ayahs = const [];
     _goTo = null;
+    _until = null;
     word.value = null;
     notifyListeners();
   }

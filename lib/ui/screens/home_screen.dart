@@ -67,7 +67,7 @@ class _Home extends StatelessWidget {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final index = s.library.index!;
+    final index = (s.mushafs.reading ?? s.library.index!);
     var n = 0;
     Duration d() => Duration(milliseconds: 50 * n++);
     // the sides padded here, not by the list: the swiped row goes to the screen's edges
@@ -178,7 +178,7 @@ class _QuickState extends State<_Quick> {
         icon: Icons.bookmarks_rounded,
         title: t.bookmarks,
         onTap: () => showBookmarks(context,
-            index: s.library.index!, onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah))),
+            index: (s.mushafs.reading ?? s.library.index!), onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah))),
       ),
     ];
     return LayoutBuilder(builder: (context, box) {
@@ -275,7 +275,7 @@ class _ContinueCard extends StatelessWidget {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final index = s.library.index!;
+    final index = (s.mushafs.reading ?? s.library.index!);
     final q = index.q;
     // the page and the surah the reader was in (not the ayah: reciting, they are found wherever they start): the page
     // from its top, or the surah from its title when it starts lower on the page; its first words, as much as one line

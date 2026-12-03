@@ -48,6 +48,7 @@ class PageLook {
       required this.basmalaHeard,
       this.revealed = const {},
       this.playing = false,
+
       this.ayahBoxes = true,
       this.boxBefore = true,
       this.openAt});
@@ -80,7 +81,7 @@ int? hiddenStart(PageLook look, Marker m) =>
     !look.hidden ? null : look.hiddenFrom ?? shownBefore(m, playing: look.playing);
 
 /// The word lit: the marker's (markerWord), not before anything is heard unless [waiting] (a reciter reads), and
-/// never a word of the basmala.
+/// never a word of a basmala ([index]'s count: in the Kufan one, the Fatiha's is its first ayah, lit as the others).
 int? litWord(Marker m, PageLook look, QuranIndex index, {required bool waiting}) {
   if (m.before && m.next == null && !waiting) return null;
   final at = markerWord(m, look.mode);

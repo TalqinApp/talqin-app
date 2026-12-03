@@ -136,6 +136,7 @@ class Recitation extends ChangeNotifier {
   bool _toServer = false; // the microphone's audio goes to the server
   bool _int16 = false; // ...as 16-bit PCM (a server that reads it: half the traffic), else float32
   (int, int)? _within; // a lesson: its first and last word, the only ones the tracker searches
+  bool _fatihaBasmala = false; // the Mushaf read counts the Fatiha's basmala as its first ayah (the Shathili one)
   (int, int)? near; // the place not given: the pages in view (first and last word), where it is looked for first
   bool _wordsChanged = false;
   Timer? _notify;
@@ -181,6 +182,22 @@ class Recitation extends ChangeNotifier {
     }
     final at = marker.value.current ?? startedAt;
     return at == null || index.pageOf(at.clamp(0, index.length - 1)) != index.pageOf(w0);
+  }
+
+  /// A basmala said before the words: at the Fatiha's start, in a Mushaf counting it as its first ayah, its words are
+  /// said, and the marker is on its last (unless the words after it were placed with it).
+  void _saidFatihaBasmala({required bool placed}) {
+    final index = library.index;
+    if (!_fatihaBasmala || index == null) return;
+    final first = index.firstWord(1, 1), basmala = index.firstWord(1, 0);
+    final at = marker.value.current ?? startedAt ?? near?.$1;
+    if (first == null || basmala == null || at == null || at > first) return;
+    var added = false;
+    for (var w = basmala; w < first; w++) {
+      added = said.add(w) || added;
+    }
+    if (!placed && (marker.value.current ?? -1) < first - 1) marker.value = Marker(first - 1, null);
+    if (added) _changed();
   }
 
   /// What the words look like changed (verdicts, words said): the screen is told at most every 50 ms.
@@ -244,6 +261,7 @@ class Recitation extends ChangeNotifier {
         if (fromServer && _earSoon && ear.ready) scheduleMicrotask(_toDevice); // a pause: the phone takes over
         final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
         pieces = [...pieces, msg];
+        if (msg.special == 'basmala') _saidFatihaBasmala(placed: msg.w0 != null);
         final there = msg.elsewhere;
         if (there != null) {
           _offer(there);
@@ -528,12 +546,19 @@ class Recitation extends ChangeNotifier {
   /// those around it); [within]: a lesson's first and last word, the only ones the reciter is looked for in (the
   /// recitation is never taken elsewhere); [quietS]: seconds with none of the Quran heard before it stops by itself
   /// (the challenges: longer, the reader thinks).
+  /// [fatihaBasmala]: the Mushaf read counts the Fatiha's basmala as an ayah (the Shathili one): said at the surah's
+  /// start, its words are said (the tracker takes a basmala before the words as no place: only says it was said).
   Future<void> start(int? word, Mode m,
-      {(int, int)? within, (int, int)? near, double quietS = QuietWatch.windowS, RecitedAt? at}) async {
+      {(int, int)? within,
+      (int, int)? near,
+      double quietS = QuietWatch.windowS,
+      RecitedAt? at,
+      bool fatihaBasmala = false}) async {
     _watch.window = quietS;
     if (busy) return;
     error = null;
     mode = m;
+    _fatihaBasmala = fatihaBasmala;
     where = at ?? (m == Mode.find ? RecitedAt.find : RecitedAt.quran);
     _within = within;
     this.near = word == null ? near : null;

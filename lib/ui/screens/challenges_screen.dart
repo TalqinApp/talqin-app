@@ -31,7 +31,7 @@ class ChallengesScreen extends StatelessWidget {
             if (!challengesOpen(s)) {
               return LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked);
             }
-            if (s.library.index == null) return const Center(child: LoadingDot(size: 12));
+            if (s.mushafs.reading == null) return const Center(child: LoadingDot(size: 12));
             // not const: drawn again at each change of the challenges (a const one would keep what it showed)
             return _Hub();
           },

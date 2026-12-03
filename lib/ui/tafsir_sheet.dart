@@ -1,6 +1,7 @@
 // An ayah's tafsir (from the ayah's sheet), the whole screen's height: the ayah (with the one that is the same Hafs ayah
 // as it, each with its number), the tafsir chosen from a list (kept for the next time), the ayahs before and after. A
-// tafsir other than al-Muyassar is downloaded a surah at a time, the first time.
+// tafsir other than al-Muyassar is downloaded a surah at a time, the first time. The ayahs are counted as [index] counts
+// them: in the Shathili Mushaf's own count (Kufan) they are the tafsir's own (Hafs counts so), none joined.
 import 'package:flutter/material.dart';
 
 import '../data/library.dart';
@@ -36,7 +37,8 @@ class _TafsirSheetState extends State<TafsirSheet> {
   QuranIndex get index => widget.index;
 
   Future<_Shown> _load(int ayah) async {
-    final hafs = await s.tafsirs.hafsOf(s.library.riwayah, _sura, ayah, count: index.ayahCount(_sura));
+    final hafs = await s.tafsirs
+        .hafsOf(index.counted ? 'hafs' : s.library.riwayah, _sura, ayah, count: index.ayahCount(_sura));
     if (mounted) {
       setState(() {
         _lo = hafs.warsh.first;

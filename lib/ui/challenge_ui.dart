@@ -113,14 +113,14 @@ class _SpanPickerState extends State<SpanPicker> {
   }
 
   void _tell() {
-    final s = _span, index = context.talqin.library.index!;
+    final s = _span, index = context.talqin.mushafs.reading!;
     widget.onChanged(s != null && s.words(index) != null ? s : null);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final index = context.talqin.library.index!;
+    final index = context.talqin.mushafs.reading!;
     Widget surahs(int value, ValueChanged<int> on, {String? label}) => DropdownButtonFormField<int>(
           key: ValueKey('$label$value'),
           initialValue: value,
@@ -227,7 +227,7 @@ class _RangeSheetState extends State<_RangeSheet> {
   /// The pages and the ayahs typed (null: none typed; [_bad]: typed, not in this Mushaf).
   (Span?, Span?) get _typed {
     int? n(TextEditingController c) => int.tryParse(c.text.trim());
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     Span? ok(Span? x) => x != null && x.words(index) != null ? x : null;
     return (
       n(_p1) == null ? null : ok(Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!)),
@@ -265,7 +265,7 @@ class _RangeSheetState extends State<_RangeSheet> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final learned = rangeFromLearned(index, s.plans.learnedAyahs());
     final (pages, ayahs) = _typed;
     int count(SpanKind k) => _spans.where((x) => x.kind == k).length;
@@ -527,7 +527,7 @@ class _SetupSheetState extends State<_SetupSheet> {
     if (key == _countedFor) return;
     _countedFor = key;
     _most = null;
-    final index = s.library.index;
+    final index = s.mushafs.reading;
     if (index == null) return;
     // after this frame: the sheet first
     Future<void>.delayed(Duration.zero, () async {
@@ -726,7 +726,7 @@ class ChallengeWords extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    final index = s.library.index!;
+    final index = s.mushafs.reading!;
     final boxes = s.mushafs.boxes;
     if (!text && boxes != null) {
       return LessonImages(
@@ -813,7 +813,7 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final index = context.talqin.library.index!;
+    final index = context.talqin.mushafs.reading!;
     final q = index.q;
     final stars = starsOf(score);
     final title = switch (stars) { 3 => t.chResult3, 2 => t.chResult2, 1 => t.chResult1, _ => t.chResult0 };
