@@ -414,6 +414,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pageFrameHelp => 'إظهار أو إخفاؤه إطار المصحف';
 
   @override
+  String get pageMargins => 'هوامش الصفحة';
+
+  @override
+  String get pageMarginsHelp =>
+      'إظهار الهامش الأبيض حول النص، أو إخفاؤه لتكبير الكلمات';
+
+  @override
   String get pageWarmth => 'درجة الاصفرار';
 
   @override
@@ -2509,6 +2516,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafMaarifahShop => 'اقتنِ نسخته الورقية';
+
+  @override
+  String get mushafShathili => 'مصحف الشاذلي';
+
+  @override
+  String get mushafShathiliHelp =>
+      'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّرًا بالحبر الأسود، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.';
+
+  @override
+  String get mushafShathiliSource => 'مصدر الصفحات المصوّرة';
+
+  @override
+  String get mushafShathiliShort => 'صفحات مصوّرة بالحبر الأسود';
 
   @override
   String get mushafMaarifahHelp =>

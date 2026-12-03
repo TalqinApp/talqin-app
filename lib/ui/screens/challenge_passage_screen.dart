@@ -371,7 +371,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
                     if (!reciting && p != null) ...[
                       IconButton(
                           tooltip: t.pageLook,
-                          onPressed: () => showPageLook(context, images: readsImages(s)),
+                          onPressed: () => showPageLook(context, mushaf: s.mushafs.boxes?.mushaf),
                           icon: const Icon(Icons.palette_outlined)),
                       IconButton(
                         tooltip: t.readingMode,

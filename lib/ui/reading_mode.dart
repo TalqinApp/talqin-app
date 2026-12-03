@@ -44,32 +44,45 @@ class _ReadingMode extends StatelessWidget {
       act();
     }
 
-    // each choice two tiles under its name, the chosen one tinted with its tick: side by side, or (the phone on its
-    // side, the parts themselves side by side) one under the other
+    // each choice's tiles under its name, the chosen one tinted with its tick: two side by side (a third across under
+    // them), or (the phone on its side, the parts themselves side by side) one under the other
     Widget part(String title, List<_Tile> tiles) =>
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.soft)),
           const SizedBox(height: 10),
-          if (landscape) ...[tiles[0], const SizedBox(height: 10), tiles[1]],
+          if (landscape)
+            for (final (i, tile) in tiles.indexed) ...[if (i > 0) const SizedBox(height: 10), tile],
           if (!landscape)
-            IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(child: tiles[0]),
-                const SizedBox(width: 10),
-                Expanded(child: tiles[1]),
-              ]),
-            ),
+            for (var i = 0; i < tiles.length; i += 2) ...[
+              if (i > 0) const SizedBox(height: 10),
+              if (i + 1 < tiles.length)
+                IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Expanded(child: tiles[i]),
+                    const SizedBox(width: 10),
+                    Expanded(child: tiles[i + 1]),
+                  ]),
+                )
+              else
+                tiles[i],
+            ],
         ]);
-    final images = chosen == MushafKind.maarifah;
+    final images = chosen.images;
     final parts = [
       if (maarifahOn)
         part(t.readingMushaf, [
           _Tile(
-              on: images,
+              on: chosen == MushafKind.maarifah,
               icon: Icons.menu_book_rounded,
               title: t.readingImages,
               help: t.readingImagesHelp,
               onTap: () => then(() => onMushaf(MushafKind.maarifah))),
+          _Tile(
+              on: chosen == MushafKind.shathili,
+              icon: Icons.chrome_reader_mode_rounded,
+              title: t.mushafShathili,
+              help: t.mushafShathiliShort,
+              onTap: () => then(() => onMushaf(MushafKind.shathili))),
           _Tile(
               on: !images,
               icon: Icons.article_rounded,

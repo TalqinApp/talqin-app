@@ -1,8 +1,10 @@
-// The page's look, from the Quran page's top bar: for the page images, the tajweed colours (or every word in black),
-// the frame and the colours' key (or the text alone) and a warmer paper; for the King Fahd text, the page's colours
+// The page's look, from the Quran page's top bar: for the page images, the tajweed colours (or every word in black:
+// only for a Mushaf printed in colours), the frame and the colours' key (or the text alone; a Mushaf with no frame: its
+// margins) and a warmer paper; for the King Fahd text, the page's colours
 // (as the app, light, dark, or warm and how warm). Each change shows at once on the page, kept in sight behind.
 import 'package:flutter/material.dart';
 
+import '../data/mushafs.dart' show ImageMushaf;
 import '../data/settings.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
@@ -10,17 +12,17 @@ import 'screens/settings_screen.dart' show SettingRow, SwitchRow;
 import 'theme.dart';
 import 'widgets/sheet.dart';
 
-/// The sheet: [images], the page images are read (else the text).
-Future<void> showPageLook(BuildContext context, {required bool images}) => showSheet<void>(
+/// The sheet: [mushaf], the page-image Mushaf read (null: the text).
+Future<void> showPageLook(BuildContext context, {required ImageMushaf? mushaf}) => showSheet<void>(
       context,
       scrollControlled: false,
       barrierColor: Colors.black12, // the page stays in sight
-      builder: (context) => _PageLook(images: images),
+      builder: (context) => _PageLook(mushaf: mushaf),
     );
 
 class _PageLook extends StatelessWidget {
-  final bool images;
-  const _PageLook({required this.images});
+  final ImageMushaf? mushaf;
+  const _PageLook({required this.mushaf});
 
   @override
   Widget build(BuildContext context) {
@@ -37,19 +39,23 @@ class _PageLook extends StatelessWidget {
                 child: Slider(value: value, min: min, max: 1, divisions: ((1 - min) * 20).round(), onChanged: set),
               ),
             ]);
-        final rows = images
+        final m = mushaf;
+        final rows = m != null
             ? [
-                SwitchRow(
-                  icon: Icons.format_paint_outlined,
-                  title: t.pageColors,
-                  subtitle: t.pageColorsHelp,
-                  value: s.pageColors,
-                  onChanged: (v) => s.pageColors = v,
-                ),
+                // the tajweed colours, or black: a Mushaf printed in colours (the other is black already)
+                if (m.colors)
+                  SwitchRow(
+                    icon: Icons.format_paint_outlined,
+                    title: t.pageColors,
+                    subtitle: t.pageColorsHelp,
+                    value: s.pageColors,
+                    onChanged: (v) => s.pageColors = v,
+                  ),
+                // the frame and the colours' key; a Mushaf with neither: the white margin around its text
                 SwitchRow(
                   icon: Icons.crop_free_rounded,
-                  title: t.pageFrame,
-                  subtitle: t.pageFrameHelp,
+                  title: m.colors ? t.pageFrame : t.pageMargins,
+                  subtitle: m.colors ? t.pageFrameHelp : t.pageMarginsHelp,
                   value: s.pageFrame,
                   onChanged: (v) => s.pageFrame = v,
                 ),

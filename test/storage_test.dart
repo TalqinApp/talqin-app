@@ -15,7 +15,8 @@ void main() {
 
   test('the hosts unscrambled; the pages, the model and the audio under them', () {
     expect((imagesOrigin, audioOrigin), (images, audio));
-    expect(maarifahPage(3), '$images/maarifah/v1/page003.webp');
+    expect(imageMushafs[maarifah]!.page(3), '$images/maarifah/v1/page003.webp');
+    expect(imageMushafs[MushafKind.shathili]!.page(606), '$images/al-shazly/v1/page606.webp');
     expect(audioBase, audio, reason: 'no TALQIN_AUDIO in the tests');
     expect(storageAddress('storage:model/v1.1/tokens.txt'), '$images/model/v1.1/tokens.txt');
     expect(storageAddress('/v1/files/stream/x/tokens.txt'), '/v1/files/stream/x/tokens.txt', reason: "the server's copy");

@@ -277,7 +277,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
                     if (!reciting)
                       IconButton(
                           tooltip: t.pageLook,
-                          onPressed: () => showPageLook(context, images: readsImages(s)),
+                          onPressed: () => showPageLook(context, mushaf: s.mushafs.boxes?.mushaf),
                           icon: const Icon(Icons.palette_outlined)),
                     const HomeButton(),
                   ],

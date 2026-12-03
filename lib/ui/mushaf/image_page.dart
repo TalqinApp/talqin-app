@@ -53,10 +53,10 @@ Widget _fromFile(File f, int page, PlainText? plain, {bool gapless = true, Color
 
 /// The page's image in a browser, from its address: as printed, or its ink black ([plain]; as printed if that fails);
 /// [tint] multiplied with it (a warmer paper). [waiting]: what shows while it comes.
-Widget _fromNetwork(int page, PlainText? plain, {Color? tint, Widget? waiting, Widget? failed}) {
+Widget _fromNetwork(ImageMushaf m, int page, PlainText? plain, {Color? tint, Widget? waiting, Widget? failed}) {
   final blend = tint == null ? null : BlendMode.multiply;
-  Widget printed() => Image.network(maarifahPage(page),
-      headers: storageHeadersOf(maarifahPage(page)), // the key Cloudflare asks (with it, never a bare <img>)
+  Widget printed() => Image.network(m.page(page),
+      headers: storageHeadersOf(m.page(page)), // the key Cloudflare asks (with it, never a bare <img>)
       fit: BoxFit.fill,
       color: tint,
       colorBlendMode: blend,
@@ -65,7 +65,7 @@ Widget _fromNetwork(int page, PlainText? plain, {Color? tint, Widget? waiting, W
       errorBuilder: failed == null ? null : (context, e, _) => failed);
   if (plain == null) return printed();
   return Image(
-      image: PlainPageImage.network(maarifahPage(page), page, plain(page)),
+      image: PlainPageImage.network(m.page(page), page, plain(page)),
       fit: BoxFit.fill,
       color: tint,
       colorBlendMode: blend,
@@ -246,8 +246,9 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
   @override
   Widget build(BuildContext context) {
     final b = widget.boxes, paper = widget.paper;
-    final plain = paper.colors ? null : (int p) => pageText(b, widget.index, p);
-    final image = widget.image ?? (context, p) => _DownloadedPage(page: p, plain: plain, tint: paperTint(paper.warmth));
+    final plain = paper.colors || !b.mushaf.colors ? null : (int p) => pageText(b, widget.index, p);
+    final image =
+        widget.image ?? (context, p) => _DownloadedPage(mushaf: b.mushaf, page: p, plain: plain, tint: paperTint(paper.warmth));
     SchedulerBinding.instance.addPostFrameCallback((_) => _keep()); // after this frame's layout
     final marks = LayoutBuilder(builder: (context, box) {
       final sx = box.maxWidth / widget.boxes.width, sy = box.maxHeight / widget.boxes.height;
@@ -430,17 +431,18 @@ class _Marks extends CustomPainter {
 /// meanwhile, and a retry if it fails). The pages before and after are made ready too. In a browser, from its address
 /// (the browser keeps it).
 class _DownloadedPage extends StatefulWidget {
+  final ImageMushaf mushaf;
   final int page;
   final PlainText? plain; // its ink black
   final Color? tint; // a warmer paper
-  const _DownloadedPage({required this.page, this.plain, this.tint});
+  const _DownloadedPage({required this.mushaf, required this.page, this.plain, this.tint});
 
   @override
   State<_DownloadedPage> createState() => _DownloadedPageState();
 }
 
 class _DownloadedPageState extends State<_DownloadedPage> {
-  late final MushafImages images = context.talqin.mushafs.images;
+  late final MushafImages images = context.talqin.mushafs.imagesOf(widget.mushaf.kind);
   Future<File>? _file;
 
   @override
@@ -468,7 +470,7 @@ class _DownloadedPageState extends State<_DownloadedPage> {
     for (final p in [widget.page + 1, widget.page - 1]) {
       if (kIsWeb) {
         if (p >= 1 && p <= pages) {
-          precacheImage(PlainPageImage.network(maarifahPage(p), p, plain(p)), context, onError: (e, _) {});
+          precacheImage(PlainPageImage.network(widget.mushaf.page(p), p, plain(p)), context, onError: (e, _) {});
         }
         continue;
       }
@@ -480,7 +482,7 @@ class _DownloadedPageState extends State<_DownloadedPage> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      return _fromNetwork(widget.page, widget.plain,
+      return _fromNetwork(widget.mushaf, widget.page, widget.plain,
           tint: widget.tint, waiting: const _Waiting(), failed: const _Waiting(failed: true));
     }
     final kept = images.kept(widget.page);
@@ -502,14 +504,15 @@ class _DownloadedPageState extends State<_DownloadedPage> {
 /// so): it then shows at once. Quietly (a failure: as if not asked).
 Future<void> warmPage(BuildContext context, int page, PaperLook paper, WordBoxes boxes, QuranIndex index) async {
   if (page < 1 || page > index.pageCount) return;
+  final m = boxes.mushaf, black = !paper.colors && m.colors; // black ink made (from a Mushaf in colours)
   if (kIsWeb) {
     // a browser: from the page's address
-    final ImageProvider<Object> provider = paper.colors
-        ? NetworkImage(maarifahPage(page), headers: storageHeadersOf(maarifahPage(page)))
-        : PlainPageImage.network(maarifahPage(page), page, pageText(boxes, index, page));
+    final ImageProvider<Object> provider = black
+        ? PlainPageImage.network(m.page(page), page, pageText(boxes, index, page))
+        : NetworkImage(m.page(page), headers: storageHeadersOf(m.page(page)));
     return precacheImage(provider, context, onError: (e, _) {});
   }
-  final images = context.talqin.mushafs.images;
+  final images = context.talqin.mushafs.imagesOf(m.kind);
   final File f;
   try {
     f = images.kept(page) ?? await images.page(page);
@@ -517,7 +520,7 @@ Future<void> warmPage(BuildContext context, int page, PaperLook paper, WordBoxes
     return;
   }
   if (!context.mounted) return;
-  final provider = paper.colors ? FileImage(f) : PlainPageImage(f, page, pageText(boxes, index, page));
+  final provider = black ? PlainPageImage(f, page, pageText(boxes, index, page)) : FileImage(f);
   await precacheImage(provider as ImageProvider<Object>, context, onError: (e, _) {});
 }
 
@@ -683,7 +686,7 @@ class _LessonStrip extends StatefulWidget {
 }
 
 class _LessonStripState extends State<_LessonStrip> {
-  late final MushafImages images = context.talqin.mushafs.images;
+  late final MushafImages images = context.talqin.mushafs.imagesOf(widget.lesson.boxes.mushaf.kind);
   Future<File>? _file;
   final _strip = GlobalKey();
   int? _aimed; // the word last kept in view
@@ -713,9 +716,9 @@ class _LessonStripState extends State<_LessonStrip> {
   Widget _image() {
     if (_own) return widget.lesson.image!(context, widget.page);
     final l = widget.lesson;
-    final plain = l.paper.colors ? null : (int p) => pageText(l.boxes, l.index, p);
+    final plain = l.paper.colors || !l.boxes.mushaf.colors ? null : (int p) => pageText(l.boxes, l.index, p);
     final tint = paperTint(l.paper.warmth);
-    if (kIsWeb) return _fromNetwork(widget.page, plain, tint: tint);
+    if (kIsWeb) return _fromNetwork(l.boxes.mushaf, widget.page, plain, tint: tint);
     final kept = images.kept(widget.page);
     if (kept != null) return _fromFile(kept, widget.page, plain, tint: tint);
     return FutureBuilder<File>(

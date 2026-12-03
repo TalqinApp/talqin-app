@@ -1,9 +1,12 @@
-// The Mushafs to read in: the font Mushaf (the text in the King Fahd Complex's Warsh font, laid out by the app: the
-// default), and the Dar Al-Maarifah Warsh tajweed Mushaf as its scanned pages (only with --dart-define=TALQIN_MAARIFAH
-// =true until the publisher's permission). Every word's box on its page is inside the app (boxes.bin, made by
-// tool/make_maarifah_boxes.py); the pages are downloaded one by one from [maarifahImages], kept on the phone, the
-// pages around the one read made ready too, or all at once from the settings. The Mushaf being read decides the pages
-// everywhere (QuranIndex.usePages): its pages differ from the font Mushaf's on 58 ayat.
+// The Mushafs to read in: the font Mushaf (the text in the King Fahd Complex's Warsh font, laid out by the app), and
+// two as their scanned pages (only with --dart-define=TALQIN_MAARIFAH=true until the publishers' permission): the Dar
+// Al-Maarifah Warsh tajweed Mushaf (the default), and the Shathili Mushaf (the Algerian Warsh print of the King Fahd
+// Complex, black ink, its ayat counted the Kufan way). Every word's box on its page is inside the app (boxes.bin, made
+// by tool/make_maarifah_boxes.py and tool/make_shathili_boxes.py), keyed by the app's own words: the Shathili
+// Mushaf's Kufan count only shows in the numbers printed on its pages (following, the reciters, the tafsir go by the
+// words, the Madani count of the Warsh texts). The pages are downloaded one by one from Talqin's files, kept on the
+// phone, the pages around the one read made ready too, or all at once from the settings. The Mushaf being read decides
+// the pages everywhere (QuranIndex.usePages).
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -21,30 +24,89 @@ import 'storage.dart';
 /// The page-image Mushaf is offered (the publisher's written permission first).
 const maarifahOn = bool.fromEnvironment('TALQIN_MAARIFAH');
 
-/// Where its pages are (page001.webp ... page604.webp, 1260 x 1929).
-final maarifahImages = '$imagesOrigin/maarifah/v1'; // (its host written scrambled: storage.dart)
+enum MushafKind {
+  font,
+  maarifah,
+  shathili;
 
-String maarifahPage(int page) => '$maarifahImages/page${page.toString().padLeft(3, '0')}.webp';
+  /// Read as its scanned pages (not the font).
+  bool get images => this != font;
 
-const maarifahBoxes = 'assets/mushafs/maarifah/boxes.bin';
+  /// Its pages' Mushaf (null: the font one).
+  ImageMushaf? get pages => imageMushafs[this];
 
-/// One page comes inside the app: the first-run steps show it, and it needs no download.
-const maarifahInside = 604;
-const maarifahSample = 'assets/mushafs/maarifah/page604.webp';
+  /// A plan's or a setting's name for it (an unknown one: none).
+  static MushafKind? named(String? name) => values.where((k) => k.name == name).firstOrNull;
+}
 
-enum MushafKind { font, maarifah }
+/// A Mushaf read as its scanned pages: where they are (page001.webp ..., [width] x [height]), how many, its word
+/// boxes, the page that comes inside the app (the first-run steps and the settings show it; no download), whether
+/// it is printed in tajweed colours (black ink is made from them; the other is black already), and its text inside
+/// the frame (the text alone: the frame and the colours' key left out).
+class ImageMushaf {
+  final MushafKind kind;
+  final String folder, dir; // on Talqin's files (under imagesOrigin), on the phone
+  final int pages, inside;
+  final String boxes, sample;
+  final bool colors;
+  final Rect textArea;
+  const ImageMushaf(this.kind,
+      {required this.folder,
+      required this.dir,
+      required this.pages,
+      required this.inside,
+      required this.boxes,
+      required this.sample,
+      required this.colors,
+      required this.textArea});
+
+  /// Where its pages are (their host written scrambled: storage.dart).
+  String get base => '$imagesOrigin/$folder';
+
+  String page(int page) => '$base/page${page.toString().padLeft(3, '0')}.webp';
+}
+
+const imageMushafs = {
+  MushafKind.maarifah: ImageMushaf(MushafKind.maarifah,
+      folder: 'maarifah/v1',
+      dir: 'maarifah',
+      pages: 604,
+      inside: 604,
+      boxes: 'assets/mushafs/maarifah/boxes.bin',
+      sample: 'assets/mushafs/maarifah/page604.webp',
+      colors: true,
+      // under the surah and hizb labels, above the colours' key, inside the thin line beside the text
+      textArea: Rect.fromLTRB(36, 57, 1222, 1830)),
+  MushafKind.shathili: ImageMushaf(MushafKind.shathili,
+      folder: 'al-shazly/v1',
+      dir: 'shathili',
+      pages: 606,
+      inside: 606,
+      boxes: 'assets/mushafs/shathili/boxes.bin',
+      sample: 'assets/mushafs/shathili/page606.webp',
+      colors: false,
+      // the text alone: inside the scans' lines round the page (the innermost at x 46 and 1443, y 47 and 2163), every
+      // word's ink in it (x 53-1436, y 50-2158)
+      textArea: Rect.fromLTRB(48, 49, 1441, 2161)),
+};
+
+const maarifah = MushafKind.maarifah;
+
+/// Dar Al-Maarifah's (the first page-image Mushaf: its sample shows in the settings while no other is chosen).
+final maarifahSample = imageMushafs[maarifah]!.sample;
 
 /// Every word's boxes on its page, in the page image's pixels: where a tap finds it and the marker is drawn (boxes on
 /// a line meet edge to edge, the line's full height), and its ink (a mistake's tint). The basmala's words have none
 /// (drawn in the image); 72:16's «وَأَن لَّوِ», one word here, has the two words' boxes joined.
 class WordBoxes {
+  final ImageMushaf mushaf;
   final int width, height;
   final Uint16List _box; // 8 per word: tap x0 x1 y0 y1, ink x0 x1 y0 y1
   final Uint8List line; // the word's line on its page (0: no box)
   final PageMap pages;
   final List<List<int>> pageWords; // every page's words with a box, in order
 
-  WordBoxes._(this.width, this.height, this._box, this.line, this.pages, this.pageWords);
+  WordBoxes._(this.mushaf, this.width, this.height, this._box, this.line, this.pages, this.pageWords);
 
   bool has(int w) => line[w] != 0;
   Rect tap(int w) => Rect.fromLTRB(_box[w * 8].toDouble(), _box[w * 8 + 2].toDouble(), _box[w * 8 + 1].toDouble(),
@@ -52,8 +114,9 @@ class WordBoxes {
   Rect ink(int w) => Rect.fromLTRB(_box[w * 8 + 4].toDouble(), _box[w * 8 + 6].toDouble(), _box[w * 8 + 5].toDouble(),
       _box[w * 8 + 7].toDouble());
 
-  /// boxes.bin read for [index] (null when it was made for another text: another word count).
-  static WordBoxes? parse(ByteData d, QuranIndex index) {
+  /// [mushaf]'s boxes.bin read for [index] (null when it was made for another text: another word count).
+  static WordBoxes? parse(ByteData d, QuranIndex index, [ImageMushaf? mushaf]) {
+    mushaf ??= imageMushafs[maarifah]!;
     if (d.lengthInBytes < 20) return null;
     if (String.fromCharCodes([for (var i = 0; i < 4; i++) d.getUint8(i)]) != 'TQBX') return null;
     final width = d.getUint16(6, Endian.little), height = d.getUint16(8, Endian.little);
@@ -82,16 +145,17 @@ class WordBoxes {
       for (var p = 1; p <= map.pageCount; p++)
         [for (var w = map.pageFirst[p - 1]; w >= 0 && w <= map.pageLast[p - 1]; w++) if (line[w] != 0) w],
     ];
-    return WordBoxes._(width, height, box, line, map, pageWords);
+    return WordBoxes._(mushaf, width, height, box, line, map, pageWords);
   }
 }
 
-/// The page images on the phone: each downloaded once (through a .part file: whole or not at all), and kept. A
+/// A page-image Mushaf's pages on the phone: each downloaded once (through a .part file: whole or not at all), and kept. A
 /// download that goes quiet for [idle] is given up and tried once more (a slow or lossy network can stall one
 /// without an error); [stopAll] cuts the ones going on at once. The whole Mushaf's download waits while the app is
-/// off the screen (the phone cuts a hidden app's network) and goes on when it is back ([appHidden], [appShown]). Page
-/// 604 comes inside the app (the first-run steps show it).
+/// off the screen (the phone cuts a hidden app's network) and goes on when it is back ([appHidden], [appShown]). Its
+/// last page comes inside the app (the first-run steps show it).
 class MushafImages {
+  final ImageMushaf mushaf;
   final Directory? dir; // the tests' folder (else the app's own)
   final String base; // where the pages are (the tests': a server of their own)
   final Duration idle; // a download quiet this long is given up
@@ -124,10 +188,12 @@ class MushafImages {
 
   Future<void> _untilShown() => _shown ? Future.value() : (_back ??= Completer<void>()).future;
 
-  MushafImages({this.dir, String? base, this.idle = const Duration(seconds: 20)}) : base = base ?? maarifahImages;
+  MushafImages({ImageMushaf? mushaf, this.dir, String? base, this.idle = const Duration(seconds: 20)})
+      : mushaf = mushaf ?? imageMushafs[maarifah]!,
+        base = base ?? (mushaf ?? imageMushafs[maarifah]!).base;
 
   Future<Directory> _folder() async {
-    final d = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/mushafs/maarifah');
+    final d = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/mushafs/${mushaf.dir}');
     _path = d.path;
     return d;
   }
@@ -152,8 +218,8 @@ class MushafImages {
     final f = File('${d.path}/${_name(page)}');
     if (await f.exists()) return f;
     await d.create(recursive: true);
-    if (page == maarifahInside) {
-      final data = await rootBundle.load(maarifahSample);
+    if (page == mushaf.inside) {
+      final data = await rootBundle.load(mushaf.sample);
       await f.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
       return f;
     }
@@ -356,81 +422,99 @@ class MushafImages {
     }
   }
 
-  /// Every page let go (the settings): each is downloaded again when read (but page 604, inside the app).
+  /// Every page let go (the settings): each is downloaded again when read (but the one inside the app).
   Future<void> clear() async {
     final d = await _folder();
     if (await d.exists()) await d.delete(recursive: true);
   }
 }
 
-/// The Mushaf being read: the reader's choice, the page-image one only when it is offered and its boxes fit the
-/// text. The index's pages follow it.
+/// The Mushaf being read: the reader's choice, a page-image one only when they are offered and its boxes fit the
+/// text. The index's pages follow it. Each page-image Mushaf has its boxes (read when first needed) and its pages on
+/// the phone.
 class Mushafs extends ChangeNotifier {
   final Settings settings;
   final Library library;
-  final MushafImages images;
-  WordBoxes? _boxes;
-  QuranIndex? _boxesOf; // the text they were read for (null when they did not fit it)
-  bool _loading = false;
+  final Map<MushafKind, MushafImages> _images;
+  final Map<MushafKind, WordBoxes?> _boxes = {};
+  final Map<MushafKind, QuranIndex> _boxesOf = {}; // the text each was read for (tried: null when they did not fit)
+  final Set<MushafKind> _loading = {};
 
-  Mushafs(this.settings, this.library, {MushafImages? images}) : images = images ?? MushafImages() {
+  Mushafs(this.settings, this.library, {MushafImages? images, Map<MushafKind, MushafImages>? imagesOf})
+      : _images = {
+          for (final m in imageMushafs.values) m.kind: MushafImages(mushaf: m),
+          ...?imagesOf,
+        } {
+    if (images != null) _images[images.mushaf.kind] = images; // the tests' own
     settings.addListener(_apply);
     library.addListener(_apply);
     _apply();
   }
 
-  /// The reader's choice: the page-image Mushaf when it is offered, unless they chose the font one.
-  MushafKind get chosen =>
-      maarifahOn && settings.mushaf != MushafKind.font.name ? MushafKind.maarifah : MushafKind.font;
+  /// The reader's choice: Dar Al-Maarifah's pages when they are offered, unless they chose another.
+  MushafKind get chosen {
+    if (!maarifahOn) return MushafKind.font;
+    return MushafKind.named(settings.mushaf) ?? maarifah;
+  }
 
-  /// The Mushaf being read now: the page-image one once its boxes are read.
-  MushafKind get current => chosen == MushafKind.maarifah && boxes != null ? MushafKind.maarifah : MushafKind.font;
+  /// The Mushaf being read now: a page-image one once its boxes are read.
+  MushafKind get current => chosen.images && boxesOf(chosen) != null ? chosen : MushafKind.font;
 
-  /// The page-image Mushaf's boxes, for the text being read (null until read, or when they do not fit it).
-  WordBoxes? get boxes => _boxesOf == library.index ? _boxes : null;
+  /// The page-image Mushaf being read's boxes, for the text being read (null: the font one, not read yet, or they do
+  /// not fit it).
+  WordBoxes? get boxes => current.images ? boxesOf(current) : null;
+
+  /// [kind]'s boxes, once read for the text being read.
+  WordBoxes? boxesOf(MushafKind kind) => _boxesOf[kind] == library.index ? _boxes[kind] : null;
+
+  /// The pages on the phone of the page-image Mushaf being read (Dar Al-Maarifah's while the font one is).
+  MushafImages get images => imagesOf(current.images ? current : maarifah);
+
+  MushafImages imagesOf(MushafKind kind) => _images[kind.images ? kind : maarifah]!;
 
   /// For the tests: boxes read already.
   @visibleForTesting
   void debugUse(WordBoxes b, QuranIndex index) {
-    _boxes = b;
-    _boxesOf = index;
+    _boxes[b.mushaf.kind] = b;
+    _boxesOf[b.mushaf.kind] = index;
     _apply();
   }
 
-  /// The page-image Mushaf's boxes, read now if they were not (a plan's lessons learned in it, whatever Mushaf the
-  /// Quran page shows); null when it is not offered, or they do not fit the text.
-  Future<WordBoxes?> loadBoxes() async {
+  /// [kind]'s boxes (Dar Al-Maarifah's when not given), read now if they were not (a plan's lessons learned in it,
+  /// whatever Mushaf the Quran page shows); null when they are not offered, or do not fit the text.
+  Future<WordBoxes?> loadBoxes([MushafKind kind = maarifah]) async {
     final index = library.index;
-    if (!maarifahOn || index == null) return null;
-    await _read(index);
-    return boxes;
+    if (!maarifahOn || index == null || !kind.images) return null;
+    await _read(kind, index);
+    return boxesOf(kind);
   }
 
-  Future<void> _read(QuranIndex index) async {
-    while (_loading) {
+  Future<void> _read(MushafKind kind, QuranIndex index) async {
+    while (_loading.contains(kind)) {
       await Future<void>.delayed(const Duration(milliseconds: 50)); // read once, by whoever asked first
     }
-    if (_boxesOf == index) return;
-    _loading = true;
+    if (_boxesOf[kind] == index) return;
+    _loading.add(kind);
+    final m = kind.pages!;
     try {
-      if (!kIsWeb) await images.ready();
-      final b = WordBoxes.parse(await rootBundle.load(maarifahBoxes), index);
-      if (b == null) debugPrint('mushaf: the page-image Mushaf\'s boxes do not fit this text');
-      _boxes = b;
+      if (!kIsWeb) await imagesOf(kind).ready();
+      final b = WordBoxes.parse(await rootBundle.load(m.boxes), index, m);
+      if (b == null) debugPrint('mushaf: ${kind.name}\'s boxes do not fit this text');
+      _boxes[kind] = b;
     } on Object catch (e) {
       debugPrint('mushaf: $e');
-      _boxes = null;
+      _boxes[kind] = null;
     } finally {
-      _boxesOf = index; // tried for this text (not again at every change of a setting)
-      _loading = false;
+      _boxesOf[kind] = index; // tried for this text (not again at every change of a setting)
+      _loading.remove(kind);
     }
   }
 
   Future<void> _apply() async {
     final index = library.index;
     if (index == null) return;
-    if (chosen == MushafKind.maarifah) await _read(index);
-    final pages = current == MushafKind.maarifah ? boxes!.pages : null;
+    if (chosen.images) await _read(chosen, index);
+    final pages = boxes?.pages;
     if (index.pages != (pages ?? index.fontPages)) {
       index.usePages(pages);
       notifyListeners();

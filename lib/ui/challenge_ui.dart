@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 
 import '../data/challenges.dart';
 import '../data/library.dart';
-import '../data/mushafs.dart';
 import '../data/subscription.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
@@ -729,7 +728,7 @@ class ChallengeWords extends StatelessWidget {
     final s = context.talqin;
     final index = s.library.index!;
     final boxes = s.mushafs.boxes;
-    if (!text && s.mushafs.current == MushafKind.maarifah && boxes != null) {
+    if (!text && boxes != null) {
       return LessonImages(
         index: index,
         boxes: boxes,
@@ -757,7 +756,7 @@ class ChallengeWords extends StatelessWidget {
 }
 
 /// The page-image Mushaf is the one read now.
-bool readsImages(Services s) => s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
+bool readsImages(Services s) => s.mushafs.boxes != null;
 
 /// A passage cut for the screen: the page images' pages (the passage's words on each), else (the text) runs of whole
 /// ayahs of about [words] words each, so that each fits the screen.

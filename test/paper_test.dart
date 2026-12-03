@@ -15,7 +15,7 @@ import 'package:talqin_tracker/talqin_tracker.dart' show QuranData;
 void main() {
   final index = QuranIndex(QuranData.fromJson(
       jsonDecode(File('assets/riwayat/warsh/quran.json').readAsStringSync()) as Map<String, dynamic>));
-  final boxes = WordBoxes.parse(ByteData.sublistView(File(maarifahBoxes).readAsBytesSync()), index)!;
+  final boxes = WordBoxes.parse(ByteData.sublistView(File(imageMushafs[maarifah]!.boxes).readAsBytesSync()), index)!;
   final q = index.q;
 
   group('black ink', () {
@@ -66,7 +66,7 @@ void main() {
   group('where the words are', () {
     List<Int32List> lines(int page) => [
           for (final r in pageText(boxes, index, page))
-            if (r[0] == maarifahTextArea.left && r[2] == maarifahTextArea.right) r
+            if (r[0] == imageMushafs[maarifah]!.textArea.left && r[2] == imageMushafs[maarifah]!.textArea.right) r
         ];
 
     test('the basmala\'s line above a surah\'s first ayah, between its banner and that ayah', () {
@@ -84,7 +84,7 @@ void main() {
       for (var p = 3; p <= 604; p++) {
         for (final r in pageText(boxes, index, p)) {
           expect(Rect.fromLTRB(r[0].toDouble(), r[1].toDouble(), r[2].toDouble(), r[3].toDouble()),
-              predicate<Rect>((x) => maarifahTextArea.intersect(x) == x), reason: 'page $p');
+              predicate<Rect>((x) => imageMushafs[maarifah]!.textArea.intersect(x) == x), reason: 'page $p');
         }
       }
       for (var w = 0; w < index.length; w++) {
@@ -98,7 +98,7 @@ void main() {
 
     test('the text alone: pages 1 and 2 (all ornament) stay whole', () {
       expect(pageShown(boxes, 1, frame: false).width, boxes.width);
-      expect(pageShown(boxes, 3, frame: false), maarifahTextArea);
+      expect(pageShown(boxes, 3, frame: false), imageMushafs[maarifah]!.textArea);
       expect(pageShown(boxes, 3, frame: true).height, boxes.height);
     });
   });
@@ -111,7 +111,7 @@ void main() {
     final image = (await codec.getNextFrame()).image;
     final w = image.width, h = image.height;
     final rgba = (await image.toByteData(format: ImageByteFormat.rawRgba))!.buffer.asUint8List();
-    final text = pageText(boxes, index, maarifahInside);
+    final text = pageText(boxes, index, imageMushafs[maarifah]!.inside);
     final cpu = plainPixels(rgba, w, h, text);
     final gpu = (await (await plainOnGpu(program!, image, text)).toByteData(format: ImageByteFormat.rawRgba))!
         .buffer

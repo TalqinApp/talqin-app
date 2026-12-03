@@ -782,6 +782,18 @@ abstract class AppLocalizations {
   /// **'إظهار أو إخفاؤه إطار المصحف'**
   String get pageFrameHelp;
 
+  /// No description provided for @pageMargins.
+  ///
+  /// In ar, this message translates to:
+  /// **'هوامش الصفحة'**
+  String get pageMargins;
+
+  /// No description provided for @pageMarginsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار الهامش الأبيض حول النص، أو إخفاؤه لتكبير الكلمات'**
+  String get pageMarginsHelp;
+
   /// No description provided for @pageWarmth.
   ///
   /// In ar, this message translates to:
@@ -4111,6 +4123,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اقتنِ نسخته الورقية'**
   String get mushafMaarifahShop;
+
+  /// No description provided for @mushafShathili.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف الشاذلي'**
+  String get mushafShathili;
+
+  /// No description provided for @mushafShathiliHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّرًا بالحبر الأسود، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.'**
+  String get mushafShathiliHelp;
+
+  /// No description provided for @mushafShathiliSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر الصفحات المصوّرة'**
+  String get mushafShathiliSource;
+
+  /// No description provided for @mushafShathiliShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات مصوّرة بالحبر الأسود'**
+  String get mushafShathiliShort;
 
   /// No description provided for @mushafMaarifahHelp.
   ///

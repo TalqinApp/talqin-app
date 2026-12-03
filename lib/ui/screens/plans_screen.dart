@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/mushafs.dart' show MushafKind;
 import '../../data/plans.dart';
 import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
@@ -31,7 +32,8 @@ String planTitle(BuildContext context, Plan p) {
     return presetTitle(t, p.preset);
   }
   // the reader's own: as it was chosen (a juz, surahs, juzs or pages from one to another), else its surahs and ayahs
-  final boxes = p.mushaf == 'maarifah' ? context.talqin.mushafs.boxes : null;
+  final kind = MushafKind.named(p.mushaf) ?? MushafKind.font; // its pages: its Mushaf's (once read)
+  final boxes = kind.images ? context.talqin.mushafs.boxesOf(kind) : null;
   final scope = scopeOf(index, p.parts, chosen: p.chosen, pages: boxes?.pages);
   return switch (scope?.scope) {
     Scope.juz => t.juzN(scope!.a),

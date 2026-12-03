@@ -36,14 +36,11 @@ class PaperLook {
   int get hashCode => Object.hash(colors, frame, warmth);
 }
 
-/// The text inside the page's frame, in the image's pixels: under the surah and hizb labels, above the colours' key,
-/// inside the thin line beside the text (the same on every page).
-const maarifahTextArea = Rect.fromLTRB(36, 57, 1222, 1830);
-
-/// What of the page image is shown: [frame] false, the text alone (pages 1 and 2, all ornament, stay whole).
+/// What of the page image is shown: [frame] false, the text alone (its Mushaf's text area, the same on every page;
+/// pages 1 and 2, all ornament, stay whole).
 Rect pageShown(WordBoxes b, int page, {required bool frame}) => frame || page <= 2
     ? Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble())
-    : maarifahTextArea;
+    : b.mushaf.textArea;
 
 /// The paper made warmer (yellower) by [warmth] (0: white, as printed; 1: the warmest): blue taken most, green a
 /// little. The page image is multiplied by it (paperTint): the ink stays as dark.
@@ -61,8 +58,9 @@ List<Int32List> pageText(WordBoxes b, QuranIndex index, int page) {
   final q = index.q, words = b.pageWords[page - 1];
   final out = <Int32List>[];
   // inside the frame's thin line (some first words' boxes reach it): the line stays as the rest of the frame
+  final area = b.mushaf.textArea;
   Int32List box(Rect r) {
-    if (page > 2) r = r.intersect(maarifahTextArea);
+    if (page > 2) r = r.intersect(area);
     return Int32List.fromList([r.left.floor(), r.top.floor(), r.right.ceil(), r.bottom.ceil()]);
   }
   final tops = <int, double>{};
@@ -84,7 +82,7 @@ List<Int32List> pageText(WordBoxes b, QuranIndex index, int page) {
     final first = q.ayah[w] == 1 && (w == 0 || q.sura[w - 1] != s || q.ayah[w - 1] == 0);
     if (!first || s == 9) continue;
     final top = tops[b.line[w]]!;
-    out.add(box(Rect.fromLTRB(maarifahTextArea.left, top - pitch + 8, maarifahTextArea.right, top - 4)));
+    out.add(box(Rect.fromLTRB(area.left, top - pitch + 8, area.right, top - 4)));
   }
   return out;
 }

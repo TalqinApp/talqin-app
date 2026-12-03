@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/mushafs.dart' show imageMushafs;
 import 'data/library.dart';
 import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
@@ -257,12 +258,17 @@ class _TalqinAppState extends State<TalqinApp> {
   void initState() {
     super.initState();
     // the app off the screen and back: the whole Mushaf's download, and a reciter's, wait, then go on
-    final images = widget.services.mushafs.images, audio = widget.services.audio;
+    final mushafs = widget.services.mushafs, audio = widget.services.audio;
+    final images = [for (final m in imageMushafs.keys) mushafs.imagesOf(m)]; // each page-image Mushaf's
     _life = AppLifecycleListener(onHide: () {
-      images.appHidden();
+      for (final i in images) {
+        i.appHidden();
+      }
       audio.appHidden();
     }, onShow: () {
-      images.appShown();
+      for (final i in images) {
+        i.appShown();
+      }
       audio.appShown();
     });
     // a reminder tapped: the lessons' to the plans, the wird's to the Quran page, where the reader stopped

@@ -188,7 +188,11 @@ class _QuranLook extends StatelessWidget {
       SettingRow(
         icon: Icons.menu_book_rounded,
         title: t.settingMushaf,
-        subtitle: s.mushafs.chosen == MushafKind.maarifah ? t.mushafMaarifah : t.mushafWarsh,
+        subtitle: switch (s.mushafs.chosen) {
+          MushafKind.maarifah => t.mushafMaarifah,
+          MushafKind.shathili => t.mushafShathili,
+          MushafKind.font => t.mushafWarsh,
+        },
         onTap: () => context.push('/settings/mushaf'),
       ),
     ]);

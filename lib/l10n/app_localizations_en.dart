@@ -412,6 +412,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageFrameHelp => 'Toggle to show or hide the Mushaf page borders';
 
   @override
+  String get pageMargins => 'Page margins';
+
+  @override
+  String get pageMarginsHelp =>
+      'Show the white margin around the text, or hide it to make the words bigger';
+
+  @override
   String get pageWarmth => 'Warmth';
 
   @override
@@ -2477,6 +2484,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafMaarifahShop => 'Get the printed copy';
+
+  @override
+  String get mushafShathili => 'The Shathili Mushaf';
+
+  @override
+  String get mushafShathiliHelp =>
+      'The Algerian Warsh Mushaf (King Fahd Complex print) as its scanned pages, in black ink, its ayat numbered the Kufan way. Each page is downloaded as you read it.';
+
+  @override
+  String get mushafShathiliSource => 'Where the scanned pages come from';
+
+  @override
+  String get mushafShathiliShort => 'Scanned pages in black ink';
 
   @override
   String get mushafMaarifahHelp =>

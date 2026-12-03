@@ -1,7 +1,7 @@
 // The Mushaf's look: the Mushaf to read in, each with a sight of it, and the text's size for the font Mushaf (its
 // ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it is). The font
-// Mushaf comes first and is the default; the Dar Al-Maarifah page images only when they are offered (mushafs.dart),
-// with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in the settings.
+// Mushaf comes first and is the default; the page-image Mushafs (Dar Al-Maarifah's, the Shathili one) only when
+// they are offered (mushafs.dart), with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in the settings.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +29,7 @@ class MushafLook extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([s.settings, s.mushafs]),
       builder: (context, _) {
-        final images = s.mushafs.chosen == MushafKind.maarifah;
+        final chosen = s.mushafs.chosen, images = chosen.images;
         final font = _Choice(
           chosen: !images,
           onTap: () => s.settings.mushaf = MushafKind.font.name,
@@ -47,13 +47,24 @@ class MushafLook extends StatelessWidget {
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (maarifahOn) ...[
             _Choice(
-              chosen: images,
+              chosen: chosen == MushafKind.maarifah,
               onTap: () => s.settings.mushaf = MushafKind.maarifah.name,
               title: t.mushafMaarifah,
               subtitle: t.mushafMaarifahHelp,
               footer: t.mushafPages(604),
-              link: (t.mushafMaarifahShop, maarifahShop), // the printed Mushaf, from its publisher's shop
-              child: const _PageSight(),
+              link: (t.mushafMaarifahShop, maarifahShop, Icons.shopping_bag_outlined), // the printed one, its shop
+              child: _PageSight(imageMushafs[MushafKind.maarifah]!.sample),
+            ),
+            const SizedBox(height: 16),
+            // the Algerian Warsh print, black ink, its ayat counted the Kufan way; where its scans come from
+            _Choice(
+              chosen: chosen == MushafKind.shathili,
+              onTap: () => s.settings.mushaf = MushafKind.shathili.name,
+              title: t.mushafShathili,
+              subtitle: t.mushafShathiliHelp,
+              footer: t.mushafPages(606),
+              link: (t.mushafShathiliSource, shathiliSource, Icons.open_in_new_rounded),
+              child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
             ),
             const SizedBox(height: 16),
           ],
@@ -75,7 +86,7 @@ class MushafLook extends StatelessWidget {
               Icon(Icons.text_increase_rounded, size: 26, color: c.soft),
             ]),
           ] else if (downloads && !kIsWeb)
-            _WholeMushaf(key: downloadKey),
+            _WholeMushaf(key: downloadKey, kind: chosen),
         ]);
       },
     );
@@ -88,7 +99,7 @@ class _Choice extends StatelessWidget {
   final VoidCallback onTap;
   final String title, subtitle, footer;
   final Widget child;
-  final (String, String)? link; // a text and the address it opens, under the footer
+  final (String, String, IconData)? link; // a text, the address it opens and its icon, under the footer
   const _Choice(
       {required this.chosen,
       required this.onTap,
@@ -121,13 +132,13 @@ class _Choice extends StatelessWidget {
               child,
               const SizedBox(height: 6),
               Text(footer, style: TextStyle(fontSize: 12, color: c.soft)),
-              if (link case (final text, final address))
+              if (link case (final text, final address, final icon))
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
                     style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), visualDensity: VisualDensity.compact),
                     onPressed: () => openLink(context, address),
-                    icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                    icon: Icon(icon, size: 20),
                     // the address on its own line, left to right (never broken inside Arabic text)
                     label: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(text, style: const TextStyle(fontSize: 13)),
@@ -157,9 +168,10 @@ class _Choice extends StatelessWidget {
   }
 }
 
-/// The page-image Mushaf's last page (inside the app: no download), its top part, on white paper.
+/// A page-image Mushaf's last page (inside the app: no download), its top part, on white paper.
 class _PageSight extends StatelessWidget {
-  const _PageSight();
+  final String asset;
+  const _PageSight(this.asset);
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -169,7 +181,7 @@ class _PageSight extends StatelessWidget {
           child: SizedBox(
             height: 210,
             width: double.infinity,
-            child: Image.asset(maarifahSample, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
+            child: Image.asset(asset, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
           ),
         ),
       );
@@ -178,15 +190,23 @@ class _PageSight extends StatelessWidget {
 /// The whole page-image Mushaf on the phone: how much of it is there, downloading it all (with its progress, and
 /// stopping), or letting it go.
 class _WholeMushaf extends StatefulWidget {
-  const _WholeMushaf({super.key});
+  final MushafKind kind; // the page-image Mushaf chosen
+  const _WholeMushaf({super.key, required this.kind});
 
   @override
   State<_WholeMushaf> createState() => _WholeMushafState();
 }
 
 class _WholeMushafState extends State<_WholeMushaf> {
-  late final MushafImages images = context.talqin.mushafs.images;
+  MushafImages get images => context.talqin.mushafs.imagesOf(widget.kind);
+  int get _pages => images.mushaf.pages;
   late Future<(int, int)> _there = images.onPhone();
+
+  @override
+  void didUpdateWidget(_WholeMushaf old) {
+    super.didUpdateWidget(old);
+    if (old.kind != widget.kind) _there = images.onPhone(); // another Mushaf chosen: its pages on the phone
+  }
 
   Future<void> _download() async {
     final t = AppLocalizations.of(context);
@@ -207,7 +227,7 @@ class _WholeMushafState extends State<_WholeMushaf> {
     if (go != true || !mounted) return;
     context.talqin.settings.mushafQuietly = true; // kept from now on (quietly too, as the app does at first)
     try {
-      await keepScreenOnWhile(images.downloadAll(604)); // false: stopped
+      await keepScreenOnWhile(images.downloadAll(_pages)); // false: stopped
     } on Object catch (e) {
       debugPrint('mushaf: the whole Mushaf: $e');
       messenger.showSnackBar(SnackBar(content: Text(t.mushafDownloadFailed)));
@@ -232,7 +252,7 @@ class _WholeMushafState extends State<_WholeMushaf> {
         future: _there,
         builder: (context, got) {
           final (n, bytes) = got.data ?? (0, 0);
-          final all = n >= 604;
+          final all = n >= _pages;
           return SoftCard(
             padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -244,8 +264,8 @@ class _WholeMushafState extends State<_WholeMushaf> {
                     Text(t.mushafDownload, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
                     Text(
                         done != null
-                            ? t.mushafDownloading(done, 604)
-                            : '${t.mushafOnPhone(n, 604)} · '
+                            ? t.mushafDownloading(done, _pages)
+                            : '${t.mushafOnPhone(n, _pages)} · '
                                 '${t.settingAudioSize((bytes / 1048576).round().toString())}',
                         style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
                   ]),
@@ -265,7 +285,7 @@ class _WholeMushafState extends State<_WholeMushaf> {
                 const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(99),
-                  child: LinearProgressIndicator(value: done / 604, minHeight: 6, backgroundColor: c.primarySoft),
+                  child: LinearProgressIndicator(value: done / _pages, minHeight: 6, backgroundColor: c.primarySoft),
                 ),
               ] else if (!all) ...[
                 const SizedBox(height: 6),

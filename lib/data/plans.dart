@@ -230,7 +230,7 @@ class Plan {
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each;
   // a plan by pages: all its lessons, as the pages fell when it was made or changed (an older app shows the same ones)
   final int pages; // pages a lesson (0: [perDay] ayahs)
-  String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text) or 'maarifah' (page images)
+  String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text), 'maarifah' or 'shathili' (pages)
   final String? chosen; // the reader's own: what they chose (scopeText), else found from its parts (scopeOf)
   int listened = 0, repeated = 0; // the current lesson's steps so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept

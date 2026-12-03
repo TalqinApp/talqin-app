@@ -269,23 +269,29 @@ class Services {
     findUpdate().then((r) => update.value = r); // each time the app opens (not in the browser)
     library.addListener(_prepareEar);
     ear.addListener(_fillMushaf);
+    mushafs.addListener(_fillMushaf); // another page-image Mushaf chosen: its pages instead
     await library.open();
     _prepareEar();
   }
 
-  bool _mushafFilling = false;
+  MushafKind? _filled; // the page-image Mushaf whose pages are being downloaded quietly
 
-  /// Once the streaming model is on the phone (downloaded first: following needs it), the page-image Mushaf's pages
-  /// too, quietly (on any network), whatever Mushaf the reader chose: it opens at once if they choose it, and with no
-  /// internet. Not when they let the pages go (the settings), nor in a build without it.
+  /// Once the streaming model is on the phone (downloaded first: following needs it), the chosen page-image Mushaf's
+  /// pages too (Dar Al-Maarifah's while the King Fahd text is read: it opens at once if they choose it), quietly (on
+  /// any network), and with no internet after. Another chosen: its pages instead (one Mushaf's pages at a time, not
+  /// both). Not when they let the pages go (the settings), nor in a build without them.
   void _fillMushaf() {
-    if (_mushafFilling || !maarifahOn || kIsWeb || !settings.mushafQuietly) return;
+    if (!maarifahOn || kIsWeb || !settings.mushafQuietly) return;
     final k = ear.status.kind;
     final modelDone = const [EarKind.starting, EarKind.ready, EarKind.slow, EarKind.error].contains(k) ||
         (k == EarKind.off && library.state == LibraryState.ready && library.modelSources.isEmpty);
     if (!modelDone) return;
-    _mushafFilling = true;
-    mushafs.images.fillQuietly(604, free: () => !recitation.busy && settings.mushafQuietly);
+    final kind = mushafs.chosen.images ? mushafs.chosen : MushafKind.maarifah;
+    if (kind == _filled) return;
+    if (_filled != null) mushafs.imagesOf(_filled!).stopQuiet();
+    _filled = kind;
+    final images = mushafs.imagesOf(kind);
+    images.fillQuietly(images.mushaf.pages, free: () => !recitation.busy && settings.mushafQuietly);
   }
 
   void _prepareEar() {

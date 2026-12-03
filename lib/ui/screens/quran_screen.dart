@@ -295,7 +295,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   bool get _swipe => s.settings.swipePages;
 
   /// The page images are read.
-  bool get _images => s.mushafs.current == MushafKind.maarifah && s.mushafs.boxes != null;
+  bool get _images => s.mushafs.current.images && s.mushafs.boxes != null;
 
   /// The page images swiped, upright: each fills the space, stretched to it as a printed page on a phone.
   bool get _fills => _swipe && _images && !_landscape;
@@ -459,7 +459,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _showPageLook() {
     if (r.busy) return;
-    showPageLook(context, images: s.mushafs.current == MushafKind.maarifah);
+    showPageLook(context, mushaf: s.mushafs.boxes?.mushaf);
   }
 
   /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves. Not while reciting.
@@ -965,7 +965,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       openAt: _openAt,
     );
     final follows = s.player.active ? _playPage : _followPage;
-    final boxes = s.mushafs.current == MushafKind.maarifah ? s.mushafs.boxes : null; // the page images
+    final boxes = s.mushafs.boxes; // the page images (null: the King Fahd text)
     Widget page(int p) {
       final label = pageEndLabel(t, index, p, index.pageFirst[p - 1]);
       if (boxes != null) {

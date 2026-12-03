@@ -47,7 +47,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   late final List<int> _juzFirsts = juzFirstSurahs(_index); // each juz's first surah, beside its number
   _Pace _pace = _Pace.ayahs;
   int _perDay = 5, _days = 7, _pagesPerDay = 1;
-  WordBoxes? _boxes; // the page-image Mushaf's, once read: its pages
+  final Map<MushafKind, WordBoxes> _boxes = {}; // the page-image Mushafs', once read: their pages
   // its lessons' Mushaf: Dar Al-Maarifah's page images when they are offered, else the King Fahd text
   late String _mushaf = _plan?.mushaf ?? (maarifahOn ? MushafKind.maarifah.name : MushafKind.font.name);
 
@@ -55,9 +55,11 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   void initState() {
     super.initState();
     // the page-image Mushaf's pages (its pages differ from the text's on a few ayat): pages are counted in the plan's
-    context.talqin.mushafs.loadBoxes().then((b) {
-      if (mounted && b != null) setState(() => _boxes = b);
-    });
+    for (final kind in imageMushafs.keys) {
+      context.talqin.mushafs.loadBoxes(kind).then((b) {
+        if (mounted && b != null) setState(() => _boxes[kind] = b);
+      });
+    }
     final p = _plan;
     if (p == null) return;
     // as the plan is now: its pace, a challenge's days left (today too)
@@ -98,8 +100,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   int _count(int sura) => context.talqin.library.index!.ayahCount(sura);
 
   /// The pages of the Mushaf the plan is learned in (the text's own until the page images' are read).
-  PageMap get _pageMap =>
-      _mushaf == MushafKind.maarifah.name && _boxes != null ? _boxes!.pages : _index.fontPages;
+  PageMap get _pageMap => _boxes[MushafKind.named(_mushaf)]?.pages ?? _index.fontPages;
   int Function(int sura, int ayah) get _pageOf => pagesOf(_index, _pageMap);
 
   /// The surah a page begins with (beside its number).
@@ -291,7 +292,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                     IntrinsicHeight(
                       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Expanded(child: _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages)),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 8),
+                        Expanded(child: _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili)),
+                        const SizedBox(width: 8),
                         Expanded(child: _mushafTile(MushafKind.font, Icons.article_rounded, t.readingText)),
                       ]),
                     ),

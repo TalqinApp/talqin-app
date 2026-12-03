@@ -22,7 +22,9 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 void main() {
   final index = QuranIndex(QuranData.fromJson(
       jsonDecode(File('assets/riwayat/warsh/quran.json').readAsStringSync()) as Map<String, dynamic>));
-  final boxes = WordBoxes.parse(ByteData.sublistView(File(maarifahBoxes).readAsBytesSync()), index)!;
+  final boxes = WordBoxes.parse(ByteData.sublistView(File(imageMushafs[maarifah]!.boxes).readAsBytesSync()), index)!;
+  final shathili = imageMushafs[MushafKind.shathili]!;
+  final sh = WordBoxes.parse(ByteData.sublistView(File(shathili.boxes).readAsBytesSync()), index, shathili)!;
   final q = index.q;
 
   group('the boxes', () {
@@ -79,7 +81,44 @@ void main() {
         'words': [['بِسْمِ', 1, 1]],
         'istiadha': <String>[],
       }));
-      expect(WordBoxes.parse(ByteData.sublistView(File(maarifahBoxes).readAsBytesSync()), other), isNull);
+      expect(WordBoxes.parse(ByteData.sublistView(File(imageMushafs[maarifah]!.boxes).readAsBytesSync()), other), isNull);
+    });
+  });
+
+  group('the Shathili Mushaf (Kufan count on its pages, the app\'s words underneath)', () {
+    test('every ayah word has its box, on 606 pages; the basmala words none', () {
+      var missing = 0;
+      for (var w = 0; w < index.length; w++) {
+        if (q.ayah[w] != 0 && !sh.has(w)) missing++;
+        if (q.ayah[w] == 0) expect(sh.has(w), isFalse);
+      }
+      expect(missing, 0);
+      expect((sh.pages.pageCount, sh.width, sh.height, sh.mushaf.kind), (606, 1488, 2207, MushafKind.shathili));
+    });
+
+    test('the Fatiha (its basmala Kufan 1:1, no box) on page 1, Al-Baqara from page 2, An-Nas on the last', () {
+      expect(sh.pages.wordPage[index.firstWord(1, 1)!], 1); // الحمد: Kufan 1:2, Madani 1:1
+      expect(sh.pages.wordPage[index.firstWord(2, 1)!], 2);
+      expect(sh.pages.wordPage[index.firstWord(114, 1)!], 606);
+      // a Madani ayah that the Kufan count splits (Al-Baqara 1, «الم» alone in Kufan): its words in order on its page
+      final w = index.firstWord(2, 1)!;
+      expect(sh.line[w], isNonZero);
+    });
+
+    test('72:16: «وَأَن لَّوِ», one word in the app, two on the page: their boxes joined', () {
+      final w = index.firstWord(72, 16)!;
+      expect(sh.tap(w).right, greaterThan(sh.tap(w + 1).right)); // right to left: the joined word first
+      expect(sh.line[w], sh.line[w + 1]);
+    });
+
+    test('in black already: no ink made black; its text alone is every word (pages 3 on)', () {
+      expect(shathili.colors, isFalse);
+      for (var p = 3; p <= 606; p++) {
+        for (final w in sh.pageWords[p - 1]) {
+          expect(shathili.textArea.contains(sh.ink(w).topLeft) && shathili.textArea.contains(sh.ink(w).bottomRight - const Offset(1, 1)),
+              isTrue, reason: 'page $p word $w');
+        }
+      }
     });
   });
 

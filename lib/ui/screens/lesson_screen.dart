@@ -122,9 +122,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
 
   /// The plan's Mushaf: its page images' word boxes (else the King Fahd text, nothing to load).
   void _loadMushaf() {
-    if (maarifahOn && _plan!.mushaf == MushafKind.maarifah.name) {
-      s.mushafs.loadBoxes().then((b) {
-        if (mounted && b != null && _plan.mushaf == MushafKind.maarifah.name) setState(() => _boxes = b);
+    final kind = _kind;
+    if (kind.images) {
+      s.mushafs.loadBoxes(kind).then((b) {
+        if (mounted && b != null && _kind == kind) setState(() => _boxes = b);
       });
     } else if (_boxes != null) {
       setState(() => _boxes = null);
@@ -135,10 +136,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// the phone on its side, turning the screen. Not while reciting.
   void _readingMode() {
     if (_reciting) return;
-    final images = _images;
     showReadingMode(context,
         turning: false,
-        chosen: images ? MushafKind.maarifah : MushafKind.font,
+        chosen: _kind,
         onFullscreen: () => _full ? null : _toggleBars(), // a browser: the lesson's page alone, full screen
         onMushaf: (kind) async {
       await s.plans.setMushaf(_plan!, kind.name);
@@ -150,10 +150,16 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// colours. Not while reciting.
   void _pageLook() {
     if (_reciting) return;
-    showPageLook(context, images: _images);
+    showPageLook(context, mushaf: _images ? _boxes?.mushaf : null);
   }
 
-  bool get _images => maarifahOn && _plan?.mushaf == MushafKind.maarifah.name;
+  /// The plan's Mushaf (a page-image one only when they are offered).
+  MushafKind get _kind {
+    final k = MushafKind.named(_plan?.mushaf) ?? MushafKind.font;
+    return k.images && !maarifahOn ? MushafKind.font : k;
+  }
+
+  bool get _images => _kind.images;
 
   @override
   void dispose() {
