@@ -76,18 +76,21 @@ class _ReadingMode extends StatelessWidget {
               icon: Icons.menu_book_rounded,
               title: t.readingImages,
               help: t.readingImagesHelp,
+              count: MushafKind.maarifah,
               onTap: () => then(() => onMushaf(MushafKind.maarifah))),
           _Tile(
               on: chosen == MushafKind.shathili,
               icon: Icons.chrome_reader_mode_rounded,
               title: t.mushafShathili,
               help: t.mushafShathiliShort,
+              count: MushafKind.shathili,
               onTap: () => then(() => onMushaf(MushafKind.shathili))),
           _Tile(
               on: !images,
               icon: Icons.article_rounded,
               title: t.readingText,
               help: t.readingTextHelp,
+              count: MushafKind.font,
               onTap: () => then(() => onMushaf(MushafKind.font))),
         ]),
       if (turning)
@@ -168,7 +171,9 @@ class _Tile extends StatelessWidget {
   final IconData icon;
   final String title, help;
   final VoidCallback onTap;
-  const _Tile({required this.on, required this.icon, required this.title, required this.help, required this.onTap});
+  final MushafKind? count; // a Mushaf: how it counts its ayahs, a badge under its line
+  const _Tile(
+      {required this.on, required this.icon, required this.title, required this.help, required this.onTap, this.count});
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +202,7 @@ class _Tile extends StatelessWidget {
                     style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
                 const SizedBox(height: 2),
                 Text(help, style: TextStyle(fontSize: 11.5, color: c.soft, height: 1.35)),
+                if (count != null) ...[const SizedBox(height: 5), CountBadge(count!, on: on)],
               ]),
             ),
           ]),

@@ -706,6 +706,8 @@
   "mushafShathiliHelp": "The Algerian Warsh Mushaf (King Fahd Complex print) as its scanned pages, in black ink, its ayat numbered the Kufan way. Each page is downloaded as you read it.",
   "mushafShathiliSource": "Where the scanned pages come from",
   "mushafShathiliShort": "Scanned pages in black ink",
+  "countMadani": "Madani count",
+  "countKufi": "Kufan count",
   "mushafMaarifahHelp": "Its scanned pages with the tajweed colours, in Warsh. Each page is downloaded when you read it.",
   "mushafDownload": "The Mushaf on your phone",
   "mushafDownloadAll": "Download all",

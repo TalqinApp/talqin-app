@@ -533,6 +533,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             Text(title,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text, height: 1.35)),
+            const SizedBox(height: 5),
+            CountBadge(kind, on: on), // how its ayahs are counted (the plan's lessons so)
           ]),
         ),
       ),

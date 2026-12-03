@@ -442,7 +442,7 @@ void main() {
     }
   });
 
-  testWidgets('two pages side by side, and a page with none beside it as wide as the screen', (tester) async {
+  testWidgets('two pages side by side, and a page with none beside it still half as wide', (tester) async {
     final w1 = index.firstWord(2, 5)!, last = index.firstWord(2, 25)! - 1; // pages 2, 3 and 4
     final pages = {for (var w = w1; w <= last; w++) boxes.pages.wordPage[w]};
     expect(pages.length, 3);
@@ -473,6 +473,6 @@ void main() {
     final a = tester.getRect(strips.at(0)), b = tester.getRect(strips.at(1)), lone = tester.getRect(strips.at(2));
     expect((a.top, a.width < whole.width / 2), (b.top, true), reason: 'the first two side by side');
     expect(lone.top, greaterThan(a.bottom));
-    expect(lone.width, greaterThan(whole.width * 0.9), reason: 'no second page: as wide as the screen');
+    expect((lone.width - a.width).abs(), lessThan(1), reason: 'no second page: still half as wide');
   });
 }

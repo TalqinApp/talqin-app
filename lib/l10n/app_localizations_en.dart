@@ -2499,6 +2499,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafShathiliShort => 'Scanned pages in black ink';
 
   @override
+  String get countMadani => 'Madani count';
+
+  @override
+  String get countKufi => 'Kufan count';
+
+  @override
   String get mushafMaarifahHelp =>
       'Its scanned pages with the tajweed colours, in Warsh. Each page is downloaded when you read it.';
 

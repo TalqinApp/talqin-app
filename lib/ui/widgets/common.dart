@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
 
+import '../../data/mushafs.dart' show MushafKind;
 import '../../l10n/app_localizations.dart';
 import '../drawings.dart';
 import '../mushaf/ornaments.dart';
@@ -535,6 +536,30 @@ class DashTile extends StatelessWidget {
 }
 
 /// A tile's icon in its rounded square (grey when locked).
+/// How a Mushaf counts its ayahs, small under its name where one is chosen: Madani (the Warsh texts), or Kufan (the
+/// Shathili one, its ayahs so numbered everywhere while it is read).
+class CountBadge extends StatelessWidget {
+  final MushafKind kind;
+  final bool on; // the Mushaf chosen: on its tinted tile
+  const CountBadge(this.kind, {super.key, this.on = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1.5),
+      decoration: BoxDecoration(
+        color: on ? c.card : c.primarySoft,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: c.line),
+      ),
+      child: Text(kind == MushafKind.shathili ? t.countKufi : t.countMadani,
+          maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.4)),
+    );
+  }
+}
+
 class TileIcon extends StatelessWidget {
   final IconData icon;
   final bool locked;

@@ -4148,6 +4148,18 @@ abstract class AppLocalizations {
   /// **'صفحات مصوّرة بالحبر الأسود'**
   String get mushafShathiliShort;
 
+  /// No description provided for @countMadani.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّ مدني'**
+  String get countMadani;
+
+  /// No description provided for @countKufi.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّ كوفي'**
+  String get countKufi;
+
   /// No description provided for @mushafMaarifahHelp.
   ///
   /// In ar, this message translates to:

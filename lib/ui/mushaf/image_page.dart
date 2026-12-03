@@ -660,8 +660,12 @@ class LessonImages extends StatelessWidget {
                 Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i + 1])), lesson: this, page: pages[i + 1], half: true)),
               ])
             else
-              // no second page: this one as wide as the screen
-              _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i]),
+              // no second page: still half as wide (two pages side by side, as chosen), the other half empty
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i], half: true)),
+                const SizedBox(width: 10),
+                const Expanded(child: SizedBox.shrink()),
+              ]),
           ],
         ]),
       );

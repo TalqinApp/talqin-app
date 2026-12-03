@@ -2531,6 +2531,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafShathiliShort => 'صفحات مصوّرة بالحبر الأسود';
 
   @override
+  String get countMadani => 'عدّ مدني';
+
+  @override
+  String get countKufi => 'عدّ كوفي';
+
+  @override
   String get mushafMaarifahHelp =>
       'صفحاته المصوّرة بألوان التجويد، برواية ورش. تُنزَّل كل صفحة حين تقرؤها.';
 
