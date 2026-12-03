@@ -19,6 +19,7 @@ import 'report_sheet.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
+import 'widgets/alert.dart';
 
 sealed class WordPopup {
   const WordPopup();
@@ -261,7 +262,6 @@ class _ReciterButtonState extends State<_ReciterButton> {
   Future<void> _play() async {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final route = ModalRoute.of(context);
     final index = s.library.index!, q = index.q, w = widget.word;
     final sura = q.sura[w], ayah = q.ayah[w], riwayah = s.library.riwayah, reciter = s.settings.reciter;
@@ -274,7 +274,7 @@ class _ReciterButtonState extends State<_ReciterButton> {
       if (!mounted || !(route?.isActive ?? false)) return; // the sheet closed meanwhile: nothing plays
       await widget.r.playback.playSource(_id, source);
     } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(t.reciterUnavailable)));
+      showAlert(t.reciterUnavailable);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

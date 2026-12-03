@@ -20,6 +20,7 @@ import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart' show AccountAvatar, SignInButtons;
 import 'email_screen.dart';
+import '../widgets/alert.dart';
 
 enum _Step { intro, follow, hide, mistakes, wird, account, aboutYou, mushaf }
 
@@ -71,11 +72,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   Future<void> _confirmedHere() async {
-    final messenger = ScaffoldMessenger.of(context);
     final no = await emailRefusal(s, AppLocalizations.of(context));
     if (!mounted) return;
     if (no != null) {
-      messenger.showSnackBar(SnackBar(content: Text(no), duration: const Duration(seconds: 8)));
+      showAlert(no, duration: const Duration(seconds: 8));
     } else {
       await _next();
     }
@@ -143,15 +143,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       return;
     }
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     try {
       if (await s.account.signIn(by) && mounted) await _next();
     } on Object catch (e) {
       debugPrint('welcome: sign-in failed: $e');
       final other = Account.otherWay(e); // signed up another way: not a failure of this phone
       if (mounted && !other) setState(() => _signInFailed = true);
-      messenger.showSnackBar(
-          SnackBar(content: Text(other ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})')));
+      showAlert(other ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})');
     }
   }
 

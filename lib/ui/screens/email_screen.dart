@@ -15,6 +15,7 @@ import '../../services.dart';
 import '../links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/alert.dart';
 
 enum EmailStep { signIn, signUp, forgot }
 
@@ -533,11 +534,10 @@ class _PasswordDialogState extends State<_PasswordDialog> {
 /// A new password for an email account, after the one in use; or, forgotten, a link to choose one.
 Future<void> showChangePassword(BuildContext context) async {
   final t = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final email = context.talqin.account.email ?? '';
   final done = await showDialog<String>(context: context, builder: (_) => const _ChangePasswordDialog());
-  if (done == 'changed') messenger.showSnackBar(SnackBar(content: Text(t.changePasswordDone)));
-  if (done == 'link') messenger.showSnackBar(SnackBar(content: Text(t.emailResetSent(_ltr(email)))));
+  if (done == 'changed') showAlert(t.changePasswordDone);
+  if (done == 'link') showAlert(t.emailResetSent(_ltr(email)));
 }
 
 class _ChangePasswordDialog extends StatefulWidget {

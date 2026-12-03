@@ -132,6 +132,10 @@ int ayahFirst(QuranIndex index, int w) {
   return f;
 }
 
+/// Words [a] to [b] are a whole ayah, its first word to its last (not a basmala).
+bool wholeAyah(QuranIndex index, int a, int b) =>
+    index.q.ayah[a] != 0 && ayahFirst(index, a) == a && ayahEnd(index, a) == b;
+
 /// The words of juz [j] (the text's own juz: those of the printed Mushaf).
 (int, int)? juzWords(QuranIndex index, int j) {
   int? first, last;
@@ -662,7 +666,8 @@ class Passage {
     return true;
   }
 
-  /// Stretches of three words or more neither heard, shown nor peeked at, before [upTo] (an ayah skipped).
+  /// Stretches of three words or more neither heard, shown nor peeked at, before [upTo], or a whole ayah however
+  /// short (on hard: «والضحى» skipped, not missed): an ayah skipped.
   List<(int, int)> gaps([int? upTo]) {
     final end = min(upTo ?? last, last);
     final out = <(int, int)>[];
@@ -672,7 +677,7 @@ class Passage {
       if (open) {
         from ??= w;
       } else if (from != null) {
-        if (w - from >= 3) out.add((from, w - 1));
+        if (w - from >= 3 || wholeAyah(index, from, w - 1)) out.add((from, w - 1));
         from = null;
       }
     }

@@ -46,6 +46,7 @@ import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/email_screen.dart';
 import 'package:talqin/ui/screens/gift_screen.dart' show showGiftWon;
+import 'package:talqin/ui/screens/lesson_screen.dart' show maxPeeks;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
@@ -56,6 +57,7 @@ import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
+import 'package:talqin/ui/widgets/alert.dart';
 
 final data = Platform.environment['TALQIN_TEST_DATA'];
 final shots = Platform.environment['TALQIN_SHOTS'] ?? 'build/shots';
@@ -1342,9 +1344,9 @@ void main() {
         await tester.longPress(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + i]).first);
         await tester.pump(const Duration(milliseconds: 300));
       }
-      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text(tOf(lang).peekLimit(maxPeeks)), findsOneWidget);
       await take('13e1_peek_limit_$tag');
-      ScaffoldMessenger.of(tester.element(find.byType(SnackBar))).removeCurrentSnackBar();
+      hideAlert();
       await tester.pump(const Duration(milliseconds: 300));
       // reciting: the marker where the reader is, on the words heard (the others hidden, their places kept)
       await tester.tap(find.byType(MicButton));

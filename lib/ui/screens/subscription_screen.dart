@@ -14,6 +14,7 @@ import '../links.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/alert.dart';
 import 'gift_screen.dart' show LaunchGiftButton;
 
 class SubscriptionScreen extends StatefulWidget {
@@ -349,9 +350,7 @@ class _Offer extends StatelessWidget {
 Future<void> subscribe(BuildContext context, String plan) async {
   final t = AppLocalizations.of(context);
   final s = context.talqin;
-  void say(String text) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  void say(String text) => showAlert(text);
   if (!s.account.signedIn) {
     context.push('/account');
     return;

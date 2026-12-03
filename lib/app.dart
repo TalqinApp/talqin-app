@@ -44,6 +44,7 @@ import 'ui/screens/subscription_screen.dart';
 import 'ui/screens/welcome_screen.dart';
 import 'ui/screens/wird_screen.dart';
 import 'ui/theme.dart';
+import 'ui/widgets/alert.dart';
 import 'ui/widgets/basmala_loader.dart';
 import 'ui/widgets/screen_on.dart';
 
@@ -344,11 +345,13 @@ class _TalqinAppState extends State<TalqinApp> {
           size: Size(width, media.size.height),
           textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
       child: Stack(children: [
-        // one Scaffold around every screen: the outermost one shows the alerts, so they come at the very bottom,
-        // over the screens' own bars and buttons
+        // one Scaffold around every screen: the outermost one shows a snack bar (an address to copy: links.dart) at
+        // the very bottom, over the screens' own bars
         Scaffold(backgroundColor: Colors.transparent, resizeToAvoidBottomInset: false, body: child),
         // another device holds the account's place (go on here?), or took it (signed out here): over any screen
         DeviceAsk(place: s.place),
+        // a short alert (widgets/alert.dart): at the bottom, over everything, taps going through it
+        const AlertHost(),
         // a newer version announced: over everything, nothing else usable until the app is updated
         ValueListenableBuilder(
           valueListenable: s.update,

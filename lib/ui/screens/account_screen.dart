@@ -17,6 +17,7 @@ import '../widgets/common.dart';
 import '../widgets/social.dart';
 import 'contact_screen.dart';
 import 'email_screen.dart';
+import '../widgets/alert.dart';
 import 'achievements_screen.dart' show LevelCard;
 import 'settings_screen.dart' show SettingRow;
 
@@ -130,20 +131,17 @@ class AccountScreen extends StatelessWidget {
       return;
     }
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await context.talqin.account.signIn(by);
     } on Object catch (e) {
       debugPrint('account: sign-in failed: $e');
-      messenger.showSnackBar(SnackBar(
-          content: Text(Account.otherWay(e) ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})')));
+      showAlert(Account.otherWay(e) ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})');
     }
   }
 
   Future<void> _delete(BuildContext context) async {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final messenger = ScaffoldMessenger.of(context);
     final account = context.talqin.account;
     final recordings = context.talqin.recordings;
     final shared = recordings.sharedAny || recordings.sharing == true; // the choice for their recordings, if any
@@ -186,12 +184,11 @@ class AccountScreen extends StatelessWidget {
     try {
       // an email account: its password asked (Firebase wants a recent sign-in)
       if (await account.delete(password: () => askPassword(context))) {
-        messenger.showSnackBar(SnackBar(content: Text(t.accountDeleted)));
+        showAlert(t.accountDeleted);
       }
     } on Object catch (e) {
       debugPrint('account: delete failed: $e');
-      messenger.showSnackBar(
-          SnackBar(content: Text(e is ServerKept ? t.deleteServerFailed : '${t.deleteFailed} (${Account.reason(e)})')));
+      showAlert(e is ServerKept ? t.deleteServerFailed : '${t.deleteFailed} (${Account.reason(e)})');
     }
   }
 }

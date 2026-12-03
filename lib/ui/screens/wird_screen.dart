@@ -18,6 +18,7 @@ import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
 import '../../data/subscription.dart';
 import '../plan_ui.dart';
+import '../widgets/alert.dart';
 import 'stats_screen.dart' show SignInFirst, StatsSummary;
 
 /// A time of day (minutes since midnight) as the phone shows it, in Latin digits as the rest of the app: 8:00 PM.
@@ -345,7 +346,6 @@ class _RemindCardState extends State<RemindCard> {
   Future<void> _turn(bool on) async {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     if (!on) {
       widget.set(null);
       return;
@@ -354,7 +354,7 @@ class _RemindCardState extends State<RemindCard> {
     if (!mounted) return;
     setState(() => _allowed = Future.value(ok));
     if (!ok) {
-      messenger.showSnackBar(SnackBar(content: Text(t.wirdRemindDenied)));
+      showAlert(t.wirdRemindDenied);
       return;
     }
     widget.set(widget.at() ?? widget.defaultAt);

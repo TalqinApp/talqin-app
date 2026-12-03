@@ -11,6 +11,7 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/screen_on.dart';
+import '../widgets/alert.dart';
 import 'settings_screen.dart' show Group, SettingRow;
 
 /// Megabytes, as the settings say them (a decimal under 10).
@@ -197,7 +198,6 @@ class _ReciterDownloadScreenState extends State<ReciterDownloadScreen> {
 
   Future<void> _download() async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final suras = _chosen.toList()..sort();
     final size = sizeText(t, suras.fold<int>(0, (n, s) => n + _sizeOf(s)));
     final go = await showDialog<bool>(
@@ -217,11 +217,11 @@ class _ReciterDownloadScreenState extends State<ReciterDownloadScreen> {
     try {
       // the screen kept on while it goes on, as the whole Mushaf's download (here or not: it goes on)
       if (await keepScreenOnWhile(audio.download(riwayah, widget.reciter, suras))) {
-        messenger.showSnackBar(SnackBar(content: Text(t.reciterDownloadDone)));
+        showAlert(t.reciterDownloadDone);
       }
     } on Object catch (e) {
       debugPrint('audio: download: $e');
-      messenger.showSnackBar(SnackBar(content: Text(t.reciterDownloadFailed)));
+      showAlert(t.reciterDownloadFailed);
     }
   }
 

@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'theme.dart';
 import 'widgets/sheet.dart';
+import 'widgets/alert.dart';
 
 const _reasons = ['heard_wrong', 'waqf', 'another_way', 'wrong_word', 'noise', 'other'];
 const _reasonsCorrect = ['missed', 'wrong_word', 'other']; // a word judged correct
@@ -147,7 +148,6 @@ class ReportButton extends StatelessWidget {
   Future<void> _report(BuildContext context) async {
     final t = AppLocalizations.of(context);
     final s = context.talqin;
-    final messenger = ScaffoldMessenger.of(context);
     if (reportsSending.value.contains(reportKey)) return;
     final picked = await showSheet<(String, String)>(context,
         builder: (_) => _ReportForm(text: text, reasons: correct ? _reasonsCorrect : _reasons));
@@ -164,7 +164,7 @@ class ReportButton extends StatelessWidget {
           fields: {'data': jsonEncode(d)}, fileField: 'audio', bytes: sound, filename: 'word.wav', token: token);
     });
     if (ok) s.settings.addReported(reportKey);
-    messenger.showSnackBar(SnackBar(content: Text(ok ? t.reportThanks : t.errorConnect)));
+    showAlert(ok ? t.reportThanks : t.errorConnect);
   }
 }
 

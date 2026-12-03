@@ -1,0 +1,416 @@
+// A lesson of a plan in odd situations, the whole app running: each step done (listening skipped, passes heard to the
+// end, reciting from memory), paused and on again, started over, the steps back and forth with the microphone on,
+// words peeked at (and one too many), an ayah skipped, left half way and come back, the plan changed on the server
+// meanwhile (sync), the Mushaf changed (its own count), and a review. The recitation is played as the screen tests do
+// (no microphone: its messages taken as the phone's own).
+//   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test --dart-define=TALQIN_MAARIFAH=true test/lesson_flow_test.dart
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:talqin/app.dart';
+import 'package:talqin/data/api.dart';
+import 'package:talqin/data/library.dart';
+import 'package:talqin/data/mushafs.dart';
+import 'package:talqin/data/plans.dart';
+import 'package:talqin/data/settings.dart';
+import 'package:talqin/l10n/app_localizations.dart';
+import 'package:talqin/recite/ear.dart';
+import 'package:talqin/recite/recitation.dart';
+import 'package:talqin/services.dart';
+import 'package:talqin/ui/screens/lesson_screen.dart';
+import 'package:talqin/ui/widgets/lesson_text.dart';
+import 'package:talqin/ui/widgets/mic_button.dart';
+import 'package:talqin_tracker/talqin_tracker.dart';
+
+final data = Platform.environment['TALQIN_TEST_DATA'];
+
+void main() {
+  late Services s;
+  late QuranIndex index;
+  late AppLocalizations t;
+  const basic = {
+    'plan': 'basic',
+    'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'challenges'],
+    'checking_now': true,
+  };
+
+  Future<void> start(WidgetTester tester) async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
+      'setupDone': true, 'aiNoteHidden': true, 'launchSeen': true, 'locale': 'ar',
+      'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
+    });
+    final dir = Directory.systemTemp.createTempSync('talqin_lessons');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null);
+    for (final f in ['info.json', 'quran.json', 'sounds.json']) {
+      if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
+    }
+    await tester.runAsync(() async {
+      final settings = await Settings.load();
+      final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
+      final ear = Ear();
+      s = Services(settings, library, ear, Recitation(settings, library, ear), dataDir: Directory('${dir.path}/data'), sync: false);
+      await library.open();
+    });
+    index = s.library.index!;
+    await tester.runAsync(() async {
+      // signed in: the plans read from the file (real reading, outside the test's own clock)
+      s.account.debugProfile = ('Reader', 'r@example.com');
+      await s.plans.ready;
+    });
+    s.subscription.apply(basic);
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(TalqinApp(services: s, loader: false));
+    await tester.pump(const Duration(seconds: 1));
+    t = AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+  }
+
+  Future<void> settle(WidgetTester tester, [int frames = 10]) async {
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// The plans written to their file meanwhile (real writing, outside the test's own clock), and the page after.
+  Future<void> io(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// [act] done outside the test's own clock: what it starts (the plans written to their file) really runs, then the
+  /// page after.
+  Future<void> real(WidgetTester tester, void Function() act) async {
+    await tester.runAsync(() async {
+      act();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    });
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+
+  /// A button tapped outside the test's own clock (it changes the plan, written to its file).
+  Future<void> tapReal(WidgetTester tester, Finder f) async {
+    await tester.runAsync(() async {
+      await tester.tap(f);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    });
+    await settle(tester, 5);
+  }
+
+  Future<void> go(WidgetTester tester, String to) async {
+    router.go(to);
+    await settle(tester, 12);
+  }
+
+  Future<Plan> plan(WidgetTester tester, List<Part> parts,
+      {int perDay = 5, int listens = 1, int repeats = 2, String mushaf = 'font'}) async {
+    final p = await tester.runAsync(() => s.plans.add(
+        preset: 'own', parts: parts, perDay: perDay, reciter: s.settings.reciter, listens: listens, repeats: repeats,
+        mushaf: mushaf));
+    return p!;
+  }
+
+  Plan stored(Plan p) => s.plans.byId(p.id)!;
+
+  /// The microphone tapped (none in the tests: its failure settled), then the recitation as if listening.
+  Future<void> micOn(WidgetTester tester) async {
+    await tester.tap(find.byType(MicButton));
+    // the real start failing (no microphone, no server here): settled first, however long it takes
+    for (var i = 0; i < 40 && (s.recitation.error == null || s.recitation.status != Status.idle); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    s.recitation.dismissError();
+    s.recitation.debugState(Status.mic, Tracking.device);
+    // where a recitation that connected would have put its marker: before the word it starts from
+    final from = s.recitation.debugStartedAt;
+    s.recitation.marker.value = Marker(from == null ? null : from - 1, null, before: true);
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  /// The microphone tapped again: a pause.
+  Future<void> micOff(WidgetTester tester) async {
+    await tester.tap(find.byType(MicButton));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    s.recitation.debugState(Status.idle);
+    await io(tester);
+  }
+
+  /// Words [a]..[b] recited, a few at a time, as the tracker hears them (the basmala's words left out).
+  Future<void> recite(WidgetTester tester, int a, int b, {int step = 3}) async {
+    for (var w = a; w <= b; w += step) {
+      final e = min(w + step - 1, b);
+      await real(tester, () => s.recitation.debugTake(Interim(word: e, hasSaid: true, said: (w, e)), fromServer: false));
+    }
+    await io(tester);
+  }
+
+  int w(int sura, int ayah) => index.firstWord(sura, ayah)!;
+  int ayahEnd(int sura, int ayah) {
+    final q = index.q;
+    var e = w(sura, ayah);
+    while (e + 1 < index.length && q.sura[e + 1] == sura && q.ayah[e + 1] == ayah) {
+      e++;
+    }
+    return e;
+  }
+
+  /// How word [x] shows in the lesson now (hidden, heard, peeked...).
+  WordLook lookOf(WidgetTester tester, int x) => tester.widget<LessonText>(find.byType(LessonText)).look(x);
+
+  Future<void> end(WidgetTester tester) async {
+    s.recitation.debugState(Status.idle);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 1));
+  }
+
+  /// The celebration closed (a lesson or a review done).
+  Future<void> closeCelebration(WidgetTester tester) async {
+    await settle(tester, 20);
+    expect(find.text(t.continueAction), findsOneWidget, reason: 'the lesson celebrated');
+    await tapReal(tester, find.text(t.continueAction));
+    await settle(tester, 12);
+  }
+
+  testWidgets('a whole lesson: listening skipped, two passes heard to the end, then from memory: done, 3 stars',
+      (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)]);
+    final l = p.lessons.first;
+    expect((l.sura, l.from, l.to), (78, 1, 5));
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(find.byType(LessonScreen), findsOneWidget);
+    await tapReal(tester, find.text(t.skipSteps));
+    await settle(tester);
+    expect(stored(p).listened, stored(p).listens);
+    // pass 1
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    expect(stored(p).repeated, 1, reason: 'a pass heard to the end');
+    // pass 2: from the first word again (the tracker sent back there)
+    expect(s.recitation.marker.value.before, isTrue);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    expect(stored(p).repeated, 2);
+    await settle(tester, 5);
+    expect(s.recitation.busy, isFalse, reason: 'the passes done: the microphone off for the next step');
+    // from memory: the words hidden, shown as heard
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    await closeCelebration(tester);
+    expect(stored(p).done[0]?.$2, 3, reason: 'no word peeked: three stars');
+    expect(find.byType(LessonScreen), findsNothing, reason: 'no mistakes: the page closed');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a pass broken off: paused, on from there; started over; a pass of fewer than half the words is not one',
+      (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)], repeats: 3);
+    await tester.runAsync(() => s.plans.nextStep(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 2));
+    await micOff(tester);
+    expect(find.text(t.lessonPaused), findsOneWidget);
+    // on again: from the word after the last heard, the pass goes on and counts
+    await micOn(tester);
+    await recite(tester, w(78, 3), ayahEnd(78, 5));
+    expect(stored(p).repeated, 1);
+    // the end alone (fewer than half the words): no pass
+    s.recitation.seek(w(78, 4));
+    await settle(tester, 2);
+    await recite(tester, w(78, 4), ayahEnd(78, 5));
+    expect(stored(p).repeated, 1, reason: 'not a pass: the end only');
+    // paused, then started over from the first word: a whole pass counts
+    await micOff(tester);
+    await tester.tap(find.byTooltip(t.startOver));
+    await settle(tester, 3);
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    expect(stored(p).repeated, 2);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the steps back and forth with the microphone on: it stops, nothing heard carried over', (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)]);
+    await tester.runAsync(() => s.plans.nextStep(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 3));
+    expect(find.text(t.skipSteps), findsNothing, reason: 'reciting: the page alone, no steps to skip');
+    // paused, on to reciting from memory
+    await micOff(tester);
+    await tapReal(tester, find.text(t.skipSteps));
+    expect(stored(p).repeated, stored(p).repeats);
+    expect(find.text(t.lessonPaused), findsNothing, reason: 'another step: no pause carried over');
+    expect(lookOf(tester, w(78, 2)), WordLook.hidden, reason: 'the words heard repeating not shown from memory');
+    // the words of the last step not shown here: from memory, every word hidden
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 2));
+    await micOff(tester);
+    expect(lookOf(tester, w(78, 2)), WordLook.heard);
+    // back a step: repeating again, from nothing
+    await tapReal(tester, find.text(t.stepBack));
+    await settle(tester, 5);
+    expect(stored(p).repeated, lessThan(stored(p).repeats));
+    expect(lookOf(tester, w(78, 2)), WordLook.plain, reason: 'nothing heard in this step yet');
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    expect(stored(p).repeated, greaterThan(0));
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('from memory: three words peeked (no star left), a fourth refused; an ayah skipped: not done until said',
+      (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)]);
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    // peeks: a word held shows, for a star
+    final words = [w(78, 1), w(78, 3), w(78, 4), w(78, 5)];
+    for (final x in words.take(3)) {
+      await tester.longPress(find.text(index.q.text[x]).first);
+      await settle(tester, 2);
+    }
+    await tester.longPress(find.text(index.q.text[words[3]]).first);
+    await settle(tester, 2);
+    expect(find.text(t.peekLimit(maxPeeks)), findsOneWidget, reason: 'a fourth: refused, said so');
+    // ayah 1, then ayahs 3 to 5 (2 skipped)
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 1));
+    s.recitation.debugTake(Interim(word: w(78, 3), hasSaid: true, said: (w(78, 3), w(78, 3))), fromServer: false);
+    await recite(tester, w(78, 3), ayahEnd(78, 5));
+    expect(stored(p).done, isEmpty, reason: 'an ayah skipped');
+    expect(find.text(t.lessonSkipped), findsOneWidget);
+    // paused; on again: from the ayah skipped
+    await micOff(tester);
+    await micOn(tester);
+    expect(s.recitation.debugStartedAt, w(78, 2), reason: 'on from the ayah skipped');
+    await recite(tester, w(78, 2), ayahEnd(78, 2));
+    await closeCelebration(tester);
+    expect(stored(p).done[0]?.$2, 0, reason: 'three words seen: no star');
+    expect(find.byType(LessonScreen), findsNothing);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a whole short ayah skipped (one or two words): not done until said', (tester) async {
+    await start(tester);
+    // Ad-Duha 1-5: «والضحى» (one word, in both counts), ...
+    final p = await plan(tester, [const Part(93, 1, 11)]);
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    final l = stored(p).lessons.first;
+    expect((l.sura, l.from), (93, 1));
+    expect(ayahEnd(93, 1) - w(93, 1) + 1, 1, reason: 'a one-word ayah');
+    await micOn(tester);
+    await recite(tester, w(93, 2), ayahEnd(93, l.to));
+    expect(stored(p).done, isEmpty, reason: 'ayah 1 never said');
+    expect(find.text(t.lessonSkipped), findsOneWidget);
+    await micOff(tester);
+    await micOn(tester);
+    expect(s.recitation.debugStartedAt, w(93, 1), reason: 'on from the ayah skipped');
+    await recite(tester, w(93, 1), ayahEnd(93, 1));
+    await closeCelebration(tester);
+    expect(stored(p).done.containsKey(0), isTrue);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the plan changed on the server meanwhile (sync): the passes and the lesson still kept', (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)], repeats: 2);
+    await tester.runAsync(() => s.plans.nextStep(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    expect(stored(p).repeated, 1);
+    // what the server had, merged with this phone's, comes back: every plan read again (new objects)
+    final doc = s.plans.toDoc();
+    await tester.runAsync(() => s.plans.applyDoc(doc));
+    await settle(tester, 2);
+    expect(identical(stored(p), p), isFalse, reason: 'the plans read again');
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    expect(stored(p).repeated, 2, reason: 'the second pass kept in the plan as it is now');
+    await settle(tester, 5);
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    await closeCelebration(tester);
+    expect(stored(p).done.containsKey(0), isTrue, reason: 'the lesson kept as learned');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the plan\'s Mushaf changed on another device mid-lesson (the Shathili: Kufan): the microphone off, '
+      'its words afresh as counted there; the steps kept', (tester) async {
+    await start(tester);
+    final kind = imageMushafs[MushafKind.shathili]!;
+    final boxes = await tester.runAsync(() async =>
+        WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
+    s.mushafs.debugUse(boxes!, index);
+    final p = await plan(tester, [const Part(1, 1, 7)], perDay: 7, repeats: 2);
+    await tester.runAsync(() => s.plans.nextStep(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(lookOf(tester, 0), WordLook.plain, reason: 'the Madani count: its basmala before the surah');
+    await micOn(tester);
+    await recite(tester, w(1, 1), ayahEnd(1, 5));
+    expect(stored(p).repeated, 0);
+    // another device chose the Shathili Mushaf for it: the plan comes back counted the Kufan way
+    final k = recountPlan(stored(p), 'shathili', index, s.library.kufan!);
+    final doc = s.plans.toDoc();
+    doc['plans'] = [for (final j in doc['plans'] as List) (j as Map)['id'] == p.id ? k.toJson() : j];
+    await tester.runAsync(() => s.plans.applyDoc(doc));
+    await settle(tester, 5);
+    expect(stored(p).mushaf, 'shathili');
+    expect(s.recitation.status, Status.idle, reason: 'it listened for the words as counted before');
+    expect(tester.takeException(), isNull);
+    // a pass now: from the basmala (an ayah there) to the end, counted
+    await micOn(tester);
+    await recite(tester, 0, ayahEnd(1, 7));
+    expect(stored(p).repeated, 1);
+    expect(stored(p).mushaf, 'shathili');
+    await end(tester);
+  }, skip: data == null || !maarifahOn);
+
+  testWidgets('left half way and come back: the microphone off, the step as it was, nothing heard shown',
+      (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)]);
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 3));
+    await go(tester, '/plans');
+    expect(s.recitation.status, Status.idle, reason: 'the page left: the microphone off');
+    expect(stored(p).done, isEmpty);
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(lookOf(tester, w(78, 2)), WordLook.hidden, reason: 'from memory again: hidden');
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    await closeCelebration(tester);
+    expect(stored(p).done[0]?.$2, 3);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a review: from memory alone; done, its next review later', (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)]);
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await tester.runAsync(() => s.plans.learned(p, p.lessons.first, 3, index: index));
+    final before = stored(p).reviews[0];
+    await go(tester, '/plans/${p.id}/review/0');
+    expect(find.text(t.reviewTitle), findsOneWidget);
+    expect(find.text(t.skipSteps), findsNothing);
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    await closeCelebration(tester);
+    expect(stored(p).reviews[0]!.$1, greaterThan(before!.$1), reason: 'a stage on');
+    await end(tester);
+  }, skip: data == null);
+}

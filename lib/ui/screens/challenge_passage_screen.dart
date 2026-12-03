@@ -320,7 +320,10 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
       ..reach = p.reach;
     final score = p.score;
     final weak = early && upTo < p.first ? <int>[] : part.weakAyahs();
-    final ayahs = {for (var w = part.first; w <= part.last; w++) if (q.ayah[w] != 0) ayahFirst(index, w)};
+    // ended before its first word: none of its ayahs recited (a weak spot among them not fixed by it)
+    final ayahs = early && upTo < p.first
+        ? <int>{}
+        : {for (var w = part.first; w <= part.last; w++) if (q.ayah[w] != 0) ayahFirst(index, w)};
     final tq = index.text.q; // weak spots kept as the text counts the ayahs
     final fixed = [for (final a in ayahs) if (!weak.contains(a)) (tq.sura[a], tq.ayah[a])];
     final span = widget.setup.spans.firstOrNull;

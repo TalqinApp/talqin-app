@@ -14,6 +14,7 @@ import 'quran_lines.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/screen_on.dart';
+import 'widgets/alert.dart';
 
 class MushafLook extends StatelessWidget {
   final bool downloads; // the page images: the whole Mushaf to download (the settings)
@@ -220,7 +221,6 @@ class _WholeMushafState extends State<_WholeMushaf> {
 
   Future<void> _download() async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     // asked first: the app kept open, the screen on (it stays on by itself while downloading)
     final go = await showDialog<bool>(
       context: context,
@@ -240,7 +240,7 @@ class _WholeMushafState extends State<_WholeMushaf> {
       await keepScreenOnWhile(images.downloadAll(_pages)); // false: stopped
     } on Object catch (e) {
       debugPrint('mushaf: the whole Mushaf: $e');
-      messenger.showSnackBar(SnackBar(content: Text(t.mushafDownloadFailed)));
+      showAlert(t.mushafDownloadFailed);
     }
     if (mounted) setState(() => _there = images.onPhone());
   }

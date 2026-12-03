@@ -48,6 +48,7 @@ import '../widgets/sheet.dart';
 import '../word_sheet.dart';
 import 'home_screen.dart' show SetupFailed;
 import 'summary_sheet.dart';
+import '../widgets/alert.dart';
 
 /// For testing on a phone: `--dart-define=TALQIN_AUTOSTART=follow` (or memorize) starts that recitation by itself once
 /// the phone's ear is ready, and TALQIN_AUTOSTOP=(seconds) stops it after that long.
@@ -512,7 +513,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final e = s.player.error;
     if (e != null && e != _playError) {
       _playError = e;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).audioUnavailable)));
+      showAlert(AppLocalizations.of(context).audioUnavailable);
     }
     if (!s.player.active && _playPage != null) {
       _playPage = null;
@@ -573,9 +574,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       final low = quotaLow(AppLocalizations.of(context), s.subscription, r);
       if (low != null) {
         _lowTold = true;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(low), duration: const Duration(seconds: 4)));
+        showAlert(low, duration: const Duration(seconds: 4));
       }
     }
     if ((r.status == Status.idle) != (_lastStatus == Status.idle)) {
@@ -682,16 +681,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   Future<void> _setMistakes(bool on) async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     s.chooseChecking(on);
     r.dismissError();
     // on: said simply, unless there is no internet now (checking needs it)
     final offline = on && (await Connectivity().checkConnectivity()).every((c) => c == ConnectivityResult.none);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-          content: Text(!on ? t.mistakesOffHint : (offline ? t.mistakesNeedInternet : t.mistakesOnHint)),
-          duration: const Duration(seconds: 2)));
+    showAlert(!on ? t.mistakesOffHint : (offline ? t.mistakesNeedInternet : t.mistakesOnHint),
+        duration: const Duration(seconds: 2));
   }
 
   /// A new recitation clears the last one's result from the page: the reader is asked first, whether they saw it

@@ -17,6 +17,7 @@ import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
+import '../widgets/alert.dart';
 
 class GiftScreen extends StatefulWidget {
   const GiftScreen({super.key});
@@ -368,7 +369,6 @@ class _LaunchGiftButtonState extends State<LaunchGiftButton> {
   Future<void> _get() async {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     if (!s.account.signedIn) {
       await context.push('/account');
       if (!mounted || !s.account.signedIn) return;
@@ -381,7 +381,7 @@ class _LaunchGiftButtonState extends State<LaunchGiftButton> {
       await showGiftWon(context);
       widget.onGiven?.call();
     } else {
-      messenger.showSnackBar(SnackBar(content: Text(got == 'over' ? t.giftOver : t.giftOffline)));
+      showAlert(got == 'over' ? t.giftOver : t.giftOffline);
     }
   }
 

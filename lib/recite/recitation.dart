@@ -556,6 +556,7 @@ class Recitation extends ChangeNotifier {
       bool fatihaBasmala = false}) async {
     _watch.window = quietS;
     if (busy) return;
+    debugStartedAt = word;
     error = null;
     mode = m;
     _fatihaBasmala = fatihaBasmala;
@@ -876,6 +877,10 @@ class Recitation extends ChangeNotifier {
   /// For the screen tests: a message as if it came from the server (or the phone's ear).
   @visibleForTesting
   void debugTake(Message m, {bool fromServer = true}) => _take(m, fromServer: fromServer);
+
+  /// For the tests: the word the last recitation was asked to start from (where its marker goes once it connects).
+  @visibleForTesting
+  int? debugStartedAt;
 
   /// For the tests: one of the production server's own messages (queue, following), as if it came.
   @visibleForTesting

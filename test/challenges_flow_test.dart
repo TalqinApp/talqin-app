@@ -6,6 +6,7 @@
 // screen tests do (no microphone: its messages taken as the phone's own).
 //   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/challenges_flow_test.dart
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:talqin/app.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/challenges.dart';
 import 'package:talqin/data/library.dart';
+import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/ear.dart';
@@ -86,10 +88,18 @@ void main() {
   /// The microphone tapped (none in the tests: its failure settled), then the recitation as if listening.
   Future<void> micOn(WidgetTester tester) async {
     await tester.tap(find.byType(MicButton));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    // its real start fails (no server, no model): waited for, or it would stop the recitation played after
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 50));
+      if (s.recitation.status == Status.idle && s.recitation.error != null) break;
+    }
     await tester.pump(const Duration(milliseconds: 300));
     s.recitation.dismissError();
     s.recitation.debugState(Status.mic, Tracking.device);
+    // where a recitation that connected would have put its marker: before the word it starts from
+    final from = s.recitation.debugStartedAt;
+    s.recitation.marker.value = Marker(from == null ? null : from - 1, null, before: true);
     await tester.pump(const Duration(milliseconds: 100));
   }
 
@@ -99,6 +109,9 @@ void main() {
   }
 
   int w(int sura, int ayah) => index.firstWord(sura, ayah)!;
+
+  Future<List<Question>> draw(WidgetTester tester, List<Span> spans, Game g, int n, int seed) async =>
+      (await tester.runAsync(() => questions(index, s.mutashabihat, MemoRange(spans).words(index), g, n, seed)))!;
 
   /// The test's end: the app gone, its timers run out (a reminder planned, a recitation's give-up...).
   Future<void> end(WidgetTester tester) async {
@@ -414,8 +427,6 @@ void main() {
   });
 
   group('a round', () {
-    Future<List<Question>> draw(WidgetTester tester, List<Span> spans, Game g, int n, int seed) async =>
-        (await tester.runAsync(() => questions(index, s.mutashabihat, MemoRange(spans).words(index), g, n, seed)))!;
 
     testWidgets('a hint then right; the answer shown; gone past then right; on by itself; the result', (tester) async {
       await start(tester);
@@ -588,5 +599,155 @@ void main() {
       await settle(tester, 12);
       await end(tester);
     }, skip: data == null);
+  });
+
+  group('odd turns', () {
+    /// The passage's last word heard as the marker's place too (the tracker's news comes so).
+    Future<void> reach(WidgetTester tester, int a, int b) async {
+      await hear(tester, a, b);
+      s.recitation.debugTake(Interim(word: b, hasSaid: true), fromServer: false);
+      await settle(tester, 12);
+    }
+
+    testWidgets('ended before a word: scored, but no ayah of it fixed (its weak spot kept)', (tester) async {
+      await start(tester);
+      s.challenges.played(Game.nextAyah, 0, weak: [(78, 1)]);
+      expect(s.challenges.weakSpots.map((x) => x.key), contains('78:1'));
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.ayahs(78, 1, 78, 11)]).address);
+      await micOn(tester);
+      s.recitation.debugState(Status.idle);
+      await settle(tester, 3);
+      await tester.tap(find.text(t.chFinish));
+      await settle(tester, 12);
+      expect(find.text(t.chBackToChallenges), findsOneWidget);
+      expect(s.challenges.record(Game.hidden).best, 0);
+      expect(s.challenges.weakSpots.map((x) => x.key), contains('78:1'), reason: 'not recited: still weak');
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('hard: a one-word ayah skipped is not done until said; on from it; then the best', (tester) async {
+      await start(tester);
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.ayahs(93, 1, 93, 5)]).address);
+      final a1 = w(93, 1), end5 = ayahEnd(index, w(93, 5));
+      expect(ayahEnd(index, a1), a1, reason: '«والضحى»: one word');
+      await micOn(tester);
+      await reach(tester, w(93, 2), end5);
+      expect(find.text(t.chResult3), findsNothing);
+      expect(s.challenges.record(Game.hidden).plays, 0, reason: 'not done');
+      expect(find.text(t.chSkippedHint), findsOneWidget);
+      // a pause, then on: from the ayah skipped
+      await tester.tap(find.byType(MicButton));
+      await settle(tester, 3);
+      expect(s.recitation.status, Status.idle);
+      await micOn(tester);
+      expect(s.recitation.debugStartedAt, a1);
+      await reach(tester, a1, a1);
+      expect(s.challenges.record(Game.hidden).plays, 1);
+      expect(s.challenges.record(Game.hidden).best, 100);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('the result tapped twice quickly (a tap quiz, a round): one game counted', (tester) async {
+      await start(tester);
+      await go(tester, GameSetup(Game.whereIs, Level.easy, 1, const [Span.juz(30)], seed: 3).address);
+      await tester.tap(find.byType(OutlinedButton).first);
+      await settle(tester, 2);
+      await tester.tap(find.text(t.chSeeResult));
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.tap(find.text(t.chSeeResult), warnIfMissed: false);
+      await settle(tester, 12);
+      expect(s.challenges.record(Game.whereIs).plays, 1);
+      expect(s.challenges.questionsAnswered, 1);
+      await tester.tap(find.text(t.chBackToChallenges));
+      await settle(tester, 12);
+      // a round: its answer shown, the result tapped twice
+      await go(tester, GameSetup(Game.nextAyah, Level.medium, 1, const [Span.juz(30)], seed: 7).address);
+      await tester.tap(find.text(t.chShowMe));
+      await settle(tester, 3);
+      expect(find.byType(MicButton), findsNothing, reason: 'answered: no microphone, only on');
+      await tester.tap(find.text(t.chSeeResult));
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.tap(find.text(t.chSeeResult), warnIfMissed: false);
+      await settle(tester, 12);
+      expect(s.challenges.record(Game.nextAyah).plays, 1);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('a round again: the same questions afresh, nothing of the last carried over', (tester) async {
+      await start(tester);
+      final qs = await draw(tester, const [Span.juz(30)], Game.nextAyah, 2, 9);
+      await go(tester, GameSetup(Game.nextAyah, Level.medium, 2, const [Span.juz(30)], seed: 9).address);
+      for (var i = 0; i < 2; i++) {
+        await micOn(tester);
+        await hear(tester, qs[i].target.$1, qs[i].target.$2);
+        expect(find.text(t.chRight), findsOneWidget);
+        await tester.tap(find.text(i == 0 ? t.next : t.chSeeResult));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await settle(tester, 12);
+        s.recitation.dismissError();
+      }
+      expect(s.challenges.record(Game.nextAyah).best, 100);
+      await tester.tap(find.text(t.chAgain));
+      await settle(tester, 12);
+      expect(find.byType(RoundScreen), findsOneWidget);
+      expect(find.text(t.chRight), findsNothing, reason: 'the first question, not answered');
+      // the last round's words heard are not this one's answer
+      await micOn(tester);
+      await settle(tester, 3);
+      expect(find.text(t.chRight), findsNothing);
+      await tester.tap(find.text(t.chShowMe));
+      await settle(tester, 3);
+      await tester.tap(find.text(t.next));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await settle(tester, 3);
+      s.recitation.dismissError();
+      await tester.tap(find.text(t.chShowMe));
+      await settle(tester, 3);
+      await tester.tap(find.text(t.chSeeResult));
+      await settle(tester, 12);
+      expect(find.text(t.chRoundDetails(0, 2)), findsOneWidget);
+      expect(s.challenges.record(Game.nextAyah).plays, 2);
+      expect(s.challenges.record(Game.nextAyah).best, 100, reason: 'the best kept');
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('the Mushaf changed half way (Madani to the Shathili, Kufan): the words heard kept; the Fatiha\'s '
+        'basmala, an ayah there, recited too', (tester) async {
+      await start(tester);
+      s.settings.mushaf = MushafKind.font.name;
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.surah(1)]).address);
+      final end7 = ayahEnd(index, w(1, 7));
+      await micOn(tester);
+      await hear(tester, w(1, 1), ayahEnd(index, w(1, 3)));
+      await tester.tap(find.byType(MicButton)); // a pause
+      await settle(tester, 3);
+      // the Shathili Mushaf, as if chosen in the reading mode's sheet
+      final kind = imageMushafs[MushafKind.shathili]!;
+      final boxes = await tester.runAsync(() async =>
+          WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
+      s.mushafs.debugUse(boxes!, index);
+      s.settings.mushaf = MushafKind.shathili.name;
+      await settle(tester, 8);
+      expect(s.mushafs.reading!.fatihaBasmala, isTrue);
+      expect(tester.takeException(), isNull);
+      // the basmala now an ayah to recite (shown before, never said): on from it first (the tracker starts at the ayah
+      // after it, a basmala said first being taken for it)
+      await micOn(tester);
+      expect(s.recitation.debugStartedAt, w(1, 1));
+      await hear(tester, 0, ayahEnd(index, 0));
+      await hear(tester, w(1, 1), w(1, 1) + 1); // the ayah after it again: nothing more to take
+      // then on from where it was, to the end: done
+      await tester.tap(find.byType(MicButton));
+      await settle(tester, 3);
+      await micOn(tester);
+      expect(s.recitation.debugStartedAt, ayahEnd(index, w(1, 3)) + 1, reason: 'the words heard before kept');
+      await hear(tester, ayahEnd(index, w(1, 3)) + 1, end7);
+      s.recitation.debugTake(Interim(word: end7, hasSaid: true), fromServer: false);
+      await settle(tester, 12);
+      expect(s.challenges.record(Game.hidden).plays, 1);
+      expect(s.challenges.record(Game.hidden).best, 100);
+      s.settings.mushaf = MushafKind.font.name;
+      await end(tester);
+    }, skip: data == null || !maarifahOn);
   });
 }

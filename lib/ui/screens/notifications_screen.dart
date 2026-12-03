@@ -14,6 +14,7 @@ import '../links.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/alert.dart';
 import '../widgets/stats_charts.dart' show longDay;
 
 class NotificationsScreen extends StatefulWidget {
@@ -31,9 +32,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   void _hidden(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+    showAlert(text);
   }
 
   @override

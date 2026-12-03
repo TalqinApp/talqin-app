@@ -20,6 +20,7 @@ import '../widgets/common.dart';
 import '../widgets/sheet.dart';
 import '../widgets/social.dart';
 import 'contact_screen.dart';
+import '../widgets/alert.dart';
 import 'reciter_download_screen.dart' show ReciterDownloads;
 
 class SettingsScreen extends StatelessWidget {
@@ -355,7 +356,6 @@ class SharingScreen extends StatelessWidget {
   Future<void> _set(BuildContext context, bool on) async {
     final t = AppLocalizations.of(context);
     final r = context.talqin.recordings;
-    final messenger = ScaffoldMessenger.of(context);
     if (!on) {
       final stop = await showDialog<bool>(
         context: context,
@@ -373,9 +373,7 @@ class SharingScreen extends StatelessWidget {
     }
     await r.setSharing(on);
     if (on) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(t.shareThanks)));
+      showAlert(t.shareThanks);
     }
   }
 

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict, WordVerdict;
 
+import '../../data/challenges.dart' show wholeAyah;
 import '../../data/plans.dart';
 import '../../data/reciters.dart';
 import '../../data/settings.dart';
@@ -40,6 +41,7 @@ import '../widgets/lesson_text.dart';
 import '../widgets/mic_button.dart';
 import '../widgets/player_bar.dart';
 import '../word_sheet.dart';
+import '../widgets/alert.dart';
 
 enum _Step { listen, repeat, recite }
 
@@ -106,9 +108,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// A fourth word to see: not shown, the reader is told to go over the ayahs again.
   void _peekLimit() {
     if (s.settings.haptics) buzz(Buzz.medium);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).peekLimit(maxPeeks))));
+    showAlert(AppLocalizations.of(context).peekLimit(maxPeeks));
   }
 
   @override
@@ -121,7 +121,30 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _player.addListener(_onPlayer);
     _player.word.addListener(_redraw); // the word the reciter reads
     s.settings.addListener(_redraw); // the page's look, changed from its sheet
+    s.plans.addListener(_onPlans);
     _loadMushaf();
+  }
+
+  /// The plans read again (what the server had, merged: new objects): this lesson's plan as it is now, so that the
+  /// steps done from here on are kept in it. Its lesson the same, unless it changed elsewhere (its words then too).
+  void _onPlans() {
+    final now = s.plans.byId(widget.planId);
+    final l = _lesson, was = _plan;
+    if (now == null || identical(now, was) || l == null) return;
+    _plan = now;
+    final same = l.index < now.lessons.length ? now.lessons[l.index] : null;
+    if (same == null) return _redraw();
+    // another lesson there now, or read in another Mushaf (chosen on another device): its words afresh, the
+    // microphone off (it listens for the words it started with)
+    final other = (same.sura, same.from, same.to) != (l.sura, l.from, l.to) || now.mushaf != was?.mushaf;
+    _lesson = same;
+    if (other) {
+      if (_mine && _r.status == Status.mic) _r.stop();
+      _words = lessonWords(_index, same);
+      _fresh();
+      _loadMushaf();
+    }
+    _redraw();
   }
 
   /// The plan's Mushaf: its page images' word boxes (else the King Fahd text, nothing to load).
@@ -185,6 +208,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _player.removeListener(_onPlayer);
     _player.word.removeListener(_redraw);
     s.settings.removeListener(_redraw);
+    s.plans.removeListener(_onPlans);
     if (_player.active) _player.stop();
     if (_full) leaveFullscreen();
     super.dispose();
@@ -284,7 +308,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   }
 
   /// Stretches of three words or more neither heard nor peeked at (an ayah skipped; a word or two missed is the
-  /// tracker's): first word and last.
+  /// tracker's), or a whole ayah however short («الحاقة», «مدهامتان»: skipped, not missed): first word and last.
   List<(int, int)> _gaps() {
     final out = <(int, int)>[];
     int? from;
@@ -293,7 +317,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       if (open) {
         from ??= w;
       } else if (from != null) {
-        if (w - from >= 3) out.add((from, w - 1));
+        if (w - from >= 3 || wholeAyah(_index, from, w - 1)) out.add((from, w - 1));
         from = null;
       }
     }
@@ -329,8 +353,13 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     switch (_step) {
       case _Step.repeat:
         if (at >= _first && at <= _last) {
+          // the words gone over on a short step forward count too (a reader going fast is heard a few words at a time);
+          // a longer jump (an ayah skipped) does not
+          final from = at > _lastHeard && at - _lastHeard <= 3 ? max(_lastHeard + 1, _first) : at;
+          for (var x = from; x <= at; x++) {
+            _passSeen.add(x);
+          }
           _lastHeard = at;
-          _passSeen.add(at);
         }
         // a pass: the end reached after going through at least half the words (the follower, sent back to the first
         // word, may still tell the last one once: not a second pass)
@@ -452,7 +481,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
           for (var k = 0; k < p.ayahRepeats; k++) (l.sura, a),
       ],
       times: max(1, p.listens - p.listened),
-      onRound: () => s.plans.listened(p).then((_) => _redraw()),
+      onRound: () => s.plans.listened(_plan ?? p).then((_) => _redraw()), // the plan as it is now (it may be read again)
     );
   }
 

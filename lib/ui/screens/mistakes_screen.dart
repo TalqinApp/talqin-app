@@ -12,6 +12,7 @@ import '../plan_ui.dart';
 import '../report_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/alert.dart';
 
 class MistakesScreen extends StatefulWidget {
   const MistakesScreen({super.key});
@@ -110,7 +111,6 @@ class _MistakesScreenState extends State<MistakesScreen> {
     if (_fetching == id) return;
     var bytes = _clips[id];
     if (bytes == null) {
-      final messenger = ScaffoldMessenger.of(context);
       final failed = AppLocalizations.of(context).mistakesClipFailed;
       setState(() => _fetching = id);
       try {
@@ -120,7 +120,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
         debugPrint('mistakes: clip $id: $e');
         if (mounted && _fetching == id) {
           setState(() => _fetching = null);
-          messenger.showSnackBar(SnackBar(content: Text(failed)));
+          showAlert(failed);
         }
         return;
       }
