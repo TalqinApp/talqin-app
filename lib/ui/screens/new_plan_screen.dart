@@ -514,8 +514,14 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => setState(() {
+          final from = _index;
           _mushaf = kind.name;
-          // its count may have fewer ayahs in the surah (the Kufan count: a few more or fewer)
+          // counted otherwise there (the Shathili Mushaf: Kufan): the same words, as its ayahs are numbered
+          final to = _index;
+          if (from != to) {
+            final r = recount([Part(_sura, _ayahs.start.round(), _ayahs.end.round())], from, to).firstOrNull;
+            if (r != null) _ayahs = RangeValues(r.from.toDouble(), r.to.toDouble());
+          }
           final n = _count(_sura).toDouble();
           _ayahs = RangeValues(_ayahs.start.clamp(1, n), _ayahs.end.clamp(1, n));
         }),

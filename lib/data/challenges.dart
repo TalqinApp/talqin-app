@@ -36,7 +36,8 @@ bool usesVoice(Game g) => g != Game.whereIs && g != Game.finishAyah;
 enum SpanKind { surah, juz, pages, ayahs }
 
 /// A stretch of the Quran: a surah ([a]), a juz ([a]), pages [a]..[b] (of the Mushaf being read), or from ayah
-/// [a]:[b] to ayah [c]:[d].
+/// [a]:[b] to ayah [c]:[d], always as the text counts them (kept so: a Mushaf counting otherwise, the Shathili one's
+/// Kufan count, shows and takes them its way: [shownIn], [typedIn]).
 class Span {
   final SpanKind kind;
   final int a, b, c, d;
@@ -82,10 +83,32 @@ class Span {
         if (from < 1 || to > p.pageCount) return null;
         return (p.pageFirst[from - 1], p.pageLast[to - 1]);
       case SpanKind.ayahs:
-        final f = index.firstWord(a, b), l = lastOf(c, d);
-        if (f == null || l == null || l < f) return null;
+        final text = index.text;
+        final f = text.firstWord(a, b), e = text.firstWord(c, d);
+        if (f == null || e == null) return null;
+        final l = ayahEnd(text, e);
+        if (l < f) return null;
         return (f, l);
     }
+  }
+
+  /// Ayahs as [index] numbers them (the text's, kept, counted its way: from the ayah its first word is in to the one
+  /// its last word is in); another kind as it is.
+  Span shownIn(QuranIndex index) {
+    if (kind != SpanKind.ayahs || !index.counted) return this;
+    final w = words(index);
+    if (w == null) return this;
+    final q = index.q;
+    return Span.ayahs(q.sura[w.$1], q.ayah[w.$1], q.sura[w.$2], q.ayah[w.$2]);
+  }
+
+  /// Ayahs typed as [index] numbers them, kept as the text counts them (the text's ayahs their words are in).
+  Span typedIn(QuranIndex index) {
+    if (kind != SpanKind.ayahs || !index.counted) return this;
+    final f = index.firstWord(a, b), e = index.firstWord(c, d);
+    if (f == null || e == null) return this;
+    final l = ayahEnd(index, e), q = index.text.q;
+    return Span.ayahs(q.sura[f], q.ayah[f], q.sura[l], q.ayah[l]);
   }
 }
 

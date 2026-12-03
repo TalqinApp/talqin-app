@@ -231,8 +231,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _finish() async {
-    final index = s.mushafs.reading!;
-    final q = index.q;
+    final q = s.mushafs.reading!.text.q; // weak spots kept as the text counts the ayahs
     final t = AppLocalizations.of(context);
     final score = roundScore(_answers);
     final badges = s.challenges.played(_game, score,
@@ -657,8 +656,7 @@ class _WhereScreenState extends State<WhereScreen> {
       });
       return;
     }
-    final index = s.mushafs.reading!;
-    final q = index.q;
+    final q = s.mushafs.reading!.text.q; // weak spots kept as the text counts the ayahs
     final t = AppLocalizations.of(context);
     final score = roundScore(_answers);
     final badges = s.challenges.played(Game.whereIs, score,
@@ -873,7 +871,7 @@ class _FinishScreenState extends State<FinishScreen> {
       });
       return;
     }
-    final q = s.mushafs.reading!.q;
+    final q = s.mushafs.reading!.text.q; // weak spots kept as the text counts the ayahs
     final t = AppLocalizations.of(context);
     final score = roundScore(_answers);
     final badges = s.challenges.played(Game.finishAyah, score,

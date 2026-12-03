@@ -201,7 +201,9 @@ class _WeakListState extends State<_WeakList> {
           for (final w in shown)
             ListTile(
               dense: true,
-              title: Text('${t.surahName(context.surahName(w.sura))} · ${t.ayahN(w.ayah)}',
+              // kept as the text counts the ayahs: as the Mushaf read numbers it
+              title: Text(
+                  '${t.surahName(context.surahName(w.sura))} · ${t.ayahN(Span.ayahs(w.sura, w.ayah, w.sura, w.ayah).shownIn(s.mushafs.reading ?? s.library.index!).b)}',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
               subtitle: Text(t.chWeakTimes(w.misses), style: TextStyle(fontSize: 12, color: c.soft)),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [

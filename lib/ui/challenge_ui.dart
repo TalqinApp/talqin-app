@@ -41,6 +41,8 @@ Color gameTint(BuildContext context, Game g) => planTint(context, gameLook(AppLo
 /// A stretch of the Quran as text: سورة البقرة, الجزء 30, الصفحات 3–5, البقرة 1 – آل عمران 4.
 String spanText(BuildContext context, Span s) {
   final t = AppLocalizations.of(context);
+  final index = context.talqin.mushafs.reading;
+  if (index != null) s = s.shownIn(index); // its ayahs as the Mushaf read numbers them
   return switch (s.kind) {
     SpanKind.surah => t.surahName(context.surahName(s.a)),
     SpanKind.juz => t.juzN(s.a),
@@ -108,7 +110,9 @@ class _SpanPickerState extends State<SpanPicker> {
       SpanKind.surah => Span.surah(_sura),
       SpanKind.juz => Span.juz(_juz),
       SpanKind.pages => n(_p1) == null ? null : Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!),
-      SpanKind.ayahs => n(_a1) == null ? null : Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!),
+      SpanKind.ayahs => n(_a1) == null
+          ? null
+          : Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!).typedIn(context.talqin.mushafs.reading!),
     };
   }
 
@@ -231,7 +235,7 @@ class _RangeSheetState extends State<_RangeSheet> {
     Span? ok(Span? x) => x != null && x.words(index) != null ? x : null;
     return (
       n(_p1) == null ? null : ok(Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!)),
-      n(_a1) == null ? null : ok(Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!)),
+      n(_a1) == null ? null : ok(Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!).typedIn(index)),
     );
   }
 
@@ -266,7 +270,7 @@ class _RangeSheetState extends State<_RangeSheet> {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final index = s.mushafs.reading!;
-    final learned = rangeFromLearned(index, s.plans.learnedAyahs());
+    final learned = rangeFromLearned(index.text, s.plans.learnedAyahs(index.text)); // kept as the text counts
     final (pages, ayahs) = _typed;
     int count(SpanKind k) => _spans.where((x) => x.kind == k).length;
     String withCount(String label, SpanKind k) => count(k) > 0 ? '$label · ${count(k)}' : label;

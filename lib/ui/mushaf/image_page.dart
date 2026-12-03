@@ -248,7 +248,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     final b = widget.boxes, paper = widget.paper;
     final plain = paper.colors || !b.mushaf.colors ? null : (int p) => pageText(b, widget.index, p);
     final image =
-        widget.image ?? (context, p) => _DownloadedPage(mushaf: b.mushaf, page: p, plain: plain, tint: paperTint(paper.warmth));
+        widget.image ?? (context, p) => _DownloadedPage(key: ValueKey((b.mushaf.kind, p)), mushaf: b.mushaf, page: p, plain: plain, tint: paperTint(paper.warmth));
     SchedulerBinding.instance.addPostFrameCallback((_) => _keep()); // after this frame's layout
     final marks = LayoutBuilder(builder: (context, box) {
       final sx = box.maxWidth / widget.boxes.width, sy = box.maxHeight / widget.boxes.height;
@@ -435,7 +435,7 @@ class _DownloadedPage extends StatefulWidget {
   final int page;
   final PlainText? plain; // its ink black
   final Color? tint; // a warmer paper
-  const _DownloadedPage({required this.mushaf, required this.page, this.plain, this.tint});
+  const _DownloadedPage({super.key, required this.mushaf, required this.page, this.plain, this.tint});
 
   @override
   State<_DownloadedPage> createState() => _DownloadedPageState();
@@ -655,13 +655,13 @@ class LessonImages extends StatelessWidget {
             if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
             if (i + 1 < pages.length)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: _LessonStrip(key: ValueKey(pages[i]), lesson: this, page: pages[i], half: true)),
+                Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i], half: true)),
                 const SizedBox(width: 10),
-                Expanded(child: _LessonStrip(key: ValueKey(pages[i + 1]), lesson: this, page: pages[i + 1], half: true)),
+                Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i + 1])), lesson: this, page: pages[i + 1], half: true)),
               ])
             else
               // no second page: this one as wide as the screen
-              _LessonStrip(key: ValueKey(pages[i]), lesson: this, page: pages[i]),
+              _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i]),
           ],
         ]),
       );
@@ -669,7 +669,7 @@ class LessonImages extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final (i, p) in pages.indexed) ...[
         if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
-        _LessonStrip(key: ValueKey(p), lesson: this, page: p), // another page: another strip (never the last one's image)
+        _LessonStrip(key: ValueKey((boxes.mushaf.kind, p)), lesson: this, page: p), // another page or Mushaf: another strip
       ],
     ]);
   }

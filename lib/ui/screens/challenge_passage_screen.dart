@@ -183,8 +183,17 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
   /// The passage cut for the screen (the Mushaf being read decides how; on its side, two pages a sheet if so chosen),
   /// on the sheet where the reader is.
   void _layout() {
-    final p = _p, index = s.mushafs.reading;
+    var p = _p;
+    final index = s.mushafs.reading;
     if (p == null || index == null || !mounted) return;
+    if (p.index != index) {
+      // another Mushaf counting the ayahs otherwise (the Shathili one: Kufan): the same words, its ayahs so counted
+      p = _p = Passage(index, p.words, p.level)
+        ..heard.addAll(p.heard)
+        ..peeked.addAll(p.peeked)
+        ..skipped.addAll(p.skipped)
+        ..reach = p.reach;
+    }
     var sheets = sheetsOf(index, p.words, images: readsImages(s));
     final two = _two;
     if (two) {
@@ -312,10 +321,11 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final score = p.score;
     final weak = early && upTo < p.first ? <int>[] : part.weakAyahs();
     final ayahs = {for (var w = part.first; w <= part.last; w++) if (q.ayah[w] != 0) ayahFirst(index, w)};
-    final fixed = [for (final a in ayahs) if (!weak.contains(a)) (q.sura[a], q.ayah[a])];
+    final tq = index.text.q; // weak spots kept as the text counts the ayahs
+    final fixed = [for (final a in ayahs) if (!weak.contains(a)) (tq.sura[a], tq.ayah[a])];
     final span = widget.setup.spans.firstOrNull;
     final badges = s.challenges.played(_game, score,
-        weak: [for (final a in weak) (q.sura[a], q.ayah[a])],
+        weak: [for (final a in weak) (tq.sura[a], tq.ayah[a])],
         fixed: fixed,
         hardWords: p.level == Level.hard && _game == Game.hidden && !early ? p.toRecite : null,
         juz: span?.kind == SpanKind.juz);

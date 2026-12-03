@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:talqin/data/challenges.dart' show Span;
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/plans.dart';
@@ -194,6 +195,22 @@ void main() {
       expect((b.sura, b.from, b.to), (2, 1, 6), reason: '«الم» an ayah of its own');
       final m7 = recount(const [Part(1, 7, 7)], index, k).single;
       expect((m7.from, m7.to), (7, 7), reason: 'Madani 7 alone: the Kufan ayah it is in');
+    });
+
+    test('ayahs kept as the text counts them, shown and typed in its count', () {
+      final k = kufan();
+      // Madani 2:5 kept (a weak spot): Kufan 2:6 here, and the same words either way
+      const kept = Span.ayahs(2, 5, 2, 5);
+      final shown = kept.shownIn(k);
+      expect((shown.a, shown.b, shown.c, shown.d), (2, 6, 2, 6));
+      expect(kept.shownIn(index), kept);
+      expect(kept.words(k), kept.words(index));
+      // typed here as Kufan 2:6: kept as Madani 2:5; Kufan 2:1-2 («الم», «ذلك…»): Madani 2:1
+      final typed = const Span.ayahs(2, 6, 2, 6).typedIn(k);
+      expect((typed.b, typed.d), (5, 5));
+      final alm = const Span.ayahs(2, 1, 2, 2).typedIn(k);
+      expect((alm.b, alm.d), (1, 1));
+      expect(const Span.ayahs(1, 1, 1, 7).typedIn(k).b, 0, reason: 'the Fatiha from its basmala');
     });
 
     test('72:16: «وَأَن لَّوِ», one word in the app, two on the page: their boxes joined', () {
