@@ -296,6 +296,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
           _skipped.remove(w);
         }
       }
+      for (final w in _r.unsaid) {
+        if (!_r.said.contains(w) && _r.verdicts[w] == null) _heard.remove(w); // shown said on a guess, taken back
+      }
       for (final w in _r.said) {
         if (w >= _first && w <= _last && _r.verdicts[w]?.v != Verdict.missing) {
           _heard.add(w);
@@ -637,62 +640,70 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 },
               ),
             ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: _boxes != null ? 16 : 0),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const SizedBox(height: 12),
-                // a review (no steps above, where a lesson says what to do): what to do, here
-                if (widget.review != null)
-                  Text(t.reciteHint,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-                if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
-                  const SizedBox(height: 12),
-                  Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
-                ],
-                if (step != _Step.listen &&
-                    (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
-                  // words left out (in red), or the end reached with an ayah skipped: not done until they
-                  // are recited
-                  const SizedBox(height: 12),
-                  Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
-                ],
-                if (_mine && _r.queue != null) ...[
-                  const SizedBox(height: 12),
-                  Note(
-                      kind: NoteKind.info,
-                      icon: Icons.hourglass_top_rounded,
-                      child: Text(queueText(context, _r.queue!))),
-                ],
-                if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
-                  const SizedBox(height: 12),
-                  Note(
-                      kind: NoteKind.warn,
-                      icon: Icons.spellcheck_rounded,
-                      onClose: _r.hideCheckOff,
-                      child: Text(checkOffText(context, _r.checkOff!))),
-                ],
-                if (step == _Step.listen && _player.error != null) ...[
-                  const SizedBox(height: 12),
-                  Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
-                ],
-                if (_r.error != null && step != _Step.listen) ...[
-                  const SizedBox(height: 12),
-                  _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
-                      ? Note(
-                          kind: NoteKind.info,
-                          icon: Icons.mic_off_rounded,
-                          onClose: _r.dismissError,
-                          child: Text(errorText(context, _r.error!, Mode.follow)))
-                      : Note(
-                          kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
-                ],
-              ]),
-            ),
+            if (widget.review != null)
+              // a review (no steps above, where a lesson says what to do): what to do, here
+              Padding(
+                padding: EdgeInsets.fromLTRB(_boxes != null ? 16 : 0, 12, _boxes != null ? 16 : 0, 0),
+                child: Text(t.reciteHint,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+              ),
           ],
         ),
       );
     }
+
+    // what the reader is told (paused, words left out, waiting, a fault): just above the controls, always in sight
+    // (under a page image's text it would be off the screen)
+    final notes = <Widget>[
+      if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
+        const SizedBox(height: 8),
+        Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
+      ],
+      if (step != _Step.listen &&
+          (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
+        // words left out (in red), or the end reached with an ayah skipped: not done until they
+        // are recited
+        const SizedBox(height: 8),
+        Note(kind: NoteKind.warn, child: Text(t.lessonSkipped)),
+      ],
+      if (_mine && _r.queue != null) ...[
+        const SizedBox(height: 8),
+        Note(
+            kind: NoteKind.info,
+            icon: Icons.hourglass_top_rounded,
+            child: Text(queueText(context, _r.queue!))),
+      ],
+      if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
+        const SizedBox(height: 8),
+        Note(
+            kind: NoteKind.warn,
+            icon: Icons.spellcheck_rounded,
+            onClose: _r.hideCheckOff,
+            child: Text(checkOffText(context, _r.checkOff!))),
+      ],
+      if (step == _Step.listen && _player.error != null) ...[
+        const SizedBox(height: 8),
+        Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
+      ],
+      if (_r.error != null && step != _Step.listen) ...[
+        const SizedBox(height: 8),
+        _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
+            ? Note(
+                kind: NoteKind.info,
+                icon: Icons.mic_off_rounded,
+                onClose: _r.dismissError,
+                child: Text(errorText(context, _r.error!, Mode.follow)))
+            : Note(
+                kind: NoteKind.danger, child: Text(errorText(context, _r.error!, Mode.follow))),
+      ],
+    ];
+    final noteBox = notes.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: notes.skip(1).toList()),
+          );
 
     final reading = TextPageArea(text: !_images, child: Builder(builder: page));
     // the step's controls: under the page, or (on its side) beside it; listening or reciting, floating over it
@@ -726,7 +737,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     );
     Widget under(Widget page) => !floating
         ? page
-        : Stack(children: [Positioned.fill(child: page), Positioned(left: 0, right: 0, bottom: 0, child: dock)]);
+        : Stack(children: [
+            Positioned.fill(child: page),
+            Positioned(left: 0, right: 0, bottom: 0, child: Column(mainAxisSize: MainAxisSize.min, children: [?noteBox, dock])),
+          ]);
     final steps = top && widget.review == null ? _Steps(step: step, plan: p) : null;
     return TurnsHere(
       child: PopScope(
@@ -768,7 +782,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           Expanded(child: under(reading)),
                           if (!floating && (steps != null || showDock))
-                            SizedBox(width: 320, child: _Panel(steps: steps, dock: showDock ? dock : null)),
+                            SizedBox(
+                                width: 320,
+                                child: _Panel(
+                                    steps: steps,
+                                    dock: showDock ? Column(mainAxisSize: MainAxisSize.min, children: [?noteBox, dock]) : null)),
                         ]),
                       ),
                     ])
@@ -776,6 +794,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       if (!top) SizedBox(height: MediaQuery.paddingOf(context).top), // the status bar stays clear
                       ?steps,
                       Expanded(child: under(reading)),
+                      if (!floating) ?noteBox,
                       if (showDock && !floating) dock,
                     ]),
             ),

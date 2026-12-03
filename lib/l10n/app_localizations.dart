@@ -5762,6 +5762,12 @@ abstract class AppLocalizations {
   /// **'تركتَ كلمات (باللون الأحمر). اتلُها لتكمل.'**
   String get chSkippedHint;
 
+  /// No description provided for @chGapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تركتَ آية أو أكثر. اتلُها لتكمل.'**
+  String get chGapHint;
+
   /// No description provided for @chReciteHint.
   ///
   /// In ar, this message translates to:

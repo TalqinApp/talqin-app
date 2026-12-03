@@ -49,8 +49,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   _Pace _pace = _Pace.ayahs;
   int _perDay = 5, _days = 7, _pagesPerDay = 1;
   final Map<MushafKind, WordBoxes> _boxes = {}; // the page-image Mushafs', once read: their pages
-  // its lessons' Mushaf: Dar Al-Maarifah's page images when they are offered, else the King Fahd text
-  late String _mushaf = _plan?.mushaf ?? (maarifahOn ? MushafKind.maarifah.name : MushafKind.font.name);
+  // its lessons' Mushaf: at first the one the reader reads (Dar Al-Maarifah's pages when offered and never chosen)
+  late String _mushaf = _plan?.mushaf ?? context.talqin.mushafs.chosen.name;
 
   @override
   void initState() {

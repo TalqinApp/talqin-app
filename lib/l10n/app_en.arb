@@ -976,6 +976,7 @@
   "chQuietPaused": "Listening paused after a long silence; nothing is lost. Tap the microphone to go on from where you stopped.",
   "chQuietPausedRound": "Listening paused after a long silence. Tap the microphone to answer, or use a hint.",
   "chSkippedHint": "You left out some words (in red). Recite them to finish.",
+  "chGapHint": "You left out an ayah or more. Recite it to finish.",
   "chReciteHint": "Recite from memory; the words show as you go. Hold a word to see it.",
   "chPausedHint": "Paused. Tap the microphone to go on.",
   "chStartHint": "Tap the microphone and recite from memory",

@@ -3451,6 +3451,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'You left out some words (in red). Recite them to finish.';
 
   @override
+  String get chGapHint => 'You left out an ayah or more. Recite it to finish.';
+
+  @override
   String get chReciteHint =>
       'Recite from memory; the words show as you go. Hold a word to see it.';
 

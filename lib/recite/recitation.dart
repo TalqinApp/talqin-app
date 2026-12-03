@@ -82,6 +82,9 @@ class Recitation extends ChangeNotifier {
   Map<int, WordVerdict> verdicts = {};
   List<Extra> extras = [];
   Set<int> said = {}; // words heard live, before their verdicts
+  // words shown said and then taken back (a guess, the phrase placed elsewhere): never said, unless said again; for
+  // screens keeping the words heard across pauses
+  Set<int> unsaid = {};
   List<Candidate> candidates = [];
   List<Piece> pieces = [];
   int? found; // the word where the place was recognised
@@ -287,6 +290,11 @@ class Recitation extends ChangeNotifier {
         if (!judged) candidates = [];
         if (msg.elsewhere == null) {
           _sureAt = Marker(w1, null); // placed here: heard for sure up to its end
+          // shown said as this phrase began, which is placed after them (its first word taken for the next one,
+          // وجعلنا for وخلقناكم, as the reader left an ayah out): never said (the server's verdicts come late: not them)
+          final guessed = [if (!judged) for (final w in _saidSince) if (w < w0) w];
+          said.removeAll(guessed);
+          unsaid.addAll(guessed);
           _saidSince.removeWhere((w) => w <= w1);
         }
         if (checkOff != null) {
@@ -569,6 +577,7 @@ class Recitation extends ChangeNotifier {
     verdicts = {};
     extras = [];
     said = {};
+    unsaid = {};
     _sureAt = null;
     _saidSince.clear();
     candidates = [];
@@ -831,6 +840,7 @@ class Recitation extends ChangeNotifier {
     final at = _sureAt;
     if (_saidSince.isNotEmpty) {
       said.removeAll(_saidSince);
+      unsaid.addAll(_saidSince);
       _saidSince.clear();
       if (at != null) marker.value = at;
     }
@@ -924,6 +934,7 @@ class Recitation extends ChangeNotifier {
     verdicts = {};
     extras = [];
     said = {};
+    unsaid = {};
     _sureAt = null;
     _saidSince.clear();
     candidates = [];

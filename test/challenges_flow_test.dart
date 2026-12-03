@@ -634,7 +634,7 @@ void main() {
       await reach(tester, w(93, 2), end5);
       expect(find.text(t.chResult3), findsNothing);
       expect(s.challenges.record(Game.hidden).plays, 0, reason: 'not done');
-      expect(find.text(t.chSkippedHint), findsOneWidget);
+      expect(find.text(t.chGapHint), findsOneWidget);
       // a pause, then on: from the ayah skipped
       await tester.tap(find.byType(MicButton));
       await settle(tester, 3);

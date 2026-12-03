@@ -401,7 +401,8 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   Future<void> keep(DateTime began, Session session, Recording audio, List<Piece> pieces, Tracking? tracking,
       [RecitedAt where = RecitedAt.quran]) async {
     final who = _who;
-    if (!_on(who)) return;
+    // a test build hearing a file (TALQIN_FAKE_MIC): not the reader's voice, never shared as theirs
+    if (!_on(who) || fakeMic.isNotEmpty) return;
     final phrases = [
       for (final p in pieces)
         if ((p.w0 != null && p.w1 != null) || p.special != null) p,

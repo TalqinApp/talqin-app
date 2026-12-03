@@ -541,7 +541,7 @@ class _RoundDock extends StatelessWidget {
     } else if (mine && r.error is QuietStop && r.status == Status.idle) {
       text = t.chQuietPausedRound;
     } else if (listening) {
-      text = r.said.isEmpty ? t.chListeningRound : t.statusSearching;
+      text = r.said.isNotEmpty && r.searching ? t.statusSearching : t.chListeningRound; // found: just listening
     } else {
       text = t.chTapToAnswer;
     }

@@ -324,6 +324,40 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
+  testWidgets('a short ayah left out, its first word guessed as the next ayah began: taken back, not done', (tester) async {
+    await start(tester);
+    // An-Naba 6-10: «وخلقناكم أزواجا» (8) left out, «وجعلنا» (9's first word) first heard as «وخلقناكم»
+    final p = await plan(tester, [const Part(78, 6, 10)]);
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    Future<void> placed(int a, int b) => real(
+        tester,
+        () => s.recitation.debugTake(
+            Piece(t0: 0, t1: 1, heard: '', w0: a, w1: b, words: [
+              for (var x = a; x <= b; x++) WordVerdict(w: x, v: Verdict.ok, t0: 0, t1: 1),
+            ]),
+            fromServer: false));
+    await micOn(tester);
+    await recite(tester, w(78, 6), ayahEnd(78, 7));
+    await placed(w(78, 6), ayahEnd(78, 7));
+    await real(tester,
+        () => s.recitation.debugTake(Interim(word: w(78, 8), hasSaid: true, said: (w(78, 8), w(78, 8))), fromServer: false));
+    await placed(w(78, 9), ayahEnd(78, 9));
+    expect(s.recitation.said.contains(w(78, 8)), isFalse, reason: 'the guess taken back');
+    await recite(tester, w(78, 10), ayahEnd(78, 10));
+    await placed(w(78, 10), ayahEnd(78, 10));
+    expect(stored(p).done, isEmpty, reason: 'ayah 8 never said');
+    expect(lookOf(tester, w(78, 8)), isNot(WordLook.heard));
+    expect(find.text(t.lessonSkipped), findsOneWidget);
+    await micOff(tester);
+    await micOn(tester);
+    expect(s.recitation.debugStartedAt, w(78, 8), reason: 'on from the ayah left out');
+    await recite(tester, w(78, 8), ayahEnd(78, 8));
+    await closeCelebration(tester);
+    expect(stored(p).done.containsKey(0), isTrue);
+    await end(tester);
+  }, skip: data == null);
+
   testWidgets('the plan changed on the server meanwhile (sync): the passes and the lesson still kept', (tester) async {
     await start(tester);
     final p = await plan(tester, [const Part(78, 1, 11)], repeats: 2);

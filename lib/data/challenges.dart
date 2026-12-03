@@ -644,8 +644,12 @@ class Passage {
 
   /// What the tracker heard: [said] (words said), [missing] (left out of a phrase: never said, even when the phrase
   /// made it look said a moment), the marker at [at].
-  void take(Iterable<int> said, Iterable<int> missing, int? at) {
-    final out = missing.toSet();
+  /// [unsaid]: words shown said on a guess and taken back (Recitation.unsaid): not heard, unless in [said].
+  void take(Iterable<int> said, Iterable<int> missing, int? at, {Iterable<int> unsaid = const []}) {
+    final out = missing.toSet(), now = said.toSet();
+    for (final w in unsaid) {
+      if (!now.contains(w)) heard.remove(w);
+    }
     for (final w in out) {
       if (w < first || w > last || cues.contains(w)) continue;
       heard.remove(w);

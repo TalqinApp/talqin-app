@@ -250,7 +250,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final m = _r.marker.value;
     final at = _r.status == Status.mic && m.current != null && !m.before ? markerWord(m, Mode.follow) : null;
     final before = p.reach;
-    p.take(said, missing, at != null && at >= p.first ? at : null);
+    p.take(said, missing, at != null && at >= p.first ? at : null, unsaid: _r.unsaid);
     if (p.reach != before) _follow(at: at);
     if (p.done) _finish();
     _redraw();
@@ -445,7 +445,8 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
       paused: _paused,
       previewing: _previewing,
       started: _started,
-      skipped: p.skipped.isNotEmpty || (p.reach >= p.last && p.gaps().isNotEmpty),
+      skipped: p.skipped.isNotEmpty,
+      gap: p.reach >= p.last && p.gaps().isNotEmpty,
       side: side,
       onMic: _mic,
       onFinish: () => _finish(early: true),
@@ -587,7 +588,8 @@ class _Sheet extends StatelessWidget {
 /// The microphone (a pause while listening: on from where the reader stopped), Finish, and what to do now.
 class _Dock extends StatelessWidget {
   final Recitation r;
-  final bool mine, paused, previewing, started, skipped;
+  final bool mine, paused, previewing, started;
+  final bool skipped, gap; // words left out (shown in red); an ayah or more left out (still hidden)
   final bool side; // on its side: beside the words, one under the other
   final VoidCallback onMic, onFinish, onShowNow;
   const _Dock(
@@ -597,6 +599,7 @@ class _Dock extends StatelessWidget {
       required this.previewing,
       required this.started,
       required this.skipped,
+      required this.gap,
       this.side = false,
       required this.onMic,
       required this.onFinish,
@@ -622,6 +625,8 @@ class _Dock extends StatelessWidget {
       hint = t.chQuietPaused;
     } else if (skipped) {
       hint = t.chSkippedHint;
+    } else if (gap) {
+      hint = t.chGapHint;
     } else if (listening) {
       hint = t.chReciteHint;
     } else if (paused) {

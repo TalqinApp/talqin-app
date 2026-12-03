@@ -3480,6 +3480,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chSkippedHint => 'تركتَ كلمات (باللون الأحمر). اتلُها لتكمل.';
 
   @override
+  String get chGapHint => 'تركتَ آية أو أكثر. اتلُها لتكمل.';
+
+  @override
   String get chReciteHint =>
       'اتلُ من حفظك، وتظهر الكلمات كلما تلوتها. اضغط مطولًا على كلمة لتراها.';
 
