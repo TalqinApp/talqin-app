@@ -30,15 +30,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => inbox.markRead());
   }
 
-  void _hidden(String text, List<Notice> gone) {
-    final t = AppLocalizations.of(context);
-    final inbox = context.talqin.inbox;
+  void _hidden(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(text),
-        action: SnackBarAction(label: t.undo, onPressed: () => inbox.restore(gone)),
-      ));
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -54,7 +49,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             builder: (context, _) => inbox.notices.isEmpty
                 ? const SizedBox.shrink()
                 : TextButton(
-                    onPressed: () => _hidden(t.noticesHidden, inbox.hideAll()),
+                    onPressed: () {
+                      inbox.hideAll();
+                      _hidden(t.noticesHidden);
+                    },
                     child: Text(t.noticesHideAll),
                   ),
           ),
@@ -77,14 +75,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       key: ValueKey('swipe ${n.uid}/${n.id}'),
                       onDismissed: (_) {
                         inbox.hide(n);
-                        _hidden(t.noticeHidden, [n]);
+                        _hidden(t.noticeHidden);
                       },
                       child: _Item(
                         notice: n,
                         fresh: !n.opened,
                         onHide: () {
                           inbox.hide(n);
-                          _hidden(t.noticeHidden, [n]);
+                          _hidden(t.noticeHidden);
                         },
                       ),
                     ),

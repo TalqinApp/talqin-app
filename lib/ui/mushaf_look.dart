@@ -31,6 +31,7 @@ class MushafLook extends StatelessWidget {
       builder: (context, _) {
         final chosen = s.mushafs.chosen, images = chosen.images;
         final font = _Choice(
+          kind: MushafKind.font,
           chosen: !images,
           onTap: () => s.settings.mushaf = MushafKind.font.name,
           title: t.mushafWarsh,
@@ -47,6 +48,7 @@ class MushafLook extends StatelessWidget {
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (maarifahOn) ...[
             _Choice(
+              kind: MushafKind.maarifah,
               chosen: chosen == MushafKind.maarifah,
               onTap: () => s.settings.mushaf = MushafKind.maarifah.name,
               title: t.mushafMaarifah,
@@ -58,6 +60,7 @@ class MushafLook extends StatelessWidget {
             const SizedBox(height: 16),
             // the Algerian Warsh print, black ink, its ayat counted the Kufan way; where its scans come from
             _Choice(
+              kind: MushafKind.shathili,
               chosen: chosen == MushafKind.shathili,
               onTap: () => s.settings.mushaf = MushafKind.shathili.name,
               title: t.mushafShathili,
@@ -93,15 +96,18 @@ class MushafLook extends StatelessWidget {
   }
 }
 
-/// A Mushaf to choose: its name, what it is, a sight of it; chosen, a green border and a tick.
+/// A Mushaf to choose: its name and how its ayat are counted, what it is, a sight of it; chosen, a green border
+/// and a tick.
 class _Choice extends StatelessWidget {
+  final MushafKind kind;
   final bool chosen;
   final VoidCallback onTap;
   final String title, subtitle, footer;
   final Widget child;
   final (String, String, IconData)? link; // a text, the address it opens and its icon, under the footer
   const _Choice(
-      {required this.chosen,
+      {required this.kind,
+      required this.chosen,
       required this.onTap,
       required this.title,
       required this.subtitle,
@@ -125,7 +131,11 @@ class _Choice extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
+              Row(children: [
+                Flexible(child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text))),
+                const SizedBox(width: 8),
+                CountBadge(kind),
+              ]),
               const SizedBox(height: 2),
               Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
               Divider(height: 18, color: c.line),

@@ -339,7 +339,9 @@ class _TalqinAppState extends State<TalqinApp> {
           size: Size(width, media.size.height),
           textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
       child: Stack(children: [
-        child,
+        // one Scaffold around every screen: the outermost one shows the alerts, so they come at the very bottom,
+        // over the screens' own bars and buttons
+        Scaffold(backgroundColor: Colors.transparent, resizeToAvoidBottomInset: false, body: child),
         // another device holds the account's place (go on here?), or took it (signed out here): over any screen
         DeviceAsk(place: s.place),
         // a newer version announced: over everything, nothing else usable until the app is updated

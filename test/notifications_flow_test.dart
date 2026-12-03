@@ -130,7 +130,7 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('a badge and a level: counted on the bell, new once, a tap to the achievements; hidden, undone, all',
+  testWidgets('a badge and a level: counted on the bell, new once, a tap to the achievements; hidden, swiped, all',
       (tester) async {
     await start(tester);
     expect(s.inbox.notices, isEmpty, reason: 'what the reader had before is not told');
@@ -162,12 +162,17 @@ void main() {
     await go(tester, '/');
     expect(find.byType(Badge), findsOneWidget);
     expect(bellCount('2'), findsNothing, reason: 'none new now');
-    // hidden with its ×, back with undo; swiped away; all hidden
+    // hidden with its ×: told, no undo, the alert gone by itself; swiped away; all hidden
     await go(tester, '/notifications');
+    final first = s.inbox.notices.first;
     await tester.tap(find.byTooltip(t.noticeHide).first);
     await settle(tester, 4);
     expect(s.inbox.notices.length, 1);
-    await tester.tap(find.text(t.undo));
+    expect(find.text(t.noticeHidden), findsOneWidget);
+    expect(find.text(t.undo), findsNothing);
+    await settle(tester, 60);
+    expect(find.text(t.noticeHidden), findsNothing, reason: 'gone by itself');
+    s.inbox.restore([first]);
     await settle(tester, 4);
     expect(s.inbox.notices.length, 2);
     await tester.drag(find.byType(Dismissible).first, const Offset(-600, 0));
