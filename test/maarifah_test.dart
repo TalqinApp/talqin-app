@@ -17,6 +17,7 @@ import 'package:talqin/data/settings.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/listen.dart' show ReciterPlayer;
 import 'package:talqin/ui/mushaf/image_page.dart';
+import 'package:talqin/ui/mushaf/paper.dart' show pageShown;
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart' show ayahsOf;
 import 'package:talqin/ui/theme.dart';
@@ -462,7 +463,7 @@ void main() {
     }
   });
 
-  testWidgets('two pages side by side, and a page with none beside it still half as wide', (tester) async {
+  testWidgets('two pages side by side, and a page with none beside it as wide as the screen', (tester) async {
     final w1 = index.firstWord(2, 5)!, last = index.firstWord(2, 25)! - 1; // pages 2, 3 and 4
     final pages = {for (var w = w1; w <= last; w++) boxes.pages.wordPage[w]};
     expect(pages.length, 3);
@@ -493,6 +494,70 @@ void main() {
     final a = tester.getRect(strips.at(0)), b = tester.getRect(strips.at(1)), lone = tester.getRect(strips.at(2));
     expect((a.top, a.width < whole.width / 2), (b.top, true), reason: 'the first two side by side');
     expect(lone.top, greaterThan(a.bottom));
-    expect((lone.width - a.width).abs(), lessThan(1), reason: 'no second page: still half as wide');
+    expect(lone.width, greaterThan(whole.width * 0.9), reason: 'no second page: as wide as the screen');
+  });
+
+  int? tapped;
+  testWidgets('a lesson of one page: as wide as the screen beside two pages chosen; with room, as tall as it',
+      (tester) async {
+    final w1 = index.firstWord(2, 6)!, last = index.firstWord(2, 8)! - 1; // page 2 alone
+    expect({for (var w = w1; w <= last; w++) boxes.pages.wordPage[w]}.length, 1);
+    Future<Rect> strip({double? fill}) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: talqinTheme(Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('ar'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: LessonImages(
+              index: index,
+              boxes: boxes,
+              first: w1,
+              last: last,
+              look: (w) => WordLook.plain,
+              two: fill == null,
+              fill: fill,
+              image: (context, page) => const ColoredBox(color: Colors.white),
+            ),
+          ),
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      return tester.getRect(find.descendant(of: find.byType(LessonImages), matching: find.byType(GestureDetector)));
+    }
+
+    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect((await strip()).width, greaterThan(width * 0.9), reason: 'one page: the whole width');
+    final natural = (await strip(fill: 100)).height;
+    final tall = await strip(fill: natural + 300);
+    expect(tall.height, closeTo(natural + 300, 1), reason: 'stretched to the room');
+    final page = boxes.pages.wordPage[w1];
+    final w = last; // low on the page: the stretch shows most there
+    await tester.pumpWidget(MaterialApp(
+      theme: talqinTheme(Brightness.light),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: Builder(builder: (context) {
+            return LessonImages(
+              index: index,
+              boxes: boxes,
+              first: w1,
+              last: last,
+              look: (x) => WordLook.heard,
+              fill: natural + 300,
+              onWord: (x) => tapped = x,
+              image: (context, page) => const ColoredBox(color: Colors.white),
+            );
+          }),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    final r = boxes.tap(w), crop = pageShown(boxes, page, frame: false);
+    final scale = tall.width / crop.width, sy = tall.height / (crop.height * scale);
+    await tester.tapAt(tall.topLeft + Offset((r.center.dx - crop.left) * scale, (r.center.dy - crop.top) * scale * sy));
+    expect(tapped, w, reason: 'a tap on the stretched page finds its word');
   });
 }

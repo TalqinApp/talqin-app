@@ -615,7 +615,7 @@ class _Waiting extends StatelessWidget {
 /// lesson's first words at first). A hidden word held is [onPeek] (to see it), a word shown tapped [onWord] (its
 /// verdict); any other tap (a hidden word's too: never seen by a tap) [onTapPage]. With
 /// [two] (the phone on its side), two pages side by side, the first on the right; a page with none beside it (the
-/// last of an odd number, or one alone) as wide as the screen.
+/// last of an odd number, or one alone) as wide as the screen. One page alone with [fill]: stretched to that height when shorter (the bars hidden), as the Quran page fills the screen.
 class LessonImages extends StatelessWidget {
   final QuranIndex index;
   final WordBoxes boxes;
@@ -628,6 +628,7 @@ class LessonImages extends StatelessWidget {
   final bool two;
   final PageImageBuilder? image; // null: the downloaded page (the tests: their own)
   final PaperLook paper; // black ink, the text alone, a warmer paper (as on the Quran page)
+  final double? fill; // the height one page alone fills, when shorter
 
   const LessonImages(
       {super.key,
@@ -643,7 +644,8 @@ class LessonImages extends StatelessWidget {
       this.onTapPage,
       this.two = false,
       this.image,
-      this.paper = const PaperLook()});
+      this.paper = const PaperLook(),
+      this.fill});
 
   @override
   Widget build(BuildContext context) {
@@ -653,7 +655,7 @@ class LessonImages extends StatelessWidget {
         if (boxes.has(w)) boxes.pages.wordPage[w],
     }.toList()
       ..sort();
-    if (two) {
+    if (two && pages.length > 1) {
       return Directionality(
         textDirection: TextDirection.rtl, // the first page on the right, whatever the app's language
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -666,15 +668,21 @@ class LessonImages extends StatelessWidget {
                 Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i + 1])), lesson: this, page: pages[i + 1], half: true)),
               ])
             else
-              // no second page: still half as wide (two pages side by side, as chosen), the other half empty
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i], half: true)),
-                const SizedBox(width: 10),
-                const Expanded(child: SizedBox.shrink()),
-              ]),
+              // no second page: this one as wide as the screen
+              _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i]),
           ],
         ]),
       );
+    }
+    final room = fill;
+    if (pages.length == 1 && room != null) {
+      // one page alone: as tall as the room there is, if it is shorter (its page and juz under the text alone too)
+      final p = pages.first, crop = pageShown(boxes, p, frame: paper.frame);
+      return LayoutBuilder(builder: (context, box) {
+        final natural = box.maxWidth * crop.height / crop.width + (crop.topLeft == Offset.zero ? 0 : 64);
+        final strip = _LessonStrip(key: ValueKey((boxes.mushaf.kind, p)), lesson: this, page: p, fill: room > natural);
+        return room > natural ? SizedBox(height: room, child: strip) : strip;
+      });
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final (i, p) in pages.indexed) ...[
@@ -689,7 +697,8 @@ class _LessonStrip extends StatefulWidget {
   final LessonImages lesson;
   final int page;
   final bool half; // one of two pages side by side (its page and juz smaller under it)
-  const _LessonStrip({super.key, required this.lesson, required this.page, this.half = false});
+  final bool fill; // the page stretched to the height it is given (LessonImages.fill)
+  const _LessonStrip({super.key, required this.lesson, required this.page, this.half = false, this.fill = false});
 
   @override
   State<_LessonStrip> createState() => _LessonStripState();
@@ -700,6 +709,7 @@ class _LessonStripState extends State<_LessonStrip> {
   Future<File>? _file;
   final _strip = GlobalKey();
   int? _aimed; // the word last kept in view
+  double? _width; // ...at this width (wider, as the bars hide on its side: kept in view again)
 
   bool get _own => widget.lesson.image != null; // the tests' own image: nothing downloaded
 
@@ -778,7 +788,7 @@ class _LessonStripState extends State<_LessonStrip> {
         child: Padding(
           padding: const EdgeInsets.all(6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            strip,
+            if (widget.fill) Expanded(child: strip) else strip,
             PageEnd(label,
                 paper: paper,
                 small: widget.half,
@@ -794,6 +804,10 @@ class _LessonStripState extends State<_LessonStrip> {
     final page = widget.page;
     return LayoutBuilder(builder: (context, box) {
       final scale = box.maxWidth / crop.width;
+      if (_width != box.maxWidth) {
+        _width = box.maxWidth;
+        _aimed = null;
+      }
       Rect onScreen(int w) {
         final r = b.tap(w);
         return Rect.fromLTRB((r.left - crop.left) * scale, (r.top - crop.top) * scale, (r.right - crop.left) * scale,
@@ -818,7 +832,7 @@ class _LessonStripState extends State<_LessonStrip> {
           keepInView(context, ro, onScreen(aim), 0);
         });
       }
-      return GestureDetector(
+      final strip = GestureDetector(
         key: _strip,
         behavior: HitTestBehavior.opaque,
         onTapUp: (d) {
@@ -845,6 +859,13 @@ class _LessonStripState extends State<_LessonStrip> {
             ),
           ]),
         ),
+      );
+      // filling a taller room: stretched down to it, as a printed page on a phone (taps and marks stretched with it)
+      final h = crop.height * scale;
+      if (!widget.fill || !box.maxHeight.isFinite || box.maxHeight <= h) return strip;
+      return SizedBox(
+        height: box.maxHeight,
+        child: FittedBox(fit: BoxFit.fill, child: SizedBox(width: box.maxWidth, height: h, child: strip)),
       );
     });
   }

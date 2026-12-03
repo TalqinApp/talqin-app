@@ -582,13 +582,15 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     // stay as the app
     Widget page(BuildContext context) {
       final c = context.colors;
+      // under the words: room to scroll them above the floating controls; the page images in full screen, none
+      final below = floating ? 96.0 : (_full && _boxes != null ? 0.0 : 16.0);
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _toggleBars,
-        child: ListView(
+        child: LayoutBuilder(builder: (context, box) => ListView(
           // the page images: the screen's whole width (their words as big as can be); the rest as usual
           // (the controls floating: room under the last words to scroll them above them)
-          padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, floating ? 96 : 16),
+          padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, below),
           children: [
             _TextCard(
               wide: _boxes != null,
@@ -626,6 +628,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                         // on its side: two pages side by side, if the reader chose so
                         two: isLandscape(context) && s.settings.landscapeTwo,
                         paper: PaperLook.of(s.settings), // as the reader chose on the Quran page
+                        // a page alone: the screen's height, if it is shorter (the bars hidden), as the Quran page
+                        fill: widget.review == null ? box.maxHeight - 8 - below : null,
                         onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
                   }
                   return LessonText(
@@ -649,7 +653,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
               ),
           ],
-        ),
+        )),
       );
     }
 
