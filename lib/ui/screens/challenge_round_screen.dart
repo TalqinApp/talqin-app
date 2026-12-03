@@ -704,8 +704,8 @@ class _WhereScreenState extends State<WhereScreen> {
                           Expanded(
                             child: SingleChildScrollView(
                               padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                              child: SoftCard(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 12), // on the page, no card
                                 // the text always: a page image's frame would tell its surah and page
                                 child: ChallengeWords(words: q.ayah, text: true, titles: false, look: (_) => WordLook.plain),
                               ),
@@ -917,8 +917,8 @@ class _FinishScreenState extends State<FinishScreen> {
                           Expanded(
                             child: SingleChildScrollView(
                               padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                              child: SoftCard(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 12), // on the page, no card
                                 // the text always (a page image would show the ending); its end a blank until picked
                                 child: ChallengeWords(
                                     words: (max(q.ayah.$1, e0 - _before), q.ayah.$2),

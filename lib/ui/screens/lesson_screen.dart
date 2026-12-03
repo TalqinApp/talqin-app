@@ -592,9 +592,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
           // (the controls floating: room under the last words to scroll them above them)
           padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, below),
           children: [
-            _TextCard(
-              wide: _boxes != null,
-              child: ValueListenableBuilder<Marker>(
+            // the text on the page itself, as on the Quran page (no card around it)
+            ValueListenableBuilder<Marker>(
                 valueListenable: _r.marker,
                 builder: (context, m, _) {
                   // the marker: on the reciter's word (listening), else where the reader is while the
@@ -643,7 +642,6 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   );
                 },
               ),
-            ),
             if (widget.review != null)
               // a review (no steps above, where a lesson says what to do): what to do, here
               Padding(
@@ -1124,15 +1122,4 @@ class _Dock extends StatelessWidget {
       child: body,
     );
   }
-}
-
-/// The lesson's ayahs: in a card (the text), or the page images across the screen's whole width.
-class _TextCard extends StatelessWidget {
-  final bool wide;
-  final Widget child;
-  const _TextCard({required this.wide, required this.child});
-
-  @override
-  Widget build(BuildContext context) =>
-      wide ? child : SoftCard(padding: const EdgeInsets.fromLTRB(12, 18, 12, 18), child: child);
 }
