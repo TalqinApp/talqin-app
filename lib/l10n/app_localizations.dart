@@ -1172,6 +1172,18 @@ abstract class AppLocalizations {
   /// **'الآيات {from}–{to}'**
   String mutAyahRange(int from, int to);
 
+  /// No description provided for @mutAyahPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآية {ayah}'**
+  String mutAyahPart(int ayah);
+
+  /// No description provided for @mutAyahRangePart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآيات {from}–{to}'**
+  String mutAyahRangePart(int from, int to);
+
   /// No description provided for @mutAction.
   ///
   /// In ar, this message translates to:

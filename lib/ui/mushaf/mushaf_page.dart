@@ -36,6 +36,9 @@ class PageLook {
   final bool ayahBoxes; // a box around the marker's ayah; off: only the words lit as they are heard
   final bool boxBefore; // ...its place boxed before anything is heard (else only once the reader is heard)
   final int? openAt; // nothing lit: the word kept in view, as the page opened at it (null: none, the page's top)
+  // nothing lit: words [boxWords.$1]..[boxWords.$2] boxed exactly, not the boxed word's ayah (similar ayahs, counted
+  // another way than the Mushaf's: may be part of one of its ayahs, or more than one)
+  final (int, int)? boxWords;
 
   const PageLook(
       {required this.mode,
@@ -51,7 +54,8 @@ class PageLook {
 
       this.ayahBoxes = true,
       this.boxBefore = true,
-      this.openAt});
+      this.openAt,
+      this.boxWords});
 
   /// Whether word [w] (of ayah [ayah]) is hidden now, the words before [before] showing (shownBefore): all the words
   /// from the marker on, even those said or judged before (the reader went back to say them again); before reciting
@@ -334,10 +338,12 @@ class _MushafPageState extends State<MushafPage> {
 
   /// The box behind the ayah word [at] is in: its words on this page, line by line (an ayah may go on to the next
   /// page). Not the basmala.
-  void _placeAyah(int? at) {
+  void _placeAyah(int? at, (int, int)? words) {
     final q = widget.index.q;
     var lines = const <Rect>[];
-    if (at != null && at >= 0 && at < widget.index.length && q.ayah[at] != 0) {
+    if (words case (final a, final b)) {
+      if (a <= _last && b >= _first) lines = _linesOf(a < _first ? _first : a, b > _last ? _last : b);
+    } else if (at != null && at >= 0 && at < widget.index.length && q.ayah[at] != 0) {
       var a = at, b = at;
       while (a > 0 && q.sura[a - 1] == q.sura[at] && q.ayah[a - 1] == q.ayah[at]) {
         a--;
@@ -367,7 +373,8 @@ class _MushafPageState extends State<MushafPage> {
   void _place() {
     if (!mounted) return;
     final at = _litWord();
-    _placeAyah(boxedWord(widget.marker.value, widget.look, widget.index, at));
+    final look = widget.look;
+    _placeAyah(boxedWord(widget.marker.value, look, widget.index, at), look.ayahBoxes && at == null ? look.boxWords : null);
     if (at == null || at < _first || at > _last) {
       _shown = _to = null;
       _paintMarker();

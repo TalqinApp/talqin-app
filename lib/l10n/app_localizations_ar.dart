@@ -631,6 +631,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String mutAyahPart(int ayah) {
+    return 'من الآية $ayah';
+  }
+
+  @override
+  String mutAyahRangePart(int from, int to) {
+    return 'من الآيات $from–$to';
+  }
+
+  @override
   String mutAction(int count) {
     return 'المتشابهات ($count)';
   }

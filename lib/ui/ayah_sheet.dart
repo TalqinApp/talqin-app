@@ -44,17 +44,25 @@ class _AyahSheet extends StatefulWidget {
 }
 
 class _AyahSheetState extends State<_AyahSheet> {
-  // the ayah in the text's count (the mutashabihat's): its first word's
-  late final (int, int) _textAyah = () {
+  // the ayah in the text's count (the mutashabihat's): the surah, the first and last of the text's ayahs it holds (one
+  // ayah of the Kufan count may be two of the text's, or part of one)
+  late final (int, int, int) _textAyahs = () {
     final index = widget.index, q = index.q, text = index.text.q;
-    final first = index.firstWord(q.sura[widget.word], q.ayah[widget.word]) ?? widget.word;
-    return (text.sura[first], text.ayah[first]);
+    final words = ReciterPlayer.wordsOf(index, q.sura[widget.word], q.ayah[widget.word]);
+    if (words.isEmpty) return (text.sura[widget.word], text.ayah[widget.word], text.ayah[widget.word]);
+    final ayahs = [for (final w in words) if (text.ayah[w] != 0) text.ayah[w]];
+    final first = ayahs.isEmpty ? text.ayah[words.first] : ayahs.first;
+    return (text.sura[words.first], first, ayahs.isEmpty ? first : ayahs.last);
   }();
 
   // how many ayahs look like this one
   late final Future<int> _similar = () async {
-    final groups = await context.talqin.mutashabihat.of(_textAyah.$1, _textAyah.$2);
-    return {for (final g in groups) ...g.muts}.length;
+    final (sura, from, to) = _textAyahs;
+    final m = context.talqin.mutashabihat;
+    return {
+      for (var a = from; a <= to; a++)
+        for (final g in await m.of(sura, a)) ...g.muts,
+    }.length;
   }();
 
   @override
@@ -140,7 +148,8 @@ class _AyahSheetState extends State<_AyahSheet> {
                     : () {
                         final go = GoRouter.of(context);
                         Navigator.pop(context);
-                        go.push('/mutashabihat?sura=${_textAyah.$1}&ayah=${_textAyah.$2}');
+                        final (sura, from, to) = _textAyahs;
+                        go.push('/mutashabihat?sura=$sura&ayah=$from${to > from ? '&to=$to' : ''}');
                       },
                 icon: const Icon(Icons.compare_arrows_rounded),
                 label: Text(switch (count) { null => t.mutTitle, 0 => t.mutNoneAyah, _ => t.mutAction(count) }),

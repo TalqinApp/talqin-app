@@ -179,6 +179,8 @@
   "mutNone": "None recorded here.",
   "mutShow": "Show the similar ayahs ({count})",
   "mutAyahRange": "Ayahs {from}–{to}",
+  "mutAyahPart": "Part of ayah {ayah}",
+  "mutAyahRangePart": "Parts of ayahs {from}–{to}",
   "mutAction": "Similar ayahs ({count})",
   "mutNoneAyah": "No similar ayahs recorded",
   "mutCredit": "Source: Quran_Mutashabihat_Data by Waqar144 (CC0), based on the work of Qari Idrees Al Asim. It counts the ayahs as Hafs does and was moved to Talqin's Warsh numbering and text, so where the two riwayat differ it may need review.",

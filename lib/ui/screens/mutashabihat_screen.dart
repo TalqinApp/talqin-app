@@ -1,6 +1,8 @@
 // The mutashabihat (mutashabihat.dart): a surah's ayahs that look like others, each with the ones like it, the words
 // that differ marked; or one ayah's (held on the Quran page: [sura], [ayah]). A review mode hides the similar ones until
-// asked for. A tap on an ayah opens it on the Quran page. Where the data comes from, at the end.
+// asked for. A tap on an ayah opens it on the Quran page, its words boxed. The data is in the text's (Madani) count;
+// the ayahs are numbered as the Mushaf read counts them (the Shathili's Kufan count). Where the data comes from, at the
+// end.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -18,7 +20,8 @@ import '../widgets/common.dart';
 
 class MutashabihatScreen extends StatefulWidget {
   final int? sura, ayah; // one ayah's (held on the Quran page); else a surah's, chosen here
-  const MutashabihatScreen({super.key, this.sura, this.ayah});
+  final int? to; // ...ayahs ayah..to (the text's ayahs in one ayah of the Mushaf read)
+  const MutashabihatScreen({super.key, this.sura, this.ayah, this.to});
 
   @override
   State<MutashabihatScreen> createState() => _MutashabihatScreenState();
@@ -46,7 +49,18 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
 
   Future<void> _load() async {
     final a = _ayah;
-    final g = a != null ? await _data.of(_sura, a) : await _data.inSurah(_sura);
+    final List<MutGroup> g;
+    if (a == null) {
+      g = await _data.inSurah(_sura);
+    } else {
+      // each ayah's groups, once (a group may hold two of them), in order
+      final seen = <MutGroup>{};
+      g = [
+        for (var x = a; x <= max(a, widget.to ?? a); x++)
+          for (final group in await _data.of(_sura, x))
+            if (seen.add(group)) group,
+      ];
+    }
     if (mounted) setState(() => _groups = g);
   }
 
@@ -65,7 +79,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;
-    final index = s.library.index;
+    final index = s.mushafs.reading ?? s.library.index; // as the Mushaf read counts its ayat
     final counts = _counts, groups = _groups;
     return Backdrop(
       child: Scaffold(
@@ -180,9 +194,22 @@ class _GroupCard extends StatelessWidget {
   }
 }
 
-/// The words of [refs], in order.
+/// The words of [refs] (the text's count), in order.
 List<int> _words(QuranIndex index, List<AyahRef> refs) =>
-    [for (final r in refs) ...ReciterPlayer.wordsOf(index, r.sura, r.ayah)];
+    [for (final r in refs) ...ReciterPlayer.wordsOf(index.text, r.sura, r.ayah)];
+
+/// Where words [first]..[last] are, as [index] counts the ayat: an ayah, ayahs, or part of them (the text's ayah is
+/// part of one of the Mushaf's, or runs into the next).
+String ayahsOf(AppLocalizations t, QuranIndex index, int first, int last) {
+  final q = index.q;
+  final a = q.ayah[first], b = q.ayah[last];
+  if (a == 0 && b == 0) return t.basmala;
+  bool sameAyah(int x, int y) => q.sura[x] == q.sura[y] && q.ayah[x] == q.ayah[y];
+  final part = (first > 0 && sameAyah(first - 1, first)) || (last + 1 < index.length && sameAyah(last + 1, last));
+  final from = a == 0 ? 1 : a;
+  if (from == b) return part ? t.mutAyahPart(b) : t.ayahN(b);
+  return part ? t.mutAyahRangePart(from, b) : t.mutAyahRange(from, b);
+}
 
 /// Ayahs: where they are (the surah, the ayahs, the page) and their text in the Mushaf's script; the words not in
 /// [against] marked (what tells them apart), [ctx]: the next ayah's first words, faded. A tap opens them on the Quran
@@ -202,15 +229,14 @@ class _Ayahs extends StatelessWidget {
     final q = index.q;
     if (words.isEmpty) return const SizedBox.shrink();
     final first = refs.first, last = refs.last;
-    final ayahs = first.ayah == last.ayah
-        ? (first.ayah == 0 ? t.basmala : t.ayahN(first.ayah))
-        : t.mutAyahRange(first.ayah, last.ayah);
+    final ayahs = ayahsOf(t, index, words.first, words.last);
     final differ = against == null ? const <int>{} : differingWords(index, words, against!);
-    // what follows: the next ayah's first words (the ayah after the last, in its surah)
-    final after = ctx > 0 ? ReciterPlayer.wordsOf(index, last.sura, last.ayah + 1).take(4).toList() : const <int>[];
+    // what follows: the next ayah's first words (the text's ayah after the last, in its surah)
+    final after =
+        ctx > 0 ? ReciterPlayer.wordsOf(index.text, last.sura, last.ayah + 1).take(4).toList() : const <int>[];
     return InkWell(
       borderRadius: BorderRadius.circular(10),
-      onTap: () => context.go(quranAddress(word: words.first, mark: true)),
+      onTap: () => context.go(quranAddress(word: words.first, mark: true, to: words.last)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(

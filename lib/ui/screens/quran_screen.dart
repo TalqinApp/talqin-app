@@ -57,10 +57,11 @@ const autoStopS = int.fromEnvironment('TALQIN_AUTOSTOP');
 class QuranScreen extends StatefulWidget {
   final int? start; // a word to open at (a surah chosen, "continue"); null: where the reader was
   final bool mark; // ...an ayah asked for (a bookmark, an ayah found by reciting): boxed, and brought into view
+  final int? markTo; // ...its last word: words start..markTo boxed exactly (similar ayahs, counted another way)
   final bool auto; // the place is not given: found from the recitation
   final bool live; // the recitation is already going on (found on the find screen)
 
-  const QuranScreen({super.key, this.start, this.mark = false, this.auto = false, this.live = false});
+  const QuranScreen({super.key, this.start, this.mark = false, this.markTo, this.auto = false, this.live = false});
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
@@ -964,6 +965,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       ayahBoxes: s.settings.ayahBoxes && (r.busy || s.player.active || _boxPlace),
       boxBefore: _boxPlace && !r.busy,
       openAt: _openAt,
+      boxWords: _boxPlace && !r.busy && !s.player.active && widget.start != null && widget.markTo != null
+          ? (widget.start!, widget.markTo!)
+          : null,
     );
     final follows = s.player.active ? _playPage : _followPage;
     final boxes = s.mushafs.boxes; // the page images (null: the King Fahd text)

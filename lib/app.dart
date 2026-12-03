@@ -85,11 +85,13 @@ class _DragAll extends MaterialScrollBehavior {
 const maxAppWidth = 720.0; // wider screens show the app at this width, in the middle
 
 /// The Quran page at [word]'s page (its surah's title in view when the surah starts lower on it); [mark]: that ayah
-/// was asked for (a bookmark, an ayah found by reciting), boxed and brought into view.
-String quranAddress({int? word, bool mark = false, bool auto = false, bool live = false}) =>
+/// was asked for (a bookmark, an ayah found by reciting), boxed and brought into view; [to]: its last word, the words
+/// boxed exactly (similar ayahs, counted another way than the Mushaf read may count them).
+String quranAddress({int? word, bool mark = false, int? to, bool auto = false, bool live = false}) =>
     Uri(path: '/quran', queryParameters: {
       if (word != null) 'word': '$word',
       if (mark) 'mark': '1',
+      if (mark && to != null) 'to': '$to',
       if (auto) 'auto': '1',
       if (live) 'live': '1',
       'visit': '${++_visits}',
@@ -136,6 +138,7 @@ final router = GoRouter(
                   key: ValueKey(s.uri.toString()), // another place is another screen (the page's own key is the pattern)
                   start: int.tryParse(s.uri.queryParameters['word'] ?? ''),
                   mark: s.uri.queryParameters['mark'] == '1',
+                  markTo: int.tryParse(s.uri.queryParameters['to'] ?? ''),
                   auto: s.uri.queryParameters['auto'] == '1',
                   live: s.uri.queryParameters['live'] == '1',
                 ),
@@ -181,14 +184,16 @@ final router = GoRouter(
             ),
           ],
         ),
-        // the ayahs that look alike: a surah's, or one ayah's (?sura=&ayah=, held on the Quran page)
+        // the ayahs that look alike: a surah's, or one ayah's (?sura=&ayah=, held on the Quran page; &to=: ayahs ayah..to,
+        // the text's ayahs in an ayah the Mushaf read counts as one)
         GoRoute(
             path: 'mutashabihat',
             pageBuilder: (_, s) => _page(
                 s,
                 MutashabihatScreen(
                     sura: int.tryParse(s.uri.queryParameters['sura'] ?? ''),
-                    ayah: int.tryParse(s.uri.queryParameters['ayah'] ?? '')))),
+                    ayah: int.tryParse(s.uri.queryParameters['ayah'] ?? ''),
+                    to: int.tryParse(s.uri.queryParameters['to'] ?? '')))),
         GoRoute(
             path: 'plans',
             pageBuilder: (_, s) => _page(s, PlansScreen(toReminder: s.uri.queryParameters['remind'] == '1')),

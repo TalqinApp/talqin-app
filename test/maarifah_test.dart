@@ -18,6 +18,7 @@ import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/listen.dart' show ReciterPlayer;
 import 'package:talqin/ui/mushaf/image_page.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/screens/mutashabihat_screen.dart' show ayahsOf;
 import 'package:talqin/ui/theme.dart';
 import 'package:talqin/ui/widgets/lesson_text.dart' show WordLook;
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -211,6 +212,25 @@ void main() {
       final alm = const Span.ayahs(2, 1, 2, 2).typedIn(k);
       expect((alm.b, alm.d), (1, 1));
       expect(const Span.ayahs(1, 1, 1, 7).typedIn(k).b, 0, reason: 'the Fatiha from its basmala');
+    });
+
+    test('similar ayahs (the text\'s count) numbered as each Mushaf counts its ayat: whole, part, or more than one', () {
+      final k = kufan();
+      final t = lookupAppLocalizations(const Locale('ar'));
+      String at(QuranIndex i, int sura, int ayah) {
+        final w = ReciterPlayer.wordsOf(index, sura, ayah);
+        return ayahsOf(t, i, w.first, w.last);
+      }
+
+      // the same ayah: its own number in each count (Al-Baqara one on here, «الم» its own ayah)
+      expect((at(index, 2, 5), at(k, 2, 5)), (t.ayahN(5), t.ayahN(6)));
+      // part of an ayah here: Madani 5:16 and 5:17 are Kufan 5:15
+      expect((at(index, 5, 16), at(k, 5, 16), at(k, 5, 17)), (t.ayahN(16), t.mutAyahPart(15), t.mutAyahPart(15)));
+      // two ayahs here: Madani 3:48 is Kufan 3:48-49; Madani 11:82 the end of Kufan 82 and all of 83
+      expect((at(index, 3, 48), at(k, 3, 48)), (t.ayahN(48), t.mutAyahRange(48, 49)));
+      expect(at(k, 11, 82), t.mutAyahRangePart(82, 83));
+      // the Fatiha: Madani 1:1 (after the basmala) is Kufan 1:2
+      expect(at(k, 1, 1), t.ayahN(2));
     });
 
     test('72:16: «وَأَن لَّوِ», one word in the app, two on the page: their boxes joined', () {

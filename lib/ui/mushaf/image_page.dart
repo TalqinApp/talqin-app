@@ -353,11 +353,17 @@ class _Marks extends CustomPainter {
     }
     // the marker's ayah (nothing lit yet: the place's): one box per line it is on in this page, from its first word's
     // edge to its last's
+    // (or the words asked for, exactly: PageLook.boxWords)
     final boxed = boxedWord(m, look, w.index, at);
-    if (boxed != null && b.has(boxed)) {
+    final span = look.ayahBoxes && at == null ? look.boxWords : null;
+    if (span != null || boxed != null && b.has(boxed)) {
       final lines = <int, Rect>{};
       for (final x in words) {
-        if (!b.sameAyah(x, boxed, w.index)) continue; // as this Mushaf counts its ayat
+        if (span case (final from, final to)) {
+          if (x < from || x > to) continue;
+        } else if (!b.sameAyah(x, boxed!, w.index)) {
+          continue; // as this Mushaf counts its ayat
+        }
         final r = px(b.tap(x));
         lines[b.line[x]] = lines[b.line[x]]?.expandToInclude(r) ?? r;
       }

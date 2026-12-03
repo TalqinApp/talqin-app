@@ -632,6 +632,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String mutAyahPart(int ayah) {
+    return 'Part of ayah $ayah';
+  }
+
+  @override
+  String mutAyahRangePart(int from, int to) {
+    return 'Parts of ayahs $from–$to';
+  }
+
+  @override
   String mutAction(int count) {
     return 'Similar ayahs ($count)';
   }

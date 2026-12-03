@@ -182,7 +182,8 @@ class _SurahRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text, height: 1.35)),
-              Text('${t.ayahCount(index.ayahCount(sura))} · ${t.pageN(page)}',
+              // its ayat as the Mushaf being read counts them (the Shathili's Kufan count)
+              Text('${t.ayahCount((context.talqin.mushafs.reading ?? index).ayahCount(sura))} · ${t.pageN(page)}',
                   style: TextStyle(fontSize: 12.5, color: c.soft)),
             ]),
           ),
