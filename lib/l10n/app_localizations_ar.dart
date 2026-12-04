@@ -3255,6 +3255,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر السور أو الأجزاء أو الأحزاب التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.';
 
   @override
+  String chSurahCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سورة',
+      few: '$count سور',
+      two: 'سورتان',
+      one: 'سورة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chAyahStretches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع من الآيات',
+      many: '$count مقطعًا من الآيات',
+      few: '$count مقاطع من الآيات',
+      two: 'مقطعان من الآيات',
+      one: 'مقطع من الآيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chInsideChosen => 'ما ظهر باهتًا داخلٌ فيما اخترته';
+
+  @override
   String get chRangeNone => 'لم تحدّد ما تحفظه بعد';
 
   @override
@@ -3272,11 +3302,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String chWillAdd(String what) {
     return 'سيُضاف عند الحفظ: $what';
-  }
-
-  @override
-  String chRangeMore(String list, int n) {
-    return '$list و$n أخرى';
   }
 
   @override

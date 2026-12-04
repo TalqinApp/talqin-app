@@ -128,6 +128,18 @@ class QuranIndex {
   int pageOf(int w) => _pages.wordPage[w];
   int juzOf(int w) => pageJuz(q.sura[w], q.ayah[w]).$2;
 
+  /// Each juz's first and last word (-1: none here), found once.
+  late final (List<int>, List<int>) juzEnds = () {
+    final first = List.filled(30, -1), last = List.filled(30, -1);
+    for (var w = 0; w < length; w++) {
+      final j = juzOf(w) - 1;
+      if (j < 0 || j >= 30) continue;
+      if (first[j] < 0) first[j] = w;
+      last[j] = w;
+    }
+    return (first, last);
+  }();
+
   /// Each hizb's first word (index hizb - 1): its first ayah's, from the basmala before a surah's first (hizbs.dart);
   /// the same words in every count (each starts a Kufan ayah too).
   late final List<int> hizbFirsts = [for (final (s, a) in hizbStarts) text.startWord(s, a) ?? 0];

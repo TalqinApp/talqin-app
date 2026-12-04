@@ -163,7 +163,7 @@ void main() {
       await settle(tester, 3);
       await tester.tap(find.byType(CheckboxListTile).first);
       await settle(tester, 3);
-      expect(find.textContaining('${t.chSurah} · 2'), findsOneWidget, reason: 'two surahs ticked');
+      expect(find.textContaining('${t.chSurah} · '), findsNothing, reason: 'no counts on the tabs');
       // two juz ticked, one of them unticked
       Finder tab(String label) => find.descendant(of: find.byType(SegmentedButton<SpanKind>), matching: find.textContaining(label));
       await tester.tap(tab(t.chJuz));
@@ -173,20 +173,37 @@ void main() {
       await settle(tester, 3);
       await tester.tap(find.widgetWithText(FilterChip, '29'));
       await settle(tester, 3);
-      // pages typed: told they are added on saving; a page that is not one: told, no saving
+      // the hizbs in juz 30 (59, 60): ticked, faded, not tapped; why: said
+      await tester.tap(tab(t.chHizb));
+      await settle(tester, 3);
+      for (final h in ['59', '60']) {
+        final chip = tester.widget<FilterChip>(find.widgetWithText(FilterChip, h));
+        expect((chip.selected, chip.onSelected), (true, null));
+      }
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, '58')).selected, isFalse);
+      expect(find.text(t.chInsideChosen), findsOneWidget);
+      // pages typed: told they are added on saving; one end only: no saving, no error; not pages: told, no saving
       await tester.tap(tab(t.chPagesKind));
       await settle(tester, 3);
+      Finder save() => find.ancestor(of: find.text(t.save), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton));
+      await tester.enterText(find.byType(TextField).at(0), '3');
+      await settle(tester, 3);
+      expect(find.text(t.chNotHere), findsNothing);
+      expect(tester.widget<ButtonStyleButton>(save()).onPressed, isNull, reason: 'the last page not typed');
       await tester.enterText(find.byType(TextField).at(0), '900');
+      await tester.enterText(find.byType(TextField).at(1), '901');
       await settle(tester, 3);
       expect(find.text(t.chNotHere), findsOneWidget);
-      await tester.enterText(find.byType(TextField).at(0), '3');
-      await tester.enterText(find.byType(TextField).at(1), '5');
+      expect(find.text(rangeText(tester.element(save()), const MemoRange([Span.surah(2), Span.surah(1), Span.juz(30)]))),
+          findsOneWidget);
+      await tester.enterText(find.byType(TextField).at(0), '300');
+      await tester.enterText(find.byType(TextField).at(1), '302');
       await settle(tester, 3);
       expect(find.textContaining(t.chWillAdd('').trim()), findsOneWidget);
       await tester.ensureVisible(find.text(t.save));
       await tester.tap(find.text(t.save));
       await settle(tester);
-      const want = [Span.surah(2), Span.surah(1), Span.juz(30), Span.pages(3, 5)];
+      const want = [Span.surah(2), Span.surah(1), Span.juz(30), Span.pages(300, 302)];
       expect(s.challenges.range.spans, want);
       expect(Challenges(s.settings, s.account).range.spans, want, reason: 'kept');
       expect(find.text(t.chRangeFirst), findsNothing);
@@ -203,6 +220,9 @@ void main() {
       await tester.tap(find.text(t.chAyahsKind));
       await settle(tester, 3);
       final fields = find.byType(TextField);
+      final go1 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton));
+      await tester.ensureVisible(go1);
+      expect(tester.widget<ButtonStyleButton>(go1).onPressed, isNull, reason: 'the last ayah not typed');
       await tester.enterText(fields.at(0), '5');
       await tester.enterText(fields.at(1), '2'); // Al-Fatiha 5 to Al-Fatiha 2
       await settle(tester, 3);
@@ -242,6 +262,38 @@ void main() {
       await tester.tap(go2);
       await settle(tester, 12);
       expect(tester.widget<RoundScreen>(find.byType(RoundScreen)).setup.count, 6);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('how many questions: the reader\'s choice comes back once the stretch has that many', (tester) async {
+      await start(tester);
+      s.challenges.range = const MemoRange([Span.juz(30)]);
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chNextAyah));
+      await settle(tester);
+      Future<void> counted() async {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await settle(tester, 3);
+      }
+
+      await counted();
+      SegmentedButton<int> counts() => tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>));
+      await tester.tap(find.text('20'));
+      await settle(tester, 3);
+      expect(counts().selected, {20});
+      await tester.tap(find.text(t.chOneStretch));
+      await settle(tester, 3);
+      Finder kind(String label) =>
+          find.descendant(of: find.byType(SegmentedButton<SpanKind>), matching: find.text(label));
+      await tester.tap(kind(t.chSurah)); // Al-Fatiha: 6
+      await counted();
+      expect(counts().selected, {5});
+      await tester.tap(kind(t.chAyahsKind)); // the last ayah not typed: no stretch, nothing held back
+      await settle(tester, 3);
+      expect([for (final x in counts().segments) x.enabled], [true, true, true, true]);
+      await tester.tap(kind(t.chJuz)); // juz 30 again
+      await counted();
+      expect(counts().selected, {20}, reason: 'their 20 again');
       await end(tester);
     }, skip: data == null);
 

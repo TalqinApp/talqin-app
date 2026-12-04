@@ -62,12 +62,28 @@ String hizbChoice(BuildContext context, QuranIndex index, int h) {
   return '${AppLocalizations.of(context).hizbN(h)} · $at';
 }
 
-/// What the reader memorized, in a line: its first spans, and how many more.
+/// What the reader memorized, in a line, kind by kind: one (or two surahs) by name, more by how many: «سورة البقرة،
+/// سورة الفاتحة، 5 أجزاء، 12 صفحة».
 String rangeText(BuildContext context, MemoRange r) {
   final t = AppLocalizations.of(context);
   if (r.isEmpty) return t.chRangeNone;
-  final shown = [for (final s in r.spans.take(3)) spanText(context, s)].join('، ');
-  return r.spans.length > 3 ? t.chRangeMore(shown, r.spans.length - 3) : shown;
+  final parts = <String>[];
+  for (final k in [SpanKind.surah, SpanKind.juz, SpanKind.hizb, SpanKind.pages, SpanKind.ayahs]) {
+    final of = [for (final s in r.spans) if (s.kind == k) s];
+    if (of.isEmpty) continue;
+    if (of.length == 1 || (k == SpanKind.surah && of.length == 2)) {
+      parts.addAll([for (final s in of) spanText(context, s)]);
+      continue;
+    }
+    parts.add(switch (k) {
+      SpanKind.surah => t.chSurahCount(of.length),
+      SpanKind.juz => t.wirdJuzs(of.length),
+      SpanKind.hizb => t.wirdHizbs(of.length),
+      SpanKind.pages => t.wirdPages(of.fold(0, (n, s) => n + s.b - s.a + 1)),
+      SpanKind.ayahs => t.chAyahStretches(of.length),
+    });
+  }
+  return parts.join('، ');
 }
 
 /// The plan opens the challenges (signed in; the plan not known yet: open, the server decides).
@@ -120,10 +136,11 @@ class _SpanPickerState extends State<SpanPicker> {
       SpanKind.surah => Span.surah(_sura),
       SpanKind.juz => Span.juz(_juz),
       SpanKind.hizb => Span.hizb(_hizb),
-      SpanKind.pages => n(_p1) == null ? null : Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!),
-      SpanKind.ayahs => n(_a1) == null
+      // both ends typed: a field left empty is no stretch yet (start stays off)
+      SpanKind.pages => n(_p1) == null || n(_p2) == null ? null : Span.pages(n(_p1)!, n(_p2)!),
+      SpanKind.ayahs => n(_a1) == null || n(_a2) == null
           ? null
-          : Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!).typedIn(context.talqin.mushafs.reading!),
+          : Span.ayahs(_s1, n(_a1)!, _s2, n(_a2)!).typedIn(context.talqin.mushafs.reading!),
     };
   }
 
@@ -266,33 +283,73 @@ class _RangeSheetState extends State<_RangeSheet> {
     final index = s.mushafs.reading!;
     Span? ok(Span? x) => x != null && x.words(index) != null ? x : null;
     return (
-      n(_p1) == null ? null : ok(Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!)),
-      n(_a1) == null ? null : ok(Span.ayahs(_s1, n(_a1)!, _s2, n(_a2) ?? n(_a1)!).typedIn(index)),
+      n(_p1) == null || n(_p2) == null ? null : ok(Span.pages(n(_p1)!, n(_p2)!)),
+      n(_a1) == null || n(_a2) == null ? null : ok(Span.ayahs(_s1, n(_a1)!, _s2, n(_a2)!).typedIn(index)),
     );
   }
 
+  static bool _filled(TextEditingController c) => c.text.trim().isNotEmpty;
+
+  /// Pages or ayahs typed that are not in this Mushaf.
   bool get _bad {
     final (pages, ayahs) = _typed;
-    return (_p1.text.trim().isNotEmpty && pages == null) || (_a1.text.trim().isNotEmpty && ayahs == null);
+    return (_filled(_p1) && _filled(_p2) && pages == null) || (_filled(_a1) && _filled(_a2) && ayahs == null);
   }
+
+  /// Only one end typed: nothing to add yet, so not saved.
+  bool get _half => _filled(_p1) != _filled(_p2) || _filled(_a1) != _filled(_a2);
 
   void _toggle(Span x) => setState(() => _spans.contains(x) ? _spans.remove(x) : _spans.add(x));
 
+  /// Something of the kind shown is faded: inside what is chosen.
+  bool _insideAny() {
+    final (n, span) = switch (_kind) {
+      SpanKind.surah => (s.mushafs.reading!.surahCount, Span.surah),
+      SpanKind.juz => (30, Span.juz),
+      SpanKind.hizb => (60, Span.hizb),
+      _ => (0, Span.surah),
+    };
+    for (var x = 1; x <= n; x++) {
+      if (_inside(span(x))) return true;
+    }
+    return false;
+  }
+
+  /// What is chosen, without what is inside something bigger chosen too.
+  MemoRange get _kept => MemoRange(_spans).pruned(s.mushafs.reading!);
+
+  /// [x], not ticked, is already inside what is (a hizb in a juz, a juz in surahs): shown ticked, faded, not tapped.
+  /// One they ticked stays theirs to untick (and is left out on saving when inside a bigger one).
+  bool _inside(Span x) => !_spans.contains(x) && rangesHold(_held, x.words(s.mushafs.reading!));
+
+  /// The words of what is chosen, merged: worked out once a build (each row and chip is checked against it).
+  List<(int, int)> _held = const [];
+
   /// Juz or hizbs to tick: their numbers, 1 to [n].
-  Widget _numbers(int n, Span Function(int) span, String Function(int) name) =>
-      Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-        for (var j = 1; j <= n; j++)
-          SizedBox(
-            width: 52,
-            child: FilterChip(
-              showCheckmark: false,
-              label: SizedBox(width: double.infinity, child: Text('$j', textAlign: TextAlign.center)),
-              selected: _spans.contains(span(j)),
-              onSelected: (_) => _toggle(span(j)),
-              tooltip: name(j),
-            ),
+  Widget _numbers(int n, Span Function(int) span, String Function(int) name) {
+    final cs = Theme.of(context).colorScheme;
+    return Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+      for (var j = 1; j <= n; j++)
+        SizedBox(
+          width: 52,
+          child: FilterChip(
+            showCheckmark: false,
+            // inside what is chosen: the ticked colour, faded
+            selectedColor: _inside(span(j)) ? cs.secondaryContainer.withValues(alpha: 0.6) : null,
+            label: SizedBox(
+                width: double.infinity,
+                child: Text('$j',
+                    textAlign: TextAlign.center,
+                    style: _inside(span(j))
+                        ? TextStyle(color: cs.onSecondaryContainer.withValues(alpha: 0.85))
+                        : null)),
+            selected: _spans.contains(span(j)) || _inside(span(j)),
+            onSelected: _inside(span(j)) ? null : (_) => _toggle(span(j)),
+            tooltip: name(j),
           ),
-      ]);
+        ),
+    ]);
+  }
 
   void _save() {
     final (pages, ayahs) = _typed;
@@ -300,7 +357,7 @@ class _RangeSheetState extends State<_RangeSheet> {
     for (final x in [?pages, ?ayahs]) {
       if (!all.contains(x)) all.add(x);
     }
-    s.challenges.range = MemoRange(all);
+    s.challenges.range = MemoRange(all).pruned(s.mushafs.reading!);
     Navigator.pop(context);
   }
 
@@ -320,8 +377,8 @@ class _RangeSheetState extends State<_RangeSheet> {
     final index = s.mushafs.reading!;
     final learned = rangeFromLearned(index.text, s.plans.learnedAyahs(index.text)); // kept as the text counts
     final (pages, ayahs) = _typed;
-    int count(SpanKind k) => _spans.where((x) => x.kind == k).length;
-    String withCount(String label, SpanKind k) => count(k) > 0 ? '$label · ${count(k)}' : label;
+    final kept = _kept;
+    _held = kept.words(index);
     final ranges = [for (final x in _spans) if (x.kind == SpanKind.pages || x.kind == SpanKind.ayahs) x];
     Widget number(TextEditingController ctl, String label) => TextField(
           controller: ctl,
@@ -362,7 +419,7 @@ class _RangeSheetState extends State<_RangeSheet> {
           // what is chosen now, in a line (or nothing yet), and a way to start again
           Row(children: [
             Expanded(
-              child: Text(_spans.isEmpty ? t.chRangeNone : rangeText(context, MemoRange(_spans)),
+              child: Text(_spans.isEmpty ? t.chRangeNone : rangeText(context, kept),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -389,11 +446,11 @@ class _RangeSheetState extends State<_RangeSheet> {
             style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
             segments: [
               for (final (k, label) in [
-                (SpanKind.surah, withCount(t.chSurah, SpanKind.surah)),
-                (SpanKind.juz, withCount(t.chJuz, SpanKind.juz)),
-                (SpanKind.hizb, withCount(t.chHizb, SpanKind.hizb)),
-                (SpanKind.pages, withCount(t.chPagesKind, SpanKind.pages)),
-                (SpanKind.ayahs, withCount(t.chAyahsKind, SpanKind.ayahs)),
+                (SpanKind.surah, t.chSurah),
+                (SpanKind.juz, t.chJuz),
+                (SpanKind.hizb, t.chHizb),
+                (SpanKind.pages, t.chPagesKind),
+                (SpanKind.ayahs, t.chAyahsKind),
               ])
                 ButtonSegment(
                     value: k, label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
@@ -401,6 +458,11 @@ class _RangeSheetState extends State<_RangeSheet> {
             selected: {_kind},
             onSelectionChanged: (v) => setState(() => _kind = v.first),
           ),
+          // those inside what is chosen: why they are faded
+          if (_insideAny()) ...[
+            const SizedBox(height: 8),
+            Text(t.chInsideChosen, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+          ],
           const SizedBox(height: 12),
           ...switch (_kind) {
             // the surahs: searched, ticked (as many as they like)
@@ -431,8 +493,8 @@ class _RangeSheetState extends State<_RangeSheet> {
                               dense: true,
                               contentPadding: const EdgeInsetsDirectional.only(start: 4, end: 0),
                               controlAffinity: ListTileControlAffinity.leading,
-                              value: _spans.contains(sp),
-                              onChanged: (_) => _toggle(sp),
+                              value: _spans.contains(sp) || _inside(sp),
+                              onChanged: _inside(sp) ? null : (_) => _toggle(sp),
                               title: Text('$x · ${context.surahName(x)}', style: const TextStyle(fontSize: 15)),
                             );
                           },
@@ -442,7 +504,8 @@ class _RangeSheetState extends State<_RangeSheet> {
             // the juz: thirty to tick; the hizbs: sixty
             SpanKind.juz => [_numbers(30, Span.juz, t.juzN)],
             SpanKind.hizb => [
-                SizedBox(height: listHeight, child: SingleChildScrollView(child: _numbers(60, Span.hizb, t.hizbN))),
+                SizedBox(
+                    height: listHeight, child: SingleChildScrollView(child: _numbers(60, Span.hizb, t.hizbN))),
               ],
             // pages and ayahs: typed (added as the sheet is saved)
             SpanKind.pages => [
@@ -486,7 +549,7 @@ class _RangeSheetState extends State<_RangeSheet> {
             ],
           ],
           const SizedBox(height: 18),
-          SizedBox(height: 52, child: FilledButton(onPressed: _bad ? null : _save, child: Text(t.save))),
+          SizedBox(height: 52, child: FilledButton(onPressed: _bad || _half ? null : _save, child: Text(t.save))),
         ]),
       ),
     );
@@ -549,6 +612,8 @@ class _SetupSheetState extends State<_SetupSheet> {
   bool _hizb = false; // «أين هذه الآية؟»: its hizb (a level between the juz and the page)
   int _count = 5;
   bool _custom = false; // a number of their own (else 5, 10 or 20)
+  int _wanted = 5; // what the reader chose: [_count] again once the stretch has that many
+  bool _wantedOwn = false;
   final _typed = TextEditingController();
   bool _own = false; // a stretch of their own, not all they memorize
   late Span? _span = s.challenges.range.spans.firstOrNull;
@@ -579,13 +644,17 @@ class _SetupSheetState extends State<_SetupSheet> {
       final n = await questionCount(index, s.mutashabihat, MemoRange(spans).words(index), widget.game);
       if (!mounted || key != _countedFor) return;
       setState(() {
-        _most = min(n, _roundMost);
-        if (_count > _most! && _most! > 0) {
+        final most = _most = min(n, _roundMost);
+        if (most == 0 || _wanted <= most) {
+          // what they chose fits (again)
+          _count = _wanted;
+          _custom = _wantedOwn;
+        } else {
           // more than there is: the most there is (as a number of their own when no choice fits)
-          _custom = ![5, 10, 20].any((x) => x <= _most!);
-          _count = _custom ? _most! : [5, 10, 20].lastWhere((x) => x <= _most!);
-          if (_custom) _typed.text = '$_count';
+          _custom = ![5, 10, 20].any((x) => x <= most);
+          _count = _custom ? most : [5, 10, 20].lastWhere((x) => x <= most);
         }
+        if (_custom && _typed.text != '$_count') _typed.text = '$_count';
       });
     });
   }
@@ -608,7 +677,13 @@ class _SetupSheetState extends State<_SetupSheet> {
     };
     final memo = s.challenges.range;
     final spans = _passage || _own ? [?_span] : memo.spans;
-    if (_counts && spans.isNotEmpty) _countFor(spans);
+    if (_counts && spans.isNotEmpty) {
+      _countFor(spans);
+    } else {
+      // no stretch yet (a field left empty): nothing counted, so no choice is held back by an earlier one
+      _countedFor = null;
+      _most = null;
+    }
     final most = _counts ? _most : null;
     final ok = (_passage || _own ? _span != null : !memo.isEmpty) && most != 0;
     return MoreBelow(
@@ -706,6 +781,8 @@ class _SetupSheetState extends State<_SetupSheet> {
                 } else {
                   _count = v.first;
                 }
+                _wanted = _count;
+                _wantedOwn = _custom;
               }),
             ),
             if (_custom) ...[
@@ -725,7 +802,10 @@ class _SetupSheetState extends State<_SetupSheet> {
                   final n = int.tryParse(v);
                   if (n == null) return;
                   final top = most ?? _roundMost;
-                  setState(() => _count = n.clamp(1, max(1, top)));
+                  setState(() {
+                    _count = _wanted = n.clamp(1, max(1, top));
+                    _wantedOwn = true;
+                  });
                   // more than there is: put back to the most (the reader sees it)
                   if (n > top || n < 1) {
                     _typed.value = TextEditingValue(

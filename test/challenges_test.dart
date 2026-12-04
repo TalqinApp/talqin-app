@@ -56,6 +56,15 @@ void main() {
       expect(const Span.juz(3).toJson().first, 1); // the kinds kept before keep their numbers
     });
 
+    test('what is inside something bigger chosen: held, and dropped from what is kept', () {
+      const r = MemoRange([Span.hizb(1), Span.juz(1), Span.hizb(3), Span.surah(1), Span.pages(1, 1)]);
+      expect(r.holds(index, const Span.hizb(2)), isTrue);
+      expect(r.holds(index, const Span.surah(2)), isFalse, reason: 'al-Baqara goes on past juz 2');
+      expect(r.pruned(index).spans, const [Span.juz(1), Span.hizb(3)], reason: 'hizb 1, al-Fatiha, page 1: in juz 1');
+      expect(const MemoRange([Span.surah(1), Span.pages(1, 1)]).pruned(index).spans.length, 1, reason: 'the same words');
+      expect(const MemoRange([Span.juz(29), Span.juz(30)]).pruned(index).spans.length, 2);
+    });
+
     test('from the plans: a surah learned whole is the surah, else each run of ayahs', () {
       final r = rangeFromLearned(index, {
         114: {for (var a = 1; a <= index.ayahCount(114); a++) a},

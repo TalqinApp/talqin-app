@@ -5318,6 +5318,24 @@ abstract class AppLocalizations {
   /// **'اختر السور أو الأجزاء أو الأحزاب التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.'**
   String get chRangeHelp;
 
+  /// No description provided for @chSurahCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سورة واحدة} =2{سورتان} few{{count} سور} other{{count} سورة}}'**
+  String chSurahCount(int count);
+
+  /// No description provided for @chAyahStretches.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مقطع من الآيات} =2{مقطعان من الآيات} few{{count} مقاطع من الآيات} many{{count} مقطعًا من الآيات} other{{count} مقطع من الآيات}}'**
+  String chAyahStretches(int count);
+
+  /// No description provided for @chInsideChosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما ظهر باهتًا داخلٌ فيما اخترته'**
+  String get chInsideChosen;
+
   /// No description provided for @chRangeNone.
   ///
   /// In ar, this message translates to:
@@ -5353,12 +5371,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سيُضاف عند الحفظ: {what}'**
   String chWillAdd(String what);
-
-  /// No description provided for @chRangeMore.
-  ///
-  /// In ar, this message translates to:
-  /// **'{list} و{n} أخرى'**
-  String chRangeMore(String list, int n);
 
   /// No description provided for @chRangeFirst.
   ///

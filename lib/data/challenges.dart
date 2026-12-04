@@ -143,16 +143,8 @@ bool wholeAyah(QuranIndex index, int a, int b) =>
 
 /// The words of juz [j] (the text's own juz: those of the printed Mushaf).
 (int, int)? juzWords(QuranIndex index, int j) {
-  int? first, last;
-  for (var w = 0; w < index.length; w++) {
-    if (index.juzOf(w) == j) {
-      first ??= w;
-      last = w;
-    } else if (first != null) {
-      break;
-    }
-  }
-  return first == null ? null : (first, last!);
+  final (first, last) = index.juzEnds;
+  return first[j - 1] < 0 ? null : (first[j - 1], last[j - 1]);
 }
 
 /// What the reader memorized: its spans, and their words merged (in the Mushaf's order).
@@ -175,7 +167,26 @@ class MemoRange {
     }
     return out;
   }
+
+  /// Without the spans already inside the others (hizbs 1 and 2 beside juz 1; al-Fatiha beside page 1: the first
+  /// kept): the bigger ones first, so a span stays only for words the bigger ones do not hold.
+  MemoRange pruned(QuranIndex index) {
+    int size(Span s) => switch (s.words(index)) { (final a, final b) => b - a, null => -1 };
+    final order = [...spans]..sort((x, y) => size(y).compareTo(size(x))); // stable: ties keep their order
+    final kept = <Span>[];
+    for (final s in order) {
+      if (!MemoRange(kept).holds(index, s)) kept.add(s);
+    }
+    return MemoRange([for (final s in spans) if (kept.contains(s)) s]);
+  }
+
+  /// All of [s]'s words are in these spans.
+  bool holds(QuranIndex index, Span s) => rangesHold(words(index), s.words(index));
 }
+
+/// All the words of [w] are in [ranges] (merged, as [MemoRange.words] gives them).
+bool rangesHold(List<(int, int)> ranges, (int, int)? w) =>
+    w != null && ranges.any((r) => r.$1 <= w.$1 && w.$2 <= r.$2);
 
 /// Word [w] is in [ranges].
 bool inRanges(List<(int, int)> ranges, int w) => ranges.any((r) => w >= r.$1 && w <= r.$2);

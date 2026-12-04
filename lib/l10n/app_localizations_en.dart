@@ -3217,6 +3217,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tick the surahs, juz or hizb you memorize (as many as you like), or type pages or ayahs, then save.';
 
   @override
+  String chSurahCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count surahs',
+      one: '1 surah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chAyahStretches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stretches of ayahs',
+      one: '1 stretch of ayahs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chInsideChosen => 'The faded ones are already in what you chose';
+
+  @override
   String get chRangeNone => 'Not set yet';
 
   @override
@@ -3234,11 +3259,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String chWillAdd(String what) {
     return 'Added when you save: $what';
-  }
-
-  @override
-  String chRangeMore(String list, int n) {
-    return '$list and $n more';
   }
 
   @override
