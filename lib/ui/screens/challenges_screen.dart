@@ -57,6 +57,11 @@ class _Hub extends StatelessWidget {
     return MoreBelow.list(
       padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
       children: [
+        // the ayahs that needed help, first: folded, how many shown (a tap opens them)
+        if (weak.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          _WeakList(spots: weak),
+        ],
         // in two numbered steps: 1, what they memorize (every game draws from it); 2, a game
         StepHeader(1, t.chStepRange, help: memo.isEmpty ? t.chRangeFirst : null),
         SoftCard(
@@ -78,11 +83,6 @@ class _Hub extends StatelessWidget {
             Icon(memo.isEmpty ? Icons.add_circle_rounded : Icons.edit_rounded, color: c.primary),
           ]),
         ),
-        // the ayahs that needed help: folded, how many shown (a tap opens them)
-        if (weak.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          _WeakList(spots: weak),
-        ],
         StepHeader(2, t.chStepGames),
         // the first across (seven: one, then pairs), the next ayah beside finishing one
         _GameTile(game: Game.hidden, wide: true, onTap: () => play(Game.hidden)),
