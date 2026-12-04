@@ -367,7 +367,7 @@ class _DayGridState extends State<DayGrid> {
   }
 }
 
-/// How much of the Quran was recited at least once, and of each juz (darker for more); a tap shows a juz's share.
+/// How much of the Quran was recited at least once, and of each juz or hizb (darker for more); a tap shows its share.
 class Coverage extends StatefulWidget {
   final Stats stats;
   const Coverage({super.key, required this.stats});
@@ -377,7 +377,8 @@ class Coverage extends StatefulWidget {
 }
 
 class _CoverageState extends State<Coverage> {
-  int? _juz;
+  int? _shown; // the juz or hizb tapped
+  bool _hizbs = false; // the 60 hizbs, not the 30 juz
 
   static int _level(double share) => share <= 0 ? 0 : (1 + (share * 4).floor()).clamp(1, 4);
 
@@ -387,6 +388,8 @@ class _CoverageState extends State<Coverage> {
     final c = context.colors;
     final st = widget.stats;
     final colors = amountColors(context);
+    final shares = _hizbs ? st.hizb : st.juz;
+    String label(int j) => _hizbs ? t.statsHizbN(j, percent(shares[j - 1])) : t.statsJuzN(j, percent(shares[j - 1]));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text('${percent(st.coverage)}%',
@@ -414,21 +417,42 @@ class _CoverageState extends State<Coverage> {
         ),
       ),
       const SizedBox(height: 18),
-      Text(_juz == null ? t.statsJuzHelp : t.statsJuzN(_juz!, percent(st.juz[_juz! - 1])),
-          style: TextStyle(fontSize: 12.5, color: _juz == null ? c.soft : c.text, fontWeight: _juz == null ? null : FontWeight.w700)),
+      Row(children: [
+        Expanded(
+          child: Text(_shown == null ? (_hizbs ? t.statsHizbHelp : t.statsJuzHelp) : label(_shown!),
+              style: TextStyle(
+                  fontSize: 12.5,
+                  color: _shown == null ? c.soft : c.text,
+                  fontWeight: _shown == null ? null : FontWeight.w700)),
+        ),
+        const SizedBox(width: 8),
+        SegmentedButton<bool>(
+          showSelectedIcon: false,
+          style: const ButtonStyle(visualDensity: VisualDensity(horizontal: -3, vertical: -3)),
+          segments: [
+            ButtonSegment(value: false, label: Text(t.statsByJuz, style: const TextStyle(fontSize: 12.5))),
+            ButtonSegment(value: true, label: Text(t.statsByHizb, style: const TextStyle(fontSize: 12.5))),
+          ],
+          selected: {_hizbs},
+          onSelectionChanged: (v) => setState(() {
+            _hizbs = v.first;
+            _shown = null;
+          }),
+        ),
+      ]),
       const SizedBox(height: 10),
       LayoutBuilder(builder: (context, box) {
         const perRow = 10, space = 6.0;
         final size = (box.maxWidth - space * (perRow - 1)) / perRow;
         return Wrap(spacing: space, runSpacing: space, children: [
-          for (var j = 1; j <= 30; j++)
+          for (var j = 1; j <= shares.length; j++)
             Builder(builder: (context) {
-              final fill = colors[_level(st.juz[j - 1])];
+              final fill = colors[_level(shares[j - 1])];
               return Semantics(
                 button: true,
-                label: t.statsJuzN(j, percent(st.juz[j - 1])),
+                label: label(j),
                 child: GestureDetector(
-                  onTap: () => setState(() => _juz = j),
+                  onTap: () => setState(() => _shown = j),
                   child: Container(
                     width: size,
                     height: size,
@@ -436,13 +460,13 @@ class _CoverageState extends State<Coverage> {
                     decoration: BoxDecoration(
                       color: fill,
                       borderRadius: BorderRadius.circular(7),
-                      border: _juz == j ? Border.all(color: c.text, width: 1.5) : null,
+                      border: _shown == j ? Border.all(color: c.text, width: 1.5) : null,
                     ),
                     child: Text('$j',
                         style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: _level(st.juz[j - 1]) == 0 ? c.soft : textOn(fill))),
+                            color: _level(shares[j - 1]) == 0 ? c.soft : textOn(fill))),
                   ),
                 ),
               );

@@ -331,7 +331,8 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
         weak: [for (final a in weak) (tq.sura[a], tq.ayah[a])],
         fixed: fixed,
         hardWords: p.level == Level.hard && _game == Game.hidden && !early ? p.toRecite : null,
-        juz: span?.kind == SpanKind.juz);
+        juz: span?.kind == SpanKind.juz,
+        hizb: span?.kind == SpanKind.hizb);
     if (!mounted) return;
     final again = await showChallengeResult(context,
         game: _game,

@@ -127,6 +127,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String hizbN(int hizb) {
+    return 'Hizb $hizb';
+  }
+
+  @override
   String ayahN(int ayah) {
     return 'Ayah $ayah';
   }
@@ -763,6 +768,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get statsByJuz => 'Juz';
+
+  @override
+  String get statsByHizb => 'Hizb';
+
+  @override
+  String get statsHizbHelp => 'Each hizb darkens as you recite more of it';
+
+  @override
+  String statsHizbN(int hizb, String percent) {
+    return 'Hizb $hizb: $percent% of it';
+  }
+
+  @override
   String get statsJuzHelp => 'Each juz darkens as you recite more of it';
 
   @override
@@ -878,6 +897,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wirdCustomMinutes => 'How many minutes a day?';
+
+  @override
+  String wirdHizbs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hizb',
+      one: '1 hizb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdJuzs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count juz',
+      one: '1 juz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdOfHizbs(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal hizb',
+      one: '1 hizb',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String wirdOfJuzs(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal juz',
+      one: '1 juz',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String get wirdCustomHizbs => 'How many hizb a day?';
+
+  @override
+  String get wirdCustomJuzs => 'How many juz a day?';
 
   @override
   String get wirdCustomPages => 'How many pages a day?';
@@ -1270,6 +1339,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planJuzBackHelp => 'Its last surahs first, each from its start';
+
+  @override
+  String get planScopeHizb => 'Hizb';
+
+  @override
+  String get planScopeHizbs => 'Several hizb';
+
+  @override
+  String get planHizb => 'Hizb';
+
+  @override
+  String get planFromHizb => 'From hizb';
+
+  @override
+  String get planToHizb => 'To hizb';
+
+  @override
+  String get planHizbBack => 'Start from the hizb\'s end';
+
+  @override
+  String planHizbRange(int from, int to) {
+    return 'From hizb $from to hizb $to';
+  }
 
   @override
   String planSurahRange(String from, String to) {
@@ -3105,7 +3197,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chWhereIs => 'Where is this ayah?';
 
   @override
-  String get chWhereIsHelp => 'Pick its surah, juz or page, no voice needed';
+  String get chWhereIsHelp =>
+      'Pick its surah, juz, hizb or page, no voice needed';
 
   @override
   String get chGames => 'Challenges';
@@ -3121,7 +3214,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chRangeHelp =>
-      'Tick the surahs or juz you memorize (as many as you like), or type pages or ayahs, then save.';
+      'Tick the surahs, juz or hizb you memorize (as many as you like), or type pages or ayahs, then save.';
 
   @override
   String get chRangeNone => 'Not set yet';
@@ -3163,6 +3256,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chJuz => 'Juz';
+
+  @override
+  String get chHizb => 'Hizb';
 
   @override
   String get chPagesKind => 'Pages';
@@ -3247,6 +3343,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chLevelJuz => 'Juz';
+
+  @override
+  String get chLevelHizb => 'Hizb';
 
   @override
   String get chLevelPage => 'Page';
@@ -3339,6 +3438,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chBadgeHardPageHelp => 'A whole page on Hard with no help at all';
+
+  @override
+  String get chBadgeHardHizb => 'Hizb keeper';
+
+  @override
+  String get chBadgeHardHizbHelp => 'A whole hizb on Hard, scoring 90 or more';
 
   @override
   String get chBadgeHardJuz => 'Juz keeper';
@@ -3518,6 +3623,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chWhichSurah => 'Which surah is this ayah in?';
+
+  @override
+  String get chWhichHizb => 'Which hizb is this ayah in?';
 
   @override
   String get chWhichJuz => 'Which juz is this ayah in?';

@@ -17,6 +17,7 @@ import '../../data/plans.dart';
 import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../challenge_ui.dart' show hizbChoice;
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'plans_screen.dart' show planTitle, showHowPlansWork;
@@ -36,13 +37,15 @@ class NewPlanScreen extends StatefulWidget {
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
   int _listens = 3, _repeats = 10, _ayahRepeats = 1;
-  // what the reader's own plan learns: a surah's ayahs, a juz (from its end, if chosen), or surahs or juzs from one to
-  // another
+  // what the reader's own plan learns: a surah's ayahs, a juz or hizb (from its end, if chosen), or surahs, juzs or
+  // hizbs from one to another
   Scope _scope = Scope.surah;
   int _sura = 67;
   late RangeValues _ayahs = RangeValues(1, _count(_sura).toDouble());
   int _juz = 30, _fromSura = 67, _toSura = 114, _fromJuz = 1, _toJuz = 3, _fromPage = 1, _toPage = 20;
   bool _juzBack = false;
+  int _hizb = 60, _fromHizb = 1, _toHizb = 4;
+  bool _hizbBack = false;
   /// The text as the plan's Mushaf counts its ayahs (the Shathili one: Kufan): what it learns is chosen so.
   QuranIndex get _index => context.talqin.plans.countOf?.call(_mushaf) ?? context.talqin.library.index!;
   late final List<int> _juzFirsts = juzFirstSurahs(context.talqin.library.index!); // each juz's first surah
@@ -83,6 +86,12 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
         case Scope.juzs:
           _fromJuz = scope.a;
           _toJuz = scope.b;
+        case Scope.hizb:
+          _hizb = scope.a;
+          _hizbBack = scope.back;
+        case Scope.hizbs:
+          _fromHizb = scope.a;
+          _toHizb = scope.b;
         case Scope.pages:
           _fromPage = scope.a;
           _toPage = scope.b;
@@ -119,6 +128,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
         Scope.juz => juzParts(_index, _juz, _juz, back: _juzBack),
         Scope.surahs => surahParts(_index, _fromSura, _toSura),
         Scope.juzs => juzParts(_index, _fromJuz, _toJuz),
+        Scope.hizb => hizbParts(_index, _hizb, _hizb, back: _hizbBack),
+        Scope.hizbs => hizbParts(_index, _fromHizb, _toHizb),
         Scope.pages => pageParts(_index, _pageOf, _fromPage, _toPage),
       };
 
@@ -128,6 +139,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
         Scope.juz => scopeText(Scope.juz, _juz, _juz, back: _juzBack),
         Scope.surahs => scopeText(Scope.surahs, _fromSura, _toSura),
         Scope.juzs => scopeText(Scope.juzs, _fromJuz, _toJuz),
+        Scope.hizb => scopeText(Scope.hizb, _hizb, _hizb, back: _hizbBack),
+        Scope.hizbs => scopeText(Scope.hizbs, _fromHizb, _toHizb),
         Scope.pages => scopeText(Scope.pages, _fromPage, _toPage),
       };
 
@@ -201,6 +214,21 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             DropdownMenuItem(
                 value: j,
                 child: Text('${AppLocalizations.of(context).juzN(j)} · ${context.surahName(_juzFirsts[j - 1])}')),
+        ],
+        onChanged: (v) {
+          if (v != null) _choose(() => onChanged(v));
+        },
+      );
+
+  /// A hizb to choose: its number and where it starts.
+  Widget _hizbField(String label, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
+        key: ValueKey(label),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: [
+          for (var h = 1; h <= _index.hizbFirsts.length; h++)
+            DropdownMenuItem(value: h, child: Text(hizbChoice(context, _index, h))),
         ],
         onChanged: (v) {
           if (v != null) _choose(() => onChanged(v));
@@ -304,28 +332,37 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                     PlanHeader(step: step('what'), icon: Icons.edit_note_rounded, title: t.planWhat),
                     SoftCard(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        // what to learn: a surah's ayahs, a juz, or surahs or juzs from one to another
-                        SegmentedButton<Scope>(
-                          showSelectedIcon: false,
-                          style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-                          segments: [
-                            // each on one line: a narrow phone makes the word a little smaller, never cuts it in two
-                            for (final (scope, label) in [
-                              (Scope.surah, t.planScopeSurah),
-                              (Scope.juz, t.planScopeJuz),
-                              (Scope.surahs, t.planScopeSurahs),
-                              (Scope.juzs, t.planScopeJuzs),
-                              (Scope.pages, t.planScopePages),
-                            ])
-                              ButtonSegment(
-                                value: scope,
-                                label: FittedBox(
-                                    fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false)),
-                              ),
+                        // what to learn: a surah's ayahs, surahs from one to another or pages; a juz or a hizb,
+                        // or juzs or hizbs from one to another (two rows, one choice)
+                        for (final (i, row) in [
+                          [(Scope.surah, t.planScopeSurah), (Scope.surahs, t.planScopeSurahs), (Scope.pages, t.planScopePages)],
+                          [
+                            (Scope.juz, t.planScopeJuz),
+                            (Scope.juzs, t.planScopeJuzs),
+                            (Scope.hizb, t.planScopeHizb),
+                            (Scope.hizbs, t.planScopeHizbs),
                           ],
-                          selected: {_scope},
-                          onSelectionChanged: (v) => _choose(() => _scope = v.first),
-                        ),
+                        ].indexed) ...[
+                          if (i > 0) const SizedBox(height: 8),
+                          SegmentedButton<Scope>(
+                            showSelectedIcon: false,
+                            emptySelectionAllowed: true,
+                            style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
+                            segments: [
+                              // each on one line: a narrow phone makes the word a little smaller, never cuts it in two
+                              for (final (scope, label) in row)
+                                ButtonSegment(
+                                  value: scope,
+                                  label: FittedBox(
+                                      fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false)),
+                                ),
+                            ],
+                            selected: {if (row.any((x) => x.$1 == _scope)) _scope},
+                            onSelectionChanged: (v) {
+                              if (v.isNotEmpty) _choose(() => _scope = v.first);
+                            },
+                          ),
+                        ],
                         const SizedBox(height: 14),
                         ...switch (_scope) {
                           Scope.surah => [
@@ -376,6 +413,22 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                               _juzField(t.planFromJuz, _fromJuz, (v) => _fromJuz = v),
                               const SizedBox(height: 12),
                               _juzField(t.planToJuz, _toJuz, (v) => _toJuz = v),
+                            ],
+                          Scope.hizb => [
+                              _hizbField(t.planHizb, _hizb, (v) => _hizb = v),
+                              const SizedBox(height: 4),
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                value: _hizbBack,
+                                onChanged: (v) => _choose(() => _hizbBack = v),
+                                title: Text(t.planHizbBack, style: const TextStyle(fontSize: 14)),
+                                subtitle: Text(t.planJuzBackHelp, style: TextStyle(fontSize: 12, color: c.soft)),
+                              ),
+                            ],
+                          Scope.hizbs => [
+                              _hizbField(t.planFromHizb, _fromHizb, (v) => _fromHizb = v),
+                              const SizedBox(height: 12),
+                              _hizbField(t.planToHizb, _toHizb, (v) => _toHizb = v),
                             ],
                           // from a later page to an earlier: going back, as the juzs
                           Scope.pages => [

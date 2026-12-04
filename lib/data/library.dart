@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import 'api.dart';
+import 'hizbs.dart';
 import 'storage.dart';
 
 /// Where every word is in a Mushaf's pages: the page of every word, the first and last word of every page.
@@ -126,6 +127,24 @@ class QuranIndex {
 
   int pageOf(int w) => _pages.wordPage[w];
   int juzOf(int w) => pageJuz(q.sura[w], q.ayah[w]).$2;
+
+  /// Each hizb's first word (index hizb - 1): its first ayah's, from the basmala before a surah's first (hizbs.dart);
+  /// the same words in every count (each starts a Kufan ayah too).
+  late final List<int> hizbFirsts = [for (final (s, a) in hizbStarts) text.startWord(s, a) ?? 0];
+  late final Uint8List _hizb = () {
+    final out = Uint8List(length);
+    var h = 0;
+    for (var w = 0; w < length; w++) {
+      while (h < hizbFirsts.length && hizbFirsts[h] <= w) {
+        h++;
+      }
+      out[w] = h;
+    }
+    return out;
+  }();
+
+  /// The hizb word [w] is in (1 to 60).
+  int hizbOf(int w) => _hizb[w];
 
   int? firstWord(int sura, int ayah) => _first['$sura:$ayah'];
 

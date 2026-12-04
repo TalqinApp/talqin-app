@@ -290,6 +290,12 @@ abstract class AppLocalizations {
   /// **'الجزء {juz}'**
   String juzN(int juz);
 
+  /// No description provided for @hizbN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب {hizb}'**
+  String hizbN(int hizb);
+
   /// No description provided for @ayahN.
   ///
   /// In ar, this message translates to:
@@ -1364,6 +1370,30 @@ abstract class AppLocalizations {
   /// **'{words} من {total} كلمة'**
   String statsCoverageWords(String words, String total);
 
+  /// No description provided for @statsByJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء'**
+  String get statsByJuz;
+
+  /// No description provided for @statsByHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحزاب'**
+  String get statsByHizb;
+
+  /// No description provided for @statsHizbHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتدرّج لون الحزب بحسب مقدار تلاوتك منه'**
+  String get statsHizbHelp;
+
+  /// No description provided for @statsHizbN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب {hizb}: {percent}%'**
+  String statsHizbN(int hizb, String percent);
+
   /// No description provided for @statsJuzHelp.
   ///
   /// In ar, this message translates to:
@@ -1489,6 +1519,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كم دقيقة كل يوم؟'**
   String get wirdCustomMinutes;
+
+  /// No description provided for @wirdHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حزب واحد} =2{حزبان} few{{count} أحزاب} many{{count} حزبًا} other{{count} حزب}}'**
+  String wirdHizbs(int count);
+
+  /// No description provided for @wirdJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جزء واحد} =2{جزءان} few{{count} أجزاء} many{{count} جزءًا} other{{count} جزء}}'**
+  String wirdJuzs(int count);
+
+  /// No description provided for @wirdOfHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {goal, plural, =1{حزب واحد} =2{حزبين} few{{goal} أحزاب} many{{goal} حزبًا} other{{goal} حزب}}'**
+  String wirdOfHizbs(String done, int goal);
+
+  /// No description provided for @wirdOfJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {goal, plural, =1{جزء واحد} =2{جزأين} few{{goal} أجزاء} many{{goal} جزءًا} other{{goal} جزء}}'**
+  String wirdOfJuzs(String done, int goal);
+
+  /// No description provided for @wirdCustomHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم حزبًا كل يوم؟'**
+  String get wirdCustomHizbs;
+
+  /// No description provided for @wirdCustomJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم جزءًا كل يوم؟'**
+  String get wirdCustomJuzs;
 
   /// No description provided for @wirdCustomPages.
   ///
@@ -2119,6 +2185,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السور الأخيرة أولًا، وكل سورة من أولها'**
   String get planJuzBackHelp;
+
+  /// No description provided for @planScopeHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'حزب'**
+  String get planScopeHizb;
+
+  /// No description provided for @planScopeHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدة أحزاب'**
+  String get planScopeHizbs;
+
+  /// No description provided for @planHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب'**
+  String get planHizb;
+
+  /// No description provided for @planFromHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الحزب'**
+  String get planFromHizb;
+
+  /// No description provided for @planToHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الحزب'**
+  String get planToHizb;
+
+  /// No description provided for @planHizbBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من آخر الحزب'**
+  String get planHizbBack;
+
+  /// No description provided for @planHizbRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الحزب {from} إلى الحزب {to}'**
+  String planHizbRange(int from, int to);
 
   /// No description provided for @planSurahRange.
   ///
@@ -5177,7 +5285,7 @@ abstract class AppLocalizations {
   /// No description provided for @chWhereIsHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اختر سورتها أو جزءها أو صفحتها، بلا صوت'**
+  /// **'اختر سورتها أو جزءها أو حزبها أو صفحتها، بلا صوت'**
   String get chWhereIsHelp;
 
   /// No description provided for @chGames.
@@ -5207,7 +5315,7 @@ abstract class AppLocalizations {
   /// No description provided for @chRangeHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اختر السور أو الأجزاء التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.'**
+  /// **'اختر السور أو الأجزاء أو الأحزاب التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.'**
   String get chRangeHelp;
 
   /// No description provided for @chRangeNone.
@@ -5281,6 +5389,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جزء'**
   String get chJuz;
+
+  /// No description provided for @chHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'حزب'**
+  String get chHizb;
 
   /// No description provided for @chPagesKind.
   ///
@@ -5437,6 +5551,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الجزء'**
   String get chLevelJuz;
+
+  /// No description provided for @chLevelHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب'**
+  String get chLevelHizb;
 
   /// No description provided for @chLevelPage.
   ///
@@ -5599,6 +5719,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صفحة كاملة على «صعب» دون أي مساعدة'**
   String get chBadgeHardPageHelp;
+
+  /// No description provided for @chBadgeHardHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'حافظ الحزب'**
+  String get chBadgeHardHizb;
+
+  /// No description provided for @chBadgeHardHizbHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'حزب كامل على «صعب» بنتيجة ٩٠ فأكثر'**
+  String get chBadgeHardHizbHelp;
 
   /// No description provided for @chBadgeHardJuz.
   ///
@@ -5881,6 +6013,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'في أي سورة هذه الآية؟'**
   String get chWhichSurah;
+
+  /// No description provided for @chWhichHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أي حزب هذه الآية؟'**
+  String get chWhichHizb;
 
   /// No description provided for @chWhichJuz.
   ///

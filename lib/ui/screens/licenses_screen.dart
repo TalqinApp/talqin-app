@@ -19,6 +19,7 @@ void addAppLicenses() => LicenseRegistry.addLicense(() async* {
         (['Bismillah.svg (drawing)'], 'basmala'),
         (['Tafsir Center for Quranic Studies (tafsirs)'], 'tafsir_center'),
         (['Quran Mutashabihat Data (similar ayahs)'], 'mutashabihat'),
+        (['Nur al-Hifz data (hizbs)'], 'hizbs'),
         (['sherpa-onnx (WebAssembly)'], 'sherpa_onnx'),
         (['ONNX Runtime'], 'onnxruntime'),
       ]) {

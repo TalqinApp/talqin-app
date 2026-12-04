@@ -44,6 +44,18 @@ void main() {
       expect(Span.fromJson([9, 1, 2, 3, 4]), isNull);
     });
 
+    test('a hizb: from its first ayah to the word before the next hizb; two make a juz; kept as before', () {
+      final h2 = const Span.hizb(2).words(index)!;
+      expect((q.sura[h2.$1], q.ayah[h2.$1]), (2, 75));
+      expect((q.sura[h2.$2], q.ayah[h2.$2], q.ayah[h2.$2 + 1]), (2, 140, 141));
+      final h60 = const Span.hizb(60).words(index)!;
+      expect((q.sura[h60.$1], q.ayah[h60.$1], h60.$2), (87, 0, index.length - 1)); // from al-A'la's basmala
+      expect(const MemoRange([Span.hizb(59), Span.hizb(60)]).words(index), [const Span.juz(30).words(index)!]);
+      expect(const Span.hizb(61).words(index), isNull);
+      expect(Span.fromJson(const Span.hizb(7).toJson()), const Span.hizb(7));
+      expect(const Span.juz(3).toJson().first, 1); // the kinds kept before keep their numbers
+    });
+
     test('from the plans: a surah learned whole is the surah, else each run of ayahs', () {
       final r = rangeFromLearned(index, {
         114: {for (var a = 1; a <= index.ayahCount(114); a++) a},
@@ -150,6 +162,15 @@ void main() {
           expect(x.answer, right);
           expect(x.ayah.$2 - x.ayah.$1 + 1, greaterThanOrEqualTo(4));
         }
+      }
+      // by its hizb: juz 30 is hizbs 59 and 60, the others near them (at most 60)
+      final qs = whereQuestions(index, juz30, Level.medium, 10, 7, hizb: true);
+      expect(qs, hasLength(10));
+      for (final x in qs) {
+        expect(x.answer, index.hizbOf(x.ayah.$1));
+        expect({59, 60}, contains(x.answer));
+        expect(x.choices.toSet().length, 4);
+        expect(x.choices.every((c) => c >= 1 && c <= 60), isTrue);
       }
     });
   });
@@ -408,6 +429,10 @@ void main() {
         expect(c.played(g, 50), isEmpty);
       }
       expect(c.played(Game.whereIs, 50), ['allGames']);
+      // a whole hizb on hard: its badge; a whole juz then: the juz's (two hizbs, the hizb's had already)
+      expect(c.played(Game.hidden, 85, hardWords: 900, hizb: true), isEmpty);
+      expect(c.played(Game.hidden, 95, hardWords: 900, hizb: true), ['hardHizb']);
+      expect(c.played(Game.hidden, 95, hardWords: 1800, juz: true), ['hardJuz']);
       c.played(Game.nextAyah, 50, weak: [(2, 3), (2, 4)]);
       expect(c.weakSpots.length, 2);
       c.played(Game.nextAyah, 100, fixed: [(2, 3)]);

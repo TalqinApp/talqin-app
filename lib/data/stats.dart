@@ -28,6 +28,7 @@ class DayTotal {
   int words = 0; // the Quran's words recited that day (each once; basmalas aside)
   int ayahs = 0; // ayahs recited whole that day
   double pages = 0; // Mushaf pages: each page's share of its words recited that day, added up
+  double hizbs = 0, juzs = 0; // and each hizb's and juz's
   DayTotal(this.day);
 
   /// A day of the streak: at least one ayah recited whole.
@@ -45,9 +46,10 @@ class Stats {
   final int activeDays; // days of the streak, in all
   final int covered, coverable; // words of the Quran recited at least once, of all of them (basmalas aside)
   final List<double> juz; // the share of each juz recited at least once (index: juz - 1)
+  final List<double> hizb; // and of each hizb (index: hizb - 1)
 
   Stats._(this.today, this._days, this.streak, this.best, this.seconds, this.ayahs, this.words, this.pages,
-      this.activeDays, this.covered, this.coverable, this.juz);
+      this.activeDays, this.covered, this.coverable, this.juz, this.hizb);
 
   DayTotal day(String d) => _days[d] ?? DayTotal(d);
 
@@ -99,6 +101,7 @@ class Stats {
       t._covered,
       a.coverable,
       [for (var j = 0; j < a.juzWords.length; j++) a.juzWords[j] == 0 ? 0 : t._juzHeard[j] / a.juzWords[j]],
+      [for (var h = 0; h < a.hizbWords.length; h++) a.hizbWords[h] == 0 ? 0 : t._hizbHeard[h] / a.hizbWords[h]],
     );
   }
 }
@@ -114,11 +117,12 @@ class Tally {
   final Map<String, List<int>> _byDay = {}; // each day's recitations (their places in the list), in order
   final Uint8List _heard; // the words recited at least once (1), basmalas aside
   int _covered = 0;
-  final List<int> _juzHeard;
+  final List<int> _juzHeard, _hizbHeard;
 
   Tally._(this._a, this.riwayah)
       : _heard = Uint8List(_a.id.length),
-        _juzHeard = List.filled(_a.juzWords.length, 0);
+        _juzHeard = List.filled(_a.juzWords.length, 0),
+        _hizbHeard = List.filled(_a.hizbWords.length, 0);
 
   /// [sessions] added up now, on this thread.
   factory Tally.of(List<Session> sessions, QuranIndex index, String riwayah) =>
@@ -173,10 +177,13 @@ class Tally {
       if (id < 0) continue; // a basmala
       d.words++;
       d.pages += 1 / a.pageWords[a.page[w] - 1];
+      d.hizbs += 1 / a.hizbWords[a.hizb[w] - 1];
+      d.juzs += 1 / a.juzWords[a.juz[w] - 1];
       if (_heard[w] == 0) {
         _heard[w] = 1;
         _covered++;
         _juzHeard[a.juz[w] - 1]++;
+        _hizbHeard[a.hizb[w] - 1]++;
       }
       perAyah[id] = (perAyah[id] ?? 0) + 1;
     }
@@ -194,6 +201,8 @@ class _Ayahs {
   final Uint8List juz; // every word's juz
   final Uint16List page; // every word's Mushaf page
   final List<int> juzWords = List.filled(30, 0); // every juz's words (basmalas aside)
+  final Uint8List hizb; // every word's hizb
+  final List<int> hizbWords = List.filled(60, 0); // every hizb's words (basmalas aside)
   final List<int> pageWords; // every Mushaf page's words (basmalas aside)
   int coverable = 0;
 
@@ -203,11 +212,13 @@ class _Ayahs {
   _Ayahs._(QuranIndex index)
       : id = Int32List(index.length),
         juz = Uint8List(index.length),
+        hizb = Uint8List(index.length),
         page = Uint16List.fromList(index.wordPage),
         pageWords = List.filled(index.pageCount, 0) {
     final q = index.q;
     var sura = -1, ayah = -1, j = 1;
     for (var w = 0; w < index.length; w++) {
+      hizb[w] = index.hizbOf(w).clamp(1, 60);
       if (q.ayah[w] == 0) {
         id[w] = -1;
         juz[w] = j;
@@ -223,6 +234,7 @@ class _Ayahs {
       length[length.length - 1]++;
       juz[w] = j;
       juzWords[j - 1]++;
+      hizbWords[hizb[w] - 1]++;
       pageWords[index.wordPage[w] - 1]++;
       coverable++;
     }

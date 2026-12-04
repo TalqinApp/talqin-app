@@ -70,6 +70,42 @@ void main() {
     expect(scopeOf(index, [const Part(2, 1, 10)], chosen: 'juz:1:1')!.scope, Scope.surah);
   });
 
+  test('hizbs: two to a juz, in both counts; a hizb or hizbs from one to another, and what they were chosen as', () {
+    List<List<int>> json(List<Part> parts) => [for (final p in parts) p.toJson()];
+    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+    final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
+    for (final x in [index, kufan]) {
+      expect(x.hizbFirsts, hasLength(60));
+      expect(x.hizbOf(0), 1);
+      expect(x.hizbOf(x.length - 1), 60);
+      for (var w = 0; w < x.length; w++) {
+        expect(x.juzOf(w), (x.hizbOf(w) + 1) ~/ 2, reason: 'word $w: its hizb in its juz');
+      }
+    }
+    // hizb 2 from al-Baqarah 75 (as the ۞ there), hizb 60 the surahs from al-A'la (87) on
+    expect(json(hizbParts(index, 1, 1)), [
+      [1, 1, 7],
+      [2, 1, 74],
+    ]);
+    expect(json(hizbParts(index, 2, 2)), [
+      [2, 75, 140],
+    ]);
+    expect([for (final p in hizbParts(index, 60, 60, back: true)) p.sura], [for (var s = 114; s >= 87; s--) s]);
+    // the Kufan count numbers the Fatiha's basmala as its first ayah: hizb 1 from it
+    expect(json(hizbParts(kufan, 1, 1)).first, [1, 1, 7]);
+    expect(hizbParts(index, 1, 2).fold(0, (n, p) => n + p.ayahs), juzParts(index, 1, 1).fold(0, (n, p) => n + p.ayahs));
+    for (final (scope, a, b, back) in [
+      (Scope.hizb, 60, 60, false),
+      (Scope.hizb, 60, 60, true),
+      (Scope.hizbs, 1, 4, false), // juzs 1 to 2 too
+      (Scope.hizbs, 59, 57, false),
+    ]) {
+      final parts = scope == Scope.hizb ? hizbParts(index, a, a, back: back) : hizbParts(index, a, b);
+      final got = scopeOf(index, parts, chosen: scopeText(scope, a, b, back: back))!;
+      expect((got.scope, got.a, got.b, got.back), (scope, a, b, back));
+    }
+  });
+
   test('pages: the ayahs that start on them, each surah a part; lessons of so many pages, each in its surah', () {
     final pageOf = pagesOf(index, index.fontPages);
     List<List<int>> json(List<Part> parts) => [for (final p in parts) p.toJson()];

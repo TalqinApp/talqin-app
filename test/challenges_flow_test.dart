@@ -274,6 +274,11 @@ void main() {
       // the where-quiz: never its surah told
       await go(tester, GameSetup(Game.whereIs, Level.easy, 5, const [Span.surah(1), Span.juz(30)]).address);
       expect(find.byType(SurahTitle), findsNothing);
+      // asked by its hizb: the question and the choices say hizb
+      await go(tester, GameSetup(Game.whereIs, Level.medium, 5, const [Span.juz(30)], hizb: true).address);
+      expect(find.text(t.chWhichHizb), findsOneWidget);
+      expect(find.text(t.hizbN(59)).evaluate().length + find.text(t.hizbN(60)).evaluate().length, greaterThan(0));
+      expect(find.text(t.juzN(30)), findsNothing);
       await end(tester);
     }, skip: data == null);
   });

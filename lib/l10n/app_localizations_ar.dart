@@ -128,6 +128,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String hizbN(int hizb) {
+    return 'الحزب $hizb';
+  }
+
+  @override
   String ayahN(int ayah) {
     return 'الآية $ayah';
   }
@@ -767,6 +772,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get statsByJuz => 'الأجزاء';
+
+  @override
+  String get statsByHizb => 'الأحزاب';
+
+  @override
+  String get statsHizbHelp => 'يتدرّج لون الحزب بحسب مقدار تلاوتك منه';
+
+  @override
+  String statsHizbN(int hizb, String percent) {
+    return 'الحزب $hizb: $percent%';
+  }
+
+  @override
   String get statsJuzHelp => 'يتدرّج لون الجزء بحسب مقدار تلاوتك منه';
 
   @override
@@ -895,6 +914,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wirdCustomMinutes => 'كم دقيقة كل يوم؟';
+
+  @override
+  String wirdHizbs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حزب',
+      many: '$count حزبًا',
+      few: '$count أحزاب',
+      two: 'حزبان',
+      one: 'حزب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdJuzs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جزء',
+      many: '$count جزءًا',
+      few: '$count أجزاء',
+      two: 'جزءان',
+      one: 'جزء واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wirdOfHizbs(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal حزب',
+      many: '$goal حزبًا',
+      few: '$goal أحزاب',
+      two: 'حزبين',
+      one: 'حزب واحد',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String wirdOfJuzs(String done, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal جزء',
+      many: '$goal جزءًا',
+      few: '$goal أجزاء',
+      two: 'جزأين',
+      one: 'جزء واحد',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String get wirdCustomHizbs => 'كم حزبًا كل يوم؟';
+
+  @override
+  String get wirdCustomJuzs => 'كم جزءًا كل يوم؟';
 
   @override
   String get wirdCustomPages => 'كم صفحة كل يوم؟';
@@ -1297,6 +1378,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planJuzBackHelp => 'السور الأخيرة أولًا، وكل سورة من أولها';
+
+  @override
+  String get planScopeHizb => 'حزب';
+
+  @override
+  String get planScopeHizbs => 'عدة أحزاب';
+
+  @override
+  String get planHizb => 'الحزب';
+
+  @override
+  String get planFromHizb => 'من الحزب';
+
+  @override
+  String get planToHizb => 'إلى الحزب';
+
+  @override
+  String get planHizbBack => 'ابدأ من آخر الحزب';
+
+  @override
+  String planHizbRange(int from, int to) {
+    return 'من الحزب $from إلى الحزب $to';
+  }
 
   @override
   String planSurahRange(String from, String to) {
@@ -3131,7 +3235,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chWhereIs => 'أين هذه الآية؟';
 
   @override
-  String get chWhereIsHelp => 'اختر سورتها أو جزءها أو صفحتها، بلا صوت';
+  String get chWhereIsHelp =>
+      'اختر سورتها أو جزءها أو حزبها أو صفحتها، بلا صوت';
 
   @override
   String get chGames => 'التحدّيات';
@@ -3147,7 +3252,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chRangeHelp =>
-      'اختر السور أو الأجزاء التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.';
+      'اختر السور أو الأجزاء أو الأحزاب التي تحفظها (يمكنك اختيار أكثر من واحدة)، أو اكتب صفحات أو آيات، ثم احفظ.';
 
   @override
   String get chRangeNone => 'لم تحدّد ما تحفظه بعد';
@@ -3188,6 +3293,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chJuz => 'جزء';
+
+  @override
+  String get chHizb => 'حزب';
 
   @override
   String get chPagesKind => 'صفحات';
@@ -3272,6 +3380,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chLevelJuz => 'الجزء';
+
+  @override
+  String get chLevelHizb => 'الحزب';
 
   @override
   String get chLevelPage => 'الصفحة';
@@ -3367,6 +3478,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chBadgeHardPageHelp => 'صفحة كاملة على «صعب» دون أي مساعدة';
+
+  @override
+  String get chBadgeHardHizb => 'حافظ الحزب';
+
+  @override
+  String get chBadgeHardHizbHelp => 'حزب كامل على «صعب» بنتيجة ٩٠ فأكثر';
 
   @override
   String get chBadgeHardJuz => 'حافظ الجزء';
@@ -3547,6 +3664,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chWhichSurah => 'في أي سورة هذه الآية؟';
+
+  @override
+  String get chWhichHizb => 'في أي حزب هذه الآية؟';
 
   @override
   String get chWhichJuz => 'في أي جزء هذه الآية؟';

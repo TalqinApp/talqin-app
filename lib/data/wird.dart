@@ -1,6 +1,6 @@
-// The reader's daily wird: a goal for each day (minutes of reciting, pages or ayahs; a few to choose from, or their
-// own number), its progress from what they recited (stats.dart) or a day they marked done themselves (read without
-// the app listening), and a reminder at the time they chose on each day the wird is not done by then
+// The reader's daily wird: a goal for each day (minutes of reciting, pages, ayahs, hizbs or juz; a few to choose
+// from, or their own number), its progress from what they recited (stats.dart) or a day they marked done themselves
+// (read without the app listening), and a reminder at the time they chose on each day the wird is not done by then
 // (reminders.dart). For a signed-in reader: kept on the phone for their account. Reminders are planned for the next
 // 14 days, again whenever something changes (a recitation ends, the app opens): so today's goes once the wird is done,
 // and they stop after two weeks without opening the app.
@@ -17,7 +17,7 @@ import 'reminders.dart';
 import 'settings.dart';
 import 'stats.dart';
 
-enum WirdKind { minutes, pages, ayahs }
+enum WirdKind { minutes, pages, ayahs, hizbs, juzs } // kept by name
 
 class WirdGoal {
   final WirdKind kind;
@@ -29,24 +29,44 @@ class WirdGoal {
     WirdKind.minutes: [5, 10, 15, 20, 30, 60],
     WirdKind.pages: [1, 2, 4, 5, 10, 20],
     WirdKind.ayahs: [5, 10, 20, 50, 100, 200],
+    WirdKind.hizbs: [1, 2, 3, 4, 5, 10],
+    WirdKind.juzs: [1, 2, 3, 5, 10, 15],
   };
-  static const firstChoice = {WirdKind.minutes: 10, WirdKind.pages: 2, WirdKind.ayahs: 10};
+  static const firstChoice = {
+    WirdKind.minutes: 10,
+    WirdKind.pages: 2,
+    WirdKind.ayahs: 10,
+    WirdKind.hizbs: 1,
+    WirdKind.juzs: 1,
+  };
 
-  /// The most a day's own goal can be: 10 hours, the whole Mushaf's [pages] or [ayahs].
+  /// The most a day's own goal can be: 10 hours, the whole Mushaf's [pages] or [ayahs], 60 hizbs, 30 juz.
   static int most(WirdKind kind, {required int pages, required int ayahs}) => switch (kind) {
         WirdKind.minutes => 600,
         WirdKind.pages => pages,
         WirdKind.ayahs => ayahs,
+        WirdKind.hizbs => 60,
+        WirdKind.juzs => 30,
       };
 
-  /// How much of it the day [d] holds: minutes, pages or ayahs.
+  /// How many days a khatma takes at this goal (pages: of [pages]); null: not told (minutes, ayahs).
+  int? khatmaDays(int pages) => switch (kind) {
+        WirdKind.pages => (pages / amount).ceil(),
+        WirdKind.hizbs => (60 / amount).ceil(),
+        WirdKind.juzs => (30 / amount).ceil(),
+        _ => null,
+      };
+
+  /// How much of it the day [d] holds: minutes, pages, ayahs, hizbs or juz (as pages: each one's share of its words).
   double done(DayTotal d) => switch (kind) {
         WirdKind.minutes => d.seconds / 60,
         WirdKind.pages => d.pages,
         WirdKind.ayahs => d.ayahs.toDouble(),
+        WirdKind.hizbs => d.hizbs,
+        WirdKind.juzs => d.juzs,
       };
 
-  /// The day's wird is done (pages: within a hundredth, the shares of a page's words added up).
+  /// The day's wird is done (pages, hizbs, juz: within a hundredth, the shares of their words added up).
   bool met(DayTotal d) => done(d) >= amount - 0.01;
 
   /// The day's share of it, up to 1.
@@ -156,7 +176,8 @@ class Wird extends ChangeNotifier {
 
   void _take(Map<String, dynamic>? j) {
     final kind = j?['kind'] as String?;
-    _goal = kind == null ? null : WirdGoal(WirdKind.values.byName(kind), j!['amount'] as int);
+    final k = kind == null ? null : WirdKind.values.asNameMap()[kind]; // a kind this version does not know: none
+    _goal = k == null ? null : WirdGoal(k, j!['amount'] as int);
     _remindAt = _goal == null ? null : j!['remind'] as int?;
     _updated = j?['updated'] as int? ?? 0;
     _marked
@@ -236,17 +257,19 @@ class Wird extends ChangeNotifier {
   }
 }
 
-/// A goal as the reader reads it: 10 minutes, 2 pages, 20 ayahs.
+/// A goal as the reader reads it: 10 minutes, 2 pages, 20 ayahs, a hizb, 2 juz.
 String goalText(AppLocalizations t, WirdGoal g) => switch (g.kind) {
       WirdKind.minutes => t.wirdMinutes(g.amount),
       WirdKind.pages => t.wirdPages(g.amount),
       WirdKind.ayahs => t.ayahCount(g.amount),
+      WirdKind.hizbs => t.wirdHizbs(g.amount),
+      WirdKind.juzs => t.wirdJuzs(g.amount),
     };
 
 /// How much of the goal a day holds, as a number (never more than was recited): 6, 1.5.
 String doneNumber(WirdGoal g, DayTotal d) {
   final v = g.done(d);
-  if (g.kind != WirdKind.pages) return '${v.floor()}';
+  if (g.kind == WirdKind.minutes || g.kind == WirdKind.ayahs) return '${v.floor()}';
   final r = (v * 10).floor() / 10;
   return r == r.roundToDouble() ? '${r.round()}' : r.toStringAsFixed(1);
 }
@@ -258,5 +281,7 @@ String progressText(AppLocalizations t, WirdGoal g, DayTotal d) {
     WirdKind.minutes => t.wirdOfMinutes(done, g.amount),
     WirdKind.pages => t.wirdOfPages(done, g.amount),
     WirdKind.ayahs => t.wirdOfAyahs(done, g.amount),
+    WirdKind.hizbs => t.wirdOfHizbs(done, g.amount),
+    WirdKind.juzs => t.wirdOfJuzs(done, g.amount),
   };
 }

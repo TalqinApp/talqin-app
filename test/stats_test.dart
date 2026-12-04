@@ -90,7 +90,7 @@ void main() {
     expect(s.day('2026-11-06').seconds, 30);
   });
 
-  test('how much of the Quran was recited, and of each juz', () {
+  test('how much of the Quran was recited, and of each juz and hizb', () {
     final fatiha = (first(1, 1), last(1, 7));
     final s = stats([on('2026-11-01', [fatiha]), on('2026-11-06', [fatiha])]);
     final words = [for (var w = fatiha.$1; w <= fatiha.$2; w++) if (q.ayah[w] > 0) w].length;
@@ -99,6 +99,13 @@ void main() {
     final juz1 = [for (var w = 0; w < index.length; w++) if (q.ayah[w] > 0 && index.juzOf(w) == 1) w].length;
     expect(s.juz[0], words / juz1);
     expect(s.juz.sublist(1).every((x) => x == 0), isTrue);
+    final hizb1 = [for (var w = 0; w < index.length; w++) if (q.ayah[w] > 0 && index.hizbOf(w) == 1) w].length;
+    expect(hizb1, lessThan(juz1));
+    expect(s.hizb[0], words / hizb1);
+    expect(s.hizb.sublist(1).every((x) => x == 0), isTrue);
+    // the day's hizbs and juz: each one's share of its words, added up
+    expect(s.day('2026-11-06').hizbs, closeTo(words / hizb1, 1e-9));
+    expect(s.day('2026-11-06').juzs, closeTo(words / juz1, 1e-9));
   });
 
   test('a page recited whole is one page, half of it about a half', () {
@@ -140,7 +147,7 @@ void main() {
 
   // everything the statistics say, to compare two ways of adding them up
   List<Object> all(Stats s, List<Session> sessions) => [
-        s.streak, s.best, s.seconds, s.ayahs, s.words, s.pages, s.activeDays, s.covered, s.coverable, s.juz,
+        s.streak, s.best, s.seconds, s.ayahs, s.words, s.pages, s.activeDays, s.covered, s.coverable, s.juz, s.hizb,
         s.todayCounts,
         for (final d in {for (final x in sessions) x.day})
           [s.day(d).seconds, s.day(d).words, s.day(d).ayahs, s.day(d).pages],

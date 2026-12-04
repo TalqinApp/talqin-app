@@ -33,9 +33,9 @@ bool usesVoice(Game g) => g != Game.whereIs && g != Game.finishAyah;
 // ---------------------------------------------------------------------------------------------------------------------
 // What the reader memorized
 
-enum SpanKind { surah, juz, pages, ayahs }
+enum SpanKind { surah, juz, pages, ayahs, hizb } // kept by index: new ones at the end
 
-/// A stretch of the Quran: a surah ([a]), a juz ([a]), pages [a]..[b] (of the Mushaf being read), or from ayah
+/// A stretch of the Quran: a surah ([a]), a juz ([a]), a hizb ([a]), pages [a]..[b] (of the Mushaf being read), or from ayah
 /// [a]:[b] to ayah [c]:[d], always as the text counts them (kept so: a Mushaf counting otherwise, the Shathili one's
 /// Kufan count, shows and takes them its way: [shownIn], [typedIn]).
 class Span {
@@ -44,6 +44,7 @@ class Span {
   const Span(this.kind, this.a, [this.b = 0, this.c = 0, this.d = 0]);
   const Span.surah(int sura) : this(SpanKind.surah, sura);
   const Span.juz(int juz) : this(SpanKind.juz, juz);
+  const Span.hizb(int hizb) : this(SpanKind.hizb, hizb);
   const Span.pages(int from, int to) : this(SpanKind.pages, from, to);
   const Span.ayahs(int s1, int a1, int s2, int a2) : this(SpanKind.ayahs, s1, a1, s2, a2);
 
@@ -78,6 +79,10 @@ class Span {
         if (a < 1 || a > 30) return null;
         final r = juzWords(index, a);
         return r;
+      case SpanKind.hizb:
+        final f = index.hizbFirsts;
+        if (a < 1 || a > f.length) return null;
+        return (f[a - 1], a < f.length ? f[a] - 1 : index.length - 1);
       case SpanKind.pages:
         final p = index.pages, from = min(a, b), to = max(a, b);
         if (from < 1 || to > p.pageCount) return null;
@@ -409,8 +414,9 @@ bool _sameWords(QuranIndex index, (int, int) a, (int, int) b) {
 }
 
 /// Ayahs to place by tapping ([n], drawn with [seed] from [ranges], each at least four words long): their surah
-/// (easy), juz (medium) or page (hard), among four choices.
-List<WhereQuestion> whereQuestions(QuranIndex index, List<(int, int)> ranges, Level level, int n, int seed) {
+/// (easy), juz (medium; its hizb with [hizb]) or page (hard), among four choices.
+List<WhereQuestion> whereQuestions(QuranIndex index, List<(int, int)> ranges, Level level, int n, int seed,
+    {bool hizb = false}) {
   final rnd = Random(seed);
   final ayahs = [for (final a in ayahsIn(index, ranges)) if (ayahEnd(index, a) - a + 1 >= 4) a]..shuffle(rnd);
   final surahsIn = {for (final (w0, w1) in ranges) for (var s = index.q.sura[w0]; s <= index.q.sura[w1]; s++) s};
@@ -423,8 +429,8 @@ List<WhereQuestion> whereQuestions(QuranIndex index, List<(int, int)> ranges, Le
         answer = index.q.sura[a];
         (lo, hi) = (1, index.surahCount);
       case Level.medium:
-        answer = index.juzOf(a);
-        (lo, hi) = (1, 30);
+        answer = hizb ? index.hizbOf(a) : index.juzOf(a);
+        (lo, hi) = (1, hizb ? 60 : 30);
       case Level.hard:
         answer = index.pageOf(a);
         (lo, hi) = (1, index.pageCount);
@@ -755,7 +761,7 @@ class WeakSpot {
 int challengePoints(int score) => 5 + 2 * starsOf(score);
 
 /// The badges of the challenges (their names: the screens'), in the order shown.
-const challengeBadges = ['first', 'allGames', 'right100', 'similar25', 'hardPage', 'hardJuz'];
+const challengeBadges = ['first', 'allGames', 'right100', 'similar25', 'hardPage', 'hardHizb', 'hardJuz'];
 
 /// ...and those no longer given (today's challenge and its streak, removed in 1.4): shown to whoever earned them.
 const retiredChallengeBadges = ['daily7', 'daily30'];
@@ -897,7 +903,7 @@ class Challenges extends ChangeNotifier {
 
   /// A game finished with [score] (out of 100): its record; [weak] ayahs that needed help (by sura and ayah), [fixed]
   /// those recited unaided; [answers] a round's; [hardWords] the words of a passage recited on hard (null: not
-  /// hard), [juz] when that passage was a whole juz. Returns the badges earned by it.
+  /// hard), [juz] or [hizb] when that passage was a whole juz or hizb. Returns the badges earned by it.
   List<String> played(Game game, int score,
       {List<(int, int)> weak = const [],
       List<(int, int)> fixed = const [],
@@ -905,6 +911,7 @@ class Challenges extends ChangeNotifier {
       int similarRight = 0,
       int? hardWords,
       bool juz = false,
+      bool hizb = false,
       DateTime? now}) {
     final t = now ?? DateTime.now();
     final ms = t.millisecondsSinceEpoch;
@@ -937,6 +944,7 @@ class Challenges extends ChangeNotifier {
     award('right100', _right >= 100);
     award('similar25', _similarRight >= 25);
     award('hardPage', hardWords != null && hardWords >= 100 && score >= 100);
+    award('hardHizb', hardWords != null && (hizb || juz) && score >= 90); // a juz is two hizbs
     award('hardJuz', hardWords != null && juz && score >= 90);
     _save();
     return earned;

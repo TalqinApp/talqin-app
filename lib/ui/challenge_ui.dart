@@ -46,11 +46,20 @@ String spanText(BuildContext context, Span s) {
   return switch (s.kind) {
     SpanKind.surah => t.surahName(context.surahName(s.a)),
     SpanKind.juz => t.juzN(s.a),
+    SpanKind.hizb => t.hizbN(s.a),
     SpanKind.pages => s.a == s.b ? t.pageN(s.a) : t.chPages(min(s.a, s.b), max(s.a, s.b)),
     SpanKind.ayahs => s.a == s.c
         ? (s.b == s.d ? '${context.surahName(s.a)} ${s.b}' : t.chAyahsIn(context.surahName(s.a), s.b, s.d))
         : t.chAyahsSpan(context.surahName(s.a), s.b, context.surahName(s.c), s.d),
   };
+}
+
+/// Hizb [h] to choose: its number and where it starts (its surah, and its ayah when not the first), as [index] counts.
+String hizbChoice(BuildContext context, QuranIndex index, int h) {
+  final w = index.hizbFirsts[h - 1], q = index.q;
+  final s = q.sura[w], a = q.ayah[w];
+  final at = a <= 1 ? context.surahName(s) : '${context.surahName(s)} $a';
+  return '${AppLocalizations.of(context).hizbN(h)} · $at';
 }
 
 /// What the reader memorized, in a line: its first spans, and how many more.
@@ -83,6 +92,7 @@ class _SpanPickerState extends State<SpanPicker> {
   late SpanKind _kind = widget.initial?.kind ?? SpanKind.surah;
   late int _sura = widget.initial?.kind == SpanKind.surah ? widget.initial!.a : 1;
   late int _juz = widget.initial?.kind == SpanKind.juz ? widget.initial!.a : 30;
+  late int _hizb = widget.initial?.kind == SpanKind.hizb ? widget.initial!.a : 60;
   late final _p1 = TextEditingController(text: widget.initial?.kind == SpanKind.pages ? '${widget.initial!.a}' : '');
   late final _p2 = TextEditingController(text: widget.initial?.kind == SpanKind.pages ? '${widget.initial!.b}' : '');
   late int _s1 = widget.initial?.kind == SpanKind.ayahs ? widget.initial!.a : 1;
@@ -109,6 +119,7 @@ class _SpanPickerState extends State<SpanPicker> {
     return switch (_kind) {
       SpanKind.surah => Span.surah(_sura),
       SpanKind.juz => Span.juz(_juz),
+      SpanKind.hizb => Span.hizb(_hizb),
       SpanKind.pages => n(_p1) == null ? null : Span.pages(n(_p1)!, n(_p2) ?? n(_p1)!),
       SpanKind.ayahs => n(_a1) == null
           ? null
@@ -150,11 +161,18 @@ class _SpanPickerState extends State<SpanPicker> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SegmentedButton<SpanKind>(
         showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
         segments: [
-          ButtonSegment(value: SpanKind.surah, label: Text(t.chSurah)),
-          ButtonSegment(value: SpanKind.juz, label: Text(t.chJuz)),
-          ButtonSegment(value: SpanKind.pages, label: Text(t.chPagesKind)),
-          ButtonSegment(value: SpanKind.ayahs, label: Text(t.chAyahsKind)),
+          // each on one line: a narrow phone makes the word a little smaller, never cuts it in two
+          for (final (k, label) in [
+            (SpanKind.surah, t.chSurah),
+            (SpanKind.juz, t.chJuz),
+            (SpanKind.hizb, t.chHizb),
+            (SpanKind.pages, t.chPagesKind),
+            (SpanKind.ayahs, t.chAyahsKind),
+          ])
+            ButtonSegment(
+                value: k, label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
         ],
         selected: {_kind},
         onSelectionChanged: (v) {
@@ -173,6 +191,20 @@ class _SpanPickerState extends State<SpanPicker> {
             onChanged: (v) {
               if (v == null) return;
               setState(() => _juz = v);
+              _tell();
+            },
+          ),
+        SpanKind.hizb => DropdownButtonFormField<int>(
+            initialValue: _hizb,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: t.chHizb),
+            items: [
+              for (var h = 1; h <= index.hizbFirsts.length; h++)
+                DropdownMenuItem(value: h, child: Text(hizbChoice(context, index, h), overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) {
+              if (v == null) return;
+              setState(() => _hizb = v);
               _tell();
             },
           ),
@@ -245,6 +277,22 @@ class _RangeSheetState extends State<_RangeSheet> {
   }
 
   void _toggle(Span x) => setState(() => _spans.contains(x) ? _spans.remove(x) : _spans.add(x));
+
+  /// Juz or hizbs to tick: their numbers, 1 to [n].
+  Widget _numbers(int n, Span Function(int) span, String Function(int) name) =>
+      Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+        for (var j = 1; j <= n; j++)
+          SizedBox(
+            width: 52,
+            child: FilterChip(
+              showCheckmark: false,
+              label: SizedBox(width: double.infinity, child: Text('$j', textAlign: TextAlign.center)),
+              selected: _spans.contains(span(j)),
+              onSelected: (_) => _toggle(span(j)),
+              tooltip: name(j),
+            ),
+          ),
+      ]);
 
   void _save() {
     final (pages, ayahs) = _typed;
@@ -343,6 +391,7 @@ class _RangeSheetState extends State<_RangeSheet> {
               for (final (k, label) in [
                 (SpanKind.surah, withCount(t.chSurah, SpanKind.surah)),
                 (SpanKind.juz, withCount(t.chJuz, SpanKind.juz)),
+                (SpanKind.hizb, withCount(t.chHizb, SpanKind.hizb)),
                 (SpanKind.pages, withCount(t.chPagesKind, SpanKind.pages)),
                 (SpanKind.ayahs, withCount(t.chAyahsKind, SpanKind.ayahs)),
               ])
@@ -390,21 +439,10 @@ class _RangeSheetState extends State<_RangeSheet> {
                         ),
                 ),
               ],
-            // the juz: thirty to tick
-            SpanKind.juz => [
-                Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-                  for (var j = 1; j <= 30; j++)
-                    SizedBox(
-                      width: 52,
-                      child: FilterChip(
-                        showCheckmark: false,
-                        label: SizedBox(width: double.infinity, child: Text('$j', textAlign: TextAlign.center)),
-                        selected: _spans.contains(Span.juz(j)),
-                        onSelected: (_) => _toggle(Span.juz(j)),
-                        tooltip: t.juzN(j),
-                      ),
-                    ),
-                ]),
+            // the juz: thirty to tick; the hizbs: sixty
+            SpanKind.juz => [_numbers(30, Span.juz, t.juzN)],
+            SpanKind.hizb => [
+                SizedBox(height: listHeight, child: SingleChildScrollView(child: _numbers(60, Span.hizb, t.hizbN))),
               ],
             // pages and ayahs: typed (added as the sheet is saved)
             SpanKind.pages => [
@@ -466,7 +504,8 @@ class GameSetup {
   final int count;
   final List<Span> spans; // the stretch(es) played in
   final int? seed; // the questions drawn the same way each time (the tests); else a new draw
-  const GameSetup(this.game, this.level, this.count, this.spans, {this.seed});
+  final bool hizb; // «أين هذه الآية؟» on the medium level: its hizb, not its juz
+  const GameSetup(this.game, this.level, this.count, this.spans, {this.seed, this.hizb = false});
 
   /// The play page's address (app.dart).
   String get address => Uri(path: '/challenges/play', queryParameters: {
@@ -475,6 +514,7 @@ class GameSetup {
         'n': '$count',
         'r': [for (final s in spans) s.toJson().join('.')].join(','),
         if (seed != null) 's': '$seed',
+        if (hizb) 'h': '1',
       }).toString();
 
   static GameSetup? parse(Map<String, String> p) {
@@ -486,7 +526,7 @@ class GameSetup {
         if (part.isNotEmpty) ?Span.fromJson([for (final x in part.split('.')) int.tryParse(x)].nonNulls.toList()),
     ];
     return GameSetup(g, Level.values[l.clamp(0, 2)], (int.tryParse(p['n'] ?? '') ?? 5).clamp(1, 30), spans,
-        seed: int.tryParse(p['s'] ?? ''));
+        seed: int.tryParse(p['s'] ?? ''), hizb: p['h'] == '1');
   }
 }
 
@@ -506,6 +546,7 @@ class _SetupSheet extends StatefulWidget {
 class _SetupSheetState extends State<_SetupSheet> {
   late final Services s = context.talqin;
   Level _level = Level.medium;
+  bool _hizb = false; // «أين هذه الآية؟»: its hizb (a level between the juz and the page)
   int _count = 5;
   bool _custom = false; // a number of their own (else 5, 10 or 20)
   final _typed = TextEditingController();
@@ -608,12 +649,35 @@ class _SetupSheetState extends State<_SetupSheet> {
             const SizedBox(height: 18),
             Text(t.chLevel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(height: 8),
-            SegmentedButton<Level>(
-              showSelectedIcon: false,
-              segments: [for (final l in Level.values) ButtonSegment(value: l, label: Text(levels[l.index]))],
-              selected: {_level},
-              onSelectionChanged: (v) => setState(() => _level = v.first),
-            ),
+            if (g == Game.whereIs)
+              // its surah, juz, hizb or page: the hizb is the medium level, asked by its hizb
+              SegmentedButton<(Level, bool)>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
+                segments: [
+                  for (final (v, label) in [
+                    ((Level.easy, false), t.chLevelSurah),
+                    ((Level.medium, false), t.chLevelJuz),
+                    ((Level.medium, true), t.chLevelHizb),
+                    ((Level.hard, false), t.chLevelPage),
+                  ])
+                    ButtonSegment(
+                        value: v,
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
+                ],
+                selected: {(_level, _hizb && _level == Level.medium)},
+                onSelectionChanged: (v) => setState(() {
+                  _level = v.first.$1;
+                  _hizb = v.first.$2;
+                }),
+              )
+            else
+              SegmentedButton<Level>(
+                showSelectedIcon: false,
+                segments: [for (final l in Level.values) ButtonSegment(value: l, label: Text(levels[l.index]))],
+                selected: {_level},
+                onSelectionChanged: (v) => setState(() => _level = v.first),
+              ),
             if (levelHelp != null) ...[
               const SizedBox(height: 6),
               Text(levelHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
@@ -685,7 +749,8 @@ class _SetupSheetState extends State<_SetupSheet> {
               onPressed: !ok
                   ? null
                   : () {
-                      final setup = GameSetup(g, _level, min(_count, most ?? _count), spans);
+                      final setup = GameSetup(g, _level, min(_count, most ?? _count), spans,
+                          hizb: g == Game.whereIs && _level == Level.medium && _hizb);
                       final go = GoRouter.of(context);
                       Navigator.pop(context);
                       go.push(setup.address);

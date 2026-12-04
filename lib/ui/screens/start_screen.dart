@@ -8,6 +8,7 @@ import '../../data/settings.dart';
 import '../../data/surah_names.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../mushaf/mushaf_page.dart' show juzHizb;
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -120,7 +121,7 @@ class _StartScreenState extends State<StartScreen> {
   }
 }
 
-/// A page by its number: the surahs on it and its juz.
+/// A page by its number: the surahs on it and its juz and hizb.
 class _PageRow extends StatelessWidget {
   final int page;
   final VoidCallback onTap;
@@ -148,7 +149,7 @@ class _PageRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.goToPage(page), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text)),
             const SizedBox(height: 2),
-            Text('${suras.map(context.surahName).join(' · ')} · ${t.juzN(index.juzOf(first))}',
+            Text('${suras.map(context.surahName).join(' · ')} · ${juzHizb(t, index, first)}',
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.soft)),
           ]),
         ),

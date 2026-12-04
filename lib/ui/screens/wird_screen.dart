@@ -203,7 +203,7 @@ class _Today extends StatelessWidget {
   }
 }
 
-/// The goal: minutes, pages or ayahs, and how many each day.
+/// The goal: minutes, pages, ayahs, hizbs or juz, and how many each day.
 class _Goal extends StatefulWidget {
   const _Goal();
 
@@ -239,14 +239,23 @@ class _GoalState extends State<_Goal> {
     final s = context.talqin;
     final goal = s.wird.goal;
     final pages = s.library.index?.pageCount ?? 604;
+    final khatma = goal != null && goal.kind == _kind ? goal.khatmaDays(pages) : null;
     return SoftCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SegmentedButton<WirdKind>(
           showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
           segments: [
-            ButtonSegment(value: WirdKind.minutes, label: Text(t.statsTime)),
-            ButtonSegment(value: WirdKind.pages, label: Text(t.statsPages)),
-            ButtonSegment(value: WirdKind.ayahs, label: Text(t.statsAyahs)),
+            // each on one line: a narrow phone makes the word a little smaller, never cuts it in two
+            for (final (k, label) in [
+              (WirdKind.minutes, t.statsTime),
+              (WirdKind.pages, t.statsPages),
+              (WirdKind.ayahs, t.statsAyahs),
+              (WirdKind.hizbs, t.statsByHizb),
+              (WirdKind.juzs, t.statsByJuz),
+            ])
+              ButtonSegment(
+                  value: k, label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
           ],
           selected: {_kind},
           onSelectionChanged: (v) => setState(() => _kind = v.first),
@@ -287,13 +296,14 @@ class _GoalState extends State<_Goal> {
               onPressed: () => _own(null),
             ),
         ]),
-        if (goal != null && goal.kind == WirdKind.pages && _kind == WirdKind.pages) ...[
+        // pages, hizbs or juz: how often that makes a khatma
+        if (khatma case final days?) ...[
           const SizedBox(height: 12),
           Row(children: [
             Icon(Icons.auto_stories_outlined, size: 17, color: c.primary),
             const SizedBox(width: 6),
             Expanded(
-              child: Text(t.wirdKhatma((pages / goal.amount).ceil()), style: TextStyle(fontSize: 13, color: c.soft)),
+              child: Text(t.wirdKhatma(days), style: TextStyle(fontSize: 13, color: c.soft)),
             ),
           ]),
         ],
@@ -499,7 +509,7 @@ class WirdCard extends StatelessWidget {
   }
 }
 
-/// The reader's own goal: how many minutes, pages or ayahs a day, from 1 to [most].
+/// The reader's own goal: how many minutes, pages, ayahs, hizbs or juz a day, from 1 to [most].
 class _OwnGoal extends StatefulWidget {
   final WirdKind kind;
   final int most;
@@ -548,6 +558,8 @@ class _OwnGoalState extends State<_OwnGoal> {
             WirdKind.minutes => t.wirdCustomMinutes,
             WirdKind.pages => t.wirdCustomPages,
             WirdKind.ayahs => t.wirdCustomAyahs,
+            WirdKind.hizbs => t.wirdCustomHizbs,
+            WirdKind.juzs => t.wirdCustomJuzs,
           },
           helperText: t.wirdCustomRange(widget.most),
           errorText: typed && _n == null ? t.wirdCustomRange(widget.most) : null,

@@ -10,6 +10,7 @@ import '../data/bookmarks.dart';
 import '../data/library.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
+import 'mushaf/mushaf_page.dart' show juzHizb;
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
@@ -20,14 +21,14 @@ Future<void> showBookmarks(BuildContext context,
         {required QuranIndex index, int? page, required void Function(int word, bool ayah) onOpen}) =>
     showSheet<void>(context, builder: (_) => _BookmarksSheet(index: index, page: page, onOpen: onOpen));
 
-/// A bookmark's place: its surah and ayah (an ayah's), its page, and its juz.
+/// A bookmark's place: its surah and ayah (an ayah's), its page, and its juz and hizb.
 (String, String, String) _place(BuildContext context, QuranIndex index, Bookmark m) {
   final t = AppLocalizations.of(context);
   final q = index.q;
   final w = m.word.clamp(0, q.sura.length - 1);
   final sura = t.surahName(context.surahName(q.sura[w]));
   final where = m.page ? sura : '$sura · ${q.ayah[w] == 0 ? t.basmala : t.ayahN(q.ayah[w])}';
-  return (where, t.pageN(index.pageOf(w)), t.juzN(index.pageJuz(q.sura[w], q.ayah[w]).$2));
+  return (where, t.pageN(index.pageOf(w)), juzHizb(t, index, w));
 }
 
 class _BookmarksSheet extends StatefulWidget {

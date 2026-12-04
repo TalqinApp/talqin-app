@@ -52,6 +52,12 @@ void main() {
     expect(ayahs.share(day(ayahs: 40)), 1);
     expect(doneNumber(pages, day(pages: 1.96)), '1.9'); // never more than was recited
     expect(doneNumber(minutes, day(seconds: 359)), '5');
+    // by hizbs or juz: their shares of the words recited, as pages; how often that makes a khatma
+    const hizb = WirdGoal(WirdKind.hizbs, 1), juz = WirdGoal(WirdKind.juzs, 2);
+    expect(hizb.met(DayTotal('2026-11-06')..hizbs = 0.996), isTrue);
+    expect(juz.share(DayTotal('2026-11-06')..juzs = 1), 0.5);
+    expect(doneNumber(hizb, DayTotal('2026-11-06')..hizbs = 0.47), '0.4');
+    expect((hizb.khatmaDays(604), juz.khatmaDays(604), pages.khatmaDays(604), minutes.khatmaDays(604)), (60, 15, 302, null));
   });
 
   test('reminders: each day at the time, not today when its wird is done or the time has passed', () {

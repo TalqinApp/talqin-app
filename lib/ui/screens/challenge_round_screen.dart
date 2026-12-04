@@ -634,7 +634,8 @@ class _WhereScreenState extends State<WhereScreen> {
       if (index == null || !challengesOpen(s)) return setState(() {});
       final ranges = MemoRange(widget.setup.spans).words(index);
       final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
-      setState(() => _qs = whereQuestions(index, ranges, widget.setup.level, widget.setup.count, seed));
+      setState(() => _qs = whereQuestions(index, ranges, widget.setup.level, widget.setup.count, seed,
+          hizb: widget.setup.hizb));
     });
   }
 
@@ -678,7 +679,7 @@ class _WhereScreenState extends State<WhereScreen> {
     final look = gameLook(t, Game.whereIs);
     String label(WhereQuestion q, int v) => switch (q.level) {
           Level.easy => t.surahName(context.surahName(v)),
-          Level.medium => t.juzN(v),
+          Level.medium => widget.setup.hizb ? t.hizbN(v) : t.juzN(v),
           Level.hard => t.pageN(v),
         };
     return Backdrop(
@@ -697,7 +698,7 @@ class _WhereScreenState extends State<WhereScreen> {
                           _Dots(answers: _answers, count: qs.length, at: _i),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                            child: Text(switch (q.level) { Level.easy => t.chWhichSurah, Level.medium => t.chWhichJuz, Level.hard => t.chWhichPage },
+                            child: Text(switch (q.level) { Level.easy => t.chWhichSurah, Level.medium => widget.setup.hizb ? t.chWhichHizb : t.chWhichJuz, Level.hard => t.chWhichPage },
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text)),
                           ),

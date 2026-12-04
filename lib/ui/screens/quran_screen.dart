@@ -926,7 +926,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     return first != null && index.pageOf(first) == index.pageOf(w) ? first : null;
   }
 
-  /// The page on the screen: its surah (or every surah on it) and its page and juz.
+  /// The page on the screen: its surah (or every surah on it) and its page, juz and hizb.
   (String, String) _pageTitle(AppLocalizations t) {
     final page = _shownPage;
     if (page == null) return (t.startAuto, '');
@@ -937,7 +937,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     }
     final names = [for (final sura in suras) context.surahName(sura)];
     final title = suras.length == 1 ? t.surahName(names.first) : names.join(' · ');
-    return (title, '${t.pageN(page)} · ${t.juzN(index.pageJuz(q.sura[first], q.ayah[first]).$2)}');
+    return (title, pageEndLabel(t, index, page, first));
   }
 
   Widget _pagesView(BuildContext context) {

@@ -554,9 +554,13 @@ class _MushafPageState extends State<MushafPage> {
   }
 }
 
-/// "Page n · Juz m" for [page], whose first word is [first].
+/// "Page n · Juz m · Hizb k" for [page], whose first word is [first].
 String pageEndLabel(AppLocalizations t, QuranIndex index, int page, int first) =>
-    '${t.pageN(page)} · ${t.juzN(index.pageJuz(index.q.sura[first], index.q.ayah[first]).$2)}';
+    '${t.pageN(page)} · ${juzHizb(t, index, first)}';
+
+/// "Juz m · Hizb k": those word [w] is in.
+String juzHizb(AppLocalizations t, QuranIndex index, int w) =>
+    '${t.juzN(index.juzOf(w))} · ${t.hizbN(index.hizbOf(w))}';
 
 /// A page's end: its number and juz between two lines, the next page under it. On a page image's [paper] (its text
 /// alone, without the frame that had them): the light theme's colours, in the dark theme too.

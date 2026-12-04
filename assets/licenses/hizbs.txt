@@ -1,0 +1,10 @@
+The hizb divisions (where each of the 60 hizbs starts): from the Nur al-Hifz data, "Verse data and eighth
+boundaries from the ma-mushaf-muhammadi-data project" by Noureddine El-Ahmadi
+(https://github.com/smartmaker-devs/nuralhifz-data), under the Creative Commons Attribution 4.0 International license
+(https://creativecommons.org/licenses/by/4.0/).
+
+Checked against radouane-saddiki/Quran's Warsh hizbs (https://github.com/radouane-saddiki/Quran): the same 60
+starts.
+
+Changes: only each hizb's first ayah is used, in the Warsh text's numbering; checked against the text's own ۞ signs
+and juz.

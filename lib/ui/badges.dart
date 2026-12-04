@@ -38,6 +38,7 @@ IconData badgeIcon(String id) => switch (id) {
       'ch:right100' => Icons.verified_rounded,
       'ch:similar25' => Icons.compare_arrows_rounded,
       'ch:hardPage' => Icons.visibility_off_rounded,
+      'ch:hardHizb' => Icons.filter_vintage_rounded, // as the ۞ that marks the hizbs
       'ch:hardJuz' => Icons.diamond_rounded,
       _ => Icons.star_rounded,
     };
@@ -60,6 +61,7 @@ String badgeName(AppLocalizations t, String id) => switch (id) {
       'ch:right100' => t.chBadgeRight100,
       'ch:similar25' => t.chBadgeSimilar,
       'ch:hardPage' => t.chBadgeHardPage,
+      'ch:hardHizb' => t.chBadgeHardHizb,
       'ch:hardJuz' => t.chBadgeHardJuz,
       _ => id,
     };
@@ -82,6 +84,7 @@ String badgeWhy(AppLocalizations t, String id) => switch (id) {
       'ch:right100' => t.chBadgeRight100Help,
       'ch:similar25' => t.chBadgeSimilarHelp,
       'ch:hardPage' => t.chBadgeHardPageHelp,
+      'ch:hardHizb' => t.chBadgeHardHizbHelp,
       'ch:hardJuz' => t.chBadgeHardJuzHelp,
       _ => '',
     };

@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../bookmarks_sheet.dart';
+import '../mushaf/mushaf_page.dart' show pageEndLabel;
 import '../plan_ui.dart';
 import '../widgets/contact_button.dart';
 import '../share_sheet.dart';
@@ -311,18 +312,27 @@ class _ContinueCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded, color: white.withValues(alpha: 0.85), size: 15),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(first ? t.startFatiha : t.continueTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w700)),
-                ),
-                Text('${t.pageN(page)} · ${t.juzN(index.juzOf(opens))}',
-                    style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
-              ]),
+              // its page, juz and hizb: never more than most of the line (cut short on a narrow one)
+              LayoutBuilder(
+                builder: (context, box) => Row(children: [
+                  Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded,
+                      color: white.withValues(alpha: 0.85), size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(first ? t.startFatiha : t.continueTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w700)),
+                  ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+                    child: Text(pageEndLabel(t, index, page, opens),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
+                  ),
+                ]),
+              ),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(

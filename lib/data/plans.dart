@@ -67,9 +67,10 @@ List<Part> after(List<Part> parts, int skip) {
   return out;
 }
 
-/// What a plan of the reader's own learns: a surah's ayahs, a juz, surahs or juzs from one to another (from a later
-/// one to an earlier: going back, the short surahs first, as Juz Amma is often learned), or pages from one to another.
-enum Scope { surah, juz, surahs, juzs, pages }
+/// What a plan of the reader's own learns: a surah's ayahs, a juz or a hizb, surahs, juzs or hizbs from one to another
+/// (from a later one to an earlier: going back, the short surahs first, as Juz Amma is often learned), or pages from
+/// one to another. Kept by name (new ones at the end).
+enum Scope { surah, juz, surahs, juzs, pages, hizb, hizbs }
 
 /// The page each ayah starts on, in the Mushaf whose pages [map] has (its first word's page).
 int Function(int sura, int ayah) pagesOf(QuranIndex index, PageMap map) =>
@@ -127,14 +128,22 @@ List<Part> surahParts(QuranIndex index, int a, int b) => [
 
 /// Juzs [a] to [b] as the riwayah's text divides them, each surah's ayahs in them one part: back from [a] when it is
 /// after [b], or with [back] (a juz from its last surah; each surah's ayahs still in order).
-List<Part> juzParts(QuranIndex index, int a, int b, {bool back = false}) {
+List<Part> juzParts(QuranIndex index, int a, int b, {bool back = false}) =>
+    _partsIn(index, (s, ay) => index.pageJuz(s, ay).$2, a, b, back);
+
+/// Hizbs [a] to [b] (hizbs.dart), as [juzParts] takes juzs.
+List<Part> hizbParts(QuranIndex index, int a, int b, {bool back = false}) =>
+    _partsIn(index, (s, ay) => index.hizbOf(index.firstWord(s, ay) ?? 0), a, b, back);
+
+/// The ayahs whose division ([of]: a juz or a hizb) is [a] to [b], each surah's ones a part.
+List<Part> _partsIn(QuranIndex index, int Function(int sura, int ayah) of, int a, int b, bool back) {
   final lo = min(a, b), hi = max(a, b);
   final out = <Part>[];
   for (var s = 1; s <= index.surahCount; s++) {
     final n = index.ayahCount(s);
     int? from;
     for (var ay = 1; ay <= n + 1; ay++) {
-      final j = ay <= n ? index.pageJuz(s, ay).$2 : 0;
+      final j = ay <= n ? of(s, ay) : 0;
       final inside = j >= lo && j <= hi;
       if (inside && from == null) from = ay;
       if (!inside && from != null) {
@@ -157,13 +166,13 @@ List<int> juzFirstSurahs(QuranIndex index) {
   return out;
 }
 
-/// [scope] from [a] to [b] (a juz [back] from its last surah) as a plan keeps it: 'juz:30:30:back'.
+/// [scope] from [a] to [b] (a juz or hizb [back] from its last surah) as a plan keeps it: 'juz:30:30:back'.
 String scopeText(Scope scope, int a, int b, {bool back = false}) => '${scope.name}:$a:$b${back ? ':back' : ''}';
 
-/// What [parts] were chosen as (to show them, and change them as chosen): its scope, its first and last surah, juz or
-/// page, and whether a juz goes back from its last surah; null: none of these. As [chosen] says (scopeText) when it
-/// gives these parts (pages: of [pages], the plan's Mushaf's, or the text's own); else found from them (a plan made
-/// before it was kept: "Al-Mulk to An-Nas" reads as juzs 29 to 30).
+/// What [parts] were chosen as (to show them, and change them as chosen): its scope, its first and last surah, juz,
+/// hizb or page, and whether a juz or hizb goes back from its last surah; null: none of these. As [chosen] says
+/// (scopeText) when it gives these parts (pages: of [pages], the plan's Mushaf's, or the text's own); else found from
+/// them (a plan made before it was kept: "Al-Mulk to An-Nas" reads as juzs 29 to 30).
 ({Scope scope, int a, int b, bool back})? scopeOf(QuranIndex index, List<Part> parts, {String? chosen, PageMap? pages}) {
   if (parts.isEmpty) return null;
   bool same(List<Part> x) {
@@ -184,6 +193,8 @@ String scopeText(Scope scope, int a, int b, {bool back = false}) => '${scope.nam
       Scope.juz => same(juzParts(index, ka, ka, back: back)),
       Scope.surahs => kb <= index.surahCount && same(surahParts(index, ka, kb)),
       Scope.juzs => same(juzParts(index, ka, kb)),
+      Scope.hizb => same(hizbParts(index, ka, ka, back: back)),
+      Scope.hizbs => same(hizbParts(index, ka, kb)),
       Scope.pages => {pages, index.fontPages, index.pages}
           .any((map) => map != null && same(pageParts(index, pagesOf(index, map), ka, kb))),
     };
