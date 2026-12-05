@@ -3734,6 +3734,12 @@ abstract class AppLocalizations {
   /// **'حدّد وردك اليومي وتلقَّ تذكيراتك، ونظّم حفظك ومراجعتك، وتابع تقدّمك لتستمر في رحلتك مع القرآن.'**
   String get demoWirdBody;
 
+  /// No description provided for @demoWirdBodyWeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد وردك اليومي، ونظّم حفظك ومراجعتك، وتابع تقدّمك لتستمر في رحلتك مع القرآن.'**
+  String get demoWirdBodyWeb;
+
   /// No description provided for @demoWirdNote.
   ///
   /// In ar, this message translates to:
@@ -4145,7 +4151,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareAskWhat.
   ///
   /// In ar, this message translates to:
-  /// **'يُرسَل صوت تلاوتك وحده، لا شيء آخر من هاتفك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.'**
+  /// **'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.'**
   String get shareAskWhat;
 
   /// No description provided for @shareAskNot.

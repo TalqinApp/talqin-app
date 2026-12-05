@@ -322,6 +322,37 @@ void main() {
       expect(calls, ['word $w', 'word ${w + 3}']);
     });
 
+    testWidgets('filling a wider space (a computer\'s window): the page as it is, in the middle, taps still found',
+        (tester) async {
+      final calls = <String>[];
+      await tester.pumpWidget(MaterialApp(
+        theme: talqinTheme(Brightness.light),
+        home: ImageMushafPage(
+          fill: true,
+          index: index,
+          boxes: boxes,
+          page: 1,
+          look: look,
+          marker: marker,
+          follows: false,
+          onWord: (w) => calls.add('word $w'),
+          onExtra: (x) => calls.add('extra'),
+          onTap: () => calls.add('tap'),
+          image: (context, page) => const ColoredBox(color: Colors.white),
+        ),
+      ));
+      // the test's screen (800 x 600) is wider than the image's shape (1260 x 1929)
+      final page = tester.getRect(find.byType(AspectRatio));
+      expect(page.width / page.height, closeTo(boxes.width / boxes.height, 0.01)); // not stretched
+      expect(page.height, 600);
+      expect(page.center.dx, closeTo(400, 0.5));
+      await tester.tapAt(at(tester, 930, 700));
+      await tester.tapAt(at(tester, 600, 700));
+      await tester.tapAt(Offset(page.left / 2, 300)); // beside the page
+      final w = index.firstWord(1, 1)!;
+      expect(calls, ['word $w', 'word ${w + 3}', 'tap']);
+    });
+
     testWidgets('a tap on a word is that word, beside the words the bars, held on an ayah\'s number its last word',
         (tester) async {
       final calls = await pagePumped(tester);

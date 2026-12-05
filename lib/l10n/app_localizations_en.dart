@@ -2303,6 +2303,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set your daily reading goal and get reminders. Organize your memorization and revision, and track your progress as you continue your journey with the Quran.';
 
   @override
+  String get demoWirdBodyWeb =>
+      'Set your daily reading goal. Organize your memorization and revision, and track your progress as you continue your journey with the Quran.';
+
+  @override
   String get demoWirdNote =>
       'Every recitation is automatically added to your stats.';
 
@@ -2532,7 +2536,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareAskWhat =>
-      'Only the sound of your recitation is sent, nothing else from your phone, with your account, or without your name if you are not signed in.';
+      'Only the sound of your recitation is sent, nothing else from your device, with your account, or without your name if you are not signed in.';
 
   @override
   String get shareAskNot =>

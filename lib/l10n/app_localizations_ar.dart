@@ -2349,6 +2349,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'حدّد وردك اليومي وتلقَّ تذكيراتك، ونظّم حفظك ومراجعتك، وتابع تقدّمك لتستمر في رحلتك مع القرآن.';
 
   @override
+  String get demoWirdBodyWeb =>
+      'حدّد وردك اليومي، ونظّم حفظك ومراجعتك، وتابع تقدّمك لتستمر في رحلتك مع القرآن.';
+
+  @override
   String get demoWirdNote => 'كل تلاوة تُضاف تلقائيًا إلى إحصاءاتك.';
 
   @override
@@ -2575,7 +2579,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareAskWhat =>
-      'يُرسَل صوت تلاوتك وحده، لا شيء آخر من هاتفك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.';
+      'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.';
 
   @override
   String get shareAskNot =>

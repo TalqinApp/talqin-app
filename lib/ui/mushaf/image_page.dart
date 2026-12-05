@@ -1,6 +1,6 @@
 // One page of the page-image Mushaf (mushafs.dart), in the Quran page's list as the font Mushaf's pages are: the
-// scanned page (scaled to the width in the list, or filling the screen when the pages turn sideways, stretched to
-// it as a printed page on a phone), and one painter over it for what the font page colours, from every word's box
+// scanned page (scaled to the width in the list, or filling the screen when the pages turn sideways, stretched down
+// to it as a printed page on a phone, never sideways), and one painter over it for what the font page colours, from every word's box
 // (WordBoxes, in the image's pixels): the marker on the word's box (at once, no glide), the light box behind its ayah
 // line by line, a mistake's tint over the word's ink, a hidden word covered with the paper's white (a line where it
 // is), an extra word's "+". Tints multiply with the page, so the ink and the tajweed colours stay as printed. The page
@@ -280,9 +280,19 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     // the text alone: that part of the page, with paper around it
     final shown = _shown, whole = shown.topLeft == Offset.zero && shown.width == b.width;
     final part = whole ? marks : _ShownPart(shown: shown, width: b.width, height: b.height, child: marks);
+    final aspect = shown.width / shown.height;
+    // filling the space: stretched down to a taller one, as a printed page on a phone, never sideways (a computer's
+    // window is wider than the page): there the page as it is, in the middle
+    Widget fitted(Widget child) => LayoutBuilder(
+        builder: (context, box) => box.maxHeight.isFinite && box.maxWidth / box.maxHeight > aspect
+            ? GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap, // beside the page: as beside the words
+                child: Center(child: AspectRatio(aspectRatio: aspect, child: child)))
+            : child);
     final sized = widget.fill
-        ? SizedBox.expand(key: _pageKey, child: part)
-        : AspectRatio(key: _pageKey, aspectRatio: shown.width / shown.height, child: part);
+        ? (whole ? SizedBox.expand(key: _pageKey, child: part) : fitted(SizedBox.expand(key: _pageKey, child: part)))
+        : AspectRatio(key: _pageKey, aspectRatio: aspect, child: part);
     final page = RepaintBoundary(
       child: DecoratedBox(
         decoration: BoxDecoration(color: paperColor(paper.warmth)), // the page's paper (white, or warmer), dark theme too
@@ -307,7 +317,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
               ),
       ),
     );
-    if (widget.fill) return page;
+    if (widget.fill) return whole ? fitted(page) : page; // the text alone: in the middle of its paper
     return Padding(padding: _pad, child: page);
   }
 }
