@@ -90,6 +90,10 @@ class Settings extends ChangeNotifier {
   bool get haptics => _p.getBool('haptics') ?? true;
   set haptics(bool v) => _set('haptics', v);
 
+  /// A soft sound when a recitation starts and stops (recite/sounds.dart).
+  bool get sounds => _p.getBool('sounds') ?? true;
+  set sounds(bool v) => _set('sounds', v);
+
   /// The text hidden (reciting from memory or following): each word shows as it is said. Shown at first.
   bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);

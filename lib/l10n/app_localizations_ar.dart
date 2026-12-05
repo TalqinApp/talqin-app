@@ -456,6 +456,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hapticsHelp => 'عند البدء والإيقاف وعند إيجاد موضعك';
 
   @override
+  String get sounds => 'صوت البدء والإيقاف';
+
+  @override
+  String get soundsHelp => 'صوت خفيف هادئ عند بدء التلاوة وإيقافها';
+
+  @override
   String get sectionDevice => 'التتبّع';
 
   @override

@@ -860,6 +860,18 @@ abstract class AppLocalizations {
   /// **'عند البدء والإيقاف وعند إيجاد موضعك'**
   String get hapticsHelp;
 
+  /// No description provided for @sounds.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت البدء والإيقاف'**
+  String get sounds;
+
+  /// No description provided for @soundsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت خفيف هادئ عند بدء التلاوة وإيقافها'**
+  String get soundsHelp;
+
   /// No description provided for @sectionDevice.
   ///
   /// In ar, this message translates to:

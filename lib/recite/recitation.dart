@@ -21,6 +21,7 @@ import 'audio.dart';
 import 'haptics.dart';
 import 'ear.dart';
 import 'quiet.dart';
+import 'sounds.dart';
 
 /// For testing on a phone: `--dart-define=TALQIN_DEBUG=true` writes every message (with the seconds heard) to the
 /// log, as `talqin: {...}` lines (`adb logcat -s flutter`).
@@ -170,6 +171,10 @@ class Recitation extends ChangeNotifier {
 
   void _haptic(Buzz b) {
     if (settings.haptics) buzz(b);
+  }
+
+  void _chime() {
+    if (settings.sounds) chime();
   }
 
   void _moveTo(int w) => marker.value = Marker(w, marker.value.next);
@@ -564,6 +569,7 @@ class Recitation extends ChangeNotifier {
       bool fatihaBasmala = false}) async {
     _watch.window = quietS;
     if (busy) return;
+    _chime(); // at the tap, before the microphone opens (its first moment muted)
     debugStartedAt = word;
     error = null;
     mode = m;
@@ -637,7 +643,9 @@ class Recitation extends ChangeNotifier {
       if (check) hello.addAll(await whoAmI?.call() ?? const {}); // who checks: the production server asks
       _send(hello);
       _heardS = 0;
-      _deafUntil = 0; // (a sheet open now stays muted: _deaf is the sheets' own)
+      // the start sound (played as the reader tapped) is not taken as recited; else nothing muted (a sheet open now
+      // stays muted: _deaf is the sheets' own)
+      _deafUntil = settings.sounds ? 0.45 : 0; // the sound lasts half a second from the tap
       _watch.reset();
       _watchedAt = 0;
       await mic.start((block) {
@@ -793,6 +801,7 @@ class Recitation extends ChangeNotifier {
     _dropEarSoon();
     _stopMic();
     _haptic(Buzz.medium);
+    _chime();
     if (_toServer && (_ws?.open ?? false)) {
       if (_onDevice) ear.end(); // the server sends the last verdicts and "done"
       _onDevice = false;

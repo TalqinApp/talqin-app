@@ -38,6 +38,7 @@ import 'platform/store.dart';
 import 'recite/ear.dart';
 import 'recite/listen.dart';
 import 'recite/recitation.dart';
+import 'recite/sounds.dart';
 
 class Services {
   final Settings settings;
@@ -268,6 +269,7 @@ class Services {
     });
     if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // back on a network
     devices.start();
+    if (settings.sounds) chimeReady(); // the start and stop sound, ready before the first tap
     findUpdate().then((r) => update.value = r); // each time the app opens (not in the browser)
     library.addListener(_prepareEar);
     ear.addListener(_fillMushaf);

@@ -127,6 +127,8 @@
   "sectionReciting": "Reciting",
   "haptics": "Vibration",
   "hapticsHelp": "When starting, stopping and finding your place",
+  "sounds": "Start and stop sound",
+  "soundsHelp": "A soft, quiet sound when you start and stop reciting",
   "sectionDevice": "Following",
   "deviceSwitch": "Recitation following",
   "deviceSwitchHelp": "Talqin follows your recitation word by word.",

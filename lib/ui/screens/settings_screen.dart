@@ -12,6 +12,7 @@ import '../../data/reciters.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/haptics.dart';
 import '../../recite/listen.dart' show reciterSpeeds;
+import '../../recite/sounds.dart';
 import '../../services.dart';
 import '../mushaf_look.dart';
 import '../share_sheet.dart' show AboutYou;
@@ -166,6 +167,16 @@ class _Reciting extends StatelessWidget {
             if (v) buzz(Buzz.medium); // to feel it is on
           },
         ),
+      SwitchRow(
+        icon: Icons.volume_up_rounded,
+        title: t.sounds,
+        subtitle: t.soundsHelp,
+        value: s.sounds,
+        onChanged: (v) {
+          s.sounds = v;
+          if (v) chime(); // to hear it is on
+        },
+      ),
       SettingRow(
         icon: Icons.headphones_rounded,
         title: t.settingListening,

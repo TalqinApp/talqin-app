@@ -235,6 +235,8 @@
   "sectionReciting": "التلاوة",
   "haptics": "الاهتزاز",
   "hapticsHelp": "عند البدء والإيقاف وعند إيجاد موضعك",
+  "sounds": "صوت البدء والإيقاف",
+  "soundsHelp": "صوت خفيف هادئ عند بدء التلاوة وإيقافها",
   "sectionDevice": "التتبّع",
   "deviceSwitch": "تتبّع التلاوة",
   "deviceSwitchHelp": "يتابع تلقين تلاوتك كلمة بكلمة.",

@@ -1,0 +1,5 @@
+The sound played when a recitation starts and stops (assets/sounds/recite.wav): "state-change_confirm-up" from
+Google's Material Design sound resources (https://material.io/design/sound/sound-resources.html), by Google, under
+the Creative Commons Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/).
+
+Changes: made louder, cut to its first half second, with a short fade at the end.

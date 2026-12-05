@@ -454,6 +454,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hapticsHelp => 'When starting, stopping and finding your place';
 
   @override
+  String get sounds => 'Start and stop sound';
+
+  @override
+  String get soundsHelp =>
+      'A soft, quiet sound when you start and stop reciting';
+
+  @override
   String get sectionDevice => 'Following';
 
   @override
