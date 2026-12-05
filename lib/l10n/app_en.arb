@@ -10,6 +10,7 @@
   "tileSurahTitle": "Index",
   "mistakesComingTitle": "Mistake detection is coming soon",
   "mistakesComingBody": "We’re working to improve the accuracy of our AI model in detecting recitation mistakes. This feature will be available soon, Insha’Allah. Until then, you can use the app to follow your recitation word by word.",
+  "mistakesSoonBadge": "Not available yet, coming soon",
   "mistakesSoonTitle": "Mistake detection is not available right now",
   "mistakesSoonBody": "The mistake detection server is not answering right now. Use Follow only meanwhile, and try again in a little while.",
   "modeMemorizeTitle": "Mistake detection",

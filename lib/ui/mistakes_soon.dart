@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
 Future<void> showMistakesSoon(BuildContext context) {
@@ -43,3 +44,48 @@ Future<void> _sheet(BuildContext context) => showSheet<void>(
         );
       },
     );
+
+/// Beside a text that offers mistake detection, while it is closed for now (the server's "mistakes_soon"): not
+/// available now, coming soon. Nothing when it is open.
+class SoonBadge extends StatelessWidget {
+  const SoonBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final library = context.talqin.library;
+    return ListenableBuilder(
+      listenable: library,
+      builder: (context, _) {
+        if (!library.mistakesSoon) return const SizedBox.shrink();
+        final c = context.colors;
+        return Pill(
+          background: c.warnBg,
+          foreground: c.warnText,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          leading: Icon(Icons.schedule_rounded, color: c.warnIcon, size: 14),
+          child: Text(AppLocalizations.of(context).mistakesSoonBadge,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        );
+      },
+    );
+  }
+}
+
+/// [text] with the [SoonBadge] under it (when mistake detection is closed for now).
+class WithSoonBadge extends StatelessWidget {
+  final Widget text;
+  const WithSoonBadge(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final library = context.talqin.library;
+    return ListenableBuilder(
+      listenable: library,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [text, if (library.mistakesSoon) ...[const SizedBox(height: 4), const SoonBadge()]],
+      ),
+    );
+  }
+}

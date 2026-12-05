@@ -11,6 +11,7 @@ import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../links.dart';
+import '../mistakes_soon.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -198,7 +199,10 @@ class _Now extends StatelessWidget {
           ]),
         if (line != null) ...[
           const SizedBox(height: 6),
-          Text(line, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
+          // the trial offered: a trial of mistake detection (closed for now: a badge says it is coming)
+          sub.plan == 'free'
+              ? WithSoonBadge(Text(line, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)))
+              : Text(line, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
         ],
         if (sub.checks) ...[
           // closed for now on purpose (the models being improved): coming soon, nothing counted; else what is left
@@ -275,16 +279,20 @@ class _Offer extends StatelessWidget {
     final c = context.colors;
     final o = offer;
     // all it opens, each plan in full (not "+ Basic"): the plans compared at a glance
+    // each with whether it is mistake detection (closed for now: a badge says it is coming)
     final lines = [
-      if (o.features.contains(Feature.memorization)) t.featMemorization,
-      if (o.features.contains(Feature.challenges)) t.featChallenges,
-      if (o.wordsDay != null) t.featWordsDay(o.wordsDay!),
+      if (o.features.contains(Feature.memorization)) (t.featMemorization, false),
+      if (o.features.contains(Feature.challenges)) (t.featChallenges, false),
+      if (o.wordsDay != null) (t.featWordsDay(o.wordsDay!), true),
       // Pro: said unlimited (the server still counts its hours: mistake detection is not open yet)
-      if (o.plan == 'pro') t.featUnlimited else if (o.hoursWeek != null) t.featHoursWeek(hoursText(o.hoursWeek!)),
-      if (o.features.contains(Feature.voiceSession)) t.featVoiceSession,
-      if (o.features.contains(Feature.voiceHistory)) t.featVoiceHistory,
-      if (o.features.contains(Feature.mistakeStats)) t.featMistakeStats,
-      if (o.plan == 'pro') t.featFuture,
+      if (o.plan == 'pro')
+        (t.featUnlimited, true)
+      else if (o.hoursWeek != null)
+        (t.featHoursWeek(hoursText(o.hoursWeek!)), true),
+      if (o.features.contains(Feature.voiceSession)) (t.featVoiceSession, true),
+      if (o.features.contains(Feature.voiceHistory)) (t.featVoiceHistory, true),
+      if (o.features.contains(Feature.mistakeStats)) (t.featMistakeStats, true),
+      if (o.plan == 'pro') (t.featFuture, false),
     ];
     final look = planLook(o.plan);
     final tint = look == null ? c.text : planTint(context, look.$1);
@@ -304,13 +312,17 @@ class _Offer extends StatelessWidget {
             Text(t.subPrice(o.price!), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.primaryText)),
         ]),
         const SizedBox(height: 8),
-        for (final l in lines)
+        for (final (l, mistakes) in lines)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.check_circle_rounded, size: 18, color: c.primary),
               const SizedBox(width: 8),
-              Expanded(child: Text(l, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5))),
+              Expanded(
+                child: mistakes
+                    ? WithSoonBadge(Text(l, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5)))
+                    : Text(l, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.5)),
+              ),
             ]),
           ),
         if (!playBuild && pay) ...[

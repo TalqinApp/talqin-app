@@ -41,6 +41,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'نعمل على تحسين دقة نموذج الذكاء الاصطناعي في اكتشاف أخطاء التلاوة. وستتوفر هذه الميزة قريبًا بإذن الله. وإلى ذلك الحين، يمكنك استخدام التطبيق لمتابعة تلاوتك كلمةً بكلمة.';
 
   @override
+  String get mistakesSoonBadge => 'غير متاح حاليًا، قريبًا إن شاء الله';
+
+  @override
   String get mistakesSoonTitle => 'كشف الأخطاء غير متاح الآن';
 
   @override

@@ -41,6 +41,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'We’re working to improve the accuracy of our AI model in detecting recitation mistakes. This feature will be available soon, Insha’Allah. Until then, you can use the app to follow your recitation word by word.';
 
   @override
+  String get mistakesSoonBadge => 'Not available yet, coming soon';
+
+  @override
   String get mistakesSoonTitle =>
       'Mistake detection is not available right now';
 

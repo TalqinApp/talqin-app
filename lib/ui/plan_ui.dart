@@ -11,6 +11,7 @@ import '../data/subscription.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/recitation.dart';
 import '../services.dart';
+import 'mistakes_soon.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
@@ -226,7 +227,7 @@ class MistakesCard extends StatelessWidget {
         return DashTile(
           leading: TileIcon(Icons.history_rounded, background: pro.$1.withValues(alpha: 0.14), color: planTint(context, pro.$1)),
           title: t.mistakesTitle,
-          subtitle: Text(t.mistakesCardHelp),
+          subtitle: WithSoonBadge(Text(t.mistakesCardHelp)),
           onTap: () => context.push('/mistakes'),
         );
       },

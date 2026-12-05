@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'نعمل على تحسين دقة نموذج الذكاء الاصطناعي في اكتشاف أخطاء التلاوة. وستتوفر هذه الميزة قريبًا بإذن الله. وإلى ذلك الحين، يمكنك استخدام التطبيق لمتابعة تلاوتك كلمةً بكلمة.'**
   String get mistakesComingBody;
 
+  /// No description provided for @mistakesSoonBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح حاليًا، قريبًا إن شاء الله'**
+  String get mistakesSoonBadge;
+
   /// No description provided for @mistakesSoonTitle.
   ///
   /// In ar, this message translates to:

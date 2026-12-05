@@ -1417,6 +1417,16 @@ void main() {
       router.go('/plan');
       await tester.pump(const Duration(seconds: 1));
       await take('15a_plan_basic_$tag');
+      // mistake detection closed for now: each line that offers it says it is coming soon
+      expect(find.byType(SoonBadge), findsNothing);
+      s.library.mistakesSoon = true;
+      s.library.notifyListeners();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(tOf(lang).mistakesSoonBadge), findsWidgets);
+      await take('15b_plan_soon_$tag');
+      s.library.mistakesSoon = false;
+      s.library.notifyListeners();
+      await tester.pump(const Duration(seconds: 1));
       sub.apply(
           {'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': ['wird'], 'checking_now': true});
       router.go('/');

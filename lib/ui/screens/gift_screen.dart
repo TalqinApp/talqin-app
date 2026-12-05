@@ -13,6 +13,7 @@ import '../../data/library.dart';
 import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../mistakes_soon.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -139,14 +140,19 @@ class _Voucher extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final tint = planTint(context, gold);
-    Widget feature(IconData icon, String text) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(children: [
-            Icon(icon, size: 19, color: c.primary),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: c.text, height: 1.4))),
-          ]),
-        );
+    // mistakes: mistake detection (closed for now: a badge says it is coming)
+    Widget feature(IconData icon, String text, {bool mistakes = false}) {
+      final words = Text(text, style: TextStyle(fontSize: 14, color: c.text, height: 1.4));
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(children: [
+          Icon(icon, size: 19, color: c.primary),
+          const SizedBox(width: 10),
+          Expanded(child: mistakes ? WithSoonBadge(words) : words),
+        ]),
+      );
+    }
+
     return ClipPath(
       clipper: const _Notched(_cut),
       child: CustomPaint(
@@ -188,9 +194,9 @@ class _Voucher extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                feature(Icons.spellcheck_rounded, t.giftMistakes),
-                feature(Icons.hearing_rounded, t.giftVoice),
-                feature(Icons.bookmark_added_rounded, t.giftSaved),
+                feature(Icons.spellcheck_rounded, t.giftMistakes, mistakes: true),
+                feature(Icons.hearing_rounded, t.giftVoice, mistakes: true),
+                feature(Icons.bookmark_added_rounded, t.giftSaved, mistakes: true),
                 feature(Icons.auto_stories_rounded, t.giftPlans),
               ]),
             ),
