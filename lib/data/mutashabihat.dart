@@ -3,6 +3,7 @@
 // is an ayah (or a run of ayahs) and the ones like it; read once, when first asked for.
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
 
 typedef AyahRef = ({int sura, int ayah});
@@ -21,7 +22,7 @@ class Mutashabihat {
   Mutashabihat({Future<String> Function()? read})
       : _read = read ?? (() => rootBundle.loadString('assets/mutashabihat.json'));
 
-  Future<_Data> get _all => _data ??= _read().then(_Data.parse);
+  Future<_Data> get _all => _data ??= _read().then((text) => compute(_Data.parse, text)); // off the screen's thread
 
   /// The groups [sura]:[ayah] is in (as their first ayahs, or among them), in the Mushaf's order.
   Future<List<MutGroup>> of(int sura, int ayah) async => (await _all).byAyah[(sura, ayah)] ?? const [];

@@ -3,6 +3,7 @@
 // asked for. A tap on an ayah opens it on the Quran page, its words boxed. The data is in the text's (Madani) count;
 // the ayahs are numbered as the Mushaf read counts them (the Shathili's Kufan count). Where the data comes from, at the
 // end.
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -33,6 +34,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
   late int _sura = widget.sura ?? 2;
   late int? _ayah = widget.ayah; // one ayah's only
   List<MutGroup>? _groups;
+  int _cards = 0; // the cards shown: at first one more each frame (the first time, a card's text is slow to lay out)
   bool _review = false; // the similar ones hidden until asked for
   final _shown = <MutGroup>{}; // ...those asked for
 
@@ -61,7 +63,35 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
             if (seen.add(group)) group,
       ];
     }
-    if (mounted) setState(() => _groups = g);
+    await _slidIn();
+    if (!mounted) return;
+    setState(() {
+      _groups = g;
+      _cards = 0;
+    });
+    _oneMore();
+  }
+
+  void _oneMore() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final g = _groups;
+        if (!mounted || g == null || _cards >= g.length) return;
+        setState(() => _cards = _cards < 6 ? _cards + 1 : g.length); // past the screen: the list builds them as seen
+        _oneMore();
+      });
+
+  /// Once the page has slid in: the cards' first build is heavy (a tenth of a second on a phone), not in the middle of
+  /// the slide.
+  Future<void> _slidIn() async {
+    final a = mounted ? ModalRoute.of(context)?.animation : null;
+    if (a == null || a.status != AnimationStatus.forward) return;
+    final done = Completer<void>();
+    void settled(AnimationStatus s) {
+      if (s != AnimationStatus.forward && !done.isCompleted) done.complete();
+    }
+
+    a.addStatusListener(settled);
+    await done.future;
+    a.removeStatusListener(settled);
   }
 
   void _choose(int sura) {
@@ -81,6 +111,8 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
     final s = context.talqin;
     final index = s.mushafs.reading ?? s.library.index; // as the Mushaf read counts its ayat
     final counts = _counts, groups = _groups;
+    final suras = counts == null ? const <int>[] : (counts.keys.toList()..sort());
+    String suraLabel(int sura) => '$sura · ${context.surahName(sura)} (${counts![sura]})';
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -99,11 +131,15 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                     isExpanded: true,
                     decoration: InputDecoration(labelText: t.mutSurah, prefixIcon: Icon(Icons.menu_book_rounded, color: c.primary)),
                     items: [
-                      for (final sura in counts.keys.toList()..sort())
-                        DropdownMenuItem(
-                          value: sura,
-                          child: Text('$sura · ${context.surahName(sura)} (${counts[sura]})', overflow: TextOverflow.ellipsis),
-                        ),
+                      for (final sura in suras)
+                        DropdownMenuItem(value: sura, child: Text(suraLabel(sura), overflow: TextOverflow.ellipsis)),
+                    ],
+                    // closed, only the chosen one laid out (else all 85, to size the field: slow the first time)
+                    selectedItemBuilder: (_) => [
+                      for (final sura in suras)
+                        sura == _sura
+                            ? Text(suraLabel(sura), overflow: TextOverflow.ellipsis)
+                            : const SizedBox.shrink(),
                     ],
                     onChanged: (v) => v == null ? null : _choose(v),
                   ),
@@ -133,7 +169,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 30),
                       child: Text(t.mutNone, textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14.5)),
                     ),
-                  for (final g in groups) ...[
+                  for (final g in groups.take(_cards)) ...[
                     _GroupCard(
                       index: index,
                       group: g,

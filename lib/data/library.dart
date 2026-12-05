@@ -189,11 +189,35 @@ class QuranIndex {
 
   /// Every word's letters, without its marks (harakat, the Mushaf's small signs, a hizb's sign and its space, the
   /// writing direction marks), every alif one letter: the same word with another ending, or its hamza written
-  /// another way (أَلَمْ, اَلَمْ), is the same. A surah's opening letters stand apart (الٓمٓ is not أَلَمْ).
-  late final List<String> _letters = [
-    for (final t in q.text) t.replaceAll(_marks, '').replaceAll(_alifs, 'ا') + (_opening(t) ? '*' : ''),
-  ];
-  static final _alifs = RegExp('[أإآٱ]');
+  /// another way (أَلَمْ, اَلَمْ), is the same. A surah's opening letters stand apart (الٓمٓ is not أَلَمْ). Made in the
+  /// background once the text is read ([lettersReady]), else at the first ask (0.13 s on a phone; a RegExp took 1 s:
+  /// the mutashabihat screen froze); a Mushaf's own count of the text has the same words: the text's.
+  List<String> get _letters => _lettersMade ??= _text?._letters ?? _allLetters(q.text);
+  List<String>? _lettersMade;
+
+  static List<String> _allLetters(List<String> text) =>
+      [for (final t in text) _lettersIn(t) + (_opening(t) ? '*' : '')];
+
+  /// Every word's letters made in a background isolate, so the first screen to compare words does not wait.
+  Future<void> lettersReady() async {
+    if (kIsWeb || _lettersMade != null || _text != null) return;
+    final text = q.text;
+    final made = await Isolate.run(() => _allLetters(text));
+    _lettersMade ??= made;
+  }
+
+  static String _lettersIn(String t) {
+    final out = t.length <= _buf.length ? _buf : Uint16List(t.length);
+    var n = 0;
+    for (var i = 0; i < t.length; i++) {
+      final c = t.codeUnitAt(i);
+      if (_dropped(c)) continue;
+      out[n++] = c == 0x623 || c == 0x625 || c == 0x622 || c == 0x671 ? 0x627 : c; // أ إ آ ٱ: ا
+    }
+    return String.fromCharCodes(out, 0, n);
+  }
+
+  static final _buf = Uint16List(64);
 
   /// Word [w] is a surah's opening letters (الٓمٓ, حمٓ...).
   bool opening(int w) => _letters[w].endsWith('*');
@@ -222,7 +246,13 @@ class QuranIndex {
   static bool _isMark(int c) =>
       (c >= 0x610 && c <= 0x61A) || (c >= 0x64B && c <= 0x65F) || (c >= 0x6D6 && c <= 0x6ED) || c == 0x640 ||
       c == 0x670 || (c >= 0x200B && c <= 0x200F) || c == 0x20;
-  static final _marks = RegExp('[\u0610-\u061A\u061C\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u200B-\u200F\\s]');
+
+  // not letters: the harakat and the Mushaf's signs, the tatweel, the writing direction marks, any space
+  static bool _dropped(int c) =>
+      (c >= 0x610 && c <= 0x61A) || c == 0x61C || c == 0x640 || (c >= 0x64B && c <= 0x65F) || c == 0x670 ||
+      (c >= 0x6D6 && c <= 0x6ED) || (c >= 0x200B && c <= 0x200F) || (c >= 0x9 && c <= 0xD) || c == 0x20 ||
+      c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F ||
+      c == 0x205F || c == 0x3000 || c == 0xFEFF;
 
   /// Every place written as words [w0]..[w1] are (letters only), in the Quran's order, theirs among them; never in a
   /// basmala (it starts nearly every surah).
@@ -481,7 +511,12 @@ class Library extends ChangeNotifier {
     return a;
   }
 
-  /// The 2.6 MB Mushaf text is read and indexed in a background isolate, so the loader keeps drawing smoothly.
-  static Future<QuranIndex> _parse(String path) => Isolate.run(
-      () => QuranIndex(QuranData.fromJson(jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>)));
+  /// The 2.6 MB Mushaf text is read and indexed in a background isolate, so the loader keeps drawing smoothly; every
+  /// word's letters made after it, in another (not waited for).
+  static Future<QuranIndex> _parse(String path) async {
+    final index = await Isolate.run(
+        () => QuranIndex(QuranData.fromJson(jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>)));
+    index.lettersReady().ignore();
+    return index;
+  }
 }
