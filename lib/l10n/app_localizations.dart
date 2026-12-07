@@ -3533,13 +3533,13 @@ abstract class AppLocalizations {
   /// No description provided for @launchBody.
   ///
   /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لفترة محدودة لكل من يطلبها: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.'**
+  /// **'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لفترة محدودة: الخطط، والتحدّيات، وسلسلة الأيام والإحصاءات. وميزات أخرى في الطريق إن شاء الله.'**
   String get launchBody;
 
   /// No description provided for @launchCardTitle.
   ///
   /// In ar, this message translates to:
-  /// **'هدية الإطلاق: كل الميزات المتاحة مجانًا'**
+  /// **'هدية الإطلاق: ميزات الحفظ مجانًا'**
   String get launchCardTitle;
 
   /// No description provided for @launchCardBody.
@@ -3917,14 +3917,14 @@ abstract class AppLocalizations {
   /// No description provided for @giftBody.
   ///
   /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل قارئ يطلبها.'**
+  /// **'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لكل قارئ يطلبها.'**
   String get giftBody;
 
-  /// No description provided for @giftAll.
+  /// No description provided for @giftMemorize.
   ///
   /// In ar, this message translates to:
-  /// **'كل ميزات تلقين'**
-  String get giftAll;
+  /// **'ميزات الحفظ'**
+  String get giftMemorize;
 
   /// No description provided for @giftLimited.
   ///
@@ -3959,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @giftWonBody.
   ///
   /// In ar, this message translates to:
-  /// **'صارت كل ميزات تلقين المتاحة مجانية لك لفترة محدودة. بارك الله في حفظك.'**
+  /// **'صارت ميزات الحفظ في تلقين مجانية لك لفترة محدودة. بارك الله في حفظك.'**
   String get giftWonBody;
 
   /// No description provided for @giftOver.
@@ -4003,6 +4003,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إحصاءات حفظك وتلاوتك'**
   String get giftStats;
+
+  /// No description provided for @giftMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'وميزات أخرى في الطريق إن شاء الله'**
+  String get giftMore;
 
   /// No description provided for @giftFrom.
   ///

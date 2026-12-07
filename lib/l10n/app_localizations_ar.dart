@@ -2233,10 +2233,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get launchBody =>
-      'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لفترة محدودة لكل من يطلبها: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.';
+      'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لفترة محدودة: الخطط، والتحدّيات، وسلسلة الأيام والإحصاءات. وميزات أخرى في الطريق إن شاء الله.';
 
   @override
-  String get launchCardTitle => 'هدية الإطلاق: كل الميزات المتاحة مجانًا';
+  String get launchCardTitle => 'هدية الإطلاق: ميزات الحفظ مجانًا';
 
   @override
   String get launchCardBody => 'احصل عليها مجانًا من هنا.';
@@ -2447,10 +2447,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get giftBody =>
-      'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل قارئ يطلبها.';
+      'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لكل قارئ يطلبها.';
 
   @override
-  String get giftAll => 'كل ميزات تلقين';
+  String get giftMemorize => 'ميزات الحفظ';
 
   @override
   String get giftLimited => 'مجانًا لفترة محدودة';
@@ -2469,7 +2469,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get giftWonBody =>
-      'صارت كل ميزات تلقين المتاحة مجانية لك لفترة محدودة. بارك الله في حفظك.';
+      'صارت ميزات الحفظ في تلقين مجانية لك لفترة محدودة. بارك الله في حفظك.';
 
   @override
   String get giftOver => 'انتهى عرض الإطلاق.';
@@ -2492,6 +2492,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get giftStats => 'إحصاءات حفظك وتلاوتك';
+
+  @override
+  String get giftMore => 'وميزات أخرى في الطريق إن شاء الله';
 
   @override
   String get giftFrom => 'مع خالص الدعاء، فريق تلقين';

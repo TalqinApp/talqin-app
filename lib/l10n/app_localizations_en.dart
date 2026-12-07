@@ -2184,10 +2184,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get launchBody =>
-      'For Talqin\'s launch, everything available in the app today is free for a limited time for anyone who asks for it: memorization plans, memorization challenges, streaks and statistics.';
+      'For Talqin\'s launch, the memorization features are free for a limited time: plans, challenges, streaks and statistics. More are on the way, God willing.';
 
   @override
-  String get launchCardTitle => 'Launch gift: everything available, free';
+  String get launchCardTitle => 'Launch gift: the memorization features, free';
 
   @override
   String get launchCardBody => 'Get it free here.';
@@ -2403,10 +2403,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giftBody =>
-      'For Talqin\'s launch, everything available in the app today is free for every reader who asks for it.';
+      'For Talqin\'s launch, the memorization features are free for every reader who asks for them.';
 
   @override
-  String get giftAll => 'Everything in Talqin';
+  String get giftMemorize => 'Memorization features';
 
   @override
   String get giftLimited => 'Free for a limited time';
@@ -2425,7 +2425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giftWonBody =>
-      'Everything available in Talqin is free for you for a limited time. May Allah bless your memorization.';
+      'Talqin\'s memorization features are free for you for a limited time. May Allah bless your memorization.';
 
   @override
   String get giftOver => 'The launch offer is over.';
@@ -2448,6 +2448,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giftStats => 'Statistics of your memorization and recitation';
+
+  @override
+  String get giftMore => 'More features are on the way, God willing';
 
   @override
   String get giftFrom => 'With our best wishes, the Talqin team';

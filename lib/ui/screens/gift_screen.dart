@@ -1,6 +1,6 @@
 // The launch's gift: Pro free for the readers who ask for it, until the launch ends, got here in the app with a tap
 // (POST /v1/me/launch; signed out: signing in first), then celebrated (showGiftWon). A seal (an eight-pointed star
-// turning slowly, small stars around it) over a voucher: everything in Talqin, free for a limited time, and
+// turning slowly, small stars around it) over a voucher: the memorization features, free for a limited time, and
 // only what works today (mistake detection, closed for now, is not offered: it opens with the plan later). Opened
 // from the dashboard's gift (while it is not theirs yet), and once by itself after the first run. Nothing is paid:
 // the same in the Google Play build.
@@ -128,8 +128,8 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
   }
 }
 
-/// The voucher: everything in Talqin, free for a limited time, above a dashed tear line (notched at both
-/// ends); what works today below.
+/// The voucher: the memorization features, free for a limited time, above a dashed tear line (notched at both ends);
+/// what works today below, then a faint line: more on the way.
 class _Voucher extends StatelessWidget {
   final Color gold;
   const _Voucher({required this.gold});
@@ -175,7 +175,7 @@ class _Voucher extends StatelessWidget {
                 child: Row(children: [
                   Expanded(
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t.giftAll, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: tint, height: 1.3)),
+                      Text(t.giftMemorize, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: tint, height: 1.3)),
                       const SizedBox(height: 4),
                       Text(t.giftLimited,
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
@@ -197,6 +197,15 @@ class _Voucher extends StatelessWidget {
                 feature(Icons.emoji_events_rounded, t.giftChallenges),
                 feature(Icons.local_fire_department_rounded, t.giftStreaks),
                 feature(Icons.insights_rounded, t.giftStats),
+                // more is coming, but not part of what is given now: apart and fainter
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(children: [
+                    Icon(Icons.more_horiz_rounded, size: 19, color: c.soft),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(t.giftMore, style: TextStyle(fontSize: 13, color: c.soft, height: 1.4))),
+                  ]),
+                ),
               ]),
             ),
           ]),
