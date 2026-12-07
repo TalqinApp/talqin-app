@@ -323,7 +323,7 @@ class _AskSheetState extends State<_AskSheet> {
         child: IconButton(
           tooltip: _agreed ? MaterialLocalizations.of(context).closeButtonTooltip : t.shareAskNo,
           onPressed: _agreed ? () => Navigator.pop(context) : _decline,
-          icon: Icon(Icons.close_rounded, color: c.soft.withValues(alpha: 0.6)),
+          icon: Icon(Icons.close_rounded, size: 20, color: c.soft.withValues(alpha: 0.4)), // the tap area stays 48
         ),
       ),
     ]);
