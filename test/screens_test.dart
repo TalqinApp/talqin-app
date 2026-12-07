@@ -28,6 +28,7 @@ import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/subscription.dart';
 import 'package:talqin/data/updates.dart';
 import 'package:talqin/data/reciters.dart';
+import 'package:talqin/data/salah.dart';
 import 'package:talqin/data/wird.dart';
 import 'package:talqin/data/challenges.dart';
 import 'package:talqin/ui/update_sheet.dart' show UpdateWall;
@@ -41,6 +42,7 @@ import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mistakes_soon.dart';
 import 'package:talqin/ui/plan_ui.dart' show isLocked;
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
+import 'package:talqin/ui/salah_remind.dart' show showMethodSheet, showPlaceSheet;
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/account_screen.dart';
@@ -1177,6 +1179,31 @@ void main() {
       }
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await take('12b_wird_end_$tag');
+      // the reminder by the prayers: the town, the prayers with today's adhan, how long after it, how worked out
+      s.settings.prayerPlace = const PrayerPlace(ar: 'البليدة', en: 'Blida', country: 'DZ', lat: 36.47, lng: 2.828);
+      s.settings.setRemindSalah('wird', const SalahRemind({Salah.fajr, Salah.maghrib, Salah.isha}, 15));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      expect(find.text(tOf(lang).salahFajr), findsOneWidget);
+      await take('12f_wird_salah_$tag');
+      final placeSheet = showPlaceSheet(tester.element(find.byType(Scaffold).last));
+      for (var i = 0; i < 50 && find.byType(ListTile).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200))); // the cities read
+        await tester.pump();
+      }
+      await tester.enterText(find.byType(TextField).last, lang == 'ar' ? 'سطيف' : 'setif');
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('12g_place_sheet_$tag');
+      Navigator.of(tester.element(find.byType(TextField).last)).pop();
+      await placeSheet;
+      final methodSheet = showMethodSheet(tester.element(find.byType(Scaffold).last));
+      await tester.pump(const Duration(seconds: 1));
+      await take('12h_method_sheet_$tag');
+      Navigator.of(tester.element(find.byType(SwitchListTile).last)).pop();
+      await methodSheet;
+      s.settings.setRemindSalah('wird', null);
+      s.settings.prayerPlace = null;
+      await tester.pump(const Duration(seconds: 1));
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
       await take('12c_home_wird_$tag');

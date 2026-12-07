@@ -17,7 +17,9 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
 import '../../data/subscription.dart';
+import '../../data/salah.dart' show SalahRemind;
 import '../plan_ui.dart';
+import '../salah_remind.dart';
 import '../widgets/alert.dart';
 import 'stats_screen.dart' show SignInFirst, StatsSummary;
 
@@ -111,6 +113,8 @@ class _WirdScreenState extends State<WirdScreen> {
                     SectionLabel(t.wirdRemind),
                     RemindCard(
                       key: _reminder,
+                      kind: 'wird',
+                      onSalah: t.wirdRemindSalah,
                       listenable: s.wird,
                       at: () => s.wird.remindAt,
                       defaultAt: Wird.defaultRemindAt,
@@ -312,22 +316,27 @@ class _GoalState extends State<_Goal> {
   }
 }
 
-/// A reminder each day at a time (the wird's, the lessons'): a switch (on: the notifications asked for), its time, and
-/// when they do not come: the phone's own settings for the app's notifications, or for its work in the background.
+/// A reminder each day (the wird's, the lessons'): a switch (on: the notifications asked for), at a time or by the
+/// prayers (salah_remind.dart: the town, which prayers, how long from the adhan), and when they do not come: the
+/// phone's own settings for the app's notifications, or for its work in the background.
 class RemindCard extends StatefulWidget {
+  final String kind; // 'wird', 'lessons' (its choice by the prayers: Settings.remindSalah)
   final Listenable listenable; // told when the time changes
   final int? Function() at; // minute of the day, or null: off
   final int defaultAt; // turned on: this time
   final String off; // the switch's line while off
   final String Function(String time) on; // ...and on, with its time
+  final String Function(String when, String prayers) onSalah; // ...by the prayers
   final ValueChanged<int?> set;
   const RemindCard(
       {super.key,
+      required this.kind,
       required this.listenable,
       required this.at,
       required this.defaultAt,
       required this.off,
       required this.on,
+      required this.onSalah,
       required this.set});
 
   @override
@@ -370,6 +379,21 @@ class _RemindCardState extends State<RemindCard> {
     widget.set(widget.at() ?? widget.defaultAt);
   }
 
+  /// At a time, or by the prayers (their town asked first, if not known yet).
+  Future<void> _way(bool salah) async {
+    final s = context.talqin.settings;
+    if (!salah) {
+      s.setRemindSalah(widget.kind, null);
+      return;
+    }
+    if (s.prayerPlace == null) {
+      final p = await showPlaceSheet(context);
+      if (p == null || !mounted) return;
+      s.prayerPlace = p;
+    }
+    s.setRemindSalah(widget.kind, SalahRemind.all);
+  }
+
   Future<void> _pickTime() async {
     final at = widget.at() ?? widget.defaultAt;
     final picked = await showTimePicker(context: context, initialTime: TimeOfDay(hour: at ~/ 60, minute: at % 60));
@@ -378,12 +402,15 @@ class _RemindCardState extends State<RemindCard> {
 
   @override
   Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: widget.listenable, builder: (context, _) => _build(context));
+      ListenableBuilder(
+          listenable: Listenable.merge([widget.listenable, context.talqin.settings]),
+          builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final at = widget.at();
+    final salah = at == null ? null : context.talqin.settings.remindSalah(widget.kind);
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -396,22 +423,41 @@ class _RemindCardState extends State<RemindCard> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(at == null ? widget.off : widget.on(timeText(context, at)),
+            child: Text(
+                at == null
+                    ? widget.off
+                    : salah != null
+                        ? widget.onSalah(offsetText(t, salah.offset), prayersText(t, salah.prayers))
+                        : widget.on(timeText(context, at)),
                 style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
           ),
           Switch(value: at != null, onChanged: _turn),
         ]),
         if (at != null) ...[
           Divider(height: 22, color: c.line),
-          Row(children: [
-            const SizedBox(width: 4),
-            Expanded(child: Text(t.wirdRemindTime, style: TextStyle(fontSize: 14, color: c.text))),
-            OutlinedButton.icon(
-              onPressed: _pickTime,
-              icon: const Icon(Icons.schedule_rounded, size: 18),
-              label: Text(timeText(context, at)),
-            ),
-          ]),
+          // at a time, or by the prayers
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, icon: const Icon(Icons.schedule_rounded, size: 18), label: Text(t.remindByTime)),
+              ButtonSegment(value: true, icon: const Icon(Icons.mosque_outlined, size: 18), label: Text(t.remindBySalah)),
+            ],
+            selected: {salah != null},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => _way(v.first),
+          ),
+          const SizedBox(height: 12),
+          if (salah != null)
+            SalahRemindPart(kind: widget.kind, remind: salah)
+          else
+            Row(children: [
+              const SizedBox(width: 4),
+              Expanded(child: Text(t.wirdRemindTime, style: TextStyle(fontSize: 14, color: c.text))),
+              OutlinedButton.icon(
+                onPressed: _pickTime,
+                icon: const Icon(Icons.schedule_rounded, size: 18),
+                label: Text(timeText(context, at)),
+              ),
+            ]),
           const SizedBox(height: 10),
           // not allowed: the app's notification settings; else, if they do not come: its work in the background
           FutureBuilder<bool>(

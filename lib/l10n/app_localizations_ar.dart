@@ -2858,6 +2858,183 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get remindByTime => 'في وقت محدد';
+
+  @override
+  String get remindBySalah => 'مع الصلوات';
+
+  @override
+  String remindAfterAdhan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بعد الأذان بـ $n دقيقة',
+      many: 'بعد الأذان بـ $n دقيقة',
+      few: 'بعد الأذان بـ $n دقائق',
+      two: 'بعد الأذان بدقيقتين',
+      one: 'بعد الأذان بدقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindBeforeAdhan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'قبل الأذان بـ $n دقيقة',
+      many: 'قبل الأذان بـ $n دقيقة',
+      few: 'قبل الأذان بـ $n دقائق',
+      two: 'قبل الأذان بدقيقتين',
+      one: 'قبل الأذان بدقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindHourAfter => 'بعد الأذان بساعة';
+
+  @override
+  String get remindHourBefore => 'قبل الأذان بساعة';
+
+  @override
+  String get remindAtAdhan => 'عند الأذان';
+
+  @override
+  String get salahFajr => 'الفجر';
+
+  @override
+  String get salahDhuhr => 'الظهر';
+
+  @override
+  String get salahAsr => 'العصر';
+
+  @override
+  String get salahMaghrib => 'المغرب';
+
+  @override
+  String get salahIsha => 'العشاء';
+
+  @override
+  String get salahAll => 'كل صلاة';
+
+  @override
+  String wirdRemindSalah(String when, String prayers) {
+    return 'يصلك تذكير بوردك $when: $prayers';
+  }
+
+  @override
+  String lessonRemindSalah(String when, String prayers) {
+    return 'نذكّرك بدروسك $when: $prayers';
+  }
+
+  @override
+  String get salahWhich => 'عند أي صلاة؟';
+
+  @override
+  String get salahNone => 'اختر صلاة واحدة على الأقل';
+
+  @override
+  String get salahPlace => 'مدينتك';
+
+  @override
+  String get salahPlaceNone => 'حدّد مدينتك لنحسب مواقيت الصلاة فيها';
+
+  @override
+  String get salahPlaceChange => 'تغيير';
+
+  @override
+  String get salahPlaceChoose => 'تحديد';
+
+  @override
+  String get salahUseGps => 'استعمل موقعي الحالي';
+
+  @override
+  String get salahGpsHelp =>
+      'يُستعمل لحساب المواقيت فقط ولا يخرج من هاتفك، ويتحدّث وحده إن سافرت.';
+
+  @override
+  String salahGpsNear(String city) {
+    return 'موقعي: قرب $city';
+  }
+
+  @override
+  String get salahSearch => 'ابحث عن مدينتك';
+
+  @override
+  String get salahNoCity =>
+      'لا توجد مدينة بهذا الاسم. جرّب اسمًا آخر أو استعمل موقعك.';
+
+  @override
+  String get salahLocating => 'جارٍ تحديد موقعك…';
+
+  @override
+  String get salahGpsOff => 'الموقع متوقف في هاتفك. شغّله ثم أعد المحاولة.';
+
+  @override
+  String get salahGpsDenied =>
+      'لم تسمح بالوصول إلى الموقع. اختر مدينتك من القائمة.';
+
+  @override
+  String get salahGpsDeniedForever =>
+      'الوصول إلى الموقع ممنوع. اسمح به من إعدادات التطبيق، أو اختر مدينتك من القائمة.';
+
+  @override
+  String get salahGpsFailed =>
+      'تعذّر تحديد موقعك. أعد المحاولة أو اختر مدينتك من القائمة.';
+
+  @override
+  String get openLocationSettings => 'إعدادات الموقع';
+
+  @override
+  String get openAppSettings => 'إعدادات التطبيق';
+
+  @override
+  String get salahMethod => 'طريقة الحساب';
+
+  @override
+  String salahMethodAuto(String name) {
+    return 'كما في بلدك: $name';
+  }
+
+  @override
+  String methodName(String m) {
+    String _temp0 = intl.Intl.selectLogic(m, {
+      'algerian': 'وزارة الشؤون الدينية والأوقاف الجزائرية',
+      'morocco': 'وزارة الأوقاف المغربية',
+      'tunisia': 'وزارة الشؤون الدينية التونسية',
+      'egyptian': 'الهيئة المصرية العامة للمساحة',
+      'ummAlQura': 'تقويم أم القرى (مكة المكرمة)',
+      'gulfRegion': 'منطقة الخليج',
+      'kuwait': 'الكويت',
+      'qatar': 'قطر',
+      'dubai': 'دبي',
+      'jordan': 'الأردن',
+      'turkiye': 'رئاسة الشؤون الدينية التركية',
+      'karachi': 'جامعة العلوم الإسلامية بكراتشي',
+      'singapore': 'سنغافورة وماليزيا',
+      'indonesian': 'وزارة الشؤون الدينية الإندونيسية',
+      'tehran': 'معهد الجيوفيزياء بطهران',
+      'russia': 'الإدارة الدينية لمسلمي روسيا',
+      'france': 'اتحاد المنظمات الإسلامية في فرنسا',
+      'portugal': 'الجالية الإسلامية في لشبونة',
+      'northAmerica': 'الجمعية الإسلامية لأمريكا الشمالية',
+      'other': 'رابطة العالم الإسلامي',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get salahHanafi => 'العصر على المذهب الحنفي';
+
+  @override
+  String get salahHanafiHelp => 'يتأخر العصر إلى أن يصير ظل الشيء مثليه';
+
+  @override
+  String get salahTimesNote =>
+      'مواقيت اليوم محسوبة على هاتفك دون إنترنت، وتتغيّر كل يوم. قد تختلف بدقائق عن مسجدك.';
+
+  @override
   String get lessonReminderTitle => 'دروس الحفظ';
 
   @override

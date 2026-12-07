@@ -4646,6 +4646,240 @@ abstract class AppLocalizations {
   /// **'نذكّرك بدروسك كل يوم {time}'**
   String lessonRemindHelp(String time);
 
+  /// No description provided for @remindByTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'في وقت محدد'**
+  String get remindByTime;
+
+  /// No description provided for @remindBySalah.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الصلوات'**
+  String get remindBySalah;
+
+  /// No description provided for @remindAfterAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{بعد الأذان بدقيقة} =2{بعد الأذان بدقيقتين} few{بعد الأذان بـ {n} دقائق} many{بعد الأذان بـ {n} دقيقة} other{بعد الأذان بـ {n} دقيقة}}'**
+  String remindAfterAdhan(int n);
+
+  /// No description provided for @remindBeforeAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{قبل الأذان بدقيقة} =2{قبل الأذان بدقيقتين} few{قبل الأذان بـ {n} دقائق} many{قبل الأذان بـ {n} دقيقة} other{قبل الأذان بـ {n} دقيقة}}'**
+  String remindBeforeAdhan(int n);
+
+  /// No description provided for @remindHourAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الأذان بساعة'**
+  String get remindHourAfter;
+
+  /// No description provided for @remindHourBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الأذان بساعة'**
+  String get remindHourBefore;
+
+  /// No description provided for @remindAtAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الأذان'**
+  String get remindAtAdhan;
+
+  /// No description provided for @salahFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر'**
+  String get salahFajr;
+
+  /// No description provided for @salahDhuhr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الظهر'**
+  String get salahDhuhr;
+
+  /// No description provided for @salahAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'العصر'**
+  String get salahAsr;
+
+  /// No description provided for @salahMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب'**
+  String get salahMaghrib;
+
+  /// No description provided for @salahIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشاء'**
+  String get salahIsha;
+
+  /// No description provided for @salahAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل صلاة'**
+  String get salahAll;
+
+  /// No description provided for @wirdRemindSalah.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك تذكير بوردك {when}: {prayers}'**
+  String wirdRemindSalah(String when, String prayers);
+
+  /// No description provided for @lessonRemindSalah.
+  ///
+  /// In ar, this message translates to:
+  /// **'نذكّرك بدروسك {when}: {prayers}'**
+  String lessonRemindSalah(String when, String prayers);
+
+  /// No description provided for @salahWhich.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند أي صلاة؟'**
+  String get salahWhich;
+
+  /// No description provided for @salahNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صلاة واحدة على الأقل'**
+  String get salahNone;
+
+  /// No description provided for @salahPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينتك'**
+  String get salahPlace;
+
+  /// No description provided for @salahPlaceNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد مدينتك لنحسب مواقيت الصلاة فيها'**
+  String get salahPlaceNone;
+
+  /// No description provided for @salahPlaceChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get salahPlaceChange;
+
+  /// No description provided for @salahPlaceChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد'**
+  String get salahPlaceChoose;
+
+  /// No description provided for @salahUseGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعمل موقعي الحالي'**
+  String get salahUseGps;
+
+  /// No description provided for @salahGpsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُستعمل لحساب المواقيت فقط ولا يخرج من هاتفك، ويتحدّث وحده إن سافرت.'**
+  String get salahGpsHelp;
+
+  /// No description provided for @salahGpsNear.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقعي: قرب {city}'**
+  String salahGpsNear(String city);
+
+  /// No description provided for @salahSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن مدينتك'**
+  String get salahSearch;
+
+  /// No description provided for @salahNoCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مدينة بهذا الاسم. جرّب اسمًا آخر أو استعمل موقعك.'**
+  String get salahNoCity;
+
+  /// No description provided for @salahLocating.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد موقعك…'**
+  String get salahLocating;
+
+  /// No description provided for @salahGpsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع متوقف في هاتفك. شغّله ثم أعد المحاولة.'**
+  String get salahGpsOff;
+
+  /// No description provided for @salahGpsDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تسمح بالوصول إلى الموقع. اختر مدينتك من القائمة.'**
+  String get salahGpsDenied;
+
+  /// No description provided for @salahGpsDeniedForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول إلى الموقع ممنوع. اسمح به من إعدادات التطبيق، أو اختر مدينتك من القائمة.'**
+  String get salahGpsDeniedForever;
+
+  /// No description provided for @salahGpsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحديد موقعك. أعد المحاولة أو اختر مدينتك من القائمة.'**
+  String get salahGpsFailed;
+
+  /// No description provided for @openLocationSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات الموقع'**
+  String get openLocationSettings;
+
+  /// No description provided for @openAppSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات التطبيق'**
+  String get openAppSettings;
+
+  /// No description provided for @salahMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الحساب'**
+  String get salahMethod;
+
+  /// No description provided for @salahMethodAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'كما في بلدك: {name}'**
+  String salahMethodAuto(String name);
+
+  /// No description provided for @methodName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{m, select, algerian{وزارة الشؤون الدينية والأوقاف الجزائرية} morocco{وزارة الأوقاف المغربية} tunisia{وزارة الشؤون الدينية التونسية} egyptian{الهيئة المصرية العامة للمساحة} ummAlQura{تقويم أم القرى (مكة المكرمة)} gulfRegion{منطقة الخليج} kuwait{الكويت} qatar{قطر} dubai{دبي} jordan{الأردن} turkiye{رئاسة الشؤون الدينية التركية} karachi{جامعة العلوم الإسلامية بكراتشي} singapore{سنغافورة وماليزيا} indonesian{وزارة الشؤون الدينية الإندونيسية} tehran{معهد الجيوفيزياء بطهران} russia{الإدارة الدينية لمسلمي روسيا} france{اتحاد المنظمات الإسلامية في فرنسا} portugal{الجالية الإسلامية في لشبونة} northAmerica{الجمعية الإسلامية لأمريكا الشمالية} other{رابطة العالم الإسلامي}}'**
+  String methodName(String m);
+
+  /// No description provided for @salahHanafi.
+  ///
+  /// In ar, this message translates to:
+  /// **'العصر على المذهب الحنفي'**
+  String get salahHanafi;
+
+  /// No description provided for @salahHanafiHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتأخر العصر إلى أن يصير ظل الشيء مثليه'**
+  String get salahHanafiHelp;
+
+  /// No description provided for @salahTimesNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت اليوم محسوبة على هاتفك دون إنترنت، وتتغيّر كل يوم. قد تختلف بدقائق عن مسجدك.'**
+  String get salahTimesNote;
+
   /// No description provided for @lessonReminderTitle.
   ///
   /// In ar, this message translates to:

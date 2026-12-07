@@ -2820,6 +2820,179 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get remindByTime => 'At a set time';
+
+  @override
+  String get remindBySalah => 'With the prayers';
+
+  @override
+  String remindAfterAdhan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n minutes after the adhan',
+      one: '1 minute after the adhan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindBeforeAdhan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n minutes before the adhan',
+      one: '1 minute before the adhan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindHourAfter => 'an hour after the adhan';
+
+  @override
+  String get remindHourBefore => 'an hour before the adhan';
+
+  @override
+  String get remindAtAdhan => 'at the adhan';
+
+  @override
+  String get salahFajr => 'Fajr';
+
+  @override
+  String get salahDhuhr => 'Dhuhr';
+
+  @override
+  String get salahAsr => 'Asr';
+
+  @override
+  String get salahMaghrib => 'Maghrib';
+
+  @override
+  String get salahIsha => 'Isha';
+
+  @override
+  String get salahAll => 'every prayer';
+
+  @override
+  String wirdRemindSalah(String when, String prayers) {
+    return 'You\'ll be reminded of your wird $when: $prayers';
+  }
+
+  @override
+  String lessonRemindSalah(String when, String prayers) {
+    return 'We remind you of your lessons $when: $prayers';
+  }
+
+  @override
+  String get salahWhich => 'Which prayers?';
+
+  @override
+  String get salahNone => 'Choose at least one prayer';
+
+  @override
+  String get salahPlace => 'Your town';
+
+  @override
+  String get salahPlaceNone => 'Choose your town to work out its prayer times';
+
+  @override
+  String get salahPlaceChange => 'Change';
+
+  @override
+  String get salahPlaceChoose => 'Choose';
+
+  @override
+  String get salahUseGps => 'Use my current location';
+
+  @override
+  String get salahGpsHelp =>
+      'Used only to work out the times; it never leaves your phone, and it updates by itself when you travel.';
+
+  @override
+  String salahGpsNear(String city) {
+    return 'My location: near $city';
+  }
+
+  @override
+  String get salahSearch => 'Search for your town';
+
+  @override
+  String get salahNoCity =>
+      'No town by that name. Try another name, or use your location.';
+
+  @override
+  String get salahLocating => 'Finding your location…';
+
+  @override
+  String get salahGpsOff =>
+      'Location is off on your phone. Turn it on and try again.';
+
+  @override
+  String get salahGpsDenied =>
+      'Location access wasn\'t allowed. Choose your town from the list.';
+
+  @override
+  String get salahGpsDeniedForever =>
+      'Location access is blocked. Allow it in the app\'s settings, or choose your town from the list.';
+
+  @override
+  String get salahGpsFailed =>
+      'Your location couldn\'t be found. Try again, or choose your town from the list.';
+
+  @override
+  String get openLocationSettings => 'Location settings';
+
+  @override
+  String get openAppSettings => 'App settings';
+
+  @override
+  String get salahMethod => 'Calculation method';
+
+  @override
+  String salahMethodAuto(String name) {
+    return 'As in your country: $name';
+  }
+
+  @override
+  String methodName(String m) {
+    String _temp0 = intl.Intl.selectLogic(m, {
+      'algerian': 'Algeria\'s Ministry of Religious Affairs',
+      'morocco': 'Morocco\'s Ministry of Habous',
+      'tunisia': 'Tunisia\'s Ministry of Religious Affairs',
+      'egyptian': 'Egyptian General Authority of Survey',
+      'ummAlQura': 'Umm al-Qura (Makkah)',
+      'gulfRegion': 'Gulf region',
+      'kuwait': 'Kuwait',
+      'qatar': 'Qatar',
+      'dubai': 'Dubai',
+      'jordan': 'Jordan',
+      'turkiye': 'Turkey\'s Diyanet',
+      'karachi': 'University of Islamic Sciences, Karachi',
+      'singapore': 'Singapore and Malaysia',
+      'indonesian': 'Indonesia\'s Ministry of Religious Affairs',
+      'tehran': 'Institute of Geophysics, Tehran',
+      'russia': 'Spiritual Administration of Muslims of Russia',
+      'france': 'UOIF (France)',
+      'portugal': 'Islamic Community of Lisbon',
+      'northAmerica': 'ISNA (North America)',
+      'other': 'Muslim World League',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get salahHanafi => 'Asr the Hanafi way';
+
+  @override
+  String get salahHanafiHelp =>
+      'A later Asr: when a thing\'s shadow is twice its length';
+
+  @override
+  String get salahTimesNote =>
+      'Today\'s times, worked out on your phone without internet; they change every day. They may differ by a few minutes from your mosque.';
+
+  @override
   String get lessonReminderTitle => 'Memorization lessons';
 
   @override

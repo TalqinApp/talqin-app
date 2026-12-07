@@ -21,6 +21,8 @@
 		<string>ar</string>
 		<string>en</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>يعرف تلقين مدينتك لحساب مواقيت الصلاة لتذكيراتك، ولا يرسلها إلى أي مكان. Talqin uses your town to work out the prayer times for your reminders; it is never sent anywhere.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>يستمع تلقين إلى تلاوتك ليتابعها كلمةً كلمة. Talqin listens to your recitation to follow it word by word.</string>
 	<key>NSAppTransportSecurity</key>

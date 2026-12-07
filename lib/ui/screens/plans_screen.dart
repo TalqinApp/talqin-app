@@ -138,6 +138,8 @@ class _PlansScreenState extends State<PlansScreen> {
                         if (!kIsWeb) // a browser cannot remind
                           RemindCard(
                             key: _reminder,
+                            kind: 'lessons',
+                            onSalah: t.lessonRemindSalah,
                             listenable: s.settings,
                             at: () => s.settings.lessonRemindAt,
                             defaultAt: 18 * 60, // 6 in the evening

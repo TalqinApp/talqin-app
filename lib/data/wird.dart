@@ -1,9 +1,9 @@
 // The reader's daily wird: a goal for each day (minutes of reciting, pages, ayahs, hizbs or juz; a few to choose
 // from, or their own number), its progress from what they recited (stats.dart) or a day they marked done themselves
-// (read without the app listening), and a reminder at the time they chose on each day the wird is not done by then
-// (reminders.dart). For a signed-in reader: kept on the phone for their account. Reminders are planned for the next
-// 14 days, again whenever something changes (a recitation ends, the app opens): so today's goes once the wird is done,
-// and they stop after two weeks without opening the app.
+// (read without the app listening), and a reminder at the time they chose (or by the prayers: salah.dart) on each day
+// the wird is not done by then (reminders.dart). For a signed-in reader: kept on the phone for their account. Reminders
+// are planned for the next 14 days (by the prayers: up to 30), again whenever something changes (a recitation ends,
+// the app opens): so today's goes once the wird is done, and they stop after two weeks (or more) without the app.
 import 'dart:convert';
 import 'dart:ui' show Locale;
 
@@ -14,6 +14,7 @@ import 'account.dart';
 import 'activity.dart';
 import 'library.dart';
 import 'reminders.dart';
+import 'salah.dart';
 import 'settings.dart';
 import 'stats.dart';
 
@@ -87,6 +88,14 @@ List<DateTime> reminderTimes(DateTime now, int minute, {required bool todayDone,
             when i > 0 || (!todayDone && t.isAfter(now)))
           t,
     ];
+
+/// When to remind, the reminder of [kind] on at [minute] of the day: by the prayers when the reader chose so (and a place
+/// is known), else at that time (as [reminderTimes]).
+List<DateTime> remindTimes(Settings settings, String kind, DateTime now, int minute, {required bool todayDone}) {
+  final r = settings.remindSalah(kind), place = settings.prayerPlace;
+  if (r == null || place == null) return reminderTimes(now, minute, todayDone: todayDone);
+  return salahReminderTimes(now, place, settings.prayerMethod, r, todayDone: todayDone, hanafi: settings.prayerHanafi);
+}
 
 class Wird extends ChangeNotifier {
   final Settings settings;
@@ -232,7 +241,7 @@ class Wird extends ChangeNotifier {
     final done = doneToday; // asks for the statistics: a long history is added up in the background, then told again
     if (!activity.statsReady) return; // planned then, with today's real totals
     final t = _texts();
-    final times = reminderTimes(DateTime.now(), at, todayDone: done);
+    final times = remindTimes(settings, 'wird', DateTime.now(), at, todayDone: done);
     final title = t.wirdTitle, body = t.wirdReminderBody(goalText(t, g)), channel = t.wirdChannel;
     final plan = jsonEncode([for (final x in times) x.toIso8601String(), title, body]);
     if (plan == _planned) return;

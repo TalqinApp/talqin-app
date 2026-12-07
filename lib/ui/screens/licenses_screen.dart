@@ -20,6 +20,7 @@ void addAppLicenses() => LicenseRegistry.addLicense(() async* {
         (['Tafsir Center for Quranic Studies (tafsirs)'], 'tafsir_center'),
         (['Quran Mutashabihat Data (similar ayahs)'], 'mutashabihat'),
         (['Nur al-Hifz data (hizbs)'], 'hizbs'),
+        (['GeoNames (cities for the prayers\' times)'], 'geonames'),
         (['Material Design sounds (start and stop sound)'], 'material_sounds'),
         (['sherpa-onnx (WebAssembly)'], 'sherpa_onnx'),
         (['ONNX Runtime'], 'onnxruntime'),

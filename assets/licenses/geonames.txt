@@ -1,0 +1,6 @@
+The cities for the prayers' times (every city of 15,000 people or more, their names and places, and the countries'
+names): from GeoNames (https://www.geonames.org), under the Creative Commons Attribution 4.0 International license
+(https://creativecommons.org/licenses/by/4.0/). Made into the app's list by tool/make_cities.py: only the names
+(Arabic, where GeoNames has one, and as usually written), the country and the place were kept.
+
+The prayers' times are worked out on the phone by adhan_dart (its license is with the packages' licenses).

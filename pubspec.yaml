@@ -7,6 +7,7 @@ environment:
   sdk: ^3.13.2
 
 dependencies:
+  adhan_dart: ^2.0.2
   app_settings: ^9.0.1
   audioplayers: ^6.8.1
   connectivity_plus: ^7.3.2
@@ -23,6 +24,7 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
+  geolocator: ^14.0.1
   go_router: ^18.1.2
   google_sign_in: ^7.2.0
   http: ^1.6.0
@@ -55,6 +57,7 @@ flutter:
     - assets/mushafs/maarifah/ # the page-image Mushaf: every word's box on its page (tool/make_maarifah_boxes.py)
     - assets/mushafs/shathili/ # the Shathili Mushaf: the same (tool/make_shathili_boxes.py), and its last page
     - assets/tafsir/ # al-Muyassar and the Warsh to Hafs ayah map (tool/make_tafsir.py); the other tafsirs from core
+    - assets/places/ # the cities for the prayers' times, from GeoNames (tool/make_cities.py)
     - assets/mutashabihat.json # the ayahs that look alike, in Warsh numbering (tool/make_mutashabihat.py)
     - assets/licenses/ # the fonts', drawing's and runtimes' licenses (main.dart adds them to the licenses page)
     - assets/sounds/ # the soft sound when a recitation starts and stops (Google's Material sounds, CC BY 4.0)

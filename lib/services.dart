@@ -14,6 +14,7 @@ import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/bookmarks.dart';
 import 'data/library.dart';
+import 'data/here.dart' show followHere;
 import 'data/lesson_reminders.dart';
 import 'data/mushafs.dart';
 import 'data/plans.dart';
@@ -261,6 +262,8 @@ class Services {
       wird.replan();
       lessonReminders.replan();
     });
+    // reminders by the prayers, from the phone's location: the times where the reader is now (planned again if moved)
+    if (!kIsWeb) unawaited(followHere(settings));
     // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter); the screen
     // stays on only on the Quran page and in a lesson (ScreenOn)
     AppLifecycleListener(onResume: () {

@@ -1,12 +1,14 @@
 // The reader's choices, kept on the phone: language, theme, text size, vibration, on-device following, where they last
 // stopped, and each account's daily wird.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'reciters.dart';
+import 'salah.dart';
 
 const appVersion = '1.4.0'; // as pubspec.yaml
 
@@ -101,6 +103,30 @@ class Settings extends ChangeNotifier {
   /// The lessons' reminder: minute of the day (on the phone's clock), or null for none (lesson_reminders.dart).
   int? get lessonRemindAt => _p.getInt('lessonRemindAt');
   set lessonRemindAt(int? v) => _set('lessonRemindAt', v); // null: off (removed, and told as any change)
+
+  /// A reminder's way ('wird', 'lessons'): by the prayers (salah.dart), or null: at its time of the day. Kept on this
+  /// phone (as its place is): another phone reminds at the time.
+  SalahRemind? remindSalah(String kind) => SalahRemind.decode(_p.getString('remindSalah.$kind'));
+  void setRemindSalah(String kind, SalahRemind? r) => _set('remindSalah.$kind', r?.encode());
+
+  /// Where the prayers' times are worked out for (null: not chosen yet).
+  PrayerPlace? get prayerPlace {
+    final s = _p.getString('prayerPlace');
+    try {
+      return s == null ? null : PrayerPlace.fromJson(jsonDecode(s));
+    } on Object {
+      return null;
+    }
+  }
+
+  set prayerPlace(PrayerPlace? p) => _set('prayerPlace', p == null ? null : jsonEncode(p.toJson()));
+
+  /// How they are worked out (salah.dart's prayerMethods), and Asr the Hanafi way: as the place's country does, unless
+  /// the reader chose.
+  String get prayerMethod => _p.getString('prayerMethod') ?? methodFor(prayerPlace?.country ?? '');
+  set prayerMethod(String? v) => _set('prayerMethod', v);
+  bool get prayerHanafi => _p.getBool('prayerHanafi') ?? hanafiFor(prayerPlace?.country ?? '');
+  set prayerHanafi(bool? v) => _set('prayerHanafi', v);
 
   /// A box around the ayah being recited (or to recite from) on the Quran page; off: only the word lit.
   bool get ayahBoxes => _p.getBool('ayahBoxes') ?? true;
