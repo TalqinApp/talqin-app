@@ -71,4 +71,61 @@ void main() {
     r.debugTake(Interim(word: b1, hasSaid: true, said: (b0, b1)), fromServer: false);
     expect(r.said, containsAll([for (var w = b0; w <= b1; w++) w]));
   });
+
+  // The Shathili Mushaf (Kufan): the Fatiha's basmala is its first ayah. Its page in view and no place given, the
+  // tracker starts on it, so it is lit as it is said; recited before another surah, it is taken back and the reader is
+  // taken there at once.
+  group('the Fatiha\'s page in view, its basmala an ayah', () {
+    late (int, int) bas;
+    late int hamd;
+    setUp(() {
+      bas = (0, index.firstWord(1, 1)! - 1);
+      hamd = index.firstWord(1, 1)!;
+      r.debugFatihaInView();
+    });
+
+    test('said: lit as it is said, then the Fatiha followed on', () {
+      r.debugTake(Interim(word: 2, hasSaid: true, said: (0, 2)), fromServer: false);
+      expect(r.said, {0, 1, 2});
+      expect(r.marker.value.current, 2);
+      r.debugTake(Interim(word: bas.$2, hasSaid: true, said: (0, bas.$2)), fromServer: false);
+      r.debugTake(Message.fromJson(piece(bas.$1, bas.$2))!, fromServer: false);
+      r.debugTake(Interim(word: hamd + 1, hasSaid: true, said: (hamd, hamd + 1)), fromServer: false);
+      r.debugTake(Message.fromJson(piece(hamd, hamd + 1))!, fromServer: false);
+      expect(r.said, containsAll([for (var w = 0; w <= hamd + 1; w++) w]));
+      expect(r.marker.value.current, hamd + 1);
+      // further on, another surah heard is only offered (the reader is in the Fatiha)
+      final there = Candidate(w0: index.firstWord(67, 1)!, w1: index.firstWord(67, 1)! + 3, sura: 67, ayah: 1, ayahEnd: 1,
+          score: 0.9);
+      r.debugTake(Interim(elsewhere: there), fromServer: false);
+      expect((r.elsewhere?.sura, r.said.contains(0)), (67, true));
+    });
+
+    test('said before another surah (offered as it is heard): taken back, and there at once', () {
+      r.debugTake(Interim(word: bas.$2, hasSaid: true, said: bas), fromServer: false);
+      r.debugTake(Message.fromJson(piece(bas.$1, bas.$2))!, fromServer: false);
+      expect(r.said, containsAll([0, bas.$2]));
+      final w0 = index.firstWord(67, 7)!;
+      r.debugTake(Interim(elsewhere: Candidate(w0: w0, w1: w0 + 4, sura: 67, ayah: 7, ayahEnd: 7, score: 0.9)),
+          fromServer: false);
+      expect(r.elsewhere, isNull);
+      expect((r.found, r.marker.value.current, r.marker.value.before), (w0, w0 + 4, true));
+      expect(r.said, {for (var w = w0; w <= w0 + 4; w++) w});
+      expect(r.unsaid, containsAll([0, bas.$2]));
+    });
+
+    test('another surah found first (the basmala in the same phrase): the basmala taken back', () {
+      r.debugTake(Interim(word: bas.$2, hasSaid: true, said: bas), fromServer: false);
+      final w0 = index.firstWord(112, 1)!;
+      r.debugTake(Interim(word: w0 + 2, hasSaid: true, said: (w0, w0 + 2), found: true), fromServer: false);
+      expect(r.found, w0);
+      expect(r.said, {w0, w0 + 1, w0 + 2});
+    });
+
+    test('no guess in a Mushaf counting it as a basmala: a basmala said with no place is not lit', () {
+      r.clear();
+      r.debugTake(Interim(word: bas.$2, hasSaid: true, said: bas), fromServer: false);
+      expect(r.said, isEmpty);
+    });
+  });
 }

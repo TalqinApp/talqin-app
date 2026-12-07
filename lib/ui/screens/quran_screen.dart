@@ -650,7 +650,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         ? null
         : (index.pageFirst[(p - 1).clamp(1, index.pageCount) - 1], index.pageLast[(p + 1).clamp(1, index.pageCount) - 1]);
     await r.start(from == null ? null : index.recitedFrom(from), _wanted,
-        near: near, fatihaBasmala: index.fatihaBasmala);
+        near: near, fatihaBasmala: index.fatihaBasmala, fatihaInView: p != null && p == index.pageOf(0));
   }
 
   /// A word tapped: its verdict (reciting from memory), else as a tap beside the words (the bars). A hidden word is

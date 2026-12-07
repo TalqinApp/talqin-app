@@ -107,9 +107,9 @@ class QuranIndex {
   /// The Fatiha's basmala is its first ayah in this count (the Kufan one), not a basmala before it.
   bool get fatihaBasmala => counted && q.length > 0 && q.ayah[0] != 0;
 
-  /// Where a recitation from word [w] starts, for the tracker (which counts as the text does): a word of a basmala that
-  /// is an ayah here (the Fatiha's, Kufan) is the text's basmala, said before its first ayah: from that ayah.
-  int recitedFrom(int w) => counted && text.q.ayah[w] == 0 ? text.ayahStart(w) : w;
+  /// Where a recitation from word [w] starts, for the tracker (which counts as the text does): a basmala that is not an
+  /// ayah here, from its surah's first ayah; the Fatiha's, an ayah here (Kufan), from its own words (followed as said).
+  int recitedFrom(int w) => counted && q.ayah[w] == 0 ? text.ayahStart(w) : w;
 
   /// Another Mushaf's pages (null: the text's own).
   void usePages(PageMap? map) => _pages = map ?? fontPages;

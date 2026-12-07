@@ -148,7 +148,8 @@ void main() {
       expect(k.q.ayah[other], 0);
       expect(litWord(Marker(other, null), look, k, waiting: false), isNull);
       expect((k.fatihaBasmala, index.fatihaBasmala), (true, false));
-      expect((k.recitedFrom(0), k.recitedFrom(4)), (4, 4), reason: 'the tracker: from الحمد, the basmala said before');
+      expect((k.recitedFrom(0), k.recitedFrom(4)), (0, 4), reason: 'from 1:1 here: the tracker follows its basmala');
+      expect(k.recitedFrom(other), index.firstWord(2, 1), reason: 'another surah\'s basmala: from its first ayah');
     });
 
     test('the text counted its way (Kufan): 6236 ayat; the Fatiha\'s basmala its 1, «الم» Al-Baqara\'s 1 alone', () {

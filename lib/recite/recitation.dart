@@ -141,6 +141,7 @@ class Recitation extends ChangeNotifier {
   bool _int16 = false; // ...as 16-bit PCM (a server that reads it: half the traffic), else float32
   (int, int)? _within; // a lesson: its first and last word, the only ones the tracker searches
   bool _fatihaBasmala = false; // the Mushaf read counts the Fatiha's basmala as its first ayah (the Shathili one)
+  int? _fatihaGuess; // ...its page in view, no place given: its basmala, where the tracker starts (said, that ayah)
   (int, int)? near; // the place not given: the pages in view (first and last word), where it is looked for first
   bool _wordsChanged = false;
   Timer? _notify;
@@ -188,7 +189,7 @@ class Recitation extends ChangeNotifier {
     for (var w = w0; w <= w1; w++) {
       if (index.q.ayah[w] != 0) return false;
     }
-    final at = marker.value.current ?? startedAt;
+    final at = marker.value.current ?? startedAt ?? _fatihaGuess;
     return at == null || index.pageOf(at.clamp(0, index.length - 1)) != index.pageOf(w0);
   }
 
@@ -206,6 +207,20 @@ class Recitation extends ChangeNotifier {
     }
     if (!placed && (marker.value.current ?? -1) < first - 1) marker.value = Marker(first - 1, null);
     if (added) _changed();
+  }
+
+  /// Placed at word [w0], the recitation started on the Fatiha's basmala as a guess ([_fatihaGuess]): out of the
+  /// Fatiha, its basmala lit as it was said was said before another surah: not said.
+  void _placed(int w0) {
+    final b = _fatihaGuess, index = library.index;
+    if (b == null || index == null) return;
+    _fatihaGuess = null;
+    final first = index.firstWord(1, 1);
+    if (first == null || index.q.sura[w0] == 1) return;
+    final lit = {for (var w = b; w < first; w++) if (said.contains(w)) w};
+    said.removeAll(lit);
+    unsaid.addAll(lit);
+    _saidSince.removeAll(lit);
   }
 
   /// What the words look like changed (verdicts, words said): the screen is told at most every 50 ms.
@@ -254,6 +269,7 @@ class Recitation extends ChangeNotifier {
         if (msg.said != null) _readOnHere();
         if (added && fromServer) _serverHeardAt = DateTime.now();
         if (msg.found == true && msg.said != null) {
+          _placed(msg.said!.$1);
           found = msg.said!.$1;
           candidates = [];
           if (!hadPlace) _haptic(Buzz.heavy);
@@ -326,6 +342,7 @@ class Recitation extends ChangeNotifier {
         if (msg.extras?.isNotEmpty ?? false) extras = [...extras, ...msg.extras!];
         if (mistakes) _haptic(Buzz.light);
         if (msg.found == true) {
+          _placed(w0);
           if (found == null) _haptic(Buzz.heavy);
           found = w0;
         }
@@ -499,7 +516,7 @@ class Recitation extends ChangeNotifier {
     tracking = Tracking.device;
     final from = math.min(_heardS, math.max(_heardS - 1.0, _serverPieceEnd));
     _earFrom = from;
-    _beginEar(w != null ? w + 1 : null, false);
+    _beginEar(w != null ? w + 1 : _fatihaGuess, false);
     final back = _rec.slice(from, _heardS);
     for (var i = 0; i < back.length; i += sr ~/ 10) {
       final n = math.min(sr ~/ 10, back.length - i);
@@ -561,12 +578,15 @@ class Recitation extends ChangeNotifier {
   /// (the challenges: longer, the reader thinks).
   /// [fatihaBasmala]: the Mushaf read counts the Fatiha's basmala as an ayah (the Shathili one): said at the surah's
   /// start, its words are said (the tracker takes a basmala before the words as no place: only says it was said).
+  /// [fatihaInView]: ...and its page is the one in view: with no place given (following), the tracker starts on that
+  /// basmala, so that it is followed as it is said; another surah recited first (or after it) is gone to at once.
   Future<void> start(int? word, Mode m,
       {(int, int)? within,
       (int, int)? near,
       double quietS = QuietWatch.windowS,
       RecitedAt? at,
-      bool fatihaBasmala = false}) async {
+      bool fatihaBasmala = false,
+      bool fatihaInView = false}) async {
     _watch.window = quietS;
     if (busy) return;
     _chime(); // at the tap, before the microphone opens (its first moment muted)
@@ -574,6 +594,8 @@ class Recitation extends ChangeNotifier {
     error = null;
     mode = m;
     _fatihaBasmala = fatihaBasmala;
+    _fatihaGuess =
+        word == null && fatihaBasmala && fatihaInView && m == Mode.follow ? library.index?.firstWord(1, 0) : null;
     where = at ?? (m == Mode.find ? RecitedAt.find : RecitedAt.quran);
     _within = within;
     this.near = word == null ? near : null;
@@ -636,10 +658,10 @@ class Recitation extends ChangeNotifier {
       judgedWords = 0;
       sentS = 0;
       _checkedTold = false;
-      if (local) _beginEar(word, check);
+      if (local) _beginEar(word ?? _fatihaGuess, check);
       _int16 = library.info?.int16 ?? false; // older servers read float32 only
-      final hello =
-          ClientMessage.start(word: word, check: check, device: local, int16: _int16, range: _within, near: this.near);
+      final hello = ClientMessage.start(
+          word: word ?? _fatihaGuess, check: check, device: local, int16: _int16, range: _within, near: this.near);
       if (check) hello.addAll(await whoAmI?.call() ?? const {}); // who checks: the production server asks
       _send(hello);
       _heardS = 0;
@@ -830,6 +852,7 @@ class Recitation extends ChangeNotifier {
 
   /// The reciter is at word w now (picked from the candidates, or a word tapped).
   void seek(int w) {
+    _fatihaGuess = null; // the place given
     _send(ClientMessage.seek(w));
     if (_onDevice) ear.seek(w);
     marker.value = Marker(w - 1, null, before: true);
@@ -852,6 +875,19 @@ class Recitation extends ChangeNotifier {
       unsaid.addAll(_saidSince);
       _saidSince.clear();
       if (at != null) marker.value = at;
+    }
+    final index = library.index, first = index?.firstWord(1, 1);
+    if (_fatihaGuess != null && index != null && first != null && there.sura != 1 &&
+        !said.any((w) => w >= first && index.q.sura[w] == 1)) {
+      // the Fatiha's page in view and no place given, nothing of it heard but its basmala: said before this surah,
+      // where the reader goes at once (as when nothing places them)
+      _placed(there.w0);
+      found = there.w0;
+      candidates = [];
+      elsewhere = there;
+      _elsewhereSaid = {};
+      goElsewhere();
+      return;
     }
     if (elsewhere == null) {
       _haptic(Buzz.medium);
@@ -892,6 +928,13 @@ class Recitation extends ChangeNotifier {
 
   /// Seconds t0..t1 of the recording, to play back.
   Int16List clip(double t0, double t1) => _rec.slice(t0, t1);
+
+  /// For the tests: as started with no place, the Fatiha's page in view, in a Mushaf counting its basmala as an ayah.
+  @visibleForTesting
+  void debugFatihaInView() {
+    _fatihaBasmala = true;
+    _fatihaGuess = library.index?.firstWord(1, 0);
+  }
 
   /// For the screen tests: a message as if it came from the server (or the phone's ear).
   @visibleForTesting
@@ -952,6 +995,7 @@ class Recitation extends ChangeNotifier {
     error = null;
     elsewhere = null;
     _elsewhereSaid = {};
+    _fatihaGuess = null;
     queue = null;
     checkOff = null;
     judgedWords = 0;
