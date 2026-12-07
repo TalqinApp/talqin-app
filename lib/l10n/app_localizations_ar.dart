@@ -1937,9 +1937,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get featVoiceSession => 'سماع صوتك عند لمس الكلمة';
 
   @override
-  String get featVoiceHistory => 'سماع أخطائك في التلاوات السابقة';
-
-  @override
   String get featMistakeStats => 'حفظ أخطائك وإحصائياتها';
 
   @override
@@ -2106,10 +2103,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mistakesMore => 'المزيد';
-
-  @override
-  String get mistakesClipFailed =>
-      'تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.';
 
   @override
   String get mistakesNeedInternet => 'كشف الأخطاء يحتاج إلى الإنترنت';

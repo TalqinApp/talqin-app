@@ -21,8 +21,7 @@ abstract final class Feature {
   static const statistics = 'statistics';
   static const checking = 'checking';
   static const voiceSession = 'voice_session'; // the reader's own voice for a tapped word, this recitation
-  static const voiceHistory = 'voice_history'; // ...and the saved mistakes of past ones
-  static const mistakeStats = 'mistake_stats';
+  static const mistakeStats = 'mistake_stats'; // the saved mistakes (as text, no audio) and their statistics
   static const challenges = 'challenges'; // تحدّيات الحفظ, the memorization games (from Basic)
 }
 
@@ -71,7 +70,7 @@ const defaultOffers = [
   ]),
   PlanOffer('pro', 900, null, 12, [
     Feature.wird, Feature.memorization, Feature.streaks, Feature.statistics, Feature.checking, Feature.challenges,
-    Feature.voiceSession, Feature.voiceHistory, Feature.mistakeStats, //
+    Feature.voiceSession, Feature.mistakeStats, //
   ]),
 ];
 

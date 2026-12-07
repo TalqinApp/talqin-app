@@ -220,7 +220,7 @@ class MistakesCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([s.account, s.subscription]),
       builder: (context, _) {
-        if (!s.subscription.has(Feature.voiceHistory)) {
+        if (!s.subscription.has(Feature.mistakeStats)) {
           return LockedCard(icon: Icons.history_rounded, title: t.mistakesTitle, help: t.mistakesCardHelp);
         }
         final pro = planLook('pro')!;

@@ -694,7 +694,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   Future<bool> _newOk() async {
     if (r.mode != Mode.memorize || r.verdicts.isEmpty || !s.settings.askBeforeNew) return true;
     final t = AppLocalizations.of(context);
-    final pro = s.subscription.has(Feature.voiceHistory);
+    final pro = s.subscription.has(Feature.mistakeStats);
     var never = false;
     final go = await showDialog<String>(
       context: context,

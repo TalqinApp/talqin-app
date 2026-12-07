@@ -285,7 +285,6 @@ class _Offer extends StatelessWidget {
       else if (o.hoursWeek != null)
         (t.featHoursWeek(hoursText(o.hoursWeek!)), true),
       if (o.features.contains(Feature.voiceSession)) (t.featVoiceSession, true),
-      if (o.features.contains(Feature.voiceHistory)) (t.featVoiceHistory, true),
       if (o.features.contains(Feature.mistakeStats)) (t.featMistakeStats, true),
       if (o.plan == 'pro') (t.featFuture, false),
     ];

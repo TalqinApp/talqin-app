@@ -1,8 +1,6 @@
 // Pro: the reader's saved mistakes (talqin-api mistakes.py): the statistics (mistakes per 100 words, week by week; the
 // words and the letters or marks mistaken most), then each mistake, newest first, with what was expected and heard,
-// and its clip to hear again. Everything can be deleted.
-import 'dart:typed_data';
-
+// kept as text (no audio). Everything can be deleted.
 import 'package:flutter/material.dart';
 
 import '../../data/subscription.dart';
@@ -12,7 +10,6 @@ import '../plan_ui.dart';
 import '../report_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/alert.dart';
 
 class MistakesScreen extends StatefulWidget {
   const MistakesScreen({super.key});
@@ -29,8 +26,6 @@ class _MistakesScreenState extends State<MistakesScreen> {
   final List<Map<String, dynamic>> _items = [];
   Map<String, dynamic>? _stats;
   bool _more = false, _loading = true, _failed = false;
-  int? _fetching; // the clip coming from the server: its button turns a spinner
-  final Map<int, Uint8List> _clips = {}; // each clip fetched once: played again at once
 
   Services? _services; // kept from the first use: never looked up again while closing (dispose)
   Services get s => _services ??= context.talqin;
@@ -62,7 +57,6 @@ class _MistakesScreenState extends State<MistakesScreen> {
   @override
   void dispose() {
     _services?.library.removeListener(_opened);
-    _services?.recitation.playback.stop();
     super.dispose();
   }
 
@@ -73,7 +67,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
   }
 
   Future<void> _load({bool more = false}) async {
-    if (!mounted || !s.subscription.has(Feature.voiceHistory) || s.library.mistakesSoon) {
+    if (!mounted || !s.subscription.has(Feature.mistakeStats) || s.library.mistakesSoon) {
       return setState(() => _loading = false); // not open, or detection closed: only the note that it is coming
     }
     if (MistakesScreen.debugData case (final items, final stats)) {
@@ -95,7 +89,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
       if (!more) _items.clear();
       _items.addAll((j['mistakes'] as List).cast<Map<String, dynamic>>());
       _more = j['more'] == true;
-      if (!more && s.subscription.has(Feature.mistakeStats)) {
+      if (!more) {
         final (st, sj) = await _get('/v1/me/mistakes/stats');
         if (st == 200) _stats = sj as Map<String, dynamic>;
       }
@@ -104,34 +98,6 @@ class _MistakesScreenState extends State<MistakesScreen> {
       _failed = true;
     }
     if (mounted) setState(() => _loading = false);
-  }
-
-  /// A clip played: fetched first (a spinner meanwhile, it may take a moment), unless it was already.
-  Future<void> _play(int id) async {
-    if (_fetching == id) return;
-    var bytes = _clips[id];
-    if (bytes == null) {
-      final failed = AppLocalizations.of(context).mistakesClipFailed;
-      setState(() => _fetching = id);
-      try {
-        final token = await s.account.token();
-        bytes = _clips[id] = await s.library.api.bytes('/v1/me/mistakes/$id.flac', token: token);
-      } on Object catch (e) {
-        debugPrint('mistakes: clip $id: $e');
-        if (mounted && _fetching == id) {
-          setState(() => _fetching = null);
-          showAlert(failed);
-        }
-        return;
-      }
-      if (!mounted || _fetching != id) return; // another one tapped meanwhile: that one plays
-      setState(() => _fetching = null);
-    }
-    try {
-      await s.recitation.playback.playBytes('mistake-$id', bytes);
-    } on Object catch (e) {
-      debugPrint('mistakes: clip $id: $e');
-    }
   }
 
   Future<void> _deleteAll() async {
@@ -164,7 +130,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final sub = s.subscription;
-    final pro = sub.has(Feature.voiceHistory);
+    final pro = sub.has(Feature.mistakeStats);
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -195,7 +161,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
                       if (_stats != null && _items.isNotEmpty) ..._statsPart(context, _stats!),
                       if (_items.isNotEmpty) SectionLabel(t.mistakesHistory),
                       for (final m in _items)
-                        _Mistake(m: m, loading: _fetching == m['id'], onPlay: () => _play(m['id'] as int)),
+                        _Mistake(m: m),
                       if (_more)
                         Center(
                           child: TextButton(onPressed: _loading ? null : () => _load(more: true), child: Text(t.mistakesMore)),
@@ -299,12 +265,10 @@ class _MistakesScreenState extends State<MistakesScreen> {
   }
 }
 
-/// One saved mistake: the word, its kind, what was expected and heard, when, and its clip.
+/// One saved mistake: the word, its kind, what was expected and heard, when.
 class _Mistake extends StatelessWidget {
   final Map<String, dynamic> m;
-  final bool loading; // its clip is being fetched
-  final VoidCallback onPlay;
-  const _Mistake({required this.m, required this.onPlay, this.loading = false});
+  const _Mistake({required this.m});
 
   @override
   Widget build(BuildContext context) {
@@ -353,7 +317,7 @@ class _Mistake extends StatelessWidget {
               Text(
                   '${w < index.length ? '${_where(context, w)} · ' : ''}$when',
                   style: TextStyle(fontSize: 12, color: c.soft)),
-              // judged wrong, the reader thinks: reported with its clip (the server has it) and what the judge said
+              // judged wrong, the reader thinks: reported with what the judge said (no audio is kept with saved mistakes)
               ReportButton(
                 reportKey: 'm:${m['id']}',
                 text: w < index.length ? index.q.text[w] : '',
@@ -372,20 +336,6 @@ class _Mistake extends StatelessWidget {
                 },
               ),
             ]),
-          ),
-          ListenableBuilder(
-            listenable: s.recitation.playback,
-            builder: (context, _) {
-              final playing = s.recitation.playback.key == 'mistake-${m['id']}';
-              return IconButton.filledTonal(
-                tooltip: t.playWord,
-                onPressed: loading ? null : (playing ? s.recitation.playback.stop : onPlay),
-                icon: loading
-                    ? SizedBox(
-                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: c.primary))
-                    : Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
-              );
-            },
           ),
         ]),
       ),

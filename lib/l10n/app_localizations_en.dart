@@ -1888,9 +1888,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hear your own voice for a tapped word, in the same recitation';
 
   @override
-  String get featVoiceHistory => 'Hear your mistakes from past recitations';
-
-  @override
   String get featMistakeStats => 'Your mistakes kept, with their statistics';
 
   @override
@@ -2052,10 +2049,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mistakesMore => 'More';
-
-  @override
-  String get mistakesClipFailed =>
-      'Could not load the sound. Check your internet connection, then try again.';
 
   @override
   String get mistakesNeedInternet =>

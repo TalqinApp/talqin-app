@@ -1478,7 +1478,7 @@ void main() {
       sub.apply({
         'plan': 'pro',
         'ends': today.add(const Duration(days: 20)).toIso8601String(),
-        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
+        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'mistake_stats'],
         'limits': {'hours_week': 12.0},
         'left': {'hours': 11.0},
         'checking_now': true,
@@ -1592,7 +1592,7 @@ void main() {
         'plan': 'pro',
         'source': 'launch',
         'ends': '2027-01-01T00:00:00+01:00',
-        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'voice_history', 'mistake_stats'],
+        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'mistake_stats'],
         'limits': {'hours_week': 12.0},
         'used': {'hours_week': 1.5},
         'left': {'hours': 10.5},

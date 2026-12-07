@@ -3086,12 +3086,6 @@ abstract class AppLocalizations {
   /// **'سماع صوتك عند لمس الكلمة'**
   String get featVoiceSession;
 
-  /// No description provided for @featVoiceHistory.
-  ///
-  /// In ar, this message translates to:
-  /// **'سماع أخطائك في التلاوات السابقة'**
-  String get featVoiceHistory;
-
   /// No description provided for @featMistakeStats.
   ///
   /// In ar, this message translates to:
@@ -3319,12 +3313,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get mistakesMore;
-
-  /// No description provided for @mistakesClipFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر تحميل الصوت. تحقّق من الإنترنت وأعد المحاولة.'**
-  String get mistakesClipFailed;
 
   /// No description provided for @mistakesNeedInternet.
   ///

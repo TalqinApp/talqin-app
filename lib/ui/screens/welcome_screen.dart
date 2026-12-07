@@ -10,7 +10,6 @@ import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../links.dart';
-import '../mistakes_soon.dart';
 import '../mushaf_look.dart';
 import '../onboarding/follow_demo.dart';
 import '../onboarding/hide_demo.dart';
@@ -218,7 +217,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             visual: const MistakeDemo(),
             title: t.demoMistakesTitle,
             body: t.demoMistakesBody,
-            soon: true,
             note: t.demoTajweedSoon,
             action: t.next,
             onAction: _next,
@@ -301,7 +299,6 @@ class _Page extends StatelessWidget {
   final VoidCallback? onOther;
   final bool top; // the visual first and the title above it (a step the reader works in)
   final bool busy; // the main button turns (waiting)
-  final bool soon; // mistake detection: its badge (closed for now: coming soon) above the title
 
   const _Page({
     required this.visual,
@@ -315,14 +312,12 @@ class _Page extends StatelessWidget {
     this.onOther,
     this.top = false,
     this.busy = false,
-    this.soon = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final words = [
-      if (soon) ...[const Center(child: SoonBadge()), const SizedBox(height: 8)],
       Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
       const SizedBox(height: 8),
       Text(body, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.soft, height: 1.7)),
@@ -470,9 +465,7 @@ class _Intro extends StatelessWidget {
                       child: Wrap(spacing: 8, runSpacing: 8, children: [
                         _Chip(Icons.graphic_eq_rounded, t.introFollow),
                         _Chip(Icons.auto_stories_rounded, t.introWird),
-                        // last, its badge right after it (mistake detection: closed for now)
                         _Chip(Icons.spellcheck_rounded, t.introMistakes),
-                        const SoonBadge(),
                       ]),
                     ),
                   ]),

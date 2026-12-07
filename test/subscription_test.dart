@@ -59,7 +59,7 @@ void main() {
     expect((sub.wordsLeft, sub.usedUp), (0, true));
     sub.apply({
       'plan': 'pro',
-      'features': ['checking', 'voice_session', 'voice_history', 'mistake_stats'],
+      'features': ['checking', 'voice_session', 'mistake_stats'],
       'limits': {'words_day': null, 'hours_week': 12.0},
       'used': {'words_today': 0, 'hours_week': 11.5},
       'left': {'words': null, 'hours': 0.5},
@@ -77,7 +77,7 @@ void main() {
       'plan': 'pro',
       'source': 'launch',
       'ends': '2099-01-01T00:00:00+01:00',
-      'features': ['checking', 'voice_history'],
+      'features': ['checking', 'mistake_stats'],
       'launch': {'plan': 'pro', 'until': '2099-01-01T00:00:00+01:00', 'open': true, 'given': true},
     });
     expect((sub.onLaunch, sub.launchGiven, sub.launchOn), (true, true, true));
