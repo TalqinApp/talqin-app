@@ -3533,19 +3533,19 @@ abstract class AppLocalizations {
   /// No description provided for @launchBody.
   ///
   /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تطبيق تلقين، نقدّم الباقة الاحترافية مجانًا لكل من يطلبها خلال فترة الإطلاق. جرّب واستمتع بجميع ميزات التطبيق.'**
-  String get launchBody;
+  /// **'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل من يطلبها حتى {date}: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.'**
+  String launchBody(String date);
 
   /// No description provided for @launchCardTitle.
   ///
   /// In ar, this message translates to:
-  /// **'جرّب الباقة الاحترافية مجانًا'**
+  /// **'هدية الإطلاق: كل الميزات المتاحة مجانًا'**
   String get launchCardTitle;
 
   /// No description provided for @launchCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'احصل على الباقة مجانًا من هنا.'**
+  /// **'احصل عليها مجانًا من هنا.'**
   String get launchCardBody;
 
   /// No description provided for @launchYours.
@@ -3917,8 +3917,20 @@ abstract class AppLocalizations {
   /// No description provided for @giftBody.
   ///
   /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تطبيق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.'**
+  /// **'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل قارئ يطلبها.'**
   String get giftBody;
+
+  /// No description provided for @giftAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ميزات تلقين'**
+  String get giftAll;
+
+  /// No description provided for @giftUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجانًا حتى {date}'**
+  String giftUntil(String date);
 
   /// No description provided for @giftGet.
   ///
@@ -3947,8 +3959,8 @@ abstract class AppLocalizations {
   /// No description provided for @giftWonBody.
   ///
   /// In ar, this message translates to:
-  /// **'صارت باقتك الاحترافية مجانًا بمناسبة الإطلاق. استمتع بكل ميزات تلقين.'**
-  String get giftWonBody;
+  /// **'صارت كل ميزات تلقين المتاحة مجانية لك حتى {date}. بارك الله في حفظك.'**
+  String giftWonBody(String date);
 
   /// No description provided for @giftOver.
   ///
@@ -3968,29 +3980,29 @@ abstract class AppLocalizations {
   /// **'مجانًا'**
   String get giftFree;
 
-  /// No description provided for @giftMistakes.
-  ///
-  /// In ar, this message translates to:
-  /// **'كشف الأخطاء'**
-  String get giftMistakes;
-
-  /// No description provided for @giftVoice.
-  ///
-  /// In ar, this message translates to:
-  /// **'استمع إلى نطقك للكلمة عند الضغط عليها'**
-  String get giftVoice;
-
-  /// No description provided for @giftSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخطاءك السابقة وإحصائياتها'**
-  String get giftSaved;
-
   /// No description provided for @giftPlans.
   ///
   /// In ar, this message translates to:
-  /// **'خطط الحفظ والإحصاءات'**
+  /// **'خطط الحفظ ودروسها اليومية'**
   String get giftPlans;
+
+  /// No description provided for @giftChallenges.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّيات الحفظ'**
+  String get giftChallenges;
+
+  /// No description provided for @giftStreaks.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة أيامك المتتالية'**
+  String get giftStreaks;
+
+  /// No description provided for @giftStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصاءات حفظك وتلاوتك'**
+  String get giftStats;
 
   /// No description provided for @giftFrom.
   ///

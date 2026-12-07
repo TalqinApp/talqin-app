@@ -1,6 +1,7 @@
-// The launch's gift: Pro free for the readers who ask for it, for the launch (no date said), got here in the app with
-// a tap (POST /v1/me/launch; signed out: signing in first), then celebrated (showGiftWon). A seal (an eight-pointed
-// star turning slowly, small stars around it) over a voucher: Pro, free for the launch, and what it opens. Opened
+// The launch's gift: Pro free for the readers who ask for it, until the launch ends, got here in the app with a tap
+// (POST /v1/me/launch; signed out: signing in first), then celebrated (showGiftWon). A seal (an eight-pointed star
+// turning slowly, small stars around it) over a voucher: everything in Talqin, free until the launch's last day, and
+// only what works today (mistake detection, closed for now, is not offered: it opens with the plan later). Opened
 // from the dashboard's gift (while it is not theirs yet), and once by itself after the first run. Nothing is paid:
 // the same in the Google Play build.
 import 'dart:math' as math;
@@ -13,7 +14,6 @@ import '../../data/library.dart';
 import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
-import '../mistakes_soon.dart';
 import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -128,7 +128,12 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
   }
 }
 
-/// The voucher: Pro and "free for the launch" above a dashed tear line (notched at both ends), what it opens below.
+/// The launch's last day (core's end is the next midnight), as the reader reads dates.
+String launchLastDay(BuildContext context) => dayText(
+    context, context.talqin.subscription.launchUntil.toLocal().subtract(const Duration(seconds: 1)), year: true);
+
+/// The voucher: everything in Talqin, free until the launch's last day, above a dashed tear line (notched at both
+/// ends); what works today below.
 class _Voucher extends StatelessWidget {
   final Color gold;
   const _Voucher({required this.gold});
@@ -140,18 +145,14 @@ class _Voucher extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final tint = planTint(context, gold);
-    // mistakes: mistake detection (closed for now: a badge says it is coming)
-    Widget feature(IconData icon, String text, {bool mistakes = false}) {
-      final words = Text(text, style: TextStyle(fontSize: 14, color: c.text, height: 1.4));
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(children: [
-          Icon(icon, size: 19, color: c.primary),
-          const SizedBox(width: 10),
-          Expanded(child: mistakes ? WithSoonBadge(words) : words),
-        ]),
-      );
-    }
+    Widget feature(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(children: [
+            Icon(icon, size: 19, color: c.primary),
+            const SizedBox(width: 10),
+            Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: c.text, height: 1.4))),
+          ]),
+        );
 
     return ClipPath(
       clipper: const _Notched(_cut),
@@ -178,9 +179,10 @@ class _Voucher extends StatelessWidget {
                 child: Row(children: [
                   Expanded(
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Pro', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: tint, height: 1.1)),
+                      Text(t.giftAll, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: tint, height: 1.3)),
                       const SizedBox(height: 4),
-                      Text(t.launchYours, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                      Text(t.giftUntil(launchLastDay(context)),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                     ]),
                   ),
                   Container(
@@ -194,10 +196,11 @@ class _Voucher extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                feature(Icons.spellcheck_rounded, t.giftMistakes, mistakes: true),
-                feature(Icons.hearing_rounded, t.giftVoice, mistakes: true),
-                feature(Icons.bookmark_added_rounded, t.giftSaved, mistakes: true),
-                feature(Icons.auto_stories_rounded, t.giftPlans),
+                // what works today (the same as the dashboard's tiles)
+                feature(Icons.school_rounded, t.giftPlans),
+                feature(Icons.emoji_events_rounded, t.giftChallenges),
+                feature(Icons.local_fire_department_rounded, t.giftStreaks),
+                feature(Icons.insights_rounded, t.giftStats),
               ]),
             ),
           ]),
@@ -467,7 +470,7 @@ class _GiftWonState extends State<_GiftWon> with SingleTickerProviderStateMixin 
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
                 const SizedBox(height: 6),
-                Text(t.giftWonBody,
+                Text(t.giftWonBody(launchLastDay(context)),
                     textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6)),
                 const SizedBox(height: 18),
                 SizedBox(

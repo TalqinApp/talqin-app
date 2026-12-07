@@ -2232,14 +2232,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get launchBody =>
-      'بمناسبة إطلاق تطبيق تلقين، نقدّم الباقة الاحترافية مجانًا لكل من يطلبها خلال فترة الإطلاق. جرّب واستمتع بجميع ميزات التطبيق.';
+  String launchBody(String date) {
+    return 'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل من يطلبها حتى $date: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.';
+  }
 
   @override
-  String get launchCardTitle => 'جرّب الباقة الاحترافية مجانًا';
+  String get launchCardTitle => 'هدية الإطلاق: كل الميزات المتاحة مجانًا';
 
   @override
-  String get launchCardBody => 'احصل على الباقة مجانًا من هنا.';
+  String get launchCardBody => 'احصل عليها مجانًا من هنا.';
 
   @override
   String get launchYours => 'مجانًا بمناسبة الإطلاق';
@@ -2447,7 +2448,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get giftBody =>
-      'بمناسبة إطلاق تطبيق تلقين، خطة Pro مجانية لكل قارئ يطلبها، ليجرّب كل شيء.';
+      'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل قارئ يطلبها.';
+
+  @override
+  String get giftAll => 'كل ميزات تلقين';
+
+  @override
+  String giftUntil(String date) {
+    return 'مجانًا حتى $date';
+  }
 
   @override
   String get giftGet => 'احصل عليها مجانًا';
@@ -2462,8 +2471,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get giftWonTitle => 'مبروك!';
 
   @override
-  String get giftWonBody =>
-      'صارت باقتك الاحترافية مجانًا بمناسبة الإطلاق. استمتع بكل ميزات تلقين.';
+  String giftWonBody(String date) {
+    return 'صارت كل ميزات تلقين المتاحة مجانية لك حتى $date. بارك الله في حفظك.';
+  }
 
   @override
   String get giftOver => 'انتهى عرض الإطلاق.';
@@ -2476,16 +2486,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get giftFree => 'مجانًا';
 
   @override
-  String get giftMistakes => 'كشف الأخطاء';
+  String get giftPlans => 'خطط الحفظ ودروسها اليومية';
 
   @override
-  String get giftVoice => 'استمع إلى نطقك للكلمة عند الضغط عليها';
+  String get giftChallenges => 'تحدّيات الحفظ';
 
   @override
-  String get giftSaved => 'أخطاءك السابقة وإحصائياتها';
+  String get giftStreaks => 'سلسلة أيامك المتتالية';
 
   @override
-  String get giftPlans => 'خطط الحفظ والإحصاءات';
+  String get giftStats => 'إحصاءات حفظك وتلاوتك';
 
   @override
   String get giftFrom => 'مع خالص الدعاء، فريق تلقين';

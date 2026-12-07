@@ -16,7 +16,7 @@ import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/alert.dart';
-import 'gift_screen.dart' show LaunchGiftButton;
+import 'gift_screen.dart' show LaunchGiftButton, launchLastDay;
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
@@ -116,8 +116,8 @@ class _OnWebsite extends StatelessWidget {
       ]));
 }
 
-/// The launch: Pro free until 2027 for the readers who ask for it on talqin.app/free (named without a link in the
-/// Google Play build).
+/// The launch: Pro free until it ends for the readers who ask for it, got here in the app; what it gives said as what
+/// works today (nothing closed is offered).
 class _Launch extends StatelessWidget {
   const _Launch();
 
@@ -137,7 +137,7 @@ class _Launch extends StatelessWidget {
           Expanded(child: Text(t.launchCardTitle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tint))),
         ]),
         const SizedBox(height: 8),
-        Text(t.launchBody, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6)),
+        Text(t.launchBody(launchLastDay(context)), style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6)),
         const SizedBox(height: 8),
         Text(t.launchCardBody, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.6)),
         // got here in the app (nothing paid: the Google Play build too); then this card goes

@@ -2183,14 +2183,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get launchBody =>
-      'To celebrate the launch of Talqin, we\'re offering the Pro plan for free to anyone who requests it during the launch period. Give it a try and enjoy all the app\'s features!';
+  String launchBody(String date) {
+    return 'For Talqin\'s launch, everything available in the app today is free for anyone who asks for it until $date: memorization plans, memorization challenges, streaks and statistics.';
+  }
 
   @override
-  String get launchCardTitle => 'Try the Pro plan for free';
+  String get launchCardTitle => 'Launch gift: everything available, free';
 
   @override
-  String get launchCardBody => 'Get the plan for free here.';
+  String get launchCardBody => 'Get it free here.';
 
   @override
   String get launchYours => 'Free for the launch';
@@ -2403,7 +2404,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giftBody =>
-      'For Talqin\'s launch, the Pro plan is free for every reader who asks for it, to try everything.';
+      'For Talqin\'s launch, everything available in the app today is free for every reader who asks for it.';
+
+  @override
+  String get giftAll => 'Everything in Talqin';
+
+  @override
+  String giftUntil(String date) {
+    return 'Free until $date';
+  }
 
   @override
   String get giftGet => 'Get it free';
@@ -2418,8 +2427,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giftWonTitle => 'Congratulations!';
 
   @override
-  String get giftWonBody =>
-      'Your plan is Pro now, free for the launch. Enjoy everything Talqin has.';
+  String giftWonBody(String date) {
+    return 'Everything available in Talqin is free for you until $date. May Allah bless your memorization.';
+  }
 
   @override
   String get giftOver => 'The launch offer is over.';
@@ -2432,16 +2442,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giftFree => 'Free';
 
   @override
-  String get giftMistakes => 'Mistake detection';
+  String get giftPlans => 'Memorization plans and their daily lessons';
 
   @override
-  String get giftVoice => 'Tap a word to hear how you pronounced it';
+  String get giftChallenges => 'Memorization challenges';
 
   @override
-  String get giftSaved => 'Your saved mistakes and their statistics';
+  String get giftStreaks => 'Your streak of days';
 
   @override
-  String get giftPlans => 'Memorization plans and statistics';
+  String get giftStats => 'Statistics of your memorization and recitation';
 
   @override
   String get giftFrom => 'With our best wishes, the Talqin team';
