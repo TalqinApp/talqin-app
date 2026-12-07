@@ -1033,7 +1033,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewTitle => 'Review';
 
   @override
-  String get reviewHint => 'Recite it from memory';
+  String get reviewToday => 'Due today: recite it from memory';
+
+  @override
+  String reviewLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Due $count days ago',
+      one: 'Due yesterday',
+    );
+    return '$_temp0: recite it now';
+  }
 
   @override
   String planLesson(int n) {

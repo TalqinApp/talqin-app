@@ -1694,11 +1694,17 @@ abstract class AppLocalizations {
   /// **'مراجعة'**
   String get reviewTitle;
 
-  /// No description provided for @reviewHint.
+  /// No description provided for @reviewToday.
   ///
   /// In ar, this message translates to:
-  /// **'سمّعها من حفظك'**
-  String get reviewHint;
+  /// **'موعد مراجعتها اليوم: سمّعها من حفظك'**
+  String get reviewToday;
+
+  /// No description provided for @reviewLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتك موعد مراجعتها منذ {count, plural, =1{يوم} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}: سمّعها الآن'**
+  String reviewLate(int count);
 
   /// No description provided for @planLesson.
   ///

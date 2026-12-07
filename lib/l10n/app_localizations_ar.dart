@@ -1060,7 +1060,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewTitle => 'مراجعة';
 
   @override
-  String get reviewHint => 'سمّعها من حفظك';
+  String get reviewToday => 'موعد مراجعتها اليوم: سمّعها من حفظك';
+
+  @override
+  String reviewLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return 'فاتك موعد مراجعتها منذ $_temp0: سمّعها الآن';
+  }
 
   @override
   String planLesson(int n) {

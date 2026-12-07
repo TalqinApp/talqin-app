@@ -566,7 +566,9 @@
     }
   },
   "reviewTitle": "مراجعة",
-  "reviewHint": "سمّعها من حفظك",
+  "reviewToday": "موعد مراجعتها اليوم: سمّعها من حفظك",
+  "reviewLate": "فاتك موعد مراجعتها منذ {count, plural, =1{يوم} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}: سمّعها الآن",
+  "@reviewLate": {"placeholders": {"count": {"type": "int"}}},
   "planLesson": "الدرس {n}",
   "@planLesson": {
     "placeholders": {

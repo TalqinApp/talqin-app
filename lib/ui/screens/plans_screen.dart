@@ -252,12 +252,18 @@ class _PlanCard extends StatelessWidget {
           ),
         for (final l in due.take(5)) ...[
           const SizedBox(height: 8),
-          _LessonRow(
-            icon: Icons.replay_rounded,
-            title: '${t.reviewTitle} · ${lessonTitle(context, l)}',
-            subtitle: t.reviewHint,
-            onTap: () => context.push('/plans/${p.id}/review/${l.index}'),
-          ),
+          // when it was due: today, or how long ago (the reader missed it)
+          if (p.reviews[l.index] case (_, final day, _))
+            _LessonRow(
+              icon: Icons.replay_rounded,
+              title: '${t.reviewTitle} · ${lessonTitle(context, l)}',
+              subtitle: switch (dateOf(today).difference(dateOf(day)).inDays) {
+                final late when late > 0 => t.reviewLate(late),
+                _ => t.reviewToday,
+              },
+              late: dateOf(today).difference(dateOf(day)).inDays > 0,
+              onTap: () => context.push('/plans/${p.id}/review/${l.index}'),
+            ),
         ],
       ]),
     );
@@ -268,8 +274,10 @@ class _LessonRow extends StatelessWidget {
   final IconData icon;
   final String title, subtitle;
   final bool done;
+  final bool late; // a review past its day: its line in the warning colour
   final VoidCallback onTap;
-  const _LessonRow({required this.icon, required this.title, required this.subtitle, this.done = false, required this.onTap});
+  const _LessonRow(
+      {required this.icon, required this.title, required this.subtitle, this.done = false, this.late = false, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +298,7 @@ class _LessonRow extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                  Text(subtitle, style: TextStyle(fontSize: 12.5, color: done ? c.soft : c.primaryText)),
+                  Text(subtitle, style: TextStyle(fontSize: 12.5, color: done ? c.soft : (late ? c.warnText : c.primaryText))),
                 ]),
               ),
               Icon(Icons.chevron_right_rounded, color: c.faint),
