@@ -1270,16 +1270,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String planLessonsOf(int done, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total درس',
-      many: '$total درسًا',
-      few: '$total دروس',
-      two: 'درسين',
-      one: 'درس واحد',
-    );
-    return '$done من $_temp0';
+    return 'الدروس المنجزة: $done من $total';
   }
 
   @override

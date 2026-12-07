@@ -685,7 +685,7 @@
   "planDelete": "حذف الخطة",
   "planEdit": "تعديل الخطة",
   "planDeleteAsk": "هل تريد حذف الخطة وتقدّمك فيها؟",
-  "planLessonsOf": "{done} من {total, plural, =1{درس واحد} =2{درسين} few{{total} دروس} many{{total} درسًا} other{{total} درس}}",
+  "planLessonsOf": "الدروس المنجزة: {done} من {total}",
   "@planLessonsOf": {
     "placeholders": {
       "done": {

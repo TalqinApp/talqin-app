@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @planLessonsOf.
   ///
   /// In ar, this message translates to:
-  /// **'{done} من {total, plural, =1{درس واحد} =2{درسين} few{{total} دروس} many{{total} درسًا} other{{total} درس}}'**
+  /// **'الدروس المنجزة: {done} من {total}'**
   String planLessonsOf(int done, int total);
 
   /// No description provided for @planLate.

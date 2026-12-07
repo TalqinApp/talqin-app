@@ -1240,13 +1240,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String planLessonsOf(int done, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total lessons',
-      one: '1 lesson',
-    );
-    return '$done of $_temp0';
+    return 'Lessons done: $done of $total';
   }
 
   @override
