@@ -98,12 +98,14 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       }
     }
     _perDay = p.perDay;
-    _pace = p.deadline != null ? _Pace.days : (p.pages > 0 ? _Pace.pages : _Pace.ayahs);
+    _pace = p.days != null ? _Pace.days : (p.pages > 0 ? _Pace.pages : _Pace.ayahs);
     if (p.pages > 0) _pagesPerDay = p.pages;
     if (p.deadline != null) {
       // the days left; its time over, as many days as it had at first, from today (not all it has left in one day)
       final end = dateOf(p.deadline!), left = end.difference(dateOf(dayOf(DateTime.now()))).inDays + 1;
-      _days = left >= 1 ? left : max(1, end.difference(dateOf(p.started)).inDays + 1);
+      _days = left >= 1 ? left : max(1, p.days ?? 1);
+    } else if (p.days != null) {
+      _days = p.days!; // not begun yet: its days still count from its first lesson
     }
   }
 

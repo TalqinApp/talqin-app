@@ -176,6 +176,31 @@ void main() {
     expect(perDayFor(3, 7), 1);
   });
 
+  test('a challenge: its days count from its first lesson begun, not from when it was made', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    final day1 = DateTime(2026, 11, 6, 9);
+    final p = (await plans.add(preset: 'own', parts: const [Part(67, 1, 30)], perDay: 5, reciter: 'r', days: 1, now: day1))!;
+    expect((p.days, p.deadline), (1, null)); // made, not begun: no last day yet (never late)
+    expect(Plan.fromJson(p.toJson()).deadline, isNull);
+    await plans.learned(p, p.lessons[0], 3, index: index, now: day1.add(const Duration(days: 9)));
+    expect(p.deadline, '2026-11-15'); // begun 9 days later: its one day is that day
+
+    // one made before (its last day counted from when it was made): not begun, it waits; begun, it stays
+    final old = {...p.toJson(), 'done': {}, 'reviews': {}, 'deadline': '2026-11-06'}..remove('days');
+    expect((Plan.fromJson(old).days, Plan.fromJson(old).deadline), (1, null));
+    final begun = {...old, 'listened': 1};
+    expect((Plan.fromJson(begun).days, Plan.fromJson(begun).deadline), (1, '2026-11-06'));
+
+    // a listen begins it too
+    final q = (await plans.add(preset: 'own', parts: const [Part(112, 1, 4)], perDay: 5, reciter: 'r', days: 3, now: day1))!;
+    await plans.listened(q);
+    expect(q.deadline, isNotNull);
+  });
+
   test('levels: 0, 100, 300, 600, 1000 points', () {
     expect([for (final p in [0, 99, 100, 299, 300, 600, 999, 1000]) levelOf(p)], [1, 1, 2, 2, 3, 4, 4, 5]);
     expect(pointsFor(3), 300);
@@ -194,7 +219,7 @@ void main() {
     final p = (await plans.add(
         preset: 'own', parts: const [Part(112, 1, 4), Part(113, 1, 5)], perDay: 5, reciter: 'r', days: 7, now: day1))!;
     expect(p.perDay, 2); // 9 ayahs in 7 days
-    expect(p.deadline, '2026-11-12');
+    expect((p.days, p.deadline), (7, null)); // its days count from its first lesson begun (below)
     expect([for (final l in p.lessons) (l.sura, l.from, l.to)],
         [(112, 1, 2), (112, 3, 4), (113, 1, 2), (113, 3, 4), (113, 5, 5)]);
 

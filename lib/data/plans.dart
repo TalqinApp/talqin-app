@@ -234,7 +234,8 @@ class Plan {
   final int listens, repeats; // each lesson: times to listen, times to repeat with the text
   final int ayahRepeats; // listening: each ayah said this many times running
   final String started; // the day it began
-  final String? deadline; // a challenge: the day it must be done by
+  final int? days; // a challenge: the days to finish it in, counted from its first lesson begun (null: none)
+  String? deadline; // a challenge begun: the day it must be done by (null: not a challenge, or not begun yet)
   final Map<int, (String, int)> done; // lesson -> (the day it was done, its stars)
   final Map<int, (int, String, int)> reviews; // lesson -> (the next review's stage in reviewDays, its day, the
   // stars of the last time it was recited)
@@ -262,6 +263,7 @@ class Plan {
     required this.listens,
     required this.repeats,
     required this.started,
+    this.days,
     this.deadline,
     Map<int, (String, int)>? done,
     Map<int, (int, String, int)>? reviews,
@@ -282,6 +284,14 @@ class Plan {
   }
 
   bool get finished => current == null;
+
+  /// A lesson begun or done: a challenge's days count from then.
+  bool get begun => done.isNotEmpty || listened > 0 || repeated > 0;
+
+  /// The reader began on [today]: a challenge not begun yet gets its last day.
+  void begin(String today) {
+    if (days != null && deadline == null) deadline = addDays(today, days! - 1);
+  }
 
   /// The lessons up to the last one done: they stay as they are when the plan changes (Plans.edit).
   int get through => done.keys.fold(-1, (a, b) => a > b ? a : b) + 1;
@@ -312,6 +322,7 @@ class Plan {
         'listens': listens,
         'repeats': repeats,
         'started': started,
+        if (days != null) 'days': days,
         'deadline': deadline,
         'done': {for (final e in done.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2, e.value.$3]},
@@ -327,7 +338,18 @@ class Plan {
         'updated': updated,
       };
 
-  static Plan fromJson(Map<String, dynamic> j) => Plan(
+  static Plan fromJson(Map<String, dynamic> j) {
+    final plan = _fromJson(j);
+    // a challenge made before its days counted from the first lesson: its days as it was made; not begun, it waits
+    final d = plan.deadline;
+    if (plan.days == null && d != null) {
+      final days = dateOf(d).difference(dateOf(plan.started)).inDays + 1;
+      return _fromJson({...j, 'days': max(1, days), if (!plan.begun) 'deadline': null});
+    }
+    return plan;
+  }
+
+  static Plan _fromJson(Map<String, dynamic> j) => Plan(
         id: j['id'] as String,
         preset: j['preset'] as String,
         parts: [for (final p in j['parts'] as List) Part.fromJson(p)],
@@ -336,6 +358,7 @@ class Plan {
         listens: j['listens'] as int,
         repeats: j['repeats'] as int,
         started: j['started'] as String,
+        days: j['days'] as int?,
         deadline: j['deadline'] as String?,
         done: {
           for (final e in (j['done'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as String, e.value[1] as int)
@@ -584,7 +607,7 @@ class Plans extends ChangeNotifier {
       listens: listens,
       repeats: repeats,
       started: today,
-      deadline: days != null ? addDays(today, days - 1) : null,
+      days: days, // its days count from its first lesson begun (begin)
       kept: byPages ? pageLessons(parts, pages, pageOf) : const [],
       pages: byPages ? pages : 0,
       mushaf: mushaf,
@@ -642,7 +665,9 @@ class Plans extends ChangeNotifier {
       listens: listens,
       repeats: repeats,
       started: p.started,
-      deadline: days != null ? addDays(today, days - 1) : null,
+      days: days,
+      // a challenge begun: its days left from today; not begun yet, they count from its first lesson
+      deadline: days != null && p.begun ? addDays(today, days - 1) : null,
       done: p.done,
       reviews: p.reviews,
       kept: kept,
@@ -689,6 +714,7 @@ class Plans extends ChangeNotifier {
   /// The current lesson was listened to once more.
   Future<void> listened(Plan p) async {
     if (p.listened >= p.listens) return;
+    p.begin(dayOf(DateTime.now()));
     p.listened++;
     p.updated = _now();
     _points += 1;
@@ -697,6 +723,7 @@ class Plans extends ChangeNotifier {
 
   /// The current lesson was repeated once more (with the text).
   Future<void> repeated(Plan p) async {
+    p.begin(dayOf(DateTime.now()));
     p.repeated++;
     p.updated = _now();
     _points += 2;
@@ -705,6 +732,7 @@ class Plans extends ChangeNotifier {
 
   /// The lesson's next step at once: listening done, else repeating done (the reader knows the ayahs already).
   Future<void> nextStep(Plan p) async {
+    p.begin(dayOf(DateTime.now()));
     if (p.listened < p.listens) {
       p.listened = p.listens;
     } else {
@@ -728,6 +756,7 @@ class Plans extends ChangeNotifier {
 
   /// The steps before reciting from memory are skipped (the reader knows the ayahs already).
   Future<void> skipSteps(Plan p) async {
+    p.begin(dayOf(DateTime.now()));
     p.listened = p.listens;
     p.repeated = max(p.repeated, p.repeats);
     p.updated = _now();
@@ -738,6 +767,7 @@ class Plans extends ChangeNotifier {
   /// it come back.
   Future<List<String>> learned(Plan p, Lesson l, int stars, {required QuranIndex index, Stats? stats, DateTime? now}) async {
     final today = dayOf(now ?? DateTime.now());
+    p.begin(today);
     p.done[l.index] = (today, stars);
     p.reviews[l.index] = (0, addDays(today, reviewDays[0]), stars);
     p.listened = p.repeated = 0;
