@@ -2242,7 +2242,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get launchCardBody => 'احصل عليها مجانًا من هنا.';
 
   @override
-  String get launchYours => 'مجانًا بمناسبة الإطلاق';
+  String get launchPlanName => 'هدية الإطلاق';
+
+  @override
+  String get launchNowLine => 'ميزات الحفظ، مجانًا لفترة محدودة';
+
+  @override
+  String get noticeGiftEnds => 'تنتهي هدية الإطلاق قريبًا';
+
+  @override
+  String noticeGiftEndsHelp(String date) {
+    return 'حتى $date';
+  }
 
   @override
   String get subPayFrom =>

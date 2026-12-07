@@ -2193,7 +2193,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get launchCardBody => 'Get it free here.';
 
   @override
-  String get launchYours => 'Free for the launch';
+  String get launchPlanName => 'Launch gift';
+
+  @override
+  String get launchNowLine =>
+      'The memorization features, free for a limited time';
+
+  @override
+  String get noticeGiftEnds => 'Your launch gift ends soon';
+
+  @override
+  String noticeGiftEndsHelp(String date) {
+    return 'Until $date';
+  }
 
   @override
   String get subPayFrom =>

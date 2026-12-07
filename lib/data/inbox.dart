@@ -22,7 +22,7 @@ class Notice {
   const Notice(this.kind, this.value,
       {this.uid, required this.at, this.read = false, this.opened = false, this.link});
 
-  /// What it tells (one notice for each): badge:first_lesson, level:5, update:1.4.0, planEnds:pro|2027-01-31.
+  /// What it tells (one notice for each): badge:first_lesson, level:5, update:1.4.0, planEnds:pro|2027-01-31 (launch|… for the launch's gift).
   String get id => '${kind.name}:$value';
   String get _key => '${uid ?? ''}/$id';
 

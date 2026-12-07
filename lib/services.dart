@@ -175,7 +175,7 @@ class Services {
     final ends = subscription.ends;
     if (subscription.plan != 'free' && ends != null) {
       final left = ends.difference(DateTime.now());
-      if (!left.isNegative && left < const Duration(days: 3)) inbox.planEnds(uid, subscription.plan, dayOf(ends));
+      if (!left.isNegative && left < const Duration(days: 3)) inbox.planEnds(uid, subscription.onLaunch ? 'launch' : subscription.plan, dayOf(ends));
     }
   }
 

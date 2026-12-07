@@ -246,7 +246,8 @@ class _Plan extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final plan = context.talqin.subscription.plan;
+    final sub = context.talqin.subscription;
+    final plan = sub.plan;
     final look = planLook(plan);
     return SoftCard(
       onTap: () => context.push('/plan'),
@@ -266,7 +267,8 @@ class _Plan extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.subTitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
-            Text(planName(t, plan), style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text)),
+            // the launch's gift said as the gift, not as Pro
+            Text(sub.onLaunch ? t.launchPlanName : planName(t, plan), style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text)),
           ]),
         ),
         FilledButton.tonal(

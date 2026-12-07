@@ -3548,11 +3548,29 @@ abstract class AppLocalizations {
   /// **'احصل عليها مجانًا من هنا.'**
   String get launchCardBody;
 
-  /// No description provided for @launchYours.
+  /// No description provided for @launchPlanName.
   ///
   /// In ar, this message translates to:
-  /// **'مجانًا بمناسبة الإطلاق'**
-  String get launchYours;
+  /// **'هدية الإطلاق'**
+  String get launchPlanName;
+
+  /// No description provided for @launchNowLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميزات الحفظ، مجانًا لفترة محدودة'**
+  String get launchNowLine;
+
+  /// No description provided for @noticeGiftEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي هدية الإطلاق قريبًا'**
+  String get noticeGiftEnds;
+
+  /// No description provided for @noticeGiftEndsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {date}'**
+  String noticeGiftEndsHelp(String date);
 
   /// No description provided for @subPayFrom.
   ///

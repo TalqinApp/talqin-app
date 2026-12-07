@@ -89,7 +89,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   _Now(sub: sub),
                 SectionLabel(t.subPlans),
                 for (final o in sub.offers) ...[
-                  _Offer(offer: o, mine: o.plan == sub.plan, quote: sub.quotes[o.plan], pay: sub.payOpen),
+                  // the launch's gift is not a plan to the reader: no plan said to be theirs
+                  _Offer(offer: o, mine: o.plan == sub.plan && !sub.onLaunch, quote: sub.quotes[o.plan], pay: sub.payOpen),
                   const SizedBox(height: 10),
                 ],
               ],
@@ -166,7 +167,7 @@ class _Now extends StatelessWidget {
       'free' => sub.trialDays == 0
           ? null
           : (sub.trialAvailable ? t.subTrialOffer(sub.trialDays, sub.trialWords ?? 100) : t.subTrialOver),
-      _ when sub.onLaunch => null, // the launch's: its pill says so (no date: it lasts the launch)
+      _ when sub.onLaunch => t.launchNowLine, // the launch's gift (no date: it lasts the launch)
       _ => sub.ends != null ? t.subUntil(dayText(context, sub.ends!, year: true)) : null,
     };
     return SoftCard(
@@ -178,18 +179,11 @@ class _Now extends StatelessWidget {
           Row(children: [
             Icon(icon, color: planTint(context, color), size: 26),
             const SizedBox(width: 8),
-            Text(planName(t, sub.plan),
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: planTint(context, color))),
-            if (sub.onLaunch) ...[
-              const SizedBox(width: 10),
-              Flexible(
-                child: Pill(
-                  background: c.primarySoft,
-                  foreground: c.primaryText,
-                  child: Text(t.launchYours, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                ),
-              ),
-            ],
+            // the launch's gift said as the gift, not as Pro (it gives what works today, not all of Pro)
+            Flexible(
+              child: Text(sub.onLaunch ? t.launchPlanName : planName(t, sub.plan),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: planTint(context, color))),
+            ),
           ]),
         ] else
           Row(children: [
@@ -204,7 +198,8 @@ class _Now extends StatelessWidget {
               ? WithSoonBadge(Text(line, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)))
               : Text(line, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
         ],
-        if (sub.checks) ...[
+        // the launch's gift does not offer checking while it is closed: nothing said of it there
+        if (sub.checks && !(sub.onLaunch && context.talqin.library.mistakesSoon)) ...[
           // closed for now on purpose (the models being improved): coming soon, nothing counted; else what is left
           // (not for Pro: unlimited, as its card below says) and whether the judge answers now
           if (context.talqin.library.mistakesSoon) ...[

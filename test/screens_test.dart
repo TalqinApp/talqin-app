@@ -1602,6 +1602,14 @@ void main() {
       });
       await tester.pump(const Duration(seconds: 1));
       await take('16c_plan_launch_pro_$tag');
+      // the launch's gift said as the gift, not as Pro (no checking said to come)
+      expect(find.text(tOf(lang).launchPlanName), findsOneWidget);
+      expect(find.text(tOf(lang).launchNowLine), findsOneWidget);
+      expect(find.text(tOf(lang).lessonCheckSoon), findsNothing);
+      router.go('/account'); // the profile says the gift too
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(tOf(lang).launchPlanName), findsOneWidget);
+      await take('16c2_account_launch_$tag');
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
       expect(find.byTooltip(tOf(lang).giftTitle), findsNothing); // the gift theirs: no more on the dashboard

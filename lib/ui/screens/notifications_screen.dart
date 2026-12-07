@@ -180,6 +180,15 @@ class _Item extends StatelessWidget {
       case NoticeKind.planEnds:
         final parts = notice.value.split('|');
         final plan = parts.first, day = parts.length > 1 ? parts[1] : '';
+        // the launch's gift: told as the gift ending, not a plan
+        if (plan == 'launch') {
+          final (color, icon) = planLook('pro')!;
+          return (
+            TileIcon(icon, size: 42, background: color.withValues(alpha: 0.14), color: planTint(context, color)),
+            t.noticeGiftEnds,
+            day.isEmpty ? t.launchPlanName : t.noticeGiftEndsHelp(longDay(context, day)),
+          );
+        }
         final look = planLook(plan);
         return (
           TileIcon(look?.$2 ?? Icons.workspace_premium_rounded,
