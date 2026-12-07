@@ -16,6 +16,7 @@ import 'activity.dart';
 import 'bookmarks.dart';
 import 'challenges.dart';
 import 'api.dart';
+import 'device_place.dart';
 import 'plans.dart';
 import 'wird.dart';
 
@@ -161,6 +162,18 @@ class Sync {
 
   void _changed() {
     if (!_applying && _uid != null) soon();
+  }
+
+  /// This device's place in the account (device_place.dart). A new phone while another one holds the account: the
+  /// copy at signing in is refused until the reader goes on here, then it is done at once (not at the next return to
+  /// the app).
+  void follow(DevicePlace place) {
+    var was = place.state;
+    place.addListener(() {
+      final now = place.state;
+      if (now == PlaceState.held && was == PlaceState.asking && _uid != null) soon(Duration.zero);
+      was = now;
+    });
   }
 
   /// A copy in a moment.

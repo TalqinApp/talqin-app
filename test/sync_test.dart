@@ -16,6 +16,7 @@ import 'package:talqin/data/account.dart';
 import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/bookmarks.dart';
+import 'package:talqin/data/device_place.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/recordings.dart';
@@ -30,10 +31,12 @@ class FakeServer implements SyncServer {
   final List<Map<String, dynamic>> kept = [];
   final Map<String, (int, Map<String, dynamic>)> docs = {};
   bool down = false;
+  bool refused = false; // another phone holds the account's place (core: 401 "device-replaced")
 
   Map<String, dynamic> _copy(Map<String, dynamic> j) => jsonDecode(jsonEncode(j)) as Map<String, dynamic>;
   void _up() {
     if (down) throw const SyncError('down');
+    if (refused) throw const SyncError('401');
   }
 
   @override
@@ -173,6 +176,37 @@ void main() {
     }
     expect(a.plans.points(null), b.plans.points(null));
     expect(server.kept.length, 3);
+  });
+
+  test('a new phone while the old one holds the account: copied as soon as the reader goes on here', () async {
+    final a = Phone(Directory('${dir.path}/a'), settings, server);
+    await a.signIn();
+    await a.activity.add(recitation(1));
+    final plan = (await a.plans.add(preset: 'own', parts: const [Part(112, 1, 4)], perDay: 2, reciter: 'r'))!;
+    await a.plans.learned(plan, plan.lessons[0], 3, index: index);
+    await a.sync.now();
+
+    server.refused = true; // phone A still holds the account's place
+    final b = Phone(Directory('${dir.path}/b'), settings, server);
+    final place = DevicePlace(b.account, (method, token) async {
+      if (method == 'POST') server.refused = false; // taken here (A is signed out)
+      return (200, method == 'GET' ? {'slot': 'phone', 'mine': false, 'other': true} : {'mine': true});
+    }, signOut: () async {}, watch: false);
+    b.sync.follow(place);
+    await b.signIn(); // the copy at signing in: refused
+    Future<void> until(bool Function() done) async {
+      for (var i = 0; i < 300 && !done(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    }
+
+    await until(() => place.state == PlaceState.asking);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(b.activity.sessions, isEmpty);
+    expect(await place.take(), isTrue); // the reader goes on here: nothing else done (no return to the app)
+    await until(() => b.plans.byId(plan.id) != null && b.activity.sessions.isNotEmpty);
+    expect(b.activity.sessions.map((s) => s.id), a.activity.sessions.map((s) => s.id));
+    expect(b.plans.byId(plan.id)!.done.keys, [0]);
   });
 
   test('a plan deleted on one phone stays deleted; a review finished there stays finished', () async {

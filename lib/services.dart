@@ -255,6 +255,7 @@ class Services {
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
     unawaited(place.check()); // made now: it follows the account from here on
+    sync.follow(place); // the reader goes on here (another phone held the account): copied at once
     // the notifications, while the texts load
     reminders.start().then((_) {
       wird.replan();
