@@ -1,13 +1,13 @@
 // Pro: the reader's saved mistakes (talqin-api mistakes.py): the statistics (mistakes per 100 words, week by week; the
 // words and the letters or marks mistaken most), then each mistake, newest first, with what was expected and heard,
-// kept as text (no audio). Everything can be deleted.
+// kept as text (no audio): nothing to report from here (a word is reported in its recitation, with its sound).
+// Everything can be deleted.
 import 'package:flutter/material.dart';
 
 import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../plan_ui.dart';
-import '../report_sheet.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -317,24 +317,6 @@ class _Mistake extends StatelessWidget {
               Text(
                   '${w < index.length ? '${_where(context, w)} · ' : ''}$when',
                   style: TextStyle(fontSize: 12, color: c.soft)),
-              // judged wrong, the reader thinks: reported with what the judge said (no audio is kept with saved mistakes)
-              ReportButton(
-                reportKey: 'm:${m['id']}',
-                text: w < index.length ? index.q.text[w] : '',
-                data: {
-                  'word': w,
-                  'verdict': m['verdict'],
-                  'kind': m['kind'],
-                  'expected': m['expected'],
-                  'heard': m['heard'],
-                  'mistake': m['id'],
-                  'details': {
-                    'at': m['at'],
-                    'source': 'saved',
-                    if (w < index.length) 'where': '${index.q.sura[w]}:${index.q.ayah[w]}',
-                  },
-                },
-              ),
             ]),
           ),
         ]),
