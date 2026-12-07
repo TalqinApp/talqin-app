@@ -1244,7 +1244,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get planLate => 'Past its day';
+  String planLate(String date) {
+    return 'The challenge ended on $date: finish it now';
+  }
 
   @override
   String planDaysLeft(int count) {

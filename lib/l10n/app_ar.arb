@@ -696,7 +696,8 @@
       }
     }
   },
-  "planLate": "فات موعدها",
+  "planLate": "انتهت مدة التحدي يوم {date}، أكملها الآن",
+  "@planLate": {"placeholders": {"date": {"type": "String"}}},
   "planDaysLeft": "{count, plural, =0{اليوم آخر يوم} =1{بقي يوم واحد} =2{بقي يومان} few{بقي {count} أيام} many{بقي {count} يومًا} other{بقي {count} يوم}}",
   "@planDaysLeft": {
     "placeholders": {

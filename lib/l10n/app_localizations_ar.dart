@@ -1274,7 +1274,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get planLate => 'فات موعدها';
+  String planLate(String date) {
+    return 'انتهت مدة التحدي يوم $date، أكملها الآن';
+  }
 
   @override
   String planDaysLeft(int count) {

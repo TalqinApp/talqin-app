@@ -221,7 +221,7 @@ class _PlanCard extends StatelessWidget {
               Text(
                   [
                     t.planLessonsOf(p.done.length, p.lessons.length),
-                    if (daysLeft != null && !p.finished) daysLeft < 0 ? t.planLate : t.planDaysLeft(daysLeft),
+                    if (daysLeft != null && !p.finished) daysLeft < 0 ? t.planLate(dayText(context, dateOf(p.deadline!))) : t.planDaysLeft(daysLeft),
                     // a challenge not begun yet: its days count from its first lesson
                     if (daysLeft == null && p.days != null && !p.finished) t.planInDays(p.days!),
                   ].join(' · '),

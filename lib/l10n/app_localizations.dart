@@ -2039,8 +2039,8 @@ abstract class AppLocalizations {
   /// No description provided for @planLate.
   ///
   /// In ar, this message translates to:
-  /// **'فات موعدها'**
-  String get planLate;
+  /// **'انتهت مدة التحدي يوم {date}، أكملها الآن'**
+  String planLate(String date);
 
   /// No description provided for @planDaysLeft.
   ///
