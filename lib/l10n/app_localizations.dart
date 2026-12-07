@@ -3533,8 +3533,8 @@ abstract class AppLocalizations {
   /// No description provided for @launchBody.
   ///
   /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل من يطلبها حتى {date}: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.'**
-  String launchBody(String date);
+  /// **'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لفترة محدودة لكل من يطلبها: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.'**
+  String get launchBody;
 
   /// No description provided for @launchCardTitle.
   ///
@@ -3926,11 +3926,11 @@ abstract class AppLocalizations {
   /// **'كل ميزات تلقين'**
   String get giftAll;
 
-  /// No description provided for @giftUntil.
+  /// No description provided for @giftLimited.
   ///
   /// In ar, this message translates to:
-  /// **'مجانًا حتى {date}'**
-  String giftUntil(String date);
+  /// **'مجانًا لفترة محدودة'**
+  String get giftLimited;
 
   /// No description provided for @giftGet.
   ///
@@ -3959,8 +3959,8 @@ abstract class AppLocalizations {
   /// No description provided for @giftWonBody.
   ///
   /// In ar, this message translates to:
-  /// **'صارت كل ميزات تلقين المتاحة مجانية لك حتى {date}. بارك الله في حفظك.'**
-  String giftWonBody(String date);
+  /// **'صارت كل ميزات تلقين المتاحة مجانية لك لفترة محدودة. بارك الله في حفظك.'**
+  String get giftWonBody;
 
   /// No description provided for @giftOver.
   ///

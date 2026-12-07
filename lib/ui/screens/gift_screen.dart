@@ -1,6 +1,6 @@
 // The launch's gift: Pro free for the readers who ask for it, until the launch ends, got here in the app with a tap
 // (POST /v1/me/launch; signed out: signing in first), then celebrated (showGiftWon). A seal (an eight-pointed star
-// turning slowly, small stars around it) over a voucher: everything in Talqin, free until the launch's last day, and
+// turning slowly, small stars around it) over a voucher: everything in Talqin, free for a limited time, and
 // only what works today (mistake detection, closed for now, is not offered: it opens with the plan later). Opened
 // from the dashboard's gift (while it is not theirs yet), and once by itself after the first run. Nothing is paid:
 // the same in the Google Play build.
@@ -128,11 +128,7 @@ class _GiftScreenState extends State<GiftScreen> with SingleTickerProviderStateM
   }
 }
 
-/// The launch's last day (core's end is the next midnight), as the reader reads dates.
-String launchLastDay(BuildContext context) => dayText(
-    context, context.talqin.subscription.launchUntil.toLocal().subtract(const Duration(seconds: 1)), year: true);
-
-/// The voucher: everything in Talqin, free until the launch's last day, above a dashed tear line (notched at both
+/// The voucher: everything in Talqin, free for a limited time, above a dashed tear line (notched at both
 /// ends); what works today below.
 class _Voucher extends StatelessWidget {
   final Color gold;
@@ -181,7 +177,7 @@ class _Voucher extends StatelessWidget {
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(t.giftAll, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: tint, height: 1.3)),
                       const SizedBox(height: 4),
-                      Text(t.giftUntil(launchLastDay(context)),
+                      Text(t.giftLimited,
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                     ]),
                   ),
@@ -470,7 +466,7 @@ class _GiftWonState extends State<_GiftWon> with SingleTickerProviderStateMixin 
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
                 const SizedBox(height: 6),
-                Text(t.giftWonBody(launchLastDay(context)),
+                Text(t.giftWonBody,
                     textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6)),
                 const SizedBox(height: 18),
                 SizedBox(

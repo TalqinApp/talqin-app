@@ -16,7 +16,7 @@ import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/alert.dart';
-import 'gift_screen.dart' show LaunchGiftButton, launchLastDay;
+import 'gift_screen.dart' show LaunchGiftButton;
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
@@ -137,7 +137,7 @@ class _Launch extends StatelessWidget {
           Expanded(child: Text(t.launchCardTitle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tint))),
         ]),
         const SizedBox(height: 8),
-        Text(t.launchBody(launchLastDay(context)), style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6)),
+        Text(t.launchBody, style: TextStyle(fontSize: 13.5, color: c.text, height: 1.6)),
         const SizedBox(height: 8),
         Text(t.launchCardBody, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.6)),
         // got here in the app (nothing paid: the Google Play build too); then this card goes

@@ -2232,9 +2232,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String launchBody(String date) {
-    return 'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لكل من يطلبها حتى $date: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.';
-  }
+  String get launchBody =>
+      'بمناسبة إطلاق تطبيق تلقين، كل ميزاته المتاحة اليوم مجانية لفترة محدودة لكل من يطلبها: خطط الحفظ، وتحدّيات الحفظ، وسلسلة الأيام والإحصاءات.';
 
   @override
   String get launchCardTitle => 'هدية الإطلاق: كل الميزات المتاحة مجانًا';
@@ -2454,9 +2453,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get giftAll => 'كل ميزات تلقين';
 
   @override
-  String giftUntil(String date) {
-    return 'مجانًا حتى $date';
-  }
+  String get giftLimited => 'مجانًا لفترة محدودة';
 
   @override
   String get giftGet => 'احصل عليها مجانًا';
@@ -2471,9 +2468,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get giftWonTitle => 'مبروك!';
 
   @override
-  String giftWonBody(String date) {
-    return 'صارت كل ميزات تلقين المتاحة مجانية لك حتى $date. بارك الله في حفظك.';
-  }
+  String get giftWonBody =>
+      'صارت كل ميزات تلقين المتاحة مجانية لك لفترة محدودة. بارك الله في حفظك.';
 
   @override
   String get giftOver => 'انتهى عرض الإطلاق.';

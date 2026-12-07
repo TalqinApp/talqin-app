@@ -2183,9 +2183,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String launchBody(String date) {
-    return 'For Talqin\'s launch, everything available in the app today is free for anyone who asks for it until $date: memorization plans, memorization challenges, streaks and statistics.';
-  }
+  String get launchBody =>
+      'For Talqin\'s launch, everything available in the app today is free for a limited time for anyone who asks for it: memorization plans, memorization challenges, streaks and statistics.';
 
   @override
   String get launchCardTitle => 'Launch gift: everything available, free';
@@ -2410,9 +2409,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giftAll => 'Everything in Talqin';
 
   @override
-  String giftUntil(String date) {
-    return 'Free until $date';
-  }
+  String get giftLimited => 'Free for a limited time';
 
   @override
   String get giftGet => 'Get it free';
@@ -2427,9 +2424,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giftWonTitle => 'Congratulations!';
 
   @override
-  String giftWonBody(String date) {
-    return 'Everything available in Talqin is free for you until $date. May Allah bless your memorization.';
-  }
+  String get giftWonBody =>
+      'Everything available in Talqin is free for you for a limited time. May Allah bless your memorization.';
 
   @override
   String get giftOver => 'The launch offer is over.';
