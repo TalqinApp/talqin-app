@@ -1266,13 +1266,24 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
       }
-      // the way of memorizing on top, folded: opened (the ready ways), linked parts chosen (its steps on the plan's
+      await take('13b_new_plan_$tag');
+      // the plan page's list: [f] brought to [align] of it
+      final planList = find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first;
+      Future<void> reach(Finder f, double align) async {
+        await tester.scrollUntilVisible(f, 200, scrollable: planList);
+        await tester.runAsync(() => Scrollable.ensureVisible(tester.element(f), alignment: align));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      // the way of memorizing, last, folded: opened (the ready ways), linked parts chosen (its steps on the plan's
       // first lesson under them)
+      await reach(find.byKey(const ValueKey('way')), 0.1);
       await tester.tap(find.byKey(const ValueKey('way')));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      await take('13b_new_plan_$tag');
+      await take('13b00_new_plan_way_$tag');
+      await reach(find.text(tOf(lang).wayLinked), 0.4);
       await tester.tap(find.text(tOf(lang).wayLinked));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.drag(find.byType(ListView).last, const Offset(0, -300));
@@ -1308,12 +1319,14 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // back to the top
-      await tester.pump(const Duration(milliseconds: 300));
+      await reach(find.text(tOf(lang).wayWhole), 0.4);
       await tester.tap(find.text(tOf(lang).wayWhole));
       await tester.pump(const Duration(milliseconds: 300));
+      await reach(find.byKey(const ValueKey('way')), 0.4);
       await tester.tap(find.byKey(const ValueKey('way'))); // folded again
       await tester.pump(const Duration(milliseconds: 600));
+      await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // back to the top
+      await tester.pump(const Duration(milliseconds: 300));
       // what to learn: a juz (from its end, if chosen), or juzs from one to another, how many ayahs that is
       await tester.scrollUntilVisible(find.text(tOf(lang).planScopeJuz), 100,
           scrollable: find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
@@ -1345,6 +1358,8 @@ void main() {
       // the ready plans, folded at the bottom: opened (Juz Amma started already, its progress shown)
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(tOf(lang).planOrReady), findsOneWidget, reason: 'apart from making one\'s own');
+      await take('13c0_new_plan_ready_folded_$tag');
       await tester.tap(find.byKey(const ValueKey('ready')));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));

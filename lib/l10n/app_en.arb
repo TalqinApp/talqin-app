@@ -1180,5 +1180,6 @@
   "waySumFirst": "Whole first ×{n}",
   "howWay": "The whole lesson at once, or cut in parts memorized one by one and linked: choose a ready way or make your own in “Way of memorizing”.",
   "wayRestore": "Back to the original",
-  "wayEditReady": "Edit “{name}”"
+  "wayEditReady": "Edit “{name}”",
+  "planOrReady": "Or start a ready plan"
 }

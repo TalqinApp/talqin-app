@@ -26,6 +26,7 @@ import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/listen.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
+import 'package:talqin/ui/screens/new_plan_screen.dart' show NewPlanScreen;
 import 'package:talqin/ui/screens/way_screen.dart';
 import 'package:talqin/ui/way_ui.dart' show waySummary;
 import 'package:talqin/ui/widgets/lesson_text.dart';
@@ -523,18 +524,26 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
+  /// On the plan page (its way of memorizing at its end): [f] scrolled to, then tapped.
+  Future<void> tapPlan(WidgetTester tester, Finder f) async {
+    final list = find.descendant(of: find.byType(NewPlanScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(f.first, 200, scrollable: list);
+    await tester.runAsync(() => Scrollable.ensureVisible(tester.element(f.first), alignment: 0.3));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(f.first);
+  }
+
   testWidgets('the plan page: a ready way chosen; one made (its steps as they change), kept, used, then deleted',
       (tester) async {
     await start(tester);
     await go(tester, '/plans/new');
-    await tester.tap(find.text(t.planWay));
+    await tapPlan(tester, find.text(t.planWay));
     await settle(tester, 6);
-    await tester.tap(find.text(t.wayLinked));
+    await tapPlan(tester, find.text(t.wayLinked));
     await settle(tester, 3);
     expect(find.textContaining(t.wayLinked), findsWidgets);
     // made from the one chosen: four parts
-    await tester.ensureVisible(find.text(t.wayNew));
-    await tester.tap(find.text(t.wayNew));
+    await tapPlan(tester, find.text(t.wayNew));
     await settle(tester, 8);
     expect(find.byType(WayScreen), findsOneWidget);
     final list = find.descendant(of: find.byType(WayScreen), matching: find.byType(Scrollable)).first;
@@ -563,9 +572,9 @@ void main() {
     expect((made.method.name, made.method.size, made.method.link), ('أربعة أجزاء', 4, Link.all));
     // deleted: the plan keeps its copy, shown as its own way
     await go(tester, '/plans/${made.id}/edit');
-    await tester.tap(find.text(t.planWay));
+    await tapPlan(tester, find.text(t.planWay));
     await settle(tester, 6);
-    await tester.tap(find.byTooltip(t.planDelete).first);
+    await tapPlan(tester, find.byTooltip(t.planDelete));
     await settle(tester, 4);
     await tapReal(tester, find.text(t.planDelete).last);
     await settle(tester, 6);
@@ -579,11 +588,11 @@ void main() {
       (tester) async {
     await start(tester);
     await go(tester, '/plans/new');
-    await tester.tap(find.text(t.planWay));
+    await tapPlan(tester, find.text(t.planWay));
     await settle(tester, 6);
     final help = t.wayLinkedHelp;
     expect(find.text(help), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('way-edit-linked')));
+    await tapPlan(tester, find.byKey(const ValueKey('way-edit-linked')));
     await settle(tester, 8);
     expect(find.text(t.wayEditReady(t.wayLinked)), findsOneWidget);
     expect(find.byKey(const ValueKey('wayName')), findsNothing, reason: 'a ready way keeps its name');
@@ -609,9 +618,9 @@ void main() {
     expect((s.plans.plans.single.method.id, s.plans.plans.single.method.size), ('linked', 4));
     // back to the original: the tile's words again; the plan made keeps its four parts
     await go(tester, '/plans/new');
-    await tester.tap(find.text(t.planWay));
+    await tapPlan(tester, find.text(t.planWay));
     await settle(tester, 6);
-    await tester.tap(find.byKey(const ValueKey('way-edit-linked')));
+    await tapPlan(tester, find.byKey(const ValueKey('way-edit-linked')));
     await settle(tester, 8);
     await tester.tap(find.byKey(const ValueKey('wayRestore')));
     await settle(tester, 2);

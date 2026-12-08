@@ -4282,4 +4282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String wayEditReady(String name) {
     return 'Edit “$name”';
   }
+
+  @override
+  String get planOrReady => 'Or start a ready plan';
 }

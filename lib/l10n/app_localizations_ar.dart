@@ -4055,7 +4055,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get stepListenWhole => 'استمع إلى الدرس كاملًا';
+  String get stepListenWhole => 'استمع إلى المقطع كاملًا';
 
   @override
   String stepListenPart(int n) {
@@ -4063,7 +4063,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get stepRepeatWhole => 'ردّد الدرس كاملًا';
+  String get stepRepeatWhole => 'ردّد المقطع كاملًا';
 
   @override
   String stepRepeatPart(int n) {
@@ -4081,10 +4081,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get stepTestWhole => 'سمّع الدرس من حفظك للتمرين';
+  String get stepTestWhole => 'سمّع المقطع من حفظك للتمرين';
 
   @override
-  String get stepReciteAll => 'سمّع الدرس كاملًا من حفظك';
+  String get stepReciteAll => 'سمّع المقطع كاملًا من حفظك';
 
   @override
   String stepAyahs(int a, int b) {
@@ -4129,7 +4129,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planWay => 'طريقة الحفظ';
 
   @override
-  String get wayWhole => 'الدرس كاملًا';
+  String get wayWhole => 'المقطع كاملًا';
 
   @override
   String get wayParts => 'أجزاء ثم الكل';
@@ -4141,15 +4141,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wayAyahs => 'آية آية مع الربط';
 
   @override
-  String get wayWholeHelp => 'تستمع إلى الدرس كله وتردّده، ثم تسمّعه من حفظك.';
+  String get wayWholeHelp => 'تستمع إلى المقطع كله وتردّده، ثم تسمّعه من حفظك.';
 
   @override
   String get wayPartsHelp =>
-      'ثلاثة أجزاء: تستمع إلى كل جزء وتردّده، ثم تردّد الدرس كاملًا.';
+      'ثلاثة أجزاء: تستمع إلى كل جزء وتردّده، ثم تردّد المقطع كاملًا.';
 
   @override
   String get wayLinkedHelp =>
-      'ثلاثة أجزاء: كل جزء تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد الدرس كاملًا.';
+      'ثلاثة أجزاء: كل جزء تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد المقطع كاملًا.';
 
   @override
   String get wayAyahsHelp =>
@@ -4190,7 +4190,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get wayCut => 'قسّم الدرس';
+  String get wayCut => 'قسّم المقطع';
 
   @override
   String get wayCutWhole => 'كاملًا';
@@ -4209,7 +4209,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wayCutHelpWhole =>
-      'الدرس كله دفعة واحدة، كما في الطريقة المعتادة.';
+      'المقطع كله دفعة واحدة، كما في الطريقة المعتادة.';
 
   @override
   String get wayCutHelpParts =>
@@ -4220,13 +4220,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل جزء آية أو بضع آيات، وآخر جزء قصير جدًا يُضمّ إلى ما قبله.';
 
   @override
-  String get wayFirst => 'قبل البدء: استمع إلى الدرس كاملًا';
+  String get wayFirst => 'قبل البدء: استمع إلى المقطع كاملًا';
 
   @override
   String get wayEachPart => 'لكل جزء';
 
   @override
-  String get wayTheLesson => 'الدرس';
+  String get wayTheLesson => 'المقطع';
 
   @override
   String get wayListen => 'استمع إلى القارئ';
@@ -4253,14 +4253,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wayLinkRepeat => 'ردّدها معًا';
 
   @override
-  String get wayEnd => 'في الختام: ردّد الدرس كاملًا';
+  String get wayEnd => 'في الختام: ردّد المقطع كاملًا';
 
   @override
   String get wayLast =>
-      'ثم تسمّع الدرس كاملًا من حفظك: آخر خطوة دائمًا، ومنها النجوم.';
+      'ثم تسمّع المقطع كاملًا من حفظك: آخر خطوة دائمًا، ومنها النجوم.';
 
   @override
-  String get waySteps => 'خطوات الدرس';
+  String get waySteps => 'خطوات المقطع';
 
   @override
   String wayExample(String lesson) {
@@ -4285,7 +4285,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wayGuide =>
-      'قسّم درسك كما تحفظ: كاملًا، أو أجزاءً متقاربة الطول، أو آيةً آية. ثم اختر لكل جزء كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل جزء جديد بما قبله ليتماسك حفظك، ثم ردّد الدرس كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة أجزاء. كل جزء تستمع إليه 3 مرات وتردّده 10، وبعد كل جزء جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات الدرس مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.';
+      'قسّم مقطعك كما تحفظ: كاملًا، أو أجزاءً متقاربة الطول، أو آيةً آية. ثم اختر لكل جزء كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل جزء جديد بما قبله ليتماسك حفظك، ثم ردّد المقطع كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة أجزاء. كل جزء تستمع إليه 3 مرات وتردّده 10، وبعد كل جزء جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات المقطع مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.';
 
   @override
   String waySumParts(int n) {
@@ -4332,7 +4332,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get howWay =>
-      'الدرس كله دفعة واحدة، أو مقسّمًا أجزاءً تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».';
+      'المقطع كله دفعة واحدة، أو مقسّمًا أجزاءً تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».';
 
   @override
   String get wayRestore => 'كما كانت في الأصل';
@@ -4341,4 +4341,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String wayEditReady(String name) {
     return 'عدّل «$name»';
   }
+
+  @override
+  String get planOrReady => 'أو ابدأ بخطة جاهزة';
 }

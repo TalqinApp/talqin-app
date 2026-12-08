@@ -6515,7 +6515,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepListenWhole.
   ///
   /// In ar, this message translates to:
-  /// **'استمع إلى الدرس كاملًا'**
+  /// **'استمع إلى المقطع كاملًا'**
   String get stepListenWhole;
 
   /// No description provided for @stepListenPart.
@@ -6527,7 +6527,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepRepeatWhole.
   ///
   /// In ar, this message translates to:
-  /// **'ردّد الدرس كاملًا'**
+  /// **'ردّد المقطع كاملًا'**
   String get stepRepeatWhole;
 
   /// No description provided for @stepRepeatPart.
@@ -6551,13 +6551,13 @@ abstract class AppLocalizations {
   /// No description provided for @stepTestWhole.
   ///
   /// In ar, this message translates to:
-  /// **'سمّع الدرس من حفظك للتمرين'**
+  /// **'سمّع المقطع من حفظك للتمرين'**
   String get stepTestWhole;
 
   /// No description provided for @stepReciteAll.
   ///
   /// In ar, this message translates to:
-  /// **'سمّع الدرس كاملًا من حفظك'**
+  /// **'سمّع المقطع كاملًا من حفظك'**
   String get stepReciteAll;
 
   /// No description provided for @stepAyahs.
@@ -6623,7 +6623,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayWhole.
   ///
   /// In ar, this message translates to:
-  /// **'الدرس كاملًا'**
+  /// **'المقطع كاملًا'**
   String get wayWhole;
 
   /// No description provided for @wayParts.
@@ -6647,19 +6647,19 @@ abstract class AppLocalizations {
   /// No description provided for @wayWholeHelp.
   ///
   /// In ar, this message translates to:
-  /// **'تستمع إلى الدرس كله وتردّده، ثم تسمّعه من حفظك.'**
+  /// **'تستمع إلى المقطع كله وتردّده، ثم تسمّعه من حفظك.'**
   String get wayWholeHelp;
 
   /// No description provided for @wayPartsHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ثلاثة أجزاء: تستمع إلى كل جزء وتردّده، ثم تردّد الدرس كاملًا.'**
+  /// **'ثلاثة أجزاء: تستمع إلى كل جزء وتردّده، ثم تردّد المقطع كاملًا.'**
   String get wayPartsHelp;
 
   /// No description provided for @wayLinkedHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ثلاثة أجزاء: كل جزء تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد الدرس كاملًا.'**
+  /// **'ثلاثة أجزاء: كل جزء تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد المقطع كاملًا.'**
   String get wayLinkedHelp;
 
   /// No description provided for @wayAyahsHelp.
@@ -6731,7 +6731,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayCut.
   ///
   /// In ar, this message translates to:
-  /// **'قسّم الدرس'**
+  /// **'قسّم المقطع'**
   String get wayCut;
 
   /// No description provided for @wayCutWhole.
@@ -6767,7 +6767,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayCutHelpWhole.
   ///
   /// In ar, this message translates to:
-  /// **'الدرس كله دفعة واحدة، كما في الطريقة المعتادة.'**
+  /// **'المقطع كله دفعة واحدة، كما في الطريقة المعتادة.'**
   String get wayCutHelpWhole;
 
   /// No description provided for @wayCutHelpParts.
@@ -6785,7 +6785,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayFirst.
   ///
   /// In ar, this message translates to:
-  /// **'قبل البدء: استمع إلى الدرس كاملًا'**
+  /// **'قبل البدء: استمع إلى المقطع كاملًا'**
   String get wayFirst;
 
   /// No description provided for @wayEachPart.
@@ -6797,7 +6797,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayTheLesson.
   ///
   /// In ar, this message translates to:
-  /// **'الدرس'**
+  /// **'المقطع'**
   String get wayTheLesson;
 
   /// No description provided for @wayListen.
@@ -6851,19 +6851,19 @@ abstract class AppLocalizations {
   /// No description provided for @wayEnd.
   ///
   /// In ar, this message translates to:
-  /// **'في الختام: ردّد الدرس كاملًا'**
+  /// **'في الختام: ردّد المقطع كاملًا'**
   String get wayEnd;
 
   /// No description provided for @wayLast.
   ///
   /// In ar, this message translates to:
-  /// **'ثم تسمّع الدرس كاملًا من حفظك: آخر خطوة دائمًا، ومنها النجوم.'**
+  /// **'ثم تسمّع المقطع كاملًا من حفظك: آخر خطوة دائمًا، ومنها النجوم.'**
   String get wayLast;
 
   /// No description provided for @waySteps.
   ///
   /// In ar, this message translates to:
-  /// **'خطوات الدرس'**
+  /// **'خطوات المقطع'**
   String get waySteps;
 
   /// No description provided for @wayExample.
@@ -6899,7 +6899,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayGuide.
   ///
   /// In ar, this message translates to:
-  /// **'قسّم درسك كما تحفظ: كاملًا، أو أجزاءً متقاربة الطول، أو آيةً آية. ثم اختر لكل جزء كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل جزء جديد بما قبله ليتماسك حفظك، ثم ردّد الدرس كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة أجزاء. كل جزء تستمع إليه 3 مرات وتردّده 10، وبعد كل جزء جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات الدرس مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.'**
+  /// **'قسّم مقطعك كما تحفظ: كاملًا، أو أجزاءً متقاربة الطول، أو آيةً آية. ثم اختر لكل جزء كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل جزء جديد بما قبله ليتماسك حفظك، ثم ردّد المقطع كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة أجزاء. كل جزء تستمع إليه 3 مرات وتردّده 10، وبعد كل جزء جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات المقطع مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.'**
   String get wayGuide;
 
   /// No description provided for @waySumParts.
@@ -6959,7 +6959,7 @@ abstract class AppLocalizations {
   /// No description provided for @howWay.
   ///
   /// In ar, this message translates to:
-  /// **'الدرس كله دفعة واحدة، أو مقسّمًا أجزاءً تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».'**
+  /// **'المقطع كله دفعة واحدة، أو مقسّمًا أجزاءً تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».'**
   String get howWay;
 
   /// No description provided for @wayRestore.
@@ -6973,6 +6973,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدّل «{name}»'**
   String wayEditReady(String name);
+
+  /// No description provided for @planOrReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو ابدأ بخطة جاهزة'**
+  String get planOrReady;
 }
 
 class _AppLocalizationsDelegate

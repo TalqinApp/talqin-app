@@ -1,4 +1,4 @@
-// A new memorization plan: its way of memorizing on top, folded (a ready one, the reader's own, or one made now:
+// A new memorization plan: its way of memorizing last (before the ready plans), folded (a ready one, the reader's own, or one made now:
 // way_screen.dart; its steps shown on the plan's first lesson), the
 // Mushaf its lessons are learned in (when the page images are offered: Dar Al-Maarifah first), the reader's own plan (a
 // surah and its ayahs, a juz, surahs or juzs from one to another, or pages from one to another; so many ayahs a day,
@@ -264,7 +264,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     }
     // the page read in numbered steps, as shown: the practice, the Mushaf, what to memorize (while it can still be
     // chosen), how much each day, then the button
-    final steps = ['way', if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'go'];
+    final steps = [if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'way', 'go'];
     int step(String s) => steps.indexOf(s) + 1;
     return Backdrop(
       child: Scaffold(
@@ -285,15 +285,6 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 controller: scroll,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 children: [
-                  // its way of memorizing: as most readers keep it, folded
-                  _Folded(
-                    key: const ValueKey('way'),
-                    step: step('way'),
-                    icon: Icons.route_rounded,
-                    title: t.planWay,
-                    subtitle: '${wayName(t, _method)} · ${waySummary(t, _method)}',
-                    children: [_ways()],
-                  ),
                   // the Mushaf its lessons are learned in (a ready plan's too)
                   if (maarifahOn) ...[
                     PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf),
@@ -500,14 +491,37 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       },
                     ]),
                   ),
-                  // the ready plans, folded at the bottom: a tap starts one
+                  // its way of memorizing, last: as most readers keep it, folded
+                  const SizedBox(height: 16),
+                  _Folded(
+                    key: const ValueKey('way'),
+                    step: step('way'),
+                    icon: Icons.route_rounded,
+                    title: t.planWay,
+                    subtitle: '${wayName(t, _method)} · ${waySummary(t, _method)}',
+                    children: [_ways()],
+                  ),
+                  // the ready plans, folded at the bottom, apart from making one's own (a line, "or"; a tinted card
+                  // of their own): a tap starts one
                   if (plan == null) ...[
-                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 26, 4, 14),
+                      child: Row(children: [
+                        Expanded(child: Divider(color: c.line, thickness: 1)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(t.planOrReady,
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.soft)),
+                        ),
+                        Expanded(child: Divider(color: c.line, thickness: 1)),
+                      ]),
+                    ),
                     _Folded(
                       key: const ValueKey('ready'),
                       icon: Icons.auto_awesome_rounded,
                       title: t.planReady,
                       subtitle: t.planReadyHelp,
+                      tinted: true,
                       children: [
                         ReadyPlans(mushaf: _mushaf, method: _method),
                       ],
@@ -735,26 +749,53 @@ class _Folded extends StatelessWidget {
   final int? step; // its number on a page of numbered steps (in place of its icon)
   final String title, subtitle;
   final List<Widget> children;
+  final bool tinted; // apart from the steps (the ready plans): green-tinted, its icon in a filled circle
   const _Folded(
-      {super.key, required this.icon, this.step, required this.title, required this.subtitle, required this.children});
+      {super.key,
+      required this.icon,
+      this.step,
+      required this.title,
+      required this.subtitle,
+      required this.children,
+      this.tinted = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return SoftCard(
-      padding: EdgeInsets.zero,
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          shape: const Border(),
-          leading: step != null ? StepNumber(step!, size: 28) : Icon(icon, color: c.primary),
-          title: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-          subtitle: Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 4, 12),
-          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
+    final tile = Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        leading: step != null
+            ? StepNumber(step!, size: 28)
+            : tinted
+                ? Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
+                    child: Icon(icon, size: 20, color: c.onPrimary),
+                  )
+                : Icon(icon, color: c.primary),
+        title: Text(title,
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: tinted ? c.primaryText : c.text)),
+        subtitle: Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
+        iconColor: tinted ? c.primary : null,
+        collapsedIconColor: tinted ? c.primary : null,
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 4, 12),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
       ),
+    );
+    if (!tinted) return SoftCard(padding: EdgeInsets.zero, child: tile);
+    return Material(
+      color: c.primarySoft,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: c.primary.withValues(alpha: 0.45)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: tile,
     );
   }
 }
