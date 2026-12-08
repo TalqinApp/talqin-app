@@ -1294,13 +1294,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetJuzAmma => 'Juz Amma';
 
   @override
-  String get presetMulkWeek => 'Al-Mulk in a week';
+  String get presetMulkWeek => 'Al-Mulk';
 
   @override
-  String get presetKahfMonth => 'Al-Kahf in a month';
+  String get presetKahfMonth => 'Al-Kahf';
 
   @override
-  String get presetYasinWeeks => 'Ya-Sin in two weeks';
+  String get presetYasinWeeks => 'Ya-Sin';
 
   @override
   String get presetBaqara => 'Al-Baqarah';
@@ -1644,7 +1644,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'How many times you listen to the reciter, how many times he says each ayah, and how many times you repeat, in each lesson.';
 
   @override
-  String get planReadyHelp => 'Plans made for you, started with one tap.';
+  String get planReadyHelp => 'Started with one tap.';
 
   @override
   String get planWhat => 'What do you want to memorize?';
@@ -1666,21 +1666,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetJuzAmmaAbout =>
-      'The surahs of Juz Amma, the short ones first: from An-Nas to An-Naba.';
+      'From An-Nas to An-Naba, the short surahs first.';
 
   @override
-  String get presetMulkAbout =>
-      'All of Al-Mulk in seven days, a few ayahs a day.';
+  String get presetMulkAbout => 'All of Al-Mulk, a page a day.';
 
   @override
-  String get presetKahfAbout => 'All of Al-Kahf in thirty days.';
+  String get presetKahfAbout => 'All of Al-Kahf, a page a day.';
 
   @override
-  String get presetYasinAbout => 'All of Ya-Sin in fourteen days.';
+  String get presetYasinAbout => 'All of Ya-Sin, a page a day.';
 
   @override
-  String get presetBaqaraAbout =>
-      'Al-Baqarah at an easy pace, five ayahs a day.';
+  String get presetBaqaraAbout => 'Al-Baqarah at an easy pace, a page a day.';
 
   @override
   String get scrollDownHint => 'Scroll down to go from page to page';
@@ -4285,4 +4283,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planOrReady => 'Or start a ready plan';
+
+  @override
+  String planPageDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A page a day · $count days',
+      one: 'A page a day · 1 day',
+    );
+    return '$_temp0';
+  }
 }

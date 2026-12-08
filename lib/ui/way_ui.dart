@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../data/library.dart';
 import '../data/methods.dart';
 import '../l10n/app_localizations.dart';
+import '../services.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
@@ -55,10 +56,12 @@ String stepTitle(AppLocalizations t, LessonStep s) => switch (s.kind) {
       StepKind.recite => t.stepReciteAll,
     };
 
-/// A step's ayahs ([index]: as the plan's Mushaf counts them): ayahs 4–6, ayah 5, part of ayah 282 (cut at a pause).
-String stepAyahs(AppLocalizations t, QuranIndex index, LessonStep s) {
+/// A step's ayahs ([index]: as the plan's Mushaf counts them): ayahs 4–6, ayah 5, part of ayah 282 (cut at a pause);
+/// over two surahs (a lesson of short surahs): their names ([surah]).
+String stepAyahs(AppLocalizations t, QuranIndex index, LessonStep s, String Function(int sura) surah) {
   final q = index.q;
-  final a = q.ayah[s.first], b = q.ayah[s.last];
+  if (q.sura[s.first] != q.sura[s.last]) return '${surah(q.sura[s.first])} – ${surah(q.sura[s.last])}';
+  final a = q.ayah[s.first] == 0 ? 1 : q.ayah[s.first], b = q.ayah[s.last]; // from its basmala: from its first ayah
   final cutStart = s.first > 0 && q.sura[s.first - 1] == q.sura[s.first] && q.ayah[s.first - 1] == a;
   final cutEnd = s.last + 1 < index.length && q.sura[s.last + 1] == q.sura[s.last] && q.ayah[s.last + 1] == b;
   if (a == b) return cutStart || cutEnd ? t.stepAyahPart(a) : t.stepAyah(a);
@@ -101,7 +104,8 @@ class WaySteps extends StatelessWidget {
                           fontWeight: now ? FontWeight.w700 : FontWeight.w600,
                           color: now ? c.primaryText : (done ? c.soft : c.text),
                           height: 1.35)),
-                  Text(stepAyahs(t, index, s), style: TextStyle(fontSize: 12, color: c.soft, height: 1.35)),
+                  Text(stepAyahs(t, index, s, context.surahName),
+                      style: TextStyle(fontSize: 12, color: c.soft, height: 1.35)),
                 ]),
               ),
               if (s.kind != StepKind.recite)

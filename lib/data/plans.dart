@@ -29,12 +29,28 @@ class Part {
   static Part fromJson(Object? j) => Part((j as List)[0] as int, j[1] as int, j[2] as int);
 }
 
-/// A lesson: ayahs [from]..[to] of [sura] (never more than one surah).
+/// A lesson: ayahs [from]..[to] of [sura]; or (a plan by pages: short surahs on the same page) [joined], several
+/// surahs' ayahs one after another in the Mushaf's order, [sura], [from] and [to] its first ones.
 class Lesson {
   final int index, sura, from, to;
-  const Lesson(this.index, this.sura, this.from, this.to);
+  final List<Part>? joined;
+  const Lesson(this.index, this.sura, this.from, this.to, [this.joined]);
 
-  int get ayahs => to - from + 1;
+  /// Its ayahs, a part for each surah, in the Mushaf's order.
+  List<Part> get pieces => joined ?? [Part(sura, from, to)];
+  int get lastSura => pieces.last.sura;
+  int get lastAyah => pieces.last.to;
+  int get ayahs => pieces.fold(0, (n, p) => n + p.ayahs);
+
+  /// The same ayahs as [o].
+  bool sameAyahs(Lesson o) {
+    final a = pieces, b = o.pieces;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if ((a[i].sura, a[i].from, a[i].to) != (b[i].sura, b[i].from, b[i].to)) return false;
+    }
+    return true;
+  }
 }
 
 /// The lessons of [parts], [perDay] ayahs each: a surah's last few ayahs (under half a lesson) join the lesson before.
@@ -115,6 +131,38 @@ List<Part> pageLessons(List<Part> parts, int pages, int Function(int sura, int a
       out.add(Part(p.sura, from, to));
       from = to + 1;
     }
+  }
+  return out;
+}
+
+/// [lessons] (a plan by pages: [pageLessons], each one surah's) joined where several surahs' ones are on the same
+/// [pages] pages, one after another in the Mushaf (the short surahs on a page: one lesson, not one each): each join
+/// (its first lesson's place, how many), as a plan keeps them. [index]: the surahs' ayahs, as the plan counts them.
+List<(int, int)> pageJoins(List<Part> lessons, int pages, int Function(int sura, int ayah) pageOf, QuranIndex index) {
+  final out = <(int, int)>[];
+  bool whole(Part p, {bool start = false, bool end = false}) =>
+      (!start || p.from == 1) && (!end || p.to == index.ayahCount(p.sura));
+  var i = 0;
+  while (i < lessons.length) {
+    var lo = pageOf(lessons[i].sura, lessons[i].from), hi = pageOf(lessons[i].sura, lessons[i].to);
+    var first = lessons[i], last = lessons[i]; // the group's first and last in the Mushaf
+    var n = 1;
+    while (i + n < lessons.length) {
+      final next = lessons[i + n];
+      // right after the group, or (going back, as Juz Amma) right before it, each whole where they meet
+      final after = next.sura == last.sura + 1 && whole(last, end: true) && whole(next, start: true);
+      final before = next.sura == first.sura - 1 && whole(next, end: true) && whole(first, start: true);
+      if (!after && !before) break;
+      final a = pageOf(next.sura, next.from), b = pageOf(next.sura, next.to);
+      final lo2 = a < lo ? a : lo, hi2 = b > hi ? b : hi;
+      if (hi2 - lo2 + 1 > pages) break; // on more pages than a lesson has
+      (lo, hi) = (lo2, hi2);
+      if (after) last = next;
+      if (before) first = next;
+      n++;
+    }
+    if (n > 1) out.add((i, n));
+    i += n;
   }
   return out;
 }
@@ -244,16 +292,31 @@ class Plan {
   int reviewedThatDay = 0;
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each;
   // a plan by pages: all its lessons, as the pages fell when it was made or changed (an older app shows the same ones)
+  final List<(int, int)> joins; // ...lessons of [kept] that are one (place, how many): short surahs on a page; an older
+  // app shows them one by one
   final int pages; // pages a lesson (0: [perDay] ayahs)
   String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text), 'maarifah' or 'shathili' (pages)
   final String? chosen; // the reader's own: what they chose (scopeText), else found from its parts (scopeOf)
   int stage = 0, count = 0; // the current lesson: its step (stepsOf), and the times it was done so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
-  late final List<Lesson> lessons = [
-    for (final (i, k) in kept.indexed) Lesson(i, k.sura, k.from, k.to),
-    for (final l in lessonsOf(after(parts, kept.fold(0, (n, k) => n + k.ayahs)), perDay))
-      Lesson(kept.length + l.index, l.sura, l.from, l.to),
-  ];
+  late final List<Lesson> lessons = () {
+    final out = <Lesson>[];
+    final joined = {for (final (at, n) in joins) at: n};
+    for (var i = 0; i < kept.length;) {
+      final n = (joined[i] ?? 1).clamp(1, kept.length - i);
+      if (n == 1) {
+        out.add(Lesson(out.length, kept[i].sura, kept[i].from, kept[i].to));
+      } else {
+        final ps = kept.sublist(i, i + n)..sort((a, b) => a.sura.compareTo(b.sura)); // in the Mushaf's order
+        out.add(Lesson(out.length, ps.first.sura, ps.first.from, ps.first.to, ps));
+      }
+      i += n;
+    }
+    for (final l in lessonsOf(after(parts, kept.fold(0, (n, k) => n + k.ayahs)), perDay)) {
+      out.add(Lesson(out.length, l.sura, l.from, l.to));
+    }
+    return out;
+  }();
 
   Plan({
     required this.id,
@@ -271,6 +334,7 @@ class Plan {
     Map<int, (String, int)>? done,
     Map<int, (int, String, int)>? reviews,
     this.kept = const [],
+    this.joins = const [],
     this.pages = 0,
     this.mushaf = 'font',
     this.chosen,
@@ -375,6 +439,7 @@ class Plan {
         if (reviewDay != null) 'reviewDay': reviewDay,
         if (reviewDay != null) 'reviewedThatDay': reviewedThatDay,
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
+        if (joins.isNotEmpty) 'joins': [for (final (at, n) in joins) [at, n]],
         if (pages > 0) 'pages': pages,
         'mushaf': mushaf,
         'ayahRepeats': ayahRepeats,
@@ -421,6 +486,10 @@ class Plan {
             )
         },
         kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
+        joins: [
+          for (final x in j['joins'] as List? ?? const [])
+            if (x is List && x.length == 2 && x[0] is int && x[1] is int && (x[1] as int) > 1) (x[0] as int, x[1] as int),
+        ],
         pages: j['pages'] as int? ?? 0,
         mushaf: j['mushaf'] as String? ?? 'font',
         chosen: j['chosen'] as String?,
@@ -480,23 +549,37 @@ List<Part> recount(List<Part> parts, QuranIndex from, QuranIndex to) {
 /// ([recount]), each lesson the same words as near as the counts allow; kept as they fall (what is done and the
 /// reviews are the lessons', by their place in the plan).
 Plan recountPlan(Plan p, String mushaf, QuranIndex from, QuranIndex to) {
-  final lessons = [for (final l in p.lessons) Part(l.sura, l.from, l.to)];
+  final (pieces, joins) = keptOf(p.lessons);
+  final again = recount(pieces, from, to);
   final j = p.toJson()
     ..['parts'] = [for (final x in recount(p.parts, from, to)) x.toJson()]
-    ..['kept'] = [for (final x in recount(lessons, from, to)) x.toJson()]
+    ..['kept'] = [for (final x in again) x.toJson()]
+    ..['joins'] = again.length == pieces.length ? [for (final (at, n) in joins) [at, n]] : const []
     ..['mushaf'] = mushaf;
   return Plan.fromJson(jsonDecode(jsonEncode(j)) as Map<String, dynamic>);
 }
 
-/// The ready plans: (id, its parts, ayahs a lesson, days to finish it in or null).
-List<(String, List<Part>, int, int?)> presets(QuranIndex index) {
+/// [lessons] as a plan keeps them: each surah's part of each, one after another, and the lessons of several (their
+/// first part's place, how many).
+(List<Part>, List<(int, int)>) keptOf(Iterable<Lesson> lessons) {
+  final pieces = <Part>[], joins = <(int, int)>[];
+  for (final l in lessons) {
+    if (l.pieces.length > 1) joins.add((pieces.length, l.pieces.length));
+    pieces.addAll(l.pieces);
+  }
+  return (pieces, joins);
+}
+
+/// The ready plans (id, its parts): each a page a day (in its Mushaf's pages), its parts linked (the "linked" way).
+/// Their ids are kept as they were when they had other paces (a plan keeps the id it was started from).
+List<(String, List<Part>)> presets(QuranIndex index) {
   Part whole(int sura) => Part(sura, 1, index.ayahCount(sura));
   return [
-    ('juz_amma', [for (var s = 114; s >= 78; s--) whole(s)], 5, null), // the short surahs first
-    ('mulk_week', [whole(67)], 0, 7),
-    ('kahf_month', [whole(18)], 0, 30),
-    ('yasin_weeks', [whole(36)], 0, 14),
-    ('baqara', [whole(2)], 5, null),
+    ('juz_amma', [for (var s = 114; s >= 78; s--) whole(s)]), // the short surahs first
+    ('mulk_week', [whole(67)]),
+    ('kahf_month', [whole(18)]),
+    ('yasin_weeks', [whole(36)]),
+    ('baqara', [whole(2)]),
   ];
 }
 
@@ -671,6 +754,10 @@ class Plans extends ChangeNotifier {
     final today = dayOf(now ?? DateTime.now());
     final ayahs = parts.fold(0, (n, p) => n + p.ayahs);
     final byPages = days == null && pages > 0 && pageOf != null;
+    // by pages: the short surahs on a page one lesson (as its Mushaf counts the ayahs)
+    final kept = byPages ? pageLessons(parts, pages, pageOf) : const <Part>[];
+    final count = countOf?.call(mushaf);
+    final joins = byPages && count != null ? pageJoins(kept, pages, pageOf, count) : const <(int, int)>[];
     final r = Random.secure();
     final p = Plan(
       id: [for (var i = 0; i < 8; i++) r.nextInt(256).toRadixString(16).padLeft(2, '0')].join(),
@@ -681,7 +768,8 @@ class Plans extends ChangeNotifier {
       method: (method ?? Method.classic(listens, ayahRepeats, repeats)).fixed(),
       started: today,
       days: days, // its days count from its first lesson begun (begin)
-      kept: byPages ? pageLessons(parts, pages, pageOf) : const [],
+      kept: kept,
+      joins: joins,
       pages: byPages ? pages : 0,
       mushaf: mushaf,
       chosen: chosen,
@@ -721,14 +809,18 @@ class Plans extends ChangeNotifier {
     }
     final today = dayOf(now ?? DateTime.now());
     final learned = p.through;
-    final kept = [for (final l in p.lessons.take(learned)) Part(l.sura, l.from, l.to)];
+    final (kept, joins) = keptOf(p.lessons.take(learned));
     final changed = learned == 0 && parts != null && parts.isNotEmpty;
     final all = changed ? parts : p.parts;
     final keptAyahs = kept.fold<int>(0, (n, k) => n + k.ayahs);
     final left = all.fold<int>(0, (n, x) => n + x.ayahs) - keptAyahs;
     // by pages: the lessons left as the pages fall, kept with the ones done
     final byPages = days == null && pages > 0 && pageOf != null;
-    if (byPages) kept.addAll(pageLessons(after(all, keptAyahs), pages, pageOf));
+    if (byPages) {
+      final more = pageLessons(after(all, keptAyahs), pages, pageOf), count = countOf?.call(mushaf ?? p.mushaf);
+      if (count != null) joins.addAll([for (final (at, n) in pageJoins(more, pages, pageOf, count)) (kept.length + at, n)]);
+      kept.addAll(more);
+    }
     final q = Plan(
       id: p.id,
       preset: p.preset,
@@ -745,18 +837,14 @@ class Plans extends ChangeNotifier {
       done: p.done,
       reviews: p.reviews,
       kept: kept,
+      joins: joins,
       pages: byPages ? pages : 0,
       mushaf: mushaf ?? p.mushaf,
       chosen: changed ? chosen : p.chosen,
     );
     // the lesson being learned is another now, or its steps are others: its steps start again
     final (was, will) = (p.current, q.current);
-    final same = was != null &&
-        will != null &&
-        was.sura == will.sura &&
-        was.from == will.from &&
-        was.to == will.to &&
-        q.method.sameSteps(p.method);
+    final same = was != null && will != null && was.sameAyahs(will) && q.method.sameSteps(p.method);
     q
       ..stage = same ? p.stage : 0
       ..count = same ? p.count : 0
@@ -918,10 +1006,12 @@ class Plans extends ChangeNotifier {
       for (final l in p.lessons) {
         if (!p.done.containsKey(l.index)) continue;
         if (own == null || own == text) {
-          out.putIfAbsent(l.sura, () => {}).addAll([for (var a = l.from; a <= l.to; a++) a]);
+          for (final x in l.pieces) {
+            out.putIfAbsent(x.sura, () => {}).addAll([for (var a = x.from; a <= x.to; a++) a]);
+          }
           continue;
         }
-        for (final x in recount([Part(l.sura, l.from, l.to)], own, text!)) {
+        for (final x in recount(l.pieces, own, text!)) {
           out.putIfAbsent(x.sura, () => {}).addAll([for (var a = x.from; a <= x.to; a++) a]);
         }
       }

@@ -189,10 +189,11 @@ List<(int, int)> cutLesson(QuranIndex index, (int, int) words, Method m) {
   final (first, last) = words;
   if (m.split == CutBy.whole || last <= first) return [(first, last)];
   final q = index.q;
-  // each ayah's last word (the lesson's last word the end)
+  // each ayah's last word (the lesson's last word the end); a surah's basmala goes with its first ayah (a lesson of
+  // short surahs)
   final ends = <int>[
     for (var w = first; w < last; w++)
-      if (q.sura[w + 1] != q.sura[w] || q.ayah[w + 1] != q.ayah[w]) w,
+      if ((q.sura[w + 1] != q.sura[w] || q.ayah[w + 1] != q.ayah[w]) && q.ayah[w] != 0) w,
   ];
   if (m.split == CutBy.ayahs) {
     final k = max(1, m.size);

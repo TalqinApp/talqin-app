@@ -23,12 +23,14 @@ import 'common.dart';
 /// How a word shows. [faded]: the lesson's words outside the step (a part of it) at hand.
 enum WordLook { plain, heard, hidden, blank, peeked, skipped, tashkeel, letter, unsure, faded }
 
-/// The first and last word of [l] in the Mushaf text.
+/// The first and last word of [l] in the Mushaf text (several surahs: from the first's first word to the last's last,
+/// the basmalas between them in).
 (int, int) lessonWords(QuranIndex index, Lesson l) {
   final first = index.firstWord(l.sura, l.from)!;
-  var last = index.firstWord(l.sura, l.to)!;
+  final sura = l.lastSura, ayah = l.lastAyah;
+  var last = index.firstWord(sura, ayah)!;
   final q = index.q;
-  while (last + 1 < index.length && q.sura[last + 1] == l.sura && q.ayah[last + 1] == l.to) {
+  while (last + 1 < index.length && q.sura[last + 1] == sura && q.ayah[last + 1] == ayah) {
     last++;
   }
   return (first, last);

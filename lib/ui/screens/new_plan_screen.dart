@@ -523,7 +523,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       subtitle: t.planReadyHelp,
                       tinted: true,
                       children: [
-                        ReadyPlans(mushaf: _mushaf, method: _method),
+                        ReadyPlans(mushaf: _mushaf),
                       ],
                     ),
                   ],

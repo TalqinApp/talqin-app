@@ -206,6 +206,62 @@ void main() {
     expect(q.deadline, isNotNull);
   });
 
+  test('a page a day: the short surahs on a page one lesson (Juz Amma, the short ones first); kept, read by an older '
+      'app one by one, changed, counted again', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir)..countOf = (_) => index;
+    await plans.ready;
+    final pageOf = pagesOf(index, index.fontPages);
+    final juzAmma = presets(index).first.$2;
+    final p = (await plans.add(preset: 'juz_amma', parts: juzAmma, perDay: 5, pages: 1, pageOf: pageOf, reciter: 'r'))!;
+    final pages = {for (final x in juzAmma) for (var a = x.from; a <= x.to; a++) pageOf(x.sura, a)};
+    // going back from An-Nas, each surah from its start: fewer than a lesson for each surah's page (52), not one a
+    // page (a surah over two pages is its own); forward from An-Naba: one a page
+    expect(p.lessons.length, lessThan(pageLessons(juzAmma, 1, pageOf).length));
+    expect(p.lessons.length, lessThan(juzAmma.length + 10));
+    final forward = (await plans.add(
+        preset: 'own', parts: juzAmma.reversed.toList(), perDay: 5, pages: 1, pageOf: pageOf, reciter: 'r'))!;
+    expect(forward.lessons.length, pages.length);
+    for (final l in p.lessons) {
+      final on = {for (final x in l.pieces) for (var a = x.from; a <= x.to; a++) pageOf(x.sura, a)};
+      expect(on.length, 1, reason: '${[for (final x in l.pieces) x.toJson()]}: one page');
+      for (var i = 1; i < l.pieces.length; i++) {
+        expect(l.pieces[i].sura, l.pieces[i - 1].sura + 1, reason: 'one after another in the Mushaf');
+        expect((l.pieces[i - 1].to, l.pieces[i].from), (index.ayahCount(l.pieces[i - 1].sura), 1));
+      }
+    }
+    // the last page: Al-Ikhlas, Al-Falaq, An-Nas, one lesson, the first (going back from An-Nas)
+    final first = p.lessons.first;
+    expect([for (final x in first.pieces) x.sura], [112, 113, 114]);
+    expect(first.ayahs, 4 + 5 + 6);
+    // every ayah in one lesson, once
+    expect(p.lessons.fold(0, (n, l) => n + l.ayahs), juzAmma.fold(0, (n, x) => n + x.ayahs));
+    // kept, read back; an older app (no joins) shows each surah's ayahs as a lesson
+    final again = Plans(account, dir: dir);
+    await again.ready;
+    expect(again.byId(p.id)!.lessons.length, p.lessons.length);
+    final older = Plan.fromJson(p.toJson()..remove('joins'));
+    expect(older.lessons.length, greaterThan(p.lessons.length));
+    expect(older.lessons.first.pieces.length, 1);
+    // its first lesson learned, then changed to two pages a day: the one learned stays as it was
+    await plans.learned(p, first, 3, index: index);
+    final q = (await plans.edit(p, perDay: 5, pages: 2, pageOf: pageOf))!;
+    expect(q.lessons.first.sameAyahs(first), isTrue);
+    expect(q.lessons[1].pieces.length, greaterThan(1));
+    expect(q.lessons.fold(0, (n, l) => n + l.ayahs), juzAmma.fold(0, (n, x) => n + x.ayahs));
+    // counted again as the Shathili Mushaf counts them (Kufan): the same lessons, joined still
+    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+    final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
+    final k = recountPlan(q, 'shathili', index, kufan);
+    expect(k.lessons.length, q.lessons.length);
+    expect([for (final x in k.lessons.first.pieces) x.sura], [112, 113, 114]);
+    // an ayah plan never joins
+    final byAyahs = (await plans.add(preset: 'own', parts: juzAmma, perDay: 5, reciter: 'r'))!;
+    expect(byAyahs.joins, isEmpty);
+  });
+
   test('levels: 0, 100, 300, 600, 1000 points', () {
     expect([for (final p in [0, 99, 100, 299, 300, 600, 999, 1000]) levelOf(p)], [1, 1, 2, 2, 3, 4, 4, 5]);
     expect(pointsFor(3), 300);

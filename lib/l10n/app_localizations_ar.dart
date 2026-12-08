@@ -1333,13 +1333,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get presetJuzAmma => 'جزء عمّ';
 
   @override
-  String get presetMulkWeek => 'سورة الملك في أسبوع';
+  String get presetMulkWeek => 'سورة الملك';
 
   @override
-  String get presetKahfMonth => 'سورة الكهف في شهر';
+  String get presetKahfMonth => 'سورة الكهف';
 
   @override
-  String get presetYasinWeeks => 'سورة يس في أسبوعين';
+  String get presetYasinWeeks => 'سورة يس';
 
   @override
   String get presetBaqara => 'سورة البقرة';
@@ -1691,7 +1691,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'كم مرة تستمع إلى القارئ، وكم مرة يكرّر كل آية، وكم مرة تردّد، في كل درس.';
 
   @override
-  String get planReadyHelp => 'خطط جاهزة، ابدأ بضغطة واحدة.';
+  String get planReadyHelp => 'ابدأ بضغطة واحدة.';
 
   @override
   String get planWhat => 'ماذا تريد أن تحفظ؟';
@@ -1716,17 +1716,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'من سورة الناس إلى سورة النبأ، القصيرة أولًا.';
 
   @override
-  String get presetMulkAbout =>
-      'احفظ سورة الملك في سبعة أيام، بضع آيات كل يوم.';
+  String get presetMulkAbout => 'سورة الملك كاملة، صفحة كل يوم.';
 
   @override
-  String get presetKahfAbout => 'سورة الكهف في ثلاثين يومًا.';
+  String get presetKahfAbout => 'سورة الكهف كاملة، صفحة كل يوم.';
 
   @override
-  String get presetYasinAbout => 'سورة يس في أسبوعين.';
+  String get presetYasinAbout => 'سورة يس كاملة، صفحة كل يوم.';
 
   @override
-  String get presetBaqaraAbout => 'سورة البقرة على مهل، خمس آيات كل يوم.';
+  String get presetBaqaraAbout => 'سورة البقرة على مهل، صفحة كل يوم.';
 
   @override
   String get scrollDownHint => 'مرّر للأسفل لتنتقل بين الصفحات';
@@ -4344,4 +4343,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planOrReady => 'أو ابدأ بخطة جاهزة';
+
+  @override
+  String planPageDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صفحة كل يوم · $count يوم',
+      many: 'صفحة كل يوم · $count يومًا',
+      few: 'صفحة كل يوم · $count أيام',
+      two: 'صفحة كل يوم · يومان',
+      one: 'صفحة كل يوم · يوم واحد',
+    );
+    return '$_temp0';
+  }
 }

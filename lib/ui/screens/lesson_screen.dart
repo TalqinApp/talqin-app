@@ -51,11 +51,20 @@ import '../widgets/player_bar.dart';
 import '../word_sheet.dart';
 import '../widgets/alert.dart';
 
-/// A lesson's name: An-Naba, ayahs 1–5.
+/// A lesson's name: An-Naba, ayahs 1–5; short surahs on a page: Al-Ikhlas، Al-Falaq، An-Nas (whole), or each one's
+/// ayahs.
 String lessonTitle(BuildContext context, Lesson l) {
   final t = AppLocalizations.of(context);
-  final name = context.surahName(l.sura);
-  return l.from == l.to ? t.lessonAyah(name, l.from) : t.lessonAyahs(name, l.from, l.to);
+  String one(Part p) {
+    final name = context.surahName(p.sura);
+    return p.from == p.to ? t.lessonAyah(name, p.from) : t.lessonAyahs(name, p.from, p.to);
+  }
+
+  final pieces = l.pieces;
+  if (pieces.length == 1) return one(pieces.first);
+  final index = context.talqin.library.index;
+  final whole = index != null && pieces.every((p) => p.from == 1 && p.to == index.ayahCount(p.sura));
+  return [for (final p in pieces) whole ? context.surahName(p.sura) : one(p)].join('، ');
 }
 
 /// Reciting from memory: the words a reader may see (each costs a star), no more.
@@ -166,7 +175,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (same == null) return _redraw();
     // another lesson there now, or read in another Mushaf (chosen on another device): its words afresh, the
     // microphone off (it listens for the words it started with)
-    final other = (same.sura, same.from, same.to) != (l.sura, l.from, l.to) || now.mushaf != was?.mushaf;
+    final other = !same.sameAyahs(l) || now.mushaf != was?.mushaf;
     _lesson = same;
     if (other) {
       if (_mine && _r.started) _r.stop();
@@ -546,15 +555,17 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (_player.playing) return _player.paused ? _player.resume() : _player.pause();
     if (_r.started) await _r.stop();
     final index = _index, q = index.q;
-    final ayahs = <int>[
+    // the step's ayahs (a lesson of short surahs: each one's, its basmala first)
+    final ayahs = <(int, int)>[
       for (var w = st.first; w <= st.last; w++)
-        if (w == st.first || q.ayah[w] != q.ayah[w - 1]) q.ayah[w],
+        if (w == st.first || q.ayah[w] != q.ayah[w - 1] || q.sura[w] != q.sura[w - 1]) (q.sura[w], q.ayah[w]),
     ];
     // the lesson from ayah 1: the basmala first, once
     final basmala = st.first == _words.$1 && l.from == 1 ? index.firstWord(l.sura, 0) : null;
     // a part cut inside an ayah (at a pause): only its words
-    final inside = st.first != index.firstWord(l.sura, q.ayah[st.first]) ||
-        (st.last + 1 < index.length && q.sura[st.last + 1] == l.sura && q.ayah[st.last + 1] == q.ayah[st.last]);
+    final s0 = q.sura[st.first], s1 = q.sura[st.last];
+    final inside = st.first != index.firstWord(s0, q.ayah[st.first]) ||
+        (st.last + 1 < index.length && q.sura[st.last + 1] == s1 && q.ayah[st.last + 1] == q.ayah[st.last]);
     final start = _resume?.$1 == stage ? _resume!.$2 : 0;
     _resume = null;
     _side = false;
@@ -564,9 +575,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       reciter: s.settings.reciter, // the reader's reciter (changed in the listen step, as on the Quran page)
       ayahs: [
         if (basmala != null) (l.sura, 0),
-        // each ayah as many times running as the plan wants (the basmala once)
+        // each ayah as many times running as the plan wants (a basmala once)
         for (final a in ayahs)
-          for (var k = 0; k < p.ayahRepeats; k++) (l.sura, a),
+          for (var k = 0; k < (a.$2 == 0 ? 1 : p.ayahRepeats); k++) a,
       ],
       clip: inside ? (basmala ?? st.first, st.last) : null,
       start: start,
@@ -715,7 +726,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 // reader is while the microphone is on (the text hidden or not, going back to repeat too)
                 final reciter = step == StepKind.listen || (_side && _player.active);
                 final at = reciter
-                    ? (_player.now?.$1 == l.sura ? _player.word.value : null)
+                    ? (_player.now != null && _player.now!.$1 >= l.sura && _player.now!.$1 <= l.lastSura
+                        ? _player.word.value
+                        : null)
                     : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
                 final marker = at != null && at >= (reciter ? _words.$1 : _first) && at <= (reciter ? _words.$2 : _last)
                     ? at
@@ -1110,7 +1123,7 @@ class _Steps extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text([t.stepOf(stage + 1, steps.length), if (!now.whole) stepAyahs(t, index, now)].join(' · '),
+                    Text([t.stepOf(stage + 1, steps.length), if (!now.whole) stepAyahs(t, index, now, context.surahName)].join(' · '),
                         style: TextStyle(fontSize: 11.5, color: c.soft)),
                     Text(stepTitle(t, now),
                         maxLines: 1,

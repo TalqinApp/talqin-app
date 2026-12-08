@@ -2087,19 +2087,19 @@ abstract class AppLocalizations {
   /// No description provided for @presetMulkWeek.
   ///
   /// In ar, this message translates to:
-  /// **'سورة الملك في أسبوع'**
+  /// **'سورة الملك'**
   String get presetMulkWeek;
 
   /// No description provided for @presetKahfMonth.
   ///
   /// In ar, this message translates to:
-  /// **'سورة الكهف في شهر'**
+  /// **'سورة الكهف'**
   String get presetKahfMonth;
 
   /// No description provided for @presetYasinWeeks.
   ///
   /// In ar, this message translates to:
-  /// **'سورة يس في أسبوعين'**
+  /// **'سورة يس'**
   String get presetYasinWeeks;
 
   /// No description provided for @presetBaqara.
@@ -2693,7 +2693,7 @@ abstract class AppLocalizations {
   /// No description provided for @planReadyHelp.
   ///
   /// In ar, this message translates to:
-  /// **'خطط جاهزة، ابدأ بضغطة واحدة.'**
+  /// **'ابدأ بضغطة واحدة.'**
   String get planReadyHelp;
 
   /// No description provided for @planWhat.
@@ -2735,25 +2735,25 @@ abstract class AppLocalizations {
   /// No description provided for @presetMulkAbout.
   ///
   /// In ar, this message translates to:
-  /// **'احفظ سورة الملك في سبعة أيام، بضع آيات كل يوم.'**
+  /// **'سورة الملك كاملة، صفحة كل يوم.'**
   String get presetMulkAbout;
 
   /// No description provided for @presetKahfAbout.
   ///
   /// In ar, this message translates to:
-  /// **'سورة الكهف في ثلاثين يومًا.'**
+  /// **'سورة الكهف كاملة، صفحة كل يوم.'**
   String get presetKahfAbout;
 
   /// No description provided for @presetYasinAbout.
   ///
   /// In ar, this message translates to:
-  /// **'سورة يس في أسبوعين.'**
+  /// **'سورة يس كاملة، صفحة كل يوم.'**
   String get presetYasinAbout;
 
   /// No description provided for @presetBaqaraAbout.
   ///
   /// In ar, this message translates to:
-  /// **'سورة البقرة على مهل، خمس آيات كل يوم.'**
+  /// **'سورة البقرة على مهل، صفحة كل يوم.'**
   String get presetBaqaraAbout;
 
   /// No description provided for @scrollDownHint.
@@ -6979,6 +6979,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أو ابدأ بخطة جاهزة'**
   String get planOrReady;
+
+  /// No description provided for @planPageDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صفحة كل يوم · يوم واحد} =2{صفحة كل يوم · يومان} few{صفحة كل يوم · {count} أيام} many{صفحة كل يوم · {count} يومًا} other{صفحة كل يوم · {count} يوم}}'**
+  String planPageDays(int count);
 }
 
 class _AppLocalizationsDelegate

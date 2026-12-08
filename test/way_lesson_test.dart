@@ -235,6 +235,7 @@ void main() {
     return e;
   }
 
+  BuildContext context(WidgetTester tester) => tester.element(find.byType(Scaffold).last);
   WordLook lookOf(WidgetTester tester, int x) => tester.widget<LessonText>(find.byType(LessonText)).look(x);
   List<LessonStep> stepsNow(Plan p) => stepsOf(stored(p).method, index, lessonWords(index, stored(p).current!));
 
@@ -350,6 +351,43 @@ void main() {
     await settle(tester, 5);
     expect((stored(p).stage, stored(p).count), (1, 0));
     expect(s.recitation.busy, isFalse);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('short surahs on a page as one lesson (Al-Ikhlas, Al-Falaq, An-Nas): named so, each one\'s basmala heard '
+      'once, parts never cut after a basmala, repeated and recited as one: done', (tester) async {
+    await start(tester);
+    final pageOf = pagesOf(index, index.fontPages);
+    final p = (await tester.runAsync(() => s.plans.add(
+        preset: 'juz_amma', parts: presets(index).first.$2, perDay: 5, pages: 1, pageOf: pageOf,
+        reciter: s.settings.reciter, method: const Method(id: 'x', listen: 1, repeat: 1))))!;
+    final l = p.lessons.first;
+    expect([for (final x in l.pieces) x.sura], [112, 113, 114]);
+    // cut in parts by another way: no part ends on a basmala (it goes with its surah's first ayah)
+    final words = lessonWords(index, l);
+    for (final m in [linked, const Method(id: 'y', split: CutBy.ayahs, size: 1)]) {
+      for (final part in cutLesson(index, words, m)) {
+        expect(index.q.ayah[part.$2], isNot(0), reason: 'a part ends on an ayah, never on a basmala');
+      }
+    }
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(find.textContaining(context(tester).surahName(113)), findsWidgets);
+    await play(tester);
+    final heard = player.played.last.ayahs;
+    expect(heard.first, (112, 0), reason: 'its basmala first');
+    expect(heard.where((a) => a.$2 == 0).toList(), [(112, 0), (113, 0), (114, 0)], reason: 'each basmala once');
+    expect(heard.last, (114, 6));
+    expect(player.played.last.clip, isNull);
+    await round(tester);
+    await micOn(tester);
+    await recite(tester, words.$1, words.$2);
+    await settle(tester, 5);
+    expect(stored(p).stage, 2);
+    await micOn(tester);
+    await recite(tester, words.$1, words.$2);
+    await closeCelebration(tester);
+    expect(stored(p).done[0]?.$2, 3);
+    expect(s.plans.learnedAyahs()[113]?.length, 5);
     await end(tester);
   }, skip: data == null);
 
