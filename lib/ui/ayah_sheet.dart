@@ -184,3 +184,86 @@ class _AyahSheetState extends State<_AyahSheet> {
     );
   }
 }
+
+/// In a lesson, listening or repeating, an ayah held ([word] a word of it): the ayah, the reciter to hear it from, to
+/// hear it alone ([onListen]: the sheet closes first), and its tafsir. Nothing that leaves the lesson.
+Future<void> showLessonAyahSheet(BuildContext context,
+        {required QuranIndex index, required int word, required void Function(int sura, int ayah) onListen}) =>
+    showSheet<void>(context, builder: (_) => _LessonAyahSheet(index: index, word: word, onListen: onListen));
+
+class _LessonAyahSheet extends StatefulWidget {
+  final QuranIndex index;
+  final int word;
+  final void Function(int sura, int ayah) onListen;
+  const _LessonAyahSheet({required this.index, required this.word, required this.onListen});
+
+  @override
+  State<_LessonAyahSheet> createState() => _LessonAyahSheetState();
+}
+
+class _LessonAyahSheetState extends State<_LessonAyahSheet> {
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final q = widget.index.q;
+    final sura = q.sura[widget.word], ayah = q.ayah[widget.word];
+    final words = ReciterPlayer.wordsOf(widget.index, sura, ayah);
+    final lang = Localizations.localeOf(context).languageCode;
+    return MoreBelow(
+      inSheet: true,
+      builder: (scroll) => SingleChildScrollView(
+        controller: scroll,
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
+          const SizedBox(height: 6),
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text(
+              [for (final w in words) q.text[w]].join(' '),
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.9, color: c.quranText),
+            ),
+          ),
+          const SizedBox(height: 14),
+          // the reciter, from a list (kept for the next time, the lesson's listening too)
+          DropdownButtonFormField<String>(
+            initialValue: reciterOf(s.settings.reciter).id,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: t.planReciter,
+              prefixIcon: Icon(Icons.record_voice_over_rounded, color: c.primary),
+            ),
+            items: [
+              for (final r in reciters)
+                DropdownMenuItem(value: r.id, child: Text(r.name(lang), overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (id) {
+              if (id != null) setState(() => s.settings.reciter = id);
+            },
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onListen(sura, ayah);
+            },
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(ayah == 0 ? t.listenBasmala : t.listenAyah),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => showTafsir(context, index: widget.index, sura: sura, ayah: ayah),
+            icon: const Icon(Icons.menu_book_rounded),
+            label: Text(t.tafsirAction),
+          ),
+        ]),
+      ),
+    );
+  }
+}

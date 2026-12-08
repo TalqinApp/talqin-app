@@ -6,7 +6,7 @@
 // Shathili one's (Kufan) count, an ayah is read from the reciter's files of the text's ayahs its words are in, each from
 // its first word's time to the next word's (where it starts or ends inside one).
 import 'dart:async';
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -47,6 +47,9 @@ class ReciterPlayer extends ChangeNotifier {
 
   ReciterPlayer(this.audio, [this.settings]);
 
+  /// How the app makes its player (the tests set one that only says what it was asked to play).
+  static ReciterPlayer Function(AyahAudio audio, Settings? settings) make = ReciterPlayer.new;
+
   /// Playing, or about to.
   bool get active => playing || loading;
 
@@ -83,6 +86,8 @@ class ReciterPlayer extends ChangeNotifier {
 
   /// [ayahs] (sura, ayah; ayah 0 the basmala) by [reciter], [times] times over; [onRound] after each time. [free]:
   /// the ayah before the first and after the last can be gone to (the Quran page; a lesson stays in its ayahs).
+  /// [clip]: only these words of them (a lesson's part cut inside an ayah, at a pause). [start]: from the ayah at this
+  /// place in [ayahs] (a round left there: on from it; the round counted at its end).
   Future<void> play({
     required QuranIndex index,
     required String riwayah,
@@ -91,13 +96,15 @@ class ReciterPlayer extends ChangeNotifier {
     int times = 1,
     bool free = false,
     VoidCallback? onRound,
+    (int, int)? clip,
+    int start = 0,
   }) async {
     final run = ++_run;
     await _player?.stop();
     if (ayahs.isEmpty) return;
     _index = index;
     _ayahs = [...ayahs];
-    _at = 0;
+    _at = start.clamp(0, ayahs.length - 1);
     _goTo = null;
     _free = free;
     this.reciter = reciter;
@@ -125,7 +132,7 @@ class ReciterPlayer extends ChangeNotifier {
     var r = 0;
     while (r < times && run == _run) {
       final a = _ayahs[_at];
-      final pieces = piecesOf(index, a.$1, a.$2);
+      final pieces = clipped(index, piecesOf(index, a.$1, a.$2), clip);
       for (final (k, piece) in pieces.indexed) {
         final (sura, ayah, from, to) = piece;
         final f = await file((sura, ayah));
@@ -139,7 +146,7 @@ class ReciterPlayer extends ChangeNotifier {
             ? pieces[k + 1]
             : after == null
                 ? null
-                : piecesOf(index, after.$1, after.$2).firstOrNull;
+                : clipped(index, piecesOf(index, after.$1, after.$2), clip).firstOrNull;
         if (next != null && (next.$1, next.$2) != (sura, ayah)) fetched = ((next.$1, next.$2), fetch((next.$1, next.$2)));
         final starts = await audio.words(riwayah, reciter, sura);
         if (run != _run) return;
@@ -211,6 +218,21 @@ class ReciterPlayer extends ChangeNotifier {
     }
     return out;
   }
+
+  /// [pieces] (piecesOf) with only the words [clip] (first and last word) has of them (null: all of them).
+  static List<(int, int, int, int)> clipped(QuranIndex index, List<(int, int, int, int)> pieces, (int, int)? clip) {
+    if (clip == null) return pieces;
+    final text = index.text;
+    return [
+      for (final (sura, ayah, from, to) in pieces)
+        if (text.firstWord(sura, ayah) case final w0?)
+          if (max(from, clip.$1 - w0) <= min(to, clip.$2 - w0))
+            (sura, ayah, max(from, clip.$1 - w0), min(to, clip.$2 - w0)),
+    ];
+  }
+
+  /// Where in the ayahs played it is (their place in the list given): a round left there goes on from it.
+  int get at => _at;
 
   /// The words of an ayah (ayah 0: the surah's basmala), in order.
   static List<int> wordsOf(QuranIndex index, int sura, int ayah) {

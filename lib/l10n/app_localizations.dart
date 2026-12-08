@@ -6511,6 +6511,468 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من 1 إلى {most}'**
   String chCountRange(int most);
+
+  /// No description provided for @stepListenWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى الدرس كاملًا'**
+  String get stepListenWhole;
+
+  /// No description provided for @stepListenPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى الجزء {n}'**
+  String stepListenPart(int n);
+
+  /// No description provided for @stepRepeatWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد الدرس كاملًا'**
+  String get stepRepeatWhole;
+
+  /// No description provided for @stepRepeatPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد الجزء {n}'**
+  String stepRepeatPart(int n);
+
+  /// No description provided for @stepRepeatParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد الأجزاء {a}–{b} معًا'**
+  String stepRepeatParts(int a, int b);
+
+  /// No description provided for @stepTestPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الجزء {n} من حفظك'**
+  String stepTestPart(int n);
+
+  /// No description provided for @stepTestWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الدرس من حفظك للتمرين'**
+  String get stepTestWhole;
+
+  /// No description provided for @stepReciteAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الدرس كاملًا من حفظك'**
+  String get stepReciteAll;
+
+  /// No description provided for @stepAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات {a}–{b}'**
+  String stepAyahs(int a, int b);
+
+  /// No description provided for @stepAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية {a}'**
+  String stepAyah(int a);
+
+  /// No description provided for @stepAyahPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآية {a}'**
+  String stepAyahPart(int a);
+
+  /// No description provided for @stepAyahsFromTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآية {a} إلى الآية {b}'**
+  String stepAyahsFromTo(int a, int b);
+
+  /// No description provided for @stepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {n} من {total}'**
+  String stepOf(int n, int total);
+
+  /// No description provided for @stepsAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الخطوات'**
+  String get stepsAll;
+
+  /// No description provided for @stepsAllHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على خطوة لتنتقل إليها.'**
+  String get stepsAllHelp;
+
+  /// No description provided for @testHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص مخفي: سمّع الجزء من حفظك، ويظهر ما تقوله. اضغط مطولًا على كلمة لتراها.'**
+  String get testHint;
+
+  /// No description provided for @holdAyahTip.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطولًا على آية لتسمعها وحدها أو تقرأ تفسيرها.'**
+  String get holdAyahTip;
+
+  /// No description provided for @planWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الحفظ'**
+  String get planWay;
+
+  /// No description provided for @wayWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرس كاملًا'**
+  String get wayWhole;
+
+  /// No description provided for @wayParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجزاء ثم الكل'**
+  String get wayParts;
+
+  /// No description provided for @wayLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجزاء مترابطة'**
+  String get wayLinked;
+
+  /// No description provided for @wayAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية آية مع الربط'**
+  String get wayAyahs;
+
+  /// No description provided for @wayWholeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستمع إلى الدرس كله وتردّده، ثم تسمّعه من حفظك.'**
+  String get wayWholeHelp;
+
+  /// No description provided for @wayPartsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاثة أجزاء: تستمع إلى كل جزء وتردّده، ثم تردّد الدرس كاملًا.'**
+  String get wayPartsHelp;
+
+  /// No description provided for @wayLinkedHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاثة أجزاء: كل جزء تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد الدرس كاملًا.'**
+  String get wayLinkedHelp;
+
+  /// No description provided for @wayAyahsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل آية تستمع إليها وتردّدها، ثم تربطها بالآيات قبلها.'**
+  String get wayAyahsHelp;
+
+  /// No description provided for @wayMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرقي'**
+  String get wayMine;
+
+  /// No description provided for @wayNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'اصنع طريقتك'**
+  String get wayNew;
+
+  /// No description provided for @wayCustomize.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصّصها'**
+  String get wayCustomize;
+
+  /// No description provided for @wayEditOwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّلها'**
+  String get wayEditOwn;
+
+  /// No description provided for @wayDeleteAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف «{name}»؟ الخطط التي صُنعت بها تبقى كما هي.'**
+  String wayDeleteAsk(String name);
+
+  /// No description provided for @wayThisPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة هذه الخطة'**
+  String get wayThisPlan;
+
+  /// No description provided for @wayTitleNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة جديدة'**
+  String get wayTitleNew;
+
+  /// No description provided for @wayTitleEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الطريقة'**
+  String get wayTitleEdit;
+
+  /// No description provided for @wayName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطريقة'**
+  String get wayName;
+
+  /// No description provided for @wayNameDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقتي {n}'**
+  String wayNameDefault(int n);
+
+  /// No description provided for @wayCut.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم الدرس'**
+  String get wayCut;
+
+  /// No description provided for @wayCutWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاملًا'**
+  String get wayCutWhole;
+
+  /// No description provided for @wayCutParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجزاء'**
+  String get wayCutParts;
+
+  /// No description provided for @wayCutAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات'**
+  String get wayCutAyahs;
+
+  /// No description provided for @wayPartsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأجزاء'**
+  String get wayPartsCount;
+
+  /// No description provided for @wayAyahsAPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات في كل جزء'**
+  String get wayAyahsAPart;
+
+  /// No description provided for @wayCutHelpWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرس كله دفعة واحدة، كما في الطريقة المعتادة.'**
+  String get wayCutHelpWhole;
+
+  /// No description provided for @wayCutHelpParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجزاء متقاربة الطول تنتهي عند نهايات الآيات، أو عند الوقف داخل الآية الطويلة.'**
+  String get wayCutHelpParts;
+
+  /// No description provided for @wayCutHelpAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل جزء آية أو بضع آيات، وآخر جزء قصير جدًا يُضمّ إلى ما قبله.'**
+  String get wayCutHelpAyahs;
+
+  /// No description provided for @wayFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل البدء: استمع إلى الدرس كاملًا'**
+  String get wayFirst;
+
+  /// No description provided for @wayEachPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل جزء'**
+  String get wayEachPart;
+
+  /// No description provided for @wayTheLesson.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرس'**
+  String get wayTheLesson;
+
+  /// No description provided for @wayListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى القارئ'**
+  String get wayListen;
+
+  /// No description provided for @wayRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد والنص أمامك'**
+  String get wayRepeat;
+
+  /// No description provided for @wayTest.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع من حفظك للتمرين'**
+  String get wayTest;
+
+  /// No description provided for @wayLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط كل جزء جديد'**
+  String get wayLink;
+
+  /// No description provided for @wayLinkNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get wayLinkNone;
+
+  /// No description provided for @wayLinkAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'بكل ما قبله'**
+  String get wayLinkAll;
+
+  /// No description provided for @wayLinkPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالذي قبله'**
+  String get wayLinkPrevious;
+
+  /// No description provided for @wayLinkRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّدها معًا'**
+  String get wayLinkRepeat;
+
+  /// No description provided for @wayEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الختام: ردّد الدرس كاملًا'**
+  String get wayEnd;
+
+  /// No description provided for @wayLast.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثم تسمّع الدرس كاملًا من حفظك: آخر خطوة دائمًا، ومنها النجوم.'**
+  String get wayLast;
+
+  /// No description provided for @waySteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات الدرس'**
+  String get waySteps;
+
+  /// No description provided for @wayExample.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: {lesson}'**
+  String wayExample(String lesson);
+
+  /// No description provided for @wayStepsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الخطوات: {n}'**
+  String wayStepsCount(int n);
+
+  /// No description provided for @wayMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'و{n} خطوات أخرى'**
+  String wayMore(int n);
+
+  /// No description provided for @waySave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظها واستعملها'**
+  String get waySave;
+
+  /// No description provided for @wayGuideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تصنع طريقتك؟'**
+  String get wayGuideTitle;
+
+  /// No description provided for @wayGuide.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم درسك كما تحفظ: كاملًا، أو أجزاءً متقاربة الطول، أو آيةً آية. ثم اختر لكل جزء كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل جزء جديد بما قبله ليتماسك حفظك، ثم ردّد الدرس كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة أجزاء. كل جزء تستمع إليه 3 مرات وتردّده 10، وبعد كل جزء جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات الدرس مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.'**
+  String get wayGuide;
+
+  /// No description provided for @waySumParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} أجزاء'**
+  String waySumParts(int n);
+
+  /// No description provided for @waySumAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} آيات لكل جزء'**
+  String waySumAyahs(int n);
+
+  /// No description provided for @waySumAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية آية'**
+  String get waySumAyah;
+
+  /// No description provided for @waySumListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استماع {n}'**
+  String waySumListen(int n);
+
+  /// No description provided for @waySumRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترديد {n}'**
+  String waySumRepeat(int n);
+
+  /// No description provided for @waySumTest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميع {n}'**
+  String waySumTest(int n);
+
+  /// No description provided for @waySumLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط ×{n}'**
+  String waySumLink(int n);
+
+  /// No description provided for @waySumEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل ×{n}'**
+  String waySumEnd(int n);
+
+  /// No description provided for @waySumFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل أولًا ×{n}'**
+  String waySumFirst(int n);
+
+  /// No description provided for @howWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرس كله دفعة واحدة، أو مقسّمًا أجزاءً تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».'**
+  String get howWay;
+
+  /// No description provided for @wayRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'كما كانت في الأصل'**
+  String get wayRestore;
+
+  /// No description provided for @wayEditReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل «{name}»'**
+  String wayEditReady(String name);
 }
 
 class _AppLocalizationsDelegate

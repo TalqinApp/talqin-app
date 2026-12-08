@@ -1,6 +1,7 @@
 // The reader's memorization plans: which ayahs, in what order, how many a lesson (ayahs, or pages; or by which day), and each
-// lesson's steps: listen to a reciter, repeat with the text showing (the tracker counts each pass), then recite from
-// memory with the text hidden (each word peeked at costs a star). A lesson done comes back for review after 1, 3, 7,
+// lesson's steps by its way of memorizing (methods.dart: the whole lesson, or in parts, linked): listen to a reciter,
+// repeat with the text showing (the tracker counts each pass), then recite from memory with the text hidden (each word
+// peeked at costs a star). The reader's own ways are kept with their plans. A lesson done comes back for review after 1, 3, 7,
 // 14 and 30 days, then every 60 and 90 days for good, sooner when a review needed peeks; at most [reviewsADay] a day. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
 // with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next.
 // For a signed-in reader: kept on the phone for their account, in plans/<uid>.json. A plan's ayahs are numbered as its
@@ -15,6 +16,7 @@ import 'package:flutter/foundation.dart';
 import '../platform/store.dart';
 import 'account.dart';
 import 'library.dart';
+import 'methods.dart';
 import 'stats.dart';
 
 /// Ayahs [from]..[to] of [sura], memorized in this order.
@@ -231,8 +233,7 @@ class Plan {
   final List<Part> parts;
   final int perDay; // ayahs a lesson
   final String reciter;
-  final int listens, repeats; // each lesson: times to listen, times to repeat with the text
-  final int ayahRepeats; // listening: each ayah said this many times running
+  final Method method; // its way of memorizing (a copy of the one chosen): its lessons' steps
   final String started; // the day it began
   final int? days; // a challenge: the days to finish it in, counted from its first lesson begun (null: none)
   String? deadline; // a challenge begun: the day it must be done by (null: not a challenge, or not begun yet)
@@ -246,7 +247,7 @@ class Plan {
   final int pages; // pages a lesson (0: [perDay] ayahs)
   String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text), 'maarifah' or 'shathili' (pages)
   final String? chosen; // the reader's own: what they chose (scopeText), else found from its parts (scopeOf)
-  int listened = 0, repeated = 0; // the current lesson's steps so far
+  int stage = 0, count = 0; // the current lesson: its step (stepsOf), and the times it was done so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
   late final List<Lesson> lessons = [
     for (final (i, k) in kept.indexed) Lesson(i, k.sura, k.from, k.to),
@@ -260,8 +261,10 @@ class Plan {
     required this.parts,
     required this.perDay,
     required this.reciter,
-    required this.listens,
-    required this.repeats,
+    Method? method,
+    int listens = 3,
+    int repeats = 10,
+    int ayahRepeats = 1,
     required this.started,
     this.days,
     this.deadline,
@@ -270,10 +273,50 @@ class Plan {
     this.kept = const [],
     this.pages = 0,
     this.mushaf = 'font',
-    this.ayahRepeats = 1,
     this.chosen,
-  })  : done = done ?? {},
+  })  : method = method ?? Method.classic(listens, ayahRepeats, repeats),
+        done = done ?? {},
         reviews = reviews ?? {};
+
+  // as an older app keeps them: each lesson's times to listen, each ayah's repeats, times to repeat with the text
+  int get listens => method.listen;
+  int get repeats => method.repeat;
+  int get ayahRepeats => method.ayahRepeats;
+
+  /// A lesson's steps as far as its way alone says (a whole lesson's: listen, repeat, recite; cut in parts, the steps
+  /// of one part): [stepsOf] with the lesson's words says them all.
+  List<LessonStep> get shape => stepsFor(method, const [(0, 0)]);
+
+  /// The steps done so far as an older app counted them (the whole lesson: listened, then repeated); a lesson in parts,
+  /// begun or not.
+  int get listened {
+    final st = shape, i = st.indexWhere((x) => x.kind == StepKind.listen);
+    if (method.cut) return stage > 0 || count > 0 ? listens : 0;
+    if (i < 0 || stage > i) return listens;
+    return stage == i ? count : 0;
+  }
+
+  int get repeated {
+    if (method.cut) return 0;
+    final st = shape, i = st.indexWhere((x) => x.kind == StepKind.repeat);
+    if (i < 0) return repeats;
+    return stage > i ? repeats : (stage == i ? count : 0);
+  }
+
+  /// As an older app sets them (the whole lesson): listened so many times, repeated so many.
+  set listened(int v) {
+    final i = shape.indexWhere((x) => x.kind == StepKind.listen);
+    if (i < 0) return;
+    stage = v < listens ? i : i + 1;
+    count = v < listens ? max(0, v) : 0;
+  }
+
+  set repeated(int v) {
+    final i = shape.indexWhere((x) => x.kind == StepKind.repeat);
+    if (i < 0 || stage < i) return; // still listening: the passes counted from the repeating
+    stage = v < repeats ? i : i + 1;
+    count = v < repeats ? max(0, v) : 0;
+  }
 
   /// The next lesson to learn (null: the plan is done).
   Lesson? get current {
@@ -286,7 +329,10 @@ class Plan {
   bool get finished => current == null;
 
   /// A lesson begun or done: a challenge's days count from then.
-  bool get begun => done.isNotEmpty || listened > 0 || repeated > 0;
+  bool get begun => done.isNotEmpty || stage > 0 || count > 0;
+
+  /// The current lesson begun (a step done, or more than once).
+  bool get inProgress => stage > 0 || count > 0;
 
   /// The reader began on [today]: a challenge not begun yet gets its last day.
   void begin(String today) {
@@ -333,6 +379,8 @@ class Plan {
         'mushaf': mushaf,
         'ayahRepeats': ayahRepeats,
         if (chosen != null) 'chosen': chosen,
+        'method': method.toJson(),
+        'at': [stage, count],
         'listened': listened,
         'repeated': repeated,
         'updated': updated,
@@ -355,8 +403,9 @@ class Plan {
         parts: [for (final p in j['parts'] as List) Part.fromJson(p)],
         perDay: j['perDay'] as int,
         reciter: j['reciter'] as String,
-        listens: j['listens'] as int,
-        repeats: j['repeats'] as int,
+        // its way; a plan of before there were ways (or kept by an older app): the whole lesson, its numbers
+        method: Method.fromJson(j['method']) ??
+            Method.classic(j['listens'] as int? ?? 3, j['ayahRepeats'] as int? ?? 1, j['repeats'] as int? ?? 10),
         started: j['started'] as String,
         days: j['days'] as int?,
         deadline: j['deadline'] as String?,
@@ -374,14 +423,24 @@ class Plan {
         kept: [for (final k in j['kept'] as List? ?? const []) Part.fromJson(k)],
         pages: j['pages'] as int? ?? 0,
         mushaf: j['mushaf'] as String? ?? 'font',
-        ayahRepeats: j['ayahRepeats'] as int? ?? 1,
         chosen: j['chosen'] as String?,
       )
         ..reviewDay = j['reviewDay'] as String?
         ..reviewedThatDay = j['reviewedThatDay'] as int? ?? 0
-        ..listened = j['listened'] as int? ?? 0
-        ..repeated = j['repeated'] as int? ?? 0
-        ..updated = j['updated'] as int? ?? 0;
+        ..updated = j['updated'] as int? ?? 0
+        .._at(j);
+
+  /// Where the current lesson is: as kept, else (an older app's) from its counts.
+  void _at(Map<String, dynamic> j) {
+    final at = j['at'];
+    if (at is List && at.length == 2 && at[0] is int && at[1] is int) {
+      stage = max(0, at[0] as int);
+      count = max(0, at[1] as int);
+    } else {
+      listened = j['listened'] as int? ?? 0;
+      repeated = j['repeated'] as int? ?? 0;
+    }
+  }
 }
 
 /// [parts], ayahs as [from] counts them, as [to] counts them: each the ayahs of [to] that begin in its words (a surah's
@@ -470,7 +529,8 @@ class Plans extends ChangeNotifier {
   int _points = 0; // from steps, lessons and reviews (each ayah recited whole adds its point apart: stats)
   int _reviews = 0;
   Map<String, String> _badges = {}; // badge -> the day it was earned
-  Map<String, int> _deleted = {}; // plans deleted -> when (so another phone's copy is not brought back)
+  Map<String, int> _deleted = {}; // plans and ways deleted -> when (so another phone's copy is not brought back)
+  Map<String, Method> _methods = {}; // the reader's own ways of memorizing, and the ready ones they changed, by id
   Future<void> _loading = Future.value();
   String? _loaded; // whose plans have been read (their badges and points are known)
   Future<void> _writing = Future.value(); // one write after another
@@ -489,6 +549,13 @@ class Plans extends ChangeNotifier {
   bool get loaded => _uid != null && _loaded == _uid;
   List<Plan> get plans => _plans;
   Map<String, String> get badges => _badges;
+
+  /// The reader's own ways of memorizing, the last changed first.
+  List<Method> get methods =>
+      _methods.values.where((m) => !m.ready).toList()..sort((a, b) => b.updated.compareTo(a.updated));
+
+  /// The ready ways, as the reader changed them (else as they come).
+  List<Method> get readyWays => [for (final r in readyMethods) _methods[r.id] ?? r];
   int get reviewsDone => _reviews;
 
   /// All the points: the steps', lessons' and reviews', and one for each ayah recited whole ([stats]).
@@ -505,6 +572,7 @@ class Plans extends ChangeNotifier {
     _points = _reviews = 0;
     _badges = {};
     _deleted = {};
+    _methods = {};
     notifyListeners();
     if (uid != null) _loading = _load(uid);
   }
@@ -537,6 +605,10 @@ class Plans extends ChangeNotifier {
     _reviews = j['reviews'] as int? ?? 0;
     _badges = (j['badges'] as Map? ?? {}).cast<String, String>();
     _deleted = (j['deleted'] as Map? ?? {}).cast<String, int>();
+    // the reader's own, and the ready ones as they changed them (a ready one's id)
+    _methods = {
+      for (final x in [for (final m in j['methods'] as List? ?? const []) Method.fromJson(m)].nonNulls) x.id: x,
+    };
   }
 
   /// All of it, as kept on the phone and on the server (sync.dart).
@@ -546,6 +618,7 @@ class Plans extends ChangeNotifier {
         'reviews': _reviews,
         'badges': _badges,
         'deleted': _deleted,
+        'methods': [for (final m in _methods.values) m.toJson()],
       };
 
   /// What the server had, merged with this phone's (sync.dart): kept as this phone's.
@@ -584,6 +657,7 @@ class Plans extends ChangeNotifier {
     int pages = 0,
     int Function(int sura, int ayah)? pageOf,
     required String reciter,
+    Method? method,
     int listens = 3,
     int repeats = 10,
     int? days,
@@ -604,14 +678,12 @@ class Plans extends ChangeNotifier {
       parts: parts,
       perDay: days != null ? perDayFor(ayahs, days) : max(1, perDay),
       reciter: reciter,
-      listens: listens,
-      repeats: repeats,
+      method: (method ?? Method.classic(listens, ayahRepeats, repeats)).fixed(),
       started: today,
       days: days, // its days count from its first lesson begun (begin)
       kept: byPages ? pageLessons(parts, pages, pageOf) : const [],
       pages: byPages ? pages : 0,
       mushaf: mushaf,
-      ayahRepeats: max(1, ayahRepeats),
       chosen: chosen,
     )..updated = _now();
     _plans = [..._plans, p];
@@ -621,7 +693,7 @@ class Plans extends ChangeNotifier {
 
   static int _now() => DateTime.now().millisecondsSinceEpoch;
 
-  /// Plan [p] changed: how many times to listen and repeat, its pace ([perDay] ayahs a lesson, [pages] pages a lesson
+  /// Plan [p] changed: its way of memorizing ([method]; else how many times to listen and repeat), its pace ([perDay] ayahs a lesson, [pages] pages a lesson
   /// ([pageOf]: the page an ayah starts on, in its Mushaf), or the ayahs left in [days] from today), its ayahs
   /// ([parts]) while no lesson is done, and its Mushaf. The lessons done (up to the last) stay as they were, with their
   /// reviews; the new pace counts from the next lesson.
@@ -632,8 +704,9 @@ class Plans extends ChangeNotifier {
     int pages = 0,
     int Function(int sura, int ayah)? pageOf,
     int? days,
-    required int listens,
-    required int repeats,
+    Method? method,
+    int? listens,
+    int? repeats,
     String? mushaf,
     int? ayahRepeats,
     String? chosen, // with [parts]: what they were chosen as
@@ -662,8 +735,9 @@ class Plans extends ChangeNotifier {
       parts: all,
       perDay: days != null ? perDayFor(left, days) : max(1, perDay),
       reciter: p.reciter,
-      listens: listens,
-      repeats: repeats,
+      method: (method ??
+              p.method.copyWith(listen: listens, repeat: repeats, ayahRepeats: ayahRepeats))
+          .fixed(),
       started: p.started,
       days: days,
       // a challenge begun: its days left from today; not begun yet, they count from its first lesson
@@ -674,14 +748,18 @@ class Plans extends ChangeNotifier {
       pages: byPages ? pages : 0,
       mushaf: mushaf ?? p.mushaf,
       chosen: changed ? chosen : p.chosen,
-      ayahRepeats: max(1, ayahRepeats ?? p.ayahRepeats),
     );
-    // the lesson being learned is another now: its steps start again
+    // the lesson being learned is another now, or its steps are others: its steps start again
     final (was, will) = (p.current, q.current);
-    final same = was != null && will != null && was.sura == will.sura && was.from == will.from && was.to == will.to;
+    final same = was != null &&
+        will != null &&
+        was.sura == will.sura &&
+        was.from == will.from &&
+        was.to == will.to &&
+        q.method.sameSteps(p.method);
     q
-      ..listened = same ? p.listened : 0
-      ..repeated = same ? p.repeated : 0
+      ..stage = same ? p.stage : 0
+      ..count = same ? p.count : 0
       ..updated = _now();
     _plans = [for (final x in _plans) x.id == p.id ? q : x];
     await _save();
@@ -711,55 +789,90 @@ class Plans extends ChangeNotifier {
     return p;
   }
 
-  /// The current lesson was listened to once more.
+  /// Step [stage] of the current lesson ([steps]: stepsOf) done once more (a round listened to, a pass repeated or
+  /// recited from memory): on to the next step once done its times. Not the step the lesson is at now (gone on or back
+  /// meanwhile): nothing.
+  Future<void> stepDone(Plan p, List<LessonStep> steps, int stage) async {
+    if (stage != p.stage || stage >= steps.length - 1) return; // reciting it all: done by [learned]
+    p.begin(dayOf(DateTime.now()));
+    p.count++;
+    if (p.count >= steps[stage].times) {
+      p.stage = stage + 1;
+      p.count = 0;
+    }
+    p.updated = _now();
+    _points += steps[stage].kind == StepKind.listen ? 1 : 2;
+    await _save();
+  }
+
+  /// To step [stage] of the current lesson ([steps]), from its start: on (the reader knows it already) or back (to do
+  /// one again).
+  Future<void> goStep(Plan p, List<LessonStep> steps, int stage) async {
+    final to = stage.clamp(0, steps.length - 1);
+    if (to == p.stage && p.count == 0) return;
+    if (to > p.stage) p.begin(dayOf(DateTime.now()));
+    p.stage = to;
+    p.count = 0;
+    p.updated = _now();
+    await _save();
+  }
+
+  // The same, the steps as the plan's way alone says them (a whole lesson's: listen, repeat, recite).
+
+  /// The current lesson was listened to once more (while listening).
   Future<void> listened(Plan p) async {
-    if (p.listened >= p.listens) return;
-    p.begin(dayOf(DateTime.now()));
-    p.listened++;
-    p.updated = _now();
-    _points += 1;
-    await _save();
+    if (p.stage < p.shape.length && p.shape[p.stage].kind == StepKind.listen) await stepDone(p, p.shape, p.stage);
   }
 
-  /// The current lesson was repeated once more (with the text).
+  /// The current lesson was repeated once more, with the text (while repeating).
   Future<void> repeated(Plan p) async {
-    p.begin(dayOf(DateTime.now()));
-    p.repeated++;
-    p.updated = _now();
-    _points += 2;
-    await _save();
+    if (p.stage < p.shape.length && p.shape[p.stage].kind == StepKind.repeat) await stepDone(p, p.shape, p.stage);
   }
 
-  /// The lesson's next step at once: listening done, else repeating done (the reader knows the ayahs already).
-  Future<void> nextStep(Plan p) async {
-    p.begin(dayOf(DateTime.now()));
-    if (p.listened < p.listens) {
-      p.listened = p.listens;
-    } else {
-      p.repeated = max(p.repeated, p.repeats);
+  /// The lesson's next step at once (the reader knows the ayahs already).
+  Future<void> nextStep(Plan p, [List<LessonStep>? steps]) => goStep(p, steps ?? p.shape, p.stage + 1);
+
+  /// Back to the lesson's step before, to do it again (the first: from its start).
+  Future<void> previousStep(Plan p, [List<LessonStep>? steps]) => goStep(p, steps ?? p.shape, max(0, p.stage - 1));
+
+  /// The steps before reciting it all from memory are skipped (the reader knows the ayahs already).
+  Future<void> skipSteps(Plan p, [List<LessonStep>? steps]) {
+    final all = steps ?? p.shape;
+    return goStep(p, all, all.length - 1);
+  }
+
+  /// A way of the reader's own kept ([m]; a ready one, or one with no id: kept as a new one of theirs), for their next
+  /// plans; the way as kept comes back. [ready]: a ready way changed, kept as it (its name the app's); changed back to
+  /// as it comes, kept no more.
+  Future<Method> saveMethod(Method m, {bool ready = false}) async {
+    await _loading;
+    if (ready && m.ready) {
+      final original = readyMethods.firstWhere((r) => r.id == m.id);
+      if (original.sameSteps(m)) {
+        await removeMethod(m.id);
+        return original;
+      }
+      final kept = m.copyWith(name: '', updated: _now()).fixed();
+      _methods = {..._methods, m.id: kept};
+      await _save();
+      return kept;
     }
-    p.updated = _now();
+    final r = Random.secure();
+    final id = m.ready || m.id.isEmpty
+        ? [for (var i = 0; i < 8; i++) r.nextInt(256).toRadixString(16).padLeft(2, '0')].join()
+        : m.id;
+    final kept = m.copyWith(id: id, name: m.name.trim(), updated: _now()).fixed();
+    _methods = {..._methods, id: kept};
     await _save();
+    return kept;
   }
 
-  /// Back to the lesson's step before, to do it again: from memory, repeating; repeating, listening.
-  Future<void> previousStep(Plan p) async {
-    if (p.listened < p.listens) return; // listening: the first step
-    if (p.repeated >= p.repeats) {
-      p.repeated = 0;
-    } else {
-      p.listened = 0;
-    }
-    p.updated = _now();
-    await _save();
-  }
-
-  /// The steps before reciting from memory are skipped (the reader knows the ayahs already).
-  Future<void> skipSteps(Plan p) async {
-    p.begin(dayOf(DateTime.now()));
-    p.listened = p.listens;
-    p.repeated = max(p.repeated, p.repeats);
-    p.updated = _now();
+  /// A way of the reader's own deleted, or a ready one changed back to as it comes (the plans made with it keep their
+  /// copy).
+  Future<void> removeMethod(String id) async {
+    if (!_methods.containsKey(id)) return;
+    _methods = {..._methods}..remove(id);
+    _deleted = {..._deleted, id: _now()};
     await _save();
   }
 
@@ -770,7 +883,7 @@ class Plans extends ChangeNotifier {
     p.begin(today);
     p.done[l.index] = (today, stars);
     p.reviews[l.index] = (0, addDays(today, reviewDays[0]), stars);
-    p.listened = p.repeated = 0;
+    p.stage = p.count = 0; // the next lesson from its first step
     p.updated = _now();
     _points += 20 + 5 * stars;
     final earned = _award(index, stats, today);
@@ -864,6 +977,7 @@ class Plans extends ChangeNotifier {
       _points = _reviews = 0;
       _badges = {};
       _deleted = {};
+      _methods = {};
       notifyListeners();
     }
   }
@@ -906,8 +1020,8 @@ Map<String, dynamic> _mergePlan(Map<String, dynamic> a, Map<String, dynamic> b) 
 }
 
 /// Two copies of a reader's plans (this phone's and the server's) as one: each plan merged (a deleted one stays
-/// deleted unless changed after), the badges of both (each on its first day), the most points and reviews (each phone
-/// only adds to them).
+/// deleted unless changed after), each of their own ways as last changed (the same), the badges of both (each on its
+/// first day), the most points and reviews (each phone only adds to them).
 Map<String, dynamic> mergePlanDocs(Map<String, dynamic> a, Map<String, dynamic>? b) {
   if (b == null) return a;
   final deleted = <String, int>{};
@@ -924,6 +1038,15 @@ Map<String, dynamic> mergePlanDocs(Map<String, dynamic> a, Map<String, dynamic>?
     }
   }
   plans.removeWhere((id, p) => (deleted[id] ?? -1) >= (p['updated'] as int? ?? 0));
+  final methods = <String, Map>{};
+  for (final list in [a['methods'], b['methods']]) {
+    for (final m in (list as List? ?? const []).whereType<Map>()) {
+      final id = m['id'], was = methods[id];
+      if (id is! String) continue;
+      if (was == null || (m['updated'] as num? ?? 0) > (was['updated'] as num? ?? 0)) methods[id] = m;
+    }
+  }
+  methods.removeWhere((id, m) => (deleted[id] ?? -1) >= (m['updated'] as num? ?? 0));
   final badges = <String, String>{};
   for (final m in [a['badges'], b['badges']]) {
     for (final e in (m as Map? ?? {}).entries) {
@@ -937,5 +1060,6 @@ Map<String, dynamic> mergePlanDocs(Map<String, dynamic> a, Map<String, dynamic>?
     'reviews': max(a['reviews'] as int? ?? 0, b['reviews'] as int? ?? 0),
     'badges': badges,
     'deleted': deleted,
+    'methods': methods.values.toList(),
   };
 }

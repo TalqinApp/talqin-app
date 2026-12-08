@@ -495,6 +495,81 @@ void main() {
     }
   });
 
+  testWidgets('a lesson\'s pages one at a time (a swipe): turned to a step\'s first word as it begins, to the marker, '
+      'not while the reader looks elsewhere; two at a time on its side', (tester) async {
+    final w1 = index.firstWord(2, 5)!, last = index.firstWord(2, 25)! - 1; // three pages
+    final pageOf = boxes.pages.wordPage;
+    final pages = ({for (var w = w1; w <= last; w++) pageOf[w]}.toList()..sort());
+    expect(pages.length, 3);
+    // a word on the second page (its first), one on the third
+    final onPage3 = [for (var w = w1; w <= last; w++) if (pageOf[w] == pages[1]) w].first;
+    final onPage4 = [for (var w = w1; w <= last; w++) if (pageOf[w] == pages[2]) w][5];
+    Future<void> show({(int, Object)? focus, int? marker, bool two = false}) => tester.pumpWidget(MaterialApp(
+          theme: talqinTheme(Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ar'),
+          home: Scaffold(
+            body: LessonPages(
+              bottom: 40,
+              lesson: LessonImages(
+                index: index,
+                boxes: boxes,
+                first: w1,
+                last: last,
+                look: (w) => WordLook.plain,
+                marker: marker,
+                focus: focus,
+                two: two,
+                image: (context, page) => const ColoredBox(color: Colors.white),
+              ),
+            ),
+          ),
+        ));
+    PageController turn() => tester.widget<PageView>(find.byType(PageView)).controller!;
+    Future<void> settle() async {
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await show(focus: (w1, 0));
+    await settle();
+    expect(tester.takeException(), isNull);
+    expect(turn().page!.round(), 0);
+    expect(find.descendant(of: find.byType(PageView), matching: find.byType(LessonImages)), findsOneWidget,
+        reason: 'one page at a time');
+    // a step begun on page 4: turned there; the next step on page 3: back
+    await show(focus: (onPage4, 1));
+    await settle();
+    expect(turn().page!.round(), 2);
+    await show(focus: (onPage3, 2));
+    await settle();
+    expect(turn().page!.round(), 1);
+    // the reciter's word on page 4: turned with it
+    await show(focus: (onPage3, 2), marker: onPage4);
+    await settle();
+    expect(turn().page!.round(), 2);
+    // the reader turns back by hand: the marker moving on page 4 leaves them there a while
+    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1500); // to the right in a Mushaf: back
+    await settle();
+    await settle();
+    expect(turn().page!.round(), 1);
+    await show(focus: (onPage3, 2), marker: onPage4 + 1);
+    await settle();
+    expect(turn().page!.round(), 1, reason: 'turned by hand a moment ago: not taken away');
+    // a new step still turns to its page
+    await show(focus: (onPage4, 3), marker: onPage4 + 1);
+    await settle();
+    expect(turn().page!.round(), 2);
+    // on its side: two pages a swipe
+    await show(focus: (onPage4, 3), two: true);
+    await settle();
+    expect(tester.takeException(), isNull);
+    expect(turn().page!.round(), 1, reason: 'pages 2-3, then 4');
+    expect(find.descendant(of: find.byType(PageView), matching: find.byType(LessonImages)), findsOneWidget);
+  });
+
   testWidgets('two pages side by side, and a page with none beside it as wide as the screen', (tester) async {
     final w1 = index.firstWord(2, 5)!, last = index.firstWord(2, 25)! - 1; // pages 2, 3 and 4
     final pages = {for (var w = w1; w <= last; w++) boxes.pages.wordPage[w]};

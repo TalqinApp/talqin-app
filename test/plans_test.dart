@@ -6,8 +6,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:talqin/data/account.dart';
 import 'package:talqin/data/library.dart';
+import 'package:talqin/data/methods.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/stats.dart';
+import 'package:talqin/ui/widgets/lesson_text.dart' show lessonWords;
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 void main() {
@@ -190,7 +192,10 @@ void main() {
     expect(p.deadline, '2026-11-15'); // begun 9 days later: its one day is that day
 
     // one made before (its last day counted from when it was made): not begun, it waits; begun, it stays
-    final old = {...p.toJson(), 'done': {}, 'reviews': {}, 'deadline': '2026-11-06'}..remove('days');
+    final old = {...p.toJson(), 'done': {}, 'reviews': {}, 'deadline': '2026-11-06'}
+      ..remove('days')
+      ..remove('method') // an older app's: no way, its steps as counted then
+      ..remove('at');
     expect((Plan.fromJson(old).days, Plan.fromJson(old).deadline), (1, null));
     final begun = {...old, 'listened': 1};
     expect((Plan.fromJson(begun).days, Plan.fromJson(begun).deadline), (1, '2026-11-06'));
@@ -224,6 +229,9 @@ void main() {
         [(112, 1, 2), (112, 3, 4), (113, 1, 2), (113, 3, 4), (113, 5, 5)]);
 
     await plans.listened(p);
+    await plans.repeated(p); // still listening: not a pass
+    expect(plans.points(null), 1);
+    await plans.nextStep(p);
     await plans.repeated(p);
     expect(plans.points(null), 3);
     var badges = await plans.learned(p, p.lessons[0], 3, index: index, now: day1);
@@ -388,9 +396,11 @@ void main() {
     final plans = Plans(account, dir: dir);
     await plans.ready;
     final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 20)], perDay: 5, reciter: 'r'))!;
-    await plans.repeated(p);
+    await plans.repeated(p); // listening: not a pass
     await plans.nextStep(p);
-    expect((p.listened, p.repeated), (3, 1)); // listening skipped: repeating, the pass counted kept
+    expect((p.listened, p.repeated), (3, 0)); // listening skipped: repeating
+    await plans.repeated(p);
+    expect((p.listened, p.repeated, p.stage, p.count), (3, 1, 1, 1));
     await plans.nextStep(p);
     expect((p.listened, p.repeated), (3, 10)); // from memory (10 repeats: the default)
     await plans.previousStep(p);
@@ -408,6 +418,7 @@ void main() {
     final plans = Plans(account, dir: dir);
     await plans.ready;
     final p = (await plans.add(preset: 'own', parts: const [Part(2, 1, 20)], perDay: 5, reciter: 'r'))!;
+    await plans.nextStep(p); // repeating
     await Future.wait([for (var i = 0; i < 5; i++) plans.repeated(p)]);
     final again = Plans(account, dir: dir);
     await again.ready;
@@ -436,5 +447,142 @@ void main() {
     expect(j.chosen, 'juz:30:30');
     expect(Plan.fromJson(jsonDecode(jsonEncode(j.toJson())) as Map<String, dynamic>).chosen, 'juz:30:30');
     expect((await plans.edit(j, perDay: 3, listens: 3, repeats: 5))!.chosen, 'juz:30:30');
+  });
+
+  group('ways of memorizing', () {
+    late Directory dir;
+    late Account account;
+    late Plans plans;
+    setUp(() async {
+      dir = Directory.systemTemp.createTempSync('talqin_plans');
+      account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+      plans = Plans(account, dir: dir);
+      await plans.ready;
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+    const linked = Method(id: 'linked', split: CutBy.parts, size: 3, link: Link.all, linkRepeat: 5, whole: 10);
+
+    test('a plan made with a way: its steps by it, done one after another; the wrong step or reciting counts nothing',
+        () async {
+      final p = (await plans.add(preset: 'own', parts: const [Part(67, 1, 30)], perDay: 12, reciter: 'r', method: linked))!;
+      final steps = stepsOf(p.method, index, lessonWords(index, p.current!));
+      expect(steps.length, 9);
+      for (var i = 0; i < 3; i++) {
+        await plans.stepDone(p, steps, 0); // listened to part 1 three times: on to repeating it
+      }
+      expect((p.stage, p.count, plans.points(null)), (1, 0, 3));
+      await plans.stepDone(p, steps, 0); // a round of the step before, ending late: nothing
+      expect((p.stage, p.count), (1, 0));
+      await plans.stepDone(p, steps, 1);
+      expect((p.stage, p.count, plans.points(null)), (1, 1, 5));
+      await plans.goStep(p, steps, 7); // on to the whole lesson repeated (parts known already)
+      expect((p.stage, p.count), (7, 0));
+      await plans.goStep(p, steps, 99);
+      expect(p.stage, 8, reason: 'no further than reciting it all');
+      await plans.stepDone(p, steps, 8);
+      expect((p.stage, p.count), (8, 0), reason: 'reciting it all is done by its stars, not counted');
+      await plans.goStep(p, steps, -3);
+      expect(p.stage, 0);
+      // kept, read back as it was
+      final again = Plans(account, dir: dir);
+      await again.ready;
+      final q = again.byId(p.id)!;
+      expect((jsonEncode(q.method.toJson()), q.stage, q.count), (jsonEncode(p.method.toJson()), 0, 0));
+      // an older app sees the whole lesson's numbers of it
+      expect((p.toJson()['listens'], p.toJson()['repeats'], p.toJson()['ayahRepeats']), (3, 10, 1));
+    });
+
+    test('a plan of before there were ways (or kept by an older app): the whole lesson, its counts as its steps', () {
+      Map<String, dynamic> old(int listened, int repeated) => {
+            'id': 'x', 'preset': 'own', 'parts': [[67, 1, 30]], 'perDay': 5, 'reciter': 'r', 'listens': 2,
+            'repeats': 4, 'ayahRepeats': 3, 'started': '2026-11-01', 'done': {}, 'reviews': {},
+            'listened': listened, 'repeated': repeated,
+          };
+      final a = Plan.fromJson(old(1, 0));
+      expect((a.method.split, a.method.listen, a.method.repeat, a.method.ayahRepeats), (CutBy.whole, 2, 4, 3));
+      expect((a.stage, a.count), (0, 1)); // listened once of two
+      expect((Plan.fromJson(old(2, 3)).stage, Plan.fromJson(old(2, 3)).count), (1, 3)); // repeating, three passes
+      expect(Plan.fromJson(old(2, 4)).stage, 2); // reciting from memory
+      expect(Plan.fromJson(old(9, 99)).stage, 2);
+      // written for the older app as it counts: back the same
+      final b = Plan.fromJson(old(2, 3));
+      expect((b.toJson()['listened'], b.toJson()['repeated']), (2, 3));
+      expect(Plan.fromJson(b.toJson()..remove('at')..remove('method')).stage, 1);
+      // its way of nothing but reciting: from memory at once
+      final c = Plan.fromJson({...old(0, 0), 'listens': 0, 'repeats': 0});
+      expect((c.shape.length, c.stage), (1, 0));
+    });
+
+    test('a plan changed: another way starts the lesson\'s steps again; the same steps (another name) keep them', () async {
+      final p = (await plans.add(preset: 'own', parts: const [Part(67, 1, 30)], perDay: 12, reciter: 'r', method: linked))!;
+      final steps = stepsOf(p.method, index, lessonWords(index, p.current!));
+      await plans.goStep(p, steps, 4);
+      await plans.stepDone(p, steps, 4);
+      var q = (await plans.edit(p, perDay: 12, method: linked.copyWith(id: 'mine', name: 'طريقتي')))!;
+      expect((q.stage, q.count, q.method.name), (4, 1, 'طريقتي'));
+      q = (await plans.edit(q, perDay: 12, method: linked.copyWith(linkRepeat: 6)))!;
+      expect((q.stage, q.count), (0, 0));
+      // changed with the older numbers (no way given): its way keeps its parts, with those numbers
+      q = (await plans.edit(q, perDay: 12, listens: 2, repeats: 7))!;
+      expect((q.method.split, q.method.listen, q.method.repeat, q.method.linkRepeat), (CutBy.parts, 2, 7, 6));
+    });
+
+    test('the reader\'s own ways: kept (a ready one as a new one of theirs), read back, deleted; on two devices',
+        () async {
+      final mine = await plans.saveMethod(linked.copyWith(name: '  أجزاء  '));
+      expect((mine.ready, mine.id == 'linked', mine.name, mine.updated > 0), (false, false, 'أجزاء', true));
+      final other = await plans.saveMethod(const Method(id: '', name: 'آية آية', split: CutBy.ayahs, size: 1));
+      expect(other.id, isNotEmpty);
+      final renamed = await plans.saveMethod(mine.copyWith(name: 'ثلاثة أجزاء'));
+      expect(renamed.id, mine.id);
+      expect([for (final m in plans.methods) m.name], ['ثلاثة أجزاء', 'آية آية']); // the last changed first
+      final again = Plans(account, dir: dir);
+      await again.ready;
+      expect([for (final m in again.methods) m.name], ['ثلاثة أجزاء', 'آية آية']);
+      // two devices: each way as last changed; one deleted on one stays deleted; an older app's copy (no ways) keeps
+      // them
+      final phone = plans.toDoc();
+      await plans.removeMethod(other.id);
+      final tablet = {...phone, 'methods': [
+        {...renamed.toJson(), 'name': 'older name', 'updated': renamed.updated - 10},
+        other.toJson(),
+      ]};
+      final merged = mergePlanDocs(plans.toDoc(), tablet);
+      expect([for (final m in merged['methods'] as List) (m as Map)['name']], ['ثلاثة أجزاء']);
+      final older = {...plans.toDoc()}..remove('methods');
+      expect((mergePlanDocs(older, plans.toDoc())['methods'] as List).length, 1);
+      // a ready one or nonsense among them: not taken as the reader's own
+      await plans.applyDoc({...plans.toDoc(), 'methods': [readyMethods.first.toJson(), 'x', {'id': 5}, renamed.toJson()]});
+      expect([for (final m in plans.methods) m.id], [renamed.id]);
+      // signed out: none
+      account.debugProfile = null;
+      expect(plans.methods, isEmpty);
+    });
+
+    test('a ready way changed: kept as the reader\'s version of it (not among their own), read back, on two devices; '
+        'changed back to the original: kept no more', () async {
+      final linkedReady = readyMethods.firstWhere((m) => m.id == 'linked');
+      final mine = await plans.saveMethod(linkedReady.copyWith(linkRepeat: 7, name: 'x'), ready: true);
+      expect((mine.id, mine.name, mine.linkRepeat, mine.ready), ('linked', '', 7, true));
+      expect([for (final m in plans.readyWays) m.id], [for (final m in readyMethods) m.id], reason: 'in their place');
+      expect(plans.readyWays.firstWhere((m) => m.id == 'linked').linkRepeat, 7);
+      expect(plans.methods, isEmpty, reason: 'not one of their own');
+      final again = Plans(account, dir: dir);
+      await again.ready;
+      expect(again.readyWays.firstWhere((m) => m.id == 'linked').linkRepeat, 7);
+      // another device changed it later: that one kept; changed back on this one later still: the original
+      final other = {...plans.toDoc(), 'methods': [mine.copyWith(linkRepeat: 9, updated: mine.updated + 5).toJson()]};
+      final merged = mergePlanDocs(plans.toDoc(), other);
+      expect(((merged['methods'] as List).single as Map)['linkRepeat'], 9);
+      await plans.applyDoc(merged);
+      expect(plans.readyWays.firstWhere((m) => m.id == 'linked').linkRepeat, 9);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final back = await plans.saveMethod(linkedReady.copyWith(updated: 1), ready: true);
+      expect((back.linkRepeat, plans.readyWays.firstWhere((m) => m.id == 'linked').sameSteps(linkedReady)), (5, true));
+      expect((mergePlanDocs(plans.toDoc(), other)['methods'] as List), isEmpty, reason: 'the other device\'s older change gone');
+      // a ready way saved as the reader's own (not "ready"): a new one of theirs
+      final copy = await plans.saveMethod(linkedReady.copyWith(name: 'نسختي'));
+      expect((copy.ready, plans.methods.single.name), (false, 'نسختي'));
+    });
   });
 }

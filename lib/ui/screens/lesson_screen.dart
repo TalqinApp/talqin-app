@@ -1,11 +1,16 @@
-// A lesson of a memorization plan, or a review. Listen to the reciter (so many times; the speed, the ayah before or
-// after); repeat with the text showing (each pass the tracker hears to the last word counts, and following starts
-// again from the first); then recite from memory with the text hidden: the words show as they are heard, and a word
+// A lesson of a memorization plan, or a review, step by step as the plan's way of memorizing says (methods.dart: the
+// whole lesson, or in parts, each linked to those before...; the step's words in full, the lesson's others faded). Listen
+// to the reciter (so many times; the speed, the ayah before or after); repeat with the text showing (each pass the
+// tracker hears to the last word counts, and following starts again from the first); a part recited from memory as
+// practice (the text hidden, a word held shown at no cost); then the whole lesson recited from memory with the text
+// hidden: the words show as they are heard, and a word
 // tapped shows at the cost of a star. While reciting, the marker shows where the reader is (on a hidden word too, and
 // going back to repeat). The microphone pauses (or stops by itself, with no recitation heard for a while): the words
 // heard stay shown, and it goes on from where the reader stopped (an ayah skipped first). Words the tracker heard left
 // out are shown in red, to recite before the lesson is done. A review is the last step alone. Done: the stars and the
-// points, and the next review planned.
+// points, and the next review planned. Listening or repeating, an ayah held: its sheet (heard alone, its tafsir), what
+// was going on paused for it (the reciter on again after; heard alone, the step's listening goes on later from the ayah
+// it was at); heard alone counts nothing.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -13,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart' show Marker, Verdict, WordVerdict;
 
 import '../../data/challenges.dart' show wholeAyah;
+import '../../data/methods.dart';
 import '../../data/plans.dart';
 import '../../data/reciters.dart';
 import '../../data/settings.dart';
@@ -23,12 +29,13 @@ import '../../recite/haptics.dart';
 import '../../recite/listen.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
+import '../ayah_sheet.dart' show showLessonAyahSheet;
 import '../badges.dart';
 import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../../data/library.dart' show QuranIndex;
 import '../../data/mushafs.dart';
-import '../mushaf/image_page.dart' show LessonImages;
+import '../mushaf/image_page.dart' show LessonImages, LessonPages;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../mushaf/paper.dart' show PaperLook;
 import '../page_look.dart';
@@ -36,14 +43,13 @@ import '../plan_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
 import '../theme.dart';
+import '../way_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart';
 import '../widgets/mic_button.dart';
 import '../widgets/player_bar.dart';
 import '../word_sheet.dart';
 import '../widgets/alert.dart';
-
-enum _Step { listen, repeat, recite }
 
 /// A lesson's name: An-Naba, ayahs 1–5.
 String lessonTitle(BuildContext context, Lesson l) {
@@ -76,7 +82,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   QuranIndex get _index => s.plans.countOf?.call(_plan?.mushaf ?? 'font') ?? s.library.index!;
   bool _passCounted = false; // repeating: this pass reached the end (until following starts again from the top)
   final Set<int> _passSeen = {}; // repeating: the words the marker went through in this pass
-  _Step? _recStep; // the step the microphone was started in: a recitation's late news is never another step's
+  int? _recStage; // the step the microphone was started in: a recitation's late news is never another step's
+  bool _side = false; // the reciter reads an ayah held, alone (not the step's listening: it counts nothing)
+  (int, int)? _resume; // the step's listening left for it: the step, and where in its ayahs it was
+  final Set<int> _tried = {}; // reciting a part from memory: the words held to be seen (free: practice)
+  final Set<int> _stale = {}; // said in a pass before (the recitation keeps them): heard again once reached in this one
   int _reach = -1; // reciting from memory: the furthest word heard
   final Set<int> _peeked = {};
   final Set<int> _heard = {}; // the words heard: in this pass (repeating), or so far (from memory), across pauses
@@ -92,16 +102,35 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   Recitation get _r => s.recitation;
   bool get _reciting => _mine && _r.busy;
   ReciterPlayer get _player => s.player;
-  int get _first => _words.$1;
-  int get _last => _words.$2;
+  // the current step's words (reciting it all: the lesson's)
+  int get _first => _cur.first;
+  int get _last => _cur.last;
 
-  _Step get _step {
-    final p = _plan!;
-    if (widget.review != null) return _Step.recite;
-    if (p.listened < p.listens) return _Step.listen;
-    if (p.repeated < p.repeats) return _Step.repeat;
-    return _Step.recite;
+  /// The lesson's steps by its plan's way (a review: reciting it all from memory alone).
+  List<LessonStep> get _steps {
+    final p = _plan!, key = (p.method, _words, _index);
+    if (_stepsKey != key || _stepsMemo == null) {
+      _stepsKey = key;
+      _stepsMemo = widget.review != null
+          ? [LessonStep(StepKind.recite, _words.$1, _words.$2, 1, 1, 1, 1)]
+          : stepsOf(p.method, _index, _words);
+    }
+    return _stepsMemo!;
   }
+
+  List<LessonStep>? _stepsMemo;
+  Object? _stepsKey;
+
+  /// The step the lesson is at (a review: its only one).
+  int get _stage => widget.review != null ? 0 : _plan!.stage.clamp(0, _steps.length - 1);
+  LessonStep get _cur => _steps[_stage];
+  StepKind get _step => _cur.kind;
+
+  /// The step is a part of the lesson (its other words faded).
+  bool get _partly => !_cur.whole;
+
+  /// Times the step was done so far.
+  int get _count => widget.review != null ? 0 : _plan!.count;
 
   int get _stars => max(0, maxPeeks - _peeked.length);
 
@@ -130,7 +159,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   void _onPlans() {
     final now = s.plans.byId(widget.planId);
     final l = _lesson, was = _plan;
-    if (now == null || identical(now, was) || l == null) return;
+    if (identical(now, was)) return _redraw(); // a step done or gone to (here, or by the reciter's rounds)
+    if (now == null || l == null) return;
     _plan = now;
     final same = l.index < now.lessons.length ? now.lessons[l.index] : null;
     if (same == null) return _redraw();
@@ -143,6 +173,13 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       _words = lessonWords(_index, same);
       _fresh();
       _loadMushaf();
+    } else if (was != null && !now.method.sameSteps(was.method)) {
+      // its way changed on another device: other steps, the microphone and the reciter off (they were this one's)
+      if (_mine && _r.started) _r.stop();
+      if (_player.active) _player.stop();
+      _paused = false;
+      _resume = null;
+      _fresh();
     }
     _redraw();
   }
@@ -164,7 +201,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   void _readingMode() {
     if (_reciting) return;
     showReadingMode(context,
-        turning: false,
+        turning: _images, // the page images: one at a time (a swipe) or one under the other, as on the Quran page
         chosen: _kind,
         onFullscreen: () => _full ? null : _toggleBars(), // a browser: the lesson's page alone, full screen
         onMushaf: (kind) async {
@@ -281,36 +318,44 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (_mine && _r.error is QuietStop && _r.status != Status.mic && !_paused) _paused = true;
     // the words of the recitation started in this step only: the repeat step's last pass, still ending as the step
     // turns to reciting from memory, shows none of its words there
-    if (_mine && !_done && _step != _Step.listen && _recStep == _step) {
-      final before = (_heard.length, _skipped.length);
-      if (_r.mode == Mode.memorize) {
-        for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
-          if (w >= _first && w <= _last && v.v != Verdict.missing) _judged[w] = v;
-        }
-      }
-      for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
-        if (w < _first || w > _last) continue;
-        if (v.v == Verdict.missing) {
-          _heard.remove(w); // left out of a phrase (it may have looked said while the phrase went on)
-          _skipped.add(w);
-        } else {
-          _heard.add(w);
-          _skipped.remove(w);
-        }
-      }
-      for (final w in _r.unsaid) {
-        if (!_r.said.contains(w) && _r.verdicts[w] == null) _heard.remove(w); // shown said on a guess, taken back
-      }
-      for (final w in _r.said) {
-        if (w >= _first && w <= _last && _r.verdicts[w]?.v != Verdict.missing) {
-          _heard.add(w);
-          _skipped.remove(w);
-        }
-      }
-      if ((_heard.length, _skipped.length) != before && _step == _Step.recite) _checkDone();
-    }
+    if (_mine && !_done && _step != StepKind.listen && _recStage == _stage) _takeHeard();
     _redraw();
   }
+
+  /// The words the tracker heard in this step taken (each heard, or left out); those of a pass before only once
+  /// reached in this one. From memory: done, maybe.
+  void _takeHeard() {
+    final before = (_heard.length, _skipped.length);
+    if (_r.mode == Mode.memorize) {
+      for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
+        if (w >= _first && w <= _last && v.v != Verdict.missing) _judged[w] = v;
+      }
+    }
+    for (final MapEntry(key: w, value: v) in _r.verdicts.entries) {
+      if (w < _first || w > _last || (_stale.contains(w) && w > _reach)) continue;
+      if (v.v == Verdict.missing) {
+        _heard.remove(w); // left out of a phrase (it may have looked said while the phrase went on)
+        _skipped.add(w);
+      } else {
+        _heard.add(w);
+        _skipped.remove(w);
+      }
+    }
+    for (final w in _r.unsaid) {
+      if (!_r.said.contains(w) && _r.verdicts[w] == null) _heard.remove(w); // shown said on a guess, taken back
+    }
+    for (final w in _r.said) {
+      if (_stale.contains(w) && w > _reach) continue; // a pass before's, not reached yet in this one
+      if (w >= _first && w <= _last && _r.verdicts[w]?.v != Verdict.missing) {
+        _heard.add(w);
+        _skipped.remove(w);
+      }
+    }
+    if ((_heard.length, _skipped.length) != before && _fromMemory) _checkDone();
+  }
+
+  /// The text hidden: reciting a part from memory (practice), or the whole lesson (its stars).
+  bool get _fromMemory => _step == StepKind.recite || _step == StepKind.test;
 
   /// Stretches of three words or more neither heard nor peeked at (an ayah skipped; a word or two missed is the
   /// tracker's), or a whole ayah however short («الحاقة», «مدهامتان»: skipped, not missed): first word and last.
@@ -318,7 +363,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final out = <(int, int)>[];
     int? from;
     for (var w = _first; w <= _last + 1; w++) {
-      final open = w <= _last && !_heard.contains(w) && !_peeked.contains(w);
+      final open = w <= _last && !_heard.contains(w) && !_peeked.contains(w) && !_tried.contains(w);
       if (open) {
         from ??= w;
       } else if (from != null) {
@@ -329,15 +374,23 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     return out;
   }
 
-  /// From memory: done once the reader got to the end with nothing skipped.
+  /// From memory: done once the reader got to the end with nothing skipped (a part: once more, as practice).
   void _checkDone() {
-    if (_reach >= _last && _gaps().isEmpty && _skipped.isEmpty) _finish();
+    if (_reach < _last || _gaps().isNotEmpty || _skipped.isNotEmpty) return;
+    if (_step == StepKind.recite) {
+      _finish();
+      return;
+    }
+    if (!_passCounted) {
+      _passCounted = true;
+      _passDone();
+    }
   }
 
   /// Where the microphone goes on after a pause: from memory, the first stretch skipped (if the reader got past it),
   /// else the word after the furthest heard; repeating, the word after the last heard.
   int get _resumeAt {
-    if (_step == _Step.recite) {
+    if (_fromMemory) {
       final gap = _gaps().where((g) => g.$1 <= _reach).firstOrNull?.$1;
       final skipped = _skipped.isEmpty ? null : _skipped.reduce(min);
       final from = [?gap, ?skipped];
@@ -349,14 +402,14 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// Where the reciter is: a pass counted (repeating), words shown (reciting from memory), the lesson done.
   void _onMarker() {
     final m = _r.marker.value;
-    if (!_mine || _r.status != Status.mic || _done || m.current == null || m.before || _recStep != _step) {
+    if (!_mine || _r.status != Status.mic || _done || m.current == null || m.before || _recStage != _stage) {
       // following starts again (from the top, or on from a pause: the words seen before it still count)
       if (m.before) _passCounted = false;
       return;
     }
     final at = m.current!;
     switch (_step) {
-      case _Step.repeat:
+      case StepKind.repeat:
         if (at >= _first && at <= _last) {
           // the words gone over on a short step forward count too (a reader going fast is heard a few words at a time);
           // a longer jump (an ayah skipped) does not
@@ -365,39 +418,53 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             _passSeen.add(x);
           }
           _lastHeard = at;
+          if (at > _reach) {
+            _reach = at; // this pass's furthest word (a pass before's words count again from there)
+            if (_stale.isNotEmpty) _takeHeard();
+          }
         }
         // a pass: the end reached after going through at least half the words (the follower, sent back to the first
         // word, may still tell the last one once: not a second pass)
         final n = _last - _first + 1, need = n <= 2 ? n : (n / 2).ceil();
         if (at >= _last && !_passCounted && at <= _last + 3 && _passSeen.length >= need) {
           _passCounted = true;
-          _repeated();
+          _passDone();
         }
-      case _Step.recite:
+      case StepKind.recite || StepKind.test:
         if (at >= _first && at > _reach) {
           setState(() => _reach = min(at, _last));
+          if (_stale.isNotEmpty) _takeHeard(); // a pass before's words, reached again: heard (no news of them came)
           _checkDone();
         }
-      case _Step.listen:
+      case StepKind.listen:
         break;
     }
   }
 
-  /// One more pass with the text (heard to the end).
-  Future<void> _repeated() async {
-    final p = _plan!;
+  /// One more pass of the step (repeated with the text, or a part recited from memory): again from its first word, or,
+  /// done its times, on to the next step (a recitation of its own).
+  Future<void> _passDone() async {
+    final p = _plan!, stage = _stage, first = _first;
     if (s.settings.haptics) buzz(Buzz.medium);
-    await s.plans.repeated(p);
+    await s.plans.stepDone(p, _steps, stage);
     if (!mounted) return;
+    final from = _first; // the step's (the next one's, done)
+    // the words said so far stay the recitation's: this step's next pass counts them again only once reached
+    _stale
+      ..clear()
+      ..addAll(_r.said);
     _heard.clear(); // a new pass (or the next step): nothing heard yet
     _skipped.clear();
     _passSeen.clear();
-    _lastHeard = _first - 1;
-    if (p.repeated >= p.repeats) {
+    _tried.clear();
+    _lastHeard = from - 1;
+    _reach = from - 1;
+    if (p.stage != stage) {
       _paused = false;
-      if (_r.status == Status.mic) await _r.stop(); // next: from memory, a recitation of its own
-    } else if (_r.status == Status.mic) {
-      _r.seek(_index.recitedFrom(_first)); // again from the first word
+      if (_r.status == Status.mic) await _r.stop();
+    } else {
+      _passCounted = false;
+      if (_r.status == Status.mic) _r.seek(_index.recitedFrom(first)); // again from the first word
     }
     _redraw();
   }
@@ -423,12 +490,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (check && (!mounted || !await mayCheck(context))) return; // signed in, a plan, something left
     _paused = false;
     _mine = true;
-    _recStep = _step; // what this recitation hears is this step's
-    // only the lesson's ayahs are searched (from the surah's basmala when it starts at ayah 1, so that a basmala said
-    // first is taken for the basmala, not for alike words of the lesson): the reciter is never taken elsewhere
+    _recStage = _stage; // what this recitation hears is this step's
+    // only the step's words are searched (from the surah's basmala when the lesson starts at ayah 1, so that a basmala
+    // said first is taken for the basmala, not for alike words of the lesson): the reciter is never taken elsewhere
     final l = _lesson!;
     await _r.start(_index.recitedFrom(from), check ? Mode.memorize : Mode.follow,
-        within: (_index.startWord(l.sura, l.from) ?? _first, _last),
+        within: (_first == _words.$1 ? (_index.startWord(l.sura, l.from) ?? _first) : _first, _last),
         fatihaBasmala: _index.fatihaBasmala, // said first, lit as the lesson's first ayah
         // its shared recording says it was a lesson (or a review), and which step
         at: RecitedAt(widget.review != null ? 'review' : 'lesson', {'step': _step.name}));
@@ -436,10 +503,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   }
 
   /// Mistakes checked as the reader recites from memory: the option on, and the server can (the plan decides).
-  bool get _checks => _step == _Step.recite && s.settings.checkMistakes && s.library.mistakes;
+  bool get _checks => _step == StepKind.recite && s.settings.checkMistakes && s.library.mistakes;
 
   /// The option shown at all: reciting from memory, with a plan that checks mistakes.
-  bool get _canCheck => _step == _Step.recite && s.library.mistakes && s.subscription.checks;
+  bool get _canCheck => _step == StepKind.recite && s.library.mistakes && s.subscription.checks;
 
   /// The mistakes judged in this step (an unsure word is not one).
   int get _mistakes => _judged.values.where((v) => v.v == Verdict.tashkeel || v.v == Verdict.letter).length;
@@ -458,6 +525,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _heard.clear();
     _skipped.clear();
     _judged.clear();
+    _tried.clear();
+    _stale.clear();
     _lastHeard = _first - 1;
     _reach = _first - 1;
   }
@@ -470,24 +539,68 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _redraw();
   }
 
+  /// The step's listening: its ayahs, so many times (those done not again); playing, a pause (or on again). Left for
+  /// an ayah heard alone: on from the ayah it was at.
   Future<void> _listen() async {
-    final p = _plan!, l = _lesson!;
+    final p = _plan!, l = _lesson!, st = _cur, stage = _stage, steps = _steps;
     if (_player.playing) return _player.paused ? _player.resume() : _player.pause();
     if (_r.started) await _r.stop();
-    final index = _index;
+    final index = _index, q = index.q;
+    final ayahs = <int>[
+      for (var w = st.first; w <= st.last; w++)
+        if (w == st.first || q.ayah[w] != q.ayah[w - 1]) q.ayah[w],
+    ];
+    // the lesson from ayah 1: the basmala first, once
+    final basmala = st.first == _words.$1 && l.from == 1 ? index.firstWord(l.sura, 0) : null;
+    // a part cut inside an ayah (at a pause): only its words
+    final inside = st.first != index.firstWord(l.sura, q.ayah[st.first]) ||
+        (st.last + 1 < index.length && q.sura[st.last + 1] == l.sura && q.ayah[st.last + 1] == q.ayah[st.last]);
+    final start = _resume?.$1 == stage ? _resume!.$2 : 0;
+    _resume = null;
+    _side = false;
     await _player.play(
       index: index,
       riwayah: s.library.riwayah,
       reciter: s.settings.reciter, // the reader's reciter (changed in the listen step, as on the Quran page)
       ayahs: [
-        if (l.from == 1 && index.firstWord(l.sura, 0) != null) (l.sura, 0),
+        if (basmala != null) (l.sura, 0),
         // each ayah as many times running as the plan wants (the basmala once)
-        for (var a = l.from; a <= l.to; a++)
+        for (final a in ayahs)
           for (var k = 0; k < p.ayahRepeats; k++) (l.sura, a),
       ],
-      times: max(1, p.listens - p.listened),
-      onRound: () => s.plans.listened(_plan ?? p).then((_) => _redraw()), // the plan as it is now (it may be read again)
+      clip: inside ? (basmala ?? st.first, st.last) : null,
+      start: start,
+      times: max(1, st.times - (p.stage == stage ? p.count : 0)),
+      // the plan as it is now (it may be read again); a round of a step left meanwhile counts nothing
+      onRound: () => s.plans.stepDone(_plan ?? p, steps, stage).then((_) => _redraw()),
     );
+  }
+
+  /// Listening or repeating, an ayah held ([w] a word of it): its sheet; the reciter paused for it (on again after),
+  /// the microphone paused (on from there with its button). Heard alone: the step's listening later from where it was.
+  Future<void> _holdAyah(int w) async {
+    if (_done || (_step != StepKind.listen && _step != StepKind.repeat)) return;
+    final reading = _player.playing && !_player.paused;
+    if (reading) await _player.pause();
+    if (_mine && _r.status == Status.mic) {
+      _paused = true;
+      await _r.stop();
+    }
+    if (!mounted) return;
+    if (s.settings.haptics) buzz(Buzz.light);
+    final stage = _stage, at = _player.at, lesson = !_side && _player.active;
+    var alone = false;
+    await showLessonAyahSheet(context, index: _index, word: w, onListen: (sura, ayah) async {
+      alone = true;
+      if (lesson) _resume = (stage, at); // on from there later
+      if (_r.started) await _r.stop();
+      _side = true;
+      await _player.play(index: _index, riwayah: s.library.riwayah, reciter: s.settings.reciter, ayahs: [(sura, ayah)]);
+      if (mounted) setState(() => _side = false);
+    });
+    if (!mounted) return;
+    if (reading && !alone && _player.paused) await _player.resume(); // as it was
+    _redraw();
   }
 
   /// Another reciter: kept for the next time (the Quran page's too); playing, it goes on with them from the start.
@@ -502,11 +615,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _redraw();
   }
 
-  /// To the lesson's next step (this one skipped), or [back] to the one before (to do it again).
-  Future<void> _go({bool back = false}) async {
+  /// To the lesson's next step (this one skipped), or [back] to the one before (to do it again); or to step [to].
+  Future<void> _go({bool back = false, int? to}) async {
     await _player.stop();
     if (_r.started) await _r.stop();
-    await (back ? s.plans.previousStep(_plan!) : s.plans.nextStep(_plan!));
+    _resume = null;
+    await s.plans.goStep(_plan!, _steps, to ?? (back ? _stage - 1 : _stage + 1));
     _paused = false;
     _fresh(); // nothing heard yet in that step
     _redraw();
@@ -555,12 +669,16 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     }
     final index = _index;
     final step = _step;
-    // the words heard, not every word up to the marker: an ayah skipped stays as it was
+    final partly = _partly;
+    // the words heard, not every word up to the marker: an ayah skipped stays as it was; the lesson's words outside the
+    // step faded
     WordLook look(int w) => switch (step) {
-          _Step.listen => WordLook.plain,
+          _ when partly && (w < _first || w > _last) => WordLook.faded,
+          StepKind.listen => WordLook.plain,
           _ when _skipped.contains(w) => WordLook.skipped,
-          _Step.repeat => _heard.contains(w) ? WordLook.heard : WordLook.plain,
-          _Step.recite => _peeked.contains(w)
+          StepKind.repeat => _heard.contains(w) ? WordLook.heard : WordLook.plain,
+          StepKind.test => _heard.contains(w) || _tried.contains(w) ? WordLook.heard : WordLook.hidden,
+          StepKind.recite => _peeked.contains(w)
               ? WordLook.peeked
               : _heard.contains(w) || _done
                   ? switch (_judged[w]?.v) {
@@ -586,6 +704,95 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       final c = context.colors;
       // under the words: room to scroll them above the floating controls; the page images in full screen, none
       final below = floating ? 96.0 : (_full && _boxes != null ? 0.0 : 16.0);
+      // a step begun: its first word brought near the top (its page turned to)
+      final focus = (_first, (l.index, _stage));
+      // the lesson's words: the page images (or their pages one at a time), or the text
+      Widget words({double? fill, bool pages = false}) =>
+          ValueListenableBuilder<Marker>(
+              valueListenable: _r.marker,
+              builder: (context, m, _) {
+                // the marker: on the reciter's word (listening, or an ayah held heard alone), else where the
+                // reader is while the microphone is on (the text hidden or not, going back to repeat too)
+                final reciter = step == StepKind.listen || (_side && _player.active);
+                final at = reciter
+                    ? (_player.now?.$1 == l.sura ? _player.word.value : null)
+                    : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
+                final marker = at != null && at >= (reciter ? _words.$1 : _first) && at <= (reciter ? _words.$2 : _last)
+                    ? at
+                    : null;
+                final guess = !reciter && m.next != null;
+                void Function(int)? peek = switch (step) {
+                  StepKind.recite => (w) {
+                      if (_peeked.length >= maxPeeks) return _peekLimit();
+                      setState(() => _peeked.add(w));
+                      if (s.settings.haptics) buzz(Buzz.light);
+                    },
+                  // a part from memory, as practice: a word held shown, at no cost
+                  StepKind.test => (w) {
+                      if (w < _first || w > _last) return;
+                      setState(() => _tried.add(w));
+                      if (s.settings.haptics) buzz(Buzz.light);
+                    },
+                  _ => null,
+                };
+                final onWord = step == StepKind.recite ? _onWord : null;
+                // listening or repeating: an ayah held, its sheet
+                final hold = step == StepKind.listen || step == StepKind.repeat ? _holdAyah : null;
+                // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
+                final boxes = _boxes;
+                if (boxes != null) {
+                  final images = LessonImages(
+                      index: index,
+                      boxes: boxes,
+                      first: _words.$1,
+                      last: _words.$2,
+                      look: look,
+                      marker: marker,
+                      guess: guess,
+                      onPeek: peek,
+                      onWord: onWord,
+                      onHold: hold,
+                      // on its side: two pages side by side, if the reader chose so
+                      two: isLandscape(context) && s.settings.landscapeTwo,
+                      paper: PaperLook.of(s.settings), // as the reader chose on the Quran page
+                      // a page alone: the screen's height, if it is shorter (the bars hidden), as the Quran page
+                      fill: fill,
+                      focus: focus,
+                      onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
+                  return pages ? LessonPages(lesson: images, bottom: below) : images;
+                }
+                return LessonText(
+                  index: index,
+                  words: _words,
+                  look: look,
+                  marker: marker,
+                  guess: guess,
+                  onPeek: peek,
+                  onWord: onWord,
+                  onHold: hold,
+                  focus: focus,
+                );
+              },
+            );
+      final hint = widget.review == null
+          ? null
+          // a review (no steps above, where a lesson says what to do): what to do, here
+          : Padding(
+              padding: EdgeInsets.fromLTRB(_boxes != null ? 16 : 0, 12, _boxes != null ? 16 : 0, 0),
+              child: Text(t.reciteHint,
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+            );
+      if (_boxes != null && s.settings.swipePages) {
+        // the page images one at a time, turned by a swipe (as the reader chose for the Quran page)
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _toggleBars,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(children: [Expanded(child: words(pages: true)), if (!floating) ?hint]),
+          ),
+        );
+      }
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _toggleBars,
@@ -594,64 +801,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
           // (the controls floating: room under the last words to scroll them above them)
           padding: EdgeInsets.fromLTRB(_boxes != null ? 0 : 16, 8, _boxes != null ? 0 : 16, below),
           children: [
-            // the text on the page itself, as on the Quran page (no card around it)
-            ValueListenableBuilder<Marker>(
-                valueListenable: _r.marker,
-                builder: (context, m, _) {
-                  // the marker: on the reciter's word (listening), else where the reader is while the
-                  // microphone is on (the text hidden or not, going back to repeat too)
-                  final at = step == _Step.listen
-                      ? (_player.now?.$1 == l.sura ? _player.word.value : null)
-                      : (_mine && _r.busy ? markerWord(m, Mode.follow) : null);
-                  final marker = at != null && at >= _first && at <= _last ? at : null;
-                  final guess = step != _Step.listen && m.next != null;
-                  void Function(int)? peek = step == _Step.recite
-                      ? (w) {
-                          if (_peeked.length >= maxPeeks) return _peekLimit();
-                          setState(() => _peeked.add(w));
-                          if (s.settings.haptics) buzz(Buzz.light);
-                        }
-                      : null;
-                  final onWord = step == _Step.recite ? _onWord : null;
-                  // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
-                  final boxes = _boxes;
-                  if (boxes != null) {
-                    return LessonImages(
-                        index: index,
-                        boxes: boxes,
-                        first: _first,
-                        last: _last,
-                        look: look,
-                        marker: marker,
-                        guess: guess,
-                        onPeek: peek,
-                        onWord: onWord,
-                        // on its side: two pages side by side, if the reader chose so
-                        two: isLandscape(context) && s.settings.landscapeTwo,
-                        paper: PaperLook.of(s.settings), // as the reader chose on the Quran page
-                        // a page alone: the screen's height, if it is shorter (the bars hidden), as the Quran page
-                        fill: widget.review == null ? box.maxHeight - 8 - below : null,
-                        onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
-                  }
-                  return LessonText(
-                    index: index,
-                    words: _words,
-                    look: look,
-                    marker: marker,
-                    guess: guess,
-                    onPeek: peek,
-                    onWord: onWord,
-                  );
-                },
-              ),
-            if (widget.review != null)
-              // a review (no steps above, where a lesson says what to do): what to do, here
-              Padding(
-                padding: EdgeInsets.fromLTRB(_boxes != null ? 16 : 0, 12, _boxes != null ? 16 : 0, 0),
-                child: Text(t.reciteHint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-              ),
+            // the text on the page itself, as on the Quran page (no card around it); a page alone: the screen's
+            // height, if it is shorter (the bars hidden), as the Quran page
+            words(fill: widget.review == null ? box.maxHeight - 8 - below : null),
+            ?hint,
           ],
         )),
       );
@@ -660,12 +813,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     // what the reader is told (paused, words left out, waiting, a fault): just above the controls, always in sight
     // (under a page image's text it would be off the screen)
     final notes = <Widget>[
-      if (_paused && idle && step != _Step.listen && _r.error is! QuietStop) ...[
+      if (_paused && idle && step != StepKind.listen && _r.error is! QuietStop) ...[
         const SizedBox(height: 8),
         Note(kind: NoteKind.info, icon: Icons.pause_circle_outline_rounded, child: Text(t.lessonPaused)),
       ],
-      if (step != _Step.listen &&
-          (_skipped.isNotEmpty || (step == _Step.recite && _reach >= _last && _gaps().isNotEmpty))) ...[
+      if (step != StepKind.listen &&
+          (_skipped.isNotEmpty || (_fromMemory && _reach >= _last && _gaps().isNotEmpty))) ...[
         // words left out (in red), or the end reached with an ayah skipped: not done until they
         // are recited
         const SizedBox(height: 8),
@@ -686,11 +839,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             onClose: _r.hideCheckOff,
             child: Text(checkOffText(context, _r.checkOff!))),
       ],
-      if (step == _Step.listen && _player.error != null) ...[
+      if ((step == StepKind.listen || _side) && _player.error != null) ...[
         const SizedBox(height: 8),
         Note(kind: NoteKind.warn, child: Text(t.audioUnavailable)),
       ],
-      if (_r.error != null && step != _Step.listen) ...[
+      if (_r.error != null && step != StepKind.listen) ...[
         const SizedBox(height: 8),
         _r.error is QuietStop // stopped by itself: not a fault, the words heard stay
             ? Note(
@@ -715,7 +868,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final dock = _Dock(
       compact: compact,
       step: step,
-      plan: p,
+      count: _count,
+      times: _cur.times,
+      first: _stage == 0,
       review: widget.review != null,
       player: _player,
       recitation: _r,
@@ -729,7 +884,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       onReciter: _changeReciter,
       // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice; closed for
       // now (coming soon): shown off, a tap says so
-      mistakes: _canCheck ? s.settings.checkMistakes : (_step == _Step.recite && s.library.mistakesSoon ? false : null),
+      mistakes: _canCheck ? s.settings.checkMistakes : (_step == StepKind.recite && s.library.mistakesSoon ? false : null),
       onMistakes: () async {
         if (!s.library.mistakes) return showMistakesSoon(context);
         final on = !s.settings.checkMistakes;
@@ -745,7 +900,15 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             Positioned.fill(child: page),
             Positioned(left: 0, right: 0, bottom: 0, child: Column(mainAxisSize: MainAxisSize.min, children: [?noteBox, dock])),
           ]);
-    final steps = top && widget.review == null ? _Steps(step: step, plan: p) : null;
+    final steps = top && widget.review == null
+        ? _Steps(
+            steps: _steps,
+            stage: _stage,
+            count: _count,
+            index: index,
+            onAll: () => showLessonSteps(context,
+                steps: _steps, index: index, stage: _stage, onGo: (i) => _go(to: i)))
+        : null;
     return TurnsHere(
       child: PopScope(
         canPop: !_full,
@@ -870,27 +1033,39 @@ class _ReciterChoice extends StatelessWidget {
   }
 }
 
-/// The three steps, the current one in green, with how far each has come: each on one line, low.
+/// The lesson's steps: three or fewer (the whole lesson: listen, repeat, recite), each on one line, low, the current
+/// one in green, with how far each has come; more (the lesson in parts), the one it is at (its number of all, what it
+/// asks, how far it has come) and a bar of them all, a tap showing them all (to go to one). Under them, what to do.
 class _Steps extends StatelessWidget {
-  final _Step step;
-  final Plan plan;
-  const _Steps({required this.step, required this.plan});
+  final List<LessonStep> steps;
+  final int stage, count;
+  final QuranIndex index;
+  final VoidCallback onAll;
+  const _Steps({required this.steps, required this.stage, required this.count, required this.index, required this.onAll});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
+    final now = steps[stage];
+    String done(int i) => '${i < stage ? steps[i].times : (i == stage ? min(count, steps[i].times) : 0)}/${steps[i].times}';
     // each step's number (done: its check), the one now in green: what to do, in order
-    Widget one(_Step s, String name, String? count) {
-      final now = s == step, past = s.index < step.index;
+    Widget one(int i) {
+      final st = steps[i];
+      final current = i == stage, past = i < stage;
+      final name = switch (st.kind) {
+        StepKind.listen => t.stepListen,
+        StepKind.repeat => t.stepRepeat,
+        StepKind.test || StepKind.recite => t.stepRecite,
+      };
       return Expanded(
         child: Container(
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: now ? c.primarySoft : null,
+            color: current ? c.primarySoft : null,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: now ? c.primary : c.line),
+            border: Border.all(color: current ? c.primary : c.line),
           ),
           // a narrow phone: smaller, never cut
           child: FittedBox(
@@ -899,13 +1074,13 @@ class _Steps extends StatelessWidget {
               if (past)
                 Icon(Icons.check_circle_rounded, size: 18, color: c.primary)
               else
-                StepNumber(s.index + 1, size: 18, muted: !now),
+                StepNumber(i + 1, size: 18, muted: !current),
               const SizedBox(width: 5),
               Text(name,
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: now ? c.primaryText : c.soft)),
-              if (count != null) ...[
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: current ? c.primaryText : c.soft)),
+              if (st.kind != StepKind.recite) ...[
                 const SizedBox(width: 5),
-                Text(count, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 11.5, color: c.soft)),
+                Text(done(i), textDirection: TextDirection.ltr, style: TextStyle(fontSize: 11.5, color: c.soft)),
               ],
             ]),
           ),
@@ -913,28 +1088,87 @@ class _Steps extends StatelessWidget {
       );
     }
 
+    final few = steps.length <= 3 && steps.every((x) => x.whole && x.kind != StepKind.test);
+    final Widget top;
+    if (few) {
+      top = Row(children: [
+        for (var i = 0; i < steps.length; i++) ...[if (i > 0) const SizedBox(width: 8), one(i)],
+      ]);
+    } else {
+      // the step it is at, of all; a tap: them all
+      top = Material(
+        color: c.primarySoft,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: c.primary)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onAll,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 7, 6, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                StepNumber(stage + 1, size: 26),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text([t.stepOf(stage + 1, steps.length), if (!now.whole) stepAyahs(t, index, now)].join(' · '),
+                        style: TextStyle(fontSize: 11.5, color: c.soft)),
+                    Text(stepTitle(t, now),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.primaryText)),
+                  ]),
+                ),
+                if (now.kind != StepKind.recite)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Text(done(stage),
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                  ),
+                Icon(Icons.format_list_numbered_rounded, size: 22, color: c.primary, semanticLabel: t.stepsAll),
+              ]),
+              const SizedBox(height: 7),
+              // all the steps: those done, the one now, the rest
+              SizedBox(
+                height: 4,
+                child: Row(children: [
+                  for (var i = 0; i < steps.length; i++)
+                    Expanded(
+                      child: Container(
+                        margin: EdgeInsets.symmetric(horizontal: steps.length > 30 ? 0 : 1),
+                        decoration: BoxDecoration(
+                          color: i < stage ? c.primary : (i == stage ? c.primary.withValues(alpha: 0.45) : c.line),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          one(_Step.listen, t.stepListen, '${min(plan.listened, plan.listens)}/${plan.listens}'),
-          const SizedBox(width: 8),
-          one(_Step.repeat, t.stepRepeat, '${min(plan.repeated, plan.repeats)}/${plan.repeats}'),
-          const SizedBox(width: 8),
-          one(_Step.recite, t.stepRecite, null),
-        ]),
+        top,
         // what to do now, in one line under the steps
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-              switch (step) {
-                _Step.listen => t.listenHint,
-                _Step.repeat => t.repeatHint,
-                _Step.recite => t.reciteHint,
+              switch (now.kind) {
+                StepKind.listen => t.listenHint,
+                StepKind.repeat => t.repeatHint,
+                StepKind.test => t.testHint,
+                StepKind.recite => t.reciteHint,
               },
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.text, height: 1.5)),
         ),
+        // listening or repeating: an ayah held, its sheet
+        if (now.kind == StepKind.listen || now.kind == StepKind.repeat)
+          Text(t.holdAyahTip, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
       ]),
     );
   }
@@ -948,8 +1182,9 @@ enum _DockPlace { bottom, side, floating }
 /// microphone (it pauses; paused, a button starts again from the first word) with the passes (repeating) or the stars
 /// (from memory).
 class _Dock extends StatelessWidget {
-  final _Step step;
-  final Plan plan;
+  final StepKind step;
+  final int count, times; // the step done so many times of so many
+  final bool first; // the lesson's first step (none before it)
   final bool review;
   final ReciterPlayer player;
   final Recitation recitation;
@@ -965,7 +1200,9 @@ class _Dock extends StatelessWidget {
   const _Dock({
     required this.compact,
     required this.step,
-    required this.plan,
+    required this.count,
+    required this.times,
+    required this.first,
     required this.review,
     required this.player,
     required this.recitation,
@@ -1005,17 +1242,17 @@ class _Dock extends StatelessWidget {
           child: Wrap(
               alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: children),
         );
-    final next = review || step == _Step.recite ? null : go(t.skipSteps, back: false);
-    final back = review || step == _Step.listen ? null : go(t.stepBack, back: true);
+    final next = review || step == StepKind.recite ? null : go(t.skipSteps, back: false);
+    final back = review || first ? null : go(t.stepBack, back: true);
     final Widget body;
-    if (step == _Step.listen) {
+    if (step == StepKind.listen) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         PlayerControls(player: player, onPlay: onListen, onStop: player.stop),
         if (!compact)
           ends([
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 6),
-              child: Text('${t.stepListen} ${min(plan.listened, plan.listens)}/${plan.listens}',
+              child: Text('${t.stepListen} ${min(count, times)}/$times',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
             ),
             _ReciterChoice(onChanged: onReciter),
@@ -1047,7 +1284,7 @@ class _Dock extends StatelessWidget {
       // reciting from memory: the mistakes' option on one side of the microphone, what a peek costs on the other, the
       // stars left under it (the step before at the line's other end)
       final Widget start = switch (step) {
-        _Step.repeat => Row(mainAxisSize: MainAxisSize.min, children: [?restart]),
+        StepKind.repeat || StepKind.test => Row(mainAxisSize: MainAxisSize.min, children: [?restart]),
         _ => Row(mainAxisSize: MainAxisSize.min, children: [
             ?restart,
             if (mistakes != null)
@@ -1060,8 +1297,8 @@ class _Dock extends StatelessWidget {
           ]),
       };
       final Widget end = switch (step) {
-        // each pass the microphone hears to the end counts (no counting by hand)
-        _Step.repeat => Text('${min(plan.repeated, plan.repeats)}/${plan.repeats}',
+        // each pass the microphone hears to the end counts (no counting by hand); a part from memory, each time through
+        StepKind.repeat || StepKind.test => Text('${min(count, times)}/$times',
             textDirection: TextDirection.ltr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
         _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 10.5, color: c.faint, height: 1.35)),
       };
@@ -1079,7 +1316,7 @@ class _Dock extends StatelessWidget {
           mic,
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
         ]),
-        if (step == _Step.recite)
+        if (step == StepKind.recite)
           Row(children: [if (!compact && back != null) back, const Spacer(), starsLeft])
         else if (!compact && (back != null || next != null))
           ends([?back, ?next]),

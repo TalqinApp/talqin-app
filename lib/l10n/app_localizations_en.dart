@@ -3995,4 +3995,291 @@ class AppLocalizationsEn extends AppLocalizations {
   String chCountRange(int most) {
     return 'From 1 to $most';
   }
+
+  @override
+  String get stepListenWhole => 'Listen to the whole lesson';
+
+  @override
+  String stepListenPart(int n) {
+    return 'Listen to part $n';
+  }
+
+  @override
+  String get stepRepeatWhole => 'Repeat the whole lesson';
+
+  @override
+  String stepRepeatPart(int n) {
+    return 'Repeat part $n';
+  }
+
+  @override
+  String stepRepeatParts(int a, int b) {
+    return 'Repeat parts $a–$b together';
+  }
+
+  @override
+  String stepTestPart(int n) {
+    return 'Recite part $n from memory';
+  }
+
+  @override
+  String get stepTestWhole => 'Recite the lesson from memory, as practice';
+
+  @override
+  String get stepReciteAll => 'Recite the whole lesson from memory';
+
+  @override
+  String stepAyahs(int a, int b) {
+    return 'Ayahs $a–$b';
+  }
+
+  @override
+  String stepAyah(int a) {
+    return 'Ayah $a';
+  }
+
+  @override
+  String stepAyahPart(int a) {
+    return 'Part of ayah $a';
+  }
+
+  @override
+  String stepAyahsFromTo(int a, int b) {
+    return 'From ayah $a to ayah $b';
+  }
+
+  @override
+  String stepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get stepsAll => 'All the steps';
+
+  @override
+  String get stepsAllHelp => 'Tap a step to go to it.';
+
+  @override
+  String get testHint =>
+      'The text is hidden: recite the part from memory, and what you say shows. Hold a word to see it.';
+
+  @override
+  String get holdAyahTip => 'Hold an ayah to hear it alone or read its tafsir.';
+
+  @override
+  String get planWay => 'Way of memorizing';
+
+  @override
+  String get wayWhole => 'The whole lesson';
+
+  @override
+  String get wayParts => 'Parts, then the whole';
+
+  @override
+  String get wayLinked => 'Linked parts';
+
+  @override
+  String get wayAyahs => 'Ayah by ayah, linked';
+
+  @override
+  String get wayWholeHelp =>
+      'Listen to the whole lesson and repeat it, then recite it from memory.';
+
+  @override
+  String get wayPartsHelp =>
+      'Three parts: listen to each and repeat it, then repeat the whole lesson.';
+
+  @override
+  String get wayLinkedHelp =>
+      'Three parts: listen to each, repeat it and link it to those before, then repeat the whole lesson.';
+
+  @override
+  String get wayAyahsHelp =>
+      'Listen to each ayah and repeat it, then link it to the ayahs before.';
+
+  @override
+  String get wayMine => 'My ways';
+
+  @override
+  String get wayNew => 'Make your own way';
+
+  @override
+  String get wayCustomize => 'Customize';
+
+  @override
+  String get wayEditOwn => 'Edit';
+
+  @override
+  String wayDeleteAsk(String name) {
+    return 'Delete “$name”? Plans made with it stay as they are.';
+  }
+
+  @override
+  String get wayThisPlan => 'This plan\'s way';
+
+  @override
+  String get wayTitleNew => 'New way';
+
+  @override
+  String get wayTitleEdit => 'Edit the way';
+
+  @override
+  String get wayName => 'Its name';
+
+  @override
+  String wayNameDefault(int n) {
+    return 'My way $n';
+  }
+
+  @override
+  String get wayCut => 'Cut the lesson';
+
+  @override
+  String get wayCutWhole => 'Whole';
+
+  @override
+  String get wayCutParts => 'Parts';
+
+  @override
+  String get wayCutAyahs => 'Ayahs';
+
+  @override
+  String get wayPartsCount => 'Parts';
+
+  @override
+  String get wayAyahsAPart => 'Ayahs a part';
+
+  @override
+  String get wayCutHelpWhole => 'The whole lesson at once, as usual.';
+
+  @override
+  String get wayCutHelpParts =>
+      'Parts of about the same length, ending where ayahs end, or at a pause inside a long ayah.';
+
+  @override
+  String get wayCutHelpAyahs =>
+      'Each part an ayah or a few; a very short last part joins the one before.';
+
+  @override
+  String get wayFirst => 'First: listen to the whole lesson';
+
+  @override
+  String get wayEachPart => 'Each part';
+
+  @override
+  String get wayTheLesson => 'The lesson';
+
+  @override
+  String get wayListen => 'Listen to the reciter';
+
+  @override
+  String get wayRepeat => 'Repeat with the text';
+
+  @override
+  String get wayTest => 'Recite from memory, as practice';
+
+  @override
+  String get wayLink => 'Link each new part';
+
+  @override
+  String get wayLinkNone => 'No';
+
+  @override
+  String get wayLinkAll => 'With all before';
+
+  @override
+  String get wayLinkPrevious => 'With the one before';
+
+  @override
+  String get wayLinkRepeat => 'Repeat them together';
+
+  @override
+  String get wayEnd => 'At the end: repeat the whole lesson';
+
+  @override
+  String get wayLast =>
+      'Then you recite the whole lesson from memory: always the last step, and it gives the stars.';
+
+  @override
+  String get waySteps => 'The lesson\'s steps';
+
+  @override
+  String wayExample(String lesson) {
+    return 'For example: $lesson';
+  }
+
+  @override
+  String wayStepsCount(int n) {
+    return 'Steps: $n';
+  }
+
+  @override
+  String wayMore(int n) {
+    return 'and $n more steps';
+  }
+
+  @override
+  String get waySave => 'Save and use it';
+
+  @override
+  String get wayGuideTitle => 'How to make your way';
+
+  @override
+  String get wayGuide =>
+      'Cut your lesson the way you memorize: whole, in parts of about the same length, or ayah by ayah. Then choose for each part how many times to listen to the reciter, how many times to repeat it with the text, and, if you like, to recite it from memory. Link each new part to those before so it holds together, then repeat the whole lesson at the end.\n\nFor example: a page a day in three parts. Listen to each part 3 times and repeat it 10, after each new part repeat it with those before 5 times, and at the end repeat the whole page 10 times, then recite it from memory.\n\nThe lesson\'s steps show numbered as they will be in your lessons, and your way is kept for your next plans.';
+
+  @override
+  String waySumParts(int n) {
+    return '$n parts';
+  }
+
+  @override
+  String waySumAyahs(int n) {
+    return '$n ayahs a part';
+  }
+
+  @override
+  String get waySumAyah => 'Ayah by ayah';
+
+  @override
+  String waySumListen(int n) {
+    return 'Listen $n';
+  }
+
+  @override
+  String waySumRepeat(int n) {
+    return 'Repeat $n';
+  }
+
+  @override
+  String waySumTest(int n) {
+    return 'Recite $n';
+  }
+
+  @override
+  String waySumLink(int n) {
+    return 'Link ×$n';
+  }
+
+  @override
+  String waySumEnd(int n) {
+    return 'Whole ×$n';
+  }
+
+  @override
+  String waySumFirst(int n) {
+    return 'Whole first ×$n';
+  }
+
+  @override
+  String get howWay =>
+      'The whole lesson at once, or cut in parts memorized one by one and linked: choose a ready way or make your own in “Way of memorizing”.';
+
+  @override
+  String get wayRestore => 'Back to the original';
+
+  @override
+  String wayEditReady(String name) {
+    return 'Edit “$name”';
+  }
 }

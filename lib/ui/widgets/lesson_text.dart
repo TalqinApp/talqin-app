@@ -20,7 +20,8 @@ import '../theme.dart';
 import 'common.dart';
 
 /// [blank]: hidden as a line of one length, whatever the word (its size tells nothing: an answer to pick).
-enum WordLook { plain, heard, hidden, blank, peeked, skipped, tashkeel, letter, unsure }
+/// How a word shows. [faded]: the lesson's words outside the step (a part of it) at hand.
+enum WordLook { plain, heard, hidden, blank, peeked, skipped, tashkeel, letter, unsure, faded }
 
 /// The first and last word of [l] in the Mushaf text.
 (int, int) lessonWords(QuranIndex index, Lesson l) {
@@ -41,7 +42,11 @@ class LessonText extends StatefulWidget {
   final bool guess; // ...a guess, until the model hears it
   final void Function(int w)? onPeek; // a hidden word held (to see it; a tap is the page's: never seen by a tap)
   final void Function(int w)? onWord; // a word shown tapped (its verdict)
+  final void Function(int w)? onHold; // a word shown held (its ayah's sheet)
   final bool titles; // a surah's title and basmala where it starts (false: an ayah alone, its surah not told)
+  // a word brought near the top once each time its second number changes (a lesson's step: its first word; the
+  // lesson's first: its top)
+  final (int, Object)? focus;
 
   const LessonText(
       {super.key,
@@ -52,7 +57,9 @@ class LessonText extends StatefulWidget {
       this.guess = false,
       this.onPeek,
       this.onWord,
-      this.titles = true});
+      this.onHold,
+      this.titles = true,
+      this.focus});
 
   @override
   State<LessonText> createState() => _LessonTextState();
@@ -64,6 +71,23 @@ class _LessonTextState extends State<LessonText> {
   final _ends = <int, GlobalKey>{}; // each ayah's number, by its last word
   Rect? _box; // where the marker is drawn
   List<Rect> _ayah = const []; // the marker's ayah, line by line
+  Object? _focused; // the step last brought near the top
+
+  /// A step begun ([LessonText.focus]): its first word near the top of the list it is in (the lesson's first: the top).
+  void _toFocus() {
+    final f = widget.focus;
+    if (!mounted || f == null || f.$2 == _focused) return;
+    final word = _keys[f.$1]?.currentContext;
+    final pos = Scrollable.maybeOf(context)?.position;
+    if (word == null || pos == null) return;
+    _focused = f.$2;
+    const go = Duration(milliseconds: 400);
+    if (f.$1 == widget.words.$1) {
+      if (pos.pixels > pos.minScrollExtent + 1) pos.animateTo(pos.minScrollExtent, duration: go, curve: Curves.easeInOutCubic);
+    } else {
+      Scrollable.ensureVisible(word, alignment: 0.06, duration: go, curve: Curves.easeInOutCubic);
+    }
+  }
 
   /// Where the marker's word is (after this frame's layout): the box goes there; and where its ayah is.
   void _measure() {
@@ -170,6 +194,7 @@ class _LessonTextState extends State<LessonText> {
               WordLook.tashkeel => c.tashkeelText,
               WordLook.letter => c.letterText,
               WordLook.unsure => c.unsureText,
+              WordLook.faded => c.quranText.withValues(alpha: 0.3),
             },
           ));
       final line = Container(
@@ -185,7 +210,9 @@ class _LessonTextState extends State<LessonText> {
       };
       children.add(GestureDetector(
         onTap: l == WordLook.hidden || l == WordLook.blank || widget.onWord == null ? null : () => widget.onWord!(w),
-        onLongPress: l == WordLook.hidden && widget.onPeek != null ? () => widget.onPeek!(w) : null,
+        onLongPress: l == WordLook.hidden
+            ? (widget.onPeek == null ? null : () => widget.onPeek!(w))
+            : (l == WordLook.blank || widget.onHold == null ? null : () => widget.onHold!(w)),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Container(
@@ -217,7 +244,10 @@ class _LessonTextState extends State<LessonText> {
       }
     }
     flush();
-    SchedulerBinding.instance.addPostFrameCallback((_) => _measure());
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _measure();
+      _toFocus();
+    });
     final box = widget.marker == null ? null : _box;
     return Directionality(
       textDirection: TextDirection.rtl,

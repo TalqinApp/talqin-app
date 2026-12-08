@@ -1,6 +1,6 @@
 // How the Quran is read, from the book in the Quran page's top bar and a lesson's: the Mushaf (the Dar Al-Maarifah
 // page images, or the King Fahd Complex's text), how the pages turn (a swipe to the side, as a book's, or scrolled
-// down; the Quran page only), the page images with the phone on its side (one as wide as the screen, or two side by
+// down; a lesson's too, on the page images), the page images with the phone on its side (one as wide as the screen, or two side by
 // side as an open Mushaf), and a button that turns the screen (rotation.dart); in a browser, full screen instead (the
 // page alone, its bars hidden: the page's own full screen).
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -16,7 +16,7 @@ import 'widgets/common.dart';
 import 'widgets/sheet.dart';
 
 /// The sheet: [chosen] is the Mushaf read now, [onMushaf] reads in another; [turning]: how the pages turn is offered
-/// (a lesson shows its own pages, one under the other); [onFullscreen]: the page's full screen, in a browser.
+/// (a lesson in the text: its words flow, no pages); [onFullscreen]: the page's full screen, in a browser.
 Future<void> showReadingMode(BuildContext context,
         {required MushafKind chosen,
         required ValueChanged<MushafKind> onMushaf,

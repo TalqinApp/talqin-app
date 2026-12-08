@@ -4053,4 +4053,292 @@ class AppLocalizationsAr extends AppLocalizations {
   String chCountRange(int most) {
     return 'من 1 إلى $most';
   }
+
+  @override
+  String get stepListenWhole => 'استمع إلى الدرس كاملًا';
+
+  @override
+  String stepListenPart(int n) {
+    return 'استمع إلى الجزء $n';
+  }
+
+  @override
+  String get stepRepeatWhole => 'ردّد الدرس كاملًا';
+
+  @override
+  String stepRepeatPart(int n) {
+    return 'ردّد الجزء $n';
+  }
+
+  @override
+  String stepRepeatParts(int a, int b) {
+    return 'ردّد الأجزاء $a–$b معًا';
+  }
+
+  @override
+  String stepTestPart(int n) {
+    return 'سمّع الجزء $n من حفظك';
+  }
+
+  @override
+  String get stepTestWhole => 'سمّع الدرس من حفظك للتمرين';
+
+  @override
+  String get stepReciteAll => 'سمّع الدرس كاملًا من حفظك';
+
+  @override
+  String stepAyahs(int a, int b) {
+    return 'الآيات $a–$b';
+  }
+
+  @override
+  String stepAyah(int a) {
+    return 'الآية $a';
+  }
+
+  @override
+  String stepAyahPart(int a) {
+    return 'من الآية $a';
+  }
+
+  @override
+  String stepAyahsFromTo(int a, int b) {
+    return 'من الآية $a إلى الآية $b';
+  }
+
+  @override
+  String stepOf(int n, int total) {
+    return 'الخطوة $n من $total';
+  }
+
+  @override
+  String get stepsAll => 'كل الخطوات';
+
+  @override
+  String get stepsAllHelp => 'اضغط على خطوة لتنتقل إليها.';
+
+  @override
+  String get testHint =>
+      'النص مخفي: سمّع الجزء من حفظك، ويظهر ما تقوله. اضغط مطولًا على كلمة لتراها.';
+
+  @override
+  String get holdAyahTip =>
+      'اضغط مطولًا على آية لتسمعها وحدها أو تقرأ تفسيرها.';
+
+  @override
+  String get planWay => 'طريقة الحفظ';
+
+  @override
+  String get wayWhole => 'الدرس كاملًا';
+
+  @override
+  String get wayParts => 'أجزاء ثم الكل';
+
+  @override
+  String get wayLinked => 'أجزاء مترابطة';
+
+  @override
+  String get wayAyahs => 'آية آية مع الربط';
+
+  @override
+  String get wayWholeHelp => 'تستمع إلى الدرس كله وتردّده، ثم تسمّعه من حفظك.';
+
+  @override
+  String get wayPartsHelp =>
+      'ثلاثة أجزاء: تستمع إلى كل جزء وتردّده، ثم تردّد الدرس كاملًا.';
+
+  @override
+  String get wayLinkedHelp =>
+      'ثلاثة أجزاء: كل جزء تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد الدرس كاملًا.';
+
+  @override
+  String get wayAyahsHelp =>
+      'كل آية تستمع إليها وتردّدها، ثم تربطها بالآيات قبلها.';
+
+  @override
+  String get wayMine => 'طرقي';
+
+  @override
+  String get wayNew => 'اصنع طريقتك';
+
+  @override
+  String get wayCustomize => 'خصّصها';
+
+  @override
+  String get wayEditOwn => 'عدّلها';
+
+  @override
+  String wayDeleteAsk(String name) {
+    return 'حذف «$name»؟ الخطط التي صُنعت بها تبقى كما هي.';
+  }
+
+  @override
+  String get wayThisPlan => 'طريقة هذه الخطة';
+
+  @override
+  String get wayTitleNew => 'طريقة جديدة';
+
+  @override
+  String get wayTitleEdit => 'تعديل الطريقة';
+
+  @override
+  String get wayName => 'اسم الطريقة';
+
+  @override
+  String wayNameDefault(int n) {
+    return 'طريقتي $n';
+  }
+
+  @override
+  String get wayCut => 'قسّم الدرس';
+
+  @override
+  String get wayCutWhole => 'كاملًا';
+
+  @override
+  String get wayCutParts => 'أجزاء';
+
+  @override
+  String get wayCutAyahs => 'آيات';
+
+  @override
+  String get wayPartsCount => 'عدد الأجزاء';
+
+  @override
+  String get wayAyahsAPart => 'آيات في كل جزء';
+
+  @override
+  String get wayCutHelpWhole =>
+      'الدرس كله دفعة واحدة، كما في الطريقة المعتادة.';
+
+  @override
+  String get wayCutHelpParts =>
+      'أجزاء متقاربة الطول تنتهي عند نهايات الآيات، أو عند الوقف داخل الآية الطويلة.';
+
+  @override
+  String get wayCutHelpAyahs =>
+      'كل جزء آية أو بضع آيات، وآخر جزء قصير جدًا يُضمّ إلى ما قبله.';
+
+  @override
+  String get wayFirst => 'قبل البدء: استمع إلى الدرس كاملًا';
+
+  @override
+  String get wayEachPart => 'لكل جزء';
+
+  @override
+  String get wayTheLesson => 'الدرس';
+
+  @override
+  String get wayListen => 'استمع إلى القارئ';
+
+  @override
+  String get wayRepeat => 'ردّد والنص أمامك';
+
+  @override
+  String get wayTest => 'سمّع من حفظك للتمرين';
+
+  @override
+  String get wayLink => 'اربط كل جزء جديد';
+
+  @override
+  String get wayLinkNone => 'لا';
+
+  @override
+  String get wayLinkAll => 'بكل ما قبله';
+
+  @override
+  String get wayLinkPrevious => 'بالذي قبله';
+
+  @override
+  String get wayLinkRepeat => 'ردّدها معًا';
+
+  @override
+  String get wayEnd => 'في الختام: ردّد الدرس كاملًا';
+
+  @override
+  String get wayLast =>
+      'ثم تسمّع الدرس كاملًا من حفظك: آخر خطوة دائمًا، ومنها النجوم.';
+
+  @override
+  String get waySteps => 'خطوات الدرس';
+
+  @override
+  String wayExample(String lesson) {
+    return 'مثال: $lesson';
+  }
+
+  @override
+  String wayStepsCount(int n) {
+    return 'عدد الخطوات: $n';
+  }
+
+  @override
+  String wayMore(int n) {
+    return 'و$n خطوات أخرى';
+  }
+
+  @override
+  String get waySave => 'احفظها واستعملها';
+
+  @override
+  String get wayGuideTitle => 'كيف تصنع طريقتك؟';
+
+  @override
+  String get wayGuide =>
+      'قسّم درسك كما تحفظ: كاملًا، أو أجزاءً متقاربة الطول، أو آيةً آية. ثم اختر لكل جزء كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل جزء جديد بما قبله ليتماسك حفظك، ثم ردّد الدرس كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة أجزاء. كل جزء تستمع إليه 3 مرات وتردّده 10، وبعد كل جزء جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات الدرس مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.';
+
+  @override
+  String waySumParts(int n) {
+    return '$n أجزاء';
+  }
+
+  @override
+  String waySumAyahs(int n) {
+    return '$n آيات لكل جزء';
+  }
+
+  @override
+  String get waySumAyah => 'آية آية';
+
+  @override
+  String waySumListen(int n) {
+    return 'استماع $n';
+  }
+
+  @override
+  String waySumRepeat(int n) {
+    return 'ترديد $n';
+  }
+
+  @override
+  String waySumTest(int n) {
+    return 'تسميع $n';
+  }
+
+  @override
+  String waySumLink(int n) {
+    return 'ربط ×$n';
+  }
+
+  @override
+  String waySumEnd(int n) {
+    return 'الكل ×$n';
+  }
+
+  @override
+  String waySumFirst(int n) {
+    return 'الكل أولًا ×$n';
+  }
+
+  @override
+  String get howWay =>
+      'الدرس كله دفعة واحدة، أو مقسّمًا أجزاءً تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».';
+
+  @override
+  String get wayRestore => 'كما كانت في الأصل';
+
+  @override
+  String wayEditReady(String name) {
+    return 'عدّل «$name»';
+  }
 }

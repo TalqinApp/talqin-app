@@ -1,0 +1,164 @@
+// A way of memorizing (methods.dart) as the reader sees it: its name and what it does in a line, a lesson's steps by
+// it (each one's title, its ayahs, how many times), numbered, the one the lesson is at marked; the lesson's steps in a
+// sheet, a tap on one going to it.
+import 'package:flutter/material.dart';
+
+import '../data/library.dart';
+import '../data/methods.dart';
+import '../l10n/app_localizations.dart';
+import 'theme.dart';
+import 'widgets/common.dart';
+import 'widgets/sheet.dart';
+
+/// Its name: a ready one's, or the reader's own (a default when left empty).
+String wayName(AppLocalizations t, Method m) => switch (m.id) {
+      'whole' => t.wayWhole,
+      'parts' => t.wayParts,
+      'linked' => t.wayLinked,
+      'ayahs' => t.wayAyahs,
+      _ => m.name.isNotEmpty ? m.name : t.wayNameDefault(1),
+    };
+
+/// What it does, in a line: a ready one's own words when it is as ready, else its numbers.
+String wayHelp(AppLocalizations t, Method m) {
+  final ready = readyMethods.where((r) => r.id == m.id).firstOrNull;
+  if (ready != null && ready.sameSteps(m)) {
+    return switch (m.id) {
+      'whole' => t.wayWholeHelp,
+      'parts' => t.wayPartsHelp,
+      'linked' => t.wayLinkedHelp,
+      _ => t.wayAyahsHelp,
+    };
+  }
+  return waySummary(t, m);
+}
+
+/// Its numbers in a line: 3 parts · Listen 3 · Repeat 10 · Link ×5 · Whole ×10.
+String waySummary(AppLocalizations t, Method m) => [
+      if (m.split == CutBy.parts) t.waySumParts(m.size),
+      if (m.split == CutBy.ayahs) m.size == 1 ? t.waySumAyah : t.waySumAyahs(m.size),
+      if (m.cut && m.first > 0) t.waySumFirst(m.first),
+      if (m.listen > 0) '${t.waySumListen(m.listen)}${m.ayahRepeats > 1 ? ' (×${m.ayahRepeats})' : ''}',
+      if (m.repeat > 0) t.waySumRepeat(m.repeat),
+      if (m.test > 0) t.waySumTest(m.test),
+      if (m.cut && m.link != Link.none) t.waySumLink(m.linkRepeat),
+      if (m.cut && m.whole > 0) t.waySumEnd(m.whole),
+    ].join(' · ');
+
+/// What a step asks: listen to part 2, repeat parts 1–2 together, recite the whole lesson from memory...
+String stepTitle(AppLocalizations t, LessonStep s) => switch (s.kind) {
+      StepKind.listen => s.whole ? t.stepListenWhole : t.stepListenPart(s.from),
+      StepKind.repeat => s.whole
+          ? t.stepRepeatWhole
+          : (s.from == s.to ? t.stepRepeatPart(s.from) : t.stepRepeatParts(s.from, s.to)),
+      StepKind.test => s.whole ? t.stepTestWhole : t.stepTestPart(s.from),
+      StepKind.recite => t.stepReciteAll,
+    };
+
+/// A step's ayahs ([index]: as the plan's Mushaf counts them): ayahs 4–6, ayah 5, part of ayah 282 (cut at a pause).
+String stepAyahs(AppLocalizations t, QuranIndex index, LessonStep s) {
+  final q = index.q;
+  final a = q.ayah[s.first], b = q.ayah[s.last];
+  final cutStart = s.first > 0 && q.sura[s.first - 1] == q.sura[s.first] && q.ayah[s.first - 1] == a;
+  final cutEnd = s.last + 1 < index.length && q.sura[s.last + 1] == q.sura[s.last] && q.ayah[s.last + 1] == b;
+  if (a == b) return cutStart || cutEnd ? t.stepAyahPart(a) : t.stepAyah(a);
+  return cutStart || cutEnd ? t.stepAyahsFromTo(a, b) : t.stepAyahs(a, b);
+}
+
+/// A lesson's steps, numbered: each one's title, its ayahs, its times; those done checked, the one it is at
+/// ([stage]: null, none) marked; a tap on one ([onTap]). At most [most] (the rest said in a line).
+class WaySteps extends StatelessWidget {
+  final List<LessonStep> steps;
+  final QuranIndex index;
+  final int? stage;
+  final ValueChanged<int>? onTap;
+  final int? most;
+  const WaySteps({super.key, required this.steps, required this.index, this.stage, this.onTap, this.most});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final shown = most == null ? steps.length : steps.length.clamp(0, most!);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var i = 0; i < shown; i++)
+        Builder(builder: (context) {
+          final s = steps[i];
+          final now = i == stage, done = stage != null && i < stage!;
+          final row = Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+            child: Row(children: [
+              if (done)
+                Icon(Icons.check_circle_rounded, size: 24, color: c.primary)
+              else
+                StepNumber(i + 1, size: 24, muted: !now && stage != null),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(stepTitle(t, s),
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: now ? FontWeight.w700 : FontWeight.w600,
+                          color: now ? c.primaryText : (done ? c.soft : c.text),
+                          height: 1.35)),
+                  Text(stepAyahs(t, index, s), style: TextStyle(fontSize: 12, color: c.soft, height: 1.35)),
+                ]),
+              ),
+              if (s.kind != StepKind.recite)
+                Text('×${s.times}',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: now ? c.primaryText : c.soft)),
+              if (s.kind == StepKind.recite) Icon(Icons.star_rounded, size: 18, color: Palette.amber400),
+            ]),
+          );
+          final box = Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            decoration: BoxDecoration(
+              color: now ? c.primarySoft : null,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: now ? c.primary : Colors.transparent),
+            ),
+            child: row,
+          );
+          return onTap == null
+              ? box
+              : InkWell(borderRadius: BorderRadius.circular(12), onTap: () => onTap!(i), child: box);
+        }),
+      if (shown < steps.length)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 40, top: 2),
+          child: Text(t.wayMore(steps.length - shown), style: TextStyle(fontSize: 12.5, color: c.soft)),
+        ),
+    ]);
+  }
+}
+
+/// The lesson's steps in a sheet, the one it is at marked: a tap on another goes to it ([onGo]).
+Future<void> showLessonSteps(BuildContext context,
+        {required List<LessonStep> steps, required QuranIndex index, required int stage, required ValueChanged<int> onGo}) =>
+    showSheet<void>(context, builder: (context) {
+      final t = AppLocalizations.of(context);
+      final c = context.colors;
+      return MoreBelow(
+        inSheet: true,
+        builder: (scroll) => SingleChildScrollView(
+          controller: scroll,
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 20 + MediaQuery.paddingOf(context).bottom),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(t.stepsAll,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
+            Text(t.stepsAllHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+            const SizedBox(height: 12),
+            WaySteps(
+                steps: steps,
+                index: index,
+                stage: stage,
+                onTap: (i) {
+                  Navigator.pop(context);
+                  if (i != stage) onGo(i);
+                }),
+          ]),
+        ),
+      );
+    });

@@ -113,17 +113,20 @@ int? boxedWord(Marker m, PageLook look, QuranIndex index, int? lit) {
 
 /// Keeps the marker (rectangle [r] on [page], whose content starts [top] below its edge) in view, by moving the list
 /// [context] is in: while it is on the page's first part, the page's top at the top of the screen (a page just begun
-/// is placed there); further down, when it leaves the middle of the screen, back to a little above the middle.
-void keepInView(BuildContext context, RenderBox page, Rect r, double top) {
+/// is placed there); further down, when it leaves the middle of the screen, back to a little above the middle. [near]:
+/// a lesson's step begun there: near the top of the screen (the page's top, while it is on its first part).
+void keepInView(BuildContext context, RenderBox page, Rect r, double top, {bool near = false}) {
   if (!page.attached) return;
   final viewport = RenderAbstractViewport.maybeOf(page);
   final scrollable = Scrollable.maybeOf(context);
   if (viewport == null || scrollable == null) return;
   final pos = scrollable.position;
-  if (pos.isScrollingNotifier.value) return; // the reader is scrolling (or it is moving there already)
+  if (pos.isScrollingNotifier.value && !near) return; // the reader is scrolling (or it is moving there already)
   final h = pos.viewportDimension;
   final double target;
-  if (r.bottom + top <= 0.75 * h) {
+  if (near && r.top + top > 0.2 * h) {
+    target = viewport.getOffsetToReveal(page, 0, rect: r).offset - h * 0.06; // a little below the top
+  } else if (r.bottom + top <= 0.75 * h) {
     target = viewport.getOffsetToReveal(page, 0).offset - top; // the page's top at the top
   } else {
     final at = viewport.getOffsetToReveal(page, 0, rect: r).offset; // the list's offset with the marker at the top

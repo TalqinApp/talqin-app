@@ -248,7 +248,7 @@ class _PlanCard extends StatelessWidget {
             title: '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}',
             subtitle: learnedToday
                 ? t.planTodayDone
-                : (p.listened > 0 || p.repeated > 0 ? t.planContinue : t.planBegin),
+                : (p.inProgress ? t.planContinue : t.planBegin),
             done: learnedToday,
             onTap: () => context.push('/plans/${p.id}/lesson'),
           ),
@@ -399,6 +399,7 @@ Future<void> showHowPlansWork(BuildContext context) {
             Text(t.howPlansTitle,
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(height: 18),
+            step(Icons.route_rounded, t.planWay, t.howWay),
             step(Icons.headphones_rounded, t.stepListen, t.howListen),
             step(Icons.record_voice_over_rounded, t.stepRepeat, t.howRepeat),
             step(Icons.visibility_off_rounded, t.stepRecite, t.howRecite),

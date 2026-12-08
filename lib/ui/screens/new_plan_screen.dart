@@ -1,4 +1,5 @@
-// A new memorization plan: the practice on top, folded (how many times to listen and to repeat in each lesson), the
+// A new memorization plan: its way of memorizing on top, folded (a ready one, the reader's own, or one made now:
+// way_screen.dart; its steps shown on the plan's first lesson), the
 // Mushaf its lessons are learned in (when the page images are offered: Dar Al-Maarifah first), the reader's own plan (a
 // surah and its ayahs, a juz, surahs or juzs from one to another, or pages from one to another; so many ayahs a day,
 // never more than the ayahs chosen, so many pages a day (in the plan's Mushaf's pages), or done by a day: a challenge), and the ready plans folded at the bottom (a tap starts one: ready_plans_screen.dart);
@@ -12,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/library.dart';
+import '../../data/methods.dart';
 import '../../data/mushafs.dart';
 import '../../data/plans.dart';
 import '../../data/stats.dart';
@@ -19,9 +21,13 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../challenge_ui.dart' show hizbChoice;
 import '../theme.dart';
+import '../way_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/lesson_text.dart' show lessonWords;
 import 'plans_screen.dart' show planTitle, showHowPlansWork;
+import 'lesson_screen.dart' show lessonTitle;
 import 'ready_plans_screen.dart';
+import 'way_screen.dart';
 
 /// How a plan's lessons are measured: ayahs a lesson, pages a lesson, or all done by a day (a challenge).
 enum _Pace { ayahs, pages, days }
@@ -36,7 +42,8 @@ class NewPlanScreen extends StatefulWidget {
 
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
-  int _listens = 3, _repeats = 10, _ayahRepeats = 1;
+  // its way of memorizing (a new plan: the whole lesson, as the reader may have changed it)
+  late Method _method = _plan?.method ?? context.talqin.plans.readyWays.first;
   // what the reader's own plan learns: a surah's ayahs, a juz or hizb (from its end, if chosen), or surahs, juzs or
   // hizbs from one to another
   Scope _scope = Scope.surah;
@@ -67,9 +74,6 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final p = _plan;
     if (p == null) return;
     // as the plan is now: its pace, a challenge's days left (today too)
-    _listens = p.listens;
-    _repeats = p.repeats;
-    _ayahRepeats = p.ayahRepeats;
     final scope = scopeOf(_index, p.parts, chosen: p.chosen);
     if (scope != null) {
       _scope = scope.scope;
@@ -169,10 +173,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       pages: _pace == _Pace.pages ? min(_pagesPerDay, _chosenPages) : 0,
       pageOf: _pageOf,
       days: _pace == _Pace.days ? _days : null,
-      listens: _listens,
-      repeats: _repeats,
+      method: _method,
       mushaf: _mushaf,
-      ayahRepeats: _ayahRepeats,
     );
     if (mounted) context.pop();
   }
@@ -188,10 +190,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       pageOf: _pageOf,
       days: _pace == _Pace.days ? _days : null,
       reciter: s.settings.reciter,
-      listens: _listens,
-      repeats: _repeats,
+      method: _method,
       mushaf: _mushaf,
-      ayahRepeats: _ayahRepeats,
     );
     if (p != null && mounted) context.go('/plans');
   }
@@ -264,7 +264,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     }
     // the page read in numbered steps, as shown: the practice, the Mushaf, what to memorize (while it can still be
     // chosen), how much each day, then the button
-    final steps = ['practice', if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'go'];
+    final steps = ['way', if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'go'];
     int step(String s) => steps.indexOf(s) + 1;
     return Backdrop(
       child: Scaffold(
@@ -285,37 +285,14 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 controller: scroll,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 children: [
-                  // the practice: as most readers keep it, folded (for every plan made here)
+                  // its way of memorizing: as most readers keep it, folded
                   _Folded(
-                    key: const ValueKey('practice'),
-                    step: step('practice'),
-                    icon: Icons.tune_rounded,
-                    title: t.planPractice,
-                    subtitle: t.planPracticeNow(_listens, _ayahRepeats, _repeats),
-                    children: [
-                      Text(t.planPracticeHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-                      _Count(
-                          key: const ValueKey('listens'),
-                          label: t.planListens,
-                          value: _listens,
-                          min: 1,
-                          max: 10,
-                          onChanged: (v) => setState(() => _listens = v)),
-                      _Count(
-                          key: const ValueKey('ayahRepeats'),
-                          label: t.planAyahRepeats,
-                          value: _ayahRepeats,
-                          min: 1,
-                          max: 10,
-                          onChanged: (v) => setState(() => _ayahRepeats = v)),
-                      _Count(
-                          key: const ValueKey('repeats'),
-                          label: t.planRepeats,
-                          value: _repeats,
-                          min: 1,
-                          max: 20,
-                          onChanged: (v) => setState(() => _repeats = v)),
-                    ],
+                    key: const ValueKey('way'),
+                    step: step('way'),
+                    icon: Icons.route_rounded,
+                    title: t.planWay,
+                    subtitle: '${wayName(t, _method)} · ${waySummary(t, _method)}',
+                    children: [_ways()],
                   ),
                   // the Mushaf its lessons are learned in (a ready plan's too)
                   if (maarifahOn) ...[
@@ -434,14 +411,14 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                             ],
                           // from a later page to an earlier: going back, as the juzs
                           Scope.pages => [
-                              _Count(
+                              PlanCount(
                                   key: const ValueKey('fromPage'),
                                   label: '${t.planFromPage} · ${_pageSurah(_fromPage)}',
                                   value: _fromPage,
                                   min: 1,
                                   max: _pageMap.pageCount,
                                   onChanged: (v) => _choose(() => _fromPage = v)),
-                              _Count(
+                              PlanCount(
                                   key: const ValueKey('toPage'),
                                   label: '${t.planToPage} · ${_pageSurah(_toPage)}',
                                   value: _toPage,
@@ -494,7 +471,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       const SizedBox(height: 6),
                       ...switch (_pace) {
                         _Pace.days => [
-                            _Count(
+                            PlanCount(
                                 label: t.planDaysLabel,
                                 value: _days,
                                 min: 1,
@@ -503,7 +480,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                           ],
                         // no more pages a day than the pages chosen; a lesson stays in its surah
                         _Pace.pages => [
-                            _Count(
+                            PlanCount(
                                 label: t.planPagesLabel,
                                 value: min(_pagesPerDay, _chosenPages),
                                 min: 1,
@@ -513,7 +490,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                           ],
                         // no more ayahs a day than the ayahs chosen
                         _Pace.ayahs => [
-                            _Count(
+                            PlanCount(
                                 label: t.planAyahsLabel,
                                 value: min(_perDay, _chosen),
                                 min: 1,
@@ -532,7 +509,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       title: t.planReady,
                       subtitle: t.planReadyHelp,
                       children: [
-                        ReadyPlans(mushaf: _mushaf, listens: _listens, repeats: _repeats, ayahRepeats: _ayahRepeats),
+                        ReadyPlans(mushaf: _mushaf, method: _method),
                       ],
                     ),
                   ],
@@ -553,6 +530,116 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
           ),
         ]),
       ),
+    );
+  }
+
+  /// The plan's first lesson as chosen now (a plan changed: the lesson it is at): its steps shown as an example.
+  Lesson? get _example {
+    final p = _plan;
+    if (p != null && !_free) return p.current ?? p.lessons.lastOrNull;
+    final parts = _parts;
+    if (parts.isEmpty) return null;
+    if (_pace == _Pace.pages) {
+      final first = pageLessons(parts, min(_pagesPerDay, _chosenPages), _pageOf).firstOrNull;
+      return first == null ? null : Lesson(0, first.sura, first.from, first.to);
+    }
+    final ayahs = parts.fold(0, (n, x) => n + x.ayahs);
+    return lessonsOf(parts, _pace == _Pace.days ? perDayFor(ayahs, _days) : min(_perDay, _chosen)).firstOrNull;
+  }
+
+  /// The ways to choose from: the ready ones, the reader's own (changed or deleted here), the plan's own when it is
+  /// none of them; a new one made (from the one chosen); the one chosen's steps on the plan's first lesson.
+  Widget _ways() {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final example = _example;
+    bool chosen(Method m) => m.id == _method.id && m.sameSteps(_method);
+    Future<void> make(Method from, {bool ready = false}) async {
+      final m = await editWay(context, initial: from, example: example, index: _index, ready: ready);
+      if (m != null && mounted) setState(() => _method = m);
+    }
+
+    Future<void> delete(Method m) async {
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(t.wayDeleteAsk(wayName(t, m))),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t.planDelete)),
+          ],
+        ),
+      );
+      if (yes == true) await s.plans.removeMethod(m.id);
+    }
+
+    return ListenableBuilder(
+      listenable: s.plans,
+      builder: (context, _) {
+        final mine = s.plans.methods, ready = s.plans.readyWays;
+        final listed = [...ready, ...mine];
+        final own = !listed.any(chosen); // the plan's way is none of those listed (changed, or deleted)
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (own) _WayTile(key: const ValueKey('way-plan'), title: t.wayThisPlan, text: waySummary(t, _method), on: true),
+          // the ready ways, each as the reader may have changed it (a pencil: changed)
+          for (final m in ready)
+            _WayTile(
+              key: ValueKey('way-${m.id}'),
+              title: wayName(t, m),
+              text: wayHelp(t, m),
+              on: chosen(m),
+              onTap: () => setState(() => _method = m),
+              actions: [
+                IconButton(
+                    key: ValueKey('way-edit-${m.id}'),
+                    tooltip: t.wayEditOwn,
+                    onPressed: () => make(m, ready: true),
+                    icon: Icon(Icons.edit_rounded, size: 20, color: c.soft)),
+              ],
+            ),
+          if (mine.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+              child: Text(t.wayMine, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.soft)),
+            ),
+          for (final m in mine)
+            _WayTile(
+              key: ValueKey('way-${m.id}'),
+              title: wayName(t, m),
+              text: waySummary(t, m),
+              on: chosen(m),
+              onTap: () => setState(() => _method = m),
+              actions: [
+                IconButton(
+                    tooltip: t.wayEditOwn, onPressed: () => make(m), icon: Icon(Icons.edit_rounded, size: 20, color: c.soft)),
+                IconButton(
+                    tooltip: t.planDelete,
+                    onPressed: () => delete(m),
+                    icon: Icon(Icons.delete_outline_rounded, size: 20, color: c.soft)),
+              ],
+            ),
+          const SizedBox(height: 6),
+          // a new way of their own: from the one chosen, its numbers changed
+          OutlinedButton.icon(
+            key: const ValueKey('way-new'),
+            onPressed: () => make(_method.copyWith(id: '', name: '')),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(t.wayNew),
+          ),
+          // the one chosen: its steps on the plan's first lesson
+          if (example != null) ...[
+            const SizedBox(height: 12),
+            Text(t.wayExample(lessonTitle(context, example)), style: TextStyle(fontSize: 12.5, color: c.soft)),
+            const SizedBox(height: 6),
+            WaySteps(
+                key: const ValueKey('way-steps'),
+                steps: stepsOf(_method, _index, lessonWords(_index, example)),
+                index: _index,
+                most: 6),
+          ],
+        ]);
+      },
     );
   }
 
@@ -591,6 +678,51 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             const SizedBox(height: 5),
             CountBadge(kind, on: on), // how its ayahs are counted (the plan's lessons so)
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A way to choose: its name and what it does in a line, a check and a green border when chosen; [actions] at its end
+/// (the reader's own: change, delete).
+class _WayTile extends StatelessWidget {
+  final String title, text;
+  final bool on;
+  final VoidCallback? onTap;
+  final List<Widget> actions;
+  const _WayTile({super.key, required this.title, required this.text, required this.on, this.onTap, this.actions = const []});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: on ? c.primarySoft : c.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.6 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
+            child: Row(children: [
+              Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  size: 22, color: on ? c.primary : c.faint),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title,
+                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text)),
+                  Text(text, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.45)),
+                ]),
+              ),
+              ...actions,
+            ]),
+          ),
         ),
       ),
     );
@@ -665,18 +797,18 @@ class PlanHeader extends StatelessWidget {
 
 /// A number to choose, with minus and plus, or typed (more than [max] is [max]; less than [min], or nothing, goes
 /// back to the number as it was once the field is left).
-class _Count extends StatefulWidget {
+class PlanCount extends StatefulWidget {
   final String label;
   final int value, min, max;
   final ValueChanged<int> onChanged;
-  const _Count(
+  const PlanCount(
       {super.key, required this.label, required this.value, required this.min, required this.max, required this.onChanged});
 
   @override
-  State<_Count> createState() => _CountState();
+  State<PlanCount> createState() => _PlanCountState();
 }
 
-class _CountState extends State<_Count> {
+class _PlanCountState extends State<PlanCount> {
   late final _text = TextEditingController(text: '${widget.value}');
   final _focus = FocusNode();
 
@@ -693,7 +825,7 @@ class _CountState extends State<_Count> {
   }
 
   @override
-  void didUpdateWidget(_Count old) {
+  void didUpdateWidget(PlanCount old) {
     super.didUpdateWidget(old);
     // changed by minus or plus (or kept under a new maximum)
     if (old.value != widget.value && int.tryParse(_text.text) != widget.value) _show(widget.value);

@@ -21,6 +21,7 @@ import 'package:talqin/app.dart';
 import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/device_place.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/methods.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/mushafs.dart';
@@ -55,6 +56,8 @@ import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart';
 import 'package:talqin/ui/screens/quran_screen.dart';
+import 'package:talqin/ui/screens/way_screen.dart' show WayScreen;
+import 'package:talqin/ui/widgets/lesson_text.dart' show LessonText, lessonWords;
 import 'package:talqin/ui/share_sheet.dart' show ShareAsk;
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
 import 'package:talqin/ui/widgets/mic_button.dart';
@@ -1263,20 +1266,58 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
       }
-      // the practice on top, folded: opened, a number typed (more than its most is its most); then the reader's own
-      await tester.tap(find.byKey(const ValueKey('practice')));
+      // the way of memorizing on top, folded: opened (the ready ways), linked parts chosen (its steps on the plan's
+      // first lesson under them)
+      await tester.tap(find.byKey(const ValueKey('way')));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      final listens = find.descendant(of: find.byKey(const ValueKey('listens')), matching: find.byType(TextField));
-      await tester.enterText(listens, '12');
+      await take('13b_new_plan_$tag');
+      await tester.tap(find.text(tOf(lang).wayLinked));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.widget<TextField>(listens).controller!.text, '10');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('13b0_new_plan_way_linked_$tag');
+      // a way of the reader's own made from it: its numbered parts, a number typed (more than its most is its most),
+      // the steps as they will be
+      await tester.ensureVisible(find.byKey(const ValueKey('way-new')));
+      await tester.tap(find.byKey(const ValueKey('way-new')));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
+      }
+      final listens = find.descendant(of: find.byKey(const ValueKey('listen')), matching: find.byType(TextField));
+      await tester.ensureVisible(listens);
+      await tester.enterText(listens, '99');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.widget<TextField>(listens).controller!.text, '$maxListens');
+      await tester.enterText(listens, '3');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump(const Duration(milliseconds: 300));
-      await take('13b_new_plan_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, 3000));
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('13b01_way_new_$tag');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('13b02_way_new_steps_$tag');
+      await tester.tap(find.byTooltip(tOf(lang).wayGuideTitle));
+      await tester.pump(const Duration(milliseconds: 600));
+      await take('13b03_way_guide_$tag');
+      Navigator.of(tester.element(find.text(tOf(lang).howPlansOk))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      Navigator.of(tester.element(find.byType(WayScreen))).pop(); // left unsaved
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // back to the top
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(tOf(lang).wayWhole));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('way'))); // folded again
+      await tester.pump(const Duration(milliseconds: 600));
       // what to learn: a juz (from its end, if chosen), or juzs from one to another, how many ayahs that is
-      await tester.drag(find.byType(ListView).last, const Offset(0, -250));
+      await tester.scrollUntilVisible(find.text(tOf(lang).planScopeJuz), 100,
+          scrollable: find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
+      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.text(tOf(lang).planScopeJuz)), alignment: 0.4));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text(tOf(lang).planScopeJuz));
       await tester.pump(const Duration(milliseconds: 300));
@@ -1348,6 +1389,37 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
       await tester.pump(const Duration(milliseconds: 500));
+      // a lesson in linked parts (a page): the step it is at, of all, the lesson's other words faded; its steps listed;
+      // an ayah held while repeating: its sheet (heard alone, its tafsir)
+      final parted = (await tester.runAsync(() => s.plans.add(
+          preset: 'own',
+          parts: const [Part(67, 1, 30)],
+          perDay: 12,
+          reciter: s.settings.reciter,
+          method: readyMethods.firstWhere((m) => m.id == 'linked'))))!;
+      router.go('/plans/${parted.id}/lesson');
+      await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(tOf(lang).stepListenPart(1)), findsOneWidget);
+      await take('13d5_lesson_part_listen_$tag');
+      final partSteps = stepsOf(parted.method, index, lessonWords(index, parted.current!));
+      await tester.runAsync(() => s.plans.goStep(parted, partSteps, 4)); // parts 1-2 together
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('13d6_lesson_parts_linked_$tag');
+      await tester.tap(find.textContaining(tOf(lang).stepOf(5, partSteps.length)));
+      await tester.pump(const Duration(milliseconds: 600));
+      await take('13d7_lesson_steps_$tag');
+      Navigator.of(tester.element(find.text(tOf(lang).stepsAll))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      tester.widget<LessonText>(find.byType(LessonText)).onHold!(index.firstWord(67, 2)!);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text(tOf(lang).listenAyah), findsOneWidget);
+      await take('13d8_lesson_hold_$tag');
+      Navigator.of(tester.element(find.text(tOf(lang).listenAyah))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.runAsync(() => s.plans.remove(parted.id));
       await tester.runAsync(() => s.plans.skipSteps(plan));
       router.go('/plans/${plan.id}/review/1'); // a review: from memory, a word peeked at (a star less)
       await tester.pump(const Duration(seconds: 1));

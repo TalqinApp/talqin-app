@@ -634,11 +634,16 @@ class LessonImages extends StatelessWidget {
   final int? marker; // the word the marker is on (null: none)
   final bool guess; // ...a guess, until the model hears it
   final void Function(int w)? onPeek, onWord;
+  final void Function(int w)? onHold; // a word shown held (its ayah's sheet)
   final VoidCallback? onTapPage;
   final bool two;
   final PageImageBuilder? image; // null: the downloaded page (the tests: their own)
   final PaperLook paper; // black ink, the text alone, a warmer paper (as on the Quran page)
   final double? fill; // the height one page alone fills, when shorter
+  // a word brought near the top once each time its second number changes (a lesson's step: its first word); none:
+  // the lesson's first words at first
+  final (int, Object)? focus;
+  final List<int>? only; // these of its pages alone (one turned to by a swipe: [LessonPages])
 
   const LessonImages(
       {super.key,
@@ -651,20 +656,46 @@ class LessonImages extends StatelessWidget {
       this.guess = false,
       this.onPeek,
       this.onWord,
+      this.onHold,
       this.onTapPage,
       this.two = false,
       this.image,
       this.paper = const PaperLook(),
-      this.fill});
+      this.fill,
+      this.focus,
+      this.only});
+
+  /// The pages the lesson's words are on, in order.
+  List<int> get pages => <int>{
+        for (var w = first; w <= last; w++)
+          if (boxes.has(w)) boxes.pages.wordPage[w],
+      }.toList()
+        ..sort();
+
+  /// The same, [these] of its pages alone (one or two side by side), filling [fill] when shorter.
+  LessonImages onPages(List<int> these, {double? fill}) => LessonImages(
+      index: index,
+      boxes: boxes,
+      first: first,
+      last: last,
+      look: look,
+      marker: marker,
+      guess: guess,
+      onPeek: onPeek,
+      onWord: onWord,
+      onHold: onHold,
+      onTapPage: onTapPage,
+      two: these.length > 1,
+      image: image,
+      paper: paper,
+      fill: fill,
+      focus: focus,
+      only: these);
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final pages = <int>{
-      for (var w = first; w <= last; w++)
-        if (boxes.has(w)) boxes.pages.wordPage[w],
-    }.toList()
-      ..sort();
+    final pages = only ?? this.pages;
     if (two && pages.length > 1) {
       return Directionality(
         textDirection: TextDirection.rtl, // the first page on the right, whatever the app's language
@@ -703,6 +734,92 @@ class LessonImages extends StatelessWidget {
   }
 }
 
+/// A lesson's pages one at a time, turned by a swipe (as a book's: the next one to the left), or by themselves to the
+/// page the marker is on (the reciter's word, or the reader's) and to a step's first word when it begins; not for a
+/// few seconds after the reader turned one by hand (they look elsewhere a moment). Two side by side with [two] (on its
+/// side). Each page as tall as the room there is (or scrolled down, when longer), [bottom] left free under it.
+class LessonPages extends StatefulWidget {
+  final LessonImages lesson;
+  final double bottom;
+  const LessonPages({super.key, required this.lesson, this.bottom = 0});
+
+  @override
+  State<LessonPages> createState() => _LessonPagesState();
+}
+
+class _LessonPagesState extends State<LessonPages> {
+  late final PageController _turn = PageController(initialPage: _start());
+  DateTime _byHand = DateTime(2000); // when the reader last turned a page themselves
+
+  /// Each swipe's pages: one, or two side by side.
+  List<List<int>> get _slots {
+    final pages = widget.lesson.pages, two = widget.lesson.two;
+    return [
+      for (var i = 0; i < pages.length; i += two ? 2 : 1) pages.sublist(i, two ? (i + 2).clamp(0, pages.length) : i + 1),
+    ];
+  }
+
+  /// The swipe word [w] is on (null: none of them).
+  int? _slotOf(int? w) {
+    final l = widget.lesson;
+    if (w == null || !l.boxes.has(w)) return null;
+    final page = l.boxes.pages.wordPage[w];
+    final i = _slots.indexWhere((slot) => slot.contains(page));
+    return i < 0 ? null : i;
+  }
+
+  int _start() => _slotOf(widget.lesson.marker) ?? _slotOf(widget.lesson.focus?.$1) ?? 0;
+
+  @override
+  void didUpdateWidget(LessonPages old) {
+    super.didUpdateWidget(old);
+    final l = widget.lesson, was = old.lesson;
+    int? to;
+    if (l.marker != null && l.marker != was.marker) {
+      if (DateTime.now().difference(_byHand) > const Duration(seconds: 4)) to = _slotOf(l.marker);
+    } else if (l.focus != null && l.focus?.$2 != was.focus?.$2) {
+      to = _slotOf(l.focus!.$1); // a step begun: its page, whatever the reader looked at
+    }
+    if (l.two != was.two || l.pages.length != was.pages.length) to ??= _slotOf(l.marker) ?? _slotOf(l.focus?.$1);
+    if (to == null) return;
+    final target = to;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_turn.hasClients || (_turn.page ?? -1).round() == target) return;
+      _turn.animateToPage(target, duration: const Duration(milliseconds: 350), curve: Curves.easeInOutCubic);
+    });
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slots = _slots;
+    return Directionality(
+      textDirection: TextDirection.rtl, // the next page to the left, as a Mushaf's, whatever the app's language
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n.depth == 0 && n is ScrollStartNotification && n.dragDetails != null) _byHand = DateTime.now();
+          return false;
+        },
+        child: PageView.builder(
+          controller: _turn,
+          itemCount: slots.length,
+          itemBuilder: (context, i) => LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: widget.bottom),
+              child: widget.lesson.onPages(slots[i], fill: slots[i].length == 1 ? box.maxHeight - widget.bottom : null),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _LessonStrip extends StatefulWidget {
   final LessonImages lesson;
   final int page;
@@ -719,6 +836,7 @@ class _LessonStripState extends State<_LessonStrip> {
   Future<File>? _file;
   final _strip = GlobalKey();
   int? _aimed; // the word last kept in view
+  Object? _focused; // the step last brought near the top (LessonImages.focus)
   double? _width; // ...at this width (wider, as the bars hide on its side: kept in view again)
 
   bool get _own => widget.lesson.image != null; // the tests' own image: nothing downloaded
@@ -832,14 +950,20 @@ class _LessonStripState extends State<_LessonStrip> {
         return null;
       }
 
-      // the marker kept in view (else, at first, the lesson's first words on this page), once each time it moves
-      final aim = l.marker != null && mine.contains(l.marker) ? l.marker : (_aimed == null && mine.first == l.first ? l.first : null);
-      if (aim != null && aim != _aimed) {
+      // the marker kept in view, once each time it moves; else a step begun on this page: its first word near the
+      // top; else (no steps: a challenge) at first, the lesson's first words on this page
+      final f = l.focus;
+      final step = f != null && f.$2 != _focused && mine.contains(f.$1) ? f : null;
+      final aim = l.marker != null && mine.contains(l.marker)
+          ? l.marker
+          : (step?.$1 ?? (f == null && _aimed == null && mine.first == l.first ? l.first : null));
+      if (aim != null && (aim != _aimed || step != null)) {
         SchedulerBinding.instance.addPostFrameCallback((_) {
           final ro = _strip.currentContext?.findRenderObject();
           if (!mounted || ro is! RenderBox || !ro.hasSize) return;
           _aimed = aim;
-          keepInView(context, ro, onScreen(aim), 0);
+          if (step != null) _focused = step.$2;
+          keepInView(context, ro, onScreen(aim), 0, near: step != null && aim == step.$1 && aim != l.first);
         });
       }
       final strip = GestureDetector(
@@ -852,7 +976,9 @@ class _LessonStripState extends State<_LessonStrip> {
         },
         onLongPressStart: (d) {
           final w = wordAt(d.localPosition);
-          if (w != null && l.look(w) == WordLook.hidden) l.onPeek?.call(w);
+          if (w == null) return;
+          if (l.look(w) == WordLook.hidden) return l.onPeek?.call(w);
+          if (l.look(w) != WordLook.blank) l.onHold?.call(w);
         },
         child: SizedBox(
           height: crop.height * scale,
@@ -946,6 +1072,8 @@ class _LessonMarks extends CustomPainter {
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 1.4
                 ..blendMode = BlendMode.multiply);
+        case WordLook.faded: // outside the step at hand: as the page's other words, a little less
+          canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), Paint()..color = paper.withValues(alpha: 0.5));
         case WordLook.plain || WordLook.heard || WordLook.peeked: // peeked: as printed, no border
           break;
       }

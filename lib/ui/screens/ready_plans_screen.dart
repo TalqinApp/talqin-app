@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/methods.dart';
 import '../../data/plans.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
@@ -29,12 +30,12 @@ String presetAbout(AppLocalizations t, String id) => switch (id) {
       _ => t.presetBaqaraAbout,
     };
 
-/// The ready plans, one row each; a tap starts one (in [mushaf], [listens] and [repeats] a lesson) or, started
-/// already, goes to the reader's plans.
+/// The ready plans, one row each; a tap starts one (in [mushaf], memorized by [method]) or, started already, goes to the
+/// reader's plans.
 class ReadyPlans extends StatelessWidget {
   final String mushaf;
-  final int listens, repeats, ayahRepeats;
-  const ReadyPlans({super.key, required this.mushaf, this.listens = 3, this.repeats = 10, this.ayahRepeats = 1});
+  final Method? method; // the way chosen on the page (none: the whole lesson, as usual)
+  const ReadyPlans({super.key, required this.mushaf, this.method});
 
   Future<void> _start(BuildContext context, String id, List<Part> parts, int perDay, int? days) async {
     final s = context.talqin;
@@ -44,10 +45,8 @@ class ReadyPlans extends StatelessWidget {
       perDay: perDay,
       days: days,
       reciter: s.settings.reciter,
-      listens: listens,
-      repeats: repeats,
+      method: method,
       mushaf: mushaf,
-      ayahRepeats: ayahRepeats,
     );
     if (p != null && context.mounted) context.go('/plans');
   }
