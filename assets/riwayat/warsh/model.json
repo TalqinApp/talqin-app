@@ -1,11 +1,11 @@
 {
   "name": "talqin_stream_v1_1",
-  "version": "d3227fa66ac081b4",
-  "size": 26484369,
-  "model": "storage:model/v1.1/model.int8.onnx",
-  "tokens": "storage:model/v1.1/tokens.txt",
+  "version": "2dd2cb363c376e3b",
+  "size": 26058094,
+  "model": "storage:model/v1.1-opt/model.int8.onnx",
+  "tokens": "storage:model/v1.1-opt/tokens.txt",
   "sha256": {
-    "model.int8.onnx": "98e32d735661baee2486fd90e36726e07e2a9e5a854c5c096feab7d5632db499",
+    "model.int8.onnx": "9b4b87702c76efaeecd63415a567a95048bc276c4c413785370c36639f4d6f4c",
     "tokens.txt": "b8944ba102447d7feba5400ba59983ecddb329b239106e5900535be940050808"
   }
 }

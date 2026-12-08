@@ -531,9 +531,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusLoadingModel => 'جارٍ التجهيز…';
 
   @override
-  String get loadingModelHint => 'تجهيز التتبّع، ثوانٍ ويبدأ الاستماع.';
-
-  @override
   String get homeTitle => 'الرئيسية';
 
   @override

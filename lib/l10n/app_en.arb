@@ -149,7 +149,6 @@
   "errorEarFailed": "Following could not get ready. Check your internet connection, then try again.",
   "errorEarSlow": "Your device needs an internet connection for recitation tracking. Check your connection and try again.",
   "statusLoadingModel": "Getting ready…",
-  "loadingModelHint": "Setting up recitation following. Listening will start in a moment.",
   "homeTitle": "Home",
   "optionMistakes": "Mistakes",
   "optionHide": "Hide",

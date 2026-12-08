@@ -91,7 +91,10 @@ class Recitation extends ChangeNotifier {
   int? found; // the word where the place was recognised
   int? startedAt; // the word the recitation started from (null: found from the recitation)
   RecitationError? error;
-  bool loadingModel = false; // starting: waiting while the phone's model loads into memory
+  bool loadingModel = false; // started: waiting for the phone's model (downloading, or loading into memory)
+  // ...how much of it is downloaded (0 to 1), for the button's ring; null: loading, or no size known (it just turns)
+  final ValueNotifier<double?> modelProgress = ValueNotifier(null);
+  Completer<bool>? _waiting; // ...its end: true once the model is ready (or will not be), false if stopped meanwhile
   // The marker and the place (talqin_tracker's Marker): changes many times a second while reciting, so the screens
   // listen to it apart. Where it goes comes from talqin_tracker's Steady, as on the web page.
   final ValueNotifier<Marker> marker = ValueNotifier(const Marker(null, null));
@@ -161,6 +164,16 @@ class Recitation extends ChangeNotifier {
   }
 
   bool get busy => status != Status.idle;
+
+  /// The tests: how many times a recitation reached for the server.
+  @visibleForTesting
+  int debugConnects = 0;
+
+  /// Waiting for the phone's model before listening (the microphone not on yet): stop() ends the wait.
+  bool get waiting => _waiting != null;
+
+  /// Listening, or about to (waiting for the phone's model): what stop() ends.
+  bool get started => status == Status.mic || waiting;
 
   /// This recitation's id (when its microphone opened), for what is reported of its words.
   String? get id => _began?.millisecondsSinceEpoch.toString();
@@ -378,6 +391,7 @@ class Recitation extends ChangeNotifier {
 
   Future<Link> _connect() async {
     if (_ws != null && _ws!.open) return _ws!;
+    debugConnects++;
     final Link sock;
     try {
       sock = await Link.connect(library.api.socket('/v1/riwayat/${library.riwayah}/recite'))
@@ -589,7 +603,13 @@ class Recitation extends ChangeNotifier {
       bool fatihaInView = false}) async {
     _watch.window = quietS;
     if (busy) return;
-    _chime(); // at the tap, before the microphone opens (its first moment muted)
+    final check = m == Mode.memorize;
+    if (!ear.ready) ear.retry(); // the model's download failed before (no internet): it is tried again now
+    // the phone's model on its way (downloading the first time, or loading into memory as the app opens): the reader
+    // waits for it (the button turns), then the phone follows from the start: not the server meanwhile. Reciting from
+    // memory needs the server anyway: it follows that recitation too.
+    final wait = !check && ear.coming;
+    if (!wait) _chime(); // at the tap, before the microphone opens (its first moment muted)
     debugStartedAt = word;
     error = null;
     mode = m;
@@ -599,7 +619,6 @@ class Recitation extends ChangeNotifier {
     where = at ?? (m == Mode.find ? RecitedAt.find : RecitedAt.quran);
     _within = within;
     this.near = word == null ? near : null;
-    final check = m == Mode.memorize;
     // what the last recitation heard goes now, before anyone is told this one starts: a screen reading it while this
     // one connects would take it as this one's (a lesson's last pass, seen as recited from memory)
     verdicts = {};
@@ -613,28 +632,16 @@ class Recitation extends ChangeNotifier {
     elsewhere = null;
     _elsewhereSaid = {};
     status = Status.connecting;
+    loadingModel = wait;
     _dropEarSoon();
     notifyListeners();
-    // the model is on the phone and loads now (a few seconds): following starts at once with the server, and the
-    // phone takes over once its model is ready (or from the start, if it is ready before the server answers); with
-    // no server, the reader waits for the model (the screen says so). Reciting from memory needs the server anyway:
-    // it follows that recitation too.
-    if (ear.status.kind == EarKind.starting && !check) {
-      final connecting = _connect().then((_) => 'server', onError: (Object _) => 'down');
-      final first = await Future.any([ear.loaded().then((_) => 'model'), connecting]);
-      if (first == 'model') {
-        connecting.then((r) {
-          if (r == 'server' && !_toServer) _ws?.close(); // not needed after all
-        });
-      } else if (first == 'down' && ear.status.kind == EarKind.starting) {
-        loadingModel = true;
-        notifyListeners();
-        await ear.loaded();
-        loadingModel = false;
-      }
+    if (wait) {
+      // stopped meanwhile (even as the model got ready): nothing begun
+      if (!await _waitEar() || status != Status.connecting) return;
+      _chime(); // now, as the microphone opens
     }
+    // ready: the phone follows; else (too slow here, or it failed) the server does
     final local = ear.ready;
-    if (!local) ear.retry(); // the model's download failed before (no internet): try again
     try {
       // following or finding on the phone needs no server at all; reciting from memory sends it the audio to judge
       final sock = local && !check ? null : await _connect();
@@ -703,6 +710,31 @@ class Recitation extends ChangeNotifier {
       _abort();
     }
     notifyListeners();
+  }
+
+  /// Waits while the phone's model is on its way: true once it is ready (or will not be: too slow here, or it failed),
+  /// false if the reader stopped meanwhile.
+  Future<bool> _waitEar() async {
+    final w = _waiting = Completer<bool>();
+    void onEar() {
+      final e = ear.status;
+      modelProgress.value = e.kind == EarKind.loading && e.total > 0 && e.loaded > 0 ? e.loaded / e.total : null;
+      if (!ear.coming && !w.isCompleted) w.complete(true);
+    }
+
+    ear.addListener(onEar);
+    onEar();
+    try {
+      return await w.future;
+    } finally {
+      ear.removeListener(onEar);
+      if (_waiting == w) _waiting = null;
+      if (_waiting == null) {
+        // (not a new recitation's wait, begun just after a stop)
+        loadingModel = false;
+        modelProgress.value = null;
+      }
+    }
   }
 
   /// A block from the microphone, as it is taken: silence in its place while the reader looks at a word (their own
@@ -819,6 +851,17 @@ class Recitation extends ChangeNotifier {
   }
 
   Future<void> stop() async {
+    final w = _waiting;
+    if (w != null) {
+      // still waiting for the phone's model: nothing begun, nothing to end (no sound, nothing kept)
+      _waiting = null;
+      if (!w.isCompleted) w.complete(false); // (else ready this very moment: start sees it stopped)
+      status = Status.idle;
+      loadingModel = false;
+      modelProgress.value = null;
+      notifyListeners();
+      return;
+    }
     if (status != Status.mic) return;
     _dropEarSoon();
     _stopMic();

@@ -237,7 +237,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // a phone cannot listen in the background: the recitation ends when the app leaves the screen
-    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && r.status == Status.mic) r.stop();
+    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && r.started) r.stop();
     if (state == AppLifecycleState.paused && _ready) _savePlace();
   }
 
@@ -798,7 +798,13 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         onPopInvokedWithResult: (didPop, _) async {
           if (didPop) return;
           if (_full) return _leaveFull(); // back: the bars shown again first
-          if (await _confirmStop() && context.mounted && context.canPop()) context.pop();
+          // still waiting for the phone's model: nothing recited yet to ask about
+          if (r.waiting) {
+            await r.stop();
+          } else if (!await _confirmStop()) {
+            return;
+          }
+          if (context.mounted && context.canPop()) context.pop();
         },
         child: Backdrop(
           child: Scaffold(
@@ -1175,14 +1181,6 @@ class _Banners extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final notes = <Widget>[];
-    if (r.loadingModel && !closed.contains('loading')) {
-      notes.add(Note(
-          key: const ValueKey('loading'),
-          kind: NoteKind.info,
-          icon: Icons.hourglass_top_rounded,
-          onClose: () => onClose('loading'),
-          child: Text(t.loadingModelHint)));
-    }
     final e = r.error;
     if (e != null) {
       notes.add(Note(
@@ -1432,6 +1430,7 @@ class _Dock extends StatelessWidget {
               halo: 1.36,
               tooltip: r.status == Status.mic ? t.stop : t.startReciting,
               onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+              progress: r.modelProgress,
             ),
           ),
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),

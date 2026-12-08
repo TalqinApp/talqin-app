@@ -139,7 +139,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final other = (same.sura, same.from, same.to) != (l.sura, l.from, l.to) || now.mushaf != was?.mushaf;
     _lesson = same;
     if (other) {
-      if (_mine && _r.status == Status.mic) _r.stop();
+      if (_mine && _r.started) _r.stop();
       _words = lessonWords(_index, same);
       _fresh();
       _loadMushaf();
@@ -204,7 +204,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     WidgetsBinding.instance.removeObserver(this);
     _r.marker.removeListener(_onMarker);
     _r.removeListener(_onRecitation);
-    if (_mine && _r.status == Status.mic) _r.stop();
+    if (_mine && _r.started) _r.stop();
     _player.removeListener(_onPlayer);
     _player.word.removeListener(_redraw);
     s.settings.removeListener(_redraw);
@@ -248,6 +248,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       if (_mine && _r.status == Status.mic) {
         _paused = true; // a phone cannot listen in the background: on from here when the reader is back
         _r.stop();
+      } else if (_mine && _r.waiting) {
+        _r.stop(); // nothing heard yet: as it was
       }
       _player.pause();
     }
@@ -471,7 +473,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   Future<void> _listen() async {
     final p = _plan!, l = _lesson!;
     if (_player.playing) return _player.paused ? _player.resume() : _player.pause();
-    if (_r.status == Status.mic) await _r.stop();
+    if (_r.started) await _r.stop();
     final index = _index;
     await _player.play(
       index: index,
@@ -503,7 +505,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// To the lesson's next step (this one skipped), or [back] to the one before (to do it again).
   Future<void> _go({bool back = false}) async {
     await _player.stop();
-    if (_r.status == Status.mic) await _r.stop();
+    if (_r.started) await _r.stop();
     await (back ? s.plans.previousStep(_plan!) : s.plans.nextStep(_plan!));
     _paused = false;
     _fresh(); // nothing heard yet in that step
@@ -513,7 +515,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   Future<void> _finish() async {
     if (_done) return;
     _done = true;
-    if (_r.status == Status.mic) _r.stop();
+    if (_r.started) _r.stop();
     if (s.settings.haptics) buzz(Buzz.heavy);
     final t = AppLocalizations.of(context);
     final title = lessonTitle(context, _lesson!);

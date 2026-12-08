@@ -117,6 +117,7 @@ class FollowDemoState extends State<FollowDemo> {
               size: 72,
               tooltip: r.busy ? t.stop : t.startReciting,
               onPressed: state == MicState.idle || state == MicState.listening ? _toggle : null,
+              progress: r.modelProgress,
             ),
           ),
           ConstrainedBox(

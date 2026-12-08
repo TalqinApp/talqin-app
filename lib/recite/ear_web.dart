@@ -39,8 +39,16 @@ class Ear extends ChangeNotifier {
   ModelSource? get source => _source;
   bool get ready => status.kind == EarKind.ready;
 
+  /// The model is on its way (downloading the first time, or loading as the page opens): a recitation started now
+  /// waits for it. Not when it failed in this browser before (it would likely fail again: the server follows meanwhile).
+  bool get coming => (status.kind == EarKind.loading || status.kind == EarKind.starting) && !_broke;
+  bool _broke = false; // the model failed to start, or to hear, since the page opened
+
   @visibleForTesting
-  void debugSet(EarStatus s) => _set(s);
+  void debugSet(EarStatus s, {bool broke = false}) {
+    _broke = broke; // [broke]: as if it failed on this phone before
+    _set(s);
+  }
 
   void _set(EarStatus s) {
     if (s.kind == EarKind.ready && earWaitS > 0 && !_waited) {
@@ -53,6 +61,9 @@ class Ear extends ChangeNotifier {
   }
 
   bool _waited = false;
+
+  /// As the page opens: nothing yet in the browser (the worker starts with the texts, in prepare).
+  Future<void> warm(String riwayah) async {}
 
   /// Gets the model ready in the worker, for the library's riwayah (again when its model changes).
   Future<void> prepare(Library lib, Settings settings) async {
@@ -68,8 +79,8 @@ class Ear extends ChangeNotifier {
     if (_version == stream.version && status.kind != EarKind.error) return; // ready, or on its way
     final version = _version = stream.version;
     _source = stream;
+    _set(EarStatus(EarKind.loading, total: stream.size)); // at once: a recitation started now waits for it
     await close(keepVersion: true);
-    _set(EarStatus(EarKind.loading, total: stream.size));
     try {
       // absolute addresses: the worker resolves its own relative ones against its script, not the page
       final base = Uri.parse(web.document.baseURI);
@@ -113,6 +124,7 @@ class Ear extends ChangeNotifier {
         final measured = (m['speed'] as num).toDouble();
         final speed = measured > 0 ? measured : _settings!.speedOf(version);
         _settings!.setSpeed(version, speed);
+        _broke = false;
         debugPrint('ear: the streaming model runs ${speed.toStringAsFixed(1)}x faster than real time in this browser');
         _set(EarStatus(speed >= minEarSpeed ? EarKind.ready : EarKind.slow, speed: speed));
       case 'error':
@@ -134,28 +146,14 @@ class Ear extends ChangeNotifier {
   void _failed(String version, String why) {
     if (_version != version) return;
     debugPrint('ear: following in the browser is off ($why)');
+    // in the browser and it did not start, or stopped hearing (not the download)
+    if (status.kind != EarKind.loading) _broke = true;
     final s = _session;
     _session = null;
     _worker?.terminate();
     _worker = null;
     _set(EarStatus(EarKind.error, why: why));
     s?.onLag(); // during a recitation: the server takes over
-  }
-
-  /// Waits while the model only loads (it is in the browser already), at most [limit].
-  Future<void> loaded({Duration limit = const Duration(seconds: 20)}) async {
-    if (status.kind != EarKind.starting) return;
-    final done = Completer<void>();
-    void check() {
-      if (status.kind != EarKind.starting && !done.isCompleted) done.complete();
-    }
-
-    addListener(check);
-    try {
-      await done.future.timeout(limit, onTimeout: () {});
-    } finally {
-      removeListener(check);
-    }
   }
 
   /// Tries again after a failure (no internet the first time, for example).

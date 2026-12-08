@@ -1,5 +1,6 @@
 // The big round button that starts and stops a recitation: green to start, red while it listens (a tap stops it, or
-// pauses a lesson), a spinner while it connects or finishes. Nothing on it moves while reciting: the screen is drawn
+// pauses a lesson), a spinner while it connects or finishes, or waits for the phone's model (a ring filling as it
+// downloads the first time). Nothing on it moves while reciting: the screen is drawn
 // again only when something changes, so a slow phone keeps its time for the model and the marker. Only while the place
 // is looked for (a moment): the voice rings around it, and the searching dots beside it, each drawn apart.
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -16,6 +17,8 @@ class MicButton extends StatelessWidget {
   final String tooltip;
   final bool pause; // listening, a tap pauses (a lesson: it goes on later from there), not stops
   final double halo; // the room it takes, as a share of its size (the dock is laid out around it)
+  // connecting: how much of the phone's model is downloaded (0 to 1; null: the spinner turns), drawn apart
+  final ValueListenable<double?>? progress;
 
   const MicButton(
       {super.key,
@@ -24,7 +27,8 @@ class MicButton extends StatelessWidget {
       required this.tooltip,
       this.size = 76,
       this.pause = false,
-      this.halo = 1.65});
+      this.halo = 1.65,
+      this.progress});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +60,12 @@ class MicButton extends StatelessWidget {
                     ? Center(
                         child: SizedBox.square(
                             dimension: size * 0.36,
-                            child: const CircularProgressIndicator(strokeWidth: 3, color: Colors.white)))
+                            child: state == MicState.connecting && progress != null
+                                ? ValueListenableBuilder<double?>(
+                                    valueListenable: progress!,
+                                    builder: (context, v, _) => CircularProgressIndicator(
+                                        value: v, strokeWidth: 3, color: Colors.white, backgroundColor: Colors.white24))
+                                : const CircularProgressIndicator(strokeWidth: 3, color: Colors.white)))
                     : Icon(listening ? (pause ? Icons.pause_rounded : Icons.stop_rounded) : Icons.mic_rounded,
                         color: Colors.white, size: size * 0.46),
               ),

@@ -530,10 +530,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusLoadingModel => 'Getting ready…';
 
   @override
-  String get loadingModelHint =>
-      'Setting up recitation following. Listening will start in a moment.';
-
-  @override
   String get homeTitle => 'Home';
 
   @override

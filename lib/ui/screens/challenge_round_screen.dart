@@ -82,7 +82,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     s.subscription.removeListener(_onPlan);
     s.account.removeListener(_onPlan);
     s.mushafs.removeListener(_redraw);
-    if (_mine && _r.status == Status.mic) _r.stop();
+    if (_mine && _r.started) _r.stop();
     _next?.cancel();
     if (_full) leaveFullscreen();
     super.dispose();
@@ -119,13 +119,13 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
 
   /// The plan changed: no longer open, the microphone stops (the page shows the lock).
   void _onPlan() {
-    if (!challengesOpen(s) && _mine && _r.status == Status.mic) _r.stop();
+    if (!challengesOpen(s) && _mine && _r.started) _r.stop();
     _redraw();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && _mine && _r.status == Status.mic) {
+    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && _mine && _r.started) {
       _r.stop(); // a phone cannot listen in the background: a tap goes on when the reader is back
     }
   }
@@ -146,7 +146,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     final q = _q;
     // the microphone came on after the question was answered (it was still connecting), or the plan no longer opens
     // the challenges: it stops
-    if (_mine && _r.status == Status.mic && (_answered || !challengesOpen(s))) _r.stop();
+    if (_mine && _r.started && (_answered || !challengesOpen(s))) _r.stop();
     if (q == null || !_mine || _answered) return _redraw();
     final index = s.mushafs.reading!;
     final e = _r.elsewhere;
@@ -206,7 +206,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   void _showAnswer() {
     final q = _q;
     if (q == null || _answered) return;
-    if (_r.status == Status.mic) _r.stop();
+    if (_r.started) _r.stop();
     _answers.add(Answered.shown);
     _weak.add(q.target.$1);
     setState(() => _shown = true);
@@ -216,7 +216,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   Future<void> _advance() async {
     _next?.cancel();
     if (!mounted) return;
-    if (_r.status == Status.mic) await _r.stop();
+    if (_r.started) await _r.stop();
     final qs = _qs!;
     if (_i + 1 >= qs.length) return _finish();
     setState(() {
@@ -559,6 +559,7 @@ class _RoundDock extends StatelessWidget {
       halo: 1.12,
       tooltip: listening ? t.stop : t.startReciting,
       onPressed: mine && r.status != Status.idle && r.status != Status.mic ? null : onMic,
+      progress: r.modelProgress,
     );
     // compact: each on one line beside the microphone
     final small = TextButton.styleFrom(

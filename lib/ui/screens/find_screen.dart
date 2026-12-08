@@ -168,7 +168,7 @@ class _FindScreenState extends State<FindScreen> {
   /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there, its ayah
   /// boxed and in view (mistakes checked as the reader left it, if the plan has it).
   Future<void> _open(int w) async {
-    if (r.status == Status.mic) await r.stop();
+    if (r.started) await r.stop();
     for (var i = 0; i < 20 && r.busy; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
@@ -189,7 +189,6 @@ class _FindScreenState extends State<FindScreen> {
       Status.finishing => MicState.finishing,
     };
     final e = r.error;
-    final loading = r.loadingModel;
     // after a pause, the places kept then (until the reader speaks again); while they speak, as heard so far
     final (places, unsure) = !_cleared ? (const <(int, int)>[], false) : _kept != null && !_spoke ? _kept! : _places();
     // stopped with nothing clear: the reader is told so
@@ -203,11 +202,6 @@ class _FindScreenState extends State<FindScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(title: Text(t.modeFindTitle), actions: const [HomeButton()]),
           body: Column(children: [
-            if (loading)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Note(kind: NoteKind.info, icon: Icons.hourglass_top_rounded, child: Text(t.loadingModelHint)),
-              ),
             if (e != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),

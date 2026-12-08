@@ -243,12 +243,20 @@ class Services {
   }
 
   static Future<Services> create() async {
-    final (settings, account) = await (Settings.load(), Account.create()).wait;
+    final ear = Ear();
+    // the phone's model starts loading as soon as the settings say which riwayah (a few seconds, the slow part), while
+    // the rest of the app starts
+    final (settings, account) = await (
+      Settings.load().then((s) {
+        unawaited(ear.warm(s.riwayah));
+        return s;
+      }),
+      Account.create()
+    ).wait;
     // every signed-in request names this device and its kind (one phone and one browser at a time for each account)
     ThisDevice.id = settings.deviceId;
     ThisDevice.platform = kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
     final library = Library(Api(defaultApi), settings.riwayah);
-    final ear = Ear();
     return Services(settings, library, ear, Recitation(settings, library, ear),
         account: account, reminders: kIsWeb ? null : Reminders()); // a browser cannot remind at a set time
   }

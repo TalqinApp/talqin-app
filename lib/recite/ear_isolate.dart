@@ -1,7 +1,8 @@
 // The phone's own ear, in a background isolate so the screen never stutters: sherpa-onnx's native recognizer runs the
 // streaming model on the microphone's audio, and talqin_tracker (the same search and rules as the server) turns
 // what it hears into the server's messages (the marker, the place found, the phrases). The Dart twin of talqin-web's
-// src/device/worker.ts.
+// src/device/worker.ts. It starts in two steps: the model first (the slow part: as the app opens), then the Quran's
+// sounds and words (once the app has read them).
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:isolate';
@@ -16,31 +17,28 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 
 const _sr = 16000;
 
-/// What the ear needs to start.
+/// What the ear needs to load the model.
 class EarSetup {
   final String model; // model.int8.onnx on the phone
   final String tokens;
-  final String sounds; // /v1/riwayat/{id}/sounds
-  final Uint8List sura; // of every word
-  final Uint16List ayah;
-  final bool speedTest; // measure how fast this phone hears (once per model version)
   final int threads;
   final SendPort reply;
 
-  const EarSetup(
-      {required this.model,
-      required this.tokens,
-      required this.sounds,
-      required this.sura,
-      required this.ayah,
-      required this.speedTest,
-      required this.threads,
-      required this.reply});
+  const EarSetup({required this.model, required this.tokens, required this.threads, required this.reply});
 }
 
 // The app to the ear.
 sealed class ToEar {
   const ToEar();
+}
+
+/// The model loaded (EarLoaded): the Quran to follow in, then EarReady.
+class EarTexts extends ToEar {
+  final String sounds; // /v1/riwayat/{id}/sounds
+  final Uint8List sura; // of every word
+  final Uint16List ayah;
+  final bool speedTest; // measure how fast this phone hears (once per model version)
+  const EarTexts({required this.sounds, required this.sura, required this.ayah, required this.speedTest});
 }
 
 class EarStart extends ToEar {
@@ -75,10 +73,15 @@ sealed class FromEar {
   const FromEar();
 }
 
+/// The model is loaded: the ear's port, for the texts (EarTexts) and then the recitations.
+class EarLoaded extends FromEar {
+  final SendPort port;
+  const EarLoaded(this.port);
+}
+
 class EarReady extends FromEar {
   final double speed; // times faster than real time (0: not measured)
-  final SendPort port;
-  const EarReady(this.speed, this.port);
+  const EarReady(this.speed);
 }
 
 class EarFailed extends FromEar {
@@ -179,26 +182,31 @@ double speedTest(Hearing h) {
   return 4 / (took < 1e-3 ? 1e-3 : took);
 }
 
-/// The isolate: loads the model, then follows one recitation at a time.
+/// The isolate: loads the model, then takes the Quran's sounds and words, then follows one recitation at a time.
 void earMain(EarSetup setup) {
   final inbox = ReceivePort();
-  final Hearing hearing;
-  final Tracker tracker;
+  final SherpaRecognizer recognizer;
   try {
     sherpa.initBindings();
-    final sounds = Sounds(jsonDecode(setup.sounds) as Map<String, dynamic>);
-    hearing = Hearing(SherpaRecognizer(setup.model, setup.tokens, setup.threads), sounds); // ~8 s on a slow phone
-    tracker = Tracker(sounds, Locator(sounds), setup.sura, setup.ayah);
-    setup.reply.send(EarReady(setup.speedTest ? speedTest(hearing) : 0, inbox.sendPort));
+    recognizer = SherpaRecognizer(setup.model, setup.tokens, setup.threads); // ~4 s on a slow phone
   } on Object catch (e) {
     setup.reply.send(EarFailed('$e'));
     inbox.close();
     return;
   }
-  var session = -1;
+  setup.reply.send(EarLoaded(inbox.sendPort));
+  late final Hearing hearing;
+  late final Tracker tracker;
+  var session = -1, texts = false;
   inbox.listen((msg) {
     try {
       switch (msg) {
+        case EarTexts(sounds: final json, :final sura, :final ayah, speedTest: final measure):
+          final sounds = Sounds(jsonDecode(json) as Map<String, dynamic>);
+          hearing = Hearing(recognizer, sounds);
+          tracker = Tracker(sounds, Locator(sounds), sura, ayah);
+          texts = true;
+          setup.reply.send(EarReady(measure ? speedTest(hearing) : 0));
         case EarStart(session: final n, :final word, :final opts, :final within, :final near):
           session = n;
           hearing.begin();
@@ -214,7 +222,7 @@ void earMain(EarSetup setup) {
           setup.reply.send(EarOut(session, [...outs, ...tracker.stop()], hearing.fedS));
           setup.reply.send(EarDone(session));
         case EarClose():
-          hearing.free();
+          texts ? hearing.free() : recognizer.free();
           inbox.close();
       }
     } on Object catch (e) {

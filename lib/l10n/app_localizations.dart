@@ -992,12 +992,6 @@ abstract class AppLocalizations {
   /// **'جارٍ التجهيز…'**
   String get statusLoadingModel;
 
-  /// No description provided for @loadingModelHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'تجهيز التتبّع، ثوانٍ ويبدأ الاستماع.'**
-  String get loadingModelHint;
-
   /// No description provided for @homeTitle.
   ///
   /// In ar, this message translates to:

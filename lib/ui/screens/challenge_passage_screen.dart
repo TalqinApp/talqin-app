@@ -83,7 +83,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     s.subscription.removeListener(_onPlan);
     s.account.removeListener(_onPlan);
     s.mushafs.removeListener(_layout);
-    if (_mine && _r.status == Status.mic) _r.stop();
+    if (_mine && _r.started) _r.stop();
     _timer?.cancel();
     _pages.dispose();
     if (_full) leaveFullscreen();
@@ -108,14 +108,15 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
 
   /// The plan changed: no longer open, the microphone stops (the page shows the lock).
   void _onPlan() {
-    if (!challengesOpen(s) && _mine && _r.status == Status.mic) _r.stop();
+    if (!challengesOpen(s) && _mine && _r.started) _r.stop();
     _redraw();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && _mine && _r.status == Status.mic) {
-      _paused = true; // a phone cannot listen in the background: on from here when the reader is back
+    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) && _mine && _r.started) {
+      // a phone cannot listen in the background: on from here when the reader is back (nothing heard yet: as it was)
+      if (_r.status == Status.mic) _paused = true;
       _r.stop();
     }
   }
@@ -222,7 +223,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final p = _p;
     // the microphone came on after the passage was done (it was still connecting), or the plan no longer opens the
     // challenges: it stops
-    if (_mine && _r.status == Status.mic && (_done || !challengesOpen(s))) _r.stop();
+    if (_mine && _r.started && (_done || !challengesOpen(s))) _r.stop();
     if (p == null || !_mine || _done) return _redraw();
     // stopped by itself (no recitation heard for a while): a pause, on from where the reader stopped
     if (_r.error is QuietStop && _r.status != Status.mic) _paused = true;
@@ -304,7 +305,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final p = _p;
     if (p == null || _done) return;
     _done = true;
-    if (_r.status == Status.mic) await _r.stop();
+    if (_r.started) await _r.stop();
     if (!mounted) return;
     if (s.settings.haptics) buzz(Buzz.heavy);
     final t = AppLocalizations.of(context);
@@ -655,6 +656,7 @@ class _Dock extends StatelessWidget {
       pause: true,
       tooltip: listening ? t.chPause : t.startReciting,
       onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
+      progress: r.modelProgress,
     );
     if (side) {
       return Padding(

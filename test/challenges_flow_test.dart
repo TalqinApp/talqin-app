@@ -787,10 +787,10 @@ void main() {
       await settle(tester, 8);
       expect(s.mushafs.reading!.fatihaBasmala, isTrue);
       expect(tester.takeException(), isNull);
-      // the basmala now an ayah to recite (shown before, never said): on from it first (the tracker starts at the ayah
-      // after it, a basmala said first being taken for it)
+      // the basmala now an ayah to recite (shown before, never said): on from it first, the tracker starting on it (it
+      // is followed as it is said)
       await micOn(tester);
-      expect(s.recitation.debugStartedAt, w(1, 1));
+      expect(s.recitation.debugStartedAt, 0);
       await hear(tester, 0, ayahEnd(index, 0));
       await hear(tester, w(1, 1), w(1, 1) + 1); // the ayah after it again: nothing more to take
       // then on from where it was, to the end: done

@@ -4,14 +4,16 @@
   quran.etag, sounds.etag              the API's tags for them: a server with the same texts sends nothing again
   model.json                           where the streaming model is downloaded from (storage:model/<version>/...:
                                        Talqin's R2 bucket, its host scrambled in the app, lib/data/storage.dart), with
-                                       each file's size and SHA-256, checked by the app
+                                       each file's size and SHA-256, checked by the app: the copy optimized ahead
+                                       (tool/optimize_model.py: loads in half the time, hears the same)
 
 Run with talqin-api's Python environment, after a new Mushaf index or a new streaming model:
-  STREAM_MODEL_DIR=<streaming model folder> python tool/bundle_data.py <talqin-api folder> <vocab.json> \
-      [model/v1.1]
+  STREAM_MODEL_DIR=<streaming model folder> APP_MODEL_DIR=<its optimized copy> python tool/bundle_data.py \
+      <talqin-api folder> <vocab.json> [model/v1.1-opt]
 """
 import hashlib
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
@@ -20,7 +22,7 @@ api = Path(sys.argv[1]).resolve()
 vocab = json.load(open(sys.argv[2], encoding="utf-8"))
 # the model's folder in Talqin's files (R2): checked there with the key Cloudflare asks (____TALQIN_STUFF____/
 # STORAGE_KEY, tool/hide_storage.py); written in model.json as storage:<folder>/<file>, the host not in clear
-folder = (sys.argv[3] if len(sys.argv) > 3 else "model/v1.1").strip("/")
+folder = (sys.argv[3] if len(sys.argv) > 3 else "model/v1.1-opt").strip("/")
 STORAGE = "https://quran-images.talqin.app"
 storage_key = Path("/path/to/storage-key").read_text().strip()
 sys.path.insert(0, str(api))
@@ -48,12 +50,15 @@ stream = load(r, vocab)
 assert stream, "the streaming model is needed (STREAM_MODEL_DIR)"
 packed("quran", quran.display())
 packed("sounds", sounds(quran, loc, istiadha))
+# the copy the phones download: optimized ahead (else the server's own)
+app_dir = Path(os.environ.get("APP_MODEL_DIR", stream.dir))
+files = {f: (app_dir / f).read_bytes() for f in ("model.int8.onnx", "tokens.txt")}
 sha = {}
-for f in ("model.int8.onnx", "tokens.txt"):  # the files in R2 are this very model
-    local = hashlib.sha256((stream.dir / f).read_bytes()).hexdigest()
+for f, body in files.items():  # the files in R2 are this very model
+    local = hashlib.sha256(body).hexdigest()
     req = urllib.request.Request(f"{STORAGE}/{folder}/{f}", headers={"X-Talqin-Key": storage_key})
     there = hashlib.sha256(urllib.request.urlopen(req).read()).hexdigest()
-    assert there == local, f"{f} in R2 ({folder}) differs from {stream.dir / f}"
+    assert there == local, f"{f} in R2 ({folder}) differs from {app_dir / f}"
     sha[f] = local
 # the server's copy as the API itself answers it (GET /v1/riwayat/<id>): the app's second source
 info = {"id": r.id, "name": r.name, "short": r.short, "model": {"name": r.model, "device": "", "int8": False},
@@ -61,7 +66,8 @@ info = {"id": r.id, "name": r.name, "short": r.short, "model": {"name": r.model,
                    "model": f"/v1/files/stream/{stream.version}/model.int8.onnx",
                    "tokens": f"/v1/files/stream/{stream.version}/tokens.txt"}}
 (out / "info.json").write_text(json.dumps(info, ensure_ascii=False))
-model = {"name": stream.name, "version": stream.version, "size": stream.size,
+version = hashlib.sha1(files["model.int8.onnx"] + files["tokens.txt"]).hexdigest()[:16]  # as stream.py names one
+model = {"name": stream.name, "version": version, "size": len(files["model.int8.onnx"]),
          "model": f"storage:{folder}/model.int8.onnx", "tokens": f"storage:{folder}/tokens.txt", "sha256": sha}
 (out / "model.json").write_text(json.dumps(model, indent=2))
 print(f"{out}: " + ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(out.iterdir())))
