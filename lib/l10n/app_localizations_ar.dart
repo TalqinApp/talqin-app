@@ -4357,4 +4357,92 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get planReviewDays => 'أيام المراجعة';
+
+  @override
+  String get planReviewDaysHelp =>
+      'في هذه الأيام لا تحفظ جديدًا: تراجع ما حفظته بالتناوب، يومًا بعد يوم، لا أكثر مما تحدّده لليوم.';
+
+  @override
+  String get planReviewNone => 'بلا أيام للمراجعة فقط';
+
+  @override
+  String get planReviewMost => 'أقصى مراجعة في اليوم';
+
+  @override
+  String get reviewUnitPage => 'صفحات';
+
+  @override
+  String get reviewUnitHizb => 'أحزاب';
+
+  @override
+  String get reviewUnitJuz => 'أجزاء';
+
+  @override
+  String reviewPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة',
+      many: '$count صفحة',
+      few: '$count صفحات',
+      two: 'صفحتان',
+      one: 'صفحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewHizbs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حزب',
+      many: '$count حزبًا',
+      few: '$count أحزاب',
+      two: 'حزبان',
+      one: 'حزب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewJuzs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جزء',
+      many: '$count جزءًا',
+      few: '$count أجزاء',
+      two: 'جزآن',
+      one: 'جزء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planReviewSummary(String days, String most) {
+    return '$days · حتى $most';
+  }
+
+  @override
+  String get reviewDayTitle => 'يوم مراجعة';
+
+  @override
+  String reviewDayAll(String what) {
+    return 'اليوم يوم مراجعة: لا حفظ جديد، راجع كل ما حفظته ($what).';
+  }
+
+  @override
+  String reviewDayShare(String what) {
+    return 'اليوم يوم مراجعة: لا حفظ جديد. راجع $what مما حفظته، والباقي في أيام المراجعة القادمة.';
+  }
+
+  @override
+  String get reviewDayDone => 'أتممت مراجعة اليوم.';
+
+  @override
+  String get reviewedToday => 'راجعته اليوم';
 }

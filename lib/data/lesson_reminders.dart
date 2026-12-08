@@ -38,9 +38,12 @@ class LessonReminders {
       _planned = '';
       return;
     }
-    // today: a lesson not learned yet, or a review due (a finished plan still has its reviews)
+    // today: a lesson not learned yet (none on a review day), a review due (a finished plan still has its reviews), or
+    // a review day's share not begun
     final today = dayOf(DateTime.now());
-    final work = going.any((p) => !p.learnedOn(today)) || plans.plans.any((p) => p.due(today).isNotEmpty);
+    final work = going.any((p) => !p.learnedOn(today) && !p.reviewsOn(today)) ||
+        plans.plans.any((p) => p.due(today).isNotEmpty) ||
+        plans.plans.any((p) => p.reviewsOn(today) && !p.reviewedOn.values.contains(today));
     final times = remindTimes(settings, 'lessons', DateTime.now(), at, todayDone: !work);
     final t = _texts();
     final title = t.lessonReminderTitle, body = t.lessonReminderBody, channel = t.lessonChannel;

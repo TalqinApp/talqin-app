@@ -20,6 +20,7 @@ import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../challenge_ui.dart' show hizbChoice;
+import '../plan_ui.dart' show reviewMostText, weekOrder, weekdayName;
 import '../theme.dart';
 import '../way_ui.dart';
 import '../widgets/common.dart';
@@ -42,6 +43,15 @@ class NewPlanScreen extends StatefulWidget {
 
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
+  // its review days (no new lesson then) and the most to review on each: the plan's, else the reader's rule
+  late final Set<int> _reviewDays = _plan?.reviewWeekdays.toSet() ??
+      {for (final d in context.talqin.settings.reviewDays.split(',')) ?int.tryParse(d)}.where((d) => d >= 1 && d <= 7).toSet();
+  late ReviewCap _reviewCap = _plan != null && _plan.reviewWeekdays.isNotEmpty
+      ? _plan.reviewCap
+      : () {
+          final kept = context.talqin.settings.reviewMost.split(' ');
+          return ReviewCap.fromJson(kept.length == 2 ? [int.tryParse(kept[0]) ?? 1, kept[1]] : null);
+        }();
   // its way of memorizing (a new plan: the whole lesson, as the reader may have changed it)
   late Method _method = _plan?.method ?? context.talqin.plans.readyWays.first;
   // what the reader's own plan learns: a surah's ayahs, a juz or hizb (from its end, if chosen), or surahs, juzs or
@@ -175,7 +185,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       days: _pace == _Pace.days ? _days : null,
       method: _method,
       mushaf: _mushaf,
+      reviewWeekdays: _reviewDays,
+      reviewCap: _reviewCap,
     );
+    _keepReviewRule();
     if (mounted) context.pop();
   }
 
@@ -192,8 +205,71 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       reciter: s.settings.reciter,
       method: _method,
       mushaf: _mushaf,
+      reviewWeekdays: _reviewDays,
+      reviewCap: _reviewCap,
     );
+    if (p != null) _keepReviewRule();
     if (p != null && mounted) context.go('/plans');
+  }
+
+  /// The review days chosen: the reader's rule for their next plans.
+  void _keepReviewRule() {
+    final settings = context.talqin.settings;
+    settings.reviewDays = (_reviewDays.toList()..sort()).join(',');
+    settings.reviewMost = '${_reviewCap.count} ${_reviewCap.unit}';
+  }
+
+  /// Its review days: the days of the week (none, one or several), and the most to review on each.
+  Widget _reviewDaysCard(int step) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final days = [for (final d in weekOrder(context)) if (_reviewDays.contains(d)) weekdayName(context, d)];
+    return _Folded(
+      key: const ValueKey('review'),
+      step: step,
+      icon: Icons.event_repeat_rounded,
+      title: t.planReviewDays,
+      subtitle: days.isEmpty
+          ? t.planReviewNone
+          : t.planReviewSummary(days.join('، '), reviewMostText(t, _reviewCap.count, _reviewCap.unit)),
+      children: [
+        Text(t.planReviewDaysHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+        const SizedBox(height: 10),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final d in weekOrder(context))
+            FilterChip(
+              key: ValueKey('reviewDay$d'),
+              label: Text(weekdayName(context, d)),
+              selected: _reviewDays.contains(d),
+              showCheckmark: false,
+              onSelected: (on) => setState(() => on ? _reviewDays.add(d) : _reviewDays.remove(d)),
+            ),
+        ]),
+        if (_reviewDays.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(t.planReviewMost, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 6),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              for (final (u, label) in [('page', t.reviewUnitPage), ('hizb', t.reviewUnitHizb), ('juz', t.reviewUnitJuz)])
+                ButtonSegment(
+                    value: u,
+                    label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
+            ],
+            selected: {_reviewCap.unit},
+            onSelectionChanged: (v) => setState(() => _reviewCap = ReviewCap(_reviewCap.count, v.first)),
+          ),
+          PlanCount(
+              key: const ValueKey('reviewMost'),
+              label: reviewMostText(t, _reviewCap.count, _reviewCap.unit),
+              value: _reviewCap.count,
+              min: 1,
+              max: _reviewCap.unit == 'page' ? 60 : (_reviewCap.unit == 'hizb' ? 60 : 30),
+              onChanged: (v) => setState(() => _reviewCap = ReviewCap(v, _reviewCap.unit))),
+        ],
+      ],
+    );
   }
 
   void _setAyahs(RangeValues v) => _choose(() => _ayahs = v);
@@ -264,7 +340,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     }
     // the page read in numbered steps, as shown: the practice, the Mushaf, what to memorize (while it can still be
     // chosen), how much each day, then the button
-    final steps = [if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'way', 'go'];
+    final steps = [if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'review', 'way', 'go'];
     int step(String s) => steps.indexOf(s) + 1;
     return Backdrop(
       child: Scaffold(
@@ -491,6 +567,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       },
                     ]),
                   ),
+                  // its review days, folded
+                  const SizedBox(height: 16),
+                  _reviewDaysCard(step('review')),
                   // its way of memorizing, last: as most readers keep it, folded
                   const SizedBox(height: 16),
                   _Folded(

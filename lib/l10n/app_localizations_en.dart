@@ -4294,4 +4294,83 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get planReviewDays => 'Review days';
+
+  @override
+  String get planReviewDaysHelp =>
+      'On these days you memorize nothing new: you review what you memorized in turn, no more than you set for the day.';
+
+  @override
+  String get planReviewNone => 'No review-only days';
+
+  @override
+  String get planReviewMost => 'The most to review in a day';
+
+  @override
+  String get reviewUnitPage => 'Pages';
+
+  @override
+  String get reviewUnitHizb => 'Hizbs';
+
+  @override
+  String get reviewUnitJuz => 'Juzs';
+
+  @override
+  String reviewPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewHizbs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hizbs',
+      one: '1 hizb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewJuzs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count juzs',
+      one: '1 juz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planReviewSummary(String days, String most) {
+    return '$days · up to $most';
+  }
+
+  @override
+  String get reviewDayTitle => 'Review day';
+
+  @override
+  String reviewDayAll(String what) {
+    return 'Today is a review day: nothing new, review all you memorized ($what).';
+  }
+
+  @override
+  String reviewDayShare(String what) {
+    return 'Today is a review day: nothing new. Review $what of what you memorized; the rest on the next review days.';
+  }
+
+  @override
+  String get reviewDayDone => 'Today\'s review is done.';
+
+  @override
+  String get reviewedToday => 'Reviewed today';
 }

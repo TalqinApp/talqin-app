@@ -275,6 +275,26 @@ const fullStars = 3;
 /// the next days (missed days do not all fall on one).
 const reviewsADay = 10;
 
+/// How much at most to review on a review day: so many pages, hizbs or juzs (a hizb ten pages, a juz twenty).
+class ReviewCap {
+  final int count;
+  final String unit; // page, hizb, juz
+  const ReviewCap([this.count = 1, this.unit = 'hizb']);
+
+  static const units = {'page': 1, 'hizb': 10, 'juz': 20};
+  int get pages => count * (units[unit] ?? 10);
+
+  List<Object> toJson() => [count, unit];
+  static ReviewCap fromJson(Object? j) => j is List && j.length == 2 && j[0] is int && units.containsKey(j[1])
+      ? ReviewCap((j[0] as int).clamp(1, 60), j[1] as String)
+      : const ReviewCap();
+
+  @override
+  bool operator ==(Object other) => other is ReviewCap && other.count == count && other.unit == unit;
+  @override
+  int get hashCode => Object.hash(count, unit);
+}
+
 class Plan {
   final String id;
   final String preset; // the ready plan it came from ('juz_amma', ...) or 'own'
@@ -289,6 +309,9 @@ class Plan {
   final Map<int, (int, String, int)> reviews; // lesson -> (the next review's stage in reviewDays, its day, the
   // stars of the last time it was recited)
   String? reviewDay; // the day reviews were last done in this plan, and how many that day ([reviewsADay])
+  final Set<int> reviewWeekdays; // the days of the week for reviewing only (DateTime.weekday): no new lesson then
+  final ReviewCap reviewCap; // ...and how much at most on such a day
+  final Map<int, String> reviewedOn; // lesson -> the day it was last reviewed
   int reviewedThatDay = 0;
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each;
   // a plan by pages: all its lessons, as the pages fell when it was made or changed (an older app shows the same ones)
@@ -338,7 +361,12 @@ class Plan {
     this.pages = 0,
     this.mushaf = 'font',
     this.chosen,
+    Set<int>? reviewWeekdays,
+    this.reviewCap = const ReviewCap(),
+    Map<int, String>? reviewedOn,
   })  : method = method ?? Method.classic(listens, ayahRepeats, repeats),
+        reviewWeekdays = reviewWeekdays ?? {},
+        reviewedOn = reviewedOn ?? {},
         done = done ?? {},
         reviews = reviews ?? {};
 
@@ -411,6 +439,36 @@ class Plan {
   /// A lesson was done on [day] already (the day's lesson).
   bool learnedOn(String day) => done.values.any((d) => d.$1 == day);
 
+  /// [day] is one of its review days, with something learned to review: no new lesson then.
+  bool reviewsOn(String day) => reviewWeekdays.contains(dateOf(day).weekday) && done.isNotEmpty;
+
+  /// On a review day ([day]), the lessons to review: the lessons learned, in order, taken in shares of at most
+  /// [reviewCap] pages ([pageOf]), each review day the share after the last one (after the last share, the first
+  /// again): all of them reviewed in turn, however much is learned. The same on every device (counted from the day).
+  List<Lesson> reviewShare(String day, int Function(int sura, int ayah) pageOf) {
+    if (!reviewsOn(day)) return const [];
+    final learned = [for (final l in lessons) if (done.containsKey(l.index)) l];
+    final most = reviewCap.pages;
+    final shares = <List<Lesson>>[];
+    var pages = 0;
+    for (final l in learned) {
+      final n = pageCountOf(l.pieces, pageOf);
+      if (shares.isEmpty || pages + n > most) {
+        shares.add([l]);
+        pages = n;
+      } else {
+        shares.last.add(l);
+        pages += n;
+      }
+    }
+    // the review days so far: from when it began (its first one 0)
+    var turn = -1;
+    for (var d = dateOf(started); !d.isAfter(dateOf(day)); d = d.add(const Duration(days: 1))) {
+      if (reviewWeekdays.contains(d.weekday)) turn++;
+    }
+    return shares[max(0, turn) % shares.length];
+  }
+
   /// The lessons to review on [day] (due then or before): the weakest first (fewest stars), then the most overdue;
   /// no more than [reviewsADay] in the day (those reviewed already that day counted), the rest the next days.
   List<Lesson> due(String day) {
@@ -438,6 +496,9 @@ class Plan {
         'reviews': {for (final e in reviews.entries) '${e.key}': [e.value.$1, e.value.$2, e.value.$3]},
         if (reviewDay != null) 'reviewDay': reviewDay,
         if (reviewDay != null) 'reviewedThatDay': reviewedThatDay,
+        if (reviewWeekdays.isNotEmpty) 'reviewWeekdays': [...reviewWeekdays]..sort(),
+        if (reviewWeekdays.isNotEmpty) 'reviewCap': reviewCap.toJson(),
+        if (reviewedOn.isNotEmpty) 'reviewedOn': {for (final e in reviewedOn.entries) '${e.key}': e.value},
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
         if (joins.isNotEmpty) 'joins': [for (final (at, n) in joins) [at, n]],
         if (pages > 0) 'pages': pages,
@@ -493,6 +554,15 @@ class Plan {
         pages: j['pages'] as int? ?? 0,
         mushaf: j['mushaf'] as String? ?? 'font',
         chosen: j['chosen'] as String?,
+        reviewWeekdays: {
+          for (final d in j['reviewWeekdays'] as List? ?? const [])
+            if (d is int && d >= 1 && d <= 7) d,
+        },
+        reviewCap: ReviewCap.fromJson(j['reviewCap']),
+        reviewedOn: {
+          for (final e in (j['reviewedOn'] as Map? ?? const {}).entries)
+            if (int.tryParse('${e.key}') != null && e.value is String) int.parse('${e.key}'): e.value as String,
+        },
       )
         ..reviewDay = j['reviewDay'] as String?
         ..reviewedThatDay = j['reviewedThatDay'] as int? ?? 0
@@ -747,6 +817,8 @@ class Plans extends ChangeNotifier {
     String mushaf = 'font',
     int ayahRepeats = 1,
     String? chosen,
+    Set<int>? reviewWeekdays,
+    ReviewCap reviewCap = const ReviewCap(),
     DateTime? now,
   }) async {
     if (_uid == null || parts.isEmpty) return null;
@@ -773,6 +845,8 @@ class Plans extends ChangeNotifier {
       pages: byPages ? pages : 0,
       mushaf: mushaf,
       chosen: chosen,
+      reviewWeekdays: reviewWeekdays,
+      reviewCap: reviewCap,
     )..updated = _now();
     _plans = [..._plans, p];
     await _save();
@@ -798,6 +872,8 @@ class Plans extends ChangeNotifier {
     String? mushaf,
     int? ayahRepeats,
     String? chosen, // with [parts]: what they were chosen as
+    Set<int>? reviewWeekdays,
+    ReviewCap? reviewCap,
     DateTime? now,
   }) async {
     final i = _plans.indexWhere((x) => x.id == p.id);
@@ -841,6 +917,9 @@ class Plans extends ChangeNotifier {
       pages: byPages ? pages : 0,
       mushaf: mushaf ?? p.mushaf,
       chosen: changed ? chosen : p.chosen,
+      reviewWeekdays: reviewWeekdays ?? p.reviewWeekdays,
+      reviewCap: reviewCap ?? p.reviewCap,
+      reviewedOn: p.reviewedOn,
     );
     // the lesson being learned is another now, or its steps are others: its steps start again
     final (was, will) = (p.current, q.current);
@@ -987,6 +1066,7 @@ class Plans extends ChangeNotifier {
     final was = p.reviews[l.index]?.$1 ?? 0;
     final stage = stars >= fullStars ? min(was + 1, reviewDays.length - 1) : (stars > 0 ? was : 0);
     p.reviews[l.index] = (stage, addDays(today, reviewDays[stage]), stars);
+    p.reviewedOn[l.index] = today;
     p.reviewedThatDay = p.reviewDay == today ? p.reviewedThatDay + 1 : 1;
     p.reviewDay = today;
     p.updated = _now();

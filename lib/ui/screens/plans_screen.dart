@@ -201,7 +201,12 @@ class _PlanCard extends StatelessWidget {
     final c = context.colors;
     final p = plan;
     final lesson = p.current;
-    final due = p.due(today);
+    final s = context.talqin;
+    // a review day: its share of what was learned, in place of a new lesson (pages as its Mushaf has them)
+    final index = s.plans.countOf?.call(p.mushaf) ?? s.library.index;
+    final share = index == null ? const <Lesson>[] : p.reviewShare(today, ReadyPlans.pageOf(s, p.mushaf, index));
+    final shared = {for (final l in share) l.index};
+    final due = [for (final l in p.due(today)) if (!shared.contains(l.index)) l];
     final learnedToday = p.learnedOn(today);
     final daysLeft = p.deadline == null ? null : dateOf(p.deadline!).difference(dateOf(today)).inDays;
     return SoftCard(
@@ -240,7 +245,30 @@ class _PlanCard extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 12),
-        if (lesson == null)
+        if (share.isNotEmpty) ...[
+          // a review day: nothing new, this share of what was learned (the rest on the next ones)
+          Note(
+            kind: share.every((l) => p.reviewedOn[l.index] == today) ? NoteKind.success : NoteKind.info,
+            icon: Icons.event_repeat_rounded,
+            child: Text(share.every((l) => p.reviewedOn[l.index] == today)
+                ? t.reviewDayDone
+                : () {
+                    final what = t.reviewPages(pageCountOf([for (final l in share) ...l.pieces],
+                        ReadyPlans.pageOf(s, p.mushaf, index!)));
+                    return share.length == p.done.length ? t.reviewDayAll(what) : t.reviewDayShare(what);
+                  }()),
+          ),
+          for (final l in share) ...[
+            const SizedBox(height: 8),
+            _LessonRow(
+              icon: p.reviewedOn[l.index] == today ? Icons.check_circle_rounded : Icons.replay_rounded,
+              title: '${t.reviewTitle} · ${lessonTitle(context, l)}',
+              subtitle: p.reviewedOn[l.index] == today ? t.reviewedToday : t.reviewDayTitle,
+              done: p.reviewedOn[l.index] == today,
+              onTap: () => context.push('/plans/${p.id}/review/${l.index}'),
+            ),
+          ],
+        ] else if (lesson == null)
           Note(kind: NoteKind.success, child: Text(t.planFinished))
         else
           _LessonRow(
@@ -338,12 +366,18 @@ class PlanCard extends StatelessWidget {
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;
         final due = plans.fold(0, (n, p) => n + p.due(today).length);
-        final p = plans.where((p) => !p.finished && !p.learnedOn(today)).firstOrNull ?? plans.firstOrNull;
+        // a plan with a lesson to learn today (not a review day of its), else a review day's, else the first
+        final p = plans.where((p) => !p.finished && !p.learnedOn(today) && !p.reviewsOn(today)).firstOrNull ??
+            plans.where((p) => p.reviewsOn(today)).firstOrNull ??
+            plans.firstOrNull;
         final lesson = p?.current;
         final String title, subtitle;
         if (s.library.index == null || p == null) {
           title = t.planStart;
           subtitle = t.planStartHelp;
+        } else if (p.reviewsOn(today)) {
+          title = planTitle(context, p);
+          subtitle = [t.reviewDayTitle, if (due > 0) t.reviewsDue(due)].join(' · ');
         } else if (lesson == null || p.learnedOn(today)) {
           title = planTitle(context, p);
           subtitle = [if (lesson == null) t.planFinished else t.planTodayDone, if (due > 0) t.reviewsDue(due)].join(' · ');

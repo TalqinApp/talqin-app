@@ -276,3 +276,18 @@ class LockedPage extends StatelessWidget {
 /// A signed-in reader whose plan does not open [feature] (not known yet: open; the server decides).
 bool isLocked(Services s, String feature) =>
     s.account.signedIn && s.subscription.known && !s.subscription.has(feature);
+
+/// The days of the week as the reader's week goes (Arabic: from Saturday; else from Monday), as DateTime.weekday.
+List<int> weekOrder(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar' ? const [6, 7, 1, 2, 3, 4, 5] : const [1, 2, 3, 4, 5, 6, 7];
+
+/// A day of the week's name ([weekday]: DateTime.weekday), in the app's language.
+String weekdayName(BuildContext context, int weekday) =>
+    DateFormat.EEEE(Localizations.localeOf(context).toString()).format(DateTime(2024, 1, weekday)); // 1 Jan 2024: Monday
+
+/// The most to review on a review day ([count] of [unit]: page, hizb or juz), said.
+String reviewMostText(AppLocalizations t, int count, String unit) => switch (unit) {
+      'page' => t.reviewPages(count),
+      'juz' => t.reviewJuzs(count),
+      _ => t.reviewHizbs(count),
+    };

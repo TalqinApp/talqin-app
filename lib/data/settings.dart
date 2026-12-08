@@ -190,6 +190,13 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The reader's rule for their plans' review days, as last chosen (a new plan starts with it): the days of the week
+  /// ("5,6": DateTime.weekday) and the most on each ("1 hizb": its count and unit, plans.dart's ReviewCap).
+  String get reviewDays => _p.getString('reviewDays') ?? '';
+  set reviewDays(String v) => _set('reviewDays', v);
+  String get reviewMost => _p.getString('reviewMost') ?? '';
+  set reviewMost(String v) => _set('reviewMost', v);
+
   /// The reciter to listen to on the Quran page (reciters.dart).
   String get reciter => _p.getString('reciter') ?? reciters.first.id;
   set reciter(String v) => _set('reciter', v);

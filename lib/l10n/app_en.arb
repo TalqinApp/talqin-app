@@ -1182,5 +1182,21 @@
   "wayRestore": "Back to the original",
   "wayEditReady": "Edit “{name}”",
   "planOrReady": "Or start a ready plan",
-  "planPageDays": "{count, plural, =1{A page a day · 1 day} other{A page a day · {count} days}}"
+  "planPageDays": "{count, plural, =1{A page a day · 1 day} other{A page a day · {count} days}}",
+  "planReviewDays": "Review days",
+  "planReviewDaysHelp": "On these days you memorize nothing new: you review what you memorized in turn, no more than you set for the day.",
+  "planReviewNone": "No review-only days",
+  "planReviewMost": "The most to review in a day",
+  "reviewUnitPage": "Pages",
+  "reviewUnitHizb": "Hizbs",
+  "reviewUnitJuz": "Juzs",
+  "reviewPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "reviewHizbs": "{count, plural, =1{1 hizb} other{{count} hizbs}}",
+  "reviewJuzs": "{count, plural, =1{1 juz} other{{count} juzs}}",
+  "planReviewSummary": "{days} · up to {most}",
+  "reviewDayTitle": "Review day",
+  "reviewDayAll": "Today is a review day: nothing new, review all you memorized ({what}).",
+  "reviewDayShare": "Today is a review day: nothing new. Review {what} of what you memorized; the rest on the next review days.",
+  "reviewDayDone": "Today's review is done.",
+  "reviewedToday": "Reviewed today"
 }

@@ -21,6 +21,7 @@ import 'package:talqin/data/library.dart';
 import 'package:talqin/data/methods.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/settings.dart';
+import 'package:talqin/data/stats.dart' show dayOf;
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/listen.dart';
@@ -668,6 +669,54 @@ void main() {
     expect(s.plans.readyWays.firstWhere((m) => m.id == 'linked').size, 3);
     expect(find.text(help), findsOneWidget);
     expect(s.plans.plans.single.method.size, 4);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('review days: chosen on the plan page (the reader\'s rule for the next ones); on one, the plans list '
+      'gives the day\'s share in place of a new lesson, each ticked once reviewed', (tester) async {
+    await start(tester);
+    final today = DateTime.now().weekday;
+    await go(tester, '/plans/new');
+    await tapPlan(tester, find.text(t.planReviewDays));
+    await settle(tester, 6);
+    await tapPlan(tester, find.byKey(ValueKey('reviewDay$today')));
+    await settle(tester, 3);
+    await tapPlan(tester, find.text(t.reviewUnitPage));
+    await settle(tester, 3);
+    await tapPlan(tester, find.descendant(
+        of: find.byKey(const ValueKey('reviewMost')), matching: find.byIcon(Icons.add_circle_outline_rounded)));
+    await settle(tester, 3);
+    await tapReal(tester, find.text(t.planCreate));
+    await settle(tester, 8);
+    final p = s.plans.plans.single;
+    expect(p.reviewWeekdays, {today});
+    expect(p.reviewCap, const ReviewCap(2, 'page'));
+    expect((s.settings.reviewDays, s.settings.reviewMost), ('$today', '2 page'), reason: 'the rule for the next ones');
+    // nothing learned yet: an ordinary day (its lesson offered)
+    await go(tester, '/plans');
+    expect(find.text(t.planBegin), findsOneWidget);
+    // three lessons learned on days before: today the share, no new lesson
+    final before = DateTime.now().subtract(const Duration(days: 10));
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(() => s.plans.learned(stored(p), stored(p).current!, 3, index: index, now: before));
+    }
+    await settle(tester, 6);
+    expect(find.text(t.planBegin), findsNothing, reason: 'a review day: nothing new');
+    final share = stored(p).reviewShare(dayOf(DateTime.now()), pagesOf(index, index.fontPages));
+    expect(share, isNotEmpty);
+    expect(find.text(t.reviewDayTitle), findsNWidgets(share.length));
+    // each reviewed: ticked; all of them: the day's review done
+    for (final l in share) {
+      await tester.runAsync(() => s.plans.reviewed(stored(p), l, 3, index: index));
+      await settle(tester, 3);
+    }
+    expect(find.text(t.reviewedToday), findsNWidgets(share.length));
+    expect(find.text(t.reviewDayDone), findsOneWidget);
+    // the next plan starts with the reader's rule
+    await go(tester, '/plans/new');
+    await tapPlan(tester, find.text(t.planReviewDays));
+    await settle(tester, 6);
+    expect(tester.widget<FilterChip>(find.byKey(ValueKey('reviewDay$today'))).selected, isTrue);
     await end(tester);
   }, skip: data == null);
 }

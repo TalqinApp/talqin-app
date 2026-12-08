@@ -1325,6 +1325,23 @@ void main() {
       await reach(find.byKey(const ValueKey('way')), 0.4);
       await tester.tap(find.byKey(const ValueKey('way'))); // folded again
       await tester.pump(const Duration(milliseconds: 600));
+      // its review days: Friday, a hizb at most (opened, then folded again)
+      await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // from the top
+      await tester.pump(const Duration(milliseconds: 300));
+      await reach(find.byKey(const ValueKey('review')), 0.2);
+      await tester.tap(find.byKey(const ValueKey('review')));
+      await tester.pump(const Duration(milliseconds: 600));
+      await reach(find.byKey(const ValueKey('reviewDay5')), 0.4);
+      await tester.tap(find.byKey(const ValueKey('reviewDay5')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await reach(find.byKey(const ValueKey('review')), 0.15);
+      await take('13b04_new_plan_review_$tag');
+      await reach(find.byKey(const ValueKey('reviewDay5')), 0.4);
+      await tester.tap(find.byKey(const ValueKey('reviewDay5'))); // as it was
+      await tester.pump(const Duration(milliseconds: 300));
+      await reach(find.byKey(const ValueKey('review')), 0.3);
+      await tester.tap(find.byKey(const ValueKey('review')));
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // back to the top
       await tester.pump(const Duration(milliseconds: 300));
       // what to learn: a juz (from its end, if chosen), or juzs from one to another, how many ayahs that is
@@ -1340,7 +1357,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await take('13b2_new_plan_juzs_$tag');
       // pages from one to another (each with the surah it begins with), two pages a day
-      await tester.tap(find.text(tOf(lang).planScopePages));
+      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.text(tOf(lang).planScopePages).first), alignment: 0.3));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(tOf(lang).planScopePages).first);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey('fromPage')), findsOneWidget);
       await tester.tap(find.text(tOf(lang).planByPages));

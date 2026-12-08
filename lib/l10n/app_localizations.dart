@@ -6985,6 +6985,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{صفحة كل يوم · يوم واحد} =2{صفحة كل يوم · يومان} few{صفحة كل يوم · {count} أيام} many{صفحة كل يوم · {count} يومًا} other{صفحة كل يوم · {count} يوم}}'**
   String planPageDays(int count);
+
+  /// No description provided for @planReviewDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام المراجعة'**
+  String get planReviewDays;
+
+  /// No description provided for @planReviewDaysHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'في هذه الأيام لا تحفظ جديدًا: تراجع ما حفظته بالتناوب، يومًا بعد يوم، لا أكثر مما تحدّده لليوم.'**
+  String get planReviewDaysHelp;
+
+  /// No description provided for @planReviewNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا أيام للمراجعة فقط'**
+  String get planReviewNone;
+
+  /// No description provided for @planReviewMost.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى مراجعة في اليوم'**
+  String get planReviewMost;
+
+  /// No description provided for @reviewUnitPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات'**
+  String get reviewUnitPage;
+
+  /// No description provided for @reviewUnitHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحزاب'**
+  String get reviewUnitHizb;
+
+  /// No description provided for @reviewUnitJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجزاء'**
+  String get reviewUnitJuz;
+
+  /// No description provided for @reviewPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صفحة} =2{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}'**
+  String reviewPages(int count);
+
+  /// No description provided for @reviewHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حزب} =2{حزبان} few{{count} أحزاب} many{{count} حزبًا} other{{count} حزب}}'**
+  String reviewHizbs(int count);
+
+  /// No description provided for @reviewJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جزء} =2{جزآن} few{{count} أجزاء} many{{count} جزءًا} other{{count} جزء}}'**
+  String reviewJuzs(int count);
+
+  /// No description provided for @planReviewSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} · حتى {most}'**
+  String planReviewSummary(String days, String most);
+
+  /// No description provided for @reviewDayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم مراجعة'**
+  String get reviewDayTitle;
+
+  /// No description provided for @reviewDayAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم يوم مراجعة: لا حفظ جديد، راجع كل ما حفظته ({what}).'**
+  String reviewDayAll(String what);
+
+  /// No description provided for @reviewDayShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم يوم مراجعة: لا حفظ جديد. راجع {what} مما حفظته، والباقي في أيام المراجعة القادمة.'**
+  String reviewDayShare(String what);
+
+  /// No description provided for @reviewDayDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت مراجعة اليوم.'**
+  String get reviewDayDone;
+
+  /// No description provided for @reviewedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعته اليوم'**
+  String get reviewedToday;
 }
 
 class _AppLocalizationsDelegate

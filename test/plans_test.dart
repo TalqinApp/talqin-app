@@ -262,6 +262,53 @@ void main() {
     expect(byAyahs.joins, isEmpty);
   });
 
+  test('review days: nothing new then; what was learned reviewed in turn, a share at most a day, all of it in time',
+      () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir)..countOf = (_) => index;
+    await plans.ready;
+    final pageOf = pagesOf(index, index.fontPages);
+    final day1 = DateTime(2026, 11, 2, 9); // a Monday
+    // Al-Baqarah a page a day, Fridays for review, at most a page
+    final p = (await plans.add(
+        preset: 'own', parts: [Part(2, 1, index.ayahCount(2))], perDay: 5, pages: 1, pageOf: pageOf, reciter: 'r',
+        reviewWeekdays: {DateTime.friday}, reviewCap: const ReviewCap(1, 'page'), now: day1))!;
+    const friday = '2026-11-06', friday2 = '2026-11-13', friday3 = '2026-11-20', monday = '2026-11-09';
+    expect(p.reviewsOn(friday), isFalse, reason: 'nothing learned yet');
+    expect(p.reviewShare(friday, pageOf), isEmpty);
+    for (var i = 0; i < 3; i++) {
+      await plans.learned(p, p.current!, 3, index: index, now: day1.add(Duration(days: i)));
+    }
+    expect((p.reviewsOn(friday), p.reviewsOn(monday)), (true, false));
+    // three pages learned, one a review day: each Friday the next one, then the first again
+    final shares = [for (final d in [friday, friday2, friday3, '2026-11-27']) [for (final l in p.reviewShare(d, pageOf)) l.index]];
+    expect(shares, [[0], [1], [2], [0]]);
+    // a juz at most: all of it each time
+    final q = (await plans.edit(p, perDay: 5, pages: 1, pageOf: pageOf, reviewCap: const ReviewCap(1, 'juz')))!;
+    expect([for (final l in q.reviewShare(friday2, pageOf)) l.index], [0, 1, 2]);
+    expect(q.reviewWeekdays, {DateTime.friday}, reason: 'its days kept when not changed');
+    expect(q.reviewCap.pages, 20);
+    // a lesson reviewed: the day kept with it; kept and read back
+    await plans.reviewed(q, q.lessons[1], 3, index: index, now: DateTime(2026, 11, 13, 10));
+    expect(q.reviewedOn[1], friday2);
+    final again = Plans(account, dir: dir);
+    await again.ready;
+    final r = again.byId(q.id)!;
+    expect(r.reviewWeekdays, {DateTime.friday});
+    expect((r.reviewCap, r.reviewedOn[1]), (const ReviewCap(1, 'juz'), friday2));
+    // an older plan (none of it kept): no review days; nonsense kept: within bounds
+    expect(Plan.fromJson(q.toJson()..remove('reviewWeekdays')).reviewWeekdays, isEmpty);
+    final odd = Plan.fromJson({...q.toJson(), 'reviewWeekdays': [0, 5, 9, 'x'], 'reviewCap': [500, 'juz']});
+    expect(odd.reviewWeekdays, {5});
+    expect(odd.reviewCap, const ReviewCap(60, 'juz'));
+    expect(ReviewCap.fromJson('nonsense'), const ReviewCap());
+    // review days taken away: none
+    final none = (await plans.edit(q, perDay: 5, pages: 1, pageOf: pageOf, reviewWeekdays: {}))!;
+    expect(none.reviewsOn(friday), isFalse);
+  });
+
   test('levels: 0, 100, 300, 600, 1000 points', () {
     expect([for (final p in [0, 99, 100, 299, 300, 600, 999, 1000]) levelOf(p)], [1, 1, 2, 2, 3, 4, 4, 5]);
     expect(pointsFor(3), 300);
