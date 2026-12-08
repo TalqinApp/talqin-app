@@ -14,6 +14,7 @@ import '../bookmarks_sheet.dart';
 import '../mushaf/mushaf_page.dart' show pageEndLabel;
 import '../plan_ui.dart';
 import '../widgets/contact_button.dart';
+import '../launch_ended.dart';
 import '../share_sheet.dart';
 import '../theme.dart';
 import '../challenge_ui.dart' show ChallengesCard;
@@ -31,24 +32,26 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    // over the dashboard: the question about sharing recitations (once), then the launch's gift (once); a newer version
-    // covers every screen (app.dart)
+    // over the dashboard: the question about sharing recitations (once), then the launch's gift (once), or its end
+    // told to those who had it (once); a newer version covers every screen (app.dart)
     return ShareAsk(
       child: GiftOnce(
-        child: Backdrop(
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            floatingActionButton: const _Floating(), // contact us and the launch's gift, floating
-            bottomNavigationBar: const _BottomBar(),
-            body: SafeArea(
-              bottom: false,
-              child: ListenableBuilder(
-                listenable: Listenable.merge([s.library, s.settings]),
-                builder: (context, _) => switch (s.library.state) {
-                  LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
-                  LibraryState.failed => const SetupFailed(),
-                  LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
-                },
+        child: LaunchEndedOnce(
+          child: Backdrop(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              floatingActionButton: const _Floating(), // contact us and the launch's gift, floating
+              bottomNavigationBar: const _BottomBar(),
+              body: SafeArea(
+                bottom: false,
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([s.library, s.settings]),
+                  builder: (context, _) => switch (s.library.state) {
+                    LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
+                    LibraryState.failed => const SetupFailed(),
+                    LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
+                  },
+                ),
               ),
             ),
           ),

@@ -3548,6 +3548,24 @@ abstract class AppLocalizations {
   /// **'ميزات الحفظ، مجانًا لفترة محدودة'**
   String get launchNowLine;
 
+  /// No description provided for @launchEndedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت فترة الإطلاق'**
+  String get launchEndedTitle;
+
+  /// No description provided for @launchEndedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا لمرافقتكم تلقين في فترة إطلاقه. انتهت هدية الإطلاق وعاد حسابكم إلى الخطة المجانية، والخطط متاحة الآن على www.talqin.app'**
+  String get launchEndedBody;
+
+  /// No description provided for @launchEndedOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا'**
+  String get launchEndedOk;
+
   /// No description provided for @noticeGiftEnds.
   ///
   /// In ar, this message translates to:

@@ -48,6 +48,7 @@ import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/email_screen.dart';
 import 'package:talqin/ui/screens/gift_screen.dart' show showGiftWon;
+import 'package:talqin/ui/launch_ended.dart' show LaunchEndedDialog;
 import 'package:talqin/ui/screens/lesson_screen.dart' show maxPeeks;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/ayah_sheet.dart';
@@ -1615,7 +1616,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('16b_plan_launch_$tag');
       final sunday = today.add(Duration(days: 7 - today.weekday % 7));
-      sub.apply({
+      final onGift = {
         'plan': 'pro',
         'source': 'launch',
         'ends': '2027-01-01T00:00:00+01:00',
@@ -1626,7 +1627,8 @@ void main() {
         'resets': DateTime(sunday.year, sunday.month, sunday.day).toIso8601String(),
         'checking_now': true,
         'launch': {...launch, 'given': true},
-      });
+      };
+      sub.apply(onGift);
       await tester.pump(const Duration(seconds: 1));
       await take('16c_plan_launch_pro_$tag');
       // the launch's gift said as the gift, not as Pro (no checking said to come)
@@ -1640,6 +1642,26 @@ void main() {
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
       expect(find.byTooltip(tOf(lang).giftTitle), findsNothing); // the gift theirs: no more on the dashboard
+      // the staff ended the launch (the dashboard): told once over the dashboard, OK only after 5 seconds
+      sub.live = true;
+      sub.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true,
+        'launch': {...launch, 'open': false, 'ended': '2026-12-31T12:00:00+01:00 $tag', 'given': true}}); // once a pass
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // shown, then 2 seconds of its 5
+      }
+      expect(find.byType(LaunchEndedDialog), findsOneWidget);
+      expect(find.text(tOf(lang).launchEndedOk), findsNothing);
+      await take('16c3_launch_ended_wait_$tag');
+      await tester.pump(const Duration(seconds: 3));
+      await take('16c4_launch_ended_$tag');
+      await tester.tap(find.text(tOf(lang).launchEndedOk));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(LaunchEndedDialog), findsNothing);
+      sub.live = false;
+      sub.apply(onGift); // as before, for the rest
+      await tester.pump(const Duration(seconds: 1));
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       s.recitation.debugToServer = true;

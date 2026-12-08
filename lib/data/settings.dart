@@ -182,6 +182,14 @@ class Settings extends ChangeNotifier {
   bool get launchSeen => _p.getBool('launchSeen') ?? false;
   set launchSeen(bool v) => _set('launchSeen', v);
 
+  /// The launch's end, told to these readers on this phone ('uid ended', launch_ended.dart): once each.
+  bool launchEndTold(String key) => _p.getStringList('launchEndTold')?.contains(key) ?? false;
+  void tellLaunchEnd(String key) {
+    final all = [...?_p.getStringList('launchEndTold'), key];
+    _p.setStringList('launchEndTold', all.length > 20 ? all.sublist(all.length - 20) : all);
+    notifyListeners();
+  }
+
   /// The reciter to listen to on the Quran page (reciters.dart).
   String get reciter => _p.getString('reciter') ?? reciters.first.id;
   set reciter(String v) => _set('reciter', v);

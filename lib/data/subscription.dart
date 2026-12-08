@@ -4,6 +4,8 @@
 // locks what it says. Asked at sign-in, at each start, back in the app, after a checking recitation and on "refresh";
 // the last answer is kept for the next start (with no internet). Not signed in: Free, without the trial.
 // The launch (until 2027): Pro is free for the readers who ask for it on talqin.app/free; payments start in 2027.
+// Once it is over (the staff ended it on the dashboard, or its date passed), the readers who had it are told once
+// (launch_ended.dart), in the staff's words.
 import 'dart:async';
 import 'dart:convert';
 
@@ -101,7 +103,10 @@ class Subscription extends ChangeNotifier {
   int? trialWords = 100;
   DateTime launchUntil = launchEnds; // the launch: Pro free for those who ask, until then (GET /v1/plans)
   bool launchOpen = true; // still given to those who ask
-  bool launchGiven = false; // this reader asked for it (and has it until launchUntil)
+  bool launchGiven = false; // this reader asked for it (and has it until launchUntil, or until the staff end it)
+  String? launchEnded; // the launch is over: when, as the server says it (the same each time: told once)
+  Map<String, String> launchTitle = {}, launchMessage = {}; // what to tell those who had its gift then, by language
+  bool live = false; // the reader's plan as the server said it since the app opened (not the one kept from before)
   bool payOpen = false; // payments taken now (from 2027)
 
   String? _uid;
@@ -120,6 +125,9 @@ class Subscription extends ChangeNotifier {
 
   /// The reader's plan is the launch's free Pro.
   bool get onLaunch => source == 'launch' && plan != 'free';
+
+  /// The launch is over and this reader had its gift: to be told (once), as the server says it now.
+  bool get launchEndToTell => live && launchGiven && launchEnded != null;
 
   /// Checking used up until [resets] (words today, or hours this week).
   bool get usedUp => (wordsLeft != null && wordsLeft! <= 0) || (hoursLeft != null && hoursLeft! <= 0.001);
@@ -142,6 +150,7 @@ class Subscription extends ChangeNotifier {
     plan = 'free';
     source = null;
     launchGiven = false;
+    live = false;
     ends = null;
     trialAvailable = false;
     trialDaysLeft = 0;
@@ -167,8 +176,8 @@ class Subscription extends ChangeNotifier {
     try {
       final (status, json) = await api().send('GET', '/v1/me/plan', token: token);
       if (status != 200 || json is! Map<String, dynamic> || _uid != uid) return;
+      live = true;
       apply(json);
-      notifyListeners();
       await _store.write(_name(uid), jsonEncode(json));
       final (qs, qj) = await api().send('GET', '/v1/billing/quotes', token: token);
       if (qs == 200 && qj is Map<String, dynamic> && _uid == uid) {
@@ -211,6 +220,7 @@ class Subscription extends ChangeNotifier {
         return 'over';
       }
       if (status != 200 || json is! Map<String, dynamic> || _uid != uid) return null;
+      live = true;
       apply(json);
       await _store.write(_name(uid), jsonEncode(json));
       return 'given';
@@ -248,11 +258,17 @@ class Subscription extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The launch as the server says it: {plan, until, open}.
+  /// The launch as the server says it: {plan, until, open, ended, notice: {title: {ar, en}, message: {ar, en}}}.
   void _launch(Object? l) {
     if (l is! Map) return;
+    Map<String, String> texts(Object? m) =>
+        m is Map ? {for (final e in m.entries) if (e.value is String) '${e.key}': e.value as String} : const {};
     launchUntil = DateTime.tryParse(l['until'] as String? ?? '')?.toLocal() ?? launchUntil;
     launchOpen = l['open'] != false;
+    launchEnded = l['ended'] is String ? l['ended'] as String : null;
+    final notice = l['notice'] is Map ? l['notice'] as Map : const {};
+    launchTitle = texts(notice['title']);
+    launchMessage = texts(notice['message']);
   }
 
   /// For the screen pictures: not known again (as before any answer).

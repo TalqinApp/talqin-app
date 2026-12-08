@@ -2245,6 +2245,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get launchNowLine => 'ميزات الحفظ، مجانًا لفترة محدودة';
 
   @override
+  String get launchEndedTitle => 'انتهت فترة الإطلاق';
+
+  @override
+  String get launchEndedBody =>
+      'شكرًا لمرافقتكم تلقين في فترة إطلاقه. انتهت هدية الإطلاق وعاد حسابكم إلى الخطة المجانية، والخطط متاحة الآن على www.talqin.app';
+
+  @override
+  String get launchEndedOk => 'حسنًا';
+
+  @override
   String get noticeGiftEnds => 'تنتهي هدية الإطلاق قريبًا';
 
   @override

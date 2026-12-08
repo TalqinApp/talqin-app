@@ -2196,6 +2196,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The memorization features, free for a limited time';
 
   @override
+  String get launchEndedTitle => 'The launch period has ended';
+
+  @override
+  String get launchEndedBody =>
+      'Thank you for being with Talqin during its launch. The launch gift has ended and your account is back on the free plan. Plans are now available at www.talqin.app';
+
+  @override
+  String get launchEndedOk => 'OK';
+
+  @override
   String get noticeGiftEnds => 'Your launch gift ends soon';
 
   @override
