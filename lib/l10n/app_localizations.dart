@@ -3617,7 +3617,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSupport1.
   ///
   /// In ar, this message translates to:
-  /// **'تلقين مجاني كله لكل قارئ، بلا إعلانات ولا اشتراكات.'**
+  /// **'تلقين مجاني كله لكل قارئ، بلا إعلانات.'**
   String get aboutSupport1;
 
   /// No description provided for @aboutSupport2.

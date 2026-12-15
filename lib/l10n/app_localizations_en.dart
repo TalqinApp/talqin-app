@@ -2202,7 +2202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSupport1 =>
-      'All of Talqin is free for every reader, with no ads and no subscriptions.';
+      'All of Talqin is free for every reader, with no ads.';
 
   @override
   String get aboutSupport2 =>

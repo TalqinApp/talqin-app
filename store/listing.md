@@ -99,10 +99,20 @@ again. It must also say that the app tells Talqin's server which phone or browse
 how fast the following model runs there, how many recitations it followed and how long the reader recited, with a
 random id for the install.
 
-## Release notes (the closed test)
+## Release notes (500 characters at most in each language)
 
-- ar: النسخة الأولى للتجربة: تتبّع التلاوة، والبحث عن آية، والاستماع إلى القرّاء، وخطط الحفظ، والورد اليومي، والإحصاءات. أخبرنا بما يحتاج إلى إصلاح.
-- en: The first test version: following, finding an ayah, listening to reciters, memorization plans, the daily wird and statistics. Tell us what needs fixing.
+1.5.0:
+
+- ar: تلقين الآن مجاني كله للجميع.
+  - حسابك على كل أجهزتك في الوقت نفسه
+  - طرق للحفظ تختارها: قسّم المقطع، وردّده، واربطه بما قبله
+  - أيام للمراجعة وحدها في خططك
+  - تحسينات وإصلاحات
+- en: Talqin is now completely free for everyone.
+  - Your account on all your devices at once
+  - Ways of memorizing you choose: split a passage, repeat it, link it to what came before
+  - Review-only days in your plans
+  - Improvements and fixes
 
 ## App content (Policy, App content)
 

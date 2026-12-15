@@ -2240,8 +2240,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutSupportTitle => 'ادعم تلقين';
 
   @override
-  String get aboutSupport1 =>
-      'تلقين مجاني كله لكل قارئ، بلا إعلانات ولا اشتراكات.';
+  String get aboutSupport1 => 'تلقين مجاني كله لكل قارئ، بلا إعلانات.';
 
   @override
   String get aboutSupport2 =>
