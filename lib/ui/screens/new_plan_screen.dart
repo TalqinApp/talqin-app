@@ -340,7 +340,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     }
     // the page read in numbered steps, as shown: the practice, the Mushaf, what to memorize (while it can still be
     // chosen), how much each day, then the button
-    final steps = [if (maarifahOn) 'mushaf', if (_free) 'what', 'pace', 'review', 'way', 'go'];
+    final steps = ['mushaf', if (_free) 'what', 'pace', 'review', 'way', 'go'];
     int step(String s) => steps.indexOf(s) + 1;
     return Backdrop(
       child: Scaffold(
@@ -362,18 +362,18 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 children: [
                   // the Mushaf its lessons are learned in (a ready plan's too)
-                  if (maarifahOn) ...[
-                    PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf),
-                    IntrinsicHeight(
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf),
+                  IntrinsicHeight(
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (maarifahOn) ...[
                         Expanded(child: _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages)),
                         const SizedBox(width: 8),
-                        Expanded(child: _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili)),
-                        const SizedBox(width: 8),
-                        Expanded(child: _mushafTile(MushafKind.font, Icons.article_rounded, t.readingText)),
-                      ]),
-                    ),
-                  ],
+                      ],
+                      Expanded(child: _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili)),
+                      const SizedBox(width: 8),
+                      Expanded(child: _mushafTile(MushafKind.font, Icons.article_rounded, t.readingText)),
+                    ]),
+                  ),
                   if (_free) ...[
                     PlanHeader(step: step('what'), icon: Icons.edit_note_rounded, title: t.planWhat),
                     SoftCard(
@@ -739,7 +739,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   /// A Mushaf to learn in: its icon and name, tinted with a green border when chosen.
   Widget _mushafTile(MushafKind kind, IconData icon, String title) {
     final c = context.colors;
-    final on = _mushaf == kind.name;
+    final own = MushafKind.named(_mushaf) ?? MushafKind.font;
+    final on = (own.offered ? own : MushafKind.font) == kind; // a plan's Mushaf not offered now: learned in the text
     return Material(
       color: on ? c.primarySoft : c.card,
       shape: RoundedRectangleBorder(

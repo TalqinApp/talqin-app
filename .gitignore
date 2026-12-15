@@ -51,3 +51,9 @@ CLAUDE.md
 TODO.md
 android/app/google-services.json
 _fixes/
+
+# Talqin's own builds only: the file hosts and their key (tool/hide_storage.py), and the Dar Al-Maarifah Mushaf's
+# files, which wait for the publisher's permission (assets/mushafs/maarifah/README.md)
+storage.json
+assets/mushafs/maarifah/boxes.bin
+assets/mushafs/maarifah/*.webp

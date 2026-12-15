@@ -1,7 +1,8 @@
 // The Mushaf's look: the Mushaf to read in, each with a sight of it, and the text's size for the font Mushaf (its
 // ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it is). The font
-// Mushaf comes first and is the default; the page-image Mushafs (Dar Al-Maarifah's, the Shathili one) only when
-// they are offered (mushafs.dart), with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in the settings.
+// Mushaf is the default; the page-image Mushafs (the Shathili one, and Dar Al-Maarifah's when it is offered:
+// mushafs.dart) come with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in
+// the settings.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -59,19 +60,19 @@ class MushafLook extends StatelessWidget {
               child: _PageSight(imageMushafs[MushafKind.maarifah]!.sample),
             ),
             const SizedBox(height: 16),
-            // the Algerian Warsh print, black ink, its ayat counted the Kufan way; where its scans come from
-            _Choice(
-              kind: MushafKind.shathili,
-              chosen: chosen == MushafKind.shathili,
-              onTap: () => s.settings.mushaf = MushafKind.shathili.name,
-              title: t.mushafShathili,
-              subtitle: t.mushafShathiliHelp,
-              footer: t.mushafPages(606),
-              link: (t.mushafShathiliSource, shathiliSource, Icons.open_in_new_rounded),
-              child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
-            ),
-            const SizedBox(height: 16),
           ],
+          // the Algerian Warsh print, black ink, its ayat counted the Kufan way; where its scans come from
+          _Choice(
+            kind: MushafKind.shathili,
+            chosen: chosen == MushafKind.shathili,
+            onTap: () => s.settings.mushaf = MushafKind.shathili.name,
+            title: t.mushafShathili,
+            subtitle: t.mushafShathiliHelp,
+            footer: t.mushafPages(606),
+            link: (t.mushafShathiliSource, shathiliSource, Icons.open_in_new_rounded),
+            child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
+          ),
+          const SizedBox(height: 16),
           font,
           const SizedBox(height: 18),
           if (!images) ...[

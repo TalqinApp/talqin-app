@@ -404,7 +404,7 @@ void main() {
     expect(stored(p).repeated, 1);
     expect(stored(p).mushaf, 'shathili');
     await end(tester);
-  }, skip: data == null || !maarifahOn);
+  }, skip: data == null);
 
   testWidgets('left half way and come back: the microphone off, the step as it was, nothing heard shown',
       (tester) async {

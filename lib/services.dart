@@ -275,11 +275,11 @@ class Services {
   MushafKind? _filled; // the page-image Mushaf whose pages are being downloaded quietly
 
   /// Once the streaming model is on the phone (downloaded first: following needs it), the chosen page-image Mushaf's
-  /// pages too (Dar Al-Maarifah's while the King Fahd text is read: it opens at once if they choose it), quietly (on
-  /// any network), and with no internet after. Another chosen: its pages instead (one Mushaf's pages at a time, not
-  /// both). Not when they let the pages go (the settings), nor in a build without them.
+  /// pages too (Dar Al-Maarifah's, when offered, while the King Fahd text is read: it opens at once if they choose
+  /// it), quietly (on any network), and with no internet after. Another chosen: its pages instead (one Mushaf's pages at a time, not
+  /// both). Not when they let the pages go (the settings).
   void _fillMushaf() {
-    if (!maarifahOn || kIsWeb || !settings.mushafQuietly) return;
+    if (kIsWeb || !settings.mushafQuietly) return;
     final k = ear.status.kind;
     final modelDone = const [EarKind.starting, EarKind.ready, EarKind.slow, EarKind.error].contains(k) ||
         (k == EarKind.off && library.state == LibraryState.ready && library.modelSources.isEmpty);
@@ -287,7 +287,8 @@ class Services {
     final kind = mushafs.chosen.images ? mushafs.chosen : MushafKind.maarifah;
     if (kind == _filled) return;
     if (_filled != null) mushafs.imagesOf(_filled!).stopQuiet();
-    _filled = kind;
+    _filled = kind.offered ? kind : null;
+    if (_filled == null) return;
     final images = mushafs.imagesOf(kind);
     images.fillQuietly(images.mushaf.pages, free: () => !recitation.busy && settings.mushafQuietly);
   }

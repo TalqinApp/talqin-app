@@ -37,7 +37,7 @@ const wordsFolder = 'words_v2';
 Reciter reciterOf(String id) => reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
 /// Where the files are: `<audioBase>/<riwayah>/<reciter>/<sss><aaa>.mp3` (ayah 000: the surah's basmala). A
-/// R2 bucket talqin-reciters (its host written scrambled: storage.dart); `--dart-define=TALQIN_AUDIO=...` uses another
+/// R2 bucket (its host given to Talqin's own builds: storage.dart); `--dart-define=TALQIN_AUDIO=...` uses another
 /// (a computer of the local network, after `adb reverse`).
 const _audioHere = String.fromEnvironment('TALQIN_AUDIO');
 final audioBase = _audioHere.isNotEmpty ? _audioHere : audioOrigin;

@@ -10,7 +10,7 @@ hear again.
 
 Run:  python3 -I tool/make_challenge_clips.py <database.sqlite3> <new_recordings folder> <bundle dir> [how many]
 then, in talqin-api/packages/tracker:
-      npm run test:hearing -- <talqin-mobile>/web/ear/sherpa-onnx <model folder> <bundle dir>
+      npm run test:hearing -- <talqin-app>/web/ear/sherpa-onnx <model folder> <bundle dir>
 and   TALQIN_CLIPS=<bundle dir> flutter test test/challenge_clips_test.dart
 """
 import json

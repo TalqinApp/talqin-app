@@ -1,29 +1,24 @@
-# Talqin Mobile
+# Talqin App
 
-The phone app of Talqin: AI Quran recitation recognition and mistake detection, in Flutter. It talks to the Talqin API
-(talqin-api).
-
-التعرّف على تلاوة القرآن الكريم على الهاتف: تتبّع التلاوة مباشرةً، ومعرفة الآية من التلاوة، وكشف الأخطاء في الكلمات
-والحروف والتشكيل.
+The app of Talqin, for phones and the browser: AI Quran recitation recognition and mistake detection, in Flutter. It
+talks to the Talqin API (talqin-api).
 
 ## What it does
 
 - **The first time**: one page to choose the language and the look; then the dashboard.
-- **Mistake detection** (كشف الأخطاء): the text can be hidden, and each word appears as you recite it. Missed words,
+- **Mistake detection**: the text can be hidden, and each word appears as you recite it. Missed words,
   wrong letters and wrong tashkeel are marked. Tap a word to see the correct form, hear your own recitation of it,
   and hear the reciter read its ayah. At the end, a result: how many words were right, and every word to look at
   again.
-- **Follow only** (التتبّع فقط): the Mushaf page follows you word by word, the marker going from word to word
+- **Follow only**: the Mushaf page follows you word by word, the marker going from word to word
   and the pages turning by themselves; the words keep their colour (only mistakes are coloured, reciting from memory).
   While reciting, tap a word to continue from it. Not reciting, hold a word (or an ayah's number) to listen to its
   ayah, bookmark it or recite from it; a tap on the page hides the bars (and the phone's own), another shows them.
-- **Find an ayah** (ابحث): recite a few words; the likely places come up, and once the place is clear the text follows
+- **Find an ayah**: recite a few words; the likely places come up, and once the place is clear the text follows
   you from there.
 - **No server needed to follow and find.** The Mushaf text comes inside the app, and the phone follows you itself
-  with the streaming model, downloaded once (26 MB) from Talqin's R2 bucket
-  (`https://quran-images.talqin.app/model/v1.1/`, checked by SHA-256), or from the server if that cannot be reached.
-  Only reciting from memory needs the server: it sends the
-  audio for the verdicts. A phone that is too slow gets followed by the server instead, when there is one.
+  with the streaming model, downloaded once (26 MB, checked by SHA-256) from Talqin's files, or from the API.
+  Only reciting from memory needs the server: it sends the audio for the verdicts.
 - Arabic and English (and room for more languages), light and dark, the phone's text size.
 
 ## Running it
@@ -38,6 +33,12 @@ flutter pub get
 adb reverse tcp:8000 tcp:8000      # the phone reaches the API on this computer as localhost:8000
 flutter run --profile               # --profile: full speed (debug builds are much slower)
 ```
+
+What a build from this repository has, and Talqin's own adds (`lib/data/storage.dart`): following, finding, the plans and
+the font Mushaf all work, the model coming from the API. The reciters' audio and the Shathili Mushaf's pages are in Talqin's
+storage, which answers only Talqin's builds (`--dart-define-from-file=storage.json`, made by `tool/hide_storage.py`);
+for other audio, `--dart-define=TALQIN_AUDIO=<address>`. Publish a changed version under its own name, application id and
+API, please: ours is one small server.
 
 The API's address is not a setting in the app: another one is built in with
 `--dart-define=TALQIN_API=http://localhost:8000` (as above, through `adb reverse`).
@@ -72,7 +73,7 @@ Builds use https only, but for `localhost` (`network_security_config.xml`): to t
 computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. Builds use `https://core.talqin.app` unless
 built with `--dart-define=TALQIN_API=...`; the reader cannot change it.
 
-Google Play: `flutter build appbundle --release --dart-define=TALQIN_PLAY=true --dart-define=TALQIN_MAARIFAH=true`
+Google Play: `flutter build appbundle --release --dart-define=TALQIN_PLAY=true --dart-define-from-file=storage.json`
 (`build/app/outputs/bundle/release/app-release.aab`;
 without `TALQIN_PLAY` the store's build would link to the website's page that takes donations: Google Play allows none). The version is
 in `pubspec.yaml` (and `appVersion` in `about_screen.dart`); its build number started at 3000, above the GitHub
@@ -87,7 +88,7 @@ When building, with `--dart-define=NAME=value`:
 
 | Setting          | What it does                                                                     |
 | ---------------- | -------------------------------------------------------------------------------- |
-| `TALQIN_API`     | The API's address (default `http://localhost:8000`); the reader can change it in the app |
+| `TALQIN_API`     | The API's address (default `https://core.talqin.app`)                            |
 | `TALQIN_RIWAYAH` | The riwayah to recite (`warsh`, the default)                                     |
 | `TALQIN_PLAY`    | `true`: the Google Play build (no prices or links to pay or ask on the website: talqin.app is only named) |
 
@@ -130,12 +131,13 @@ For testing on a phone:
   Quran page and in a lesson
   (`lib/ui/widgets/screen_on.dart`), not on the app's other pages. `ornaments.dart`: the surah title's frame
   and the ayah ends (the Mushaf font's own ayah sign, a medallion under a small dome, with the number in Latin digits).
-- Two Mushafs (`lib/data/mushafs.dart`): the Dar Al-Maarifah Warsh tajweed Mushaf as its scanned pages (the default,
-  and first in the choice, in a build with `--dart-define=TALQIN_MAARIFAH=true`: only there until the publisher's
-  written permission), and the font Mushaf (the default otherwise). Every word's box on its page is in `assets/mushafs/maarifah/boxes.bin` (1.9 MB), made by
-  `python tool/make_maarifah_boxes.py <wordinfo.db>` from the table that came with the images (not shipped): it stops
-  unless every ayah word has a box with the same text (72:16's «وَأَن لَّوِ», one word in the app, gets both boxes
-  joined). The pages (page001.webp ... page604.webp, 1260 x 1929) are downloaded from `maarifahImages` when read and
+- The Mushafs (`lib/data/mushafs.dart`): the font Mushaf (the default), and two as their scanned pages. The Shathili
+  Mushaf, from https://github.com/neon-x-hub/mushaf-shathili. And the Dar Al-Maarifah Warsh tajweed Mushaf, **switched
+  off** until the publisher's written permission: its code is here, its files are not, and its pages are not served
+  (`assets/mushafs/maarifah/README.md`; `--dart-define=TALQIN_MAARIFAH=true` offers it). How they work: every
+  word's box on its page is in `boxes.bin`, made by `python tool/make_maarifah_boxes.py <wordinfo.db>` from the table
+  that came with the images: it stops unless every ayah word has a box with the same text (a word of 72:16, two in the
+  table, gets both boxes joined). The pages (page001.webp ... page604.webp, 1260 x 1929) are downloaded when read and
   kept on the phone, the pages around made ready too, or all at once from the settings (about 150 MB, three at a
   time; stopped at once); a download quiet for 20 s is given up and tried once more (`test/mushaf_images_test.dart`).
   Page 604 is inside the app (the choice shows it). The page images turn sideways, one at a time (the next from the left),
@@ -180,7 +182,7 @@ For testing on a phone:
   dashboard's "continue" opens the ayah where the reader last was (a page turned to, the reciter's, or their own
   recitation's next one), its box lit; the card shows that ayah (ayah 1, not the basmala, at a surah's start).
 - A newer version (`updates.dart`, `update_sheet.dart`): at each start the app asks backend.talqin.app
-  (`/api/app/latest/`, the dashboard's "تحديثات التطبيق" page) for the newest active release; when it is newer than
+  (`/api/app/latest/`, the dashboard's page of app updates) for the newest active release; when it is newer than
   `appVersion` (settings.dart: raise it with pubspec.yaml's version), the dashboard shows its message and what it
   brings, with a button to the store. Not in the browser (always the newest).
 - `lib/recite/recitation.dart`: one recitation: the phone follows the reciter, the WebSocket to the API only for checking
@@ -228,7 +230,7 @@ For testing on a phone:
   without internet. Deleting the account deletes the server's copy first (`test/sync_test.dart`, and
   `test/sync_server_test.dart` against the real API).
 - The device, for statistics (`devices.dart`; talqin-api's `talqin/core/devices.py`): the platform, model and system,
-  whether the device can follow (older versions: or the server does), the model's speed, how many recitations and the
+  whether the device can follow, the model's speed, how many recitations and the
   minutes recited, with a random id for the install (and the account, when signed in). Shown in the dashboard's App
   readers page, guests too.
 - Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): on from the start
@@ -256,16 +258,14 @@ For testing on a phone:
   plugin needs compileSdk 37, core library desugaring and its receivers in `AndroidManifest.xml`.
 - `assets/riwayat/warsh/`: what comes inside the app: the Mushaf text and the Quran as sounds (exactly what the API
   sends, with its tags, so a server sends them again only if they changed), and `model.json`, where the streaming
-  model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model: upload
-  `model.int8.onnx` and `tokens.txt` to the `quran-images` bucket under `model/<new version>/` with
-  `rclone copyto ... r2:quran-images/model/<version>/<file>`, then run it with that folder's address).
+  model is downloaded from. Made by `tool/bundle_data.py` (after a new Mushaf index or a new model).
 - `lib/l10n/`: every text, in `app_ar.arb` (the template) and `app_en.arb`. A new language: one more `app_xx.arb`
   (and, for surah names, a list in `lib/data/surah_names.dart`).
 - `tool/`: the app icon (`icons_test.dart`, `make_icons.sh`) and the data for the screen tests (`make_test_data.py`,
   and `make_test_events.py` for real recitation messages from a running API).
 
 The on-device tracker (`talqin_tracker`) is the Dart copy of the API's search and the web page's `@talqin/tracker`,
-checked to give exactly the same answers (see AGENTS.md).
+checked to give exactly the same answers (talqin-api's CONTRIBUTING.md).
 
 ## The web build (web.talqin.app)
 
@@ -301,11 +301,27 @@ bash tool/deploy_web.sh       # to Cloudflare Pages (the script says which token
   `TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<pictures folder> flutter test test/screens_test.dart`. With
   `TALQIN_TEST_DATA=assets/riwayat/warsh` (the app's own copy) it draws the screens without a recitation's messages.
 
+## AI, not a teacher
+
+Mistake detection is an artificial intelligence model that may make mistakes. It is for assistance only and must not be
+relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through
+oral transmission (mushafahah).
+
 ## Credits
 
 - King Fahd Glorious Quran Printing Complex, for the Uthmanic Warsh font: https://qurancomplex.gov.sa
+- The Shathili Mushaf's scanned pages: https://github.com/neon-x-hub/mushaf-shathili
 - Almarai font from Google Fonts
 - The basmala of the loading screen: "Bismillah.svg" by Frater5, Wikimedia Commons, CC BY-SA 3.0:
   https://commons.wikimedia.org/wiki/File:Bismillah.svg
 - sherpa-onnx by k2-fsa (Apache License 2.0), with ONNX Runtime (MIT License), to run the streaming model on the phone
 - Flutter, go_router, record, audioplayers, shared_preferences, path_provider, wakelock_plus, path_drawing
+- The tafsirs, the hizbs, the mutashabihat, the cities and the rest: `assets/licenses/`, and the app's licences page
+
+## Licence
+
+The code is free software under the [GNU Affero General Public License v3](LICENSE): use it, change it and share it; a
+changed version offered to others, on a server too, must share its code the same way. The name "Talqin" and its logo are
+not included. The Quran text, the fonts, the tafsirs and the models are others', under their own terms: [NOTICE](NOTICE).
+
+Helping: [CONTRIBUTING.md](CONTRIBUTING.md). A security problem: [SECURITY.md](SECURITY.md).

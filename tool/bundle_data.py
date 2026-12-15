@@ -20,11 +20,11 @@ from pathlib import Path
 
 api = Path(sys.argv[1]).resolve()
 vocab = json.load(open(sys.argv[2], encoding="utf-8"))
-# the model's folder in Talqin's files (R2): checked there with the key Cloudflare asks (____TALQIN_STUFF____/
-# STORAGE_KEY, tool/hide_storage.py); written in model.json as storage:<folder>/<file>, the host not in clear
+# the model's folder in Talqin's files (R2): checked there with the key Cloudflare asks (the file
+# TALQIN_STORAGE_KEY names, tool/hide_storage.py); written in model.json as storage:<folder>/<file>, the host not in clear
 folder = (sys.argv[3] if len(sys.argv) > 3 else "model/v1.1-opt").strip("/")
-STORAGE = "https://quran-images.talqin.app"
-storage_key = Path("/path/to/storage-key").read_text().strip()
+STORAGE = os.environ["TALQIN_STORAGE_IMAGES"]  # https://..., no slash at the end
+storage_key = Path(os.environ["TALQIN_STORAGE_KEY"]).read_text().strip()
 sys.path.insert(0, str(api))
 from talqin.locate import Locator  # noqa: E402
 from talqin.quran import Quran  # noqa: E402

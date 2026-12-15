@@ -294,8 +294,8 @@ class ModelSource {
         name: j['name'] as String,
         version: j['version'] as String,
         size: j['size'] as int,
-        model: storageAddress(j['model'] as String), // storage:<path>: Talqin's files (storage.dart)
-        tokens: storageAddress(j['tokens'] as String),
+        model: storageAddress(j['model'] as String, j['version'] as String), // storage:<path>: Talqin's files (storage.dart)
+        tokens: storageAddress(j['tokens'] as String, j['version'] as String),
         sha256: (j['sha256'] as Map? ?? const {}).cast<String, String>(),
       );
 }

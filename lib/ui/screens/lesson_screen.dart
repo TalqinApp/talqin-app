@@ -237,10 +237,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     showPageLook(context, mushaf: _images ? _boxes?.mushaf : null);
   }
 
-  /// The plan's Mushaf (a page-image one only when they are offered).
+  /// The plan's Mushaf (the font one while its own is not offered).
   MushafKind get _kind {
     final k = MushafKind.named(_plan?.mushaf) ?? MushafKind.font;
-    return k.images && !maarifahOn ? MushafKind.font : k;
+    return k.offered ? k : MushafKind.font;
   }
 
   bool get _images => _kind.images;

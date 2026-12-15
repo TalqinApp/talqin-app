@@ -1,7 +1,7 @@
 // The Mushafs to read in: the font Mushaf (the text in the King Fahd Complex's Warsh font, laid out by the app), and
-// two as their scanned pages (only with --dart-define=TALQIN_MAARIFAH=true until the publishers' permission): the Dar
-// Al-Maarifah Warsh tajweed Mushaf (the default), and the Shathili Mushaf (the Algerian Warsh print of the King Fahd
-// Complex, black ink, its ayat counted the Kufan way). Every word's box on its page is inside the app (boxes.bin, made
+// two as their scanned pages: the Shathili Mushaf (the Algerian Warsh print of the King Fahd Complex, black ink, its
+// ayat counted the Kufan way; its scans from github.com/neon-x-hub/mushaf-shathili), and the Dar Al-Maarifah Warsh
+// tajweed Mushaf, only with --dart-define=TALQIN_MAARIFAH=true: off until the publisher's written permission. Every word's box on its page is inside the app (boxes.bin, made
 // by tool/make_maarifah_boxes.py and tool/make_shathili_boxes.py), keyed by the app's own words: the Shathili
 // Mushaf's Kufan count only shows in the numbers printed on its pages (following, the reciters, the tafsir go by the
 // words, the Madani count of the Warsh texts). The pages are downloaded one by one from Talqin's files, kept on the
@@ -21,7 +21,7 @@ import 'library.dart';
 import 'settings.dart';
 import 'storage.dart';
 
-/// The page-image Mushaf is offered (the publisher's written permission first).
+/// The Dar Al-Maarifah Mushaf is offered (the publisher's written permission first).
 const maarifahOn = bool.fromEnvironment('TALQIN_MAARIFAH');
 
 enum MushafKind {
@@ -31,6 +31,9 @@ enum MushafKind {
 
   /// Read as its scanned pages (not the font).
   bool get images => this != font;
+
+  /// The reader can choose it in this build.
+  bool get offered => this != maarifah || maarifahOn;
 
   /// Its pages' Mushaf (null: the font one).
   ImageMushaf? get pages => imageMushafs[this];
@@ -458,7 +461,7 @@ class MushafImages {
   }
 }
 
-/// The Mushaf being read: the reader's choice, a page-image one only when they are offered and its boxes fit the
+/// The Mushaf being read: the reader's choice, a page-image one only when it is offered and its boxes fit the
 /// text. The index's pages follow it. Each page-image Mushaf has its boxes (read when first needed) and its pages on
 /// the phone.
 class Mushafs extends ChangeNotifier {
@@ -475,15 +478,18 @@ class Mushafs extends ChangeNotifier {
           ...?imagesOf,
         } {
     if (images != null) _images[images.mushaf.kind] = images; // the tests' own
+    // pages kept by an earlier version for a Mushaf not offered now: they only take the phone's room
+    if (!maarifahOn && !kIsWeb) _images[maarifah]!.clear().catchError((Object _) {});
     settings.addListener(_apply);
     library.addListener(_apply);
     _apply();
   }
 
-  /// The reader's choice: Dar Al-Maarifah's pages when they are offered, unless they chose another.
+  /// The reader's choice (never chosen: Dar Al-Maarifah's pages when they are offered); one not offered in this build:
+  /// the font Mushaf, their choice kept for when it is.
   MushafKind get chosen {
-    if (!maarifahOn) return MushafKind.font;
-    return MushafKind.named(settings.mushaf) ?? maarifah;
+    final kind = MushafKind.named(settings.mushaf) ?? maarifah;
+    return kind.offered ? kind : MushafKind.font;
   }
 
   /// The Mushaf being read now: a page-image one once its boxes are read.
@@ -529,7 +535,7 @@ class Mushafs extends ChangeNotifier {
   /// whatever Mushaf the Quran page shows); null when they are not offered, or do not fit the text.
   Future<WordBoxes?> loadBoxes([MushafKind kind = maarifah]) async {
     final index = library.index;
-    if (!maarifahOn || index == null || !kind.images) return null;
+    if (!kind.offered || index == null || !kind.images) return null;
     await _read(kind, index);
     return boxesOf(kind);
   }

@@ -560,7 +560,10 @@ void main() {
   /// On the plan page (its way of memorizing at its end): [f] scrolled to, then tapped.
   Future<void> tapPlan(WidgetTester tester, Finder f) async {
     final list = find.descendant(of: find.byType(NewPlanScreen), matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(f.first, 200, scrollable: list);
+    for (var i = 0; i < 50 && f.evaluate().isEmpty; i++) {
+      await tester.drag(list, const Offset(0, -200)); // not built yet: further down
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     await tester.runAsync(() => Scrollable.ensureVisible(tester.element(f.first), alignment: 0.3));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(f.first);

@@ -785,6 +785,6 @@ void main() {
       expect(s.challenges.record(Game.hidden).best, 100);
       s.settings.mushaf = MushafKind.font.name;
       await end(tester);
-    }, skip: data == null || !maarifahOn);
+    }, skip: data == null);
   });
 }

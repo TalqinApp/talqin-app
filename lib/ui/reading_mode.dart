@@ -1,5 +1,5 @@
-// How the Quran is read, from the book in the Quran page's top bar and a lesson's: the Mushaf (the Dar Al-Maarifah
-// page images, or the King Fahd Complex's text), how the pages turn (a swipe to the side, as a book's, or scrolled
+// How the Quran is read, from the book in the Quran page's top bar and a lesson's: the Mushaf (the page images
+// offered, or the King Fahd Complex's text), how the pages turn (a swipe to the side, as a book's, or scrolled
 // down; a lesson's too, on the page images), the page images with the phone on its side (one as wide as the screen, or two side by
 // side as an open Mushaf), and a button that turns the screen (rotation.dart); in a browser, full screen instead (the
 // page alone, its bars hidden: the page's own full screen).
@@ -69,8 +69,8 @@ class _ReadingMode extends StatelessWidget {
         ]);
     final images = chosen.images;
     final parts = [
-      if (maarifahOn)
-        part(t.readingMushaf, [
+      part(t.readingMushaf, [
+        if (maarifahOn)
           _Tile(
               on: chosen == MushafKind.maarifah,
               icon: Icons.menu_book_rounded,
@@ -78,21 +78,21 @@ class _ReadingMode extends StatelessWidget {
               help: t.readingImagesHelp,
               count: MushafKind.maarifah,
               onTap: () => then(() => onMushaf(MushafKind.maarifah))),
-          _Tile(
-              on: chosen == MushafKind.shathili,
-              icon: Icons.chrome_reader_mode_rounded,
-              title: t.mushafShathili,
-              help: t.mushafShathiliShort,
-              count: MushafKind.shathili,
-              onTap: () => then(() => onMushaf(MushafKind.shathili))),
-          _Tile(
-              on: !images,
-              icon: Icons.article_rounded,
-              title: t.readingText,
-              help: t.readingTextHelp,
-              count: MushafKind.font,
-              onTap: () => then(() => onMushaf(MushafKind.font))),
-        ]),
+        _Tile(
+            on: chosen == MushafKind.shathili,
+            icon: Icons.chrome_reader_mode_rounded,
+            title: t.mushafShathili,
+            help: t.mushafShathiliShort,
+            count: MushafKind.shathili,
+            onTap: () => then(() => onMushaf(MushafKind.shathili))),
+        _Tile(
+            on: !images,
+            icon: Icons.article_rounded,
+            title: t.readingText,
+            help: t.readingTextHelp,
+            count: MushafKind.font,
+            onTap: () => then(() => onMushaf(MushafKind.font))),
+      ]),
       if (turning)
         part(t.pagesTurn, [
           _Tile(

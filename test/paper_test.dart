@@ -13,6 +13,11 @@ import 'package:talqin/ui/mushaf/paper.dart';
 import 'package:talqin_tracker/talqin_tracker.dart' show QuranData;
 
 void main() {
+  // its files wait for the publisher's permission (assets/mushafs/maarifah/README.md)
+  if (!File(imageMushafs[maarifah]!.boxes).existsSync()) {
+    test('the Dar Al-Maarifah Mushaf', () {}, skip: 'its files are not here');
+    return;
+  }
   final index = QuranIndex(QuranData.fromJson(
       jsonDecode(File('assets/riwayat/warsh/quran.json').readAsStringSync()) as Map<String, dynamic>));
   final boxes = WordBoxes.parse(ByteData.sublistView(File(imageMushafs[maarifah]!.boxes).readAsBytesSync()), index)!;

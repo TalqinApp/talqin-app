@@ -1,0 +1,28 @@
+Talqin App
+Copyright (C) 2026 Talqin
+
+The code is under the GNU Affero General Public License, version 3 (LICENSE). The name "Talqin", its logo and its icons
+(assets/brand, store, the launcher icons) are not covered by it: a changed version needs its own name, logo and
+application id.
+
+Notice about AI
+
+Mistake detection is an artificial intelligence model that may make mistakes. It is for assistance only and must not be
+relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through
+oral transmission (mushafahah).
+
+Talqin's mistake checking model was made from muaalem-model-v3_2 by obadx (https://huggingface.co/obadx/muaalem-model-v3_2),
+under the Quran Muaalem License 1.0. That licence asks every product that runs the model, or one made from it, to show
+the notice above before the first use and in its menu, About or Help page, in each of its languages and always in
+Arabic, and to carry no advertisements. The model itself is not in this repository.
+
+Not ours, each under its own terms: the texts are in assets/licenses, shown in the app's licences page
+
+- The Uthmanic Warsh font (assets/fonts/uthmanic_warsh.ttf) and the Warsh text of the Quran: King Fahd Glorious Quran
+  Printing Complex. The font may be copied and distributed, not changed or sold; the text of the Quran is not to be
+  changed.
+- The Almarai font, the tafsirs, the hizb divisions, the mutashabihat, the cities (GeoNames), the basmala drawing, the
+  sounds, sherpa-onnx and ONNX Runtime.
+- The Shathili Mushaf (assets/mushafs/shathili; its other pages are in Talqin's storage): its scans come from
+  https://github.com/neon-x-hub/mushaf-shathili, which states no licence. They are not under this repository's licence.
+- The Dar Al-Maarifah Mushaf's files are not here: assets/mushafs/maarifah/README.md.

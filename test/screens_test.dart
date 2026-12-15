@@ -1937,7 +1937,7 @@ void main() {
     // scrolled down; the page images two side by side too, if chosen
     tester.view.physicalSize = const Size(2340, 1080);
     tester.view.padding = const FakeViewPadding(top: 72, right: 144);
-    final mushafs = [MushafKind.font, if (maarifahOn) MushafKind.maarifah];
+    final mushafs = [MushafKind.font, for (final k in imageMushafs.keys) if (k.offered) k];
     for (final kind in mushafs) {
       s.settings.mushaf = kind.name;
       await settle();
@@ -1959,7 +1959,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
     await take('17b_sideways_reading_mode');
     expect(find.text(enT.turnUpright), findsOneWidget);
-    expect(find.text(enT.sidewaysTwo), maarifahOn ? findsOneWidget : findsNothing);
+    expect(find.text(enT.sidewaysTwo), findsOneWidget);
     await tester.tap(find.text(enT.pagesScroll), warnIfMissed: false); // the tile under its words
     await settle();
     expect(s.settings.swipePages, isFalse);
