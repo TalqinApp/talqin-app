@@ -19,9 +19,9 @@ al-Azraq, for now.
 
 ## An account
 
-The app asks you to sign in when you first open it, with Google or with an email and a password. It is free. Your plans,
-wird, statistics and bookmarks are kept with it, on all your devices. If signing in does not work on your phone, the app
-lets you go on without it: reading, listening, following and finding an ayah still work.
+An account is free and optional, with Google or with an email and a password. Without one you can read, listen, follow
+your recitation and find an ayah. Memorization plans, challenges, the wird, statistics and mistake detection need one; what
+you do is kept with it, on all your devices.
 
 ## Run it
 

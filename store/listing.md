@@ -37,7 +37,7 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 أيام المواظبة، ووقت التلاوة، والصفحات والآيات، وما تلوته من القرآن، مع النقاط والمستويات والأوسمة.
 
 ● حساب مجاني
-تسجّل الدخول عند أول فتح، بحساب Google أو ببريدك الإلكتروني وكلمة مرور، فتجد خططك ووردك وإحصاءاتك على كل أجهزتك.
+اقرأ واستمع وتابع تلاوتك وابحث عن آية بلا حساب. وسجّل الدخول، بحساب Google أو ببريدك الإلكتروني وكلمة مرور، لخطط الحفظ والورد والإحصاءات، فتجدها على كل أجهزتك.
 
 ● مصحف ورش
 بخط مجمع الملك فهد لطباعة المصحف الشريف، بالعربية والإنجليزية، في الوضع الفاتح والداكن.
@@ -69,7 +69,7 @@ A goal for each day, in minutes, pages or ayahs, with a reminder at the time you
 Your streak of days, reciting time, pages and ayahs, how much of the Quran you have recited, with points, levels and badges.
 
 ● A free account
-You sign in when you first open the app, with Google or with an email and a password, and find your plans, wird and statistics on all your devices.
+Read, listen, follow your recitation and find an ayah without an account. Sign in, with Google or with an email and a password, for memorization plans, the wird and statistics, kept on all your devices.
 
 ● The Warsh Mushaf
 In the King Fahd Complex's script, in Arabic and English, light and dark.
@@ -83,11 +83,13 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 1.5.0:
 
 - ar: تلقين الآن مجاني كله للجميع.
+  - يمكنك استعماله بلا حساب
   - حسابك على كل أجهزتك في الوقت نفسه
   - طرق للحفظ تختارها: قسّم المقطع، وردّده، واربطه بما قبله
   - أيام للمراجعة وحدها في خططك
   - تحسينات وإصلاحات
 - en: Talqin is now completely free for everyone.
+  - You can use it without an account
   - Your account on all your devices at once
   - Ways of memorizing you choose: split a passage, repeat it, link it to what came before
   - Review-only days in your plans

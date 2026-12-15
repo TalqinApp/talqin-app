@@ -28,7 +28,7 @@ and its passwords.
 With Google, or an email and a password, through Firebase:
 
 - `android/app/google-services.json` from your Firebase console (never in git). Without it the app builds and opens
-  with no account; with it, the app asks for one when it first opens.
+  with no account; with it, the app offers one when it first opens.
 - Google lets a build sign in only when its key's SHA-1 is in the Firebase project: the release key's, the debug key's
   (`./gradlew signingReport` in `android/`), and Google Play's own (Play Console, App integrity).
 - Email and password: turned on in Authentication, Sign-in method, with email enumeration protection on. The account

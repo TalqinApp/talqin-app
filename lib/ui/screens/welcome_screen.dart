@@ -40,7 +40,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final _follow = GlobalKey<FollowDemoState>();
   int _i = 0;
   bool _heard = false; // the live step: words were heard
-  bool _signInFailed = false; // Google could not sign in here: the reader may go on without an account
   bool _aboutYou = false; // the step about the reader is among the steps (decided as the account step is left)
   bool _finishing = false; // the plan asked for, before Al-Fatiha opens
   bool _inEmail = false; // the email screen open over the steps (it goes on by itself)
@@ -149,9 +148,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       if (await s.account.signIn(by) && mounted) await _next();
     } on Object catch (e) {
       debugPrint('welcome: sign-in failed: $e');
-      final other = Account.otherWay(e); // signed up another way: not a failure of this phone
-      if (mounted && !other) setState(() => _signInFailed = true);
-      showAlert(other ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})');
+      // signed up another way: not a failure of this phone
+      showAlert(Account.otherWay(e) ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})');
     }
   }
 
@@ -231,7 +229,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             onAction: _next,
           ),
         _Step.account => _AccountStep(
-            failed: _signInFailed,
             onSignIn: _signIn,
             onNext: _next,
             onWithoutAccount: _withoutAccount,
@@ -556,12 +553,11 @@ class _Chip extends StatelessWidget {
 }
 
 /// The account: Google or an email (its email confirmed first), the terms, and that
-/// recitations are shared (it can be turned off).
+/// recitations are shared (it can be turned off). Or on without an account, with what needs none.
 class _AccountStep extends StatelessWidget {
-  final bool failed;
   final void Function(SignInWith by) onSignIn;
   final VoidCallback onNext, onWithoutAccount;
-  const _AccountStep({required this.failed, required this.onSignIn, required this.onNext, required this.onWithoutAccount});
+  const _AccountStep({required this.onSignIn, required this.onNext, required this.onWithoutAccount});
 
   @override
   Widget build(BuildContext context) {
@@ -606,14 +602,12 @@ class _AccountStep extends StatelessWidget {
             SignInButtons(busy: a.busy, onSignIn: onSignIn)
           else
             Note(kind: NoteKind.info, child: Text(t.signInUnavailable)),
-          // Google could not sign in on this phone (or there is no sign-in here): on without an account
-          if (!a.signedIn && (failed || !a.available)) ...[
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: onWithoutAccount,
-              style: TextButton.styleFrom(foregroundColor: c.soft),
-              child: Text(t.signUpWithout),
-            ),
+          // a guest: what needs no account works, the rest asks to sign in (the account page, at any time)
+          if (!a.signedIn) ...[
+            const SizedBox(height: 10),
+            TextButton(onPressed: a.busy ? null : onWithoutAccount, child: Text(t.signUpWithout)),
+            Text(t.signUpWithoutHelp,
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6)),
           ],
           const SizedBox(height: 26),
           // the terms, a tap away, in the same sentence (sharing recitations is in them)

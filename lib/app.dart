@@ -97,8 +97,7 @@ String quranAddress({int? word, bool mark = false, int? to, bool auto = false, b
       'visit': '${++_visits}',
     }).toString();
 
-/// An account is asked for (signed out, where Google can sign in), unless the reader went on without one because
-/// Google could not sign in on their phone.
+/// An account is asked for (signed out, where signing in works), unless the reader chose to go on without one.
 bool needsAccount(Services s) => s.account.available && s.account.known && !s.account.signedIn && !s.settings.guestOk;
 
 final router = GoRouter(

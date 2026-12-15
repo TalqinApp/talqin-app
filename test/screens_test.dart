@@ -51,6 +51,7 @@ import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart';
 import 'package:talqin/ui/screens/quran_screen.dart';
+import 'package:talqin/ui/screens/stats_screen.dart' show SignInFirst;
 import 'package:talqin/ui/screens/way_screen.dart' show WayScreen;
 import 'package:talqin/ui/widgets/lesson_text.dart' show LessonText, lessonWords;
 import 'package:talqin/ui/share_sheet.dart' show ShareAsk;
@@ -988,6 +989,23 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(router.state.matchedLocation, '/welcome');
       await take('10_account_$tag');
+      // on without an account, from there: the dashboard, and a page that needs one asks to sign in
+      await tester.scrollUntilVisible(find.text(tOf(lang).signUpWithout), 100);
+      await tester.tap(find.text(tOf(lang).signUpWithout));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(s.settings.guestOk, isTrue);
+      expect(router.state.matchedLocation, '/');
+      await take('10a_home_guest_$tag');
+      router.go('/plans');
+      await tester.pump(); // the new page's first frame, then its way in
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(SignInFirst), findsOneWidget);
+      s.settings.guestOk = false;
+      router.go('/account');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(router.state.matchedLocation, '/welcome');
       // an email account: its own screen (signing in; a new one, a throwaway address and an easy password refused
       // before anything is made; the forgotten password); then one made, its email not confirmed yet: the account
       // step waits for it
@@ -1834,7 +1852,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       s.account.debugProfile = null;
-      s.settings.guestOk = true; // a guest: Google could not sign in on their phone
+      s.settings.guestOk = true; // a guest
       router.go('/stats');
       await tester.pump(const Duration(seconds: 1));
       await take('11d_stats_guest_$tag');

@@ -2095,6 +2095,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpWithout => 'المتابعة بلا حساب';
 
   @override
+  String get signUpWithoutHelp =>
+      'القراءة والاستماع ومتابعة تلاوتك والبحث عن آية لا تحتاج إلى حساب. أما خطط الحفظ والورد والإحصاءات والتحدّيات وكشف الأخطاء فتحتاج إليه، ويمكنك إنشاؤه متى شئت.';
+
+  @override
   String get signUpTerms => 'بالمتابعة، أنت توافق على';
 
   @override

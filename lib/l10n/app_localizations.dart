@@ -3362,6 +3362,12 @@ abstract class AppLocalizations {
   /// **'المتابعة بلا حساب'**
   String get signUpWithout;
 
+  /// No description provided for @signUpWithoutHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءة والاستماع ومتابعة تلاوتك والبحث عن آية لا تحتاج إلى حساب. أما خطط الحفظ والورد والإحصاءات والتحدّيات وكشف الأخطاء فتحتاج إليه، ويمكنك إنشاؤه متى شئت.'**
+  String get signUpWithoutHelp;
+
   /// No description provided for @signUpTerms.
   ///
   /// In ar, this message translates to:

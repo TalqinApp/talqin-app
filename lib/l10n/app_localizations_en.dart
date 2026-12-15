@@ -2056,6 +2056,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpWithout => 'Continue without an account';
 
   @override
+  String get signUpWithoutHelp =>
+      'Reading, listening, following your recitation and finding an ayah need no account. Memorization plans, the wird, statistics, challenges and mistake detection do; you can make one at any time.';
+
+  @override
   String get signUpTerms => 'By continuing, you agree to the';
 
   @override
