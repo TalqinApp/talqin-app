@@ -14,7 +14,7 @@ import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
 import 'ui/update_sheet.dart';
-import 'ui/device_ask.dart';
+import 'ui/get_the_app.dart';
 import 'ui/rotation.dart' show AppTurned, turnedInBrowser;
 import 'ui/screens/about_screen.dart';
 import 'ui/screens/reciter_download_screen.dart';
@@ -249,7 +249,7 @@ class TalqinApp extends StatefulWidget {
   State<TalqinApp> createState() => _TalqinAppState();
 }
 
-class _TalqinAppState extends State<TalqinApp> {
+class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
   // made once: a change of another setting (the text size, an option) then leaves the whole app's look alone
   final _light = talqinTheme(Brightness.light);
   final _dark = talqinTheme(Brightness.dark);
@@ -259,6 +259,7 @@ class _TalqinAppState extends State<TalqinApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this); // before the router's own: the phone's back comes here first
     // the app off the screen and back: the whole Mushaf's download, and a reciter's, wait, then go on
     final mushafs = widget.services.mushafs, audio = widget.services.audio;
     final images = [for (final m in imageMushafs.keys) mushafs.imagesOf(m)]; // each page-image Mushaf's
@@ -284,8 +285,17 @@ class _TalqinAppState extends State<TalqinApp> {
     if (reminders.openedByReminder) reminders.onOpen!(reminders.openedBy);
   }
 
+  /// The phone's back over a newer version's page: as its "later".
+  @override
+  Future<bool> didPopRoute() async {
+    if (widget.services.update.value == null) return false;
+    widget.services.update.value = null;
+    return true;
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.services.account.removeListener(router.refresh);
     _life.dispose();
     super.dispose();
@@ -344,15 +354,13 @@ class _TalqinAppState extends State<TalqinApp> {
         // one Scaffold around every screen: the outermost one shows a snack bar (an address to copy: links.dart) at
         // the very bottom, over the screens' own bars
         Scaffold(backgroundColor: Colors.transparent, resizeToAvoidBottomInset: false, body: child),
-        // another device holds the account's place (go on here?), or took it (signed out here): over any screen
-        DeviceAsk(place: s.place),
         // a short alert (widgets/alert.dart): at the bottom, over everything, taps going through it
         const AlertHost(),
-        // a newer version announced: over everything, nothing else usable until the app is updated
+        // a newer version announced: over everything, each time the app is opened, until it is updated or put off
         ValueListenableBuilder(
           valueListenable: s.update,
           builder: (context, r, _) =>
-              r == null ? const SizedBox.shrink() : Positioned.fill(child: UpdateWall(release: r)),
+              r == null ? const SizedBox.shrink() : Positioned.fill(child: UpdateWall(release: r, onLater: () => s.update.value = null)),
         ),
         if (!_loaderGone)
           ListenableBuilder(

@@ -1,6 +1,6 @@
 // A newer version of the app, as the team announces it from the dashboard (backend.talqin.app, the Django app
-// "appupdates": the newest release marked active): told at each start to readers of an older version, with its
-// message, what it brings, and a button to the store (update_sheet.dart). Not in the browser: the web app is always
+// "appupdates": the newest release marked active): told each time the app is opened to readers of an older
+// version, with its message, what it brings, and a button to the store (update_sheet.dart); they may put it off. Not in the browser: the web app is always
 // the newest one.
 import 'dart:convert';
 

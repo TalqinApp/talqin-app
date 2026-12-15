@@ -124,10 +124,9 @@ random id for the install.
     functionality*: the recitations a reader chooses to share (asked once over the dashboard, what is sent and why,
     a tap on «حسنًا، أوافق» / "OK, I agree", or "No, thanks"; nothing kept before; off in the settings, Privacy)
     are kept to train Talqin's recognition, reviewed by the team: with their account when signed in, else with the
-    install's random id only. Also, on phones too slow to follow by themselves, the recitation goes to the server to
-    be followed (not kept). And when mistake detection is open, a Pro reader's mistakes are kept with a few seconds
-    of their audio, to hear again in My mistakes (deleted from there, or with the account). When the team publishes the open dataset (only the recordings whose readers agreed,
-    anonymously), mark Audio as *shared* too.
+    install's random id only. When mistake detection is open, its audio goes to the server to be judged (not kept: the
+    mistakes are kept as text), and a word reported as judged wrong is sent with its phrase. When the team publishes
+    the open dataset (only the recordings whose readers agreed, anonymously), mark Audio as *shared* too.
   - **Personal info, Other info** (optional, only if the reader gives it): sex, age range, knowing tajweed and
     country, sent with shared recitations; for *App functionality*.
   - **App activity, Other actions**: collected, not shared, optional (only when signed in), for *App functionality*:
@@ -135,8 +134,8 @@ random id for the install.
   - **Device or other IDs**: collected, not shared, for *Analytics*: a random id the app makes for the install (not
     one of the phone's ids), with the reader's account when signed in.
   - **App info and performance, Diagnostics**: collected, not shared, for *Analytics*: the phone's make and model (or
-    the browser), its system version, how fast the following model runs on it, how many recitations the phone
-    itself or the server followed, and the minutes recited on it.
+    the browser), its system version, how fast the following model runs on it, how many recitations it followed,
+    and the minutes recited on it.
   - Nothing else: no location, contacts, photos, files or crash logs.
 
 ## The first upload

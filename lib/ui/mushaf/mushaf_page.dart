@@ -1,5 +1,5 @@
 // One Mushaf page, in the Quran page's list that scrolls down from page to page: a title where a surah starts, the
-// basmala on its own centred line, the ayahs flowing like a page (only mistakes coloured, reciting from memory), and
+// basmala on its own centred line, the ayahs flowing like a page (only mistakes coloured, mistake detection), and
 // under it the page's number between two lines (where the next page starts). The page the reciter is on keeps the
 // marker in view: a page just begun comes to the top of the screen, further down the list moves as the marker goes
 // lower, scrolling gently (the one thing that moves while reciting: a jump is hard to read on from). The marker is not

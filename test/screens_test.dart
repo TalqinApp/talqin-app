@@ -19,7 +19,6 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:talqin/app.dart';
 import 'package:talqin/data/activity.dart';
-import 'package:talqin/data/device_place.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/methods.dart';
 import 'package:talqin/data/plans.dart';
@@ -639,7 +638,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
       if (s.update.value == null) {
-        // a newer version announced: it covers the app (nothing else usable until it is updated)
+        // a newer version announced: over the app, until the reader puts it off
         s.update.value = const Release('9.0.0', {'ar': 'أضفنا الإشارات المرجعية وملء الشاشة، وأصلحنا أخطاء.', 'en': 'Bookmarks and full screen, and fixes.'}, {
           'ar': ['الإشارات المرجعية للآيات والصفحات', 'وضع ملء الشاشة', 'تحسينات في المتابعة'],
           'en': ['Bookmarks for ayahs and pages', 'Full screen', 'Better following'],
@@ -647,12 +646,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         await take('01i_update_$tag');
         expect(find.byType(UpdateWall), findsOneWidget);
-        expect(find.text(tOf(lang).updateRequired), findsOneWidget, reason: 'no "later": it must be updated');
-        // the phone's back: still there
-        await tester.binding.handlePopRoute();
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(find.byType(UpdateWall), findsOneWidget);
-        s.update.value = null; // updated (the next start finds nothing newer)
+        expect(find.text(tOf(lang).updateBody), findsOneWidget);
+        await tester.tap(find.text(tOf(lang).updateLater));
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.byType(UpdateWall), findsNothing);
       }
@@ -750,7 +745,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(s.recitation.marker.value.current, index.ayahStart(baqara) - 1);
 
-      // reciting from memory, the text hidden: the real verdicts of a recitation of Al-Baqara 1-5
+      // mistake detection, the text hidden: the real verdicts of a recitation of Al-Baqara 1-5
       s.settings.checkMistakes = true;
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
@@ -1218,20 +1213,6 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await soonSheet;
       s.library.mistakesSoon = false;
-
-      // one phone and one browser at a time: another phone holds the account's place (go on here?), then another
-      // device took it (signed out here)
-      s.place.debugState(PlaceState.asking);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(tOf(lang).deviceContinue), findsOneWidget);
-      await take('12f_device_ask_$tag');
-      s.place.debugState(PlaceState.replaced, slot: 'web');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(tOf(lang).deviceReplacedTitle), findsOneWidget);
-      await take('12g_device_replaced_$tag');
-      s.place.debugState(PlaceState.none);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(tOf(lang).deviceReplacedTitle), findsNothing);
 
       // memorization: the plans, a new one, today's lesson (listening, then from memory), the achievements
       final plan = s.plans.plans.first;

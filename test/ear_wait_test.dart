@@ -124,7 +124,7 @@ void main() {
     expect(r.error, isA<EarNotReady>().having((e) => e.ear.kind, 'kind', EarKind.error));
   });
 
-  test('too slow here: told at once, following or reciting from memory, the server not asked', () async {
+  test('too slow here: told at once, following or detecting mistakes, the server not asked', () async {
     ear.debugSet(const EarStatus(EarKind.slow, speed: 1.1));
     for (final mode in [Mode.follow, Mode.memorize]) {
       await r.start(10, mode);
@@ -133,7 +133,7 @@ void main() {
     }
   });
 
-  test('reciting from memory waits for the model too, then asks for the server (it judges)', () async {
+  test('mistake detection waits for the model too, then asks for the server (it judges)', () async {
     ear.debugSet(const EarStatus(EarKind.starting));
     final started = r.start(10, Mode.memorize);
     await settle();

@@ -1,7 +1,7 @@
 // The Quran page, where the app opens: the Mushaf pages (one list scrolling down from page to page, moving by itself
 // as you recite: a page begun comes to the top),
-// the marker on the word you are at, and the microphone, with two options: checking mistakes (reciting from memory,
-// the words coloured by their verdicts; needs the server) or only following, and hiding the text (each word shows as
+// the marker on the word you are at, and the microphone, with two options: mistake detection
+// (the words coloured by their verdicts; needs the server) or only following, and hiding the text (each word shows as
 // it is said). It opens where the reader was (the page from its top, or its surah's title), with the options as they
 // left them. Nothing is lit nor boxed until the reader is heard: a recitation finds them wherever they start (no place
 // assumed: its first ayah, or where they stopped, may begin with the same words), unless they chose the ayah; an ayah
@@ -557,7 +557,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   void _onChange() {
     if (!mounted) return;
-    // reciting from memory ended: the result
+    // mistake detection ended: the result
     if (_lastStatus != Status.idle && r.status == Status.idle && r.mode == Mode.memorize && r.verdicts.isNotEmpty && !_summaryShown) {
       _summaryShown = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -649,7 +649,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         near: near, fatihaBasmala: index.fatihaBasmala, fatihaInView: p != null && p == index.pageOf(0));
   }
 
-  /// A word tapped: its verdict (reciting from memory), else as a tap beside the words (the bars). A hidden word is
+  /// A word tapped: its verdict (mistake detection), else as a tap beside the words (the bars). A hidden word is
   /// seen only by holding it ([_onHold]): a tap for the full screen never shows one.
   void _onWord(int w) {
     final v = r.verdicts[w];
@@ -1289,7 +1289,7 @@ class _Empty extends StatelessWidget {
 }
 
 /// The bottom: the two options (check mistakes, hide the text), the microphone, and the status (with the counts while
-/// reciting from memory).
+/// mistake detection).
 class _Dock extends StatelessWidget {
   final Recitation r;
   final Mode mode;
@@ -1436,7 +1436,7 @@ class _Dock extends StatelessWidget {
 
 /// A round option button with its name under it: tinted emerald when on.
 
-/// Reciting from memory: how many words were right or flagged so far, behind a small button (a dot on it counts the
+/// Mistake detection: how many words were right or flagged so far, behind a small button (a dot on it counts the
 /// flagged ones).
 class _CountsButton extends StatelessWidget {
   final Recitation r;

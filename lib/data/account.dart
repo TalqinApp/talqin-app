@@ -22,7 +22,6 @@ class Account extends ChangeNotifier {
   bool busy = false; // signing in, or deleting
   void Function(String uid)? onDeleted; // what is kept for the account on this phone goes with it
   Future<bool> Function()? beforeDelete; // what is kept on the server goes first (false: it could not)
-  Future<void> Function()? beforeSignOut; // this device leaves the account's place on the server (device_place.dart)
   bool _googleReady = false;
   bool _known; // whether the reader is signed in is known (a browser restores the sign-in a moment after the start)
   StreamSubscription<User?>? _sub;
@@ -289,11 +288,6 @@ class Account extends ChangeNotifier {
 
   Future<void> signOut() async {
     if (!available) return;
-    try {
-      await beforeSignOut?.call();
-    } on Object catch (e) {
-      debugPrint('account: before sign-out: $e');
-    }
     await FirebaseAuth.instance.signOut();
     if (kIsWeb) return;
     try {

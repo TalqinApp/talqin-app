@@ -1,4 +1,4 @@
-// After reciting from memory: how many words were heard, how many were right, and every word to look at again.
+// After mistake detection: how many words were heard, how many were right, and every word to look at again.
 import 'package:flutter/material.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 

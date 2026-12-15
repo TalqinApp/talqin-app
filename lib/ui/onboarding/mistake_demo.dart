@@ -68,7 +68,7 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
             to: to,
             size: 27,
             marker: reciting ? math.min(at, to) : null,
-            soft: true, // reciting from memory: the marker's lighter colour
+            soft: true, // mistake detection: the marker's lighter colour
             look: (w, text) => !reciting && !checking && w == wrong
                 ? Run(text, TextStyle(color: c.tashkeelText), word: w, fill: c.tashkeelBg, ring: c.tashkeelRing)
                 : Run(text, TextStyle(color: c.quranText), word: w),

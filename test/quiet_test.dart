@@ -3,7 +3,7 @@
 // the training repo's make_tracker_bundle.py) it is also tried on real recitations, every second as the app does:
 //   TALQIN_TRACE=<trace.jsonl> flutter test test/quiet_test.dart        recitations: never stopped while reciting
 //   TALQIN_NOISE_TRACE=<trace.jsonl> flutter test test/quiet_test.dart  talk, noise...: each stops (said when)
-// (Reciting from memory, the traces have only the phone's messages, not the server's: harder than in the app.)
+// (With mistake detection, the traces have only the phone's messages, not the server's: harder than in the app.)
 import 'dart:convert';
 import 'dart:io';
 

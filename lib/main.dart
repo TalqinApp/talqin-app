@@ -1,5 +1,5 @@
-// Talqin: follow a Quran recitation word by word, find an ayah by reciting it, and recite from memory with the
-// mistakes shown. Talks to the Talqin API (talqin-api); the phone follows the reciter itself when it can.
+// Talqin: follow a Quran recitation word by word, find an ayah by reciting it, and mistake detection.
+// Talks to the Talqin API (talqin-api); the phone follows the reciter itself when it can.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';

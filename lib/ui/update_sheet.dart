@@ -1,6 +1,6 @@
-// A newer version of the app (updates.dart, announced from the dashboard): over every screen, the app cannot be used
-// until it is updated. Its message and what it brings, and one button to the store; nothing beside it, and the phone's
-// back does not get past it. Gone once the app is that version (the next start finds nothing newer).
+// A newer version of the app (updates.dart, announced from the dashboard): over every screen, its message and what it
+// brings, a button to the store, and "later", which lets the reader go on. Told again each time the app is opened, until
+// it is updated (services.dart).
 import 'package:flutter/material.dart';
 
 import '../data/updates.dart';
@@ -11,7 +11,8 @@ import 'widgets/common.dart';
 
 class UpdateWall extends StatelessWidget {
   final Release release;
-  const UpdateWall({super.key, required this.release});
+  final VoidCallback onLater;
+  const UpdateWall({super.key, required this.release, required this.onLater});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +54,7 @@ class UpdateWall extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Text(t.updateRequired,
+                    Text(t.updateBody,
                         textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.6)),
                     if (message.isNotEmpty) ...[
                       const SizedBox(height: 14),
@@ -80,7 +81,7 @@ class UpdateWall extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
                 child: SizedBox(
                   width: double.infinity,
                   height: 54,
@@ -89,6 +90,14 @@ class UpdateWall extends StatelessWidget {
                     icon: const Icon(Icons.download_rounded),
                     label: Text(t.updateNow, style: const TextStyle(fontSize: 16)),
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: TextButton(onPressed: onLater, child: Text(t.updateLater, style: const TextStyle(fontSize: 15))),
                 ),
               ),
             ]),

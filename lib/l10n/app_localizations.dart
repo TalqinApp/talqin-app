@@ -1070,48 +1070,6 @@ abstract class AppLocalizations {
   /// **'تسجيل الدخول غير متاح في هذه النسخة.'**
   String get signInUnavailable;
 
-  /// No description provided for @deviceAskTitlePhone.
-  ///
-  /// In ar, this message translates to:
-  /// **'حسابك مفتوح على هاتف آخر'**
-  String get deviceAskTitlePhone;
-
-  /// No description provided for @deviceAskTitleWeb.
-  ///
-  /// In ar, this message translates to:
-  /// **'حسابك مفتوح في متصفح آخر'**
-  String get deviceAskTitleWeb;
-
-  /// No description provided for @deviceAskBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'يُفتح الحساب على هاتف واحد ومتصفح واحد في الوقت نفسه. إن تابعت هنا، يُسجَّل خروجك من الجهاز الآخر.'**
-  String get deviceAskBody;
-
-  /// No description provided for @deviceContinue.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابع هنا'**
-  String get deviceContinue;
-
-  /// No description provided for @deviceOffline.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر ذلك الآن. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة.'**
-  String get deviceOffline;
-
-  /// No description provided for @deviceReplacedTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'سُجِّل خروجك من هذا الجهاز'**
-  String get deviceReplacedTitle;
-
-  /// No description provided for @deviceReplacedBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'فُتح حسابك على جهاز آخر، والحساب يُفتح على هاتف واحد ومتصفح واحد في الوقت نفسه. سجّل الدخول من جديد لتتابع هنا.'**
-  String get deviceReplacedBody;
-
   /// No description provided for @webAndroidTitle.
   ///
   /// In ar, this message translates to:
@@ -2564,11 +2522,17 @@ abstract class AppLocalizations {
   /// **'حدّث الآن'**
   String get updateNow;
 
-  /// No description provided for @updateRequired.
+  /// No description provided for @updateBody.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الإصدار من تلقين لم يعد يعمل. حدّث التطبيق لتتابع استعماله.'**
-  String get updateRequired;
+  /// **'حدّث التطبيق لتصلك آخر التحسينات والإصلاحات.'**
+  String get updateBody;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get updateLater;
 
   /// No description provided for @countryLabel.
   ///

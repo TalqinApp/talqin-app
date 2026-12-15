@@ -572,30 +572,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInUnavailable => 'تسجيل الدخول غير متاح في هذه النسخة.';
 
   @override
-  String get deviceAskTitlePhone => 'حسابك مفتوح على هاتف آخر';
-
-  @override
-  String get deviceAskTitleWeb => 'حسابك مفتوح في متصفح آخر';
-
-  @override
-  String get deviceAskBody =>
-      'يُفتح الحساب على هاتف واحد ومتصفح واحد في الوقت نفسه. إن تابعت هنا، يُسجَّل خروجك من الجهاز الآخر.';
-
-  @override
-  String get deviceContinue => 'تابع هنا';
-
-  @override
-  String get deviceOffline =>
-      'تعذّر ذلك الآن. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة.';
-
-  @override
-  String get deviceReplacedTitle => 'سُجِّل خروجك من هذا الجهاز';
-
-  @override
-  String get deviceReplacedBody =>
-      'فُتح حسابك على جهاز آخر، والحساب يُفتح على هاتف واحد ومتصفح واحد في الوقت نفسه. سجّل الدخول من جديد لتتابع هنا.';
-
-  @override
   String get webAndroidTitle => 'تلقين على Google Play';
 
   @override
@@ -1622,8 +1598,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateNow => 'حدّث الآن';
 
   @override
-  String get updateRequired =>
-      'هذا الإصدار من تلقين لم يعد يعمل. حدّث التطبيق لتتابع استعماله.';
+  String get updateBody => 'حدّث التطبيق لتصلك آخر التحسينات والإصلاحات.';
+
+  @override
+  String get updateLater => 'لاحقًا';
 
   @override
   String get countryLabel => 'البلد';

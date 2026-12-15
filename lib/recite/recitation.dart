@@ -1,6 +1,6 @@
 // One recitation: the microphone's audio, and what came back. The phone itself follows the reciter with the streaming
 // model (ear.dart): the marker, the words just said, finding the ayah. Following and finding need no server at all;
-// reciting from memory sends the audio to the Talqin API only for the verdicts, which the server gives at each pause.
+// mistake detection sends the audio to the Talqin API only for the verdicts, which the server gives at each pause.
 // While the model loads (or downloads) the reader waits for it; a phone that cannot run it, or falls behind, says so.
 // With no recitation heard for a while (silence, talk,
 // noise: quiet.dart) it stops by itself and says so. Once the Dart twin of talqin-web's useRecitation.ts.
@@ -291,7 +291,7 @@ class Recitation extends ChangeNotifier {
         }
       case Piece():
         // checking stopped (checkOff): what is recited from then on is only shown as said, with no verdicts
-        final judged = _onDevice && fromServer; // reciting from memory: verdicts, the phone has the marker
+        final judged = _onDevice && fromServer; // mistake detection: verdicts, the phone has the marker
         pieces = [...pieces, msg];
         if (msg.special == 'basmala') _saidFatihaBasmala(placed: msg.w0 != null);
         final there = msg.elsewhere;
@@ -567,7 +567,7 @@ class Recitation extends ChangeNotifier {
       return;
     }
     try {
-      // following or finding on the phone needs no server at all; reciting from memory sends it the audio to judge
+      // following or finding on the phone needs no server at all; mistake detection sends it the audio to judge
       final sock = check ? await _connect() : null;
       await playback.stop();
       _rec = Recording();

@@ -1,5 +1,5 @@
 name: talqin
-description: "Talqin: follow, find and recite the Quran from memory, with AI"
+description: "Talqin: follow a Quran recitation, find an ayah, and detect mistakes, with AI"
 publish_to: 'none'
 version: 1.4.0+3026 # the store's numbers above the GitHub APKs' (2002)
 

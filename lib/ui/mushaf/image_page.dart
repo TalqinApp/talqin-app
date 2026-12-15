@@ -387,7 +387,7 @@ class _Marks extends CustomPainter {
         canvas.drawRRect(rr.deflate(0.7), outline);
       }
     }
-    // the mistakes (reciting from memory): the word's ink tinted, and ringed
+    // the mistakes (mistake detection): the word's ink tinted, and ringed
     if (look.mode == Mode.memorize) {
       for (final x in words) {
         final v = look.verdicts[x];

@@ -1,4 +1,4 @@
-// Reporting a verdict (Medium and Pro): a word the reader thinks was judged wrong (a mistake that was none, or a
+// Reporting a verdict: a word the reader thinks was judged wrong (a mistake that was none, or a
 // mistake judged correct), why (from a list), and a note; the phrase it was said in goes with it, with every word said
 // in it and when, and all the judge said of the word (talqin-api reports.py), so the team can listen and see. Once per
 // word: the button turns while it is sent (closing the sheet does not stop it; opened again, it is still turning) and

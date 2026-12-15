@@ -5,11 +5,9 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import java.security.MessageDigest
 
 class MainActivity : FlutterActivity() {
     // A short pulse of the vibrator (lib/recite/haptics.dart): many phones play nothing for the system's own haptic
@@ -35,16 +33,6 @@ class MainActivity : FlutterActivity() {
                 }
             }
             result.success(null)
-        }
-        // This phone for the free trial (lib/platform/phone.dart): a hash of Android's id for this app, never the id
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "talqin/phone").setMethodCallHandler { _, result ->
-            val id = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: ""
-            if (id.isEmpty()) {
-                result.success(null)
-            } else {
-                val hash = MessageDigest.getInstance("SHA-256").digest("talqin-phone:$id".toByteArray())
-                result.success(hash.joinToString("") { "%02x".format(it) })
-            }
         }
     }
 }

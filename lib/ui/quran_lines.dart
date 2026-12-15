@@ -15,7 +15,7 @@ class QuranLines extends StatefulWidget {
   final double size;
   final Run Function(int w, String text)? look; // a word's look (null: the text's colour)
   final int? marker; // the word the marker is on (null: none)
-  final bool soft; // the marker's lighter colour (reciting from memory, or a guess)
+  final bool soft; // the marker's lighter colour (mistake detection, or a guess)
   final bool guess; // ...with a dashed outline (following, before the model heard the word)
 
   const QuranLines({

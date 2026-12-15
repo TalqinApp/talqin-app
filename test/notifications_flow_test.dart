@@ -181,15 +181,23 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('a newer version: told, and the app covered until it is updated', (tester) async {
+  testWidgets('a newer version: told over the app, and put off', (tester) async {
     await start(tester);
     await go(tester, '/notifications');
     s.update.value = Release('99.0.0', {'ar': 'جديد'}, {'ar': ['شيء']}, 'https://example.com/talqin');
     await settle(tester);
     expect([for (final n in s.inbox.notices) n.kind], [NoticeKind.update]);
-    // the newer version covers the app until it is updated
     expect(find.byType(UpdateWall), findsOneWidget);
-    s.update.value = null; // updated
+    await tester.tap(find.text(t.updateLater));
+    await settle(tester);
+    expect(find.byType(UpdateWall), findsNothing); // the app as it was, until it is opened again
+    // opened again: told again; the phone's back puts it off too, the page under it staying
+    s.update.value = Release('99.0.0', {'ar': 'جديد'}, {'ar': ['شيء']}, 'https://example.com/talqin');
+    await settle(tester);
+    expect(find.byType(UpdateWall), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(UpdateWall), findsNothing);
     await settle(tester);
     expect(find.text(t.noticeUpdate('99.0.0')), findsOneWidget);
     await end(tester);

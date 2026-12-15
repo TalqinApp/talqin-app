@@ -1,5 +1,5 @@
 """Real messages of the API for the screen tests (test/screens_test.dart): a recording sent to a running API as a
-file, once reciting from memory (verdicts) and once following, saved as memorize_events.json and follow_events.json
+file, once with mistake detection (verdicts) and once following, saved as memorize_events.json and follow_events.json
 ([{from: "server", msg: ...}]).
 
 Run with talqin-api's Python environment, the API running (./run.sh ...):

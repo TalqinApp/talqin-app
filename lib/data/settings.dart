@@ -19,7 +19,7 @@ const defaultApi = String.fromEnvironment('TALQIN_API', defaultValue: 'https://c
 /// The riwayah to recite (`--dart-define=TALQIN_RIWAYAH=...`).
 const defaultRiwayah = String.fromEnvironment('TALQIN_RIWAYAH', defaultValue: 'warsh');
 
-/// What the reader is doing: reciting from memory (mistakes checked), following, or finding an ayah.
+/// What the reader is doing: mistake detection (mistakes checked), following, or finding an ayah.
 enum Mode { memorize, follow, find }
 
 class Settings extends ChangeNotifier {
@@ -96,7 +96,7 @@ class Settings extends ChangeNotifier {
   bool get sounds => _p.getBool('sounds') ?? true;
   set sounds(bool v) => _set('sounds', v);
 
-  /// The text hidden (reciting from memory or following): each word shows as it is said. Shown at first.
+  /// The text hidden (mistake detection or following): each word shows as it is said. Shown at first.
   bool get hideText => _p.getBool('hideText') ?? false;
   set hideText(bool v) => _set('hideText', v);
 

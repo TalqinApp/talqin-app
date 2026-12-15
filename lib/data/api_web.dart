@@ -46,10 +46,7 @@ class Api {
     try {
       final req = http.Request(method, uri(path));
       req.headers[appHeader] = appVersion;
-      if (token != null) {
-        req.headers['Authorization'] = 'Bearer $token';
-        req.headers.addAll(ThisDevice.headers);
-      }
+      if (token != null) req.headers['Authorization'] = 'Bearer $token';
       if (body != null) {
         req.headers['Content-Type'] = 'application/json';
         req.body = jsonEncode(body);
@@ -57,7 +54,6 @@ class Api {
       final res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 30)));
       final text = utf8.decode(res.bodyBytes);
       final json = text.isEmpty ? null : jsonDecode(text);
-      if (token != null) ThisDevice.heard(res.statusCode, json);
       return (res.statusCode, json);
     } on Object catch (e) {
       throw ApiError('$method $path: $e');
@@ -76,10 +72,7 @@ class Api {
         ..fields.addAll(fields)
         ..files.add(http.MultipartFile.fromBytes(fileField, bytes, filename: filename));
       req.headers[appHeader] = appVersion;
-      if (token != null) {
-        req.headers['Authorization'] = 'Bearer $token';
-        req.headers.addAll(ThisDevice.headers);
-      }
+      if (token != null) req.headers['Authorization'] = 'Bearer $token';
       final res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(minutes: 5)));
       final text = utf8.decode(res.bodyBytes);
       Object? body = text;
@@ -88,7 +81,6 @@ class Api {
       } on FormatException {
         // not JSON (a proxy's page): kept as text
       }
-      if (token != null) ThisDevice.heard(res.statusCode, body);
       return (res.statusCode, body);
     } on Object catch (e) {
       throw ApiError('$method $path: $e');
@@ -101,7 +93,6 @@ class Api {
       final res = await _http.get(uri(path), headers: {
         appHeader: appVersion,
         if (token != null) 'Authorization': 'Bearer $token',
-        if (token != null) ...ThisDevice.headers,
       }).timeout(const Duration(seconds: 30));
       if (res.statusCode != 200) throw ApiError('GET $path', res.statusCode);
       return res.bodyBytes;

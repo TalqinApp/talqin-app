@@ -572,30 +572,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Signing in is not available in this version yet.';
 
   @override
-  String get deviceAskTitlePhone => 'Your account is open on another phone';
-
-  @override
-  String get deviceAskTitleWeb => 'Your account is open in another browser';
-
-  @override
-  String get deviceAskBody =>
-      'An account can be open on one phone and one browser at a time. If you continue here, the other device will be signed out.';
-
-  @override
-  String get deviceContinue => 'Continue here';
-
-  @override
-  String get deviceOffline =>
-      'Couldn\'t do that right now. Check your internet connection and try again.';
-
-  @override
-  String get deviceReplacedTitle => 'You were signed out on this device';
-
-  @override
-  String get deviceReplacedBody =>
-      'Your account was opened on another device: an account can be open on one phone and one browser at a time. Sign in again to continue here.';
-
-  @override
   String get webAndroidTitle => 'Talqin is on Google Play';
 
   @override
@@ -1575,8 +1551,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateNow => 'Update';
 
   @override
-  String get updateRequired =>
-      'This version of Talqin no longer works. Update the app to go on using it.';
+  String get updateBody =>
+      'Update the app to get the latest improvements and fixes.';
+
+  @override
+  String get updateLater => 'Later';
 
   @override
   String get countryLabel => 'Country';

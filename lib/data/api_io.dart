@@ -87,10 +87,7 @@ class Api {
       final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
       req.headers.set(HttpHeaders.acceptEncodingHeader, 'gzip');
       req.headers.set(appHeader, appVersion);
-      if (token != null) {
-        req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-        ThisDevice.headers.forEach(req.headers.set);
-      }
+      if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       if (body != null) {
         req.headers.contentType = ContentType.json;
         req.add(utf8.encode(jsonEncode(body)));
@@ -98,7 +95,6 @@ class Api {
       final res = await req.close().timeout(const Duration(seconds: 30));
       final text = await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 60));
       final json = text.isEmpty ? null : jsonDecode(text);
-      if (token != null) ThisDevice.heard(res.statusCode, json);
       return (res.statusCode, json);
     } on Object catch (e) {
       throw ApiError('$method $path: $e');
@@ -116,10 +112,7 @@ class Api {
     try {
       final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
       req.headers.set(appHeader, appVersion);
-      if (token != null) {
-        req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-        ThisDevice.headers.forEach(req.headers.set);
-      }
+      if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       req.headers.contentType = ContentType('multipart', 'form-data', parameters: {'boundary': boundary});
       final head = StringBuffer();
       for (final e in fields.entries) {
@@ -140,7 +133,6 @@ class Api {
       } on FormatException {
         // not JSON (a proxy's page): kept as text
       }
-      if (token != null) ThisDevice.heard(res.statusCode, body);
       return (res.statusCode, body);
     } on Object catch (e) {
       throw ApiError('$method $path: $e');
@@ -152,10 +144,7 @@ class Api {
     try {
       final req = await _http.getUrl(uri(path)).timeout(const Duration(seconds: 15));
       req.headers.set(appHeader, appVersion);
-      if (token != null) {
-        req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-        ThisDevice.headers.forEach(req.headers.set);
-      }
+      if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       final res = await req.close().timeout(const Duration(seconds: 30));
       final b = BytesBuilder(copy: false);
       await for (final chunk in res.timeout(const Duration(seconds: 30))) {

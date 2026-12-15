@@ -1,4 +1,4 @@
-// Pro: the reader's saved mistakes (talqin-api mistakes.py): the statistics (mistakes per 100 words, week by week; the
+// The reader's saved mistakes (talqin-api mistakes.py): the statistics (mistakes per 100 words, week by week; the
 // words and the letters or marks mistaken most), then each mistake, newest first, with what was expected and heard,
 // kept as text (no audio): nothing to report from here (a word is reported in its recitation, with its sound).
 // Everything can be deleted.

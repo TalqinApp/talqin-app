@@ -18,7 +18,6 @@ import 'data/here.dart' show followHere;
 import 'data/lesson_reminders.dart';
 import 'data/mushafs.dart';
 import 'data/plans.dart';
-import 'data/device_place.dart';
 import 'data/devices.dart';
 import 'data/inbox.dart';
 import 'data/reciters.dart';
@@ -34,7 +33,6 @@ import 'data/mutashabihat.dart';
 import 'data/tafsir.dart';
 import 'data/updates.dart';
 import 'data/wird.dart';
-import 'platform/phone.dart';
 import 'platform/store.dart';
 import 'recite/ear.dart';
 import 'recite/listen.dart';
@@ -63,12 +61,8 @@ class Services {
   final mutashabihat = Mutashabihat(); // the ayahs that look alike (read when first asked for)
   final Challenges challenges; // تحدّيات الحفظ: the reader's range, records, weak spots, badges and streak
   late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts
-  // one phone and one browser at a time for each account: this device's place (made as the app starts)
-  late final DevicePlace place =
-      DevicePlace(account, (method, token) => library.api.send(method, '/v1/me/device', token: token));
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
   late final Inbox inbox = Inbox(settings); // the notifications inside the app (the bell on the dashboard)
-  String? _phone;
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
       this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.checking,
@@ -76,15 +70,12 @@ class Services {
       : player = ReciterPlayer.make(audio, settings) {
     // a plan's ayahs, as its Mushaf counts them (the Shathili one's own count: Kufan)
     plans.countOf = (mushaf) => mushafs.indexOf(MushafKind.named(mushaf) ?? MushafKind.font);
-    // checking mistakes: who recites (their sign-in, this app, this phone), and what it used
+    // checking mistakes: who recites (their sign-in, this app), and what it used
     recitation.whoAmI = () async {
       final token = await account.token();
       return {
         'app': appVersion,
         'auth': ?token,
-        'phone': _phone ??= await phoneId() ?? settings.deviceId,
-        'device': settings.deviceId, // the account's place: this device must hold it (device_place.dart)
-        'platform': ThisDevice.platform,
       };
     };
     recitation.onChecked = (words, seconds) {
@@ -105,8 +96,6 @@ class Services {
     recitation.onRecorded = recordings.keep; // ...and its audio, if they share it (signed in or not)
     // what the server keeps goes first: their shared recordings too (and this install's as a guest), unless they
     // chose to leave them for training
-    // signing out: this device leaves the account's place, so the next one to sign in is not asked about it
-    account.beforeSignOut = () => place.release();
     account.beforeDelete = () async =>
         (recordings.keepOnDelete || await recordings.deleteGuestOnServer()) &&
         await sync.forgetOnServer(keepRecordings: recordings.keepOnDelete);
@@ -235,9 +224,6 @@ class Services {
       }),
       Account.create()
     ).wait;
-    // every signed-in request names this device and its kind (one phone and one browser at a time for each account)
-    ThisDevice.id = settings.deviceId;
-    ThisDevice.platform = kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
     final library = Library(Api(defaultApi), settings.riwayah);
     return Services(settings, library, ear, Recitation(settings, library, ear),
         account: account, reminders: kIsWeb ? null : Reminders()); // a browser cannot remind at a set time
@@ -245,8 +231,6 @@ class Services {
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).
   Future<void> start() async {
-    unawaited(place.check()); // made now: it follows the account from here on
-    sync.follow(place); // the reader goes on here (another phone held the account): copied at once
     // the notifications, while the texts load
     reminders.start().then((_) {
       wird.replan();
@@ -256,7 +240,10 @@ class Services {
     if (!kIsWeb) unawaited(followHere(settings));
     // back in the app: copied again, and the shared recitations sent (the listener is kept by Flutter); the screen
     // stays on only on the Quran page and in a lesson (ScreenOn)
-    AppLifecycleListener(onResume: () {
+    DateTime? away; // since when the app is in the background
+    AppLifecycleListener(onPause: () => away = DateTime.now(), onResume: () {
+      if (away != null && DateTime.now().difference(away!) > reopenedAfter) _askUpdate(); // opened again
+      away = null;
       sync.soon(Duration.zero);
       recordings.soon();
       checking.refresh(); // another day, or more time given meanwhile
@@ -264,13 +251,19 @@ class Services {
     if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // back on a network
     devices.start();
     if (settings.sounds) chimeReady(); // the start and stop sound, ready before the first tap
-    findUpdate().then((r) => update.value = r); // each time the app opens (not in the browser)
+    _askUpdate();
     library.addListener(_prepareEar);
     ear.addListener(_fillMushaf);
     mushafs.addListener(_fillMushaf); // another page-image Mushaf chosen: its pages instead
     await library.open();
     _prepareEar();
   }
+
+  /// Away this long, coming back is opening the app again: a newer version is told again.
+  static const reopenedAfter = Duration(hours: 1);
+
+  /// A newer version, told each time the app is opened until it is updated (not in the browser).
+  void _askUpdate() => unawaited(findUpdate().then((r) => update.value = r));
 
   MushafKind? _filled; // the page-image Mushaf whose pages are being downloaded quietly
 
