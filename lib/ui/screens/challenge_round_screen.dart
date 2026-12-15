@@ -26,13 +26,13 @@ import '../mushaf/image_page.dart' show warmPage;
 import '../mushaf/paper.dart' show PaperLook;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../page_look.dart';
-import '../plan_ui.dart' show LockedPage;
 import '../rotation.dart' show TurnsHere, isLandscape;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
 import 'challenge_passage_screen.dart' show challengeQuietS;
+import 'stats_screen.dart' show SignInFirst;
 
 class RoundScreen extends StatefulWidget {
   final GameSetup setup;
@@ -69,8 +69,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     _r.addListener(_onRecitation);
     s.settings.addListener(_redraw);
     s.mushafs.addListener(_redraw);
-    s.subscription.addListener(_onPlan); // the plan lost (or signed out) meanwhile: locked
-    s.account.addListener(_onPlan);
+    s.account.addListener(_onAccount); // signed out meanwhile: asked to sign in
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
@@ -79,8 +78,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _r.removeListener(_onRecitation);
     s.settings.removeListener(_redraw);
-    s.subscription.removeListener(_onPlan);
-    s.account.removeListener(_onPlan);
+    s.account.removeListener(_onAccount);
     s.mushafs.removeListener(_redraw);
     if (_mine && _r.started) _r.stop();
     _next?.cancel();
@@ -117,8 +115,8 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
-  /// The plan changed: no longer open, the microphone stops (the page shows the lock).
-  void _onPlan() {
+  /// Signed out: the microphone stops (the page asks to sign in).
+  void _onAccount() {
     if (!challengesOpen(s) && _mine && _r.started) _r.stop();
     _redraw();
   }
@@ -292,7 +290,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   Widget _body(BuildContext context, List<Question>? qs, Question? q, bool reciting) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    if (!challengesOpen(s)) return LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked);
+    if (!challengesOpen(s)) return SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn);
     if (qs == null) return const Center(child: LoadingDot(size: 12));
     if (qs.isEmpty) {
       return Center(
@@ -688,7 +686,7 @@ class _WhereScreenState extends State<WhereScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
         body: !challengesOpen(s)
-            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
+            ? SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn)
             : qs == null
                 ? const Center(child: LoadingDot(size: 12))
                 : qs.isEmpty
@@ -898,7 +896,7 @@ class _FinishScreenState extends State<FinishScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
         body: !challengesOpen(s)
-            ? LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked)
+            ? SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn)
             : qs == null
                 ? const Center(child: LoadingDot(size: 12))
                 : qs.isEmpty

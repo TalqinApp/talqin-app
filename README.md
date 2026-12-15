@@ -61,12 +61,12 @@ Sign in with Apple beside Google.
 An email that already has an account the other way (Google, or an email and a password) is told to sign in that way
 (Firebase keeps one account per email).
 
-An email and a password (`email_screen.dart`, also on talqin.app's plans page): Email/Password turned on in the Firebase
+An email and a password (`email_screen.dart`): Email/Password turned on in the Firebase
 console (Authentication, Sign-in method; not the email link), with email enumeration protection on (Authentication,
 Settings). The account counts once its email is confirmed (the link Firebase sends, in the app's language), and only at
 a known provider: the list is talqin-api's `core/email_rules.py` (GET /v1/email-domains; `email_rules.dart` keeps the
 same one for when it cannot be asked). Core checks it all again on every request, and takes one account per mailbox
-(Gmail's dots, a +word: the same mailbox), so a throwaway address or a second account gets nothing kept and no plan.
+(Gmail's dots, a +word: the same mailbox), so a throwaway address or a second account gets nothing kept and no mistake checking.
 
 Builds use https only, but for `localhost` (`network_security_config.xml`): to try an API or audio served by this
 computer, connect the phone by USB and `adb reverse tcp:8000 tcp:8000`. Builds use `https://core.talqin.app` unless
@@ -74,7 +74,7 @@ built with `--dart-define=TALQIN_API=...`; the reader cannot change it.
 
 Google Play: `flutter build appbundle --release --dart-define=TALQIN_PLAY=true --dart-define=TALQIN_MAARIFAH=true`
 (`build/app/outputs/bundle/release/app-release.aab`;
-without `TALQIN_PLAY` the store's build would show the plans' prices and links to pay or ask on the website). The version is
+without `TALQIN_PLAY` the store's build would link to the website's page that takes donations: Google Play allows none). The version is
 in `pubspec.yaml` (and `appVersion` in `about_screen.dart`); its build number started at 3000, above the GitHub
 APKs'. The store's texts, answers and pictures are in `store/` (`store/listing.md`; the pictures from
 `flutter test tool/store_test.dart`).
@@ -99,8 +99,8 @@ For testing on a phone:
 | `TALQIN_AUTOSTART=follow`           | Goes straight to that recitation (`follow` or `memorize`) and starts it once the phone's model is ready |
 | `TALQIN_AUTOSTOP=200`               | Stops it after that many seconds                                           |
 | `TALQIN_DEBUG=true`                 | Writes every message and every marker move to the log (`adb logcat -s flutter`) |
-| `TALQIN_LAG=0.01`                   | Hands over to the server at once (to try the hand-over)                    |
-| `TALQIN_EAR_WAIT=15`                | Holds the model's "ready" back 15 s (to try the server following while the model loads, then the phone taking over) |
+| `TALQIN_LAG=0.01`                   | Falls behind at once (to try what a too slow phone says)                   |
+| `TALQIN_EAR_WAIT=15`                | Holds the model's "ready" back 15 s (to try the wait for it) |
 
 ## How it is made
 
@@ -110,9 +110,9 @@ For testing on a phone:
   left them: checking mistakes, hiding the text); its search opens the surah list (`start_screen.dart`, its
   microphone the find page, which listens once its own microphone is pressed); also finding, settings, the result.
 - `lib/ui/word_sheet.dart`: a word's sheet (every judged word, the correct ones too): the correct form, what was
-  heard, the reader's own voice (Medium and Pro), and the reciter reading the word's ayah (the whole ayah, not the
-  word alone: a word is said differently after a stop or without one). Its report (`report_sheet.dart`, Medium and
-  Pro) sends the phrase the word was said in (25 s at most) with every word said in it and their times; the button
+  heard, the reader's own voice, and the reciter reading the word's ayah (the whole ayah, not the
+  word alone: a word is said differently after a stop or without one). Its report (`report_sheet.dart`)
+  sends the phrase the word was said in (25 s at most) with every word said in it and their times; the button
   turns while it is sent (still turning if the sheet is closed and opened again), once per word; another word of a
   phrase already sent points to that sound (`audio_of`) rather than sending it again.
 - `lib/ui/mushaf/`: the Mushaf page (`mushaf_page.dart`) and its paragraphs (`words_block.dart`): each word laid out
@@ -153,20 +153,24 @@ For testing on a phone:
   tajweed not checked yet); keeping a wird; the
   account (Google; sharing recitations and the terms said there); about the reader (only a signed-in reader who shares
   and never said); the Mushaf's look and text size (`mushaf_look.dart`, the ayahs scrolled in their own room as the
-  text grows; also in the settings); then the dashboard opens, with mistake detection on when the reader's plan has it
-  (asked for first if not known yet), else following only. Its ayahs are drawn as on the Quran page,
+  text grows; also in the settings); then the dashboard opens, with mistake detection on for a reader with an account and
+  minutes left today (asked for first if not known yet), else following only. Its ayahs are drawn as on the Quran page,
   the marker too (`quran_lines.dart`), and a mistake's sheet as a tap on a word opens it. An account is asked for from the first start
   (`app.dart`'s `needsAccount`): signed out later, the account step comes back alone; only where Google cannot sign in
   (no Google Play services) the reader may go on without one (`Settings.guestOk`).
-- The dashboard's top bar: the mark in one corner; the launch's gift (while it can be asked for: `gift_screen.dart`,
-  opened by itself once), the plans, the bookmarks, the settings and the profile in the other; contact us floats.
+- The dashboard's top bar: the mark in one corner, the settings and the profile in the other; contact us floats.
 - The settings (`settings_screen.dart`), in groups: reciting (vibration, asking before a new recitation, the AI
   reminder, listening: the reciter and its speed), the Quran's look (the Mushaf and its size, the text hidden), the
   app's look (language, theme), notifications (the wird reminder), downloads (the reciters' ayahs kept, to delete),
   and privacy at the bottom: sharing recitations, on its own page (on or off, turning it off asked once more with why
   it helps; publishing; about you; deleting what was shared).
-- The profile (`account_screen.dart`): the reader, since when, their plan and the plans, signing out, Talqin's social
-  media (`lib/ui/widgets/social.dart`: no pages yet), about, contact us, sharing the app, rating it on Google Play,
+- Everything is free. Mistake checking runs on one computer for everyone, so it needs an account and has so many minutes
+  a day (an hour; talqin-api's `talqin/core/plans.py`): `checking.dart` keeps what is left, `checking_ui.dart` says it
+  and asks before a recitation that checks. The notice that mistakes are found by AI, with its four points, comes
+  before the first one and stays on the About page, in Arabic too (`ai_note.dart`): the licence of the model ours was
+  trained from asks it.
+- The profile (`account_screen.dart`): the reader, since when, what is left of today's mistake checking, signing out,
+  Talqin's social media (`lib/ui/widgets/social.dart`), about, contact us, sharing the app, rating it on Google Play,
   the terms and privacy, and deleting the account.
 - The Quran page's top bar: the text size, the bookmarks (`bookmarks.dart`, `bookmarks_sheet.dart`: ayahs from their
   sheet, whole pages from the list; kept for each account and synced as its "bookmarks" document, a guest's joining
@@ -179,10 +183,9 @@ For testing on a phone:
   (`/api/app/latest/`, the dashboard's "تحديثات التطبيق" page) for the newest active release; when it is newer than
   `appVersion` (settings.dart: raise it with pubspec.yaml's version), the dashboard shows its message and what it
   brings, with a button to the store. Not in the browser (always the newest).
-- `lib/recite/recitation.dart`: one recitation: who follows you (the phone or the server), the WebSocket to the API,
-  what came back. While the model loads (or downloads), the server follows, and the phone takes over at the next
-  pause, starting in the quiet after the server's last phrase; with no server then, the reader waits for the model. It
-  stops by itself when fewer than 3 words of the Quran were heard in the last 25 s (silence, talk, noise:
+- `lib/recite/recitation.dart`: one recitation: the phone follows the reciter, the WebSocket to the API only for checking
+  mistakes, what came back. While the model loads (or downloads) the reader waits for it; a device too slow for it (or
+  that falls behind) says so. It stops by itself when fewer than 3 words of the Quran were heard in the last 25 s (silence, talk, noise:
   `quiet.dart`), and says so. While a word's sheet is open during a recitation (the reader may play their voice or
   say the word), the microphone's sound is replaced by silence (`Recitation.deafen`): nothing is taken as recited,
   the recording keeps its time, and the quiet is counted afresh once it closes. `ear.dart` and `ear_isolate.dart`: the streaming model (sherpa-onnx) and the tracker in a background
@@ -225,7 +228,7 @@ For testing on a phone:
   without internet. Deleting the account deletes the server's copy first (`test/sync_test.dart`, and
   `test/sync_server_test.dart` against the real API).
 - The device, for statistics (`devices.dart`; talqin-api's `talqin/core/devices.py`): the platform, model and system,
-  whether the device itself or the server follows, the model's speed, how many recitations each followed and the
+  whether the device can follow (older versions: or the server does), the model's speed, how many recitations and the
   minutes recited, with a random id for the install (and the account, when signed in). Shown in the dashboard's App
   readers page, guests too.
 - Shared recitations, for training (`recordings.dart`; talqin-api's `talqin/core/recordings.py`): on from the start

@@ -26,7 +26,6 @@ import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/settings.dart';
-import 'package:talqin/data/subscription.dart';
 import 'package:talqin/data/updates.dart';
 import 'package:talqin/data/reciters.dart';
 import 'package:talqin/data/salah.dart';
@@ -41,15 +40,12 @@ import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mistakes_soon.dart';
-import 'package:talqin/ui/plan_ui.dart' show isLocked;
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/salah_remind.dart' show showMethodSheet, showPlaceSheet;
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/email_screen.dart';
-import 'package:talqin/ui/screens/gift_screen.dart' show showGiftWon;
-import 'package:talqin/ui/launch_ended.dart' show LaunchEndedDialog;
 import 'package:talqin/ui/screens/lesson_screen.dart' show maxPeeks;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/ayah_sheet.dart';
@@ -296,7 +292,6 @@ void main() {
     await tapText(arT.signUpWithout);
     await take('00b5_mushaf');
     s.settings.aiNoteHidden = true; // the AI warning: once, below
-    s.settings.launchSeen = true; // the launch's gift: opened once by itself, pictured below (16a)
     await tapText(arT.mushafStart);
     await tester.pump(const Duration(seconds: 1));
     expect(s.settings.setupDone, isTrue);
@@ -1530,70 +1525,29 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('13h_home_plan_$tag');
 
-      // the plans: a Basic reader's plan page; a Free reader's dashboard (memorization and statistics locked; the daily
-      // wird free)
-      // and plan page (the trial to try); the Quran page waiting in line for the judge, then checking stopped (the
-      // day's words used up) while following goes on
-      final sub = s.subscription;
+      // the account page with the day's checking time (some left, then used up; nothing of it while checking is closed);
+      // the Quran page waiting in line for the judge, then checking stopped (the day's minutes used up) while
+      // following goes on
       final today = DateTime.now();
       final midnight = DateTime(today.year, today.month, today.day + 1).toIso8601String();
-      sub.apply({
-        'plan': 'basic',
-        'ends': today.add(const Duration(days: 20)).toIso8601String(),
-        'trial': {'available': false, 'days_left': 0},
-        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking'],
-        'limits': {'words_day': 100},
-        'used': {'words_today': 35, 'hours_week': 0.2},
-        'left': {'words': 65},
-        'resets': midnight,
-        'checking_now': true,
-      });
-      router.go('/plan');
-      await tester.pump(const Duration(seconds: 1));
-      await take('15a_plan_basic_$tag');
-      // mistake detection closed for now: each line that offers it says it is coming soon
-      expect(find.byType(SoonBadge), findsNothing);
-      s.library.mistakesSoon = true;
-      s.library.notifyListeners();
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.text(tOf(lang).mistakesSoonBadge), findsWidgets);
-      await take('15b_plan_soon_$tag');
-      s.library.mistakesSoon = false;
-      s.library.notifyListeners();
-      await tester.pump(const Duration(seconds: 1));
-      sub.apply(
-          {'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': ['wird'], 'checking_now': true});
-      router.go('/');
-      await tester.pump(const Duration(seconds: 1));
-      expect(isLocked(s, Feature.wird), isFalse); // the daily wird: free
-      expect(isLocked(s, Feature.memorization), isTrue);
-      await take('15b_home_free_$tag');
-      // its wird: open, the streak under it locked (Basic's statistics), a tap shows the plans
-      s.wird.goal = const WirdGoal(WirdKind.pages, 2);
-      router.go('/wird');
+      void minutes(double left) =>
+          s.checking.apply({'limits': {'minutes_day': 60}, 'left': {'minutes': left}, 'resets': midnight});
+      minutes(35);
+      router.go('/account');
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(milliseconds: 500)); // the page on stage once its transition is done
-      final lockedWeek = find.text(tOf(lang).streakGuestHelp);
-      expect(lockedWeek, findsOneWidget);
-      await take('15b2_wird_free_$tag');
-      await tester.tap(lockedWeek);
-      await tester.pump(const Duration(seconds: 1));
-      expect(router.state.matchedLocation, '/plan');
-      s.wird.goal = null;
-      router.go('/');
-      await tester.pump(const Duration(seconds: 1));
-      router.go('/plan');
-      await tester.pump(const Duration(seconds: 1));
-      await take('15c_plan_free_$tag');
-      sub.apply({
-        'plan': 'trial',
-        'trial': {'available': false, 'days_left': 5},
-        'features': ['checking'],
-        'limits': {'words_day': 100},
-        'left': {'words': 60},
-        'resets': midnight,
-        'checking_now': true,
-      });
+      expect(find.text(tOf(lang).checkingToday), findsOneWidget);
+      await take('15a_account_time_$tag');
+      minutes(0);
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('15b_account_time_used_$tag');
+      s.library.mistakesSoon = true;
+      s.library.notifyListeners();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(tOf(lang).checkingToday), findsNothing);
+      s.library.mistakesSoon = false;
+      s.library.notifyListeners();
+      minutes(35);
       s.settings.checkMistakes = true;
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
@@ -1608,15 +1562,7 @@ void main() {
       s.recitation.debugState(Status.idle);
       s.recitation.debugToServer = false;
       s.recitation.clear();
-      // a Pro reader's mistake: its sheet (a close button; "report this verdict"), and the report's form
-      sub.apply({
-        'plan': 'pro',
-        'ends': today.add(const Duration(days: 20)).toIso8601String(),
-        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'mistake_stats'],
-        'limits': {'hours_week': 12.0},
-        'left': {'hours': 11.0},
-        'checking_now': true,
-      });
+      // a mistake: its sheet (a close button; "report this verdict"), and the report's form
       s.recitation.debugToServer = true;
       s.recitation.debugState(Status.mic, Tracking.device);
       final a2 = index.firstWord(2, 2)!;
@@ -1642,7 +1588,7 @@ void main() {
       s.recitation.debugToServer = false;
       s.recitation.clear();
       await tester.pump(const Duration(milliseconds: 500));
-      // a review recited from memory with mistakes checked (Pro): the option in the dock, then the verdicts on the
+      // a review recited from memory with mistakes checked: the option in the dock, then the verdicts on the
       // text (a tashkeel mistake, an unsure word)
       s.settings.checkMistakes = true;
       router.go('/plans/${plan.id}/review/1');
@@ -1675,106 +1621,14 @@ void main() {
       s.recitation.clear();
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
-      // the plan page of a Basic reader: Medium and Pro as upgrades, the unused days off their price
-      sub.quotes = {
-        'basic': Quote('basic', 'extend', 300, 0, null, null),
-        'medium': Quote('medium', 'upgrade', 600, 150, null, null),
-        'pro': Quote('pro', 'upgrade', 700, 150, null, null),
-      };
-      sub.apply({
-        'plan': 'basic',
-        'ends': today.add(const Duration(days: 15)).toIso8601String(),
-        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking'],
-        'limits': {'words_day': 100},
-        'left': {'words': 80},
-        'resets': midnight,
-        'checking_now': true,
-      });
-      sub.payOpen = true; // from 2027: payments taken
-      router.go('/plan');
-      await tester.pump(const Duration(seconds: 1));
-      await tester.dragFrom(const Offset(180, 600), const Offset(0, -420)); // down to the upgrades
-      await take('15h_plan_upgrade_$tag');
-      sub.payOpen = false;
-      sub.quotes = {};
-
-      // the launch: told once over the dashboard; the plan page of a Free reader (got with a tap, here in the app),
-      // the celebration, then the plan page of one who has it; the line full while it is free; and Pro's saved mistakes
-      const launch = {'plan': 'pro', 'until': '2027-01-01T00:00:00+01:00', 'open': true};
-      sub.apply({'plan': 'free', 'trial': {'available': true, 'days_left': 0}, 'features': [], 'checking_now': true,
-        'launch': {...launch, 'given': false}});
-      router.go('/');
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byTooltip(tOf(lang).giftTitle), findsOneWidget); // the gift, floating above contact us
-      router.go('/gift');
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump(const Duration(milliseconds: 500)); // the page on stage once its transition is done
-      expect(find.text(tOf(lang).giftGet), findsOneWidget); // got here, not on the website
-      await take('16a_launch_gift_$tag');
-      final won = showGiftWon(tester.element(find.byType(Scaffold).last));
-      await tester.pump(const Duration(milliseconds: 900)); // the confetti flying
-      expect(find.text(tOf(lang).giftWonTitle), findsOneWidget);
-      await take('16a2_launch_gift_won_$tag');
-      await tester.tap(find.text(tOf(lang).continueAction));
-      await tester.pump(const Duration(seconds: 3));
-      await won;
-      router.go('/plan');
-      await tester.pump(const Duration(seconds: 1));
-      await take('16b_plan_launch_$tag');
-      final sunday = today.add(Duration(days: 7 - today.weekday % 7));
-      final onGift = {
-        'plan': 'pro',
-        'source': 'launch',
-        'ends': '2027-01-01T00:00:00+01:00',
-        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'voice_session', 'mistake_stats'],
-        'limits': {'hours_week': 12.0},
-        'used': {'hours_week': 1.5},
-        'left': {'hours': 10.5},
-        'resets': DateTime(sunday.year, sunday.month, sunday.day).toIso8601String(),
-        'checking_now': true,
-        'launch': {...launch, 'given': true},
-      };
-      sub.apply(onGift);
-      await tester.pump(const Duration(seconds: 1));
-      await take('16c_plan_launch_pro_$tag');
-      // the launch's gift said as the gift, not as Pro (no checking said to come)
-      expect(find.text(tOf(lang).launchPlanName), findsOneWidget);
-      expect(find.text(tOf(lang).launchNowLine), findsOneWidget);
-      expect(find.text(tOf(lang).lessonCheckSoon), findsNothing);
-      router.go('/account'); // the profile says the gift too
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.text(tOf(lang).launchPlanName), findsOneWidget);
-      await take('16c2_account_launch_$tag');
-      router.go('/');
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byTooltip(tOf(lang).giftTitle), findsNothing); // the gift theirs: no more on the dashboard
-      // the staff ended the launch (the dashboard): told once over the dashboard, OK only after 5 seconds
-      sub.live = true;
-      sub.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true,
-        'launch': {...launch, 'open': false, 'ended': '2026-12-31T12:00:00+01:00 $tag', 'given': true}}); // once a pass
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100)); // shown, then 2 seconds of its 5
-      }
-      expect(find.byType(LaunchEndedDialog), findsOneWidget);
-      expect(find.text(tOf(lang).launchEndedOk), findsNothing);
-      await take('16c3_launch_ended_wait_$tag');
-      await tester.pump(const Duration(seconds: 3));
-      await take('16c4_launch_ended_$tag');
-      await tester.tap(find.text(tOf(lang).launchEndedOk));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.byType(LaunchEndedDialog), findsNothing);
-      sub.live = false;
-      sub.apply(onGift); // as before, for the rest
-      await tester.pump(const Duration(seconds: 1));
+      // every place at the judge taken; and the saved mistakes
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       s.recitation.debugToServer = true;
       s.recitation.debugState(Status.mic, Tracking.device);
       s.recitation.debugLine({'type': 'following', 'why': 'full'});
       await tester.pump(const Duration(milliseconds: 500));
-      await take('16d_full_launch_$tag');
+      await take('16d_full_$tag');
       s.recitation.debugState(Status.idle);
       s.recitation.debugToServer = false;
       s.recitation.clear();
@@ -1811,7 +1665,7 @@ void main() {
       await tester.tap(find.byType(SwitchListTile));
       await take('16p_mutashabihat_review_$tag');
       expect(find.widgetWithIcon(OutlinedButton, Icons.visibility_rounded), findsWidgets);
-      // تحدّيات الحفظ (from Basic): locked for Free; the page (what I memorize, today's challenge, the games, the ayahs
+      // تحدّيات الحفظ: the page (what I memorize, today's challenge, the games, the ayahs
       // to review, the badges), what I memorize, a game's sheet; a passage from memory (heard, a word peeked at,
       // finished early: the result); a round (right, then words elsewhere: wrong, told where); a look-alike recited
       // (told as such); an ayah placed by tapping
@@ -1829,16 +1683,6 @@ void main() {
         s.recitation.debugState(Status.mic, Tracking.device);
       }
 
-      sub.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true});
-      router.go('/challenges');
-      await slide();
-      expect(find.text(tOf(lang).chLocked), findsOneWidget);
-      await take('18a_challenges_locked_$tag');
-      sub.apply({
-        'plan': 'basic',
-        'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'challenges'],
-        'checking_now': true,
-      });
       s.challenges.range = const MemoRange([Span.surah(1), Span.juz(30), Span.surah(2)]);
       if (s.challenges.weakSpots.isEmpty) {
         s.challenges.played(Game.nextAyah, 70, weak: [(78, 3), (2, 2)], answers: [Answered.right, Answered.wrong]);
@@ -1997,7 +1841,6 @@ void main() {
       s.settings.checkMistakes = false;
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
-      sub.debugUnknown();
 
       s.account.debugProfile = null;
       s.settings.guestOk = true; // a guest: Google could not sign in on their phone

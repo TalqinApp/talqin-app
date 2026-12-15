@@ -1,4 +1,4 @@
-// About Talqin: what it is, why Warsh, supporting it (the plans), the recitations shared, and a dua under an ayah from
+// About Talqin: what it is, why Warsh, helping it, the notice about mistakes found by AI, the recitations shared, and a dua under an ayah from
 // the app's own text; its social media; then following on this device, contacting the team, and the licenses (the
 // fonts', the drawing's, the software's: licenses_screen.dart).
 import 'package:flutter/material.dart';
@@ -9,6 +9,8 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/listen.dart';
 import '../../services.dart';
+import '../ai_note.dart' show aiNoteTexts;
+import '../links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/social.dart';
@@ -43,12 +45,16 @@ class AboutScreen extends StatelessWidget {
               iconColor: c.danger,
               title: t.aboutSupportTitle,
               texts: [t.aboutSupport1, t.aboutSupport2],
-              action: FilledButton.tonalIcon(
-                onPressed: () => context.push('/plan'),
-                icon: const Icon(Icons.workspace_premium_rounded, size: 19),
-                label: Text(t.subPlans),
-              ),
+              // Google Play: no page that asks for money is linked from an app of its store
+              action: playBuild
+                  ? null
+                  : FilledButton.tonalIcon(
+                      onPressed: () => openLink(context, supportUrl),
+                      icon: const Icon(Icons.favorite_outline_rounded, size: 19),
+                      label: Text(t.aboutSupportAction),
+                    ),
             ),
+            _Part(icon: Icons.spellcheck_rounded, title: t.aiNoteIcon, texts: aiNoteTexts(t)),
             // the way to share: only for a reader who does not share (the question over the dashboard asks once)
             ListenableBuilder(
               listenable: Listenable.merge([context.talqin.settings, context.talqin.recordings]),
@@ -165,7 +171,7 @@ class _Part extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: SoftCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Icon(icon, color: iconColor ?? c.primary, size: 22),
             const SizedBox(width: 10),
@@ -173,9 +179,12 @@ class _Part extends StatelessWidget {
           ]),
           for (final p in texts) ...[
             const SizedBox(height: 8),
-            Text(p, style: TextStyle(fontSize: 14, height: 1.75, color: c.text)),
+            Text(p,
+                // the notice's Arabic text on an English page
+                textDirection: RegExp('^[\u0600-\u06FF]').hasMatch(p) ? TextDirection.rtl : null,
+                style: TextStyle(fontSize: 14, height: 1.75, color: c.text)),
           ],
-          if (action != null) ...[const SizedBox(height: 12), action!],
+          if (action != null) ...[const SizedBox(height: 12), Align(alignment: AlignmentDirectional.centerStart, child: action!)],
         ]),
       ),
     );

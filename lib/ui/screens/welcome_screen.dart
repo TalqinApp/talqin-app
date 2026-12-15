@@ -116,19 +116,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   /// it is left), else following only. The plan asked for first when it is not known yet (a few seconds at most);
   /// not known even then (no internet), it turns on by itself once it is (services.dart).
   Future<void> _finish() async {
-    final sub = s.subscription;
-    if (s.account.signedIn && !sub.known) {
+    final checking = s.checking;
+    if (s.account.signedIn && !checking.known) {
       setState(() => _finishing = true);
       try {
-        await sub.refresh().timeout(const Duration(seconds: 4));
+        await checking.refresh().timeout(const Duration(seconds: 4));
       } on Object catch (e) {
-        debugPrint('welcome: the plan not known now: $e');
+        debugPrint('welcome: the checking time not known now: $e');
       }
       if (!mounted) return;
     }
-    final can = sub.known && sub.checks && !sub.usedUp;
-    if (sub.known) s.settings.checkByPlan = can;
-    s.settings.checkMistakes = can; // on from the start with a plan that has it; the reader's choice from now on
+    final can = s.account.signedIn && checking.known && !checking.usedUp;
+    if (checking.known) s.settings.couldCheck = can;
+    s.settings.checkMistakes = can; // on from the start for a reader with an account; their own choice from now on
     s.settings.checkOffByReader = false;
     s.settings.setupDone = true;
     context.go('/');

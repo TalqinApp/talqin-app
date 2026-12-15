@@ -1,7 +1,6 @@
 // The streaming model on a phone (ear.dart; ear_web.dart in the browser), in an isolate (ear_isolate.dart): getting it
 // ready once (the model is downloaded once from R2, or the server, checked, then kept; loaded as soon as the app
-// opens), whether this phone is fast enough, and following one recitation at a time. When it cannot run here, or falls behind, the server follows
-// the reciter instead.
+// opens), whether this phone is fast enough, and following one recitation at a time.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -61,16 +60,12 @@ class Ear extends ChangeNotifier {
   bool get ready => status.kind == EarKind.ready;
 
   /// The model is on its way (downloading the first time, or loading as the app opens): a recitation started now waits
-  /// for it. Not when it failed on this phone before (it would likely fail again: the server follows meanwhile).
-  bool get coming => (status.kind == EarKind.loading || status.kind == EarKind.starting) && !_broke;
-  bool _broke = false; // the model failed to start, or to hear, since the app opened
+  /// for it.
+  bool get coming => (status.kind == EarKind.loading || status.kind == EarKind.starting);
 
   /// For the screen tests: how the ear is, without a model.
   @visibleForTesting
-  void debugSet(EarStatus s, {bool broke = false}) {
-    _broke = broke; // [broke]: as if it failed on this phone before
-    _set(s);
-  }
+  void debugSet(EarStatus s) => _set(s);
 
   void _set(EarStatus s) {
     if (s.kind == EarKind.ready && earWaitS > 0 && !_waited) {
@@ -128,7 +123,6 @@ class Ear extends ChangeNotifier {
     _lib = lib;
     _settings = settings;
     final sources = lib.modelSources, sounds = lib.sounds, index = lib.index;
-    // always when it can: the phone follows the reciter itself whenever it is fast enough (else the server does)
     if (sources.isEmpty || sounds == null || index == null) {
       await close();
       _set(EarStatus.off);
@@ -144,7 +138,6 @@ class Ear extends ChangeNotifier {
     // at once: a recitation started now waits for it
     _set(warmed != null ? const EarStatus(EarKind.starting) : EarStatus(EarKind.loading, total: stream.size));
     if (warmed == null) await close(keepVersion: true);
-    var started = warmed != null;
     try {
       final (model, tokens, root) = await _files(version);
       var sp = warmed;
@@ -161,7 +154,6 @@ class Ear extends ChangeNotifier {
         if (!await tokens.exists()) await _fetch(lib, sources, (s) => s.tokens, tokens, stream.sha256['tokens.txt']);
         if (_version != version) return;
         if (!have) _set(EarStatus(EarKind.loading, loaded: stream.size, total: stream.size));
-        started = true;
         sp = _start(version, model, tokens);
       }
       final port = await sp.loaded.future;
@@ -170,12 +162,11 @@ class Ear extends ChangeNotifier {
       final q = index.q;
       final texts = sp.texts = Completer();
       port.send(EarTexts(
-          sounds: sounds, sura: Uint8List.fromList(q.sura), ayah: Uint16List.fromList(q.ayah), speedTest: known == 0));
+          sounds: sounds, sura: Uint8List.fromList(q.sura), ayah: Uint16List.fromList(q.ayah), speedTest: known < minEarSpeed));
       final speed = await texts.future;
       if (_version != version || sp.closed) return;
       final s = speed > 0 ? speed : known;
       settings.setSpeed(version, s);
-      _broke = false;
       debugPrint('ear: the streaming model runs ${s.toStringAsFixed(1)}x faster than real time here'
           '${speed > 0 ? ' (measured now)' : ''}, ready ${sp.since.elapsedMilliseconds} ms after it began loading'
           '${warmed != null ? ' (as the app opened)' : ''}');
@@ -184,7 +175,6 @@ class Ear extends ChangeNotifier {
     } on Object catch (e) {
       debugPrint('ear: following on the phone is off ($e)');
       if (_version == version) {
-        if (started) _broke = true; // on the phone, and it did not start (not the download)
         await close(keepVersion: true);
         _set(EarStatus(EarKind.error, why: '$e'));
       }
@@ -225,10 +215,19 @@ class Ear extends ChangeNotifier {
     throw last ?? ApiError('no source for ${dest.path}');
   }
 
-  /// Tries again after a failure (no internet the first time, for example).
+  /// Tries again after a failure (no internet the first time, for example); and once more where it ran too slowly (the
+  /// device may have been busy then).
   void retry() {
-    if (status.kind == EarKind.error && _lib != null) prepare(_lib!, _settings!);
+    final slow = status.kind == EarKind.slow && !_triedSlow;
+    if (_lib == null || (status.kind != EarKind.error && !slow)) return;
+    if (slow) {
+      _triedSlow = true;
+      _version = null; // the same model again
+    }
+    prepare(_lib!, _settings!);
   }
+
+  bool _triedSlow = false;
 
   void _take(_Spawn sp, FromEar m) {
     if (sp.closed) {
@@ -255,8 +254,7 @@ class Ear extends ChangeNotifier {
       case EarFailed(:final why) when sp.texts != null && !sp.texts!.isCompleted:
         sp.texts!.completeError(ApiError(why)); // ...or did not take the texts
       case EarFailed(:final why):
-        debugPrint('ear: failed ($why), the server takes over');
-        _broke = true;
+        debugPrint('ear: failed ($why)');
         _set(EarStatus(EarKind.error, why: why));
         _session = null;
         s?.onLag();
@@ -284,7 +282,7 @@ class Ear extends ChangeNotifier {
     _port!.send(EarAudio(pcm));
     s.sentS += pcm.length / 16000;
     if (s.sentS > 3 && s.sentS - s.heardS > maxEarLagS) {
-      debugPrint('ear: ${(s.sentS - s.heardS).toStringAsFixed(1)} s behind, the server takes over');
+      debugPrint('ear: ${(s.sentS - s.heardS).toStringAsFixed(1)} s behind: the recitation stops');
       _session = null;
       s.onLag();
     }

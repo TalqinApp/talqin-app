@@ -6,11 +6,9 @@ import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart' show DeviceFileSource, Source, UrlSource;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../data/reciters.dart' show reciterOf;
-import '../data/subscription.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/recitation.dart';
 import '../recite/audio.dart' show wav;
@@ -169,8 +167,8 @@ class _WordSheet extends StatelessWidget {
             Note(kind: NoteKind.warn, child: Text(t.disclaimer)),
           ],
           // judged wrong (or judged correct, said wrong), the reader thinks: reported with its sound and all the judge
-          // said (Medium and Pro)
-          if (v != null && popup is WordOf && r.id != null && context.talqin.subscription.has(Feature.voiceSession))
+          // said
+          if (v != null && popup is WordOf && r.id != null)
             Center(
               child: ReportButton(
                 reportKey: '${r.id}:${v.w}',
@@ -206,19 +204,8 @@ class _WordSheet extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 16),
-          // your own voice: from Medium (signed in: as the plan says; a guest: none)
-          if (!playable)
-            const SizedBox.shrink()
-          else if (!context.talqin.subscription.has(Feature.voiceSession))
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).pop();
-                GoRouter.of(context).push('/plan');
-              },
-              icon: const Icon(Icons.lock_rounded, size: 18),
-              label: Text(t.lockedVoice),
-            )
-          else ...[
+          // your own voice
+          if (playable) ...[
             if (t1 > t0) _PlayButton(r: r, id: 'sheet-word', label: t.playWord, main: true, clip: () => r.clip(t0 - 0.15, t1 + 0.1)),
             if (v?.piece != null) ...[
               const SizedBox(height: 10),

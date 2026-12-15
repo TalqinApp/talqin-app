@@ -66,7 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disclaimer =>
-      'Mistake detection uses AI and is still in its early stages, so it may make mistakes. It is a tool to help you, but it does not replace learning from a qualified Quran teacher.';
+      'Mistake detection is an artificial intelligence model that may make mistakes. It is for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah).';
 
   @override
   String get deviceReady => 'Ready';
@@ -80,10 +80,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceChecking => 'Getting ready…';
 
   @override
-  String get deviceServer => 'Following online';
+  String get deviceServer => 'Not available right now';
 
   @override
-  String get deviceSlow => 'Following online';
+  String get deviceSlow => 'This device is too slow to follow your recitation';
 
   @override
   String get deviceError => 'Could not get ready';
@@ -524,7 +524,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEarSlow =>
-      'Your device needs an internet connection for recitation tracking. Check your connection and try again.';
+      'Following runs on your own device, and this one is too slow for it. You can read and listen here, and follow your recitation on a faster device.';
+
+  @override
+  String get errorEarBehind =>
+      'Following stopped because your device could not keep up with your recitation. Close other apps, then try again.';
 
   @override
   String get statusLoadingModel => 'Getting ready…';
@@ -1469,7 +1473,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publishSwitchHelp =>
-      'Anonymously, to help others working on Quranic and Islamic projects.';
+      'Published without your name or account, to help people working on Quranic projects. Your voice may still be recognized, and what others have copied cannot be taken back.';
 
   @override
   String get sexLabel => 'Sex';
@@ -1753,165 +1757,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareNoMore => 'Don\'t ask me again';
 
   @override
-  String get planFree => 'Free';
-
-  @override
-  String get planTrial => 'Free trial';
-
-  @override
-  String get planBasic => 'Basic';
-
-  @override
-  String get planMedium => 'Medium';
-
-  @override
-  String get planPro => 'Pro';
-
-  @override
-  String get subTitle => 'Your plan';
-
-  @override
-  String get subPlans => 'The plans';
-
-  @override
-  String get subNow => 'Your plan now';
-
-  @override
-  String subUntil(String date) {
-    return 'Until $date';
-  }
-
-  @override
-  String subTrialLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days of trial left',
-      one: '1 day of trial left',
-      zero: 'Your trial ends today',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String subTrialOffer(int days, int words) {
-    return 'Try mistake detection for free for $days days, with around $words words per day.';
-  }
-
-  @override
-  String get subTrialOver =>
-      'Your trial period has ended. Subscribe to one of our plans to continue.';
-
-  @override
-  String subWordsLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count words left today',
-      one: '1 word left today',
-      zero: 'No words left today',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String subHoursLeft(String hours) {
-    return '$hours hours left this week';
-  }
-
-  @override
-  String subOf(String total) {
-    return 'of $total';
-  }
-
-  @override
-  String get subNoLimit => 'No limit';
-
-  @override
-  String subResets(String when) {
-    return 'Back $when';
-  }
-
-  @override
-  String get subMidnight => 'at midnight';
-
-  @override
-  String get subSunday => 'on Sunday';
-
-  @override
-  String get subRefresh => 'Refresh';
-
-  @override
-  String get subSignIn => 'Sign in to see your plan.';
-
-  @override
-  String subPrice(int price) {
-    return '$price DA a month';
-  }
-
-  @override
-  String get subOnWebsite =>
-      'You subscribe to a plan on our website, with the same account; then tap Refresh here:';
-
-  @override
-  String get subOnWebsiteLater =>
-      'Once subscriptions open, you will subscribe on our website with the same account:';
-
-  @override
-  String get subSubscribe => 'Subscribe';
-
-  @override
-  String get subPaySoon =>
-      'The plans are currently free to celebrate the app\'s launch. They will require a monthly subscription later to cover server costs and support the team in continuing to develop and improve the app.';
-
-  @override
-  String get subYours => 'Yours';
-
-  @override
-  String get subCheckingDown =>
-      'The mistake detection feature isn\'t available right now, and we\'re working to bring it back soon.';
-
-  @override
-  String get featMemorization => 'Memorization plans, streaks and statistics';
-
-  @override
-  String featWordsDay(int count) {
-    return 'Mistake detection: $count words a day';
-  }
-
-  @override
-  String featHoursWeek(String hours) {
-    return 'Mistake detection: $hours hours a week';
-  }
-
-  @override
-  String get featVoiceSession =>
-      'Hear your own voice for a tapped word, in the same recitation';
-
-  @override
-  String get featMistakeStats => 'Your mistakes kept, with their statistics';
-
-  @override
-  String get featUnlimited => 'Mistake detection: unlimited';
-
-  @override
-  String get featChallenges =>
-      'Memorization challenges: test your memory, page starts, look-alikes and more';
-
-  @override
-  String get featFuture => 'And every feature to come';
-
-  @override
-  String get lockedMemorization =>
-      'Memorization plans, day streaks, and statistics are available starting from the Basic plan.';
-
-  @override
-  String get lockedSee => 'See the plans';
-
-  @override
-  String get lockedVoice => 'Hearing your recitation comes with Medium plan';
-
-  @override
   String get notNow => 'Not now';
 
   @override
@@ -1958,45 +1803,49 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mistake detection now follows your latest recitation. Following goes on.';
 
   @override
-  String offWords(String when) {
-    return 'You\'ve reached your daily mistake detection limit. Your allowance resets $when, and you can continue reciting without mistake detection.';
+  String offLimit(String time, String when) {
+    return 'You\'ve used today\'s mistake detection time ($time). It renews $when. You can keep reciting without mistake detection.';
   }
 
   @override
-  String offHours(String when) {
-    return 'You\'ve used up this week\'s hours, which renew $when. You can keep reciting without mistake detection.';
+  String get limitTitle => 'Today\'s mistake detection time is used up';
+
+  @override
+  String get atMidnight => 'at midnight';
+
+  @override
+  String atHour(String time) {
+    return 'at $time';
   }
 
   @override
-  String get offPlan =>
-      'The mistake detection feature isn\'t available in your plan. You can continue reciting without it.';
+  String leftMinutesShort(int count) {
+    return '$count min left';
+  }
+
+  @override
+  String timeLow(String time) {
+    return 'Mistake detection: $time left today';
+  }
+
+  @override
+  String get checkingToday => 'Mistake detection today';
+
+  @override
+  String checkingLeft(String left, String total, String when) {
+    return '$left left of $total, back $when';
+  }
 
   @override
   String get offSignIn => 'Sign in for mistake detection. Following goes on.';
 
   @override
-  String leftWordsShort(int count) {
-    return '$count left';
-  }
-
-  @override
-  String leftHoursShort(String hours) {
-    return '$hours h left';
-  }
-
-  @override
   String get needSignIn => 'Sign in for mistake detection';
 
   @override
-  String needSignInHelp(int days) {
-    return 'With your account, try mistake detection free for $days days.';
+  String needSignInFree(String time) {
+    return 'Mistake detection is free, $time a day, and needs an account.';
   }
-
-  @override
-  String get needSignInPlans => 'Mistake detection comes with the plans.';
-
-  @override
-  String get needPlan => 'Mistake detection comes with a plan';
 
   @override
   String get mistakesTitle => 'My mistakes';
@@ -2045,20 +1894,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mistakesDeleteSure => 'All the saved clips are deleted for good.';
 
   @override
-  String get mistakesLocked =>
-      'Saving, hearing and counting your mistakes comes with Pro.';
-
-  @override
   String get mistakesMore => 'More';
 
   @override
   String get mistakesNeedInternet =>
       'Mistake detection on: it needs the internet, connect to check your mistakes';
-
-  @override
-  String quotaLow(String left) {
-    return 'Mistake detection: $left';
-  }
 
   @override
   String get newTitle => 'A new recitation?';
@@ -2078,12 +1918,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mistakesCardHelp => 'Your saved mistakes and their statistics';
 
   @override
+  String get mistakesSignIn =>
+      'Sign in to keep your mistakes, review them and follow your progress.';
+
+  @override
   String get lessonCheckSoon =>
       'Mistake detection is coming soon: we\'re improving our models.';
 
   @override
   String get lessonNotChecked =>
-      'Mistake detection was off in this recitation: turn on Mistakes while you recite, if your plan has it.';
+      'Mistake detection was off in this recitation. Turn on Mistakes while you recite, if you like.';
 
   @override
   String get lessonClean => 'You recited with no mistakes, maa shaa Allah.';
@@ -2147,86 +1991,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportThanks =>
       'Thank you: your report was sent, and we will look at it.';
-
-  @override
-  String get subExtend => '30 more days';
-
-  @override
-  String get subUpgrade => 'Upgrade';
-
-  @override
-  String get subLater => 'After your plan';
-
-  @override
-  String subCredit(int credit) {
-    return '$credit DA off for the days left of your plan; this one starts today, for 30 days.';
-  }
-
-  @override
-  String get subUpgradeHelp => 'This plan starts today, for 30 days.';
-
-  @override
-  String get subExtendHelp => '30 days added after your current ones.';
-
-  @override
-  String get subLaterHelp => 'It starts when your current plan ends.';
-
-  @override
-  String subPay(int price) {
-    return '$price DA';
-  }
-
-  @override
-  String get launchBody =>
-      'For Talqin\'s launch, the memorization features are free for a limited time: plans, challenges, streaks and statistics. More are on the way, God willing.';
-
-  @override
-  String get launchCardTitle => 'Launch gift: the memorization features, free';
-
-  @override
-  String get launchCardBody => 'Get it free here.';
-
-  @override
-  String get launchPlanName => 'Launch gift';
-
-  @override
-  String get launchNowLine =>
-      'The memorization features, free for a limited time';
-
-  @override
-  String get launchEndedTitle => 'The launch period has ended';
-
-  @override
-  String get launchEndedBody =>
-      'Thank you for being with Talqin during its launch. The launch gift has ended and your account is back on the free plan. Plans are now available at www.talqin.app';
-
-  @override
-  String get launchEndedOk => 'OK';
-
-  @override
-  String get noticeGiftEnds => 'Your launch gift ends soon';
-
-  @override
-  String noticeGiftEndsHelp(String date) {
-    return 'Until $date';
-  }
-
-  @override
-  String get subPayFrom =>
-      'The plans are currently free to celebrate the app\'s launch. They will require a monthly subscription later to cover server costs and support the team in continuing to develop and improve the app.';
-
-  @override
-  String get offFullLaunch =>
-      'Talqin is free during this period, but the mistake detection server is currently busy. Try again in a few minutes. You can continue reciting without mistake detection.';
-
-  @override
-  String get offBusyLaunch =>
-      'Talqin is free during the launch, and the waiting line is long now. Following goes on; try again in a little while.';
-
-  @override
-  String lineQueueLaunch(int position, String wait) {
-    return 'Talqin is free during this period, and demand is high. You\'re number $position on the waiting list, with an estimated wait of $wait. Keep reciting, and your mistakes will be detected when it\'s your turn.';
-  }
 
   @override
   String get appShortName => 'Talqin';
@@ -2415,63 +2179,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionPrivacy => 'Privacy';
 
   @override
-  String get giftTitle => 'A launch gift';
-
-  @override
-  String get giftBody =>
-      'For Talqin\'s launch, the memorization features are free for every reader who asks for them.';
-
-  @override
-  String get giftMemorize => 'Memorization features';
-
-  @override
-  String get giftLimited => 'Free for a limited time';
-
-  @override
-  String get giftGet => 'Get it free';
-
-  @override
-  String get giftSignIn => 'Sign in to get it';
-
-  @override
-  String get giftNoPay => 'With your account. No payment, nothing renews.';
-
-  @override
-  String get giftWonTitle => 'Congratulations!';
-
-  @override
-  String get giftWonBody =>
-      'Talqin\'s memorization features are free for you for a limited time. May Allah bless your memorization.';
-
-  @override
-  String get giftOver => 'The launch offer is over.';
-
-  @override
-  String get giftOffline =>
-      'Couldn\'t get it right now. Check your internet connection and try again.';
-
-  @override
-  String get giftFree => 'Free';
-
-  @override
-  String get giftPlans => 'Memorization plans and their daily lessons';
-
-  @override
-  String get giftChallenges => 'Memorization challenges';
-
-  @override
-  String get giftStreaks => 'Your streak of days';
-
-  @override
-  String get giftStats => 'Statistics of your memorization and recitation';
-
-  @override
-  String get giftMore => 'More features are on the way, God willing';
-
-  @override
-  String get giftFrom => 'With our best wishes, the Talqin team';
-
-  @override
   String get profileTitle => 'Profile';
 
   @override
@@ -2516,11 +2223,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSupport1 =>
-      'Following your recitation in the Mushaf is free for everyone. The plans (memorization plans, statistics and mistake checking) are there to support the project and its team: to pay for the servers and keep developing Talqin.';
+      'All of Talqin is free for every reader, with no ads and no subscriptions.';
 
   @override
   String get aboutSupport2 =>
-      'A subscription is not a price for reciting the Quran; it helps this work go on and benefit others. We ask Allah to give you a share in its reward.';
+      'You can help it: share your recitations so it learns from more voices, tell us what it gets wrong, and tell others who may benefit from it.';
+
+  @override
+  String get aboutSupportAction => 'Ways to help';
 
   @override
   String get aboutSharingTitle => 'Your recitations and open data';
@@ -2561,11 +2271,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareAskWhat =>
-      'Only the sound of your recitation is sent, nothing else from your device, with your account, or without your name if you are not signed in.';
+      'Only the sound of your recitation is sent, nothing else from your device, with your account, or without your name if you are not signed in. We keep it, with a copy without your name in our own private storage on Hugging Face, which only our team can open.';
 
   @override
   String get shareAskNot =>
-      'We never sell them or give them to anyone, and they are only published if you allow it yourself in the settings.';
+      'We never sell them, and they are only published if you allow it yourself in the settings.';
 
   @override
   String get shareAskStop =>
@@ -3047,9 +2757,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdShort => 'Daily wird';
 
   @override
-  String get statsLockedShort => 'Your streak';
-
-  @override
   String get statsShort => 'Stats';
 
   @override
@@ -3363,8 +3070,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Strengthen your memorization with teacher-style challenges';
 
   @override
-  String get chLocked =>
-      'Strengthen your memorization with teacher-style challenges: hidden words, the start of pages, continue the ayah, the look-alike ayahs and more. Available from the Basic plan.';
+  String get chSignIn =>
+      'Sign in to strengthen your memorization with teacher-style challenges: hidden words, the start of pages, continue the ayah, the look-alike ayahs and more.';
 
   @override
   String get chHidden => 'Test your memory';
@@ -3884,9 +3591,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badgesLessons => 'Lessons and reciting';
 
   @override
-  String get levelLocked => 'Your level, points and badges';
-
-  @override
   String get chBadgesThere => 'Your badges and level';
 
   @override
@@ -3937,14 +3641,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeUpdateHelp => 'Update the app to get what\'s new.';
-
-  @override
-  String get noticePlanEnds => 'Your plan ends soon';
-
-  @override
-  String noticePlanEndsHelp(String plan, String date) {
-    return '$plan: until $date';
-  }
 
   @override
   String get noticeNow => 'Just now';

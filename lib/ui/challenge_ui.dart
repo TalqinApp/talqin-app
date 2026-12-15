@@ -10,13 +10,11 @@ import 'package:go_router/go_router.dart';
 
 import '../data/challenges.dart';
 import '../data/library.dart';
-import '../data/subscription.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'badges.dart';
 import 'mushaf/image_page.dart' show LessonImages;
 import 'mushaf/paper.dart' show PaperLook;
-import 'plan_ui.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/lesson_text.dart';
@@ -36,7 +34,10 @@ import 'widgets/sheet.dart';
     };
 
 /// A game's colour as text and lines in this theme (lighter in the dark one).
-Color gameTint(BuildContext context, Game g) => planTint(context, gameLook(AppLocalizations.of(context), g).color);
+Color gameTint(BuildContext context, Game g) {
+  final color = gameLook(AppLocalizations.of(context), g).color;
+  return Theme.of(context).brightness == Brightness.dark ? Color.lerp(color, Colors.white, 0.35)! : color;
+}
 
 /// A stretch of the Quran as text: سورة البقرة, الجزء 30, الصفحات 3–5, البقرة 1 – آل عمران 4.
 String spanText(BuildContext context, Span s) {
@@ -86,9 +87,8 @@ String rangeText(BuildContext context, MemoRange r) {
   return parts.join('، ');
 }
 
-/// The plan opens the challenges (signed in; the plan not known yet: open, the server decides).
-bool challengesOpen(Services s) =>
-    s.account.signedIn && (!s.subscription.known || s.subscription.has(Feature.challenges));
+/// The challenges need an account.
+bool challengesOpen(Services s) => s.account.signedIn;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Picking a stretch
@@ -1043,7 +1043,7 @@ class _Result extends StatelessWidget {
 // ---------------------------------------------------------------------------------------------------------------------
 // The dashboard's card
 
-/// On the dashboard: the challenges, with the ayahs waiting to be reviewed (locked for Free, and signed out).
+/// On the dashboard: the challenges, with the ayahs waiting to be reviewed (signed out: the page asks to sign in).
 class ChallengesCard extends StatelessWidget {
   const ChallengesCard({super.key});
 
@@ -1052,12 +1052,9 @@ class ChallengesCard extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final s = context.talqin;
     return ListenableBuilder(
-      listenable: Listenable.merge([s.account, s.subscription, s.challenges]),
+      listenable: Listenable.merge([s.account, s.challenges]),
       builder: (context, _) {
-        if (!challengesOpen(s)) {
-          return LockedCard(icon: Icons.emoji_events_rounded, title: t.chTitle, help: t.chCardHelp);
-        }
-        final weak = s.challenges.weakSpots.length;
+        final weak = challengesOpen(s) ? s.challenges.weakSpots.length : 0;
         return DashTile(
           leading: const TileIcon(Icons.emoji_events_rounded),
           title: t.chTitle,

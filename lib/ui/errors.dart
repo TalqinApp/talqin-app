@@ -19,5 +19,6 @@ String errorText(BuildContext context, RecitationError e, Mode mode) {
         EarKind.slow => t.errorEarSlow,
         _ => t.errorEarFailed,
       },
+    EarBehind() => t.errorEarBehind,
   };
 }

@@ -173,7 +173,7 @@ class _FindScreenState extends State<FindScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     if (!mounted) return;
-    context.talqin.checkAsPlanAllows();
+    context.talqin.checkAsTimeAllows();
     context.go(quranAddress(word: w, mark: true));
   }
 

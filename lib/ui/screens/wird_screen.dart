@@ -16,12 +16,10 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
-import '../../data/subscription.dart';
 import '../../data/salah.dart' show SalahRemind;
-import '../plan_ui.dart';
 import '../salah_remind.dart';
 import '../widgets/alert.dart';
-import 'stats_screen.dart' show SignInFirst, StatsSummary;
+import 'stats_screen.dart' show SignInFirst;
 
 /// A time of day (minutes since midnight) as the phone shows it, in Latin digits as the rest of the app: 8:00 PM.
 String timeText(BuildContext context, int minute) {
@@ -77,13 +75,10 @@ class _WirdScreenState extends State<WirdScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.wirdTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.wird, s.activity, s.library, s.subscription]),
+          listenable: Listenable.merge([s.account, s.wird, s.activity, s.library]),
           builder: (context, _) {
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.flag_rounded, title: t.wirdTitle, text: t.homeSignInHelp);
-            }
-            if (isLocked(s, Feature.wird)) {
-              return LockedPage(icon: Icons.flag_rounded, title: t.wirdTitle, text: t.lockedMemorization);
             }
             final st = s.wird.stats;
             if (st == null) return const SizedBox.shrink();
@@ -98,12 +93,6 @@ class _WirdScreenState extends State<WirdScreen> {
                       padding: EdgeInsets.symmetric(vertical: 40), child: Center(child: LoadingDot(size: 12))),
                 if (g != null && ready) ...[
                   _Today(goal: g, stats: st),
-                  // Free: the statistics there to have (locked, a tap shows the plans); with them, nothing here (the
-                  // wird is today's goal and its reminder)
-                  if (isLocked(s, Feature.statistics)) ...[
-                    const SizedBox(height: 12),
-                    const StatsSummary(),
-                  ],
                 ],
                 SectionLabel(g == null ? t.wirdPick : t.wirdGoal),
                 const _Goal(),
@@ -497,7 +486,7 @@ class WirdCard extends StatelessWidget {
     final c = context.colors;
     final s = context.talqin;
     return ListenableBuilder(
-      listenable: Listenable.merge([s.account, s.wird, s.activity, s.subscription]),
+      listenable: Listenable.merge([s.account, s.wird, s.activity]),
       builder: (context, _) {
         final g = s.wird.goal, st = s.wird.stats;
         if (!s.account.signedIn) {
@@ -508,13 +497,6 @@ class WirdCard extends StatelessWidget {
               title: compact ? t.wirdShort : t.wirdPick,
               subtitle: Text(compact ? t.wirdPickShort : t.wirdPickHelp),
               onTap: () => context.push('/account'));
-        }
-        if (isLocked(s, Feature.wird)) {
-          return LockedCard(
-              icon: Icons.flag_rounded,
-              title: compact ? t.wirdShort : t.wirdTitle,
-              help: compact ? t.wirdPickShort : t.wirdPickHelp,
-              compact: compact);
         }
         final ready = st != null && s.activity.statsReady; // a long history being added up: a dot meanwhile
         final day = st?.day(st.today);

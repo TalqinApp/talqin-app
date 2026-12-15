@@ -39,7 +39,7 @@ import '../mushaf/image_page.dart' show LessonImages, LessonPages;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../mushaf/paper.dart' show PaperLook;
 import '../page_look.dart';
-import '../plan_ui.dart';
+import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
 import '../theme.dart';
@@ -496,7 +496,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       from = _first;
     }
     final check = _checks;
-    if (check && (!mounted || !await mayCheck(context))) return; // signed in, a plan, something left
+    if (check && (!mounted || !await mayCheck(context))) return; // signed in, some time left
     _paused = false;
     _mine = true;
     _recStage = _stage; // what this recitation hears is this step's
@@ -511,11 +511,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _redraw();
   }
 
-  /// Mistakes checked as the reader recites from memory: the option on, and the server can (the plan decides).
+  /// Mistakes checked as the reader recites from memory: the option on, and the server can (the day's time decides).
   bool get _checks => _step == StepKind.recite && s.settings.checkMistakes && s.library.mistakes;
 
-  /// The option shown at all: reciting from memory, with a plan that checks mistakes.
-  bool get _canCheck => _step == StepKind.recite && s.library.mistakes && s.subscription.checks;
+  /// The option shown at all: reciting from memory, with a server that checks mistakes.
+  bool get _canCheck => _step == StepKind.recite && s.library.mistakes;
 
   /// The mistakes judged in this step (an unsure word is not one).
   int get _mistakes => _judged.values.where((v) => v.v == Verdict.tashkeel || v.v == Verdict.letter).length;
@@ -842,7 +842,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         Note(
             kind: NoteKind.info,
             icon: Icons.hourglass_top_rounded,
-            child: Text(queueText(context, _r.queue!))),
+            child: Text(queueText(AppLocalizations.of(context), _r.queue!))),
       ],
       if (_mine && _r.checkOff != null && !_r.checkOffHidden) ...[
         const SizedBox(height: 8),
@@ -895,7 +895,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       onNext: () => _go(),
       onBack: () => _go(back: true),
       onReciter: _changeReciter,
-      // mistakes checked while reciting from memory (with a plan that has it): on with the plan, a choice; closed for
+      // mistakes checked while reciting from memory (signed in, some of the day's time left): a choice; closed for
       // now (coming soon): shown off, a tap says so
       mistakes: _canCheck ? s.settings.checkMistakes : (_step == StepKind.recite && s.library.mistakesSoon ? false : null),
       onMistakes: () async {

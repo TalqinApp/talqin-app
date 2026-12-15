@@ -15,7 +15,6 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/sheet.dart';
 import '../widgets/stats_charts.dart';
-import '../../data/subscription.dart';
 import '../plan_ui.dart';
 import 'achievements_screen.dart' show BadgesLink;
 import 'lesson_screen.dart';
@@ -103,13 +102,10 @@ class _PlansScreenState extends State<PlansScreen> {
           const HomeButton(),
         ]),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.plans, s.activity, s.library, s.subscription]),
+          listenable: Listenable.merge([s.account, s.plans, s.activity, s.library]),
           builder: (context, _) {
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.school_rounded, title: t.plansTitle, text: t.plansSignIn);
-            }
-            if (isLocked(s, Feature.memorization)) {
-              return LockedPage(icon: Icons.school_rounded, title: t.plansTitle, text: t.lockedMemorization);
             }
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
@@ -350,7 +346,7 @@ class PlanCard extends StatelessWidget {
     final c = context.colors;
     final s = context.talqin;
     return ListenableBuilder(
-      listenable: Listenable.merge([s.account, s.plans, s.subscription]),
+      listenable: Listenable.merge([s.account, s.plans]),
       builder: (context, _) {
         if (!s.account.signedIn) {
           // a guest: what a plan is, and the account page (plans need one)
@@ -359,9 +355,6 @@ class PlanCard extends StatelessWidget {
               title: t.planStart,
               subtitle: Text(t.planStartHelp),
               onTap: () => context.push('/account'));
-        }
-        if (isLocked(s, Feature.memorization)) {
-          return LockedCard(icon: Icons.school_rounded, title: t.plansTitle, help: t.planStartHelp);
         }
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;

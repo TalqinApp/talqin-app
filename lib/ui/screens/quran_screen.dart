@@ -20,7 +20,6 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../data/settings.dart';
-import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
 import '../../recite/haptics.dart';
@@ -37,7 +36,7 @@ import '../mushaf/image_page.dart';
 import '../mushaf/mushaf_page.dart';
 import '../mushaf/paper.dart' show PaperLook;
 import '../page_look.dart';
-import '../plan_ui.dart';
+import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
 import '../theme.dart';
@@ -184,20 +183,17 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  bool _lowTold = false; // the plan's words or hours nearly used up: said in this recitation
-  static bool _aiNoted = false; // the AI warning shown since mistake checking was last turned on (this run)
+  bool _lowTold = false; // the day's minutes nearly used up: said in this recitation
 
   /// Mistake checking on: the warning that mistakes are found by AI, once each time it is turned on (unless the
   /// reader asked not to see it again); its amber icon in the dock shows it again.
   void _aiNoteCheck() {
     if (!_mistakes) {
-      _aiNoted = false;
+      aiNoteAgain();
       return;
     }
-    if (_aiNoted || s.settings.aiNoteHidden) return;
-    _aiNoted = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) showAiNote(context);
+      if (mounted) aiNoteOnce(context);
     });
   }
 
@@ -571,7 +567,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (r.status == Status.mic) _summaryShown = false;
     if (r.status == Status.connecting) _lowTold = false;
     if (r.mode == Mode.memorize && r.status == Status.mic && r.checkOff == null && !_lowTold) {
-      final low = quotaLow(AppLocalizations.of(context), s.subscription, r);
+      final low = timeLow(AppLocalizations.of(context), s.checking, r);
       if (low != null) {
         _lowTold = true;
         showAlert(low, duration: const Duration(seconds: 4));
@@ -640,7 +636,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final here = at != null ? index.ayahStart(at) : _start;
     final from = _fromHere ?? (autoStart.isNotEmpty ? here : null);
     _fromHere = null;
-    if (!mounted || (_wanted == Mode.memorize && !await mayCheck(context))) return; // signed in, a plan, something left
+    if (!mounted || (_wanted == Mode.memorize && !await mayCheck(context))) return; // signed in, some time left
     _start = here;
     _opened = null;
     _boxPlace = false;
@@ -690,11 +686,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   }
 
   /// A new recitation clears the last one's result from the page: the reader is asked first, whether they saw it
-  /// (Pro: their mistakes are saved anyway), unless they said not to be asked again.
+  /// (their mistakes are saved anyway), unless they said not to be asked again.
   Future<bool> _newOk() async {
     if (r.mode != Mode.memorize || r.verdicts.isEmpty || !s.settings.askBeforeNew) return true;
     final t = AppLocalizations.of(context);
-    final pro = s.subscription.has(Feature.mistakeStats);
     var never = false;
     final go = await showDialog<String>(
       context: context,
@@ -703,7 +698,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           title: Text(t.newTitle),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.newBody),
-            if (pro) ...[const SizedBox(height: 8), Text(t.newProSaved)],
+            const SizedBox(height: 8),
+            Text(t.newProSaved),
             const SizedBox(height: 4),
             CheckboxListTile(
               value: never,
@@ -901,7 +897,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     onMistakes: () async {
                       if (!s.library.mistakes) return showMistakesSoon(context);
                       final on = !s.settings.checkMistakes;
-                      if (on && !await mayCheck(context)) return; // signed in, a plan, something left
+                      if (on && !await mayCheck(context)) return; // signed in, some time left
                       _setMistakes(on);
                     },
                     onHide: () => s.settings.hideText = !s.settings.hideText,
@@ -1206,7 +1202,7 @@ class _Banners extends StatelessWidget {
           kind: NoteKind.info,
           icon: Icons.hourglass_top_rounded,
           onClose: () => onClose('queue'),
-          child: Text(queueText(context, q))));
+          child: Text(queueText(AppLocalizations.of(context), q))));
     }
     final off = r.checkOff;
     if (off != null && !r.checkOffHidden) {
@@ -1216,11 +1212,9 @@ class _Banners extends StatelessWidget {
         kind: NoteKind.warn,
         icon: Icons.spellcheck_rounded,
         onClose: r.hideCheckOff,
-        action: off.why == 'limit' || off.why == 'plan'
-            ? TextButton(onPressed: () => context.push('/plan'), child: Text(t.lockedSee))
-            : off.why == 'sign-in'
-                ? TextButton(onPressed: () => context.push('/account'), child: Text(t.signIn))
-                : null,
+        action: off.why == 'sign-in'
+            ? TextButton(onPressed: () => context.push('/account'), child: Text(t.signIn))
+            : null,
         child: Text(checkOffText(context, off)),
       ));
     }
@@ -1323,7 +1317,7 @@ class _Dock extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final memorize = mode == Mode.memorize;
-    final left = leftText(t, context.talqin.subscription, r);
+    final left = leftText(t, context.talqin.checking, r);
     final mic = switch (r.status) {
       Status.idle => MicState.idle,
       Status.connecting => MicState.connecting,

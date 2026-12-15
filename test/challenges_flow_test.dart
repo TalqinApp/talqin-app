@@ -23,8 +23,8 @@ import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/challenge_ui.dart';
-import 'package:talqin/ui/plan_ui.dart' show LockedPage;
 import 'package:talqin/ui/screens/challenge_passage_screen.dart';
+import 'package:talqin/ui/screens/stats_screen.dart' show SignInFirst;
 import 'package:talqin/ui/screens/challenge_round_screen.dart';
 import 'package:talqin/ui/screens/challenges_screen.dart';
 import 'package:talqin/ui/mushaf/ornaments.dart' show SurahTitle;
@@ -39,15 +39,9 @@ void main() {
   late Services s;
   late QuranIndex index;
   late AppLocalizations t;
-  const basic = {
-    'plan': 'basic',
-    'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'challenges'],
-    'checking_now': true,
-  };
-
-  Future<void> start(WidgetTester tester, {bool signedIn = true, bool open = true}) async {
+  Future<void> start(WidgetTester tester, {bool signedIn = true}) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
-      'setupDone': true, 'aiNoteHidden': true, 'launchSeen': true, 'locale': 'ar',
+      'setupDone': true, 'aiNoticeHidden': true, 'locale': 'ar',
       // the question about sharing recitations: answered (nothing over the dashboard)
       'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
     });
@@ -65,7 +59,6 @@ void main() {
     });
     index = s.library.index!;
     if (signedIn) s.account.debugProfile = ('Reader', 'r@example.com');
-    s.subscription.apply(open ? basic : {'plan': 'free', 'features': ['wird'], 'checking_now': true});
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
@@ -120,24 +113,18 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
   }
 
-  group('locked', () {
-    testWidgets('signed out or Free: the page, a game and the dashboard\'s card are locked', (tester) async {
+  group('signed out', () {
+    testWidgets('signed out: the page and a game ask to sign in', (tester) async {
       await start(tester, signedIn: false);
       await go(tester, '/challenges');
-      expect(find.byType(LockedPage), findsOneWidget);
+      expect(find.byType(SignInFirst), findsOneWidget);
       await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.surah(1)]).address);
-      expect(find.byType(LockedPage), findsOneWidget);
+      expect(find.byType(SignInFirst), findsOneWidget);
       expect(find.byType(MicButton), findsNothing);
       s.account.debugProfile = ('Reader', 'r@example.com');
-      s.subscription.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true});
-      await settle(tester);
-      expect(find.byType(LockedPage), findsOneWidget);
-      await go(tester, '/');
-      expect(find.text(t.chCardHelp), findsOneWidget); // the locked card says what they are
-      // the plan bought meanwhile: open at once
-      s.subscription.apply(basic);
+      await settle(tester); // signed in meanwhile: open at once
+      expect(find.byType(SignInFirst), findsNothing);
       await go(tester, '/challenges');
-      expect(find.byType(LockedPage), findsNothing);
       expect(find.text(t.chHidden), findsOneWidget);
       await end(tester);
     }, skip: data == null);
@@ -395,13 +382,6 @@ void main() {
       await settle(tester, 12);
       expect(s.recitation.status, Status.idle);
       expect(s.challenges.record(Game.hidden).plays, 0);
-      // the plan lost while playing
-      await go(tester, GameSetup(Game.hidden, Level.medium, 1, const [Span.surah(1)]).address);
-      await micOn(tester);
-      s.subscription.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true});
-      await settle(tester, 5);
-      expect(find.byType(LockedPage), findsOneWidget);
-      expect(s.recitation.status, Status.idle);
       await end(tester);
     }, skip: data == null);
 
@@ -561,12 +541,12 @@ void main() {
       await settle(tester, 25);
       expect(find.byType(RoundScreen), findsNothing);
       expect(tester.takeException(), isNull);
-      // signed out mid-round: locked, the microphone off
+      // signed out mid-round: asked to sign in, the microphone off
       await go(tester, GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 5).address);
       await micOn(tester);
       s.account.debugProfile = null;
       await settle(tester, 5);
-      expect(find.byType(LockedPage), findsOneWidget);
+      expect(find.byType(SignInFirst), findsOneWidget);
       expect(s.recitation.status, Status.idle);
       await end(tester);
     }, skip: data == null);

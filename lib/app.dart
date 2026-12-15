@@ -22,7 +22,6 @@ import 'ui/screens/achievements_screen.dart';
 import 'ui/screens/account_screen.dart';
 import 'ui/screens/contact_screen.dart';
 import 'ui/screens/find_screen.dart';
-import 'ui/screens/gift_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/licenses_screen.dart';
 import 'data/challenges.dart' show Game;
@@ -40,7 +39,6 @@ import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
 import 'ui/screens/stats_screen.dart';
-import 'ui/screens/subscription_screen.dart';
 import 'ui/screens/welcome_screen.dart';
 import 'ui/screens/wird_screen.dart';
 import 'ui/theme.dart';
@@ -159,8 +157,6 @@ final router = GoRouter(
             pageBuilder: (_, s) => _page(s, WirdScreen(toReminder: s.uri.queryParameters['remind'] == '1'))),
         GoRoute(path: 'achievements', pageBuilder: (_, s) => _page(s, const AchievementsScreen())),
         GoRoute(path: 'notifications', pageBuilder: (_, s) => _page(s, const NotificationsScreen())),
-        GoRoute(path: 'plan', pageBuilder: (_, s) => _page(s, const SubscriptionScreen())),
-        GoRoute(path: 'gift', pageBuilder: (_, s) => _page(s, const GiftScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
         // تحدّيات الحفظ: the games' page, and a game played (?g=game&l=level&n=questions&r=stretches; the screen kept on)
         GoRoute(

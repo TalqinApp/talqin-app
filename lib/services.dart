@@ -26,10 +26,10 @@ import 'data/recordings.dart';
 import 'data/reminders.dart';
 import 'data/settings.dart';
 import 'data/stats.dart';
-import 'data/subscription.dart';
 import 'data/surah_names.dart';
 import 'data/sync.dart';
 import 'data/challenges.dart';
+import 'data/checking.dart';
 import 'data/mutashabihat.dart';
 import 'data/tafsir.dart';
 import 'data/updates.dart';
@@ -57,7 +57,7 @@ class Services {
   final Recordings recordings;
   final DeviceReport devices; // this device and how it follows, for the statistics
   final Bookmarks bookmarks; // the ayahs and pages the reader marked
-  final Subscription subscription; // the reader's plan: what it opens, how much checking is left
+  final Checking checking; // the reader's time for mistake checking today
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
   final Tafsirs tafsirs; // what an ayah means (al-Muyassar in the app, the others from core)
   final mutashabihat = Mutashabihat(); // the ayahs that look alike (read when first asked for)
@@ -69,18 +69,15 @@ class Services {
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)
   late final Inbox inbox = Inbox(settings); // the notifications inside the app (the bell on the dashboard)
   String? _phone;
-  String _features = '';
 
   Services._(this.settings, this.library, this.ear, this.recitation, this.account, this.activity, this.reminders,
-      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.subscription,
+      this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.checking,
       this.mushafs, this.tafsirs, this.challenges)
       : player = ReciterPlayer.make(audio, settings) {
     // a plan's ayahs, as its Mushaf counts them (the Shathili one's own count: Kufan)
     plans.countOf = (mushaf) => mushafs.indexOf(MushafKind.named(mushaf) ?? MushafKind.font);
-    // checking mistakes: who recites (their sign-in, this app, this phone for the trial), and what it used
+    // checking mistakes: who recites (their sign-in, this app, this phone), and what it used
     recitation.whoAmI = () async {
-      // the trial starts with this recitation: what it has left shows a moment later
-      if (subscription.trialAvailable) Timer(const Duration(seconds: 4), subscription.refresh);
       final token = await account.token();
       return {
         'app': appVersion,
@@ -91,23 +88,15 @@ class Services {
       };
     };
     recitation.onChecked = (words, seconds) {
-      subscription.spent(words, seconds);
-      Timer(const Duration(seconds: 3), subscription.refresh); // the server's own count
+      checking.spent(seconds);
+      Timer(const Duration(seconds: 3), checking.refresh); // the server's own count
     };
-    // a plan that opens more (or less): copied again
-    subscription.addListener(() {
-      final f = (subscription.features.toList()..sort()).join(',');
-      if (f != _features) {
-        _features = f;
-        sync.soon(Duration.zero);
-      }
-      _checkingFollowsPlan();
-    });
-    // the plan's words or hours ran out during a recitation: checking off (and the plan asked again)
+    checking.addListener(_checkingFollowsTime);
+    // the day's minutes ran out during a recitation: checking off (and the server asked again)
     recitation.onLimit = () {
-      settings.checkByPlan = false;
+      settings.couldCheck = false;
       settings.checkMistakes = false;
-      subscription.refresh();
+      checking.refresh();
     };
     recitation.onSession = (session) {
       activity.add(session); // each recitation, kept for the signed-in reader
@@ -126,8 +115,8 @@ class Services {
       final index = library.index;
       if (index != null) plans.check(index, activity.stats(index, library.riwayah));
     });
-    // the notifications: a badge or a level reached, a newer version, the plan ending soon
-    for (final l in <Listenable>[account, plans, challenges, activity, library, subscription, update]) {
+    // the notifications: a badge or a level reached, a newer version
+    for (final l in <Listenable>[account, plans, challenges, activity, library, update]) {
       l.addListener(_notify);
     }
     sync.onDone = _notify;
@@ -141,7 +130,7 @@ class Services {
       sync.forget(uid);
       recordings.forget(uid);
       bookmarks.forget(uid);
-      subscription.forget(uid);
+      checking.forget(uid);
     };
   }
 
@@ -157,33 +146,30 @@ class Services {
   /// whole ([stats]).
   int points(Stats? stats) => plans.points(stats) + challenges.points;
 
-  /// What the notifications tell, as the stores change (inbox.dart). Badges and levels once the reader's plan has
-  /// the achievements, and once all that counts for them is read from the phone.
+  /// What the notifications tell, as the stores change (inbox.dart). Badges and levels once all that counts for them
+  /// is read from the phone.
   void _notify() {
     final uid = account.uid;
     inbox.uid = uid;
     inbox.release(update.value?.version, appVersion, link: update.value?.url);
-    if (uid == null || !subscription.known) return;
+    if (uid == null) return;
     final index = library.index;
-    if (subscription.has(Feature.statistics) &&
-        index != null &&
+    if (index != null &&
         plans.loaded &&
         activity.loaded &&
         activity.statsReady) {
       final level = levelOf(points(activity.stats(index, library.riwayah)));
       inbox.achievements(uid, badges, level, settled: sync.lastDone != null || !sync.enabled);
     }
-    final ends = subscription.ends;
-    if (subscription.plan != 'free' && ends != null) {
-      final left = ends.difference(DateTime.now());
-      if (!left.isNegative && left < const Duration(days: 3)) inbox.planEnds(uid, subscription.onLaunch ? 'launch' : subscription.plan, dayOf(ends));
-    }
   }
 
+  /// Can mistakes be checked now: signed in, with some of today's minutes left.
+  bool get _canCheck => account.signedIn && !checking.usedUp;
+
   /// A place opened from a search (by name or number, or found by reciting): as the reader left checking, off when
-  /// the plan has no checking left (the plan not known yet, no internet: as the reader left it).
-  void checkAsPlanAllows() {
-    if (subscription.known && !(subscription.checks && !subscription.usedUp)) settings.checkMistakes = false;
+  /// today's minutes are used up (not known yet, no internet: as the reader left it).
+  void checkAsTimeAllows() {
+    if (checking.known && !_canCheck) settings.checkMistakes = false;
   }
 
   /// The reader's own choice: checking on or off, and kept so (see [Settings.checkOffByReader]).
@@ -192,15 +178,12 @@ class Services {
     settings.checkOffByReader = !on;
   }
 
-  /// Mistake checking follows the plan: on when it has checking with something left (as when it is bought, or comes
-  /// back after the limit) unless the reader turned it off, off when not; only at each change, so the reader's own
-  /// choice in between stays.
-  void _checkingFollowsPlan() {
-    if (!subscription.known) return;
-    final can = subscription.checks && !subscription.usedUp;
-    if (settings.checkByPlan == can) return;
-    settings.checkByPlan = can;
-    settings.checkMistakes = can && !settings.checkOffByReader;
+  /// Mistake checking follows the day's minutes: on while some are left (again the next day) unless the reader turned
+  /// it off, off when they are used up; only at each change, so the reader's own choice in between stays.
+  void _checkingFollowsTime() {
+    if (!checking.known || settings.couldCheck == _canCheck) return;
+    settings.couldCheck = _canCheck;
+    settings.checkMistakes = _canCheck && !settings.checkOffByReader;
   }
 
   /// Without [account], never signed in (the screen tests, which keep what the reader does in [dataDir]); without
@@ -215,7 +198,7 @@ class Services {
     final wird = Wird(settings, a, activity, library, rem);
     final challenges = Challenges(settings, a);
     final bookmarks = Bookmarks(a, dir: sub('bookmarks'));
-    final subscription = Subscription(a, () => library.api, enabled: sync, store: dataDir == null ? null : Store.at(sub('plan')!));
+    final checking = Checking(a, () => library.api, enabled: sync, store: dataDir == null ? null : Store.at(sub('plan')!));
     final recordings = Recordings(
         settings: settings,
         account: a,
@@ -232,11 +215,10 @@ class Services {
         challenges: challenges,
         server: HttpSyncServer(() => library.api),
         dir: sub('sync'),
-        enabled: sync,
-        allowed: (feature) => !subscription.known || subscription.has(feature));
+        enabled: sync);
     final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
     return Services._(settings, library, ear, recitation, a, activity, rem, plans, AyahAudio(dir: sub('audio')), wird,
-        copy, recordings, devices, bookmarks, subscription,
+        copy, recordings, devices, bookmarks, checking,
         Mushafs(settings, library, images: MushafImages(dir: sub('mushaf'))),
         Tafsirs(api: () => library.api, dir: sub('tafsir')),
         challenges);
@@ -277,7 +259,7 @@ class Services {
     AppLifecycleListener(onResume: () {
       sync.soon(Duration.zero);
       recordings.soon();
-      subscription.refresh(); // a plan bought on the website meanwhile
+      checking.refresh(); // another day, or more time given meanwhile
     });
     if (!kIsWeb) Connectivity().onConnectivityChanged.listen((_) => recordings.soon()); // back on a network
     devices.start();

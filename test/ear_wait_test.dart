@@ -1,7 +1,7 @@
 // A recitation started while the phone's model is on its way (loading as the app opens, or downloading the first
 // time) waits for it, the button turning (a ring filling while it downloads), then the phone follows: the server is
-// never asked meanwhile. A stop while waiting begins nothing. The server follows only where the model cannot run (too
-// slow here, or it failed), and when reciting from memory (it judges anyway).
+// never asked meanwhile. A stop while waiting begins nothing. Where the model cannot run (too slow here, or it failed)
+// the reader is told: nothing else follows them.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -113,32 +113,35 @@ void main() {
     expect(r.debugConnects, 0);
   });
 
-  test('the model will not run here after all (failed while waiting): the server follows', () async {
+  test('the model will not run here after all (failed while waiting): the reader is told, the server not asked',
+      () async {
     ear.debugSet(const EarStatus(EarKind.starting));
     final started = r.start(null, Mode.follow);
     await settle();
-    expect(r.debugConnects, 0);
-    ear.debugSet(const EarStatus(EarKind.error, why: 'test'), broke: true);
+    ear.debugSet(const EarStatus(EarKind.error, why: 'test'));
+    await started;
+    expect((r.status, r.loadingModel, r.debugConnects), (Status.idle, false, 0));
+    expect(r.error, isA<EarNotReady>().having((e) => e.ear.kind, 'kind', EarKind.error));
+  });
+
+  test('too slow here: told at once, following or reciting from memory, the server not asked', () async {
+    ear.debugSet(const EarStatus(EarKind.slow, speed: 1.1));
+    for (final mode in [Mode.follow, Mode.memorize]) {
+      await r.start(10, mode);
+      expect((r.status, r.loadingModel, r.debugConnects), (Status.idle, false, 0));
+      expect(r.error, isA<EarNotReady>().having((e) => e.ear.kind, 'kind', EarKind.slow));
+    }
+  });
+
+  test('reciting from memory waits for the model too, then asks for the server (it judges)', () async {
+    ear.debugSet(const EarStatus(EarKind.starting));
+    final started = r.start(10, Mode.memorize);
+    await settle();
+    expect((r.loadingModel, r.waiting, r.debugConnects), (true, true, 0));
+    ear.debugSet(const EarStatus(EarKind.ready, speed: 3));
     await started;
     expect(r.debugConnects, 1);
-    expect(r.error, isA<EarNotReady>(), reason: 'no server either here: told how the model is');
-  });
-
-  test('too slow here, or it failed before: no waiting, the server follows at once', () async {
-    ear.debugSet(const EarStatus(EarKind.slow, speed: 1.1));
-    await r.start(null, Mode.follow);
-    expect((r.loadingModel, r.debugConnects), (false, 1));
-    // failed to start on this phone before (a retry loads it again): the server meanwhile, not a wait each time
-    ear.debugSet(const EarStatus(EarKind.starting), broke: true);
-    expect(ear.coming, isFalse);
-    await r.start(null, Mode.follow);
-    expect((r.loadingModel, r.debugConnects), (false, 2));
-  });
-
-  test('reciting from memory does not wait: the server judges it anyway', () async {
-    ear.debugSet(const EarStatus(EarKind.starting));
-    await r.start(10, Mode.memorize);
-    expect((r.loadingModel, r.waiting, r.debugConnects), (false, false, 1));
+    expect(r.error, isA<ConnectError>());
   });
 
   testWidgets('the button: a ring as full as the download, else the spinner', (tester) async {

@@ -149,22 +149,23 @@ class Settings extends ChangeNotifier {
     scheduleMicrotask(() => lastWordChanged.value = word); // after the frame (a page saves it as it closes)
   }
 
-  /// Check mistakes while reciting (needs a server with the judging model), else only follow. Kept for the next time.
-  /// The warning that mistakes are found by AI: not shown again (ai_note.dart).
-  bool get aiNoteHidden => _p.getBool('aiNoteHidden') ?? false;
-  set aiNoteHidden(bool v) => _set('aiNoteHidden', v);
+  /// The warning that mistakes are found by AI: not shown again (ai_note.dart). A new key with
+  /// its full text: shown once more to those who had hidden the short one.
+  bool get aiNoteHidden => _p.getBool('aiNoticeHidden') ?? false;
+  set aiNoteHidden(bool v) => _set('aiNoticeHidden', v);
 
+  /// Check mistakes while reciting (needs a server with the judging model), else only follow. Kept for the next time.
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
 
-  /// The reader turned checking off themselves: it stays off (a plan, a search never turn it on) until they turn it on.
+  /// The reader turned checking off themselves: it stays off (a new day, a search never turn it on) until they turn it on.
   bool get checkOffByReader => _p.getBool('checkOffByReader') ?? false;
   set checkOffByReader(bool v) => _set('checkOffByReader', v);
 
-  /// Whether the reader's plan could check mistakes, as last known (null: never known): checking turns on or off with
-  /// it, at each change only (the reader's own choice in between stays). services.dart.
-  bool? get checkByPlan => _p.getBool('checkByPlan');
-  set checkByPlan(bool? v) => _set('checkByPlan', v);
+  /// Whether mistakes could be checked, as last known (signed in, some of the day's minutes left; null: never known):
+  /// checking turns on or off with it, at each change only (the reader's own choice in between stays). services.dart.
+  bool? get couldCheck => _p.getBool('checkByPlan');
+  set couldCheck(bool? v) => _set('checkByPlan', v);
 
   /// The words already reported (a recitation's word `recitation:word`, a saved mistake `m:id`): once each.
   Set<String> get reported => {...?_p.getStringList('reported')};
@@ -177,18 +178,6 @@ class Settings extends ChangeNotifier {
   /// Asked before a new recitation clears the last one's result (unless the reader said not to ask again).
   bool get askBeforeNew => _p.getBool('askBeforeNew') ?? true;
   set askBeforeNew(bool v) => _set('askBeforeNew', v);
-
-  /// The launch's free Pro was told over the dashboard (once).
-  bool get launchSeen => _p.getBool('launchSeen') ?? false;
-  set launchSeen(bool v) => _set('launchSeen', v);
-
-  /// The launch's end, told to these readers on this phone ('uid ended', launch_ended.dart): once each.
-  bool launchEndTold(String key) => _p.getStringList('launchEndTold')?.contains(key) ?? false;
-  void tellLaunchEnd(String key) {
-    final all = [...?_p.getStringList('launchEndTold'), key];
-    _p.setStringList('launchEndTold', all.length > 20 ? all.sublist(all.length - 20) : all);
-    notifyListeners();
-  }
 
   /// The reader's rule for their plans' review days, as last chosen (a new plan starts with it): the days of the week
   /// ("5,6": DateTime.weekday) and the most on each ("1 hizb": its count and unit, plans.dart's ReviewCap).

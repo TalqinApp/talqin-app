@@ -1,6 +1,5 @@
 // "Contact us", floating at the bottom of the dashboard: a round button that bounces a little now and then, so it is
-// seen without being in the way (it was an icon in the top bar). The launch's gift floats above it, bouncing the same
-// way (Hop).
+// seen without being in the way (it was an icon in the top bar). 
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';

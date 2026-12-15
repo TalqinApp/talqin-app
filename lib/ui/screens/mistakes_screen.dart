@@ -4,12 +4,12 @@
 // Everything can be deleted.
 import 'package:flutter/material.dart';
 
-import '../../data/subscription.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
-import '../plan_ui.dart';
+import '../plan_ui.dart' show dayText;
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'stats_screen.dart' show SignInFirst;
 
 class MistakesScreen extends StatefulWidget {
   const MistakesScreen({super.key});
@@ -39,6 +39,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
       if (!mounted) return;
       _soon = s.library.mistakesSoon;
       s.library.addListener(_opened);
+      s.account.addListener(_load); // signed in from here: their mistakes
       _load();
     });
   }
@@ -57,6 +58,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
   @override
   void dispose() {
     _services?.library.removeListener(_opened);
+    _services?.account.removeListener(_load);
     super.dispose();
   }
 
@@ -67,7 +69,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
   }
 
   Future<void> _load({bool more = false}) async {
-    if (!mounted || !s.subscription.has(Feature.mistakeStats) || s.library.mistakesSoon) {
+    if (!mounted || !s.account.signedIn || s.library.mistakesSoon) {
       return setState(() => _loading = false); // not open, or detection closed: only the note that it is coming
     }
     if (MistakesScreen.debugData case (final items, final stats)) {
@@ -129,18 +131,17 @@ class _MistakesScreenState extends State<MistakesScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final sub = s.subscription;
-    final pro = sub.has(Feature.mistakeStats);
+    final signedIn = s.account.signedIn;
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.mistakesTitle), actions: [
-          if (pro && _items.isNotEmpty)
+          if (signedIn && _items.isNotEmpty)
             IconButton(tooltip: t.mistakesDelete, onPressed: _deleteAll, icon: const Icon(Icons.delete_outline_rounded)),
           const HomeButton(),
         ]),
-        body: !pro
-            ? LockedPage(icon: Icons.history_rounded, title: t.mistakesTitle, text: t.mistakesLocked)
+        body: !signedIn
+            ? SignInFirst(icon: Icons.history_rounded, title: t.mistakesTitle, text: t.mistakesSignIn)
             : _loading && _items.isEmpty
                 ? const Center(child: LoadingDot(size: 12))
                 : MoreBelow.list(

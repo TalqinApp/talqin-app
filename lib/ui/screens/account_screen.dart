@@ -1,5 +1,5 @@
 // The reader's profile: who they are (Google or an email account; its email to confirm first), since when, their
-// level and badges, their plan and the plans, signing out; Talqin's pages (about, contact, sharing the app, rating it,
+// level and badges, what is left of today's mistake checking, signing out; Talqin's pages (about, contact, sharing the app, rating it,
 // the terms and privacy), an email account's password, deleting the account, then its social media. Sharing
 // recitations is in the settings (privacy).
 import 'package:flutter/material.dart';
@@ -11,7 +11,8 @@ import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../links.dart';
-import '../plan_ui.dart';
+import '../checking_ui.dart';
+import '../plan_ui.dart' show dayText;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/social.dart';
@@ -34,7 +35,7 @@ class AccountScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.profileTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
-          listenable: Listenable.merge([a, s.subscription]),
+          listenable: Listenable.merge([a]),
           // more below (the social media at the end): a fade and a round arrow that scrolls on, as on the dashboard
           builder: (context, _) => MoreBelow(
             builder: (scroll) => ListView(
@@ -44,8 +45,7 @@ class AccountScreen extends StatelessWidget {
                 _Who(onSignIn: (by) => _signIn(context, by)),
                 // their level, points and badges (achievements_screen.dart)
                 if (a.signedIn) ...[const SizedBox(height: 16), const LevelCard()],
-                const SizedBox(height: 18),
-                const _Plan(),
+                const CheckingToday(),
                 if (a.signedIn) ...[
                   const SizedBox(height: 14),
                   Center(
@@ -235,49 +235,6 @@ class _Who extends StatelessWidget {
         ]),
       ),
     ]);
-  }
-}
-
-/// Their plan, and the plans.
-class _Plan extends StatelessWidget {
-  const _Plan();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final sub = context.talqin.subscription;
-    final plan = sub.plan;
-    final look = planLook(plan);
-    return SoftCard(
-      onTap: () => context.push('/plan'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      child: Row(children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: look == null ? c.primarySoft : look.$1.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Icon(look?.$2 ?? Icons.workspace_premium_outlined,
-              color: look == null ? c.primary : planTint(context, look.$1), size: 23),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.subTitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
-            // the launch's gift said as the gift, not as Pro
-            Text(sub.onLaunch ? t.launchPlanName : planName(t, plan), style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: c.text)),
-          ]),
-        ),
-        FilledButton.tonal(
-          onPressed: () => context.push('/plan'),
-          style: FilledButton.styleFrom(shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 16)),
-          child: Text(t.subPlans),
-        ),
-      ]),
-    );
   }
 }
 

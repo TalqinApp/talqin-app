@@ -1,5 +1,5 @@
 // The dashboard (the index, finding an ayah and the bookmarks swiped sideways; the tools in their order; the bell), the
-// notifications (a badge, a level, a newer version, the plan ending: counted on the bell, new once, each hidden or all
+// notifications (a badge, a level, a newer version: counted on the bell, new once, each hidden or all
 // with undo, a tap to what it is about), and the reader's level and every badge on the account page (no longer on the
 // plans' page or the challenges'). The whole app running, as the screen tests do.
 //   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/notifications_flow_test.dart
@@ -22,11 +22,10 @@ import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/update_sheet.dart' show UpdateWall;
 import 'package:talqin/ui/challenge_ui.dart' show ChallengesCard;
-import 'package:talqin/ui/plan_ui.dart' show LockedCard, MistakesCard;
+import 'package:talqin/ui/checking_ui.dart' show MistakesCard;
 import 'package:talqin/ui/screens/achievements_screen.dart';
 import 'package:talqin/ui/screens/plans_screen.dart' show PlanCard;
 import 'package:talqin/ui/screens/stats_screen.dart' show StatsSummary;
-import 'package:talqin/ui/screens/subscription_screen.dart' show SubscriptionScreen;
 import 'package:talqin/ui/screens/wird_screen.dart' show WirdCard;
 import 'package:talqin/ui/widgets/common.dart' show SoftCard;
 
@@ -35,21 +34,15 @@ final data = Platform.environment['TALQIN_TEST_DATA'];
 void main() {
   late Services s;
   late AppLocalizations t;
-  const basic = {
-    'plan': 'basic',
-    'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'challenges'],
-    'checking_now': true,
-  };
-
   Future<void> settle(WidgetTester tester, [int frames = 10]) async {
     for (var i = 0; i < frames; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
-  Future<void> start(WidgetTester tester, {bool signedIn = true, Map<String, dynamic> plan = basic}) async {
+  Future<void> start(WidgetTester tester, {bool signedIn = true}) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
-      'setupDone': true, 'aiNoteHidden': true, 'launchSeen': true, 'locale': 'ar',
+      'setupDone': true, 'aiNoticeHidden': true, 'locale': 'ar',
       'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
     });
     final dir = Directory.systemTemp.createTempSync('talqin_notices');
@@ -70,7 +63,6 @@ void main() {
       if (signedIn) s.account.debugProfile = ('Reader', 'r@example.com');
       await Future.wait([s.plans.ready, s.activity.ready]);
     });
-    s.subscription.apply(plan);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
@@ -189,26 +181,21 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('a newer version and the plan ending: told, and a tap to each', (tester) async {
+  testWidgets('a newer version: told, and the app covered until it is updated', (tester) async {
     await start(tester);
     await go(tester, '/notifications');
     s.update.value = Release('99.0.0', {'ar': 'جديد'}, {'ar': ['شيء']}, 'https://example.com/talqin');
-    s.subscription.apply({...basic, 'ends': DateTime.now().add(const Duration(days: 2)).toUtc().toIso8601String()});
     await settle(tester);
-    expect([for (final n in s.inbox.notices) n.kind], unorderedEquals([NoticeKind.update, NoticeKind.planEnds]));
+    expect([for (final n in s.inbox.notices) n.kind], [NoticeKind.update]);
     // the newer version covers the app until it is updated
     expect(find.byType(UpdateWall), findsOneWidget);
     s.update.value = null; // updated
     await settle(tester);
     expect(find.text(t.noticeUpdate('99.0.0')), findsOneWidget);
-    expect(find.text(t.noticePlanEnds), findsOneWidget);
-    await tester.tap(find.text(t.noticePlanEnds));
-    await settle(tester);
-    expect(find.byType(SubscriptionScreen), findsOneWidget);
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('the level on the account page (locked for Free); not on the plans or the challenges', (tester) async {
+  testWidgets('the level on the account page; not on the plans or the challenges', (tester) async {
     await start(tester);
     s.challenges.played(Game.nextAyah, 100, answers: [Answered.right]);
     await go(tester, '/account');
@@ -229,10 +216,6 @@ void main() {
     await tester.tap(find.text(t.chBadgesThere));
     await settle(tester);
     expect(find.byType(AchievementsScreen), findsOneWidget);
-    // Free: the level card locked, and no badge told
-    s.subscription.apply({'plan': 'free', 'features': ['wird'], 'checking_now': true});
-    await go(tester, '/account');
-    expect(find.descendant(of: find.byType(LevelCard), matching: find.byType(LockedCard)), findsOneWidget);
     await end(tester);
   }, skip: data == null);
 }

@@ -25,13 +25,13 @@ import '../challenge_ui.dart';
 import '../errors.dart';
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../page_look.dart';
-import '../plan_ui.dart' show LockedPage;
 import '../reading_mode.dart';
 import '../rotation.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
+import 'stats_screen.dart' show SignInFirst;
 
 /// Seconds of silence before the microphone pauses (the Quran page's: 25): a reader thinking is part of the game.
 const challengeQuietS = 60.0;
@@ -69,8 +69,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     _r.marker.addListener(_onMarker);
     s.settings.addListener(_redraw); // the page's look
     s.mushafs.addListener(_layout); // another Mushaf chosen
-    s.subscription.addListener(_onPlan); // the plan lost (or signed out) meanwhile: locked
-    s.account.addListener(_onPlan);
+    s.account.addListener(_onAccount); // signed out meanwhile: asked to sign in
     WidgetsBinding.instance.addPostFrameCallback((_) => _begin());
   }
 
@@ -80,8 +79,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     _r.removeListener(_onRecitation);
     _r.marker.removeListener(_onMarker);
     s.settings.removeListener(_redraw);
-    s.subscription.removeListener(_onPlan);
-    s.account.removeListener(_onPlan);
+    s.account.removeListener(_onAccount);
     s.mushafs.removeListener(_layout);
     if (_mine && _r.started) _r.stop();
     _timer?.cancel();
@@ -106,8 +104,8 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     if (mounted) setState(() {});
   }
 
-  /// The plan changed: no longer open, the microphone stops (the page shows the lock).
-  void _onPlan() {
+  /// Signed out: the microphone stops (the page asks to sign in).
+  void _onAccount() {
     if (!challengesOpen(s) && _mine && _r.started) _r.stop();
     _redraw();
   }
@@ -412,7 +410,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
 
   Widget _body(BuildContext context, Passage? p, bool reciting) {
     final t = AppLocalizations.of(context);
-    if (!challengesOpen(s)) return LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked);
+    if (!challengesOpen(s)) return SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn);
     if (p == null) {
       return s.mushafs.reading == null
           ? const Center(child: LoadingDot(size: 12))

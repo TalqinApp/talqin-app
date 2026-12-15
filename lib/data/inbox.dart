@@ -1,5 +1,5 @@
 // The reader's notifications inside the app (the bell at the bottom of the dashboard): a badge earned, a level
-// reached, a newer version, their plan ending soon. Kept on this phone; each told once (a hidden one is not told
+// reached, a newer version. Kept on this phone; each told once (a hidden one is not told
 // again); new until the notifications page is opened (the bell's number), and standing out there until it is opened
 // itself (a tap).
 import 'dart:convert';
@@ -9,11 +9,11 @@ import 'package:flutter/foundation.dart';
 import 'settings.dart';
 import 'updates.dart' show isNewer;
 
-enum NoticeKind { badge, level, update, planEnds }
+enum NoticeKind { badge, level, update }
 
 class Notice {
   final NoticeKind kind;
-  final String value; // the badge's id, the level, the version, or the plan and its last day (pro|2027-01-31)
+  final String value; // the badge's id, the level or the version
   final String? uid; // the account it is for (null: this phone)
   final int at; // when it came (ms)
   final bool read; // seen on the notifications page (the bell's number no longer counts it)
@@ -22,7 +22,7 @@ class Notice {
   const Notice(this.kind, this.value,
       {this.uid, required this.at, this.read = false, this.opened = false, this.link});
 
-  /// What it tells (one notice for each): badge:first_lesson, level:5, update:1.4.0, planEnds:pro|2027-01-31 (launch|… for the launch's gift).
+  /// What it tells (one notice for each): badge:first_lesson, level:5, update:1.4.0.
   String get id => '${kind.name}:$value';
   String get _key => '${uid ?? ''}/$id';
 
@@ -131,10 +131,6 @@ class Inbox extends ChangeNotifier {
       _save();
     }
   }
-
-  /// The reader's [plan] ends on [day] (yyyy-mm-dd): told once for that day.
-  void planEnds(String uid, String plan, String day, {DateTime? now}) =>
-      tell(Notice(NoticeKind.planEnds, '$plan|$day', uid: uid, at: (now ?? DateTime.now()).millisecondsSinceEpoch));
 
   /// The notifications page was seen: none is new any more.
   void markRead() {

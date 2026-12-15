@@ -22,7 +22,7 @@ void main() {
   testWidgets('left on the Quran page: the app opens there again, over the dashboard', (tester) async {
     // as the phone kept it: the steps done, the Quran page shown when the app was left
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData(
-        {'setupDone': true, 'reopenQuran': true, 'aiNoteHidden': true, 'launchSeen': true});
+        {'setupDone': true, 'reopenQuran': true, 'aiNoticeHidden': true, 'launchSeen': true});
     final dir = Directory.systemTemp.createTempSync('talqin_reopen');
     addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null); // no leftovers
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {

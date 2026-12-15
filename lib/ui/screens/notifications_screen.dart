@@ -11,11 +11,9 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../badges.dart';
 import '../links.dart';
-import '../plan_ui.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/alert.dart';
-import '../widgets/stats_charts.dart' show longDay;
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -110,8 +108,6 @@ class _Item extends StatelessWidget {
       case NoticeKind.update:
         // its store (while that version is not this one, the update covers the app anyway)
         if (notice.link != null) openLink(context, notice.link!);
-      case NoticeKind.planEnds:
-        context.push('/plan');
     }
   }
 
@@ -177,27 +173,6 @@ class _Item extends StatelessWidget {
         );
       case NoticeKind.update:
         return (const TileIcon(Icons.system_update_rounded, size: 42), t.noticeUpdate(notice.value), t.noticeUpdateHelp);
-      case NoticeKind.planEnds:
-        final parts = notice.value.split('|');
-        final plan = parts.first, day = parts.length > 1 ? parts[1] : '';
-        // the launch's gift: told as the gift ending, not a plan
-        if (plan == 'launch') {
-          final (color, icon) = planLook('pro')!;
-          return (
-            TileIcon(icon, size: 42, background: color.withValues(alpha: 0.14), color: planTint(context, color)),
-            t.noticeGiftEnds,
-            day.isEmpty ? t.launchPlanName : t.noticeGiftEndsHelp(longDay(context, day)),
-          );
-        }
-        final look = planLook(plan);
-        return (
-          TileIcon(look?.$2 ?? Icons.workspace_premium_rounded,
-              size: 42,
-              background: look?.$1.withValues(alpha: 0.14),
-              color: look == null ? null : planTint(context, look.$1)),
-          t.noticePlanEnds,
-          day.isEmpty ? planName(t, plan) : t.noticePlanEndsHelp(planName(t, plan), longDay(context, day)),
-        );
     }
   }
 

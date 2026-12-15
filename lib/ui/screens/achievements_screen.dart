@@ -12,8 +12,6 @@ import '../badges.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
-import '../../data/subscription.dart';
-import '../plan_ui.dart';
 import 'stats_screen.dart' show SignInFirst;
 
 /// Each badge the reader has, with the day it was earned (yyyy-mm-dd).
@@ -34,13 +32,10 @@ class AchievementsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.achievementsTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.plans, s.challenges, s.activity, s.library, s.subscription]),
+          listenable: Listenable.merge([s.account, s.plans, s.challenges, s.activity, s.library]),
           builder: (context, _) {
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.emoji_events_rounded, title: t.achievementsTitle, text: t.plansSignIn);
-            }
-            if (isLocked(s, Feature.statistics)) {
-              return LockedPage(icon: Icons.emoji_events_rounded, title: t.achievementsTitle, text: t.lockedMemorization);
             }
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
@@ -130,7 +125,7 @@ class LevelCard extends StatelessWidget {
     final s = context.talqin;
     // listened to here: this widget is const in its parent, so it is not built again with it
     return ListenableBuilder(
-        listenable: Listenable.merge([s.plans, s.challenges, s.activity, s.library, s.subscription]),
+        listenable: Listenable.merge([s.plans, s.challenges, s.activity, s.library]),
         builder: (context, _) => _build(context));
   }
 
@@ -138,9 +133,6 @@ class LevelCard extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;
-    if (isLocked(s, Feature.statistics)) {
-      return LockedCard(icon: Icons.emoji_events_rounded, title: t.achievementsTitle, help: t.levelLocked, compact: true);
-    }
     final index = s.library.index;
     final st = index == null ? null : s.activity.stats(index, s.library.riwayah);
     final ready = st == null || s.activity.statsReady; // the points count the ayahs recited: a dot meanwhile

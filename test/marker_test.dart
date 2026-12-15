@@ -116,6 +116,7 @@ void main() {
     Set<int>? seen;
     void first() => seen ??= {...r.said};
     r.addListener(first);
+    r.ear.debugSet(const EarStatus(EarKind.ready, speed: 3));
     unawaited(r.start(10, Mode.memorize).catchError((Object _) {}));
     expect(r.status, Status.connecting);
     expect(seen, isEmpty, reason: 'the last recitation\'s words, told as this one starts');

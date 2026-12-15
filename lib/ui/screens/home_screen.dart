@@ -1,6 +1,6 @@
 // The dashboard, where the app opens: where the reader stopped (small), the index, finding an ayah and the bookmarks
 // (a row swiped sideways), then the app's tools (today's wird, the days in a row, today's lesson, the challenges, the
-// saved mistakes, the ayahs that look alike); a bar at the bottom for the account, the plans, the notifications (with
+// saved mistakes, the ayahs that look alike); a bar at the bottom for the account, the notifications (with
 // how many are new) and the settings.
 
 import 'package:flutter/material.dart';
@@ -12,16 +12,14 @@ import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../bookmarks_sheet.dart';
 import '../mushaf/mushaf_page.dart' show pageEndLabel;
-import '../plan_ui.dart';
+import '../checking_ui.dart' show MistakesCard;
 import '../widgets/contact_button.dart';
-import '../launch_ended.dart';
 import '../share_sheet.dart';
 import '../theme.dart';
 import '../challenge_ui.dart' show ChallengesCard;
 import '../widgets/common.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
-import 'gift_screen.dart';
 import 'plans_screen.dart';
 import 'stats_screen.dart';
 import 'wird_screen.dart';
@@ -32,27 +30,22 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.talqin;
-    // over the dashboard: the question about sharing recitations (once), then the launch's gift (once), or its end
-    // told to those who had it (once); a newer version covers every screen (app.dart)
+    // over the dashboard: the question about sharing recitations (once); a newer version covers every screen (app.dart)
     return ShareAsk(
-      child: GiftOnce(
-        child: LaunchEndedOnce(
-          child: Backdrop(
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              floatingActionButton: const _Floating(), // contact us and the launch's gift, floating
-              bottomNavigationBar: const _BottomBar(),
-              body: SafeArea(
-                bottom: false,
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([s.library, s.settings]),
-                  builder: (context, _) => switch (s.library.state) {
-                    LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
-                    LibraryState.failed => const SetupFailed(),
-                    LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
-                  },
-                ),
-              ),
+      child: Backdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          floatingActionButton: const ContactButton(),
+          bottomNavigationBar: const _BottomBar(),
+          body: SafeArea(
+            bottom: false,
+            child: ListenableBuilder(
+              listenable: Listenable.merge([s.library, s.settings]),
+              builder: (context, _) => switch (s.library.state) {
+                LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
+                LibraryState.failed => const SetupFailed(),
+                LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
+              },
             ),
           ),
         ),
@@ -459,23 +452,13 @@ class _BottomBar extends StatelessWidget {
           child: Row(children: [
             item(
               t.navAccount,
-              // the reader's picture, ringed in their plan's colour (none for Free)
-              ListenableBuilder(
-                listenable: s.subscription,
-                builder: (context, _) {
-                  final look = planLook(s.subscription.plan);
-                  return Container(
-                    padding: const EdgeInsets.all(1.5),
-                    decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: look != null ? planTint(context, look.$1) : c.line, width: 1.5)),
-                    child: const AccountAvatar(size: 20),
-                  );
-                },
+              Container(
+                padding: const EdgeInsets.all(1.5),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.line, width: 1.5)),
+                child: const AccountAvatar(size: 20),
               ),
               () => context.push('/account'),
             ),
-            item(t.subPlans, glyph(Icons.workspace_premium_outlined), () => context.push('/plan')),
             // the notifications, with how many are new (inbox.dart)
             ListenableBuilder(
               listenable: s.inbox,
@@ -498,41 +481,6 @@ class _BottomBar extends StatelessWidget {
           ]),
         ),
       ),
-    );
-  }
-}
-
-/// Floating at the bottom: contact us, and above it the launch's gift while it is there to ask for (gold, hopping as
-/// the contact button does, a moment after it).
-class _Floating extends StatelessWidget {
-  const _Floating();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final sub = context.talqin.subscription;
-    final (gold, _) = planLook('pro')!;
-    return ListenableBuilder(
-      listenable: sub,
-      builder: (context, _) => Column(mainAxisSize: MainAxisSize.min, children: [
-        if (giftOpen(sub)) ...[
-          Hop(
-            delay: 0.35,
-            child: FloatingActionButton.small(
-              heroTag: 'gift',
-              tooltip: t.giftTitle,
-              backgroundColor: gold,
-              foregroundColor: Colors.white,
-              shape: const CircleBorder(),
-              elevation: 3,
-              onPressed: () => context.push('/gift'),
-              child: const Icon(Icons.redeem_rounded),
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-        const ContactButton(),
-      ]),
     );
   }
 }

@@ -40,15 +40,11 @@ class Ear extends ChangeNotifier {
   bool get ready => status.kind == EarKind.ready;
 
   /// The model is on its way (downloading the first time, or loading as the page opens): a recitation started now
-  /// waits for it. Not when it failed in this browser before (it would likely fail again: the server follows meanwhile).
-  bool get coming => (status.kind == EarKind.loading || status.kind == EarKind.starting) && !_broke;
-  bool _broke = false; // the model failed to start, or to hear, since the page opened
+  /// waits for it.
+  bool get coming => (status.kind == EarKind.loading || status.kind == EarKind.starting);
 
   @visibleForTesting
-  void debugSet(EarStatus s, {bool broke = false}) {
-    _broke = broke; // [broke]: as if it failed on this phone before
-    _set(s);
-  }
+  void debugSet(EarStatus s) => _set(s);
 
   void _set(EarStatus s) {
     if (s.kind == EarKind.ready && earWaitS > 0 && !_waited) {
@@ -103,7 +99,7 @@ class Ear extends ChangeNotifier {
         'version': version,
         'sura': Uint8List.fromList(q.sura),
         'ayah': Uint16List.fromList(q.ayah),
-        'check': settings.speedOf(version) == 0,
+        'check': settings.speedOf(version) < minEarSpeed, // never measured, or too slow then: measured again
       }.jsify());
     } on Object catch (e) {
       _failed(version, '$e');
@@ -124,7 +120,6 @@ class Ear extends ChangeNotifier {
         final measured = (m['speed'] as num).toDouble();
         final speed = measured > 0 ? measured : _settings!.speedOf(version);
         _settings!.setSpeed(version, speed);
-        _broke = false;
         debugPrint('ear: the streaming model runs ${speed.toStringAsFixed(1)}x faster than real time in this browser');
         _set(EarStatus(speed >= minEarSpeed ? EarKind.ready : EarKind.slow, speed: speed));
       case 'error':
@@ -146,20 +141,27 @@ class Ear extends ChangeNotifier {
   void _failed(String version, String why) {
     if (_version != version) return;
     debugPrint('ear: following in the browser is off ($why)');
-    // in the browser and it did not start, or stopped hearing (not the download)
-    if (status.kind != EarKind.loading) _broke = true;
     final s = _session;
     _session = null;
     _worker?.terminate();
     _worker = null;
     _set(EarStatus(EarKind.error, why: why));
-    s?.onLag(); // during a recitation: the server takes over
+    s?.onLag(); // during a recitation: it stops
   }
 
-  /// Tries again after a failure (no internet the first time, for example).
+  /// Tries again after a failure (no internet the first time, for example); and once more where it ran too slowly (the
+  /// device may have been busy then).
   void retry() {
-    if (status.kind == EarKind.error && _lib != null) prepare(_lib!, _settings!);
+    final slow = status.kind == EarKind.slow && !_triedSlow;
+    if (_lib == null || (status.kind != EarKind.error && !slow)) return;
+    if (slow) {
+      _triedSlow = true;
+      _version = null; // the same model again
+    }
+    prepare(_lib!, _settings!);
   }
+
+  bool _triedSlow = false;
 
   /// Follows a recitation from [word] (null: unknown, looked for first on the pages [near]); what it hears goes to
   /// onOut. onLag: it cannot keep up.
@@ -187,7 +189,7 @@ class Ear extends ChangeNotifier {
     w.postMessage({'type': 'audio', 'pcm': pcm}.jsify());
     s.sentS += pcm.length / 16000;
     if (s.sentS > 3 && s.sentS - s.heardS > maxEarLagS) {
-      debugPrint('ear: ${(s.sentS - s.heardS).toStringAsFixed(1)} s behind, the server takes over');
+      debugPrint('ear: ${(s.sentS - s.heardS).toStringAsFixed(1)} s behind: the recitation stops');
       _session = null;
       s.onLag();
     }

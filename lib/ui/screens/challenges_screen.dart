@@ -1,7 +1,7 @@
 // تحدّيات الحفظ (challenges.dart): what the reader memorizes (the range every game draws from: set once, changed any
 // time), today's challenge with its streak, the games (each with its best stars; a microphone or a finger says how it
 // is played), the ayahs that needed help (each practised again with a tap), and the reader's numbers (the badges are
-// with their level: achievements_screen.dart). Locked for Free (and signed out): the plans.
+// with their level: achievements_screen.dart). They need an account.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,8 +9,8 @@ import '../../data/challenges.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../challenge_ui.dart';
-import '../plan_ui.dart';
 import 'achievements_screen.dart' show BadgesLink;
+import 'stats_screen.dart' show SignInFirst;
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -26,10 +26,10 @@ class ChallengesScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.chTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.subscription, s.challenges, s.library]),
+          listenable: Listenable.merge([s.account, s.challenges, s.library]),
           builder: (context, _) {
             if (!challengesOpen(s)) {
-              return LockedPage(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chLocked);
+              return SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn);
             }
             if (s.mushafs.reading == null) return const Center(child: LoadingDot(size: 12));
             // not const: drawn again at each change of the challenges (a const one would keep what it showed)

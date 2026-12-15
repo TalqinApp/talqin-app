@@ -65,7 +65,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get disclaimer =>
-      'يعمل اكتشاف الأخطاء بالذكاء الاصطناعي، وما زال في مراحله الأولى؛ لذلك قد يخطئ. هو وسيلة لمساعدتك، ولا يغنيك عن التعلّم على يد شيخ متقن.';
+      'يعمل كشف الأخطاء بنموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلًا عن معلّم متقن مُجاز؛ لأن القرآن لا يُؤخذ إلا بالمشافهة.';
 
   @override
   String get deviceReady => 'جاهز';
@@ -79,10 +79,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceChecking => 'جارٍ التجهيز…';
 
   @override
-  String get deviceServer => 'التتبّع عبر الإنترنت';
+  String get deviceServer => 'غير متاح الآن';
 
   @override
-  String get deviceSlow => 'التتبّع عبر الإنترنت';
+  String get deviceSlow => 'هذا الجهاز بطيء على تتبّع التلاوة';
 
   @override
   String get deviceError => 'تعذّر التجهيز';
@@ -525,7 +525,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorEarSlow =>
-      'يحتاج جهازك إلى الإنترنت لتشغيل ميزة تتبّع التلاوة. تحقّق من اتصالك بالإنترنت وأعد المحاولة.';
+      'يعمل تتبّع التلاوة على جهازك نفسه، وهذا الجهاز بطيء عليه. يمكنك القراءة والاستماع هنا، وتتبّع تلاوتك على جهاز أسرع.';
+
+  @override
+  String get errorEarBehind =>
+      'توقّف التتبّع لأن جهازك لم يلحق بتلاوتك. أغلق التطبيقات الأخرى ثم حاول مجددًا.';
 
   @override
   String get statusLoadingModel => 'جارٍ التجهيز…';
@@ -1513,7 +1517,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get publishSwitchHelp =>
-      'بشكل مجهول، لمساعدة الباحثين والعاملين على مشاريع قرآنية وإسلامية.';
+      'تُنشر بلا اسمك ولا حسابك، لينتفع بها الباحثون والعاملون على المشاريع القرآنية. قد يُعرف صوتك، وما نُشر ونسخه غيرنا لا يمكن استرجاعه.';
 
   @override
   String get sexLabel => 'الجنس';
@@ -1799,170 +1803,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareNoMore => 'لا تسألني مرة أخرى';
 
   @override
-  String get planFree => 'المجانية';
-
-  @override
-  String get planTrial => 'التجربة المجانية';
-
-  @override
-  String get planBasic => 'العادية';
-
-  @override
-  String get planMedium => 'المتوسطة';
-
-  @override
-  String get planPro => 'الاحترافية';
-
-  @override
-  String get subTitle => 'باقتك';
-
-  @override
-  String get subPlans => 'الباقات';
-
-  @override
-  String get subNow => 'باقتك الآن';
-
-  @override
-  String subUntil(String date) {
-    return 'حتى $date';
-  }
-
-  @override
-  String subTrialLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'بقي $count يوم من التجربة',
-      many: 'بقي $count يومًا من التجربة',
-      few: 'بقيت $count أيام من التجربة',
-      two: 'بقي يومان من التجربة',
-      one: 'بقي يوم واحد من التجربة',
-      zero: 'تنتهي تجربتك اليوم',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String subTrialOffer(int days, int words) {
-    return 'جرّب ميزة كشف الأخطاء مجانًا لمدة $days أيام، نحو $words كلمة في اليوم.';
-  }
-
-  @override
-  String get subTrialOver =>
-      'انتهت فترتك التجريبية. اشترك في إحدى الباقات للمتابعة.';
-
-  @override
-  String subWordsLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'بقيت $count كلمة اليوم',
-      many: 'بقيت $count كلمة اليوم',
-      few: 'بقيت $count كلمات اليوم',
-      two: 'بقيت كلمتان اليوم',
-      one: 'بقيت كلمة واحدة اليوم',
-      zero: 'لا كلمات باقية اليوم',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String subHoursLeft(String hours) {
-    return 'بقي $hours ساعة هذا الأسبوع';
-  }
-
-  @override
-  String subOf(String total) {
-    return 'من $total';
-  }
-
-  @override
-  String get subNoLimit => 'بلا حد';
-
-  @override
-  String subResets(String when) {
-    return 'يتجدد $when';
-  }
-
-  @override
-  String get subMidnight => 'عند منتصف الليل';
-
-  @override
-  String get subSunday => 'يوم الأحد';
-
-  @override
-  String get subRefresh => 'تحديث';
-
-  @override
-  String get subSignIn => 'سجّل الدخول للاطّلاع على اشتراكك.';
-
-  @override
-  String subPrice(int price) {
-    return '$price دج / الشهر';
-  }
-
-  @override
-  String get subOnWebsite =>
-      'الاشتراك في الباقات يكون من موقعنا بنفس حسابك، ثم اضغط «تحديث» هنا:';
-
-  @override
-  String get subOnWebsiteLater =>
-      'وعند فتح الاشتراكات، يكون الاشتراك من موقعنا بنفس حسابك:';
-
-  @override
-  String get subSubscribe => 'اشترك';
-
-  @override
-  String get subPaySoon =>
-      'الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.';
-
-  @override
-  String get subYours => 'باقتك';
-
-  @override
-  String get subCheckingDown =>
-      'ميزة كشف الأخطاء غير متاحة حاليًا، ونعمل على إعادتها قريبًا.';
-
-  @override
-  String get featMemorization => 'خطط الحفظ وسلسلة الأيام والإحصائيات';
-
-  @override
-  String featWordsDay(int count) {
-    return 'كشف الأخطاء: $count كلمة في اليوم';
-  }
-
-  @override
-  String featHoursWeek(String hours) {
-    return 'كشف الأخطاء: $hours ساعات في الأسبوع';
-  }
-
-  @override
-  String get featVoiceSession => 'سماع صوتك عند لمس الكلمة';
-
-  @override
-  String get featMistakeStats => 'حفظ أخطائك وإحصائياتها';
-
-  @override
-  String get featUnlimited => 'كشف الأخطاء: غير محدود';
-
-  @override
-  String get featChallenges =>
-      'تحدّيات الحفظ: اختبر حفظك، أوائل الصفحات، المتشابهات وغيرها';
-
-  @override
-  String get featFuture => 'وجميع الميزات القادمة';
-
-  @override
-  String get lockedMemorization =>
-      ' خطط الحفظ وسلسلة الأيام والإحصائيات متوفرة ابتداءً من الباقة العادية.';
-
-  @override
-  String get lockedSee => 'عرض الباقات';
-
-  @override
-  String get lockedVoice => 'سماع تلاوتك متاح من الباقة المتوسطة';
-
-  @override
   String get notNow => 'غير متاح الآن';
 
   @override
@@ -2013,45 +1853,49 @@ class AppLocalizationsAr extends AppLocalizations {
       'كشف الأخطاء الآن يتبع أحدث تلاوة لك، يمكنك مواصلة التلاوة.';
 
   @override
-  String offWords(String when) {
-    return 'وصلت إلى الحد اليومي لكشف الأخطاء. يتجدد رصيدك $when، ويمكنك مواصلة التلاوة بدون كشف الأخطاء.';
+  String offLimit(String time, String when) {
+    return 'استعملت وقت كشف الأخطاء المتاح لك اليوم ($time)، ويتجدد $when. يمكنك مواصلة التلاوة دون كشف الأخطاء.';
   }
 
   @override
-  String offHours(String when) {
-    return 'نفدت ساعاتك لهذا الأسبوع، وتتجدد $when. يمكنك متابعة التلاوة دون كشف الأخطاء.';
+  String get limitTitle => 'انتهى وقت كشف الأخطاء لليوم';
+
+  @override
+  String get atMidnight => 'عند منتصف الليل';
+
+  @override
+  String atHour(String time) {
+    return 'الساعة $time';
   }
 
   @override
-  String get offPlan =>
-      'ميزة كشف الأخطاء غير متاحة في باقتك. يمكنك مواصلة التلاوة دونها.';
+  String leftMinutesShort(int count) {
+    return 'بقي $count د';
+  }
+
+  @override
+  String timeLow(String time) {
+    return 'كشف الأخطاء: بقي $time اليوم';
+  }
+
+  @override
+  String get checkingToday => 'كشف الأخطاء اليوم';
+
+  @override
+  String checkingLeft(String left, String total, String when) {
+    return 'بقي $left من $total، ويتجدد $when';
+  }
 
   @override
   String get offSignIn => 'سجّل الدخول لتكشف أخطاءك. يمكنك مواصلة التلاوة.';
 
   @override
-  String leftWordsShort(int count) {
-    return 'بقي $count';
-  }
-
-  @override
-  String leftHoursShort(String hours) {
-    return 'بقي $hours س';
-  }
-
-  @override
   String get needSignIn => 'سجّل الدخول لتكشف أخطاءك';
 
   @override
-  String needSignInHelp(int days) {
-    return 'التجربة مجانية $days أيام.';
+  String needSignInFree(String time) {
+    return 'كشف الأخطاء مجاني، $time كل يوم، ويحتاج إلى حساب.';
   }
-
-  @override
-  String get needSignInPlans => 'كشف الأخطاء مع الباقات.';
-
-  @override
-  String get needPlan => 'كشف الأخطاء في الباقات';
 
   @override
   String get mistakesTitle => 'أخطائي';
@@ -2101,19 +1945,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mistakesDeleteSure => 'ستُحذف كل التسجيلات المحفوظة نهائيًا.';
 
   @override
-  String get mistakesLocked =>
-      'حفظ أخطائك وسماعها وإحصائياتها متاح في الباقة الاحترافية.';
-
-  @override
   String get mistakesMore => 'المزيد';
 
   @override
   String get mistakesNeedInternet => 'كشف الأخطاء يحتاج إلى الإنترنت';
-
-  @override
-  String quotaLow(String left) {
-    return 'كشف الأخطاء: $left';
-  }
 
   @override
   String get newTitle => 'تلاوة جديدة؟';
@@ -2131,12 +1966,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mistakesCardHelp => 'أخطاءك السابقة وإحصائياتها';
 
   @override
+  String get mistakesSignIn =>
+      'سجّل الدخول لتُحفظ أخطاؤك، فتراجعها وتتابع تحسّنك.';
+
+  @override
   String get lessonCheckSoon =>
       'كشف الأخطاء قريبًا إن شاء الله: نعمل على تحسين نماذجنا.';
 
   @override
   String get lessonNotChecked =>
-      'لم نكشف الأخطاء هذه المرة. فعّل «الأخطاء» أثناء التسميع إن كانت باقتك تشمله.';
+      'لم نكشف الأخطاء هذه المرة. فعّل «الأخطاء» أثناء التسميع إن أردت.';
 
   @override
   String get lessonClean => 'سمّعت بلا أخطاء، ما شاء الله.';
@@ -2198,85 +2037,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportThanks => 'شكرًا، وصلنا بلاغك وسنراجعه.';
-
-  @override
-  String get subExtend => 'مدّد 30 يومًا';
-
-  @override
-  String get subUpgrade => 'انتقل إلى هذه الباقة';
-
-  @override
-  String get subLater => 'بعد انتهاء باقتك';
-
-  @override
-  String subCredit(int credit) {
-    return 'نخصم $credit دج مقابل ما بقي من باقتك، وتبدأ هذه الباقة اليوم لمدة 30 يومًا.';
-  }
-
-  @override
-  String get subUpgradeHelp => 'تبدأ هذه الباقة اليوم لمدة 30 يومًا.';
-
-  @override
-  String get subExtendHelp => 'تُضاف 30 يومًا بعد أيامك الحالية.';
-
-  @override
-  String get subLaterHelp => 'تبدأ بعد انتهاء باقتك الحالية.';
-
-  @override
-  String subPay(int price) {
-    return '$price دج';
-  }
-
-  @override
-  String get launchBody =>
-      'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لفترة محدودة: الخطط، والتحدّيات، وسلسلة الأيام والإحصاءات. وميزات أخرى في الطريق إن شاء الله.';
-
-  @override
-  String get launchCardTitle => 'هدية الإطلاق: ميزات الحفظ مجانًا';
-
-  @override
-  String get launchCardBody => 'احصل عليها مجانًا من هنا.';
-
-  @override
-  String get launchPlanName => 'هدية الإطلاق';
-
-  @override
-  String get launchNowLine => 'ميزات الحفظ، مجانًا لفترة محدودة';
-
-  @override
-  String get launchEndedTitle => 'انتهت فترة الإطلاق';
-
-  @override
-  String get launchEndedBody =>
-      'شكرًا لمرافقتكم تلقين في فترة إطلاقه. انتهت هدية الإطلاق وعاد حسابكم إلى الخطة المجانية، والخطط متاحة الآن على www.talqin.app';
-
-  @override
-  String get launchEndedOk => 'حسنًا';
-
-  @override
-  String get noticeGiftEnds => 'تنتهي هدية الإطلاق قريبًا';
-
-  @override
-  String noticeGiftEndsHelp(String date) {
-    return 'حتى $date';
-  }
-
-  @override
-  String get subPayFrom =>
-      'الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.';
-
-  @override
-  String get offFullLaunch =>
-      'تطبيق تلقين مجاني هذه الفترة، وخادم كشف الأخطاء عليه الظغط الآن. جرّب بعد دقائق، ويمكنك مواصلة التلاوة دون كشف الأخطاء.';
-
-  @override
-  String get offBusyLaunch =>
-      'تلقين مجاني هذه الفترة، فالانتظار طويل الآن. جرّب بعد قليل، ويمكنك مواصلة التلاوة.';
-
-  @override
-  String lineQueueLaunch(int position, String wait) {
-    return 'تلقين مجاني هذه الفترة والقرّاء كثيرون: أنت رقم $position في الانتظار، نحو $wait. تابع تلاوتك، وسيتم كشف الأخطاء حين يأتي دورك.';
-  }
 
   @override
   String get appShortName => 'تلقين';
@@ -2460,63 +2220,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sectionPrivacy => 'الخصوصية';
 
   @override
-  String get giftTitle => 'هدية الإطلاق';
-
-  @override
-  String get giftBody =>
-      'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لكل قارئ يطلبها.';
-
-  @override
-  String get giftMemorize => 'ميزات الحفظ';
-
-  @override
-  String get giftLimited => 'مجانًا لفترة محدودة';
-
-  @override
-  String get giftGet => 'احصل عليها مجانًا';
-
-  @override
-  String get giftSignIn => 'سجّل الدخول لتحصل عليها';
-
-  @override
-  String get giftNoPay => 'بحسابك، دون أي دفع ولا تجديد.';
-
-  @override
-  String get giftWonTitle => 'مبروك!';
-
-  @override
-  String get giftWonBody =>
-      'صارت ميزات الحفظ في تلقين مجانية لك لفترة محدودة. بارك الله في حفظك.';
-
-  @override
-  String get giftOver => 'انتهى عرض الإطلاق.';
-
-  @override
-  String get giftOffline =>
-      'تعذّر الحصول عليها الآن. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة.';
-
-  @override
-  String get giftFree => 'مجانًا';
-
-  @override
-  String get giftPlans => 'خطط الحفظ ودروسها اليومية';
-
-  @override
-  String get giftChallenges => 'تحدّيات الحفظ';
-
-  @override
-  String get giftStreaks => 'سلسلة أيامك المتتالية';
-
-  @override
-  String get giftStats => 'إحصاءات حفظك وتلاوتك';
-
-  @override
-  String get giftMore => 'وميزات أخرى في الطريق إن شاء الله';
-
-  @override
-  String get giftFrom => 'مع خالص الدعاء، فريق تلقين';
-
-  @override
   String get profileTitle => 'الملف الشخصي';
 
   @override
@@ -2560,11 +2263,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutSupport1 =>
-      'متابعة التلاوة في المصحف مجانية للجميع. أما الباقات (خطط الحفظ والإحصاءات وكشف الأخطاء) فغايتها دعم المشروع وفريقه: تغطية تكاليف الخوادم، ومواصلة التطوير.';
+      'تلقين مجاني كله لكل قارئ، بلا إعلانات ولا اشتراكات.';
 
   @override
   String get aboutSupport2 =>
-      'اشتراكك ليس ثمنًا لتلاوة القرآن، وإنما مساهمة في استمرار هذا العمل ونفعه، نسأل الله أن يكتب لك أجرها.';
+      'ويمكنك أن تعين عليه: شارك تلاواتك ليتعلّم من أصوات أكثر، وأخبرنا بما أخطأ فيه، ودُلّ عليه من ينتفع به.';
+
+  @override
+  String get aboutSupportAction => 'ساهم معنا';
 
   @override
   String get aboutSharingTitle => 'تلاوتك والبيانات المفتوحة';
@@ -2605,11 +2311,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareAskWhat =>
-      'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.';
+      'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول. ويُحفظ عندنا، ومنه نسخة بلا اسم في مساحة خاصة بنا على Hugging Face لا يفتحها غير فريقنا.';
 
   @override
   String get shareAskNot =>
-      'لا نبيعها ولا نعطيها لأحد، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.';
+      'لا نبيعها، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.';
 
   @override
   String get shareAskStop =>
@@ -3093,9 +2799,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdShort => 'وردك اليومي';
 
   @override
-  String get statsLockedShort => 'سلسلة أيامك';
-
-  @override
   String get statsShort => 'إحصائياتك';
 
   @override
@@ -3408,8 +3111,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chCardHelp => 'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم';
 
   @override
-  String get chLocked =>
-      'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها. متاحة من الباقة العادية.';
+  String get chSignIn =>
+      'سجّل الدخول لتثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها.';
 
   @override
   String get chHidden => 'اختبر حفظك';
@@ -3933,9 +3636,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get badgesLessons => 'الدروس والتلاوة';
 
   @override
-  String get levelLocked => 'مستواك ونقاطك وأوسمتك';
-
-  @override
   String get chBadgesThere => 'أوسمتك ومستواك';
 
   @override
@@ -3989,14 +3689,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noticeUpdateHelp => 'حدّث التطبيق لتحصل على الجديد.';
-
-  @override
-  String get noticePlanEnds => 'تنتهي باقتك قريبًا';
-
-  @override
-  String noticePlanEndsHelp(String plan, String date) {
-    return '$plan: حتى $date';
-  }
 
   @override
   String get noticeNow => 'الآن';

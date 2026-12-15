@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @disclaimer.
   ///
   /// In ar, this message translates to:
-  /// **'يعمل اكتشاف الأخطاء بالذكاء الاصطناعي، وما زال في مراحله الأولى؛ لذلك قد يخطئ. هو وسيلة لمساعدتك، ولا يغنيك عن التعلّم على يد شيخ متقن.'**
+  /// **'يعمل كشف الأخطاء بنموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلًا عن معلّم متقن مُجاز؛ لأن القرآن لا يُؤخذ إلا بالمشافهة.'**
   String get disclaimer;
 
   /// No description provided for @deviceReady.
@@ -227,13 +227,13 @@ abstract class AppLocalizations {
   /// No description provided for @deviceServer.
   ///
   /// In ar, this message translates to:
-  /// **'التتبّع عبر الإنترنت'**
+  /// **'غير متاح الآن'**
   String get deviceServer;
 
   /// No description provided for @deviceSlow.
   ///
   /// In ar, this message translates to:
-  /// **'التتبّع عبر الإنترنت'**
+  /// **'هذا الجهاز بطيء على تتبّع التلاوة'**
   String get deviceSlow;
 
   /// No description provided for @deviceError.
@@ -983,8 +983,14 @@ abstract class AppLocalizations {
   /// No description provided for @errorEarSlow.
   ///
   /// In ar, this message translates to:
-  /// **'يحتاج جهازك إلى الإنترنت لتشغيل ميزة تتبّع التلاوة. تحقّق من اتصالك بالإنترنت وأعد المحاولة.'**
+  /// **'يعمل تتبّع التلاوة على جهازك نفسه، وهذا الجهاز بطيء عليه. يمكنك القراءة والاستماع هنا، وتتبّع تلاوتك على جهاز أسرع.'**
   String get errorEarSlow;
+
+  /// No description provided for @errorEarBehind.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقّف التتبّع لأن جهازك لم يلحق بتلاوتك. أغلق التطبيقات الأخرى ثم حاول مجددًا.'**
+  String get errorEarBehind;
 
   /// No description provided for @statusLoadingModel.
   ///
@@ -2381,7 +2387,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishSwitchHelp.
   ///
   /// In ar, this message translates to:
-  /// **'بشكل مجهول، لمساعدة الباحثين والعاملين على مشاريع قرآنية وإسلامية.'**
+  /// **'تُنشر بلا اسمك ولا حسابك، لينتفع بها الباحثون والعاملون على المشاريع القرآنية. قد يُعرف صوتك، وما نُشر ونسخه غيرنا لا يمكن استرجاعه.'**
   String get publishSwitchHelp;
 
   /// No description provided for @sexLabel.
@@ -2894,240 +2900,6 @@ abstract class AppLocalizations {
   /// **'لا تسألني مرة أخرى'**
   String get shareNoMore;
 
-  /// No description provided for @planFree.
-  ///
-  /// In ar, this message translates to:
-  /// **'المجانية'**
-  String get planFree;
-
-  /// No description provided for @planTrial.
-  ///
-  /// In ar, this message translates to:
-  /// **'التجربة المجانية'**
-  String get planTrial;
-
-  /// No description provided for @planBasic.
-  ///
-  /// In ar, this message translates to:
-  /// **'العادية'**
-  String get planBasic;
-
-  /// No description provided for @planMedium.
-  ///
-  /// In ar, this message translates to:
-  /// **'المتوسطة'**
-  String get planMedium;
-
-  /// No description provided for @planPro.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاحترافية'**
-  String get planPro;
-
-  /// No description provided for @subTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'باقتك'**
-  String get subTitle;
-
-  /// No description provided for @subPlans.
-  ///
-  /// In ar, this message translates to:
-  /// **'الباقات'**
-  String get subPlans;
-
-  /// No description provided for @subNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'باقتك الآن'**
-  String get subNow;
-
-  /// No description provided for @subUntil.
-  ///
-  /// In ar, this message translates to:
-  /// **'حتى {date}'**
-  String subUntil(String date);
-
-  /// No description provided for @subTrialLeft.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{تنتهي تجربتك اليوم} =1{بقي يوم واحد من التجربة} =2{بقي يومان من التجربة} few{بقيت {count} أيام من التجربة} many{بقي {count} يومًا من التجربة} other{بقي {count} يوم من التجربة}}'**
-  String subTrialLeft(int count);
-
-  /// No description provided for @subTrialOffer.
-  ///
-  /// In ar, this message translates to:
-  /// **'جرّب ميزة كشف الأخطاء مجانًا لمدة {days} أيام، نحو {words} كلمة في اليوم.'**
-  String subTrialOffer(int days, int words);
-
-  /// No description provided for @subTrialOver.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهت فترتك التجريبية. اشترك في إحدى الباقات للمتابعة.'**
-  String get subTrialOver;
-
-  /// No description provided for @subWordsLeft.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{لا كلمات باقية اليوم} =1{بقيت كلمة واحدة اليوم} =2{بقيت كلمتان اليوم} few{بقيت {count} كلمات اليوم} many{بقيت {count} كلمة اليوم} other{بقيت {count} كلمة اليوم}}'**
-  String subWordsLeft(int count);
-
-  /// No description provided for @subHoursLeft.
-  ///
-  /// In ar, this message translates to:
-  /// **'بقي {hours} ساعة هذا الأسبوع'**
-  String subHoursLeft(String hours);
-
-  /// No description provided for @subOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'من {total}'**
-  String subOf(String total);
-
-  /// No description provided for @subNoLimit.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا حد'**
-  String get subNoLimit;
-
-  /// No description provided for @subResets.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتجدد {when}'**
-  String subResets(String when);
-
-  /// No description provided for @subMidnight.
-  ///
-  /// In ar, this message translates to:
-  /// **'عند منتصف الليل'**
-  String get subMidnight;
-
-  /// No description provided for @subSunday.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوم الأحد'**
-  String get subSunday;
-
-  /// No description provided for @subRefresh.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحديث'**
-  String get subRefresh;
-
-  /// No description provided for @subSignIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول للاطّلاع على اشتراكك.'**
-  String get subSignIn;
-
-  /// No description provided for @subPrice.
-  ///
-  /// In ar, this message translates to:
-  /// **'{price} دج / الشهر'**
-  String subPrice(int price);
-
-  /// No description provided for @subOnWebsite.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاشتراك في الباقات يكون من موقعنا بنفس حسابك، ثم اضغط «تحديث» هنا:'**
-  String get subOnWebsite;
-
-  /// No description provided for @subOnWebsiteLater.
-  ///
-  /// In ar, this message translates to:
-  /// **'وعند فتح الاشتراكات، يكون الاشتراك من موقعنا بنفس حسابك:'**
-  String get subOnWebsiteLater;
-
-  /// No description provided for @subSubscribe.
-  ///
-  /// In ar, this message translates to:
-  /// **'اشترك'**
-  String get subSubscribe;
-
-  /// No description provided for @subPaySoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.'**
-  String get subPaySoon;
-
-  /// No description provided for @subYours.
-  ///
-  /// In ar, this message translates to:
-  /// **'باقتك'**
-  String get subYours;
-
-  /// No description provided for @subCheckingDown.
-  ///
-  /// In ar, this message translates to:
-  /// **'ميزة كشف الأخطاء غير متاحة حاليًا، ونعمل على إعادتها قريبًا.'**
-  String get subCheckingDown;
-
-  /// No description provided for @featMemorization.
-  ///
-  /// In ar, this message translates to:
-  /// **'خطط الحفظ وسلسلة الأيام والإحصائيات'**
-  String get featMemorization;
-
-  /// No description provided for @featWordsDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'كشف الأخطاء: {count} كلمة في اليوم'**
-  String featWordsDay(int count);
-
-  /// No description provided for @featHoursWeek.
-  ///
-  /// In ar, this message translates to:
-  /// **'كشف الأخطاء: {hours} ساعات في الأسبوع'**
-  String featHoursWeek(String hours);
-
-  /// No description provided for @featVoiceSession.
-  ///
-  /// In ar, this message translates to:
-  /// **'سماع صوتك عند لمس الكلمة'**
-  String get featVoiceSession;
-
-  /// No description provided for @featMistakeStats.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ أخطائك وإحصائياتها'**
-  String get featMistakeStats;
-
-  /// No description provided for @featUnlimited.
-  ///
-  /// In ar, this message translates to:
-  /// **'كشف الأخطاء: غير محدود'**
-  String get featUnlimited;
-
-  /// No description provided for @featChallenges.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحدّيات الحفظ: اختبر حفظك، أوائل الصفحات، المتشابهات وغيرها'**
-  String get featChallenges;
-
-  /// No description provided for @featFuture.
-  ///
-  /// In ar, this message translates to:
-  /// **'وجميع الميزات القادمة'**
-  String get featFuture;
-
-  /// No description provided for @lockedMemorization.
-  ///
-  /// In ar, this message translates to:
-  /// **' خطط الحفظ وسلسلة الأيام والإحصائيات متوفرة ابتداءً من الباقة العادية.'**
-  String get lockedMemorization;
-
-  /// No description provided for @lockedSee.
-  ///
-  /// In ar, this message translates to:
-  /// **'عرض الباقات'**
-  String get lockedSee;
-
-  /// No description provided for @lockedVoice.
-  ///
-  /// In ar, this message translates to:
-  /// **'سماع تلاوتك متاح من الباقة المتوسطة'**
-  String get lockedVoice;
-
   /// No description provided for @notNow.
   ///
   /// In ar, this message translates to:
@@ -3176,23 +2948,53 @@ abstract class AppLocalizations {
   /// **'كشف الأخطاء الآن يتبع أحدث تلاوة لك، يمكنك مواصلة التلاوة.'**
   String get offElsewhere;
 
-  /// No description provided for @offWords.
+  /// No description provided for @offLimit.
   ///
   /// In ar, this message translates to:
-  /// **'وصلت إلى الحد اليومي لكشف الأخطاء. يتجدد رصيدك {when}، ويمكنك مواصلة التلاوة بدون كشف الأخطاء.'**
-  String offWords(String when);
+  /// **'استعملت وقت كشف الأخطاء المتاح لك اليوم ({time})، ويتجدد {when}. يمكنك مواصلة التلاوة دون كشف الأخطاء.'**
+  String offLimit(String time, String when);
 
-  /// No description provided for @offHours.
+  /// No description provided for @limitTitle.
   ///
   /// In ar, this message translates to:
-  /// **'نفدت ساعاتك لهذا الأسبوع، وتتجدد {when}. يمكنك متابعة التلاوة دون كشف الأخطاء.'**
-  String offHours(String when);
+  /// **'انتهى وقت كشف الأخطاء لليوم'**
+  String get limitTitle;
 
-  /// No description provided for @offPlan.
+  /// No description provided for @atMidnight.
   ///
   /// In ar, this message translates to:
-  /// **'ميزة كشف الأخطاء غير متاحة في باقتك. يمكنك مواصلة التلاوة دونها.'**
-  String get offPlan;
+  /// **'عند منتصف الليل'**
+  String get atMidnight;
+
+  /// No description provided for @atHour.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة {time}'**
+  String atHour(String time);
+
+  /// No description provided for @leftMinutesShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {count} د'**
+  String leftMinutesShort(int count);
+
+  /// No description provided for @timeLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء: بقي {time} اليوم'**
+  String timeLow(String time);
+
+  /// No description provided for @checkingToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء اليوم'**
+  String get checkingToday;
+
+  /// No description provided for @checkingLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {left} من {total}، ويتجدد {when}'**
+  String checkingLeft(String left, String total, String when);
 
   /// No description provided for @offSignIn.
   ///
@@ -3200,41 +3002,17 @@ abstract class AppLocalizations {
   /// **'سجّل الدخول لتكشف أخطاءك. يمكنك مواصلة التلاوة.'**
   String get offSignIn;
 
-  /// No description provided for @leftWordsShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'بقي {count}'**
-  String leftWordsShort(int count);
-
-  /// No description provided for @leftHoursShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'بقي {hours} س'**
-  String leftHoursShort(String hours);
-
   /// No description provided for @needSignIn.
   ///
   /// In ar, this message translates to:
   /// **'سجّل الدخول لتكشف أخطاءك'**
   String get needSignIn;
 
-  /// No description provided for @needSignInHelp.
+  /// No description provided for @needSignInFree.
   ///
   /// In ar, this message translates to:
-  /// **'التجربة مجانية {days} أيام.'**
-  String needSignInHelp(int days);
-
-  /// No description provided for @needSignInPlans.
-  ///
-  /// In ar, this message translates to:
-  /// **'كشف الأخطاء مع الباقات.'**
-  String get needSignInPlans;
-
-  /// No description provided for @needPlan.
-  ///
-  /// In ar, this message translates to:
-  /// **'كشف الأخطاء في الباقات'**
-  String get needPlan;
+  /// **'كشف الأخطاء مجاني، {time} كل يوم، ويحتاج إلى حساب.'**
+  String needSignInFree(String time);
 
   /// No description provided for @mistakesTitle.
   ///
@@ -3302,12 +3080,6 @@ abstract class AppLocalizations {
   /// **'ستُحذف كل التسجيلات المحفوظة نهائيًا.'**
   String get mistakesDeleteSure;
 
-  /// No description provided for @mistakesLocked.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ أخطائك وسماعها وإحصائياتها متاح في الباقة الاحترافية.'**
-  String get mistakesLocked;
-
   /// No description provided for @mistakesMore.
   ///
   /// In ar, this message translates to:
@@ -3319,12 +3091,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كشف الأخطاء يحتاج إلى الإنترنت'**
   String get mistakesNeedInternet;
-
-  /// No description provided for @quotaLow.
-  ///
-  /// In ar, this message translates to:
-  /// **'كشف الأخطاء: {left}'**
-  String quotaLow(String left);
 
   /// No description provided for @newTitle.
   ///
@@ -3356,6 +3122,12 @@ abstract class AppLocalizations {
   /// **'أخطاءك السابقة وإحصائياتها'**
   String get mistakesCardHelp;
 
+  /// No description provided for @mistakesSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لتُحفظ أخطاؤك، فتراجعها وتتابع تحسّنك.'**
+  String get mistakesSignIn;
+
   /// No description provided for @lessonCheckSoon.
   ///
   /// In ar, this message translates to:
@@ -3365,7 +3137,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonNotChecked.
   ///
   /// In ar, this message translates to:
-  /// **'لم نكشف الأخطاء هذه المرة. فعّل «الأخطاء» أثناء التسميع إن كانت باقتك تشمله.'**
+  /// **'لم نكشف الأخطاء هذه المرة. فعّل «الأخطاء» أثناء التسميع إن أردت.'**
   String get lessonNotChecked;
 
   /// No description provided for @lessonClean.
@@ -3469,138 +3241,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شكرًا، وصلنا بلاغك وسنراجعه.'**
   String get reportThanks;
-
-  /// No description provided for @subExtend.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدّد 30 يومًا'**
-  String get subExtend;
-
-  /// No description provided for @subUpgrade.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتقل إلى هذه الباقة'**
-  String get subUpgrade;
-
-  /// No description provided for @subLater.
-  ///
-  /// In ar, this message translates to:
-  /// **'بعد انتهاء باقتك'**
-  String get subLater;
-
-  /// No description provided for @subCredit.
-  ///
-  /// In ar, this message translates to:
-  /// **'نخصم {credit} دج مقابل ما بقي من باقتك، وتبدأ هذه الباقة اليوم لمدة 30 يومًا.'**
-  String subCredit(int credit);
-
-  /// No description provided for @subUpgradeHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'تبدأ هذه الباقة اليوم لمدة 30 يومًا.'**
-  String get subUpgradeHelp;
-
-  /// No description provided for @subExtendHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'تُضاف 30 يومًا بعد أيامك الحالية.'**
-  String get subExtendHelp;
-
-  /// No description provided for @subLaterHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'تبدأ بعد انتهاء باقتك الحالية.'**
-  String get subLaterHelp;
-
-  /// No description provided for @subPay.
-  ///
-  /// In ar, this message translates to:
-  /// **'{price} دج'**
-  String subPay(int price);
-
-  /// No description provided for @launchBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لفترة محدودة: الخطط، والتحدّيات، وسلسلة الأيام والإحصاءات. وميزات أخرى في الطريق إن شاء الله.'**
-  String get launchBody;
-
-  /// No description provided for @launchCardTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدية الإطلاق: ميزات الحفظ مجانًا'**
-  String get launchCardTitle;
-
-  /// No description provided for @launchCardBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'احصل عليها مجانًا من هنا.'**
-  String get launchCardBody;
-
-  /// No description provided for @launchPlanName.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدية الإطلاق'**
-  String get launchPlanName;
-
-  /// No description provided for @launchNowLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'ميزات الحفظ، مجانًا لفترة محدودة'**
-  String get launchNowLine;
-
-  /// No description provided for @launchEndedTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهت فترة الإطلاق'**
-  String get launchEndedTitle;
-
-  /// No description provided for @launchEndedBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'شكرًا لمرافقتكم تلقين في فترة إطلاقه. انتهت هدية الإطلاق وعاد حسابكم إلى الخطة المجانية، والخطط متاحة الآن على www.talqin.app'**
-  String get launchEndedBody;
-
-  /// No description provided for @launchEndedOk.
-  ///
-  /// In ar, this message translates to:
-  /// **'حسنًا'**
-  String get launchEndedOk;
-
-  /// No description provided for @noticeGiftEnds.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنتهي هدية الإطلاق قريبًا'**
-  String get noticeGiftEnds;
-
-  /// No description provided for @noticeGiftEndsHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'حتى {date}'**
-  String noticeGiftEndsHelp(String date);
-
-  /// No description provided for @subPayFrom.
-  ///
-  /// In ar, this message translates to:
-  /// **'الباقات مجانية حاليًا بمناسبة إطلاق التطبيق، وستصبح باشتراك شهري لاحقًا لتغطية تكاليف الخوادم ودعم الفريق لمواصلة تطوير التطبيق وتحسينه.'**
-  String get subPayFrom;
-
-  /// No description provided for @offFullLaunch.
-  ///
-  /// In ar, this message translates to:
-  /// **'تطبيق تلقين مجاني هذه الفترة، وخادم كشف الأخطاء عليه الظغط الآن. جرّب بعد دقائق، ويمكنك مواصلة التلاوة دون كشف الأخطاء.'**
-  String get offFullLaunch;
-
-  /// No description provided for @offBusyLaunch.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلقين مجاني هذه الفترة، فالانتظار طويل الآن. جرّب بعد قليل، ويمكنك مواصلة التلاوة.'**
-  String get offBusyLaunch;
-
-  /// No description provided for @lineQueueLaunch.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلقين مجاني هذه الفترة والقرّاء كثيرون: أنت رقم {position} في الانتظار، نحو {wait}. تابع تلاوتك، وسيتم كشف الأخطاء حين يأتي دورك.'**
-  String lineQueueLaunch(int position, String wait);
 
   /// No description provided for @appShortName.
   ///
@@ -3932,114 +3572,6 @@ abstract class AppLocalizations {
   /// **'الخصوصية'**
   String get sectionPrivacy;
 
-  /// No description provided for @giftTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدية الإطلاق'**
-  String get giftTitle;
-
-  /// No description provided for @giftBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'بمناسبة إطلاق تطبيق تلقين، ميزات الحفظ مجانية لكل قارئ يطلبها.'**
-  String get giftBody;
-
-  /// No description provided for @giftMemorize.
-  ///
-  /// In ar, this message translates to:
-  /// **'ميزات الحفظ'**
-  String get giftMemorize;
-
-  /// No description provided for @giftLimited.
-  ///
-  /// In ar, this message translates to:
-  /// **'مجانًا لفترة محدودة'**
-  String get giftLimited;
-
-  /// No description provided for @giftGet.
-  ///
-  /// In ar, this message translates to:
-  /// **'احصل عليها مجانًا'**
-  String get giftGet;
-
-  /// No description provided for @giftSignIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول لتحصل عليها'**
-  String get giftSignIn;
-
-  /// No description provided for @giftNoPay.
-  ///
-  /// In ar, this message translates to:
-  /// **'بحسابك، دون أي دفع ولا تجديد.'**
-  String get giftNoPay;
-
-  /// No description provided for @giftWonTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مبروك!'**
-  String get giftWonTitle;
-
-  /// No description provided for @giftWonBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'صارت ميزات الحفظ في تلقين مجانية لك لفترة محدودة. بارك الله في حفظك.'**
-  String get giftWonBody;
-
-  /// No description provided for @giftOver.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهى عرض الإطلاق.'**
-  String get giftOver;
-
-  /// No description provided for @giftOffline.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر الحصول عليها الآن. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة.'**
-  String get giftOffline;
-
-  /// No description provided for @giftFree.
-  ///
-  /// In ar, this message translates to:
-  /// **'مجانًا'**
-  String get giftFree;
-
-  /// No description provided for @giftPlans.
-  ///
-  /// In ar, this message translates to:
-  /// **'خطط الحفظ ودروسها اليومية'**
-  String get giftPlans;
-
-  /// No description provided for @giftChallenges.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحدّيات الحفظ'**
-  String get giftChallenges;
-
-  /// No description provided for @giftStreaks.
-  ///
-  /// In ar, this message translates to:
-  /// **'سلسلة أيامك المتتالية'**
-  String get giftStreaks;
-
-  /// No description provided for @giftStats.
-  ///
-  /// In ar, this message translates to:
-  /// **'إحصاءات حفظك وتلاوتك'**
-  String get giftStats;
-
-  /// No description provided for @giftMore.
-  ///
-  /// In ar, this message translates to:
-  /// **'وميزات أخرى في الطريق إن شاء الله'**
-  String get giftMore;
-
-  /// No description provided for @giftFrom.
-  ///
-  /// In ar, this message translates to:
-  /// **'مع خالص الدعاء، فريق تلقين'**
-  String get giftFrom;
-
   /// No description provided for @profileTitle.
   ///
   /// In ar, this message translates to:
@@ -4121,14 +3653,20 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSupport1.
   ///
   /// In ar, this message translates to:
-  /// **'متابعة التلاوة في المصحف مجانية للجميع. أما الباقات (خطط الحفظ والإحصاءات وكشف الأخطاء) فغايتها دعم المشروع وفريقه: تغطية تكاليف الخوادم، ومواصلة التطوير.'**
+  /// **'تلقين مجاني كله لكل قارئ، بلا إعلانات ولا اشتراكات.'**
   String get aboutSupport1;
 
   /// No description provided for @aboutSupport2.
   ///
   /// In ar, this message translates to:
-  /// **'اشتراكك ليس ثمنًا لتلاوة القرآن، وإنما مساهمة في استمرار هذا العمل ونفعه، نسأل الله أن يكتب لك أجرها.'**
+  /// **'ويمكنك أن تعين عليه: شارك تلاواتك ليتعلّم من أصوات أكثر، وأخبرنا بما أخطأ فيه، ودُلّ عليه من ينتفع به.'**
   String get aboutSupport2;
+
+  /// No description provided for @aboutSupportAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساهم معنا'**
+  String get aboutSupportAction;
 
   /// No description provided for @aboutSharingTitle.
   ///
@@ -4193,13 +3731,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareAskWhat.
   ///
   /// In ar, this message translates to:
-  /// **'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول.'**
+  /// **'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول. ويُحفظ عندنا، ومنه نسخة بلا اسم في مساحة خاصة بنا على Hugging Face لا يفتحها غير فريقنا.'**
   String get shareAskWhat;
 
   /// No description provided for @shareAskNot.
   ///
   /// In ar, this message translates to:
-  /// **'لا نبيعها ولا نعطيها لأحد، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.'**
+  /// **'لا نبيعها، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.'**
   String get shareAskNot;
 
   /// No description provided for @shareAskStop.
@@ -4970,12 +4508,6 @@ abstract class AppLocalizations {
   /// **'وردك اليومي'**
   String get wirdShort;
 
-  /// No description provided for @statsLockedShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'سلسلة أيامك'**
-  String get statsLockedShort;
-
   /// No description provided for @statsShort.
   ///
   /// In ar, this message translates to:
@@ -5498,11 +5030,11 @@ abstract class AppLocalizations {
   /// **'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم'**
   String get chCardHelp;
 
-  /// No description provided for @chLocked.
+  /// No description provided for @chSignIn.
   ///
   /// In ar, this message translates to:
-  /// **'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها. متاحة من الباقة العادية.'**
-  String get chLocked;
+  /// **'سجّل الدخول لتثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها.'**
+  String get chSignIn;
 
   /// No description provided for @chHidden.
   ///
@@ -6374,12 +5906,6 @@ abstract class AppLocalizations {
   /// **'الدروس والتلاوة'**
   String get badgesLessons;
 
-  /// No description provided for @levelLocked.
-  ///
-  /// In ar, this message translates to:
-  /// **'مستواك ونقاطك وأوسمتك'**
-  String get levelLocked;
-
   /// No description provided for @chBadgesThere.
   ///
   /// In ar, this message translates to:
@@ -6457,18 +5983,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حدّث التطبيق لتحصل على الجديد.'**
   String get noticeUpdateHelp;
-
-  /// No description provided for @noticePlanEnds.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنتهي باقتك قريبًا'**
-  String get noticePlanEnds;
-
-  /// No description provided for @noticePlanEndsHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'{plan}: حتى {date}'**
-  String noticePlanEndsHelp(String plan, String date);
 
   /// No description provided for @noticeNow.
   ///

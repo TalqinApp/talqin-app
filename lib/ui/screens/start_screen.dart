@@ -38,7 +38,7 @@ class _StartScreenState extends State<StartScreen> {
     if (mode != null) {
       context.talqin.chooseChecking(mode == Mode.memorize); // the card chosen
     } else {
-      context.talqin.checkAsPlanAllows();
+      context.talqin.checkAsTimeAllows();
     }
     context.go(quranAddress(word: word));
   }

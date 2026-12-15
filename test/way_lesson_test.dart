@@ -112,18 +112,13 @@ void main() {
   late QuranIndex index;
   late AppLocalizations t;
   late FakePlayer player;
-  const basic = {
-    'plan': 'basic',
-    'features': ['wird', 'memorization', 'streaks', 'statistics', 'checking', 'challenges'],
-    'checking_now': true,
-  };
 
   setUp(() => ReciterPlayer.make = FakePlayer.new);
   tearDown(() => ReciterPlayer.make = ReciterPlayer.new);
 
   Future<void> start(WidgetTester tester) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
-      'setupDone': true, 'aiNoteHidden': true, 'launchSeen': true, 'locale': 'ar',
+      'setupDone': true, 'aiNoticeHidden': true, 'locale': 'ar',
       'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
     });
     final dir = Directory.systemTemp.createTempSync('talqin_ways');
@@ -144,7 +139,6 @@ void main() {
       s.account.debugProfile = ('Reader', 'r@example.com');
       await s.plans.ready;
     });
-    s.subscription.apply(basic);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);

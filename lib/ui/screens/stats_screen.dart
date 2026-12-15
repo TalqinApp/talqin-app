@@ -10,8 +10,6 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
-import '../../data/subscription.dart';
-import '../plan_ui.dart';
 
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
@@ -25,14 +23,11 @@ class StatsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.statsTitle), actions: const [HomeButton()]),
         body: ListenableBuilder(
-          listenable: Listenable.merge([s.account, s.activity, s.library, s.subscription]),
+          listenable: Listenable.merge([s.account, s.activity, s.library]),
           builder: (context, _) {
             final index = s.library.index;
             if (!s.account.signedIn) {
               return SignInFirst(icon: Icons.insights_rounded, title: t.statsTitle, text: t.statsSignIn);
-            }
-            if (isLocked(s, Feature.statistics)) {
-              return LockedPage(icon: Icons.insights_rounded, title: t.statsTitle, text: t.lockedMemorization);
             }
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);
@@ -131,7 +126,7 @@ class StatsSummary extends StatelessWidget {
     final c = context.colors;
     final s = context.talqin;
     return ListenableBuilder(
-      listenable: Listenable.merge([s.account, s.activity, s.subscription]),
+      listenable: Listenable.merge([s.account, s.activity]),
       builder: (context, _) {
         final index = s.library.index;
         if (!s.account.signedIn) {
@@ -143,13 +138,6 @@ class StatsSummary extends StatelessWidget {
               title: compact ? t.streakShort(0) : t.streakDays(0),
               subtitle: Text(compact ? t.streakGuestShort : t.streakGuestHelp),
               onTap: () => context.push('/account'));
-        }
-        if (isLocked(s, Feature.statistics)) {
-          return LockedCard(
-              icon: Icons.local_fire_department_rounded,
-              title: compact ? t.statsShort : t.statsTitle,
-              help: compact ? t.statsLockedShort : t.streakGuestHelp,
-              compact: compact);
         }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
         final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile

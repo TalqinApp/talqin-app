@@ -77,11 +77,11 @@ void main() {
     expect(ids(), isEmpty);
   });
 
-  test("each account's notices; the plan's end once a day; an account deleted forgets its own", () {
-    inbox.planEnds('a', 'pro', '2026-12-03', now: day1);
-    inbox.planEnds('a', 'pro', '2026-12-03', now: day1);
+  test("each account's notices; an account deleted forgets its own; an older app's plan notice is passed over", () {
+    inbox.achievements('a', {}, 3, settled: true, now: day1);
+    inbox.achievements('a', {'streak_7': ms(day1)}, 3, settled: true, now: day1);
     inbox.release('9.0.0', '1.0.0', now: day1);
-    expect(ids(), unorderedEquals(['planEnds:pro|2026-12-03', 'update:9.0.0']));
+    expect(ids(), unorderedEquals(['badge:streak_7', 'update:9.0.0']));
     inbox.uid = 'b';
     expect(ids(), ['update:9.0.0']);
     inbox.uid = null;
@@ -89,8 +89,7 @@ void main() {
     inbox.uid = 'a';
     inbox.forget('a');
     expect(ids(), ['update:9.0.0']);
-    inbox.planEnds('a', 'pro', '2026-12-03', now: day1); // a new account with that id: its own again
-    expect(ids(), contains('planEnds:pro|2026-12-03'));
+    expect(Notice.of({'k': 'planEnds', 'v': 'pro|2026-12-03', 'u': 'a', 'at': ms(day1)}), isNull);
   });
 
   test('seen on the page: the bell\'s number goes; each stands out until it is opened (kept so)', () {
