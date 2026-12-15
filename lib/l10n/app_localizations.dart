@@ -122,6 +122,12 @@ abstract class AppLocalizations {
   /// **'حسابي'**
   String get navAccount;
 
+  /// No description provided for @navSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعمنا'**
+  String get navSupport;
+
   /// No description provided for @continueTitle.
   ///
   /// In ar, this message translates to:
@@ -3631,6 +3637,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ساهم معنا'**
   String get aboutSupportAction;
+
+  /// No description provided for @supportIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقين مجاني لكل من يتلو القرآن برواية ورش، ونريده أن يبقى كذلك. وهذه طرق تعين بها على ذلك.'**
+  String get supportIntro;
+
+  /// No description provided for @supportGiveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التبرعات'**
+  String get supportGiveTitle;
+
+  /// No description provided for @supportGiveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نفتح باب التبرعات بعد. وحين نفتحه، تجد التفاصيل في موقعنا:'**
+  String get supportGiveBody;
+
+  /// No description provided for @supportVoiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك تلاواتك'**
+  String get supportVoiceTitle;
+
+  /// No description provided for @supportVoiceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بها يتعلّم تلقين من أصوات أكثر. لا يُرسل شيء قبل موافقتك، وتوقف ذلك متى شئت.'**
+  String get supportVoiceBody;
+
+  /// No description provided for @supportVoiceOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت تشارك تلاواتك، جزاك الله خيرًا'**
+  String get supportVoiceOn;
+
+  /// No description provided for @supportReportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبرنا بما أخطأ فيه'**
+  String get supportReportTitle;
+
+  /// No description provided for @supportReportBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة لم يسمعها جيدًا، أو خطأ في صفحة، أو شيء لم يعمل: رسالة منك تصلحه للجميع.'**
+  String get supportReportBody;
+
+  /// No description provided for @supportCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طوّر معنا'**
+  String get supportCodeTitle;
+
+  /// No description provided for @supportCodeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبرمج، أو مصمّم، أو معلّم قرآن، أو مترجم؟ اكتب لنا ما تحبّ أن تعمل عليه.'**
+  String get supportCodeBody;
+
+  /// No description provided for @supportTellTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلّ عليه'**
+  String get supportTellTitle;
+
+  /// No description provided for @supportTellBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبر به من يحفظ القرآن حولك، ومدرستك القرآنية.'**
+  String get supportTellBody;
 
   /// No description provided for @aboutSharingTitle.
   ///

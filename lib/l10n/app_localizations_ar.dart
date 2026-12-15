@@ -22,6 +22,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navAccount => 'حسابي';
 
   @override
+  String get navSupport => 'ادعمنا';
+
+  @override
   String get continueTitle => 'تابع من حيث توقفت';
 
   @override
@@ -2248,6 +2251,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutSupportAction => 'ساهم معنا';
+
+  @override
+  String get supportIntro =>
+      'تلقين مجاني لكل من يتلو القرآن برواية ورش، ونريده أن يبقى كذلك. وهذه طرق تعين بها على ذلك.';
+
+  @override
+  String get supportGiveTitle => 'التبرعات';
+
+  @override
+  String get supportGiveBody =>
+      'لم نفتح باب التبرعات بعد. وحين نفتحه، تجد التفاصيل في موقعنا:';
+
+  @override
+  String get supportVoiceTitle => 'شارك تلاواتك';
+
+  @override
+  String get supportVoiceBody =>
+      'بها يتعلّم تلقين من أصوات أكثر. لا يُرسل شيء قبل موافقتك، وتوقف ذلك متى شئت.';
+
+  @override
+  String get supportVoiceOn => 'أنت تشارك تلاواتك، جزاك الله خيرًا';
+
+  @override
+  String get supportReportTitle => 'أخبرنا بما أخطأ فيه';
+
+  @override
+  String get supportReportBody =>
+      'كلمة لم يسمعها جيدًا، أو خطأ في صفحة، أو شيء لم يعمل: رسالة منك تصلحه للجميع.';
+
+  @override
+  String get supportCodeTitle => 'طوّر معنا';
+
+  @override
+  String get supportCodeBody =>
+      'مبرمج، أو مصمّم، أو معلّم قرآن، أو مترجم؟ اكتب لنا ما تحبّ أن تعمل عليه.';
+
+  @override
+  String get supportTellTitle => 'دلّ عليه';
+
+  @override
+  String get supportTellBody =>
+      'أخبر به من يحفظ القرآن حولك، ومدرستك القرآنية.';
 
   @override
   String get aboutSharingTitle => 'تلاوتك والبيانات المفتوحة';

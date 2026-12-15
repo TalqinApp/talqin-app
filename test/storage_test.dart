@@ -28,14 +28,12 @@ void main() {
     }
   });
 
-  test("model.json: the model under Talqin's files, or the API's copy of it", () {
+  test("model.json: the model on Hugging Face at a fixed version, asked for with no key; the API's copy after it", () {
     final j = jsonDecode(File('assets/riwayat/warsh/model.json').readAsStringSync()) as Map<String, dynamic>;
     final model = ModelSource.fromJson(j);
-    if (storageOn) {
-      expect(model.model, startsWith('$imagesOrigin/model/'));
-    } else {
-      expect(model.model, '/v1/files/stream/${j['version']}/model.int8.onnx');
-      expect(model.tokens, '/v1/files/stream/${j['version']}/tokens.txt');
+    for (final address in [model.model, model.tokens]) {
+      expect(address, matches(r'^https://huggingface\.co/TalqinApp/[\w-]+/resolve/v[\d.]+/'));
+      expect(storageHeaders(Uri.parse(address)), isEmpty);
     }
     final info = jsonDecode(File('assets/riwayat/warsh/info.json').readAsStringSync()) as Map<String, dynamic>;
     expect((info['stream'] as Map)['model'], startsWith('/v1/files/stream/'));

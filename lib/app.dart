@@ -39,6 +39,7 @@ import 'ui/screens/quran_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
 import 'ui/screens/stats_screen.dart';
+import 'ui/screens/support_screen.dart';
 import 'ui/screens/welcome_screen.dart';
 import 'ui/screens/wird_screen.dart';
 import 'ui/theme.dart';
@@ -156,6 +157,7 @@ final router = GoRouter(
             path: 'wird',
             pageBuilder: (_, s) => _page(s, WirdScreen(toReminder: s.uri.queryParameters['remind'] == '1'))),
         GoRoute(path: 'achievements', pageBuilder: (_, s) => _page(s, const AchievementsScreen())),
+        GoRoute(path: 'support', pageBuilder: (_, s) => _page(s, const SupportScreen())),
         GoRoute(path: 'notifications', pageBuilder: (_, s) => _page(s, const NotificationsScreen())),
         GoRoute(path: 'mistakes', pageBuilder: (_, s) => _page(s, const MistakesScreen())),
         // تحدّيات الحفظ: the games' page, and a game played (?g=game&l=level&n=questions&r=stretches; the screen kept on)

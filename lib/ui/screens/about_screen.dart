@@ -10,7 +10,6 @@ import '../../recite/ear.dart';
 import '../../recite/listen.dart';
 import '../../services.dart';
 import '../ai_note.dart' show aiNoteTexts;
-import '../links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/social.dart';
@@ -38,27 +37,24 @@ class AboutScreen extends StatelessWidget {
             Text(t.versionN(appVersion), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
             const SizedBox(height: 18),
             const _Ayah(),
-            _Part(icon: Icons.auto_stories_rounded, title: t.aboutTalqin, texts: [t.aboutWhat1, t.aboutWhat2]),
-            _Part(icon: Icons.public_rounded, title: t.aboutWhyTitle, texts: [t.aboutWhy1, t.aboutWhy2]),
-            _Part(
+            InfoPart(icon: Icons.auto_stories_rounded, title: t.aboutTalqin, texts: [t.aboutWhat1, t.aboutWhat2]),
+            InfoPart(icon: Icons.public_rounded, title: t.aboutWhyTitle, texts: [t.aboutWhy1, t.aboutWhy2]),
+            InfoPart(
               icon: Icons.favorite_rounded,
               iconColor: c.danger,
               title: t.aboutSupportTitle,
               texts: [t.aboutSupport1, t.aboutSupport2],
-              // Google Play: no page that asks for money is linked from an app of its store
-              action: playBuild
-                  ? null
-                  : FilledButton.tonalIcon(
-                      onPressed: () => openLink(context, supportUrl),
-                      icon: const Icon(Icons.favorite_outline_rounded, size: 19),
-                      label: Text(t.aboutSupportAction),
-                    ),
+              action: FilledButton.tonalIcon(
+                onPressed: () => context.push('/support'),
+                icon: const Icon(Icons.favorite_outline_rounded, size: 19),
+                label: Text(t.aboutSupportAction),
+              ),
             ),
-            _Part(icon: Icons.spellcheck_rounded, title: t.aiNoteIcon, texts: aiNoteTexts(t)),
+            InfoPart(icon: Icons.spellcheck_rounded, title: t.aiNoteIcon, texts: aiNoteTexts(t)),
             // the way to share: only for a reader who does not share (the question over the dashboard asks once)
             ListenableBuilder(
               listenable: Listenable.merge([context.talqin.settings, context.talqin.recordings]),
-              builder: (context, _) => _Part(
+              builder: (context, _) => InfoPart(
                 icon: Icons.record_voice_over_rounded,
                 title: t.aboutSharingTitle,
                 texts: [t.aboutSharing],
@@ -152,41 +148,6 @@ class _Ayah extends StatelessWidget {
           ]),
         );
       },
-    );
-  }
-}
-
-/// A part of the page: its icon and title, its paragraphs, and what to do from it.
-class _Part extends StatelessWidget {
-  final IconData icon;
-  final Color? iconColor;
-  final String title;
-  final List<String> texts;
-  final Widget? action;
-  const _Part({required this.icon, this.iconColor, required this.title, required this.texts, this.action});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: SoftCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Icon(icon, color: iconColor ?? c.primary, size: 22),
-            const SizedBox(width: 10),
-            Expanded(child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text))),
-          ]),
-          for (final p in texts) ...[
-            const SizedBox(height: 8),
-            Text(p,
-                // the notice's Arabic text on an English page
-                textDirection: RegExp('^[\u0600-\u06FF]').hasMatch(p) ? TextDirection.rtl : null,
-                style: TextStyle(fontSize: 14, height: 1.75, color: c.text)),
-          ],
-          if (action != null) ...[const SizedBox(height: 12), Align(alignment: AlignmentDirectional.centerStart, child: action!)],
-        ]),
-      ),
     );
   }
 }

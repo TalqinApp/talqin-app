@@ -783,3 +783,38 @@ class DockOption extends StatelessWidget {
     ]);
   }
 }
+
+/// A titled card: its icon, its texts, and what to do about them (the about and support pages).
+class InfoPart extends StatelessWidget {
+  final IconData icon;
+  final Color? iconColor;
+  final String title;
+  final List<String> texts;
+  final Widget? action;
+  const InfoPart({super.key, required this.icon, this.iconColor, required this.title, required this.texts, this.action});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SoftCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Icon(icon, color: iconColor ?? c.primary, size: 22),
+            const SizedBox(width: 10),
+            Expanded(child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text))),
+          ]),
+          for (final p in texts) ...[
+            const SizedBox(height: 8),
+            Text(p,
+                // the notice's Arabic text on an English page
+                textDirection: RegExp('^[\u0600-\u06FF]').hasMatch(p) ? TextDirection.rtl : null,
+                style: TextStyle(fontSize: 14, height: 1.75, color: c.text)),
+          ],
+          if (action != null) ...[const SizedBox(height: 12), Align(alignment: AlignmentDirectional.centerStart, child: action!)],
+        ]),
+      ),
+    );
+  }
+}

@@ -410,7 +410,7 @@ class _ToolsLabel extends StatelessWidget {
   }
 }
 
-/// At the bottom: the account (its picture ringed in the plan's colour), the plans, the notifications, the settings.
+/// At the bottom: the account (its picture), helping Talqin, the notifications, the settings.
 class _BottomBar extends StatelessWidget {
   const _BottomBar();
 
@@ -459,6 +459,7 @@ class _BottomBar extends StatelessWidget {
               ),
               () => context.push('/account'),
             ),
+            item(t.navSupport, glyph(Icons.favorite_outline_rounded), () => context.push('/support')),
             // the notifications, with how many are new (inbox.dart)
             ListenableBuilder(
               listenable: s.inbox,

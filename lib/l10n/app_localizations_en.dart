@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccount => 'Account';
 
   @override
+  String get navSupport => 'Support';
+
+  @override
   String get continueTitle => 'Continue where you stopped';
 
   @override
@@ -2210,6 +2213,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSupportAction => 'Ways to help';
+
+  @override
+  String get supportIntro =>
+      'Talqin is free for everyone who recites the Quran in Warsh, and we want it to stay that way. Here is how you can help.';
+
+  @override
+  String get supportGiveTitle => 'Donations';
+
+  @override
+  String get supportGiveBody =>
+      'Donations are not open yet. When they open, you will find the details on our website:';
+
+  @override
+  String get supportVoiceTitle => 'Share your recitations';
+
+  @override
+  String get supportVoiceBody =>
+      'They let Talqin learn from more voices. Nothing is sent until you agree, and you can stop whenever you want.';
+
+  @override
+  String get supportVoiceOn => 'You are sharing your recitations, thank you';
+
+  @override
+  String get supportReportTitle => 'Tell us what it got wrong';
+
+  @override
+  String get supportReportBody =>
+      'A word it did not hear well, a mistake on a page, something that did not work: one message from you fixes it for everyone.';
+
+  @override
+  String get supportCodeTitle => 'Build it with us';
+
+  @override
+  String get supportCodeBody =>
+      'A developer, a designer, a Quran teacher, a translator? Write to us about what you would like to work on.';
+
+  @override
+  String get supportTellTitle => 'Tell others';
+
+  @override
+  String get supportTellBody =>
+      'Let the people around you who memorize the Quran know, and your Quran school.';
 
   @override
   String get aboutSharingTitle => 'Your recitations and open data';

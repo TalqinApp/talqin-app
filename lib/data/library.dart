@@ -1,7 +1,7 @@
 // The riwayah's texts, kept on the phone: its description, the Mushaf text and the Quran as sounds. They come inside
 // the app (assets/riwayat/<id>, made by tool/bundle_data.py), so it works with no server at all; a server, when it
 // answers, is asked in the background whether they changed (only what changed is sent). The streaming model is
-// downloaded once from Talqin's R2 bucket (model.json there), or from the server.
+// downloaded once from Hugging Face (model.json), or from the server.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -14,7 +14,6 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 
 import 'api.dart';
 import 'hizbs.dart';
-import 'storage.dart';
 
 /// Where every word is in a Mushaf's pages: the page of every word, the first and last word of every page.
 class PageMap {
@@ -294,8 +293,8 @@ class ModelSource {
         name: j['name'] as String,
         version: j['version'] as String,
         size: j['size'] as int,
-        model: storageAddress(j['model'] as String, j['version'] as String), // storage:<path>: Talqin's files (storage.dart)
-        tokens: storageAddress(j['tokens'] as String, j['version'] as String),
+        model: j['model'] as String,
+        tokens: j['tokens'] as String,
         sha256: (j['sha256'] as Map? ?? const {}).cast<String, String>(),
       );
 }
@@ -347,7 +346,7 @@ class Library extends ChangeNotifier {
   /// The Quran as sounds (/v1/riwayat/{id}/sounds), as text for the device's tracker; null without a streaming model.
   String? sounds;
 
-  /// The streaming model as the app knows it (R2, a fixed version); null for a riwayah without one inside.
+  /// The streaming model as the app knows it (on Hugging Face, a fixed version); null for a riwayah without one inside.
   ModelSource? model;
   Directory? _dir;
 
@@ -360,7 +359,7 @@ class Library extends ChangeNotifier {
 
   File _file(Directory d, String name) => File('${d.path}/$name');
 
-  /// Where the streaming model can come from, in order: the app's own source (R2), then the server's copy
+  /// Where the streaming model can come from, in order: Hugging Face (model.json), then the server's copy
   /// of the same model.
   List<ModelSource> get modelSources {
     final hub = model, server = info?.stream;

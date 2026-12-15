@@ -2,14 +2,13 @@
   info.json, quran.json, sounds.json   what the API answers (GET /v1/riwayat/<id>, .../quran, .../sounds), built by
                                        talqin-api's own code, byte for byte
   quran.etag, sounds.etag              the API's tags for them: a server with the same texts sends nothing again
-  model.json                           where the streaming model is downloaded from (storage:model/<version>/...:
-                                       Talqin's R2 bucket, its host scrambled in the app, lib/data/storage.dart), with
-                                       each file's size and SHA-256, checked by the app: the copy optimized ahead
+  model.json                           where the streaming model is downloaded from (Hugging Face, at a fixed version),
+                                       with each file's size and SHA-256, checked by the app: the copy optimized ahead
                                        (tool/optimize_model.py: loads in half the time, hears the same)
 
 Run with talqin-api's Python environment, after a new Mushaf index or a new streaming model:
   STREAM_MODEL_DIR=<streaming model folder> APP_MODEL_DIR=<its optimized copy> python tool/bundle_data.py \
-      <talqin-api folder> <vocab.json> [model/v1.1-opt]
+      <talqin-api folder> <vocab.json> [the model's version on Hugging Face: v1.1]
 """
 import hashlib
 import json
@@ -20,11 +19,9 @@ from pathlib import Path
 
 api = Path(sys.argv[1]).resolve()
 vocab = json.load(open(sys.argv[2], encoding="utf-8"))
-# the model's folder in Talqin's files (R2): checked there with the key Cloudflare asks (the file
-# TALQIN_STORAGE_KEY names, tool/hide_storage.py); written in model.json as storage:<folder>/<file>, the host not in clear
-folder = (sys.argv[3] if len(sys.argv) > 3 else "model/v1.1-opt").strip("/")
-STORAGE = os.environ["TALQIN_STORAGE_IMAGES"]  # https://..., no slash at the end
-storage_key = Path(os.environ["TALQIN_STORAGE_KEY"]).read_text().strip()
+# the model's public repository, at a version (a tag): checked to hold this very model
+version_there = sys.argv[3] if len(sys.argv) > 3 else "v1.1"
+REPO = f"https://huggingface.co/TalqinApp/talqin-zipformer-warsh/resolve/{version_there}"
 sys.path.insert(0, str(api))
 from talqin.locate import Locator  # noqa: E402
 from talqin.quran import Quran  # noqa: E402
@@ -54,11 +51,10 @@ packed("sounds", sounds(quran, loc, istiadha))
 app_dir = Path(os.environ.get("APP_MODEL_DIR", stream.dir))
 files = {f: (app_dir / f).read_bytes() for f in ("model.int8.onnx", "tokens.txt")}
 sha = {}
-for f, body in files.items():  # the files in R2 are this very model
+for f, body in files.items():  # the files there are this very model
     local = hashlib.sha256(body).hexdigest()
-    req = urllib.request.Request(f"{STORAGE}/{folder}/{f}", headers={"X-Talqin-Key": storage_key})
-    there = hashlib.sha256(urllib.request.urlopen(req).read()).hexdigest()
-    assert there == local, f"{f} in R2 ({folder}) differs from {app_dir / f}"
+    there = hashlib.sha256(urllib.request.urlopen(f"{REPO}/{f}").read()).hexdigest()
+    assert there == local, f"{f} at {REPO} differs from {app_dir / f}"
     sha[f] = local
 # the server's copy as the API itself answers it (GET /v1/riwayat/<id>): the app's second source
 info = {"id": r.id, "name": r.name, "short": r.short, "model": {"name": r.model, "device": "", "int8": False},
@@ -68,6 +64,6 @@ info = {"id": r.id, "name": r.name, "short": r.short, "model": {"name": r.model,
 (out / "info.json").write_text(json.dumps(info, ensure_ascii=False))
 version = hashlib.sha1(files["model.int8.onnx"] + files["tokens.txt"]).hexdigest()[:16]  # as stream.py names one
 model = {"name": stream.name, "version": version, "size": len(files["model.int8.onnx"]),
-         "model": f"storage:{folder}/model.int8.onnx", "tokens": f"storage:{folder}/tokens.txt", "sha256": sha}
+         "model": f"{REPO}/model.int8.onnx", "tokens": f"{REPO}/tokens.txt", "sha256": sha}
 (out / "model.json").write_text(json.dumps(model, indent=2))
 print(f"{out}: " + ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(out.iterdir())))

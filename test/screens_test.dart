@@ -947,6 +947,16 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('08c_contact_$tag');
 
+      // helping Talqin, from the bottom bar
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text(tOf(lang).navSupport));
+      await tester.pump(const Duration(seconds: 1));
+      await take('09b_support_$tag');
+      expect(find.text(tOf(lang).supportGiveBody), findsOneWidget);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -3000));
+      await tester.pump(const Duration(seconds: 1));
+      await take('09b1_support_end_$tag');
       router.go('/settings/about');
       await tester.pump(const Duration(seconds: 1));
       await take('09_about_$tag');

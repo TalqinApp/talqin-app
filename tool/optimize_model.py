@@ -5,7 +5,7 @@ clips (and on a phone: 602 of 602 steps the same). Optimized at the "extended" l
 level adds steps for the CPU it runs on).
 
 Writes <out>/model.int8.onnx and tokens.txt, and prints what model.json says of them (tool/bundle_data.py writes it
-from STREAM_MODEL_DIR=<out>; or by hand: version, size, sha256). Then upload both to R2 (model/<folder>/).
+from STREAM_MODEL_DIR=<out>; or by hand: version, size, sha256). Then upload both to the model's repository on Hugging Face, under a new tag.
 
 Run with a Python that has onnxruntime and sherpa_onnx (~/.venvs/talqin-stream):
   python -I tool/optimize_model.py <model folder> <out folder> <folder of 16 kHz float32 clips (.f32)>
