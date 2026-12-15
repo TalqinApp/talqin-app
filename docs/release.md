@@ -27,8 +27,8 @@ and its passwords.
 
 With Google, or an email and a password, through Firebase:
 
-- `android/app/google-services.json` from your Firebase console (never in git). Without it the app builds, and the
-  account page says that signing in is not available.
+- `android/app/google-services.json` from your Firebase console (never in git). Without it the app builds and opens
+  with no account; with it, the app asks for one when it first opens.
 - Google lets a build sign in only when its key's SHA-1 is in the Firebase project: the release key's, the debug key's
   (`./gradlew signingReport` in `android/`), and Google Play's own (Play Console, App integrity).
 - Email and password: turned on in Authentication, Sign-in method, with email enumeration protection on. The account
@@ -43,4 +43,4 @@ At each opening the app asks Talqin's backend for the newest release, and shows 
 store and a "later" button. It shows again at each opening until the app is updated (`lib/data/updates.dart`). Announce
 a version only once the store has it.
 
-Google Play's texts, answers and pictures: `store/listing.md`.
+Google Play's texts and pictures: `store/`.

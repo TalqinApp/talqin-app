@@ -71,9 +71,6 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTra
 var _visits = 0;
 var _opened = false; // the app's first page chosen (the Quran page again, if the app was left on it)
 
-/// The Quran page's address: from [word], or found from the recitation ([auto]), or with the recitation going on
-/// ([live]). Every visit gets its own address, so picking the place the page already has (after the marker moved away
-/// from it) starts there afresh too.
 /// Pages and lists drag with a mouse or a trackpad too (in a browser), not only with a finger.
 class _DragAll extends MaterialScrollBehavior {
   const _DragAll();
@@ -87,6 +84,9 @@ const maxAppWidth = 720.0; // wider screens show the app at this width, in the m
 /// The Quran page at [word]'s page (its surah's title in view when the surah starts lower on it); [mark]: that ayah
 /// was asked for (a bookmark, an ayah found by reciting), boxed and brought into view; [to]: its last word, the words
 /// boxed exactly (similar ayahs, counted another way than the Mushaf read may count them).
+/// The Quran page's address: from [word], or found from the recitation ([auto]), or with the recitation going on
+/// ([live]). Every visit gets its own address, so picking the place the page already has (after the marker moved away
+/// from it) starts there afresh too.
 String quranAddress({int? word, bool mark = false, int? to, bool auto = false, bool live = false}) =>
     Uri(path: '/quran', queryParameters: {
       if (word != null) 'word': '$word',
@@ -183,8 +183,8 @@ final router = GoRouter(
             ),
           ],
         ),
-        // the ayahs that look alike: a surah's, or one ayah's (?sura=&ayah=, held on the Quran page; &to=: ayahs ayah..to,
-        // the text's ayahs in an ayah the Mushaf read counts as one)
+        // the ayahs that look alike: a surah's, or one ayah's (?sura=&ayah=, held on the Quran page; &to=: ayahs
+        // ayah..to, the text's ayahs in an ayah the Mushaf read counts as one)
         GoRoute(
             path: 'mutashabihat',
             pageBuilder: (_, s) => _page(

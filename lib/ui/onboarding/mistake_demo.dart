@@ -33,8 +33,8 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
     super.dispose();
   }
 
-  /// The word as if said with a vowel changed: وَمَلَٰٓئِكَتَهُۥ with a damma on its taa (a common mistake), else its last
-  /// vowel (a damma said as a fatha, or the other way).
+  /// The word as if said with a vowel changed: وَمَلَٰٓئِكَتَهُۥ with a damma on its taa (a common mistake), else its
+  /// last vowel (a damma said as a fatha, or the other way).
   static String _saidWrong(String word) {
     final taa = word.indexOf('تَ');
     if (taa >= 0) return word.replaceRange(taa + 1, taa + 2, 'ُ');

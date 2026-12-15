@@ -1,8 +1,7 @@
 // The phone's own ear, in a background isolate so the screen never stutters: sherpa-onnx's native recognizer runs the
 // streaming model on the microphone's audio, and talqin_tracker (the same search and rules as the server) turns
-// what it hears into the server's messages (the marker, the place found, the phrases). The Dart twin of talqin-web's
-// src/device/worker.ts. It starts in two steps: the model first (the slow part: as the app opens), then the Quran's
-// sounds and words (once the app has read them).
+// what it hears into the server's messages (the marker, the place found, the phrases). It starts in two steps: the
+// model first (the slow part: as the app opens), then the Quran's sounds and words (once the app has read them).
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:isolate';

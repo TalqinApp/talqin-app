@@ -1,7 +1,7 @@
 // The notifications (inbox.dart), from the bell at the bottom of the dashboard: a badge earned or a level reached (a
 // tap: the achievements), a newer version (its store), the reader's plan ending soon (the plans). The new ones stand
-// out until each is opened (a tap); once the page is seen, the bell's number goes. Each can be hidden (a swipe or its ×), or
-// all of them, with undo.
+// out until each is opened (a tap); once the page is seen, the bell's number goes. Each can be hidden (a swipe or its
+// ×), or all of them, with undo.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';

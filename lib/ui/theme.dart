@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Tailwind's colours, as talqin-web uses them.
+/// Tailwind's colours, as Talqin's website uses them.
 abstract final class Palette {
   static const emerald50 = Color(0xFFECFDF5);
   static const emerald100 = Color(0xFFD1FAE5);
@@ -24,8 +24,6 @@ abstract final class Palette {
   static const amber400 = Color(0xFFFBBF24);
   static const amber500 = Color(0xFFF59E0B);
   static const amber600 = Color(0xFFD97706);
-  static const amber700 = Color(0xFFB45309);
-  static const amber800 = Color(0xFF92400E);
   static const amber900 = Color(0xFF78350F);
   static const red50 = Color(0xFFFEF2F2);
   static const red100 = Color(0xFFFEE2E2);
@@ -36,14 +34,11 @@ abstract final class Palette {
   static const red600 = Color(0xFFDC2626);
   static const red700 = Color(0xFFB91C1C);
   static const red900 = Color(0xFF7F1D1D);
-  static const gray50 = Color(0xFFF9FAFB);
   static const gray100 = Color(0xFFF3F4F6);
   static const gray200 = Color(0xFFE5E7EB);
   static const gray300 = Color(0xFFD1D5DB);
   static const gray400 = Color(0xFF9CA3AF);
   static const gray500 = Color(0xFF6B7280);
-  static const gray600 = Color(0xFF4B5563);
-  static const gray700 = Color(0xFF374151);
   static const gray800 = Color(0xFF1F2937);
   static const gray900 = Color(0xFF111827);
   static const orange50 = Color(0xFFFFF7ED);

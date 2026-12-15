@@ -1165,9 +1165,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get achievementsTitle => 'إنجازاتك';
 
   @override
-  String get badgesTitle => 'الأوسمة';
-
-  @override
   String badgeEarned(String date) {
     return 'نلته يوم $date';
   }
@@ -1331,12 +1328,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planReciter => 'القارئ';
 
   @override
-  String get planListens => 'مرات الاستماع في كل درس';
-
-  @override
-  String get planRepeats => 'مرات الترديد في كل درس';
-
-  @override
   String get planReady => 'خطط جاهزة';
 
   @override
@@ -1431,19 +1422,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get planPaceKept =>
       'الدروس التي أتممتها تبقى كما هي، والإيقاع الجديد يبدأ من الدرس القادم.';
-
-  @override
-  String planPerDay(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count آية كل يوم',
-      few: '$count آيات كل يوم',
-      two: 'آيتان كل يوم',
-      one: 'آية واحدة كل يوم',
-    );
-    return '$_temp0';
-  }
 
   @override
   String planInDays(int count) {
@@ -1667,13 +1645,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get more => 'المزيد';
-
-  @override
-  String get planPractice => 'إعدادات التمرين';
-
-  @override
-  String get planPracticeHelp =>
-      'كم مرة تستمع إلى القارئ، وكم مرة يكرّر كل آية، وكم مرة تردّد، في كل درس.';
 
   @override
   String get planReadyHelp => 'ابدأ بضغطة واحدة.';
@@ -2579,11 +2550,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planMushaf => 'تحفظ من';
 
   @override
-  String planPracticeNow(int listens, int ayahRepeats, int repeats) {
-    return 'استماع $listens · كل آية ×$ayahRepeats · ترديد $repeats';
-  }
-
-  @override
   String get lessonRemind => 'ذكّرني بدروسي';
 
   @override
@@ -3178,9 +3144,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chWhereIsHelp =>
       'اختر سورتها أو جزءها أو حزبها أو صفحتها، بلا صوت';
-
-  @override
-  String get chGames => 'التحدّيات';
 
   @override
   String get chRangeTitle => 'ما أحفظه';
@@ -3873,9 +3836,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wayNew => 'اصنع طريقتك';
-
-  @override
-  String get wayCustomize => 'خصّصها';
 
   @override
   String get wayEditOwn => 'عدّلها';

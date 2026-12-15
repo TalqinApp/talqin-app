@@ -1,7 +1,8 @@
 // The notice that mistakes are found by AI, which can be wrong, and is no teacher: shown on the Quran page when mistake
 // checking is on and before any recitation that checks (until the reader asks not to see it again), again from the
-// amber icon beside the mistakes option, and always on the About page. Its four points, and the Arabic text whatever the app's language, are asked by the
-// licence of the model ours was trained from (Quran Muaalem License 1.0, section 2.1).
+// amber icon beside the mistakes option, and always on the About page. Its four points, and the Arabic text whatever
+// the app's language, are asked by the licence of the model ours was trained from (Quran Muaalem License 1.0, section
+// 2.1).
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';

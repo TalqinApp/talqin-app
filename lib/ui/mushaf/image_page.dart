@@ -1,11 +1,11 @@
 // One page of the page-image Mushaf (mushafs.dart), in the Quran page's list as the font Mushaf's pages are: the
 // scanned page (scaled to the width in the list, or filling the screen when the pages turn sideways, stretched down
-// to it as a printed page on a phone, never sideways), and one painter over it for what the font page colours, from every word's box
-// (WordBoxes, in the image's pixels): the marker on the word's box (at once, no glide), the light box behind its ayah
-// line by line, a mistake's tint over the word's ink, a hidden word covered with the paper's white (a line where it
-// is), an extra word's "+". Tints multiply with the page, so the ink and the tajweed colours stay as printed. The page
-// stays white in the dark theme (its colours are the light theme's). Taps find the word under the finger by its box;
-// the marker is kept in view as on the font page.
+// to it as a printed page on a phone, never sideways), and one painter over it for what the font page colours, from
+// every word's box (WordBoxes, in the image's pixels): the marker on the word's box (at once, no glide), the light box
+// behind its ayah line by line, a mistake's tint over the word's ink, a hidden word covered with the paper's white (a
+// line where it is), an extra word's "+". Tints multiply with the page, so the ink and the tajweed colours stay as
+// printed. The page stays white in the dark theme (its colours are the light theme's). Taps find the word under the
+// finger by its box; the marker is kept in view as on the font page.
 import 'dart:io' show File;
 
 import 'package:flutter/foundation.dart';
@@ -625,7 +625,8 @@ class _Waiting extends StatelessWidget {
 /// lesson's first words at first). A hidden word held is [onPeek] (to see it), a word shown tapped [onWord] (its
 /// verdict); any other tap (a hidden word's too: never seen by a tap) [onTapPage]. With
 /// [two] (the phone on its side), two pages side by side, the first on the right; a page with none beside it (the
-/// last of an odd number, or one alone) as wide as the screen. One page alone with [fill]: stretched to that height when shorter (the bars hidden), as the Quran page fills the screen.
+/// last of an odd number, or one alone) as wide as the screen. One page alone with [fill]: stretched to that height
+/// when shorter (the bars hidden), as the Quran page fills the screen.
 class LessonImages extends StatelessWidget {
   final QuranIndex index;
   final WordBoxes boxes;

@@ -1,8 +1,9 @@
 // The reader's bookmarks: ayahs and whole pages they marked, to go back to (the Quran page's ayah sheet and its top
 // bar), each with a name if they give it one; a page's bookmark can be moved to another page (the place they read to).
-// A change is dated, so the newer one wins when two phones' copies meet. Kept on this device for each account (bookmarks/<uid>.json) and copied with it to the server (sync.dart, the
-// "bookmarks" document, merged with another phone's); a guest's in bookmarks/guest.json, joined to the account's when
-// they sign in (and still theirs when signed out).
+// A change is dated, so the newer one wins when two phones' copies meet. Kept on this device for each account
+// (bookmarks/<uid>.json) and copied with it to the server (sync.dart, the "bookmarks" document, merged with another
+// phone's); a guest's in bookmarks/guest.json, joined to the account's when they sign in (and still theirs when signed
+// out).
 import 'dart:convert';
 import 'dart:io' show Directory;
 import 'dart:math';

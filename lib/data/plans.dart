@@ -1,12 +1,13 @@
-// The reader's memorization plans: which ayahs, in what order, how many a lesson (ayahs, or pages; or by which day), and each
-// lesson's steps by its way of memorizing (methods.dart: the whole lesson, or in parts, linked): listen to a reciter,
-// repeat with the text showing (the tracker counts each pass), then recite from memory with the text hidden (each word
-// peeked at costs a star). The reader's own ways are kept with their plans. A lesson done comes back for review after 1, 3, 7,
-// 14 and 30 days, then every 60 and 90 days for good, sooner when a review needed peeks; at most [reviewsADay] a day. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
-// with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next.
-// For a signed-in reader: kept on the phone for their account, in plans/<uid>.json. A plan's ayahs are numbered as its
-// Mushaf counts them ([Plans.countOf]: the Shathili one's own count is Kufan, the others the text's): its lessons are
-// so many of that Mushaf's ayahs; another Mushaf chosen for it with another count, they are counted again ([recount]).
+// The reader's memorization plans: which ayahs, in what order, how many a lesson (ayahs, or pages; or by which day),
+// and each lesson's steps by its way of memorizing (methods.dart: the whole lesson, or in parts, linked): listen to a
+// reciter, repeat with the text showing (the tracker counts each pass), then recite from memory with the text hidden
+// (each word peeked at costs a star). The reader's own ways are kept with their plans. A lesson done comes back for
+// review after 1, 3, 7, 14 and 30 days, then every 60 and 90 days for good, sooner when a review needed peeks; at most
+// [reviewsADay] a day. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
+// with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next. For a
+// signed-in reader: kept on the phone for their account, in plans/<uid>.json. A plan's ayahs are numbered as its Mushaf
+// counts them ([Plans.countOf]: the Shathili one's own count is Kufan, the others the text's): its lessons are so many
+// of that Mushaf's ayahs; another Mushaf chosen for it with another count, they are counted again ([recount]).
 import 'dart:convert';
 import 'dart:io' show Directory;
 import 'dart:math';
@@ -709,7 +710,6 @@ class Plans extends ChangeNotifier {
 
   /// The ready ways, as the reader changed them (else as they come).
   List<Method> get readyWays => [for (final r in readyMethods) _methods[r.id] ?? r];
-  int get reviewsDone => _reviews;
 
   /// All the points: the steps', lessons' and reviews', and one for each ayah recited whole ([stats]).
   int points(Stats? stats) => _points + (stats?.ayahs ?? 0);
@@ -855,10 +855,10 @@ class Plans extends ChangeNotifier {
 
   static int _now() => DateTime.now().millisecondsSinceEpoch;
 
-  /// Plan [p] changed: its way of memorizing ([method]; else how many times to listen and repeat), its pace ([perDay] ayahs a lesson, [pages] pages a lesson
-  /// ([pageOf]: the page an ayah starts on, in its Mushaf), or the ayahs left in [days] from today), its ayahs
-  /// ([parts]) while no lesson is done, and its Mushaf. The lessons done (up to the last) stay as they were, with their
-  /// reviews; the new pace counts from the next lesson.
+  /// Plan [p] changed: its way of memorizing ([method]; else how many times to listen and repeat), its pace ([perDay]
+  /// ayahs a lesson, [pages] pages a lesson ([pageOf]: the page an ayah starts on, in its Mushaf), or the ayahs left in
+  /// [days] from today), its ayahs ([parts]) while no lesson is done, and its Mushaf. The lessons done (up to the last)
+  /// stay as they were, with their reviews; the new pace counts from the next lesson.
   Future<Plan?> edit(
     Plan p, {
     List<Part>? parts,

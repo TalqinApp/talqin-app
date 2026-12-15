@@ -12,10 +12,16 @@ al-Azraq, for now.
   once the model is downloaded (26 MB).
 - **Find an ayah**: recite a few words, and the app finds where they are.
 - **Mistake detection**: the missed words, the wrong letters and the wrong tashkeel are marked. Tap a word to see the
-  right one. This one needs the server, and an account. (Closed for now, opening soon.)
+  right one. This one needs the server: your voice is sent to it. (Closed for now, opening soon.)
 - **Memorization**: plans with a small lesson a day, reviews, and challenges.
 - **Reading and listening**: several Mushafs, reciters, tafsirs, look-alike ayahs, bookmarks.
-- **Daily wird** and statistics, kept with your account on all your devices.
+- **Daily wird** and statistics.
+
+## An account
+
+The app asks you to sign in when you first open it, with Google or with an email and a password. It is free. Your plans,
+wird, statistics and bookmarks are kept with it, on all your devices. If signing in does not work on your phone, the app
+lets you go on without it: reading, listening, following and finding an ayah still work.
 
 ## Run it
 
@@ -29,8 +35,10 @@ flutter pub get
 flutter run --profile          # on a connected phone (a debug build is much slower)
 ```
 
-Some files are only in Talqin's own builds: the reciters' audio, the pages of the Shathili Mushaf, and signing in. The
-app works without them. Release builds, signing in and Google Play: [docs/release.md](docs/release.md).
+Your own build does not have three things that are only in ours: the reciters' audio, the pages of the Shathili Mushaf,
+and signing in. Without signing in, it opens with no account: you can read, follow and find an ayah, but the plans, the
+challenges, the wird, the statistics and mistake detection ask for one. To have accounts, add your own Firebase project:
+[docs/release.md](docs/release.md), with the release builds and Google Play.
 
 If you publish a changed version, please give it its own name, application id and server: ours is one small server.
 
@@ -42,6 +50,8 @@ Given when building, with `--dart-define=NAME=value`:
 | --- | --- |
 | `TALQIN_API` | The API's address (default `https://core.talqin.app`). One on this computer: `http://localhost:8000`, after `adb reverse tcp:8000 tcp:8000` |
 | `TALQIN_AUDIO` | Where the reciters' audio is |
+| `TALQIN_UPDATES` | Where the app asks for its newest version |
+| `TALQIN_CONTACT` | Where the "contact us" messages are sent |
 | `TALQIN_PLAY=true` | The Google Play build: no link to the page that takes donations |
 | `TALQIN_FAKE_MIC=name.f32` | Testing: the app hears this file (16 kHz float32, in the app's files folder on the phone) instead of the microphone |
 | `TALQIN_AUTOSTART=follow` | Testing: starts reciting at once (`follow`, or `memorize` for mistake detection) |
@@ -64,7 +74,8 @@ Given when building, with `--dart-define=NAME=value`:
 
 Each file says at its top what it does.
 
-The Dar Al-Maarifah Mushaf is in the code but switched off, until its publisher's written permission.
+The Dar Al-Maarifah Mushaf is in the code but switched off, and its files are not here, until its publisher's written
+permission.
 
 ## The browser version
 

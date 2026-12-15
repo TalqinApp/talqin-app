@@ -1,7 +1,8 @@
 // The first run, step by step: welcome (and the language), following tried for real on Al-Ahzab 56, reciting with the
-// text hidden and mistake detection each shown by an example, keeping a wird, the account (Google or an email), about the reader (for their shared recitations: only a
-// reader who never said), the Mushaf's look and text size; then the dashboard opens, mistake detection on when the
-// reader's plan has it (else following only). Signed out later, the account step comes back alone (and about them, the same way).
+// text hidden and mistake detection each shown by an example, keeping a wird, the account (Google or an email), about
+// the reader (for their shared recitations: only a reader who never said), the Mushaf's look and text size; then the
+// dashboard opens, mistake detection on when the reader's plan has it (else following only). Signed out later, the
+// account step comes back alone (and about them, the same way).
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';

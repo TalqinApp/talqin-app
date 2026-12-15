@@ -1,11 +1,12 @@
-// A new memorization plan: its way of memorizing last (before the ready plans), folded (a ready one, the reader's own, or one made now:
-// way_screen.dart; its steps shown on the plan's first lesson), the
-// Mushaf its lessons are learned in (when the page images are offered: Dar Al-Maarifah first), the reader's own plan (a
-// surah and its ayahs, a juz, surahs or juzs from one to another, or pages from one to another; so many ayahs a day,
-// never more than the ayahs chosen, so many pages a day (in the plan's Mushaf's pages), or done by a day: a challenge), and the ready plans folded at the bottom (a tap starts one: ready_plans_screen.dart);
-// its button stays at the bottom. The reciter is chosen in the lesson itself. The same page changes a plan
-// ([NewPlanScreen.planId]): its Mushaf, its practice and its pace (from the next lesson), and what the reader's own
-// plan learns while no lesson of it is done. The numbers can be typed too.
+// A new memorization plan: its way of memorizing last (before the ready plans), folded (a ready one, the reader's own,
+// or one made now: way_screen.dart; its steps shown on the plan's first lesson), the Mushaf its lessons are learned in
+// (when the page images are offered: Dar Al-Maarifah first), the reader's own plan (a surah and its ayahs, a juz,
+// surahs or juzs from one to another, or pages from one to another; so many ayahs a day, never more than the ayahs
+// chosen, so many pages a day (in the plan's Mushaf's pages), or done by a day: a challenge), and the ready plans
+// folded at the bottom (a tap starts one: ready_plans_screen.dart); its button stays at the bottom. The reciter is
+// chosen in the lesson itself. The same page changes a plan ([NewPlanScreen.planId]): its Mushaf, its practice and its
+// pace (from the next lesson), and what the reader's own plan learns while no lesson of it is done. The numbers can be
+// typed too.
 import 'dart:math';
 
 import 'package:flutter/material.dart';

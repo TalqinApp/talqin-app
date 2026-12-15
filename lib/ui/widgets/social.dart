@@ -1,6 +1,6 @@
-// Talqin's social media, its code and its models, under "Follow us": a tile for each, in its brand's color, two to a line (the profile, the
-// settings, the about and contact pages). The brands' marks are Simple Icons' (simpleicons.org, CC0), drawn from their
-// paths.
+// Talqin's social media, its code and its models, under "Follow us": a tile for each, in its brand's color, two to a
+// line (the profile, the settings, the about and contact pages). The brands' marks are Simple Icons' (simpleicons.org,
+// CC0), drawn from their paths.
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 

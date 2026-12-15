@@ -2,7 +2,7 @@
 // The ear of the web build (lib/recite/ear_web.dart), in a background thread so the page never stutters: sherpa-onnx's
 // WebAssembly runtime (web/ear/sherpa-onnx) with the streaming model (kept in the browser after the first download,
 // checked by its SHA-256), and @talqin/tracker (the TypeScript copy of the tracker, the same as the phone's Dart one).
-// From talqin-web's src/device/worker.ts, with a session number on each recitation's messages.
+// With a session number on each recitation's messages.
 //
 // Page -> worker: init {base, model: [urls], tokens: [urls], headers ({url: {name: value}}: the key Talqin's files ask),
 //   sha, sounds (JSON text), version, sura, ayah, check},

@@ -1130,9 +1130,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievementsTitle => 'Your achievements';
 
   @override
-  String get badgesTitle => 'Badges';
-
-  @override
   String badgeEarned(String date) {
     return 'Earned on $date';
   }
@@ -1292,12 +1289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planReciter => 'Reciter';
 
   @override
-  String get planListens => 'Times to listen in each lesson';
-
-  @override
-  String get planRepeats => 'Times to repeat in each lesson';
-
-  @override
   String get planReady => 'Ready plans';
 
   @override
@@ -1392,17 +1383,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planPaceKept =>
       'The lessons you did stay as they are: the new pace starts from the next lesson.';
-
-  @override
-  String planPerDay(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ayahs a day',
-      one: '1 ayah a day',
-    );
-    return '$_temp0';
-  }
 
   @override
   String planInDays(int count) {
@@ -1621,13 +1601,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more => 'More';
-
-  @override
-  String get planPractice => 'Practice settings';
-
-  @override
-  String get planPracticeHelp =>
-      'How many times you listen to the reciter, how many times he says each ayah, and how many times you repeat, in each lesson.';
 
   @override
   String get planReadyHelp => 'Started with one tap.';
@@ -2545,11 +2518,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planMushaf => 'Memorize from';
 
   @override
-  String planPracticeNow(int listens, int ayahRepeats, int repeats) {
-    return 'Listen $listens · each ayah ×$ayahRepeats · Repeat $repeats';
-  }
-
-  @override
   String get lessonRemind => 'Remind me of my lessons';
 
   @override
@@ -3142,9 +3110,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chWhereIsHelp =>
       'Pick its surah, juz, hizb or page, no voice needed';
-
-  @override
-  String get chGames => 'Challenges';
 
   @override
   String get chRangeTitle => 'What I memorize';
@@ -3820,9 +3785,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wayNew => 'Make your own way';
-
-  @override
-  String get wayCustomize => 'Customize';
 
   @override
   String get wayEditOwn => 'Edit';

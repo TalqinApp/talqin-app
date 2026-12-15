@@ -269,8 +269,8 @@ class Services {
 
   /// Once the streaming model is on the phone (downloaded first: following needs it), the chosen page-image Mushaf's
   /// pages too (Dar Al-Maarifah's, when offered, while the King Fahd text is read: it opens at once if they choose
-  /// it), quietly (on any network), and with no internet after. Another chosen: its pages instead (one Mushaf's pages at a time, not
-  /// both). Not when they let the pages go (the settings).
+  /// it), quietly (on any network), and with no internet after. Another chosen: its pages instead (one Mushaf's pages
+  /// at a time, not both). Not when they let the pages go (the settings).
   void _fillMushaf() {
     if (kIsWeb || !settings.mushafQuietly) return;
     final k = ear.status.kind;

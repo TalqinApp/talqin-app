@@ -1,4 +1,4 @@
-// The basmala loader, as on talqin-web: each part of the outline is traced like a pen, all finishing together, while
+// The basmala loader: each part of the outline is traced like a pen, all finishing together, while
 // the ink soaks in from the middle on; shown at least 2.5 s, then it fades out as it grows a little.
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';

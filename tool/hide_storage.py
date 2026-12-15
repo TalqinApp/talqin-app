@@ -1,5 +1,5 @@
 """Writes storage.json, for Talqin's own builds (--dart-define-from-file=storage.json; never in git): the file hosts (the
-Mushaf pages and the model, the reciters' audio) and the key Cloudflare asks of every request to them, scrambled (each
+Mushaf pages, the reciters' audio) and the key Cloudflare asks of every request to them, scrambled (each
 byte XORed with a random mask), so a search of the app's text finds none of them. A fence against copying links and
 casual scraping, not a secret against someone determined: the app has to unscramble them to use them.
 

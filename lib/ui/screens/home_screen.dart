@@ -107,8 +107,8 @@ class _Home extends StatelessWidget {
           // the index, finding an ayah and the bookmarks: small, two at a time and the third peeking, swiped sideways
           FadeIn(delay: d(), child: const _Quick()),
           FadeIn(delay: d(), child: pad(_ToolsLabel(t.homeTools))),
-          // the app's tools: today's wird and the days in a row, today's lesson and the challenges, the saved mistakes and
-          // the ayahs that look alike
+          // the app's tools: today's wird and the days in a row, today's lesson and the challenges, the saved mistakes
+          // and the ayahs that look alike
           FadeIn(delay: d(), child: pad(const _Pair(WirdCard(), StatsSummary()))),
           const SizedBox(height: 12),
           // تحدّيات الحفظ (from Basic: locked for the others)

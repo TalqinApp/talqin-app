@@ -249,25 +249,6 @@ class Playback extends ChangeNotifier {
     await p.play(source);
   }
 
-  /// Plays a sound file's bytes (a saved mistake's clip from the server: FLAC).
-  Future<void> playBytes(String k, Uint8List bytes, {String ext = 'flac', String mime = 'audio/flac'}) async {
-    await stop();
-    if (bytes.isEmpty) return;
-    final Source source;
-    if (kIsWeb) {
-      source = BytesSource(bytes, mimeType: mime);
-    } else {
-      final file = File('${(await getTemporaryDirectory()).path}/talqin_clip_${_n++ % 4}.$ext');
-      await file.writeAsBytes(bytes, flush: true);
-      source = DeviceFileSource(file.path);
-    }
-    final p = await _get();
-    key = k;
-    paused = false;
-    notifyListeners();
-    await p.play(source);
-  }
-
   Future<void> pause() async {
     if (key == null) return;
     await _player?.pause();

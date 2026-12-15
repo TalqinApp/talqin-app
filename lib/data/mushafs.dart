@@ -1,12 +1,13 @@
 // The Mushafs to read in: the font Mushaf (the text in the King Fahd Complex's Warsh font, laid out by the app), and
 // two as their scanned pages: the Shathili Mushaf (the Algerian Warsh print of the King Fahd Complex, black ink, its
 // ayat counted the Kufan way; its scans from github.com/neon-x-hub/mushaf-shathili), and the Dar Al-Maarifah Warsh
-// tajweed Mushaf, only with --dart-define=TALQIN_MAARIFAH=true: off until the publisher's written permission. Every word's box on its page is inside the app (boxes.bin, made
-// by tool/make_maarifah_boxes.py and tool/make_shathili_boxes.py), keyed by the app's own words: the Shathili
-// Mushaf's Kufan count only shows in the numbers printed on its pages (following, the reciters, the tafsir go by the
-// words, the Madani count of the Warsh texts). The pages are downloaded one by one from Talqin's files, kept on the
-// phone, the pages around the one read made ready too, or all at once from the settings. The Mushaf being read decides
-// the pages everywhere (QuranIndex.usePages).
+// tajweed Mushaf, only with --dart-define=TALQIN_MAARIFAH=true: off until the publisher's written permission. Every
+// word's box on its page is inside the app (boxes.bin, made by tool/make_maarifah_boxes.py and
+// tool/make_shathili_boxes.py), keyed by the app's own words: the Shathili Mushaf's Kufan count only shows in the
+// numbers printed on its pages (following, the reciters, the tafsir go by the words, the Madani count of the Warsh
+// texts). The pages are downloaded one by one from Talqin's files, kept on the phone, the pages around the one read
+// made ready too, or all at once from the settings. The Mushaf being read decides the pages everywhere
+// (QuranIndex.usePages).
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -125,10 +126,6 @@ class WordBoxes {
   /// The Fatiha's basmala is an ayah on these pages (its words have boxes): lit and boxed as the others.
   bool get fatihaBasmala => line[0] != 0;
 
-  /// This Mushaf counts its own ayat (marks where each begins): the Shathili one, the Kufan way.
-  bool get ownCount => _printedAyah != null;
-
-
   bool has(int w) => line[w] != 0;
   Rect tap(int w) => Rect.fromLTRB(_box[w * 8].toDouble(), _box[w * 8 + 2].toDouble(), _box[w * 8 + 1].toDouble(),
       _box[w * 8 + 3].toDouble());
@@ -181,11 +178,11 @@ class WordBoxes {
   }
 }
 
-/// A page-image Mushaf's pages on the phone: each downloaded once (through a .part file: whole or not at all), and kept. A
-/// download that goes quiet for [idle] is given up and tried once more (a slow or lossy network can stall one
-/// without an error); [stopAll] cuts the ones going on at once. The whole Mushaf's download waits while the app is
-/// off the screen (the phone cuts a hidden app's network) and goes on when it is back ([appHidden], [appShown]). Its
-/// last page comes inside the app (the first-run steps show it).
+/// A page-image Mushaf's pages on the phone: each downloaded once (through a .part file: whole or not at all), and
+/// kept. A download that goes quiet for [idle] is given up and tried once more (a slow or lossy network can stall one
+/// without an error); [stopAll] cuts the ones going on at once. The whole Mushaf's download waits while the app is off
+/// the screen (the phone cuts a hidden app's network) and goes on when it is back ([appHidden], [appShown]). Its last
+/// page comes inside the app (the first-run steps show it).
 class MushafImages {
   final ImageMushaf mushaf;
   final Directory? dir; // the tests' folder (else the app's own)

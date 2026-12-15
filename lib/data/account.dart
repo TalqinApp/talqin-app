@@ -1,7 +1,8 @@
-// The reader's account: signing in with Google, or an email and a password (Firebase Authentication). An email account counts once its email is confirmed (the link Firebase sends; the server takes it
-// only then, and only at a known provider: email_rules.dart). The app asks for an account from its first start
-// (app.dart); only a phone where it cannot sign in goes on without it. Firebase comes from the platform's file
-// (android/app/google-services.json, from the Firebase console); without it the app runs signed out.
+// The reader's account: signing in with Google, or an email and a password (Firebase Authentication). An email account
+// counts once its email is confirmed (the link Firebase sends; the server takes it only then, and only at a known
+// provider: email_rules.dart). The app asks for an account from its first start (app.dart); only a phone where it
+// cannot sign in goes on without it. Firebase comes from the platform's file (android/app/google-services.json, from
+// the Firebase console); without it the app runs signed out.
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';

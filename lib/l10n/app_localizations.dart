@@ -1808,12 +1808,6 @@ abstract class AppLocalizations {
   /// **'إنجازاتك'**
   String get achievementsTitle;
 
-  /// No description provided for @badgesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأوسمة'**
-  String get badgesTitle;
-
   /// No description provided for @badgeEarned.
   ///
   /// In ar, this message translates to:
@@ -2084,18 +2078,6 @@ abstract class AppLocalizations {
   /// **'القارئ'**
   String get planReciter;
 
-  /// No description provided for @planListens.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرات الاستماع في كل درس'**
-  String get planListens;
-
-  /// No description provided for @planRepeats.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرات الترديد في كل درس'**
-  String get planRepeats;
-
   /// No description provided for @planReady.
   ///
   /// In ar, this message translates to:
@@ -2269,12 +2251,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الدروس التي أتممتها تبقى كما هي، والإيقاع الجديد يبدأ من الدرس القادم.'**
   String get planPaceKept;
-
-  /// No description provided for @planPerDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =1{آية واحدة كل يوم} =2{آيتان كل يوم} few{{count} آيات كل يوم} other{{count} آية كل يوم}}'**
-  String planPerDay(int count);
 
   /// No description provided for @planInDays.
   ///
@@ -2653,18 +2629,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get more;
-
-  /// No description provided for @planPractice.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعدادات التمرين'**
-  String get planPractice;
-
-  /// No description provided for @planPracticeHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'كم مرة تستمع إلى القارئ، وكم مرة يكرّر كل آية، وكم مرة تردّد، في كل درس.'**
-  String get planPracticeHelp;
 
   /// No description provided for @planReadyHelp.
   ///
@@ -4220,12 +4184,6 @@ abstract class AppLocalizations {
   /// **'تحفظ من'**
   String get planMushaf;
 
-  /// No description provided for @planPracticeNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'استماع {listens} · كل آية ×{ayahRepeats} · ترديد {repeats}'**
-  String planPracticeNow(int listens, int ayahRepeats, int repeats);
-
   /// No description provided for @lessonRemind.
   ///
   /// In ar, this message translates to:
@@ -5161,12 +5119,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختر سورتها أو جزءها أو حزبها أو صفحتها، بلا صوت'**
   String get chWhereIsHelp;
-
-  /// No description provided for @chGames.
-  ///
-  /// In ar, this message translates to:
-  /// **'التحدّيات'**
-  String get chGames;
 
   /// No description provided for @chRangeTitle.
   ///
@@ -6235,12 +6187,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اصنع طريقتك'**
   String get wayNew;
-
-  /// No description provided for @wayCustomize.
-  ///
-  /// In ar, this message translates to:
-  /// **'خصّصها'**
-  String get wayCustomize;
 
   /// No description provided for @wayEditOwn.
   ///

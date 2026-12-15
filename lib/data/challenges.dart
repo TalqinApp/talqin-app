@@ -35,9 +35,9 @@ bool usesVoice(Game g) => g != Game.whereIs && g != Game.finishAyah;
 
 enum SpanKind { surah, juz, pages, ayahs, hizb } // kept by index: new ones at the end
 
-/// A stretch of the Quran: a surah ([a]), a juz ([a]), a hizb ([a]), pages [a]..[b] (of the Mushaf being read), or from ayah
-/// [a]:[b] to ayah [c]:[d], always as the text counts them (kept so: a Mushaf counting otherwise, the Shathili one's
-/// Kufan count, shows and takes them its way: [shownIn], [typedIn]).
+/// A stretch of the Quran: a surah ([a]), a juz ([a]), a hizb ([a]), pages [a]..[b] (of the Mushaf being read), or from
+/// ayah [a]:[b] to ayah [c]:[d], always as the text counts them (kept so: a Mushaf counting otherwise, the Shathili
+/// one's Kufan count, shows and takes them its way: [shownIn], [typedIn]).
 class Span {
   final SpanKind kind;
   final int a, b, c, d;
@@ -558,7 +558,7 @@ Heard heardOf(Set<int> said, Map<int, bool> placed, {int? at, (int, int)? elsewh
 
 enum Outcome { pending, right, wrong }
 
-/// The answer to [q] so far ([h]: what was heard), checked on readers' own recordings (challenge_clips_test.dart):
+/// The answer to [q] so far ([h]: what was heard), checked on readers' own recordings:
 /// - right: the target recited to its end: its last word heard, and most of its words (seven in ten; all of one of
 ///   four words or fewer), wherever in it (the first ones may have been said while the place was still looked for):
 ///   its first words alone are not the answer; with look-alikes, two of its own words in a phrase placed too (the
@@ -774,12 +774,8 @@ int challengePoints(int score) => 5 + 2 * starsOf(score);
 /// The badges of the challenges (their names: the screens'), in the order shown.
 const challengeBadges = ['first', 'allGames', 'right100', 'similar25', 'hardPage', 'hardHizb', 'hardJuz'];
 
-/// ...and those no longer given (today's challenge and its streak, removed in 1.4): shown to whoever earned them.
+/// ...and those no longer given (a daily challenge and its streak): shown to whoever earned them.
 const retiredChallengeBadges = ['daily7', 'daily30'];
-
-/// A day as yyyy-mm-dd (the phone's own day).
-String dayKey(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// The challenges' record for the signed-in reader: their range, each game's record, the weak spots, badges and some
 /// totals. Kept with the account (shared prefs) and copied with it (sync.dart).

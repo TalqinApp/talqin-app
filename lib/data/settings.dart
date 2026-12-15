@@ -158,7 +158,8 @@ class Settings extends ChangeNotifier {
   bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
   set checkMistakes(bool v) => _set('checkMistakes', v);
 
-  /// The reader turned checking off themselves: it stays off (a new day, a search never turn it on) until they turn it on.
+  /// The reader turned checking off themselves: it stays off (a new day, a search never turn it on) until they turn it
+  /// on.
   bool get checkOffByReader => _p.getBool('checkOffByReader') ?? false;
   set checkOffByReader(bool v) => _set('checkOffByReader', v);
 

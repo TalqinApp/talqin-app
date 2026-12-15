@@ -910,7 +910,7 @@ packages:
     source: hosted
     version: "2.0.1"
   sherpa_onnx_android_armeabi:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: sherpa_onnx_android_armeabi
       sha256: "7ea0ed1d1964d124398239ea137ef4f901b8e6b79632279f85db7e2205b7c0a5"

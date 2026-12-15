@@ -1,7 +1,7 @@
 // The reader's profile: who they are (Google or an email account; its email to confirm first), since when, their
-// level and badges, what is left of today's mistake checking, signing out; Talqin's pages (about, contact, sharing the app, rating it,
-// the terms and privacy), an email account's password, deleting the account, then its social media. Sharing
-// recitations is in the settings (privacy).
+// level and badges, what is left of today's mistake checking, signing out; Talqin's pages (about, contact, sharing the
+// app, rating it, the terms and privacy), an email account's password, deleting the account, then its social media.
+// Sharing recitations is in the settings (privacy).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';

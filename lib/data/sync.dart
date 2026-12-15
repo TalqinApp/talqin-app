@@ -1,9 +1,10 @@
 // The signed-in reader's progress, copied to the server (talqin-api's accounts.py: docs/protocol.md), so it is there
 // on a new phone and goes with the account: the recitations (each sent once; another phone's brought here), and the
 // plans, the daily wird, the bookmarks and their choices about their recitations (documents: the server keeps a
-// version, a phone writes only over the version it read, else merges the newer one and writes again). Done when the reader signs in or the app comes back, and a few seconds
-// after a change; when the server cannot be reached, quietly again the next time. Kept for each account in
-// sync/<uid>.json: which recitations the server has, how far its recitations were read, the documents' versions.
+// version, a phone writes only over the version it read, else merges the newer one and writes again). Done when the
+// reader signs in or the app comes back, and a few seconds after a change; when the server cannot be reached, quietly
+// again the next time. Kept for each account in sync/<uid>.json: which recitations the server has, how far its
+// recitations were read, the documents' versions.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory;

@@ -2,8 +2,7 @@
 // model (ear.dart): the marker, the words just said, finding the ayah. Following and finding need no server at all;
 // mistake detection sends the audio to the Talqin API only for the verdicts, which the server gives at each pause.
 // While the model loads (or downloads) the reader waits for it; a phone that cannot run it, or falls behind, says so.
-// With no recitation heard for a while (silence, talk,
-// noise: quiet.dart) it stops by itself and says so. Once the Dart twin of talqin-web's useRecitation.ts.
+// With no recitation heard for a while (silence, talk, noise: quiet.dart) it stops by itself and says so.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -66,8 +65,8 @@ class QuietStop extends RecitationError {
 }
 
 /// The server stopped checking this recitation (or never started): it goes on as following. [why]: busy (the line is
-/// long), full (no place now), down (the judge went away), limit (the plan's words or hours are used up, back at
-/// [resets]), plan (no checking in the reader's plan), sign-in.
+/// long), full (no place now), down (the judge went away), limit (the day's minutes are used up, back at
+/// [resets]), sign-in.
 class CheckOff {
   final String why;
   final DateTime? resets;
@@ -111,8 +110,8 @@ class Recitation extends ChangeNotifier {
   int? _offeredAt; // ...where the marker was when it was offered
   // Where the reciter was last heard for sure: the marker at the end of the last phrase placed here (else where the
   // recitation started, or a word tapped), and the words shown said since. Another surah offered after all (its first
-  // words may fit here too: قُلْ هُوَ ٱللَّهُ as Al Imran's قُلِ ٱللَّهُمَّ, even said on without a pause), they are taken
-  // back and the marker returns there.
+  // words may fit here too: قُلْ هُوَ ٱللَّهُ as Al Imran's قُلِ ٱللَّهُمَّ, even said on without a pause), they are
+  // taken back and the marker returns there.
   Marker? _sureAt;
   final Set<int> _saidSince = {};
   // Checking mistakes on the production server: who recites (their sign-in, this app, this phone), added to the start

@@ -1,7 +1,8 @@
-// The tafsirs: what an ayah means, from Tafsir Center's database (CC BY 4.0, tafsir.net; tool/make_tafsir.py). Al-Muyassar
-// is in the app; the others come from core a surah at a time (/v1/files/tafsir/...), kept on the phone once read. They
-// are numbered as Hafs counts the ayahs: a Warsh ayah is the Hafs ayahs it covers (assets/tafsir/warsh_hafs.json, made
-// from the two texts and checked against risan/quran-json's own map: the same for all 6214 ayahs).
+// The tafsirs: what an ayah means, from Tafsir Center's database (CC BY 4.0, tafsir.net; tool/make_tafsir.py).
+// Al-Muyassar is in the app; the others come from core a surah at a time (/v1/files/tafsir/...), kept on the phone once
+// read. They are numbered as Hafs counts the ayahs: a Warsh ayah is the Hafs ayahs it covers
+// (assets/tafsir/warsh_hafs.json, made from the two texts and checked against risan/quran-json's own map: the same for
+// all 6214 ayahs).
 import 'dart:convert';
 import 'dart:io';
 

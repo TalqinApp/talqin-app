@@ -1,8 +1,8 @@
 // How the Quran is read, from the book in the Quran page's top bar and a lesson's: the Mushaf (the page images
 // offered, or the King Fahd Complex's text), how the pages turn (a swipe to the side, as a book's, or scrolled
-// down; a lesson's too, on the page images), the page images with the phone on its side (one as wide as the screen, or two side by
-// side as an open Mushaf), and a button that turns the screen (rotation.dart); in a browser, full screen instead (the
-// page alone, its bars hidden: the page's own full screen).
+// down; a lesson's too, on the page images), the page images with the phone on its side (one as wide as the screen, or
+// two side by side as an open Mushaf), and a button that turns the screen (rotation.dart); in a browser, full screen
+// instead (the page alone, its bars hidden: the page's own full screen).
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 

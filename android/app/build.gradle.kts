@@ -1,6 +1,6 @@
 import java.util.Properties
 
-// The release key (android/key.properties, never in git: see README.md). Without it, release builds use the debug key.
+// The release key (android/key.properties, never in git: see docs/release.md). Without it, release builds use the debug key.
 val keys = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }

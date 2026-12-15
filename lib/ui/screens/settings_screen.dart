@@ -1,7 +1,7 @@
 // The settings, in groups: reciting, listening, the Quran's look, the app's look, notifications, Talqin
-// (about it, and contacting the team: on the profile too), its social media, and at the bottom privacy (sharing recitations, on from the
-// start, on its own page: turned off there, and what was shared deleted). The account and the app's other pages are on
-// the profile (account_screen.dart).
+// (about it, and contacting the team: on the profile too), its social media, and at the bottom privacy (sharing
+// recitations, on from the start, on its own page: turned off there, and what was shared deleted). The account and the
+// app's other pages are on the profile (account_screen.dart).
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

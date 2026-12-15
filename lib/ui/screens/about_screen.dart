@@ -1,6 +1,6 @@
-// About Talqin: what it is, why Warsh, helping it, the notice about mistakes found by AI, the recitations shared, and a dua under an ayah from
-// the app's own text; its social media; then following on this device, contacting the team, and the licenses (the
-// fonts', the drawing's, the software's: licenses_screen.dart).
+// About Talqin: what it is, why Warsh, helping it, the notice about mistakes found by AI, the recitations shared, and a
+// dua under an ayah from the app's own text; its social media; then following on this device, contacting the team, and
+// the licenses (the fonts', the drawing's, the software's: licenses_screen.dart).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

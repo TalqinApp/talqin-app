@@ -1,6 +1,6 @@
-// Drawings from talqin-web, as SVG path data.
+// Talqin's drawings, as SVG path data.
 // The basmala of the loading screen: «Bismillah.svg» by Frater5, Wikimedia Commons, CC BY-SA 3.0
-// (https://commons.wikimedia.org/wiki/File:Bismillah.svg), in talqin-web/index.html. The ink is the drawing as it is;
+// (https://commons.wikimedia.org/wiki/File:Bismillah.svg). The ink is the drawing as it is;
 // the pen strokes are its 17 parts, so each can be traced over the same time.
 
 /// The basmala drawing's box: viewBox="-0.251 -0.25 247 240".
@@ -210,7 +210,7 @@ const basmalaStrokes = [
   '53.75,159.97 51.32,157.6 C 52.4,155.15 54.52,151.68 56.12,148.96 L 56.12,148.96 Z',
 ];
 
-// The Talqin mark (200×200), as talqin-web/src/logoPaths.ts.
+// The Talqin mark (200×200).
 const logoDots =
     'M151.4 12c-2.6 1-6.2 5.5-7 8.6-.3 1.3-.1 3.9.6 5.8 3.7 11.2 20.1 9.6 21.7-2 1.1-8.7-7.4-15.6-15.3-12.4m26.8.6c'
     '-10.4 5.3-6.9 21.1 4.8 21.2 5.4.1 9.4-2.6 11-7.3 3.2-9.6-6.8-18.4-15.8-13.9';

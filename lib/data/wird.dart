@@ -25,20 +25,13 @@ class WirdGoal {
   final int amount;
   const WirdGoal(this.kind, this.amount);
 
-  /// The amounts to choose from (or the reader's own, up to [most]), and the one a kind starts with.
+  /// The amounts to choose from (or the reader's own, up to [most]).
   static const choices = {
     WirdKind.minutes: [5, 10, 15, 20, 30, 60],
     WirdKind.pages: [1, 2, 4, 5, 10, 20],
     WirdKind.ayahs: [5, 10, 20, 50, 100, 200],
     WirdKind.hizbs: [1, 2, 3, 4, 5, 10],
     WirdKind.juzs: [1, 2, 3, 5, 10, 15],
-  };
-  static const firstChoice = {
-    WirdKind.minutes: 10,
-    WirdKind.pages: 2,
-    WirdKind.ayahs: 10,
-    WirdKind.hizbs: 1,
-    WirdKind.juzs: 1,
   };
 
   /// The most a day's own goal can be: 10 hours, the whole Mushaf's [pages] or [ayahs], 60 hizbs, 30 juz.

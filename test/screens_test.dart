@@ -1,10 +1,10 @@
 // Pictures of every screen, in Arabic and English, light and dark, with the real Mushaf text and the messages of
-// real recitations (talqin-web's tests in a browser kept them), to look at the design without a phone. Not a check of
+// real recitations (when they are there), to look at the design without a phone. Not a check of
 // the pixels: it fails only when a screen cannot be drawn.
 //
 // Run:  TALQIN_TEST_DATA=<folder> TALQIN_SHOTS=<folder for the pictures> flutter test test/screens_test.dart
-//   (the data folder: tool/make_test_data.py's info.json, quran.json, sounds.json; and optionally
-//   memorize_events.json and follow_events.json: [{from: "server" | "device", msg: <a message>}])
+//   (the data folder: assets/riwayat/warsh, or a copy of it with memorize_events.json and follow_events.json too, a real
+//   recitation's messages: tool/make_test_events.py)
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -80,7 +80,7 @@ List<(bool, Message)> _events(String name) {
   ];
 }
 
-/// Pro's saved mistakes, for the pictures (made up, as the reader's progress): letters and marks mistaken in Al-Baqarah,
+/// The saved mistakes, for the pictures (made up, as the reader's progress): letters and marks mistaken in Al-Baqarah,
 /// Al-Kahf and Al-Mulk these last weeks, and their statistics.
 (List<Map<String, dynamic>>, Map<String, dynamic>) _mistakes(QuranIndex index) {
   final q = index.q, now = DateTime.now();
