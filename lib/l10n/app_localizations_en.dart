@@ -2442,7 +2442,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyTurn => 'Turn the pages';
 
   @override
-  String get keyRecite => 'Start and stop reciting';
+  String get keyRecite =>
+      'Start and stop reciting, or pause and resume the reciter';
 
   @override
   String get keyHide => 'Hide or show the text';

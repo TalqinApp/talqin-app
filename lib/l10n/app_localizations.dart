@@ -4055,7 +4055,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyRecite.
   ///
   /// In ar, this message translates to:
-  /// **'بدء التلاوة وإيقافها'**
+  /// **'بدء التلاوة وإيقافها، أو إيقاف القارئ مؤقتًا ومتابعته'**
   String get keyRecite;
 
   /// No description provided for @keyHide.

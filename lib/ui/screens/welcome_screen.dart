@@ -54,6 +54,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     super.didChangeDependencies();
     if (_listening) return;
     _listening = true;
+    if (!widget.signInOnly) loadMushafSights(context);
     _confirming = s.account.needsConfirming;
     s.account.addListener(_onAccount);
   }

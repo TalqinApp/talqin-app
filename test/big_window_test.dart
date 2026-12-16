@@ -126,6 +126,14 @@ void main() {
     await tester.tap(find.byTooltip(lookupAppLocalizations(const Locale('ar')).pageBefore));
     await settle();
     expect(pages(), at);
+    // space: a reciter playing is paused and goes on (no microphone); none playing, the reader's own recitation
+    s.player.playing = true;
+    for (final paused in [true, false]) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await settle();
+      expect((s.player.paused, s.player.playing, s.recitation.started), (paused, true, false));
+    }
+    s.player.playing = false;
     // H hides the text
     await tester.sendKeyEvent(LogicalKeyboardKey.keyH);
     await settle('big_hidden');
@@ -148,6 +156,18 @@ void main() {
     await settle('big_text');
     expect(tester.getSize(find.byType(QuranScreen)).width, maxAppWidth);
     s.settings.mushaf = MushafKind.shathili.name;
+    // choosing the Mushaf: the page image's sight as tall as its width asks, ayahs in it, and scrolled to the rest
+    router.push('/settings/mushaf');
+    await settle('big_mushaf');
+    final sight = find.ancestor(
+        of: find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == mushaf.sample),
+        matching: find.byType(SingleChildScrollView));
+    final size = tester.getSize(sight);
+    expect(size.height, greaterThan(size.width * 0.6)); // its first surah ends at 0.59 of the width
+    final inside = tester.state<ScrollableState>(find.descendant(of: sight, matching: find.byType(Scrollable)));
+    expect(inside.position.maxScrollExtent, greaterThan(200));
+    router.pop();
+    await settle();
     // a small window: one page, the whole width
     tester.view.physicalSize = const Size(600, 800);
     await settle('small_window');

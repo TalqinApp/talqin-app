@@ -61,7 +61,9 @@ class Reminders {
               requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
           // how Windows knows the app (the installer's shortcut has the same id)
           windows: WindowsInitializationSettings(
-              appName: 'Talqin', appUserModelId: 'TalqinApp.Talqin', guid: '7c1f5a3e-52d4-4c0e-9d0b-3a6e8f21b7c4'),
+              appName: 'Talqin - تلقين',
+              appUserModelId: 'TalqinApp.Talqin',
+              guid: '7c1f5a3e-52d4-4c0e-9d0b-3a6e8f21b7c4'),
         ),
         onDidReceiveNotificationResponse: (r) {
           deskToFront();

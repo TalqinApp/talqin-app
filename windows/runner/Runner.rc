@@ -90,7 +90,7 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "TalqinApp" "\0"
-            VALUE "FileDescription", "Talqin" "\0"
+            VALUE "FileDescription", "Talqin - تلقين" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "Talqin" "\0"
             VALUE "LegalCopyright", "Talqin, AGPL-3.0" "\0"

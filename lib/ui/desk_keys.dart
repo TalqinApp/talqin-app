@@ -1,6 +1,6 @@
 // The keyboard, on a computer (its browser too): Esc goes back as a phone's back does, F11 the window full screen; and on
 // the pages of the Quran ([PageKeys]) the arrows turn the pages (the next one to the left, as a Mushaf's), space starts and
-// stops, H hides the text. The mouse's wheel turns the pages that are not scrolled.
+// stops reciting (a reciter playing: pauses them, and on again), H hides the text. The mouse's wheel turns the pages that are not scrolled.
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -91,7 +91,9 @@ class _PageKeysState extends State<PageKeys> {
     } else if (k == LogicalKeyboardKey.pageUp || k == LogicalKeyboardKey.arrowUp) {
       act = scroll == null ? () => turn?.call(-1) : () => scroll(-1, far: k == LogicalKeyboardKey.pageUp);
     } else if (k == LogicalKeyboardKey.space) {
-      act = again ? () {} : widget.onStart;
+      // a reciter playing: paused, or on again; the microphone (or the lesson's listening) only when none is
+      final player = context.talqin.player;
+      act = again ? () {} : (player.active ? (player.paused ? player.resume : player.pause) : widget.onStart);
     } else if (e.physicalKey == PhysicalKeyboardKey.keyH) {
       act = again ? () {} : widget.onHide; // the key itself: an Arabic keyboard's too
     } else {

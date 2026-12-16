@@ -5,6 +5,7 @@
 
 #include <cwchar>
 
+#include "app_name.h"
 #include "flutter_window.h"
 #include "notices.h"
 #include "utils.h"
@@ -22,7 +23,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   // The uninstaller (tool/windows/talqin.iss): the open one closed, the reminders it planned cancelled.
   if (::wcsstr(command_line, L"--forget")) {
-    if (HWND open = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Talqin")) {
+    if (HWND open = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kAppName)) {
       DWORD id = 0;
       ::GetWindowThreadProcessId(open, &id);
       HANDLE process = ::OpenProcess(SYNCHRONIZE, FALSE, id);
@@ -41,7 +42,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // One window: opened again, the one already there comes to the front.
   ::CreateMutexW(nullptr, FALSE, L"TalqinApp.Talqin");
   if (::GetLastError() == ERROR_ALREADY_EXISTS) {
-    if (HWND open = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Talqin")) {
+    if (HWND open = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kAppName)) {
       if (::IsIconic(open)) ::ShowWindow(open, SW_RESTORE);
       ::SetForegroundWindow(open);
       return EXIT_SUCCESS;
@@ -62,7 +63,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 820);
-  if (!window.Create(L"Talqin", origin, size)) {
+  if (!window.Create(kAppName, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

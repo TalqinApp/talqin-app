@@ -17,6 +17,13 @@ import 'widgets/common.dart';
 import 'widgets/screen_on.dart';
 import 'widgets/alert.dart';
 
+/// The page images' sights loaded ahead, so that they are there when [MushafLook] is (the browser downloads them).
+void loadMushafSights(BuildContext context) {
+  for (final kind in [if (maarifahOn) MushafKind.maarifah, MushafKind.shathili]) {
+    precacheImage(AssetImage(imageMushafs[kind]!.sample), context, onError: (_, _) {}); // shown later, or not at all
+  }
+}
+
 class MushafLook extends StatelessWidget {
   final bool downloads; // the page images: the whole Mushaf to download (the settings)
   final Key? downloadKey; // ...its card's (to scroll to it)
@@ -180,7 +187,8 @@ class _Choice extends StatelessWidget {
   }
 }
 
-/// A page-image Mushaf's last page (inside the app: no download), its top part, on white paper.
+/// A page-image Mushaf's last page (inside the app: no download), on white paper: its first surah whole whatever the
+/// width (a phone's, or a computer's window), the rest of the page scrolled inside it.
 class _PageSight extends StatelessWidget {
   final String asset;
   const _PageSight(this.asset);
@@ -190,10 +198,9 @@ class _PageSight extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: ColoredBox(
           color: Colors.white,
-          child: SizedBox(
-            height: 210,
-            width: double.infinity,
-            child: Image.asset(asset, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
+          child: AspectRatio(
+            aspectRatio: 1 / 0.7, // the next surah's title cut: there is more below
+            child: SingleChildScrollView(child: Image.asset(asset, width: double.infinity, fit: BoxFit.fitWidth)),
           ),
         ),
       );

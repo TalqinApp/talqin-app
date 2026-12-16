@@ -12,6 +12,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -477,6 +478,17 @@ void main() {
     await tester.tapAt(const Offset(20, 40));
     await settle(tester, 8);
     expect(find.text(t.lessonPaused), findsOneWidget);
+    // an ayah heard alone here: the keyboard's space pauses the reciter and goes on, the microphone stays off
+    player.play(
+        index: s.library.index!, riwayah: 'warsh', reciter: s.settings.reciter, ayahs: const [(78, 2)]).ignore();
+    await settle(tester, 4);
+    for (final paused in [true, false]) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await settle(tester, 4);
+      expect((player.paused, player.playing, s.recitation.started), (paused, true, false));
+    }
+    await player.stop();
+    await settle(tester, 4);
     // on again: from the word after the last heard; the pass counts
     await micOn(tester);
     expect(s.recitation.debugStartedAt, w(78, 3));

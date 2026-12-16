@@ -2478,7 +2478,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get keyTurn => 'قلب الصفحات';
 
   @override
-  String get keyRecite => 'بدء التلاوة وإيقافها';
+  String get keyRecite =>
+      'بدء التلاوة وإيقافها، أو إيقاف القارئ مؤقتًا ومتابعته';
 
   @override
   String get keyHide => 'إخفاء النص وإظهاره';
