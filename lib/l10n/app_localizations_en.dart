@@ -579,7 +579,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webAndroidBody =>
-      'On an Android phone, get the Talqin app from Google Play: it follows your recitation right on your phone, and runs better.';
+      'On an Android phone, get the Talqin app from Google Play: it follows your recitation right on your device, and runs better.';
 
   @override
   String get webAndroidButton => 'Get the app on Google Play';
@@ -974,7 +974,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wirdRemindDenied =>
-      'Notifications are disabled. Enable them in your phone settings to receive reminders.';
+      'Notifications are disabled. Enable them in your device settings to receive reminders.';
 
   @override
   String get wirdBattery =>
@@ -2113,7 +2113,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionDownloads => 'Downloads';
 
   @override
-  String get settingAudio => 'Reciters\' audio on your phone';
+  String get settingAudio => 'Reciters\' audio on your device';
 
   @override
   String settingAudioSize(String size) {
@@ -2132,7 +2132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingAudioClearBody =>
-      'The ayahs kept on your phone are deleted; each is downloaded again when you listen to it.';
+      'The ayahs kept on your device are deleted; each is downloaded again when you listen to it.';
 
   @override
   String get sectionPrivacy => 'Privacy';
@@ -2361,7 +2361,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its scanned pages with the tajweed colours, in Warsh. Each page is downloaded when you read it.';
 
   @override
-  String get mushafDownload => 'The Mushaf on your phone';
+  String get mushafDownload => 'The Mushaf on your device';
 
   @override
   String get mushafDownloadAll => 'Download all';
@@ -2397,7 +2397,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingMushaf => 'The Mushaf';
 
   @override
-  String get readingSideways => 'With the phone on its side';
+  String get readingSideways => 'With the device on its side';
 
   @override
   String get pagesTurn => 'Turning pages';
@@ -2658,7 +2658,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salahGpsHelp =>
-      'Used only to work out the times; it never leaves your phone, and it updates by itself when you travel.';
+      'Used only to work out the times; it never leaves your device, and it updates by itself when you travel.';
 
   @override
   String salahGpsNear(String city) {
@@ -2677,7 +2677,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salahGpsOff =>
-      'Location is off on your phone. Turn it on and try again.';
+      'Location is off on your device. Turn it on and try again.';
 
   @override
   String get salahGpsDenied =>
@@ -2741,7 +2741,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salahTimesNote =>
-      'Today\'s times, worked out on your phone without internet; they change every day. They may differ by a few minutes from your mosque.';
+      'Today\'s times, worked out on your device without internet; they change every day. They may differ by a few minutes from your mosque.';
 
   @override
   String get lessonReminderTitle => 'Memorization lessons';
@@ -2760,7 +2760,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockScreenHelp =>
-      'To see reminders on the lock screen, allow it in the phone\'s settings';
+      'To see reminders on the lock screen, allow it in the device\'s settings';
 
   @override
   String get openBatterySettings => 'Battery settings';
@@ -3018,7 +3018,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reciterDownloadHelp =>
-      'Choose the surahs to hear without internet. They stay on your phone until you delete them.';
+      'Choose the surahs to hear without internet. They stay on your device until you delete them.';
 
   @override
   String get reciterSelectAll => 'Select all';
@@ -3047,7 +3047,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reciterDownloadFailed =>
-      'The download stopped: check the internet, then try again. What was downloaded stays on your phone.';
+      'The download stopped: check the internet, then try again. What was downloaded stays on your device.';
 
   @override
   String get reciterDownloadBusy =>
@@ -3058,11 +3058,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t reach this reciter\'s recitations. Check your internet connection.';
 
   @override
-  String get reciterDelete => 'Delete this reciter\'s audio from your phone';
+  String get reciterDelete => 'Delete this reciter\'s audio from your device';
 
   @override
   String get reciterDeleteBody =>
-      'All of this reciter\'s ayahs on your phone are deleted, downloaded or heard; they download again when you listen.';
+      'All of this reciter\'s ayahs on your device are deleted, downloaded or heard; they download again when you listen.';
 
   @override
   String get planScopePages => 'Pages';

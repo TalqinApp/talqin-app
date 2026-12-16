@@ -579,7 +579,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get webAndroidBody =>
-      'على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على هاتفك نفسه، وبأداء أفضل.';
+      'على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على جهازك نفسه، وبأداء أفضل.';
 
   @override
   String get webAndroidButton => 'حمّل التطبيق من Google Play';
@@ -1002,7 +1002,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wirdRemindDenied =>
-      'الإشعارات غير مفعّلة. فعّلها من إعدادات هاتفك لاستقبال التذكيرات.';
+      'الإشعارات غير مفعّلة. فعّلها من إعدادات جهازك لاستقبال التذكيرات.';
 
   @override
   String get wirdBattery =>
@@ -2152,7 +2152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sectionDownloads => 'التنزيلات';
 
   @override
-  String get settingAudio => 'تلاوات القرّاء على هاتفك';
+  String get settingAudio => 'تلاوات القرّاء على جهازك';
 
   @override
   String settingAudioSize(String size) {
@@ -2170,7 +2170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingAudioClearBody =>
-      'تُحذف الآيات المحفوظة على هاتفك، وتُنزَّل من جديد حين تسمعها.';
+      'تُحذف الآيات المحفوظة على جهازك، وتُنزَّل من جديد حين تسمعها.';
 
   @override
   String get sectionPrivacy => 'الخصوصية';
@@ -2397,7 +2397,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'صفحاته المصوّرة بألوان التجويد، برواية ورش. تُنزَّل كل صفحة حين تقرؤها.';
 
   @override
-  String get mushafDownload => 'المصحف على هاتفك';
+  String get mushafDownload => 'المصحف على جهازك';
 
   @override
   String get mushafDownloadAll => 'تنزيل الكل';
@@ -2433,7 +2433,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingMushaf => 'المصحف';
 
   @override
-  String get readingSideways => 'عند تدوير الهاتف';
+  String get readingSideways => 'عند تدوير الجهاز';
 
   @override
   String get pagesTurn => 'تقليب الصفحات';
@@ -2696,7 +2696,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get salahGpsHelp =>
-      'يُستعمل لحساب المواقيت فقط ولا يخرج من هاتفك، ويتحدّث وحده إن سافرت.';
+      'يُستعمل لحساب المواقيت فقط ولا يخرج من جهازك، ويتحدّث وحده إن سافرت.';
 
   @override
   String salahGpsNear(String city) {
@@ -2714,7 +2714,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get salahLocating => 'جارٍ تحديد موقعك…';
 
   @override
-  String get salahGpsOff => 'الموقع متوقف في هاتفك. شغّله ثم أعد المحاولة.';
+  String get salahGpsOff => 'الموقع متوقف في جهازك. شغّله ثم أعد المحاولة.';
 
   @override
   String get salahGpsDenied =>
@@ -2777,7 +2777,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get salahTimesNote =>
-      'مواقيت اليوم محسوبة على هاتفك دون إنترنت، وتتغيّر كل يوم. قد تختلف بدقائق عن مسجدك.';
+      'مواقيت اليوم محسوبة على جهازك دون إنترنت، وتتغيّر كل يوم. قد تختلف بدقائق عن مسجدك.';
 
   @override
   String get lessonReminderTitle => 'دروس الحفظ';
@@ -2796,7 +2796,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lockScreenHelp =>
-      'لتظهر التذكيرات على شاشة القفل، اسمح بذلك في إعدادات الهاتف';
+      'لتظهر التذكيرات على شاشة القفل، اسمح بذلك في إعدادات الجهاز';
 
   @override
   String get openBatterySettings => 'إعدادات البطارية';
@@ -3054,7 +3054,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reciterDownloadHelp =>
-      'اختر السور التي تريد سماعها دون إنترنت. تبقى على هاتفك حتى تحذفها.';
+      'اختر السور التي تريد سماعها دون إنترنت. تبقى على جهازك حتى تحذفها.';
 
   @override
   String get reciterSelectAll => 'تحديد الكل';
@@ -3083,7 +3083,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reciterDownloadFailed =>
-      'توقف التنزيل: تحقّق من الإنترنت ثم أعد المحاولة. ما نُزِّل يبقى على هاتفك.';
+      'توقف التنزيل: تحقّق من الإنترنت ثم أعد المحاولة. ما نُزِّل يبقى على جهازك.';
 
   @override
   String get reciterDownloadBusy =>
@@ -3094,11 +3094,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الوصول إلى تلاوات هذا القارئ. تأكّد من اتصالك بالإنترنت.';
 
   @override
-  String get reciterDelete => 'حذف تلاوات هذا القارئ من هاتفك';
+  String get reciterDelete => 'حذف تلاوات هذا القارئ من جهازك';
 
   @override
   String get reciterDeleteBody =>
-      'تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.';
+      'تُحذف كل آيات هذا القارئ من جهازك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.';
 
   @override
   String get planScopePages => 'صفحات';

@@ -1085,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @webAndroidBody.
   ///
   /// In ar, this message translates to:
-  /// **'على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على هاتفك نفسه، وبأداء أفضل.'**
+  /// **'على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على جهازك نفسه، وبأداء أفضل.'**
   String get webAndroidBody;
 
   /// No description provided for @webAndroidButton.
@@ -1601,7 +1601,7 @@ abstract class AppLocalizations {
   /// No description provided for @wirdRemindDenied.
   ///
   /// In ar, this message translates to:
-  /// **'الإشعارات غير مفعّلة. فعّلها من إعدادات هاتفك لاستقبال التذكيرات.'**
+  /// **'الإشعارات غير مفعّلة. فعّلها من إعدادات جهازك لاستقبال التذكيرات.'**
   String get wirdRemindDenied;
 
   /// No description provided for @wirdBattery.
@@ -3473,7 +3473,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingAudio.
   ///
   /// In ar, this message translates to:
-  /// **'تلاوات القرّاء على هاتفك'**
+  /// **'تلاوات القرّاء على جهازك'**
   String get settingAudio;
 
   /// No description provided for @settingAudioSize.
@@ -3503,7 +3503,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingAudioClearBody.
   ///
   /// In ar, this message translates to:
-  /// **'تُحذف الآيات المحفوظة على هاتفك، وتُنزَّل من جديد حين تسمعها.'**
+  /// **'تُحذف الآيات المحفوظة على جهازك، وتُنزَّل من جديد حين تسمعها.'**
   String get settingAudioClearBody;
 
   /// No description provided for @sectionPrivacy.
@@ -3905,7 +3905,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafDownload.
   ///
   /// In ar, this message translates to:
-  /// **'المصحف على هاتفك'**
+  /// **'المصحف على جهازك'**
   String get mushafDownload;
 
   /// No description provided for @mushafDownloadAll.
@@ -3965,7 +3965,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingSideways.
   ///
   /// In ar, this message translates to:
-  /// **'عند تدوير الهاتف'**
+  /// **'عند تدوير الجهاز'**
   String get readingSideways;
 
   /// No description provided for @pagesTurn.
@@ -4415,7 +4415,7 @@ abstract class AppLocalizations {
   /// No description provided for @salahGpsHelp.
   ///
   /// In ar, this message translates to:
-  /// **'يُستعمل لحساب المواقيت فقط ولا يخرج من هاتفك، ويتحدّث وحده إن سافرت.'**
+  /// **'يُستعمل لحساب المواقيت فقط ولا يخرج من جهازك، ويتحدّث وحده إن سافرت.'**
   String get salahGpsHelp;
 
   /// No description provided for @salahGpsNear.
@@ -4445,7 +4445,7 @@ abstract class AppLocalizations {
   /// No description provided for @salahGpsOff.
   ///
   /// In ar, this message translates to:
-  /// **'الموقع متوقف في هاتفك. شغّله ثم أعد المحاولة.'**
+  /// **'الموقع متوقف في جهازك. شغّله ثم أعد المحاولة.'**
   String get salahGpsOff;
 
   /// No description provided for @salahGpsDenied.
@@ -4511,7 +4511,7 @@ abstract class AppLocalizations {
   /// No description provided for @salahTimesNote.
   ///
   /// In ar, this message translates to:
-  /// **'مواقيت اليوم محسوبة على هاتفك دون إنترنت، وتتغيّر كل يوم. قد تختلف بدقائق عن مسجدك.'**
+  /// **'مواقيت اليوم محسوبة على جهازك دون إنترنت، وتتغيّر كل يوم. قد تختلف بدقائق عن مسجدك.'**
   String get salahTimesNote;
 
   /// No description provided for @lessonReminderTitle.
@@ -4547,7 +4547,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockScreenHelp.
   ///
   /// In ar, this message translates to:
-  /// **'لتظهر التذكيرات على شاشة القفل، اسمح بذلك في إعدادات الهاتف'**
+  /// **'لتظهر التذكيرات على شاشة القفل، اسمح بذلك في إعدادات الجهاز'**
   String get lockScreenHelp;
 
   /// No description provided for @openBatterySettings.
@@ -4979,7 +4979,7 @@ abstract class AppLocalizations {
   /// No description provided for @reciterDownloadHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اختر السور التي تريد سماعها دون إنترنت. تبقى على هاتفك حتى تحذفها.'**
+  /// **'اختر السور التي تريد سماعها دون إنترنت. تبقى على جهازك حتى تحذفها.'**
   String get reciterDownloadHelp;
 
   /// No description provided for @reciterSelectAll.
@@ -5027,7 +5027,7 @@ abstract class AppLocalizations {
   /// No description provided for @reciterDownloadFailed.
   ///
   /// In ar, this message translates to:
-  /// **'توقف التنزيل: تحقّق من الإنترنت ثم أعد المحاولة. ما نُزِّل يبقى على هاتفك.'**
+  /// **'توقف التنزيل: تحقّق من الإنترنت ثم أعد المحاولة. ما نُزِّل يبقى على جهازك.'**
   String get reciterDownloadFailed;
 
   /// No description provided for @reciterDownloadBusy.
@@ -5045,13 +5045,13 @@ abstract class AppLocalizations {
   /// No description provided for @reciterDelete.
   ///
   /// In ar, this message translates to:
-  /// **'حذف تلاوات هذا القارئ من هاتفك'**
+  /// **'حذف تلاوات هذا القارئ من جهازك'**
   String get reciterDelete;
 
   /// No description provided for @reciterDeleteBody.
   ///
   /// In ar, this message translates to:
-  /// **'تُحذف كل آيات هذا القارئ من هاتفك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.'**
+  /// **'تُحذف كل آيات هذا القارئ من جهازك، المنزّلة والمسموعة، وتُنزَّل من جديد عند سماعها.'**
   String get reciterDeleteBody;
 
   /// No description provided for @planScopePages.
