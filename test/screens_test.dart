@@ -1702,6 +1702,11 @@ void main() {
       await slide();
       expect(find.text(tOf(lang).chHidden), findsOneWidget);
       await take('18b_challenges_$tag');
+      await tester.tap(find.byTooltip(tOf(lang).howChTitle));
+      await slide();
+      await take('18b1_challenges_how_$tag');
+      Navigator.of(tester.element(find.text(tOf(lang).howPlansOk))).pop();
+      await slide();
       await tester.dragFrom(const Offset(180, 600), const Offset(0, -1600)); // the ayahs to review, the badges
       await slide();
       await take('18c_challenges_end_$tag');

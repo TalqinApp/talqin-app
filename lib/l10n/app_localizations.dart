@@ -5042,6 +5042,60 @@ abstract class AppLocalizations {
   /// **'سجّل الدخول لتثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها.'**
   String get chSignIn;
 
+  /// No description provided for @howChTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تعمل تحدّيات الحفظ؟'**
+  String get howChTitle;
+
+  /// No description provided for @howChRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السور أو الأجزاء أو الأحزاب التي تحفظها، أو اكتب صفحات أو آيات. تأتي الأسئلة منها، ويمكنك تغييرها متى شئت.'**
+  String get howChRange;
+
+  /// No description provided for @howChPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على التحدّي الذي تريده، وحدّد المقطع، والمستوى أو عدد الأسئلة إن وُجد، ثم اضغط «ابدأ».'**
+  String get howChPick;
+
+  /// No description provided for @howChAnswerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجب'**
+  String get howChAnswerTitle;
+
+  /// No description provided for @howChAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ الإجابة من حفظك وتلقين يستمع إليك. أما «أكمل الآية» و«أين هذه الآية؟» فتختار إجابتهما باللمس، بلا صوت.'**
+  String get howChAnswer;
+
+  /// No description provided for @howChHelpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن نسيت'**
+  String get howChHelpTitle;
+
+  /// No description provided for @howChHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطولًا على كلمة مخفية لتراها، أو اضغط «تلميح» أو «أظهر الإجابة» في الأسئلة التي تجيبها بالتلاوة.'**
+  String get howChHelp;
+
+  /// No description provided for @howChWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات التي أخطأت فيها أو احتجت إلى مساعدة تجدها في أعلى صفحة التحدّيات. راجعها، وتختفي حين تتلوها دون مساعدة.'**
+  String get howChWeak;
+
+  /// No description provided for @howChPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل تحدٍّ تتمّه يكسبك نقاطًا، وتنال أوسمة كلما تقدّمت.'**
+  String get howChPoints;
+
   /// No description provided for @chHidden.
   ///
   /// In ar, this message translates to:

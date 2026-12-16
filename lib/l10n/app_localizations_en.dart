@@ -3070,6 +3070,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to strengthen your memorization with teacher-style challenges: hidden words, the start of pages, continue the ayah, the look-alike ayahs and more.';
 
   @override
+  String get howChTitle => 'How do the challenges work?';
+
+  @override
+  String get howChRange =>
+      'Tick the surahs, juz or hizb you memorize, or type pages or ayahs. The questions come from them, and you can change them any time.';
+
+  @override
+  String get howChPick =>
+      'Tap the challenge you want, set the passage, and the level or number of questions if it has them, then tap “Start”.';
+
+  @override
+  String get howChAnswerTitle => 'Answer';
+
+  @override
+  String get howChAnswer =>
+      'Recite the answer from memory while Talqin listens. “Finish the ayah” and “Where is this ayah?” are answered with a tap, no voice needed.';
+
+  @override
+  String get howChHelpTitle => 'If you forget';
+
+  @override
+  String get howChHelp =>
+      'Press and hold a hidden word to see it, or tap “Hint” or “Show me” in the questions you answer by reciting.';
+
+  @override
+  String get howChWeak =>
+      'Ayahs you got wrong or needed help with are at the top of the challenges page. Practise them; they leave once you recite them unaided.';
+
+  @override
+  String get howChPoints =>
+      'Each challenge you finish gives you points, and you earn badges as you go on.';
+
+  @override
   String get chHidden => 'Test your memory';
 
   @override

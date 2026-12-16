@@ -13,6 +13,7 @@ import 'achievements_screen.dart' show BadgesLink;
 import 'stats_screen.dart' show SignInFirst;
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/how_sheet.dart';
 
 class ChallengesScreen extends StatelessWidget {
   const ChallengesScreen({super.key});
@@ -24,7 +25,13 @@ class ChallengesScreen extends StatelessWidget {
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.chTitle), actions: const [HomeButton()]),
+        appBar: AppBar(title: Text(t.chTitle), actions: [
+          IconButton(
+              tooltip: t.howChTitle,
+              onPressed: () => showHowChallengesWork(context),
+              icon: const Icon(Icons.help_outline_rounded)),
+          const HomeButton(),
+        ]),
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.challenges, s.library]),
           builder: (context, _) {
@@ -39,6 +46,19 @@ class ChallengesScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How the challenges work, step by step: what they memorize, a challenge, the answer, a help, the ayahs to review.
+Future<void> showHowChallengesWork(BuildContext context) {
+  final t = AppLocalizations.of(context);
+  return showHowSheet(context, t.howChTitle, [
+    (Icons.menu_book_rounded, t.chStepRange, t.howChRange),
+    (Icons.checklist_rounded, t.chStepGames, t.howChPick),
+    (Icons.mic_rounded, t.howChAnswerTitle, t.howChAnswer),
+    (Icons.lightbulb_outline_rounded, t.howChHelpTitle, t.howChHelp),
+    (Icons.healing_rounded, t.chWeakTitle, t.howChWeak),
+    (Icons.emoji_events_rounded, t.howPointsTitle, t.howChPoints),
+  ]);
 }
 
 class _Hub extends StatelessWidget {

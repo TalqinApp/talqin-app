@@ -13,7 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/sheet.dart';
+import '../widgets/how_sheet.dart';
 import '../widgets/stats_charts.dart';
 import '../plan_ui.dart';
 import 'achievements_screen.dart' show BadgesLink;
@@ -399,44 +399,12 @@ class PlanCard extends StatelessWidget {
 /// How the plans work, step by step: listen, repeat, recite from memory, review; points and badges.
 Future<void> showHowPlansWork(BuildContext context) {
   final t = AppLocalizations.of(context);
-  return showSheet<void>(
-    context,
-    builder: (context) {
-      final c = context.colors;
-      Widget step(IconData icon, String title, String text) => Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              TileIcon(icon),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-                  const SizedBox(height: 2),
-                  Text(text, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
-                ]),
-              ),
-            ]),
-          );
-      return MoreBelow(
-        inSheet: true,
-        builder: (scroll) => SingleChildScrollView(
-          controller: scroll,
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(t.howPlansTitle,
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
-            const SizedBox(height: 18),
-            step(Icons.route_rounded, t.planWay, t.howWay),
-            step(Icons.headphones_rounded, t.stepListen, t.howListen),
-            step(Icons.record_voice_over_rounded, t.stepRepeat, t.howRepeat),
-            step(Icons.visibility_off_rounded, t.stepRecite, t.howRecite),
-            step(Icons.replay_rounded, t.howReviewTitle, t.howReview),
-            step(Icons.emoji_events_rounded, t.howPointsTitle, t.howPoints),
-            const SizedBox(height: 4),
-            FilledButton(onPressed: () => Navigator.pop(context), child: Text(t.howPlansOk)),
-          ]),
-        ),
-      );
-    },
-  );
+  return showHowSheet(context, t.howPlansTitle, [
+    (Icons.route_rounded, t.planWay, t.howWay),
+    (Icons.headphones_rounded, t.stepListen, t.howListen),
+    (Icons.record_voice_over_rounded, t.stepRepeat, t.howRepeat),
+    (Icons.visibility_off_rounded, t.stepRecite, t.howRecite),
+    (Icons.replay_rounded, t.howReviewTitle, t.howReview),
+    (Icons.emoji_events_rounded, t.howPointsTitle, t.howPoints),
+  ]);
 }

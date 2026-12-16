@@ -131,6 +131,22 @@ void main() {
   });
 
   group('what I memorize', () {
+    testWidgets('the ؟: how the challenges work, each step; closed', (tester) async {
+      await start(tester);
+      await go(tester, '/challenges');
+      await tester.tap(find.byTooltip(t.howChTitle));
+      await settle(tester);
+      for (final text in [t.howChRange, t.howChPick, t.howChAnswer, t.howChHelp, t.howChWeak, t.howChPoints]) {
+        expect(find.text(text), findsOneWidget);
+      }
+      await tester.ensureVisible(find.text(t.howPlansOk));
+      await settle(tester);
+      await tester.tap(find.text(t.howPlansOk));
+      await settle(tester);
+      expect(find.text(t.howChRange), findsNothing);
+      await end(tester);
+    }, skip: data == null);
+
     testWidgets('nothing yet: a game asks for it first; surahs searched and ticked, juz ticked, pages typed; one '
         'button saves it all, kept', (tester) async {
       await start(tester);

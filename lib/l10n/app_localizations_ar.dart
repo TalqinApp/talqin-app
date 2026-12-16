@@ -3107,6 +3107,39 @@ class AppLocalizationsAr extends AppLocalizations {
       'سجّل الدخول لتثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها.';
 
   @override
+  String get howChTitle => 'كيف تعمل تحدّيات الحفظ؟';
+
+  @override
+  String get howChRange =>
+      'اختر السور أو الأجزاء أو الأحزاب التي تحفظها، أو اكتب صفحات أو آيات. تأتي الأسئلة منها، ويمكنك تغييرها متى شئت.';
+
+  @override
+  String get howChPick =>
+      'اضغط على التحدّي الذي تريده، وحدّد المقطع، والمستوى أو عدد الأسئلة إن وُجد، ثم اضغط «ابدأ».';
+
+  @override
+  String get howChAnswerTitle => 'أجب';
+
+  @override
+  String get howChAnswer =>
+      'اتلُ الإجابة من حفظك وتلقين يستمع إليك. أما «أكمل الآية» و«أين هذه الآية؟» فتختار إجابتهما باللمس، بلا صوت.';
+
+  @override
+  String get howChHelpTitle => 'إن نسيت';
+
+  @override
+  String get howChHelp =>
+      'اضغط مطولًا على كلمة مخفية لتراها، أو اضغط «تلميح» أو «أظهر الإجابة» في الأسئلة التي تجيبها بالتلاوة.';
+
+  @override
+  String get howChWeak =>
+      'الآيات التي أخطأت فيها أو احتجت إلى مساعدة تجدها في أعلى صفحة التحدّيات. راجعها، وتختفي حين تتلوها دون مساعدة.';
+
+  @override
+  String get howChPoints =>
+      'كل تحدٍّ تتمّه يكسبك نقاطًا، وتنال أوسمة كلما تقدّمت.';
+
+  @override
   String get chHidden => 'اختبر حفظك';
 
   @override
