@@ -33,7 +33,7 @@ class DeskKeys extends StatelessWidget {
             return KeyEventResult.handled;
           }
           if (e.logicalKey == LogicalKeyboardKey.escape) {
-            if (windowFull.value) {
+            if (onDesk && windowFull.value) {
               setWindowFull(false);
               return KeyEventResult.handled;
             }
@@ -56,14 +56,15 @@ class DeskKeys extends StatelessWidget {
 
 /// A page of the Quran's keys and wheel: [onTurn] 1 the next page, -1 the one before; [onScroll] down (or up) a little,
 /// or ([far]) nearly a screen (null: not scrolled, the wheel and those keys turn the pages; with [scrolls], the page
-/// scrolls by itself: left to it).
+/// scrolls by itself: left to it). [onWheel]: told of the wheel, when the page scrolls by itself.
 class PageKeys extends StatefulWidget {
   final ValueChanged<int>? onTurn;
   final void Function(int way, {required bool far})? onScroll;
+  final ValueChanged<double>? onWheel;
   final bool scrolls;
   final VoidCallback? onStart, onHide;
   final Widget child;
-  const PageKeys({super.key, this.onTurn, this.onScroll, this.scrolls = false, this.onStart, this.onHide, required this.child});
+  const PageKeys({super.key, this.onTurn, this.onScroll, this.onWheel, this.scrolls = false, this.onStart, this.onHide, required this.child});
 
   @override
   State<PageKeys> createState() => _PageKeysState();
@@ -105,6 +106,7 @@ class _PageKeysState extends State<PageKeys> {
   }
 
   void _wheel(PointerSignalEvent e) {
+    if (e is PointerScrollEvent) widget.onWheel?.call(e.scrollDelta.dy);
     if (e is! PointerScrollEvent || widget.onScroll != null || widget.scrolls) return;
     final d = e.scrollDelta.dy;
     final now = DateTime.now();

@@ -29,6 +29,8 @@ import '../../recite/haptics.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../../app.dart' show quranAddress;
+import '../../platform/desk.dart';
+import '../../platform/desk_window.dart';
 import '../../platform/fullscreen.dart';
 import '../ai_note.dart';
 import '../ayah_sheet.dart';
@@ -124,7 +126,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   // The phone on its side: each page as wide as the screen (the page images: two side by side, if chosen)
   bool _landscape = false;
   bool _big = false; // a big window (ui/frame.dart): the pages swiped are whole, one or an open Mushaf's two
-  (bool, bool, bool, bool)? _layout; // on its side, two pages, swiped, a big window: as the pages were last laid out
+  bool _wide = false; // ...full screen: the pages as wide as there is room, scrolled down
+  final Map<int, ScrollController> _downs = {}; // the pages swiped that scroll down by themselves (by their place)
+  int? _atEnd; // the place turned back to from its next one's top: it opens at its end
+  DateTime _downAt = DateTime(0), _turnedAt = DateTime(0); // the page last scrolled by the wheel or the keys; turned
+  (bool, bool, bool, bool, bool)? _layout; // on its side, two pages, swiped, a big window, full screen: as the pages were last laid out
   final _closed = <String>{}; // notes the reader closed in this recitation
   Object? _playError; // the last one told
 
@@ -132,6 +138,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    windowFull.addListener(_onWindowFull);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       s.settings.addListener(_onSettings);
       s.library.addListener(_setUp);
@@ -168,6 +175,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    windowFull.removeListener(_onWindowFull);
     s.settings.removeListener(_onSettings);
     s.library.removeListener(_setUp);
     s.mushafs.removeListener(_onMushaf);
@@ -179,7 +187,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       s.player.word.removeListener(_onPlayed);
       if (s.player.active) s.player.stop(); // the reciter stops with the page
     }
-    if (_full) leaveFullscreen();
+    if (_full || _wide) leaveFullscreen();
     _played.dispose();
     _hintTimer?.cancel();
     _scroll.dispose();
@@ -215,13 +223,14 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     super.didChangeDependencies();
     _landscape = isLandscape(context);
     _big = Frame.isBig(context);
+    _wide = Frame.isFull(context);
     _checkLayout();
   }
 
   /// The screen turned, or the pages changed (swiped or scrolled, one or two on its side): built again around the page
   /// in view.
   void _checkLayout() {
-    final now = (_landscape, _two, _swipe, _big);
+    final now = (_landscape, _two, _swipe, _big, _wide);
     if (now == _layout) return;
     final was = _layout;
     _layout = now;
@@ -301,8 +310,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   bool get _images => s.mushafs.current.images && s.mushafs.boxes != null;
 
   /// The page images swiped, upright: each fills the space, stretched to it as a printed page on a phone; in a big
-  /// window, whole too ([_spread]).
-  bool get _fills => _swipe && _images && (!_landscape || _big);
+  /// window, whole too ([_spread]), until it is full screen.
+  bool get _fills => _swipe && _images && !_wide && (!_landscape || _big);
+
+  /// The pages swiped, each scrolled down by itself when longer than the screen: the text, and the page images as wide
+  /// as there is room.
+  bool get _tall => _swipe && !_fills;
 
   /// The phone on its side, the page images two side by side (as chosen): each place in the list (or each swipe) a
   /// pair, the odd page on the right.
@@ -328,12 +341,13 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   /// The next page ([way] 1) or the one before (-1), by the keyboard, the mouse's wheel or a side arrow: as turned by
   /// hand.
-  Future<void> _turnBy(int way) async {
+  Future<void> _turnBy(int way, {bool atEnd = false}) async {
     final at = _shownPage;
     if (at == null) return;
     final slot = _slotOf(at) + way;
     if (slot < 1 || slot > _slots) return;
-    _manualAt = DateTime.now();
+    _manualAt = _turnedAt = DateTime.now();
+    _atEnd = atEnd ? slot : null;
     if (_swipe && _turn.hasClients) {
       // from where a turn already going on is heading
       await _turn.animateToPage(((_turn.page ?? slot - 1.0 - way).round() + way).clamp(0, _slots - 1),
@@ -342,15 +356,45 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       setState(() => _reanchor(_firstOf(slot)));
       await WidgetsBinding.instance.endOfFrame;
     }
+    _atEnd = null;
     if (mounted) _movedByHand();
   }
 
-  /// The list scrolled by the keyboard: a little, or ([far]) nearly a screen.
+  /// The page swiped to, as it scrolls down by itself.
+  ScrollPosition? get _down {
+    final at = _shownPage, c = at == null ? null : _downs[_slotOf(at)];
+    return c != null && c.hasClients ? c.position : null;
+  }
+
+  /// A page that scrolls down by itself, at its end ([way] 1) or its top (-1): the wheel or the keys going on turn it.
+  /// Not at once as they get there ([far]: at once).
+  bool _pastEdge(int way, {bool far = false}) {
+    final p = _down;
+    if (p == null) return false;
+    final now = DateTime.now();
+    _manualAt = now; // the marker left where the reader put it a moment
+    if (way > 0 ? p.pixels < p.maxScrollExtent - 1 : p.pixels > p.minScrollExtent + 1) {
+      _downAt = now;
+      return false;
+    }
+    if (now.difference(_turnedAt) > const Duration(milliseconds: 420) &&
+        (far || now.difference(_downAt) > const Duration(milliseconds: 500))) {
+      _turnBy(way, atEnd: way < 0);
+    }
+    return true;
+  }
+
+  void _onWheel(double by) {
+    if (_tall && by.abs() >= 4) _pastEdge(by > 0 ? 1 : -1);
+  }
+
+  /// The list (or the page swiped to) scrolled by the keyboard: a little, or ([far]) nearly a screen.
   Future<void> _scrollBy(int way, {required bool far}) async {
-    if (!_scroll.hasClients) return;
-    final p = _scroll.position;
+    if (_tall && _pastEdge(way, far: far)) return;
+    final p = _tall ? _down : (_scroll.hasClients ? _scroll.position : null);
+    if (p == null) return;
     _manualAt = DateTime.now();
-    await _scroll.animateTo((p.pixels + way * (far ? p.viewportDimension * 0.85 : 110)).clamp(p.minScrollExtent, p.maxScrollExtent),
+    await p.animateTo((p.pixels + way * (far ? p.viewportDimension * 0.85 : 110)).clamp(p.minScrollExtent, p.maxScrollExtent),
         duration: Duration(milliseconds: far ? 240 : 120), curve: Curves.easeOut);
     if (mounted) _movedByHand();
   }
@@ -585,6 +629,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     });
   }
 
+  /// A computer's window made full screen: the page alone (a tap shows the bars); and back.
+  void _onWindowFull() {
+    if (!mounted || !onDesk) return;
+    setState(() => _full = windowFull.value && !r.busy);
+  }
+
   void _leaveFull() {
     leaveFullscreen();
     if (mounted) setState(() => _full = false);
@@ -611,7 +661,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if ((r.status == Status.idle) != (_lastStatus == Status.idle)) {
       // a recitation started (from an ayah's sheet: the microphone in sight) or ended: the bars back
       if (_full) {
-        leaveFullscreen();
+        if (!_wide) leaveFullscreen(); // a big window stays full screen
         _full = false;
       }
       if (r.busy) {
@@ -826,7 +876,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     return TurnsHere(
       child: PageKeys(
         onTurn: _turnBy,
-        onScroll: _swipe ? null : _scrollBy,
+        onScroll: _swipe && !_tall ? null : _scrollBy,
+        onWheel: _onWheel,
         onStart: _toggle,
         onHide: () => s.settings.hideText = !s.settings.hideText,
         child: PopScope(
@@ -917,6 +968,17 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                         child:
                             showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
                       ),
+                      // a computer's: the mouse near a side shows the arrow that turns the page
+                      if (showPages && _tall && _big) ...[
+                        Positioned(
+                            top: 0, bottom: 0, right: 0,
+                            child: _SideArrow(
+                                icon: Icons.chevron_right_rounded, tip: t.pageBefore, onTap: () => _turnBy(-1))),
+                        Positioned(
+                            top: 0, bottom: 0, left: 0,
+                            child: _SideArrow(
+                                icon: Icons.chevron_left_rounded, tip: t.pageAfter, onTap: () => _turnBy(1))),
+                      ],
                       // the page images keep the whole room: the notes go over them
                       if (banners != null && _fills) Positioned(top: 0, left: 0, right: 0, child: banners),
                     ]),
@@ -1083,7 +1145,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           look: look,
           marker: s.player.active ? _played : r.marker,
           waiting: s.player.active, // the reciter's word lit; else, before anything is heard, its ayah boxed only
-          fontSize: s.settings.quranSize,
+          // full screen: larger as the page is wider
+          fontSize: s.settings.quranSize * (_wide ? MediaQuery.sizeOf(context).width / maxAppWidth : 1),
           follows: p == follows,
           mayScroll: _mayScroll,
           surahTitle: (sura) => t.surahName(context.surahName(sura)),
@@ -1140,7 +1203,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                   ? page(i + 1) // the whole space, as the page fills it
                   : GestureDetector(
                       onTap: _toggleBars, // beside the text (under a short page too): the bars hide or show
-                      child: SingleChildScrollView(
+                      child: _TallPage(
+                        place: i + 1,
+                        downs: _downs,
+                        atEnd: _atEnd == i + 1,
                         padding: EdgeInsets.only(bottom: 24 + (_full ? MediaQuery.paddingOf(context).bottom : 0)),
                         child: item(i + 1),
                       ),
@@ -1213,6 +1279,91 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           child: IgnorePointer(child: _swipeHint ? const Center(child: _ScrollDownHint()) : const SizedBox.shrink()),
         ),
       ]),
+    );
+  }
+}
+
+/// A page swiped to that scrolls down by itself: its controller kept in [downs] at its [place] while it is there;
+/// [atEnd]: it opens at its end.
+class _TallPage extends StatefulWidget {
+  final int place;
+  final Map<int, ScrollController> downs;
+  final bool atEnd;
+  final EdgeInsets padding;
+  final Widget child;
+  const _TallPage(
+      {required this.place, required this.downs, required this.atEnd, required this.padding, required this.child});
+
+  @override
+  State<_TallPage> createState() => _TallPageState();
+}
+
+class _TallPageState extends State<_TallPage> {
+  final _down = ScrollController(keepScrollOffset: false);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.downs[widget.place] = _down;
+    if (!widget.atEnd) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _down.hasClients) _down.jumpTo(_down.position.maxScrollExtent);
+    });
+  }
+
+  @override
+  void dispose() {
+    if (widget.downs[widget.place] == _down) widget.downs.remove(widget.place);
+    _down.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SingleChildScrollView(controller: _down, padding: widget.padding, child: widget.child);
+}
+
+/// At a side of the pages as wide as the screen: an arrow that turns them, shown while the mouse is near.
+class _SideArrow extends StatefulWidget {
+  final IconData icon;
+  final String tip;
+  final VoidCallback onTap;
+  const _SideArrow({required this.icon, required this.tip, required this.onTap});
+
+  @override
+  State<_SideArrow> createState() => _SideArrowState();
+}
+
+class _SideArrowState extends State<_SideArrow> {
+  bool _near = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return MouseRegion(
+      opaque: false, // the words under it stay the reader's to tap
+      onEnter: (_) => setState(() => _near = true),
+      onExit: (_) => setState(() => _near = false),
+      child: SizedBox(
+        width: 72,
+        child: Center(
+          child: IgnorePointer(
+            ignoring: !_near,
+            child: AnimatedOpacity(
+              opacity: _near ? 1 : 0,
+              duration: const Duration(milliseconds: 160),
+              child: IconButton(
+                tooltip: widget.tip,
+                onPressed: widget.onTap,
+                color: c.text,
+                iconSize: 30,
+                style: IconButton.styleFrom(backgroundColor: c.card, side: BorderSide(color: c.line)),
+                icon: Icon(widget.icon, textDirection: TextDirection.ltr), // as drawn: towards its side
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

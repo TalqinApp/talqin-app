@@ -141,6 +141,91 @@ void main() {
     s.settings.hideText = false;
     await settle();
 
+    // full screen (F11): the page alone, the two pages as wide as the screen, scrolled down; the wheel going on at the
+    // end turns them, and back to the end of the ones before
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('talqin/window'), (_) async => null);
+    List<(int, Rect)> shown() => [
+          for (final e in find.byType(ImageMushafPage).evaluate())
+            ((e.widget as ImageMushafPage).page, tester.getRect(find.byWidget(e.widget))),
+        ].where((p) => p.$2.center.dx > 0 && p.$2.center.dx < tester.view.physicalSize.width).toList()
+          ..sort((a, b) => b.$2.left.compareTo(a.$2.left));
+    Future<void> wheel(double by) async {
+      await tester.sendEventToBinding(PointerScrollEvent(position: const Offset(768, 400), scrollDelta: Offset(0, by)));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 550)));
+      await settle();
+    }
+
+    final dock = find.byKey(const ValueKey('dock'));
+    expect(dock, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await settle('full_two');
+    expect(dock, findsNothing);
+    var now = shown();
+    expect([for (final p in now) p.$1], at);
+    expect((now[0].$2.right, now[1].$2.left), (1536.0, 0.0)); // from side to side
+    expect(now[0].$2.top, 0);
+    expect(now[0].$2.bottom, greaterThan(1000)); // longer than the screen
+    await wheel(300);
+    expect(shown()[0].$2.top, -300);
+    await wheel(3000); // to the end: not turned yet
+    expect([for (final p in shown()) p.$1], at);
+    expect(shown()[0].$2.bottom, lessThanOrEqualTo(800));
+    await wheel(100);
+    now = shown();
+    expect([for (final p in now) p.$1], [at[0] + 2, at[1] + 2]);
+    expect(now[0].$2.top, 0);
+    await wheel(-100);
+    now = shown();
+    expect([for (final p in now) p.$1], at);
+    expect(now[0].$2.bottom, lessThanOrEqualTo(800)); // at its end
+    // the keys: the arrows up and down scroll, left and right turn
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await settle();
+    expect(shown()[0].$2.bottom, greaterThan(800));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await settle();
+    expect([for (final p in shown()) p.$1], [at[0] + 2, at[1] + 2]);
+    expect(shown()[0].$2.top, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle();
+    // the mouse near a side: its arrow
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(30, 400));
+    await settle('full_arrow');
+    await tester.tapAt(const Offset(36, 400), kind: PointerDeviceKind.mouse);
+    await settle();
+    expect(shown()[0].$1, at[0] + 2);
+    expect(dock, findsNothing); // the tap was the arrow's alone
+    await mouse.moveTo(const Offset(768, 300));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle();
+    // one page: larger than whole, scrolled down; scrolled in one list: the same widths
+    s.settings.landscapeTwo = false;
+    await settle('full_one');
+    expect(shown(), hasLength(1));
+    expect(shown()[0].$2.width, closeTo(fullPageWidth(const Size(1536, 800)), 3));
+    s.settings.swipePages = false;
+    await settle('full_one_list');
+    expect(shown()[0].$2.width, closeTo(fullPageWidth(const Size(1536, 800)), 3));
+    s.settings.landscapeTwo = true;
+    await settle('full_two_list');
+    expect(shown()[0].$2.right, 1536);
+    s.settings.swipePages = true;
+    s.settings.mushaf = MushafKind.font.name;
+    await settle('full_text');
+    s.settings.mushaf = MushafKind.shathili.name;
+    await settle();
+    // a tap shows the bars, the pages still as wide; Esc: the window as it was, the pages whole
+    await tester.tapAt(Offset(768, shown()[0].$2.top + 4));
+    await settle('full_bars');
+    expect(dock, findsOneWidget);
+    expect(shown()[0].$2.right, 1536);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle();
+    expect(pages(), at);
+    await mouse.removePointer();
+
     // the reading mode: one page
     await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
     await settle('big_reading_mode');

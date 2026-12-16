@@ -7,7 +7,7 @@ import 'desk.dart';
 
 const _channel = MethodChannel('talqin/window');
 
-/// The window fills the screen now.
+/// The window fills the screen now: a computer's app, or a browser showing the app alone (fullscreen_web.dart).
 final windowFull = ValueNotifier<bool>(false);
 
 Future<void> setWindowFull(bool full) async {

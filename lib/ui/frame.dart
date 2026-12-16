@@ -1,10 +1,11 @@
 // Each screen's width in a big window (a computer's, a browser's, a tablet's): most at a reading width, in the middle,
 // with the app's background and a faint lattice of stars around it; the Mushaf's pages two side by side as wide as they
-// need, and a lesson with its steps beside the page. A phone, upright or on its side, gives every screen its whole width.
+// need, and a lesson with its steps beside the page; full screen, the pages fill it and scroll down. A phone, upright or on its side, gives every screen its whole width.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../platform/desk_window.dart';
 import '../services.dart';
 import 'theme.dart';
 
@@ -19,6 +20,10 @@ bool isBigWindow(Size window) => window.width >= 1000 && window.height >= 500 &&
 /// The page images, two side by side as an open Mushaf (as the reader chose).
 bool twoPages(Services s) => s.settings.landscapeTwo && s.mushafs.current.images && s.mushafs.boxes != null;
 
+/// One page alone, full screen: larger than it is whole, scrolled down.
+double fullPageWidth(Size window) =>
+    math.max(maxAppWidth, math.min(window.width * 0.62, window.height * 1.2)).clamp(0, window.width).toDouble();
+
 class Frame extends StatelessWidget {
   final Room room;
   final Widget child;
@@ -26,6 +31,9 @@ class Frame extends StatelessWidget {
 
   /// The screen is in a big window (its own width may be less).
   static bool isBig(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Big>()?.big ?? false;
+
+  /// ...and it fills the screen: the pages as wide as there is room, scrolled down.
+  static bool isFull(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Big>()?.full ?? false;
 
   @override
   Widget build(BuildContext context) {
@@ -39,19 +47,20 @@ class Frame extends StatelessWidget {
         Room.column => maxAppWidth,
         // turned as a book's, whole: the window's room; scrolled, or a lesson: no wider than is easy to read
         Room.pages when twoPages(s) && s.settings.swipePages => window.width,
-        _ when twoPages(s) => math.min(window.width, 1600),
-        Room.pages => maxAppWidth,
-        Room.lesson => math.min(window.width, maxAppWidth + 340),
+        _ when twoPages(s) => windowFull.value ? window.width : math.min(window.width, 1600),
+        Room.pages => windowFull.value ? fullPageWidth(window) : maxAppWidth,
+        Room.lesson => math.min(window.width, (windowFull.value ? fullPageWidth(window) : maxAppWidth) + 340),
       };
     }
 
-    // the settings: one page or two, the Mushaf read
+    // the settings: one page or two, the Mushaf read; full screen or not
     return ListenableBuilder(
-      listenable: Listenable.merge([context.talqin.settings, context.talqin.mushafs]),
+      listenable: Listenable.merge([context.talqin.settings, context.talqin.mushafs, windowFull]),
       builder: (context, _) {
         final w = width();
         final screen = _Big(
           big: big,
+          full: big && windowFull.value,
           child: MediaQuery(data: media.copyWith(size: Size(w, window.height)), child: child),
         );
         // always the same widgets around it: the screen stays as it is while the window is made bigger or smaller
@@ -62,11 +71,11 @@ class Frame extends StatelessWidget {
 }
 
 class _Big extends InheritedWidget {
-  final bool big;
-  const _Big({required this.big, required super.child});
+  final bool big, full;
+  const _Big({required this.big, required this.full, required super.child});
 
   @override
-  bool updateShouldNotify(_Big old) => old.big != big;
+  bool updateShouldNotify(_Big old) => old.big != big || old.full != full;
 }
 
 /// A wide screen around the app: the app's own background out to the window's edges, a faint lattice of
