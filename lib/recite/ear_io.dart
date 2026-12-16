@@ -185,7 +185,7 @@ class Ear extends ChangeNotifier {
   static Future<void> _forget(Directory root, String version) async {
     try {
       await for (final old in root.list()) {
-        if (old is Directory && !old.path.endsWith('/$version')) await old.delete(recursive: true);
+        if (old is Directory && old.path.split(RegExp(r'[/\\]')).last != version) await old.delete(recursive: true);
       }
     } on Object catch (e) {
       debugPrint('ear: older models not deleted ($e)');

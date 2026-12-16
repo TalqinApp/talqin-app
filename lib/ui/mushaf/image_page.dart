@@ -21,6 +21,7 @@ import '../../data/settings.dart';
 import '../../data/storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../frame.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
@@ -253,6 +254,13 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     final marks = LayoutBuilder(builder: (context, box) {
       final sx = box.maxWidth / widget.boxes.width, sy = box.maxHeight / widget.boxes.height;
       Offset inImage(Offset local) => Offset(local.dx / sx, local.dy / sy);
+      void hold(Offset at) {
+        final w = _wordAt(at);
+        if (w != null) return widget.onHold?.call(w, false);
+        final end = _ayahEndAt(at);
+        if (end != null) widget.onHold?.call(end, true);
+      }
+
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapUp: (d) {
@@ -263,13 +271,8 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
           if (w != null) return widget.onWord(w);
           widget.onTap?.call();
         },
-        onLongPressStart: (d) {
-          final at = inImage(d.localPosition);
-          final w = _wordAt(at);
-          if (w != null) return widget.onHold?.call(w, false);
-          final end = _ayahEndAt(at);
-          if (end != null) widget.onHold?.call(end, true);
-        },
+        onLongPressStart: (d) => hold(inImage(d.localPosition)),
+        onSecondaryTapUp: (d) => hold(inImage(d.localPosition)), // a mouse's right button
         // the image and the tints in one layer: the tints multiply with the page
         child: CustomPaint(
           foregroundPainter: _Marks(this, sx, sy, widget.marker),
@@ -695,8 +698,18 @@ class LessonImages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final pages = only ?? this.pages;
+    // a big window: a page alone no wider than a screen's reading width
+    if (Frame.isBig(context) && !(two && pages.length > 1)) {
+      return Center(
+          heightFactor: 1,
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: maxAppWidth), child: _build(context, pages)));
+    }
+    return _build(context, pages);
+  }
+
+  Widget _build(BuildContext context, List<int> pages) {
+    final c = context.colors;
     if (two && pages.length > 1) {
       return Directionality(
         textDirection: TextDirection.rtl, // the first page on the right, whatever the app's language
@@ -735,6 +748,11 @@ class LessonImages extends StatelessWidget {
   }
 }
 
+/// Turns the pages shown from outside them (the keyboard): [turn] 1 the next, -1 the one before.
+class PageTurner {
+  void Function(int way)? turn;
+}
+
 /// A lesson's pages one at a time, turned by a swipe (as a book's: the next one to the left), or by themselves to the
 /// page the marker is on (the reciter's word, or the reader's) and to a step's first word when it begins; not for a
 /// few seconds after the reader turned one by hand (they look elsewhere a moment). Two side by side with [two] (on its
@@ -742,7 +760,8 @@ class LessonImages extends StatelessWidget {
 class LessonPages extends StatefulWidget {
   final LessonImages lesson;
   final double bottom;
-  const LessonPages({super.key, required this.lesson, this.bottom = 0});
+  final PageTurner? turner;
+  const LessonPages({super.key, required this.lesson, this.bottom = 0, this.turner});
 
   @override
   State<LessonPages> createState() => _LessonPagesState();
@@ -791,7 +810,22 @@ class _LessonPagesState extends State<LessonPages> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    widget.turner?.turn = _by;
+  }
+
+  void _by(int way) {
+    final at = _turn.hasClients ? _turn.page : null;
+    if (at == null) return;
+    _byHand = DateTime.now();
+    _turn.animateToPage((at.round() + way).clamp(0, _slots.length - 1),
+        duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+  }
+
+  @override
   void dispose() {
+    if (widget.turner?.turn == _by) widget.turner?.turn = null;
     _turn.dispose();
     super.dispose();
   }
@@ -967,6 +1001,13 @@ class _LessonStripState extends State<_LessonStrip> {
           keepInView(context, ro, onScreen(aim), 0, near: step != null && aim == step.$1 && aim != l.first);
         });
       }
+      void hold(Offset at) {
+        final w = wordAt(at);
+        if (w == null) return;
+        if (l.look(w) == WordLook.hidden) return l.onPeek?.call(w);
+        if (l.look(w) != WordLook.blank) l.onHold?.call(w);
+      }
+
       final strip = GestureDetector(
         key: _strip,
         behavior: HitTestBehavior.opaque,
@@ -975,12 +1016,8 @@ class _LessonStripState extends State<_LessonStrip> {
           if (w != null && l.look(w) != WordLook.hidden && l.onWord != null) return l.onWord!(w);
           l.onTapPage?.call(); // beside the words, or a hidden word: as a tap on the page
         },
-        onLongPressStart: (d) {
-          final w = wordAt(d.localPosition);
-          if (w == null) return;
-          if (l.look(w) == WordLook.hidden) return l.onPeek?.call(w);
-          if (l.look(w) != WordLook.blank) l.onHold?.call(w);
-        },
+        onLongPressStart: (d) => hold(d.localPosition),
+        onSecondaryTapUp: (d) => hold(d.localPosition), // a mouse's right button
         child: SizedBox(
           height: crop.height * scale,
           child: Stack(clipBehavior: Clip.hardEdge, children: [

@@ -203,7 +203,7 @@ class AyahAudio {
   }
 
   bool _isKept(Directory root, File f) {
-    final parts = f.path.substring(root.path.length + 1).split('/'); // riwayah/reciter/sssaaa.mp3
+    final parts = f.path.substring(root.path.length + 1).split(RegExp(r'[/\\]')); // riwayah/reciter/sssaaa.mp3
     if (parts.length != 3) return false;
     final sura = int.tryParse(parts[2].substring(0, 3));
     return sura != null && (_kept['${parts[0]}/${parts[1]}']?.contains(sura) ?? false);

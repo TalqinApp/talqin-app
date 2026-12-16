@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The app icon in every size Android and iOS want, from assets/brand (made by: flutter test tool/icons_test.dart).
+# The app icon in every size Android, iOS and Windows want, from assets/brand (made by: flutter test tool/icons_test.dart).
 # Needs ImageMagick (magick).
 set -e
 cd "$(dirname "$0")/.."
@@ -19,4 +19,6 @@ for f in $ios/Icon-App-*.png; do
   px=$(awk "BEGIN{print int($base*$scale + 0.5)}")
   magick assets/brand/icon_1024.png -resize ${px}x${px} -alpha off "$f"
 done
+magick assets/brand/icon_round_1024.png -define icon:auto-resize=256,128,64,48,40,32,24,20,16 windows/runner/resources/app_icon.ico
+magick assets/brand/icon_round_1024.png -resize 128x128 windows/runner/resources/talqin.png  # on its notifications
 echo "icons written"

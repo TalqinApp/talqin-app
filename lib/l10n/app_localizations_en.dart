@@ -2427,6 +2427,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidewaysTwoHelp => 'Like an open Mushaf';
 
   @override
+  String get readingWide => 'In a wide window';
+
+  @override
+  String get wideOne => 'One page';
+
+  @override
+  String get wideOneHelp => 'In the middle of the window';
+
+  @override
+  String get leaveFullScreen => 'Leave full screen';
+
+  @override
+  String get keyTurn => 'Turn the pages';
+
+  @override
+  String get keyRecite => 'Start and stop reciting';
+
+  @override
+  String get keyHide => 'Hide or show the text';
+
+  @override
+  String get keyWord => 'Options of an ayah';
+
+  @override
+  String get keyBack => 'Back';
+
+  @override
+  String get pageBefore => 'Previous page';
+
+  @override
+  String get pageAfter => 'Next page';
+
+  @override
   String get turnSideways => 'Turn the screen sideways';
 
   @override
@@ -2481,6 +2514,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageOrTextB => 'at the top.';
+
+  @override
+  String get browserSignInTitle => 'Continue in your browser';
+
+  @override
+  String get browserSignInBody =>
+      'We opened Google\'s page in your browser. Choose your account there, then come back to Talqin.';
 
   @override
   String get signInOtherWay =>

@@ -210,11 +210,13 @@ class _LessonTextState extends State<LessonText> {
         WordLook.hidden when !here => Stack(children: [shown, Positioned(left: 0, right: 0, bottom: 9, child: line)]),
         _ => shown,
       };
+      final hold = l == WordLook.hidden
+          ? (widget.onPeek == null ? null : () => widget.onPeek!(w))
+          : (l == WordLook.blank || widget.onHold == null ? null : () => widget.onHold!(w));
       children.add(GestureDetector(
         onTap: l == WordLook.hidden || l == WordLook.blank || widget.onWord == null ? null : () => widget.onWord!(w),
-        onLongPress: l == WordLook.hidden
-            ? (widget.onPeek == null ? null : () => widget.onPeek!(w))
-            : (l == WordLook.blank || widget.onHold == null ? null : () => widget.onHold!(w)),
+        onLongPress: hold,
+        onSecondaryTap: hold, // a mouse's right button
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Container(

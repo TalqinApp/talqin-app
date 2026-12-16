@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../platform/desk.dart';
 import 'reciters.dart';
 import 'salah.dart';
 
@@ -51,8 +52,9 @@ class Settings extends ChangeNotifier {
   bool get swipePages => _p.getBool('swipePages') ?? true;
   set swipePages(bool v) => _set('swipePages', v);
 
-  /// The phone on its side, the page images: two side by side (an open Mushaf), else one as wide as the screen.
-  bool get landscapeTwo => _p.getBool('landscapeTwo') ?? false;
+  /// The phone on its side, or a big window: the page images two side by side (an open Mushaf; a computer's way unless
+  /// the reader chose), else one.
+  bool get landscapeTwo => _p.getBool('landscapeTwo') ?? onDesk;
   set landscapeTwo(bool v) => _set('landscapeTwo', v);
 
   /// The page images: the tajweed colours (else every word in black), the frame and the colours' key (else the text

@@ -9,6 +9,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'platform/desk.dart';
 import 'data/account.dart';
 import 'data/activity.dart';
 import 'data/api.dart';
@@ -226,7 +227,7 @@ class Services {
     ).wait;
     final library = Library(Api(defaultApi), settings.riwayah);
     return Services(settings, library, ear, Recitation(settings, library, ear),
-        account: account, reminders: kIsWeb ? null : Reminders()); // a browser cannot remind at a set time
+        account: account, reminders: canRemind ? Reminders() : null);
   }
 
   /// Loads the texts, then gets the ear ready (again whenever the riwayah's model or the settings change).

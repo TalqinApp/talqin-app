@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../platform/desk.dart';
 import '../../data/mushafs.dart';
 import '../../data/reciters.dart';
 import '../../l10n/app_localizations.dart';
@@ -44,7 +45,7 @@ class SettingsScreen extends StatelessWidget {
               _Reciting(), // ignore: prefer_const_constructors
               _QuranLook(), // ignore: prefer_const_constructors
               _AppLook(), // ignore: prefer_const_constructors
-              if (!kIsWeb) _Notifications(), // ignore: prefer_const_constructors
+              if (canRemind) _Notifications(), // ignore: prefer_const_constructors
               const _Talqin(),
               const _FollowUs(),
               _Privacy(), // ignore: prefer_const_constructors
@@ -156,7 +157,7 @@ class _Reciting extends StatelessWidget {
     final s = context.talqin.settings;
     final lang = Localizations.localeOf(context).languageCode;
     return Group(t.sectionReciting, [
-      if (!kIsWeb) // no vibration in a browser
+      if (!kIsWeb && !onDesk) // no vibration in a browser or on a computer
         SwitchRow(
           icon: Icons.vibration_rounded,
           title: t.haptics,
@@ -295,13 +296,14 @@ class _Notifications extends StatelessWidget {
         onTap: a.signedIn ? () => context.push('/plans?remind=1') : null,
       ),
       // shown there unless the phone hides them: its own settings for Talqin's notifications
-      SettingRow(
-        icon: Icons.screen_lock_portrait_outlined,
-        title: t.lockScreenTitle,
-        subtitle: t.lockScreenHelp,
-        onTap: () => AppSettings.openAppSettings(type: AppSettingsType.notification),
-        trailing: Icon(Icons.open_in_new_rounded, size: 19, color: context.colors.faint),
-      ),
+      if (!onDesk)
+        SettingRow(
+          icon: Icons.screen_lock_portrait_outlined,
+          title: t.lockScreenTitle,
+          subtitle: t.lockScreenHelp,
+          onTap: () => AppSettings.openAppSettings(type: AppSettingsType.notification),
+          trailing: Icon(Icons.open_in_new_rounded, size: 19, color: context.colors.faint),
+        ),
     ]);
   }
 }

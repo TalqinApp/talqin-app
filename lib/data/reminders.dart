@@ -3,12 +3,16 @@
 // Quran page where the reader stopped, or their plans). The times are kept as instants (UTC), each worked out from the
 // reader's own clock (wird.dart, lesson_reminders.dart), so no time zone database is needed. Every notification of the
 // app is shown whole on the lock screen (nothing in it is private) and pops up at the top ([details]); the phone's own
-// settings still decide whether it shows there at all.
+// settings still decide whether it shows there at all. On Windows the same; on Linux nothing can wait for its time while
+// the app is closed: no reminders there (services.dart).
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
+
+import '../platform/desk.dart';
+import '../platform/desk_window.dart';
 
 class Reminders {
   final FlutterLocalNotificationsPlugin? _plugin; // null: the tests (no phone)
@@ -34,6 +38,7 @@ class Reminders {
             priority: Priority.high,
             visibility: NotificationVisibility.public),
         iOS: const DarwinNotificationDetails(),
+        windows: const WindowsNotificationDetails(),
       );
 
   /// A kind's channel. The first ones ('wird', 'lessons') were made quieter (no pop-up); a phone keeps a channel as it
@@ -54,9 +59,18 @@ class Reminders {
           // asked only when the reader turns reminders on
           iOS: DarwinInitializationSettings(
               requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
+          // how Windows knows the app (the installer's shortcut has the same id)
+          windows: WindowsInitializationSettings(
+              appName: 'Talqin', appUserModelId: 'TalqinApp.Talqin', guid: '7c1f5a3e-52d4-4c0e-9d0b-3a6e8f21b7c4'),
         ),
-        onDidReceiveNotificationResponse: (r) => onOpen?.call(r.payload),
+        onDidReceiveNotificationResponse: (r) {
+          deskToFront();
+          if (onOpen != null) return onOpen!(r.payload);
+          openedByReminder = true; // Windows started the app for it: not ready yet, read when it is
+          openedBy = r.payload;
+        },
       );
+      await deskNoticesKnown();
       final launch = await p.getNotificationAppLaunchDetails();
       openedByReminder = launch?.didNotificationLaunchApp ?? false;
       openedBy = launch?.notificationResponse?.payload;
@@ -76,6 +90,7 @@ class Reminders {
       if (android != null) return await android.requestNotificationsPermission() ?? false;
       final ios = p.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
       if (ios != null) return await ios.requestPermissions(alert: true, sound: true) ?? false;
+      if (onDesk) return true; // Windows asks nothing
     } on Object catch (e) {
       debugPrint('reminders: $e');
     }
@@ -105,7 +120,8 @@ class Reminders {
     if (p == null || !_ready) return;
     try {
       final n = times.length < _most ? times.length : _most;
-      await _cancel(p, kind, keep: n); // the first n: planned again just below (the same number replaces it)
+      // the first n: planned again just below (the same number replaces it; on Windows it would be a second one)
+      await _cancel(p, kind, keep: onDesk ? 0 : n);
       final details = Reminders.details(_channel(kind), channel, category: AndroidNotificationCategory.reminder);
       for (var i = 0; i < n; i++) {
         await p.zonedSchedule(

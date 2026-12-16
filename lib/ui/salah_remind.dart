@@ -5,6 +5,7 @@
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 
+import '../platform/desk.dart';
 import '../data/here.dart';
 import '../data/salah.dart';
 import '../data/settings.dart';
@@ -278,7 +279,7 @@ class _PlaceSheetState extends State<_PlaceSheet> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Note(
               kind: NoteKind.warn,
-              action: switch (e) {
+              action: onDesk ? null : switch (e) {
                 HereError.off => TextButton(
                     onPressed: () => AppSettings.openAppSettings(type: AppSettingsType.location),
                     child: Text(t.openLocationSettings)),

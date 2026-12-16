@@ -1,6 +1,5 @@
 // The app: its screens (each one alone, for a phone), its languages (Arabic first, English, more to come), its
 // light and dark looks, and the basmala loader over everything until the Mushaf text is ready.
-import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
@@ -14,6 +13,8 @@ import 'data/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services.dart';
 import 'ui/update_sheet.dart';
+import 'ui/desk_keys.dart';
+import 'ui/frame.dart';
 import 'ui/get_the_app.dart';
 import 'ui/rotation.dart' show AppTurned, turnedInBrowser;
 import 'ui/screens/about_screen.dart';
@@ -50,9 +51,10 @@ import 'ui/widgets/screen_on.dart';
 Mode _mode(String? s) => Mode.values.asNameMap()[s] ?? Mode.follow;
 
 /// A screen coming in: it slides a little and fades in (and the one below fades back).
-CustomTransitionPage<void> _page(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+CustomTransitionPage<void> _page(GoRouterState state, Widget child, {Room room = Room.column}) =>
+    CustomTransitionPage<void>(
       key: state.pageKey,
-      child: child,
+      child: Frame(room: room, child: child),
       transitionDuration: const Duration(milliseconds: 340),
       reverseTransitionDuration: const Duration(milliseconds: 260),
       transitionsBuilder: (context, a, b, child) {
@@ -78,8 +80,6 @@ class _DragAll extends MaterialScrollBehavior {
   @override
   Set<PointerDeviceKind> get dragDevices => PointerDeviceKind.values.toSet();
 }
-
-const maxAppWidth = 720.0; // wider screens show the app at this width, in the middle
 
 /// The Quran page at [word]'s page (its surah's title in view when the surah starts lower on it); [mark]: that ayah
 /// was asked for (a bookmark, an ayah found by reciting), boxed and brought into view; [to]: its last word, the words
@@ -143,6 +143,7 @@ final router = GoRouter(
                 ),
               ),
             ),
+            room: Room.pages,
           ),
         ),
         GoRoute(
@@ -177,7 +178,7 @@ final router = GoRouter(
                         Game.finishAyah => FinishScreen(key: key, setup: setup),
                         _ => RoundScreen(key: key, setup: setup),
                       };
-                return _page(s, ScreenOn(child: screen));
+                return _page(s, ScreenOn(child: screen), room: screen is PassageScreen ? Room.pages : Room.column);
               },
             ),
           ],
@@ -201,7 +202,9 @@ final router = GoRouter(
           GoRoute(
               path: ':id/lesson',
               pageBuilder: (_, s) =>
-                  _page(s, ScreenOn(child: LessonScreen(key: ValueKey(s.uri.toString()), planId: s.pathParameters['id']!)))),
+                  _page(
+                  s, ScreenOn(child: LessonScreen(key: ValueKey(s.uri.toString()), planId: s.pathParameters['id']!)),
+                  room: Room.lesson)),
           GoRoute(
               path: ':id/review/:lesson',
               pageBuilder: (_, s) => _page(
@@ -211,7 +214,8 @@ final router = GoRouter(
                         key: ValueKey(s.uri.toString()),
                         planId: s.pathParameters['id']!,
                         review: int.tryParse(s.pathParameters['lesson'] ?? '') ?? 0),
-                  ))),
+                  ),
+                  room: Room.lesson)),
         ]),
         GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
@@ -331,7 +335,7 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
             // an iPhone's browser, its button pressed: the app turned sideways by itself (rotation.dart)
             return ValueListenableBuilder<bool>(
               valueListenable: turnedInBrowser,
-              builder: (context, turned, _) => AppTurned(on: turned, builder: (media) => _framed(media, child!)),
+              builder: (context, turned, _) => AppTurned(on: turned, builder: (media) => DeskKeys(child: _framed(media, child!))),
             );
           },
         ),
@@ -339,18 +343,13 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
     );
   }
 
-  /// The app as the screen holds it: the reader's text size, a wide screen's reading width, what covers every page.
+  /// The app as the screen holds it: the reader's text size, what covers every page (each screen has its own width in a
+  /// big window: ui/frame.dart).
   Widget _framed(MediaQueryData media, Widget child) {
     final s = widget.services;
-    // a wide screen (a computer's browser, a tablet on its side): the app at a reading width, in the middle;
-    // a phone on its side (a short screen) keeps its whole width, for the Mushaf's pages
-    final short = media.size.height < 500;
-    final width = media.size.width > maxAppWidth && !short ? maxAppWidth : media.size.width;
-    final app = MediaQuery(
+    return MediaQuery(
       // the reader's text size, within what the screens can hold
-      data: media.copyWith(
-          size: Size(width, media.size.height),
-          textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
+      data: media.copyWith(textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3)),
       child: Stack(children: [
         // one Scaffold around every screen: the outermost one shows a snack bar (an address to copy: links.dart) at
         // the very bottom, over the screens' own bars
@@ -373,88 +372,5 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
           ),
       ]),
     );
-    if (width == media.size.width) return app;
-    return _Wide(width: width, child: app);
   }
-}
-
-/// A wide screen around the app: the app's own background out to the window's edges, a faint lattice of
-/// eight-pointed stars that fades in away from the app, and the app in the middle as a page with a soft edge.
-class _Wide extends StatelessWidget {
-  final double width;
-  final Widget child;
-  const _Wide({required this.width, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    Widget glow(Alignment at, Color color) => Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(center: at, radius: 1.3, colors: [color, color.withValues(alpha: 0)]),
-            ),
-          ),
-        );
-    return DecoratedBox(
-      decoration: BoxDecoration(color: c.page),
-      child: Stack(children: [
-        glow(const Alignment(-1.2, -1.1), c.glow1),
-        glow(const Alignment(1.2, 1.1), c.glow2),
-        Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Stars(c.primary, width)))),
-        Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.symmetric(vertical: BorderSide(color: c.line)),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.4 : 0.07), blurRadius: 48)],
-            ),
-            child: SizedBox(width: width, child: child),
-          ),
-        ),
-      ]),
-    );
-  }
-}
-
-/// Eight-pointed stars (two squares, one turned by 45°) in staggered rows, none under the app ([gap] wide in the
-/// middle), fainter near it.
-class _Stars extends CustomPainter {
-  final Color color;
-  final double gap;
-  _Stars(this.color, this.gap);
-
-  static const _cell = 76.0, _r = 21.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
-    final edge = (size.width - gap) / 2; // the room on each side
-    var row = 0;
-    for (var y = _cell / 2; y < size.height + _cell; y += _cell * 0.87, row++) {
-      for (var x = (row.isOdd ? _cell : _cell / 2); x < size.width + _cell; x += _cell) {
-        final away = math.min(x, size.width - x); // from the window's edge
-        if (away > edge - _cell * 0.55) continue; // under the app, or touching it
-        final fade = 1 - (away / edge).clamp(0.0, 1.0); // strongest at the window's edges
-        paint.color = color.withValues(alpha: 0.04 + 0.12 * fade);
-        canvas.drawPath(_star(Offset(x, y)), paint);
-      }
-    }
-  }
-
-  static Path _star(Offset o) {
-    final path = Path();
-    const inner = _r * 0.7654; // where the two squares cross: r·cos 45° / cos 22.5°
-    for (var k = 0; k < 16; k++) {
-      final a = k * math.pi / 8 - math.pi / 2;
-      final r = k.isEven ? _r : inner;
-      final p = o + Offset(math.cos(a) * r, math.sin(a) * r);
-      k == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-    }
-    return path..close();
-  }
-
-  @override
-  bool shouldRepaint(_Stars old) => old.color != color || old.gap != gap;
 }

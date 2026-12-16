@@ -455,6 +455,11 @@ class _MushafPageState extends State<MushafPage> {
         final ro = key.currentContext?.findRenderObject();
         return ro is RenderWordsBlock ? ro.runAt(at) : null;
       }
+      void hold(Offset at) {
+        final run = runAt(at);
+        final w = run?.word ?? run?.endOf;
+        if (w != null) widget.onHold?.call(w, run?.word == null);
+      }
       children.add(GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapUp: (d) {
@@ -463,11 +468,8 @@ class _MushafPageState extends State<MushafPage> {
           if (run?.extra != null) return widget.onExtra(run!.extra!);
           widget.onTap?.call();
         },
-        onLongPressStart: (d) {
-          final run = runAt(d.localPosition);
-          final w = run?.word ?? run?.endOf;
-          if (w != null) widget.onHold?.call(w, run?.word == null);
-        },
+        onLongPressStart: (d) => hold(d.localPosition),
+        onSecondaryTapUp: (d) => hold(d.localPosition), // a mouse's right button
         child: WordsBlock(key: key, runs: runs, base: base),
       ));
       block = [];

@@ -10,6 +10,7 @@ import 'dart:io' show Platform;
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 
+import '../platform/desk.dart';
 import '../recite/ear.dart';
 import 'account.dart';
 import 'activity.dart';
@@ -109,9 +110,18 @@ class DeviceReport {
         final i = await info.iosInfo;
         return {'platform': 'ios', 'model': i.modelName, 'os': 'iOS ${i.systemVersion}'};
       }
+      if (Platform.isWindows) {
+        // never the computer's name or its owner's: both are in what the package gives
+        final w = await info.windowsInfo;
+        return {'platform': 'windows', 'model': '${w.numberOfCores} cores', 'os': '${w.productName} (${w.buildNumber})'};
+      }
+      if (Platform.isLinux) {
+        final l = await info.linuxInfo;
+        return {'platform': 'linux', 'model': '${Platform.numberOfProcessors} cores', 'os': l.prettyName};
+      }
     } on Object catch (e) {
       debugPrint('devices: $e');
     }
-    return {'platform': kIsWeb ? 'web' : (Platform.isIOS ? 'ios' : 'android')};
+    return {'platform': kIsWeb ? 'web' : (onDesk ? deskName : Platform.isIOS ? 'ios' : 'android')};
   }
 }

@@ -2463,6 +2463,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sidewaysTwoHelp => 'كالمصحف المفتوح';
 
   @override
+  String get readingWide => 'في النافذة العريضة';
+
+  @override
+  String get wideOne => 'صفحة واحدة';
+
+  @override
+  String get wideOneHelp => 'في وسط النافذة';
+
+  @override
+  String get leaveFullScreen => 'الخروج من ملء الشاشة';
+
+  @override
+  String get keyTurn => 'قلب الصفحات';
+
+  @override
+  String get keyRecite => 'بدء التلاوة وإيقافها';
+
+  @override
+  String get keyHide => 'إخفاء النص وإظهاره';
+
+  @override
+  String get keyWord => 'خيارات الآية';
+
+  @override
+  String get keyBack => 'رجوع';
+
+  @override
+  String get pageBefore => 'الصفحة السابقة';
+
+  @override
+  String get pageAfter => 'الصفحة التالية';
+
+  @override
   String get turnSideways => 'اقلب الشاشة أفقيًا';
 
   @override
@@ -2514,6 +2547,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pageOrTextB => 'في الأعلى.';
+
+  @override
+  String get browserSignInTitle => 'أكمل في المتصفح';
+
+  @override
+  String get browserSignInBody =>
+      'فتحنا صفحة Google في متصفحك. اختر حسابك هناك، ثم عُد إلى تلقين.';
 
   @override
   String get signInOtherWay =>

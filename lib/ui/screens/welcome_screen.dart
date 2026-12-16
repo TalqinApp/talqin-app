@@ -3,13 +3,14 @@
 // the reader (for their shared recitations: only a reader who never said), the Mushaf's look and text size; then the
 // dashboard opens, mistake detection on when the reader's plan has it (else following only). Signed out later, the
 // account step comes back alone (and about them, the same way).
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../platform/desk.dart';
 import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../browser_wait.dart';
 import '../links.dart';
 import '../mushaf_look.dart';
 import '../onboarding/follow_demo.dart';
@@ -145,7 +146,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     }
     final t = AppLocalizations.of(context);
     try {
-      if (await s.account.signIn(by) && mounted) await _next();
+      if (await whileInBrowser(context, () => s.account.signIn(by)) && mounted) await _next();
     } on Object catch (e) {
       debugPrint('welcome: sign-in failed: $e');
       // signed up another way: not a failure of this phone
@@ -224,7 +225,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             visual: const WirdDemo(),
             caption: t.demoWirdNote,
             title: t.demoWirdTitle,
-            body: kIsWeb ? t.demoWirdBodyWeb : t.demoWirdBody, // a browser cannot remind
+            body: canRemind ? t.demoWirdBody : t.demoWirdBodyWeb,
             action: t.next,
             onAction: _next,
           ),

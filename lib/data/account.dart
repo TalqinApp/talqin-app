@@ -2,7 +2,8 @@
 // counts once its email is confirmed (the link Firebase sends; the server takes it only then, and only at a known
 // provider: email_rules.dart). The app asks for an account from its first start (app.dart); only a phone where it
 // cannot sign in goes on without it. Firebase comes from the platform's file (android/app/google-services.json, from
-// the Firebase console); without it the app runs signed out.
+// the Firebase console); without it the app runs signed out. On a computer, Firebase is asked through its web addresses
+// instead (desk_auth.dart: _desk).
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -10,6 +11,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../platform/desk.dart';
+import 'desk_auth.dart';
+import 'desk_user.dart';
 import 'firebase_web.dart';
 
 /// Where the reader signs in from (an email and a password: the email screen, with its own steps).
@@ -18,6 +22,7 @@ enum SignInWith { google, email }
 class Account extends ChangeNotifier {
   bool _available; // Firebase is set up here (not in tests, or on a platform without its file)
   User? _user;
+  final DeskAuth? _desk; // a computer's way; null on a phone and in a browser
   (String, String)? _fake; // screen tests: a name and an email, as if signed in
   bool _fakeUnconfirmed = false; // ...with an email account not confirmed yet
   bool busy = false; // signing in, or deleting
@@ -27,8 +32,9 @@ class Account extends ChangeNotifier {
   bool _known; // whether the reader is signed in is known (a browser restores the sign-in a moment after the start)
   StreamSubscription<User?>? _sub;
 
-  Account._(this._available) : _known = !kIsWeb || !_available {
-    if (!_available) return;
+  Account._(this._available, [this._desk]) : _known = !kIsWeb || !_available {
+    if (_desk != null) _desk.onChange = notifyListeners;
+    if (!_available || _desk != null) return;
     _user = FirebaseAuth.instance.currentUser;
     // every change of the user (also its name, and its email confirmed once read again), not only signing in and out
     _sub = FirebaseAuth.instance.userChanges().listen((u) {
@@ -44,6 +50,10 @@ class Account extends ChangeNotifier {
   /// Firebase from the platform's file, or an account that cannot sign in when it is missing.
   static Future<Account> create() async {
     try {
+      if (onDesk) {
+        final desk = await DeskAuth.create();
+        return Account._(desk != null, desk);
+      }
       if (kIsWeb) {
         final options = firebaseWebOptions;
         if (options == null) return Account._(false); // the web build without its settings: no sign-in
@@ -58,28 +68,37 @@ class Account extends ChangeNotifier {
     }
   }
 
+  /// A computer's, with Firebase answered by the test.
+  @visibleForTesting
+  Account.desk(DeskAuth desk) : this._(true, desk);
+
   bool get available => _available;
+  DeskUser? get _deskUser => _desk?.user;
 
   /// Signed in, and an email account's email confirmed.
-  bool get signedIn => (_user != null || _fake != null) && !needsConfirming;
+  bool get signedIn => (_user != null || _deskUser != null || _fake != null) && !needsConfirming;
 
   /// Signed in with an email and a password whose email is not confirmed yet: the account does not count until then.
-  bool get needsConfirming => _fake != null ? _fakeUnconfirmed : _user != null && _onlyPassword(_user!) && !_user!.emailVerified;
+  bool get needsConfirming {
+    if (_fake != null) return _fakeUnconfirmed;
+    if (_deskUser case final u?) return u.password && !u.google && !u.emailVerified;
+    return _user != null && _onlyPassword(_user!) && !_user!.emailVerified;
+  }
 
   /// The account has a password (it can be changed; deleting it asks for it).
-  bool get withPassword => _user != null && _hasPassword(_user!);
-  String? get name => _fake?.$1 ?? _user?.displayName;
-  String? get email => _fake?.$2 ?? _user?.email;
-  String? get photo => _user?.photoURL;
+  bool get withPassword => _deskUser?.password ?? (_user != null && _hasPassword(_user!));
+  String? get name => _fake?.$1 ?? _deskUser?.name ?? _user?.displayName;
+  String? get email => _fake?.$2 ?? _deskUser?.email ?? _user?.email;
+  String? get photo => _deskUser?.photo ?? _user?.photoURL;
   /// The account's id, for what is kept for it; null when signed out, and before an email account's email is
   /// confirmed (nothing is kept for it until then).
-  String? get uid => needsConfirming ? null : (_fake != null ? 'debug' : _user?.uid);
+  String? get uid => needsConfirming ? null : (_fake != null ? 'debug' : _deskUser?.uid ?? _user?.uid);
 
   /// Whether [signedIn] can be trusted yet: in a browser, not until Firebase has restored the last sign-in.
   bool get known => _known;
 
   /// When the account was made.
-  DateTime? get joined => _user?.metadata.creationTime;
+  DateTime? get joined => _deskUser?.created ?? _user?.metadata.creationTime;
 
   /// The reader's Firebase ID token, for the server (renewed when old); null when signed out, or before an email
   /// account's email is confirmed (the server would not take it).
@@ -87,6 +106,7 @@ class Account extends ChangeNotifier {
     if (_fake != null) return 'debug';
     if (needsConfirming) return null;
     try {
+      if (_desk != null) return await _desk.token();
       final u = _user;
       if (u != null && _onlyPassword(u)) {
         // an email confirmed since the last token: that one still says it is not (the server would refuse it)
@@ -136,6 +156,7 @@ class Account extends ChangeNotifier {
     busy = true;
     notifyListeners();
     try {
+      if (_desk != null) return await _desk.withGoogle(); // Google's page, in the reader's browser
       if (kIsWeb) {
         await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider()); // Google's window, in the browser
       } else {
@@ -154,6 +175,12 @@ class Account extends ChangeNotifier {
     }
   }
 
+  /// On a computer: the reader is choosing their account in the browser, and would rather not ([waitsForBrowser]).
+  void stopWaiting() => _desk?.stopWaiting();
+
+  /// Signing in with Google goes through the browser here: the screen says so, with a way to stop.
+  bool get waitsForBrowser => _desk != null;
+
   Future<AuthCredential> _googleCredential() async {
     await _google();
     final g = await GoogleSignIn.instance.authenticate();
@@ -165,6 +192,7 @@ class Account extends ChangeNotifier {
   /// too-many-requests, network-request-failed, operation-not-allowed (email accounts not turned on).
   Future<void> signUpWithEmail({required String name, required String email, required String password, required String language}) =>
       _busyWith(() async {
+        if (_desk != null) return _desk.signUp(name, email, password, language);
         final auth = FirebaseAuth.instance;
         await auth.setLanguageCode(language);
         final u = (await auth.createUserWithEmailAndPassword(email: email, password: password)).user!;
@@ -177,12 +205,14 @@ class Account extends ChangeNotifier {
   /// FirebaseAuthException: invalid-credential (a wrong email or password, the same for both), user-disabled,
   /// too-many-requests, network-request-failed.
   Future<void> signInWithEmail({required String email, required String password}) => _busyWith(() async {
+        if (_desk != null) return _desk.signIn(email, password);
         await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
         await _readAgain();
       });
 
   /// The link that confirms the email, sent again (in the app's [language]).
   Future<void> sendConfirmation(String language) async {
+    if (_desk != null) return _desk.sendConfirmation(language);
     final u = available ? FirebaseAuth.instance.currentUser : null;
     if (u == null) return;
     await FirebaseAuth.instance.setLanguageCode(language);
@@ -192,6 +222,11 @@ class Account extends ChangeNotifier {
   /// Whether the email is confirmed now (the link opened, in the mail): asked of Firebase again, and the token renewed
   /// with it for the server.
   Future<bool> checkConfirmed() async {
+    if (_desk case final d?) {
+      await d.reload();
+      if (d.user?.emailVerified ?? false) await d.token(renew: true);
+      return d.user?.emailVerified ?? false;
+    }
     final u = available ? FirebaseAuth.instance.currentUser : null;
     if (u == null) return false;
     await u.reload();
@@ -206,9 +241,10 @@ class Account extends ChangeNotifier {
   /// told the same either way (no one learns which emails have an account).
   Future<void> sendPasswordReset({required String email, required String language}) async {
     if (!available) return;
-    final auth = FirebaseAuth.instance;
-    await auth.setLanguageCode(language);
     try {
+      if (_desk != null) return await _desk.sendReset(email, language);
+      final auth = FirebaseAuth.instance;
+      await auth.setLanguageCode(language);
       await auth.sendPasswordResetEmail(email: email);
     } on FirebaseAuthException catch (e) {
       if (e.code != 'user-not-found') rethrow;
@@ -218,6 +254,10 @@ class Account extends ChangeNotifier {
   /// A new password, after the one in use (Firebase wants a recent sign-in for it). Throws FirebaseAuthException:
   /// invalid-credential (the one in use is wrong), weak-password, too-many-requests.
   Future<void> changePassword({required String current, required String next}) => _busyWith(() async {
+        if (_desk != null) {
+          await _desk.againWithPassword(current);
+          return _desk.setPassword(next);
+        }
         final u = FirebaseAuth.instance.currentUser;
         if (u == null || u.email == null) return;
         await u.reauthenticateWithCredential(EmailAuthProvider.credential(email: u.email!, password: current));
@@ -289,6 +329,7 @@ class Account extends ChangeNotifier {
 
   Future<void> signOut() async {
     if (!available) return;
+    if (_desk != null) return _desk.signOut();
     await FirebaseAuth.instance.signOut();
     if (kIsWeb) return;
     try {
@@ -302,6 +343,7 @@ class Account extends ChangeNotifier {
   /// Deletes the account. Firebase wants a recent sign-in for that: when the last one is old, Google's picker shows
   /// again first (an email account: [password] asks for its password). False when the reader closed it.
   Future<bool> delete({Future<String?> Function()? password}) async {
+    if (_desk != null) return _deleteOnDesk(_desk, password);
     final u = available ? FirebaseAuth.instance.currentUser : null;
     if (u == null || busy) return false;
     final uid = u.uid;
@@ -338,6 +380,30 @@ class Account extends ChangeNotifier {
     } on FirebaseAuthException catch (e) {
       if (_popupClosed(e)) return false;
       rethrow;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// [delete] on a computer, in the same order: the reader signs in again, the server's copy goes, then the account.
+  Future<bool> _deleteOnDesk(DeskAuth desk, Future<String?> Function()? password) async {
+    final u = desk.user;
+    if (u == null || busy) return false;
+    busy = true;
+    notifyListeners();
+    try {
+      if (u.google) {
+        if (!await desk.againWithGoogle()) return false;
+      } else {
+        final p = await password?.call();
+        if (p == null || p.isEmpty) return false;
+        await desk.againWithPassword(p);
+      }
+      if (beforeDelete != null && !await beforeDelete!()) throw const ServerKept();
+      await desk.delete();
+      onDeleted?.call(u.uid);
+      return true;
     } finally {
       busy = false;
       notifyListeners();

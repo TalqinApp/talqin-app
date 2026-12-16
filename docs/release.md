@@ -35,12 +35,35 @@ With Google, or an email and a password, through Firebase:
   counts once its email is confirmed, at a known provider (talqin-api's `talqin/core/email_rules.py`).
 - The browser version: `web/firebase.env` (`TALQIN_FIREBASE_API_KEY`, `TALQIN_FIREBASE_APP_ID`,
   `TALQIN_FIREBASE_SENDER_ID`).
+- A computer: Firebase's own Windows library is for trying an app only, so the app asks Firebase's web addresses itself,
+  and Google's page opens in the reader's browser (`lib/data/desk_auth_io.dart`). It needs, in the project's Google Cloud
+  console, an OAuth client of the type "Desktop app" and an API key limited to the Identity Toolkit API and the Token
+  Service API. In `desk.json` (never in git), given to the build:
+  `{"TALQIN_DESK_API_KEY": "...", "TALQIN_DESK_CLIENT_ID": "...", "TALQIN_DESK_CLIENT_SECRET": "..."}`
 - The server must name the same Firebase project (`FIREBASE_PROJECT`).
+
+## Windows
+
+On Windows 10 or 11 (64-bit), with Flutter, Visual Studio's C++ build tools ("Desktop development with C++") and Inno
+Setup 6:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\windows\build.ps1 -Defines storage.json,desk.json
+```
+
+- It writes `build\windows\Talqin-Setup-<version>.exe` and its SHA-256. The installer asks for no administrator's
+  password, and installs over an older version.
+- It is not signed: Windows may say "Windows protected your PC". The reader chooses "More info", then "Run anyway".
+- What the reader has is in `%APPDATA%\TalqinApp\Talqin`, and stays after an uninstall.
+- Firebase's plugins are left out of the build (`windows/CMakeLists.txt`).
+- Reminders: Windows shows them at their time, the app closed too, up to the last one planned when it was last open.
+  Windows drops those of an app that never showed a notification itself, so the first start shows a silent one
+  (`windows/runner/notices.cpp`). The uninstaller cancels the planned ones.
 
 ## A newer version
 
 At each opening the app asks Talqin's backend for the newest release, and shows what it brings, with a button to the
-store and a "later" button. It shows again at each opening until the app is updated (`lib/data/updates.dart`). Announce
-a version only once the store has it.
+store (on a computer, to the installer's download) and a "later" button. It shows again at each opening until the app is updated (`lib/data/updates.dart`). Each system
+has its own release: announce a version only once its store, or its download, has it.
 
 Google Play's texts and pictures: `store/`.

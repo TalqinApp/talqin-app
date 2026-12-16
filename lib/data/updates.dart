@@ -1,12 +1,14 @@
 // A newer version of the app, as the team announces it from the dashboard (backend.talqin.app, the Django app
 // "appupdates": the newest release marked active): told each time the app is opened to readers of an older
-// version, with its message, what it brings, and a button to the store (update_sheet.dart); they may put it off. Not in
+// version, with its message, what it brings, and a button to the store or, on a computer, to the download
+// (update_sheet.dart); they may put it off. Each system has its own newest release. Not in
 // the browser: the web app is always the newest one.
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../platform/desk.dart';
 import 'settings.dart' show appVersion;
 
 const updatesUrl =
@@ -16,7 +18,7 @@ class Release {
   final String version;
   final Map<String, String> message; // by language (ar, en)
   final Map<String, List<String>> changes; // what it brings, by language
-  final String url; // this platform's store page
+  final String url; // this system's store page, or its download
 
   const Release(this.version, this.message, this.changes, this.url);
 
@@ -43,14 +45,14 @@ bool isNewer(String a, String b) {
   return false;
 }
 
-/// The release to tell of: newer than this app ([current]), with a store page for this [platform] (android, ios);
+/// The release to tell of: newer than this app ([current]), with an address for this [platform] (android, ios, windows, linux);
 /// null when there is none, in the browser, or when the server cannot be reached (next time the app opens).
 Future<Release?> findUpdate({http.Client? client, String current = appVersion, String? platform}) async {
-  platform ??= kIsWeb ? null : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
+  platform ??= kIsWeb ? null : (onDesk ? deskName : defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
   if (platform == null) return null;
   final c = client ?? http.Client();
   try {
-    final res = await c.get(Uri.parse(updatesUrl)).timeout(const Duration(seconds: 8));
+    final res = await c.get(Uri.parse('$updatesUrl?platform=$platform')).timeout(const Duration(seconds: 8));
     if (res.statusCode != 200) return null;
     final j = jsonDecode(utf8.decode(res.bodyBytes));
     if (j is! Map || j['version'] is! String) return null;

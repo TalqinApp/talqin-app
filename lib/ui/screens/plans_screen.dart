@@ -2,10 +2,10 @@
 // days left; with none yet, the ready plans at once; a reminder for the lessons; a new plan; how the plans work (the
 // top bar's "?"). For a signed-in reader (a guest is asked to sign in). On the dashboard, PlanCard shows what is to do
 // today. The level and badges: the account page (achievements_screen.dart).
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../platform/desk.dart';
 import '../../data/mushafs.dart' show MushafKind;
 import '../../data/plans.dart';
 import '../../data/stats.dart';
@@ -131,7 +131,7 @@ class _PlansScreenState extends State<PlansScreen> {
                         ReadyPlans(mushaf: s.mushafs.chosen.name),
                       ] else ...[
                         const SizedBox(height: 18),
-                        if (!kIsWeb) // a browser cannot remind
+                        if (canRemind)
                           RemindCard(
                             key: _reminder,
                             kind: 'lessons',

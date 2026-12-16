@@ -7,9 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../platform/desk.dart';
 import '../../data/account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../browser_wait.dart';
 import '../links.dart';
 import '../checking_ui.dart';
 import '../plan_ui.dart' show dayText;
@@ -93,7 +95,7 @@ class AccountScreen extends StatelessWidget {
         title: t.shareApp,
         onTap: () => SharePlus.instance.share(ShareParams(text: t.shareAppText(storePage), subject: t.appName)),
       ),
-      SettingRow(
+      if (!onDesk) SettingRow(
         icon: Icons.star_outline_rounded,
         title: t.rateApp,
         subtitle: t.rateAppHelp,
@@ -132,7 +134,7 @@ class AccountScreen extends StatelessWidget {
     }
     final t = AppLocalizations.of(context);
     try {
-      await context.talqin.account.signIn(by);
+      await whileInBrowser(context, () => context.talqin.account.signIn(by));
     } on Object catch (e) {
       debugPrint('account: sign-in failed: $e');
       showAlert(Account.otherWay(e) ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})');
@@ -179,11 +181,12 @@ class AccountScreen extends StatelessWidget {
         ),
       ),
     );
-    if (yes != true) return;
+    if (yes != true || !context.mounted) return;
     recordings.keepOnDelete = !alsoShared;
     try {
       // an email account: its password asked (Firebase wants a recent sign-in)
-      if (await account.delete(password: () => askPassword(context))) {
+      Future<bool> delete() => account.delete(password: () => askPassword(context));
+      if (await (account.withPassword ? delete() : whileInBrowser(context, delete))) {
         showAlert(t.accountDeleted);
       }
     } on Object catch (e) {

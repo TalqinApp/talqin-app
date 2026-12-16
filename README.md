@@ -1,7 +1,7 @@
 # Talqin App
 
 Talqin follows your Quran recitation word by word and shows your mistakes. This is its app, in Flutter: for Android,
-for iPhone (not released yet), and in the browser at [web.talqin.app](https://web.talqin.app). It is free.
+for Windows, for iPhone (not released yet), and in the browser at [web.talqin.app](https://web.talqin.app). It is free.
 
 It talks to the [Talqin API](https://github.com/TalqinApp/talqin-api). The riwayah is Warsh from Nafi, by the path of
 al-Azraq, for now.
@@ -51,6 +51,7 @@ Given when building, with `--dart-define=NAME=value`:
 | `TALQIN_API` | The API's address (default `https://core.talqin.app`). One on this computer: `http://localhost:8000`, after `adb reverse tcp:8000 tcp:8000` |
 | `TALQIN_AUDIO` | Where the reciters' audio is |
 | `TALQIN_UPDATES` | Where the app asks for its newest version |
+| `TALQIN_DESK_API_KEY`, `TALQIN_DESK_CLIENT_ID`, `TALQIN_DESK_CLIENT_SECRET` | Signing in on a computer ([docs/release.md](docs/release.md)) |
 | `TALQIN_CONTACT` | Where the "contact us" messages are sent |
 | `TALQIN_PLAY=true` | The Google Play build: no link to the page that takes donations |
 | `TALQIN_FAKE_MIC=name.f32` | Testing: the app hears this file (16 kHz float32, in the app's files folder on the phone) instead of the microphone |
@@ -69,6 +70,7 @@ Given when building, with `--dart-define=NAME=value`:
 | `lib/data/` | The settings, the account and its sync, the plans, the wird, the Mushafs, the downloads |
 | `lib/l10n/` | Every text: `app_ar.arb` (the template) and `app_en.arb`. A new language is one more file |
 | `assets/` | The Quran's text, the fonts, the tafsir, and their licences |
+| `windows/` | The Windows app's window |
 | `web_ear/`, `web/` | The browser's version of the model and the tracker |
 | `tool/` | Scripts that make the data, the icons and the web build |
 
@@ -76,6 +78,18 @@ Each file says at its top what it does.
 
 The Dar Al-Maarifah Mushaf is in the code but switched off, and its files are not here, until its publisher's written
 permission.
+
+## The Windows version
+
+On Windows, with Visual Studio's C++ build tools (or Visual Studio) and [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+for the installer:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\windows\build.ps1            # build\windows\Talqin-Setup-<version>.exe
+```
+
+The same app, with what a computer has: two pages side by side in a wide window, full screen (F11), the arrows to turn the
+pages, Space to start and stop reciting, H to hide the text, Esc to go back. No vibration there.
 
 ## The browser version
 

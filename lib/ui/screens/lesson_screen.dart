@@ -31,11 +31,12 @@ import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../ayah_sheet.dart' show showLessonAyahSheet;
 import '../badges.dart';
+import '../desk_keys.dart';
 import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../../data/library.dart' show QuranIndex;
 import '../../data/mushafs.dart';
-import '../mushaf/image_page.dart' show LessonImages, LessonPages;
+import '../mushaf/image_page.dart' show PageTurner, LessonImages, LessonPages;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../mushaf/paper.dart' show PaperLook;
 import '../page_look.dart';
@@ -80,6 +81,7 @@ class LessonScreen extends StatefulWidget {
 }
 
 class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver {
+  final _turner = PageTurner(); // the keyboard's arrows
   late final Services s = context.talqin;
   late Plan? _plan = s.plans.byId(widget.planId);
   late Lesson? _lesson = _plan == null
@@ -772,7 +774,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       fill: fill,
                       focus: focus,
                       onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
-                  return pages ? LessonPages(lesson: images, bottom: below) : images;
+                  return pages ? LessonPages(lesson: images, bottom: below, turner: _turner) : images;
                 }
                 return LessonText(
                   index: index,
@@ -923,7 +925,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 steps: _steps, index: index, stage: _stage, onGo: (i) => _go(to: i)))
         : null;
     return TurnsHere(
-      child: PopScope(
+      child: PageKeys(
+        onTurn: (way) => _turner.turn?.call(way),
+        scrolls: true,
+        onStart: step == StepKind.listen ? _listen : _mic,
+        child: PopScope(
         canPop: !_full,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop && _full) _leaveFull(); // back: the bars shown again first
@@ -980,6 +986,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             ),
           ),
         ),
+      ),
       ),
     );
   }

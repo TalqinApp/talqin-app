@@ -38,6 +38,15 @@ void main() {
   test('nothing when up to date, with no store page here, or when the server says nothing or is away', () async {
     expect(await findUpdate(client: server(latest), current: '1.2.0', platform: 'android'), isNull);
     expect(await findUpdate(client: server(latest), current: '1.1.0', platform: 'ios'), isNull); // no App Store yet
+    // a computer asks for its own release, and is given its own download
+    final exe = {...latest, 'urls': {'windows': 'https://github.com/TalqinApp/talqin-app/releases/latest'}};
+    Uri? asked;
+    final desk = MockClient((req) async {
+      asked = req.url;
+      return http.Response.bytes(utf8.encode(jsonEncode(exe)), 200);
+    });
+    expect((await findUpdate(client: desk, current: '1.1.0', platform: 'windows'))!.url, contains('github.com'));
+    expect(asked!.queryParameters['platform'], 'windows');
     expect(await findUpdate(client: server({'version': null}), current: '1.1.0', platform: 'android'), isNull);
     expect(await findUpdate(client: server(latest, status: 502), current: '1.1.0', platform: 'android'), isNull);
     final away = MockClient((req) async => throw http.ClientException('no network'));

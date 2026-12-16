@@ -1,0 +1,169 @@
+// A computer's window (ui/frame.dart, ui/desk_keys.dart): the Quran's page images two side by side, whole, turned by the
+// arrows, the wheel and the side arrows; the other screens at their reading width; Esc goes back; made smaller, one
+// page. TALQIN_SHOTS=<folder> keeps the pictures.
+//   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/big_window_test.dart
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:talqin/app.dart';
+import 'package:talqin/data/api.dart';
+import 'package:talqin/data/library.dart';
+import 'package:talqin/data/mushafs.dart';
+import 'package:talqin/data/settings.dart';
+import 'package:talqin/l10n/app_localizations.dart';
+import 'package:talqin/recite/ear.dart';
+import 'package:talqin/recite/recitation.dart';
+import 'package:talqin/services.dart';
+import 'package:talqin/ui/frame.dart';
+import 'package:talqin/ui/mushaf/image_page.dart';
+import 'package:talqin/ui/screens/home_screen.dart';
+import 'package:talqin/ui/screens/quran_screen.dart';
+
+final data = Platform.environment['TALQIN_TEST_DATA'];
+final shots = Platform.environment['TALQIN_SHOTS'];
+
+void main() {
+  testWidgets('the Quran in a big window', skip: data == null, (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    final flutter = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
+    await tester.runAsync(() async {
+      for (final (family, file) in [
+        ('Almarai', 'assets/fonts/Almarai-Regular.ttf'),
+        ('UthmanicWarsh', 'assets/fonts/uthmanic_warsh.ttf'),
+        ('MaterialIcons', '$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'),
+      ]) {
+        await (FontLoader(family)..addFont(File(file).readAsBytes().then((b) => ByteData.sublistView(b)))).load();
+      }
+    });
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    tester.view.physicalSize = const Size(1536, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('talqin_big');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    // the app's folder; the Mushaf's pages there already (the one inside the app, under every number)
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
+    final mushaf = imageMushafs[MushafKind.shathili]!;
+    final folder = Directory('${dir.path}/mushafs/${mushaf.dir}')..createSync(recursive: true);
+    for (var p = 1; p <= 12; p++) {
+      File(mushaf.sample).copySync('${folder.path}/page${'$p'.padLeft(3, '0')}.webp');
+    }
+    late Services s;
+    await tester.runAsync(() async {
+      for (final f in ['info.json', 'quran.json', 'sounds.json']) {
+        if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
+      }
+      final settings = await Settings.load();
+      settings.setupDone = settings.guestOk = true;
+      settings.mushaf = MushafKind.shathili.name;
+      final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
+      final ear = Ear();
+      s = Services(settings, library, ear, Recitation(settings, library, ear),
+          dataDir: Directory('${dir.path}/data'), sync: false);
+      await library.open();
+    });
+    final shot = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(key: shot, child: TalqinApp(services: s, loader: false)));
+    Future<void> settle([String? name]) async {
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      if (shots == null || name == null) return;
+      await tester.runAsync(() async {
+        final image = await (shot.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        (File('$shots/$name.png')..createSync(recursive: true)).writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    }
+
+    await settle('big_home');
+    expect(tester.getSize(find.byType(HomeScreen)).width, maxAppWidth);
+    final index = s.library.index!;
+    await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.shathili)); // where the words are on the images
+    await settle();
+    expect(s.mushafs.boxes, isNotNull);
+    router.go(quranAddress(word: index.startWord(2, 6)));
+    await settle('big_quran');
+    expect(tester.getSize(find.byType(QuranScreen)).width, 1536);
+    // the pages on the screen, from the right, each whole
+    List<int> pages() {
+      final all = [
+        for (final e in find.byType(ImageMushafPage).evaluate())
+          ((e.widget as ImageMushafPage).page, tester.getRect(find.byWidget(e.widget))),
+      ].where((p) => p.$2.left >= 0 && p.$2.right <= tester.view.physicalSize.width).toList()
+        ..sort((a, b) => b.$2.left.compareTo(a.$2.left));
+      for (final (_, r) in all) {
+        expect(r.top, greaterThanOrEqualTo(0));
+        expect(r.bottom, lessThanOrEqualTo(tester.view.physicalSize.height));
+      }
+      return [for (final p in all) p.$1];
+    }
+
+    final at = pages();
+    expect(at, hasLength(2));
+    expect((at[0].isOdd, at[1] - at[0]), (true, 1)); // the odd page on the right
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await settle();
+    expect(pages(), [at[0] + 2, at[1] + 2]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle();
+    expect(pages(), at);
+    // the wheel: one notch, one turn
+    await tester.sendEventToBinding(
+        const PointerScrollEvent(position: Offset(768, 400), scrollDelta: Offset(0, 100)));
+    await settle();
+    expect(pages(), [at[0] + 2, at[1] + 2]);
+    await tester.tap(find.byTooltip(lookupAppLocalizations(const Locale('ar')).pageBefore));
+    await settle();
+    expect(pages(), at);
+    // H hides the text
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyH);
+    await settle('big_hidden');
+    expect(s.settings.hideText, isTrue);
+    s.settings.hideText = false;
+    await settle();
+
+    // the reading mode: one page
+    await tester.tap(find.byIcon(Icons.menu_book_rounded).first);
+    await settle('big_reading_mode');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape); // the sheet alone closes
+    await settle();
+    expect(find.byType(QuranScreen), findsOneWidget);
+    s.settings.landscapeTwo = false;
+    await settle('big_one');
+    expect(pages(), hasLength(1));
+    s.settings.landscapeTwo = true;
+    // the text, at its reading width
+    s.settings.mushaf = MushafKind.font.name;
+    await settle('big_text');
+    expect(tester.getSize(find.byType(QuranScreen)).width, maxAppWidth);
+    s.settings.mushaf = MushafKind.shathili.name;
+    // a small window: one page, the whole width
+    tester.view.physicalSize = const Size(600, 800);
+    await settle('small_window');
+    expect(pages(), hasLength(1));
+    tester.view.physicalSize = const Size(1536, 800);
+    await settle();
+    expect(pages(), hasLength(2));
+    // Esc: back to the dashboard, and no further
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle();
+    expect(find.byType(QuranScreen), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    debugDefaultTargetPlatformOverride = null;
+  });
+}

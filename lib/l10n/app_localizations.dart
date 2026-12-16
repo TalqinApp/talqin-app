@@ -4022,6 +4022,72 @@ abstract class AppLocalizations {
   /// **'كالمصحف المفتوح'**
   String get sidewaysTwoHelp;
 
+  /// No description provided for @readingWide.
+  ///
+  /// In ar, this message translates to:
+  /// **'في النافذة العريضة'**
+  String get readingWide;
+
+  /// No description provided for @wideOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة واحدة'**
+  String get wideOne;
+
+  /// No description provided for @wideOneHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'في وسط النافذة'**
+  String get wideOneHelp;
+
+  /// No description provided for @leaveFullScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخروج من ملء الشاشة'**
+  String get leaveFullScreen;
+
+  /// No description provided for @keyTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلب الصفحات'**
+  String get keyTurn;
+
+  /// No description provided for @keyRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدء التلاوة وإيقافها'**
+  String get keyRecite;
+
+  /// No description provided for @keyHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء النص وإظهاره'**
+  String get keyHide;
+
+  /// No description provided for @keyWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الآية'**
+  String get keyWord;
+
+  /// No description provided for @keyBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get keyBack;
+
+  /// No description provided for @pageBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة السابقة'**
+  String get pageBefore;
+
+  /// No description provided for @pageAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة التالية'**
+  String get pageAfter;
+
   /// No description provided for @turnSideways.
   ///
   /// In ar, this message translates to:
@@ -4123,6 +4189,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'في الأعلى.'**
   String get pageOrTextB;
+
+  /// No description provided for @browserSignInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل في المتصفح'**
+  String get browserSignInTitle;
+
+  /// No description provided for @browserSignInBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتحنا صفحة Google في متصفحك. اختر حسابك هناك، ثم عُد إلى تلقين.'**
+  String get browserSignInBody;
 
   /// No description provided for @signInOtherWay.
   ///

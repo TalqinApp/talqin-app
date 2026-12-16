@@ -3,11 +3,11 @@
 // own number) and the reminder. For a signed-in reader (a guest is asked to sign in). On the dashboard, WirdCard shows
 // today's progress.
 import 'package:app_settings/app_settings.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:go_router/go_router.dart';
 
+import '../../platform/desk.dart';
 import '../../app.dart' show quranAddress;
 import '../../data/stats.dart';
 import '../../data/wird.dart';
@@ -97,7 +97,7 @@ class _WirdScreenState extends State<WirdScreen> {
                 SectionLabel(g == null ? t.wirdPick : t.wirdGoal),
                 const _Goal(),
                 if (g != null) ...[
-                  if (!kIsWeb) ...[
+                  if (canRemind) ...[
                     // a browser cannot remind
                     SectionLabel(t.wirdRemind),
                     RemindCard(
@@ -447,9 +447,9 @@ class _RemindCardState extends State<RemindCard> {
                 label: Text(timeText(context, at)),
               ),
             ]),
-          const SizedBox(height: 10),
           // not allowed: the app's notification settings; else, if they do not come: its work in the background
-          FutureBuilder<bool>(
+          if (!onDesk) const SizedBox(height: 10),
+          if (!onDesk) FutureBuilder<bool>(
             future: _allowed,
             builder: (context, allowed) => allowed.data == false
                 ? Note(

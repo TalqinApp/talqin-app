@@ -6,6 +6,10 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../platform/desk.dart';
+import '../platform/desk_window.dart';
+import 'desk_keys.dart';
+import 'frame.dart';
 import '../data/mushafs.dart';
 import '../l10n/app_localizations.dart';
 import '../services.dart';
@@ -38,7 +42,8 @@ class _ReadingMode extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final settings = context.talqin.settings;
-    final landscape = isLandscape(context);
+    final big = isBigWindow(MediaQuery.sizeOf(context));
+    final landscape = isLandscape(context) && !big; // a phone on its side: short
     void then(VoidCallback act) {
       Navigator.pop(context);
       act();
@@ -110,12 +115,12 @@ class _ReadingMode extends StatelessWidget {
         ]),
       // two pages side by side: the page images only (the text flows as wide as the screen)
       if (images)
-        part(t.readingSideways, [
+        part(big ? t.readingWide : t.readingSideways, [
           _Tile(
               on: !settings.landscapeTwo,
               icon: Icons.view_day_rounded,
-              title: t.sidewaysOne,
-              help: t.sidewaysOneHelp,
+              title: big ? t.wideOne : t.sidewaysOne,
+              help: big ? t.wideOneHelp : t.sidewaysOneHelp,
               onTap: () => then(() => settings.landscapeTwo = false)),
           _Tile(
               on: settings.landscapeTwo,
@@ -145,7 +150,14 @@ class _ReadingMode extends StatelessWidget {
         // a phone, or a browser with no full screen (an iPhone's: the app turns itself, the reader turns the phone): a
         // button that turns the screen; a browser that has it (a computer's): full screen, the page alone (the tap is
         // the browser's leave for it: done at once, in that tap)
-        if (!kIsWeb || !canFullscreen) ...[
+        if (onDesk) ...[
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: () => then(() => setWindowFull(!windowFull.value)),
+            icon: Icon(windowFull.value ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded, size: 22),
+            label: Text(windowFull.value ? t.leaveFullScreen : t.fullScreen),
+          ),
+        ] else if (!kIsWeb || !canFullscreen) ...[
           SizedBox(height: landscape ? 12 : 16),
           OutlinedButton.icon(
             onPressed: () => then(() => turnScreen(context)),
@@ -160,8 +172,42 @@ class _ReadingMode extends StatelessWidget {
             label: Text(t.fullScreen),
           ),
         ],
+        if (hasKeyboard) ...[const SizedBox(height: 16), const _Keys()],
       ]),
     );
+  }
+}
+
+/// What the keyboard does on the Quran's pages (desk_keys.dart).
+class _Keys extends StatelessWidget {
+  const _Keys();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    Widget key(Object name, String does) => Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+                color: c.cardHigh, borderRadius: BorderRadius.circular(6), border: Border.all(color: c.line)),
+            child: name is String
+                ? Text(name,
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.text))
+                : Icon(name as IconData, size: 17, color: c.text),
+          ),
+          const SizedBox(width: 6),
+          Text(does, style: TextStyle(fontSize: 12.5, color: c.soft)),
+        ]);
+    return Wrap(spacing: 16, runSpacing: 8, alignment: WrapAlignment.center, children: [
+      key(Icons.swap_horiz_rounded, t.keyTurn), // the two arrows
+      key('Space', t.keyRecite),
+      key('H', t.keyHide),
+      key(Icons.ads_click_rounded, t.keyWord), // the mouse's right button
+      if (onDesk) key('F11', t.fullScreen),
+      key('Esc', t.keyBack),
+    ]);
   }
 }
 

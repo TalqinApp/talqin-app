@@ -9,6 +9,7 @@
 // the top bar sets the text size. The phone on its side, the pages (the page images too) scroll down, one as wide as
 // the screen or two side by side (reading_mode.dart, rotation.dart).
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -17,6 +18,8 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
+import '../desk_keys.dart';
+import '../frame.dart';
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../data/settings.dart';
@@ -120,7 +123,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   bool _full = false; // a tap on the page hid the bars: only the page
   // The phone on its side: each page as wide as the screen (the page images: two side by side, if chosen)
   bool _landscape = false;
-  (bool, bool, bool)? _layout; // on its side, two pages, swiped: as the pages were last laid out
+  bool _big = false; // a big window (ui/frame.dart): the pages swiped are whole, one or an open Mushaf's two
+  (bool, bool, bool, bool)? _layout; // on its side, two pages, swiped, a big window: as the pages were last laid out
   final _closed = <String>{}; // notes the reader closed in this recitation
   Object? _playError; // the last one told
 
@@ -210,13 +214,14 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _landscape = isLandscape(context);
+    _big = Frame.isBig(context);
     _checkLayout();
   }
 
   /// The screen turned, or the pages changed (swiped or scrolled, one or two on its side): built again around the page
   /// in view.
   void _checkLayout() {
-    final now = (_landscape, _two, _swipe);
+    final now = (_landscape, _two, _swipe, _big);
     if (now == _layout) return;
     final was = _layout;
     _layout = now;
@@ -295,8 +300,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   /// The page images are read.
   bool get _images => s.mushafs.current.images && s.mushafs.boxes != null;
 
-  /// The page images swiped, upright: each fills the space, stretched to it as a printed page on a phone.
-  bool get _fills => _swipe && _images && !_landscape;
+  /// The page images swiped, upright: each fills the space, stretched to it as a printed page on a phone; in a big
+  /// window, whole too ([_spread]).
+  bool get _fills => _swipe && _images && (!_landscape || _big);
 
   /// The phone on its side, the page images two side by side (as chosen): each place in the list (or each swipe) a
   /// pair, the odd page on the right.
@@ -318,6 +324,35 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     } else {
       _turn.jumpToPage(to - 1);
     }
+  }
+
+  /// The next page ([way] 1) or the one before (-1), by the keyboard, the mouse's wheel or a side arrow: as turned by
+  /// hand.
+  Future<void> _turnBy(int way) async {
+    final at = _shownPage;
+    if (at == null) return;
+    final slot = _slotOf(at) + way;
+    if (slot < 1 || slot > _slots) return;
+    _manualAt = DateTime.now();
+    if (_swipe && _turn.hasClients) {
+      // from where a turn already going on is heading
+      await _turn.animateToPage(((_turn.page ?? slot - 1.0 - way).round() + way).clamp(0, _slots - 1),
+          duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+    } else {
+      setState(() => _reanchor(_firstOf(slot)));
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (mounted) _movedByHand();
+  }
+
+  /// The list scrolled by the keyboard: a little, or ([far]) nearly a screen.
+  Future<void> _scrollBy(int way, {required bool far}) async {
+    if (!_scroll.hasClients) return;
+    final p = _scroll.position;
+    _manualAt = DateTime.now();
+    await _scroll.animateTo((p.pixels + way * (far ? p.viewportDimension * 0.85 : 110)).clamp(p.minScrollExtent, p.maxScrollExtent),
+        duration: Duration(milliseconds: far ? 240 : 120), curve: Curves.easeOut);
+    if (mounted) _movedByHand();
   }
 
   /// The page in the middle of the screen (the one that fills most of it: the one being read).
@@ -789,7 +824,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           padding: EdgeInsets.zero,
         );
     return TurnsHere(
-      child: PopScope(
+      child: PageKeys(
+        onTurn: _turnBy,
+        onScroll: _swipe ? null : _scrollBy,
+        onStart: _toggle,
+        onHide: () => s.settings.hideText = !s.settings.hideText,
+        child: PopScope(
         canPop: !r.busy && !_full,
         onPopInvokedWithResult: (didPop, _) async {
           if (didPop) return;
@@ -910,6 +950,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
+        ),
       ),
     );
   }
@@ -940,6 +981,48 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final names = [for (final sura in suras) context.surahName(sura)];
     final title = suras.length == 1 ? t.surahName(names.first) : names.join(' · ');
     return (title, pageEndLabel(t, index, page, first));
+  }
+
+  /// A big window's pages swiped: whole, as high as the window holds, one or two side by side as an open Mushaf; an arrow
+  /// on each side turns them.
+  Widget _spread(List<int> pages, Widget Function(int) page) {
+    final boxes = s.mushafs.boxes!;
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    Widget arrow(int way, IconData icon, String tip) => SizedBox(
+          width: 56,
+          child: IconButton(
+              tooltip: tip, onPressed: () => _turnBy(way), color: c.soft, iconSize: 30,
+              icon: Icon(icon, textDirection: TextDirection.ltr)), // as drawn: towards its side
+        );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggleBars, // beside the pages: as beside the words
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          // the page before on the right, the next on the left (this row goes from the right)
+          arrow(-1, Icons.chevron_right_rounded, t.pageBefore),
+          Expanded(
+            child: LayoutBuilder(builder: (context, box) {
+              final slot = _two ? 2 : 1;
+              final aspect = boxes.width / boxes.height;
+              final w = min((box.maxWidth - 3 * (slot - 1)) / slot, box.maxHeight * aspect);
+              final h = min(box.maxHeight, w / aspect * 1.06); // a little taller than printed at most
+              return Center(
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (var i = 0; i < slot; i++) ...[
+                    if (i > 0) const SizedBox(width: 3), // the fold
+                    SizedBox(width: w, height: h, child: i < pages.length ? page(pages[i]) : null),
+                  ],
+                ]),
+              );
+            }),
+          ),
+          arrow(1, Icons.chevron_left_rounded, t.pageAfter),
+        ]),
+      ),
+    );
   }
 
   Widget _pagesView(BuildContext context) {
@@ -1051,7 +1134,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               controller: _turn,
               itemCount: _slots,
               onPageChanged: (i) => setState(() => _inView = _firstOf(i + 1)),
-              itemBuilder: (context, i) => _fills
+              itemBuilder: (context, i) => _fills && _big
+                  ? _spread(_two ? [2 * i + 1, if (2 * i + 2 <= index.pageCount) 2 * i + 2] : [i + 1], page)
+                  : _fills
                   ? page(i + 1) // the whole space, as the page fills it
                   : GestureDetector(
                       onTap: _toggleBars, // beside the text (under a short page too): the bars hide or show
@@ -1374,7 +1459,8 @@ class _Dock extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, -4))],
       ),
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      child: Padding(
+      // a big window: the same bar, in the middle
+      child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: maxAppWidth), child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(children: [
           Expanded(
@@ -1429,7 +1515,7 @@ class _Dock extends StatelessWidget {
           ),
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
         ]),
-      ),
+      ))),
     );
   }
 }
@@ -1540,7 +1626,7 @@ class _ActionsState extends State<_Actions> {
   @override
   Widget build(BuildContext context) {
     final buttons = widget.buttons, c = context.colors;
-    if (buttons.length <= _inSight) return Row(mainAxisSize: MainAxisSize.min, children: buttons);
+    if (buttons.length <= _inSight || Frame.isBig(context)) return Row(mainAxisSize: MainAxisSize.min, children: buttons);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       SizedBox(
         width: _inSight * _width,
