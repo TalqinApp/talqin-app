@@ -556,7 +556,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memorizeTapHint => 'اضغط على الميكروفون واتلُ';
 
   @override
-  String get peekHint => 'اضغط مطولًا على كلمة مخفية لتراها';
+  String get peekHint => 'اضغط مطوّلًا على كلمة مخفية لتراها';
 
   @override
   String get signIn => 'سجّل الدخول';
@@ -3170,7 +3170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get howChHelp =>
-      'اضغط مطولًا على كلمة مخفية لتراها، أو اضغط «تلميح» أو «أظهر الإجابة» في الأسئلة التي تجيبها بالتلاوة.';
+      'اضغط مطوّلًا على كلمة مخفية لتراها، أو اضغط «تلميح» أو «أظهر الإجابة» في الأسئلة التي تجيبها بالتلاوة.';
 
   @override
   String get howChWeak =>
@@ -3608,7 +3608,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chReciteHint =>
-      'اتلُ من حفظك، وتظهر الكلمات كلما تلوتها. اضغط مطولًا على كلمة لتراها.';
+      'اتلُ من حفظك، وتظهر الكلمات كلما تلوتها. اضغط مطوّلًا على كلمة لتراها.';
 
   @override
   String get chPausedHint => 'متوقف مؤقتًا. اضغط الميكروفون لتكمل.';
@@ -3873,11 +3873,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get testHint =>
-      'النص مخفي: سمّع الجزء من حفظك، ويظهر ما تقوله. اضغط مطولًا على كلمة لتراها.';
+      'النص مخفي: سمّع الجزء من حفظك، ويظهر ما تقوله. اضغط مطوّلًا على كلمة لتراها.';
 
   @override
   String get holdAyahTip =>
-      'اضغط مطولًا على آية لتسمعها وحدها أو تقرأ تفسيرها.';
+      'اضغط مطوّلًا على آية لتسمعها وحدها أو تقرأ تفسيرها.';
 
   @override
   String get planWay => 'طريقة الحفظ';

@@ -712,7 +712,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
 
   Future<void> _setMistakes(bool on) async {
     final t = AppLocalizations.of(context);
-    s.chooseChecking(on);
+    s.settings.checkMistakes = on;
     r.dismissError();
     // on: said simply, unless there is no internet now (checking needs it)
     final offline = on && (await Connectivity().checkConnectivity()).every((c) => c == ConnectivityResult.none);

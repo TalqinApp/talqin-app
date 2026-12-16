@@ -36,7 +36,7 @@ class _StartScreenState extends State<StartScreen> {
   void _go(int word) {
     final mode = widget.mode;
     if (mode != null) {
-      context.talqin.chooseChecking(mode == Mode.memorize); // the card chosen
+      context.talqin.settings.checkMistakes = mode == Mode.memorize; // the card chosen
     } else {
       context.talqin.checkAsTimeAllows();
     }

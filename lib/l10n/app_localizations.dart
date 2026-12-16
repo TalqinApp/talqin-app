@@ -1043,7 +1043,7 @@ abstract class AppLocalizations {
   /// No description provided for @peekHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط مطولًا على كلمة مخفية لتراها'**
+  /// **'اضغط مطوّلًا على كلمة مخفية لتراها'**
   String get peekHint;
 
   /// No description provided for @signIn.
@@ -5159,7 +5159,7 @@ abstract class AppLocalizations {
   /// No description provided for @howChHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط مطولًا على كلمة مخفية لتراها، أو اضغط «تلميح» أو «أظهر الإجابة» في الأسئلة التي تجيبها بالتلاوة.'**
+  /// **'اضغط مطوّلًا على كلمة مخفية لتراها، أو اضغط «تلميح» أو «أظهر الإجابة» في الأسئلة التي تجيبها بالتلاوة.'**
   String get howChHelp;
 
   /// No description provided for @howChWeak.
@@ -5879,7 +5879,7 @@ abstract class AppLocalizations {
   /// No description provided for @chReciteHint.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ من حفظك، وتظهر الكلمات كلما تلوتها. اضغط مطولًا على كلمة لتراها.'**
+  /// **'اتلُ من حفظك، وتظهر الكلمات كلما تلوتها. اضغط مطوّلًا على كلمة لتراها.'**
   String get chReciteHint;
 
   /// No description provided for @chPausedHint.
@@ -6251,13 +6251,13 @@ abstract class AppLocalizations {
   /// No description provided for @testHint.
   ///
   /// In ar, this message translates to:
-  /// **'النص مخفي: سمّع الجزء من حفظك، ويظهر ما تقوله. اضغط مطولًا على كلمة لتراها.'**
+  /// **'النص مخفي: سمّع الجزء من حفظك، ويظهر ما تقوله. اضغط مطوّلًا على كلمة لتراها.'**
   String get testHint;
 
   /// No description provided for @holdAyahTip.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط مطولًا على آية لتسمعها وحدها أو تقرأ تفسيرها.'**
+  /// **'اضغط مطوّلًا على آية لتسمعها وحدها أو تقرأ تفسيرها.'**
   String get holdAyahTip;
 
   /// No description provided for @planWay.

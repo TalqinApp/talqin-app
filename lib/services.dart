@@ -83,10 +83,9 @@ class Services {
       checking.spent(seconds);
       Timer(const Duration(seconds: 3), checking.refresh); // the server's own count
     };
-    checking.addListener(_checkingFollowsTime);
+    checking.addListener(checkAsTimeAllows);
     // the day's minutes ran out during a recitation: checking off (and the server asked again)
     recitation.onLimit = () {
-      settings.couldCheck = false;
       settings.checkMistakes = false;
       checking.refresh();
     };
@@ -156,24 +155,10 @@ class Services {
   /// Can mistakes be checked now: signed in, with some of today's minutes left.
   bool get _canCheck => account.signedIn && !checking.usedUp;
 
-  /// A place opened from a search (by name or number, or found by reciting): as the reader left checking, off when
-  /// today's minutes are used up (not known yet, no internet: as the reader left it).
+  /// Mistake detection off when today's minutes are used up (not known yet, no internet: as the reader left it). It
+  /// never turns on by itself: only the reader does that.
   void checkAsTimeAllows() {
     if (checking.known && !_canCheck) settings.checkMistakes = false;
-  }
-
-  /// The reader's own choice: checking on or off, and kept so (see [Settings.checkOffByReader]).
-  void chooseChecking(bool on) {
-    settings.checkMistakes = on;
-    settings.checkOffByReader = !on;
-  }
-
-  /// Mistake checking follows the day's minutes: on while some are left (again the next day) unless the reader turned
-  /// it off, off when they are used up; only at each change, so the reader's own choice in between stays.
-  void _checkingFollowsTime() {
-    if (!checking.known || settings.couldCheck == _canCheck) return;
-    settings.couldCheck = _canCheck;
-    settings.checkMistakes = _canCheck && !settings.checkOffByReader;
   }
 
   /// Without [account], never signed in (the screen tests, which keep what the reader does in [dataDir]); without

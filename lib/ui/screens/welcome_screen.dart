@@ -42,7 +42,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   int _i = 0;
   bool _heard = false; // the live step: words were heard
   bool _aboutYou = false; // the step about the reader is among the steps (decided as the account step is left)
-  bool _finishing = false; // the plan asked for, before Al-Fatiha opens
   bool _inEmail = false; // the email screen open over the steps (it goes on by itself)
   bool _confirming = false; // an email account waiting for its email to be confirmed
   bool _listening = false;
@@ -114,24 +113,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (mounted) setState(() => _i = i);
   }
 
-  /// Done: the dashboard opens; mistake detection on when the reader's plan has it (and some of
-  /// it is left), else following only. The plan asked for first when it is not known yet (a few seconds at most);
-  /// not known even then (no internet), it turns on by itself once it is (services.dart).
-  Future<void> _finish() async {
-    final checking = s.checking;
-    if (s.account.signedIn && !checking.known) {
-      setState(() => _finishing = true);
-      try {
-        await checking.refresh().timeout(const Duration(seconds: 4));
-      } on Object catch (e) {
-        debugPrint('welcome: the checking time not known now: $e');
-      }
-      if (!mounted) return;
-    }
-    final can = s.account.signedIn && checking.known && !checking.usedUp;
-    if (checking.known) s.settings.couldCheck = can;
-    s.settings.checkMistakes = can; // on from the start for a reader with an account; their own choice from now on
-    s.settings.checkOffByReader = false;
+  /// Done: the dashboard opens.
+  void _finish() {
     s.settings.setupDone = true;
     context.go('/');
   }
@@ -249,8 +232,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             title: t.mushafTitle,
             body: t.mushafBody,
             action: t.mushafStart,
-            onAction: _finishing ? null : _next,
-            busy: _finishing,
+            onAction: _next,
           ),
       };
 }
@@ -298,7 +280,6 @@ class _Page extends StatelessWidget {
   final String? other;
   final VoidCallback? onOther;
   final bool top; // the visual first and the title above it (a step the reader works in)
-  final bool busy; // the main button turns (waiting)
 
   const _Page({
     required this.visual,
@@ -311,7 +292,6 @@ class _Page extends StatelessWidget {
     this.other,
     this.onOther,
     this.top = false,
-    this.busy = false,
   });
 
   @override
@@ -350,7 +330,7 @@ class _Page extends StatelessWidget {
           ),
         ),
       ),
-      _Buttons(action: action, onAction: onAction, other: other, onOther: onOther, busy: busy),
+      _Buttons(action: action, onAction: onAction, other: other, onOther: onOther),
     ]);
   }
 }
@@ -360,8 +340,7 @@ class _Buttons extends StatelessWidget {
   final VoidCallback? onAction;
   final String? other;
   final VoidCallback? onOther;
-  final bool busy;
-  const _Buttons({required this.action, required this.onAction, this.other, this.onOther, this.busy = false});
+  const _Buttons({required this.action, required this.onAction, this.other, this.onOther});
 
   @override
   Widget build(BuildContext context) {
@@ -373,9 +352,7 @@ class _Buttons extends StatelessWidget {
           height: 52,
           child: FilledButton(
             onPressed: onAction,
-            child: busy
-                ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: c.soft))
-                : Text(action),
+            child: Text(action),
           ),
         ),
         if (other != null)

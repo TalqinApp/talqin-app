@@ -904,7 +904,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         if (!s.library.mistakes) return showMistakesSoon(context);
         final on = !s.settings.checkMistakes;
         if (on && !await mayCheck(context)) return;
-        s.chooseChecking(on);
+        s.settings.checkMistakes = on;
         _redraw();
       },
       place: floating ? _DockPlace.floating : (landscape ? _DockPlace.side : _DockPlace.bottom),

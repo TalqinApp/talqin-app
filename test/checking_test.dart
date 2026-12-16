@@ -125,7 +125,7 @@ void main() {
     });
   });
 
-  test('checking: on while minutes are left; turned off by the reader, it stays off (a search, another day)',
+  test('checking: off as the app opens, on only when the reader turns it on, off with no minutes left; off at the next opening',
       () async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final settings = await Settings.load();
@@ -136,18 +136,15 @@ void main() {
         dataDir: Directory('${dir.path}/data'), sync: false);
     s.account.debugProfile = ('Reader', 'r@example.com');
     s.checking.apply(day(60, 40));
-    expect(settings.checkMistakes, isTrue); // some minutes left
-    s.chooseChecking(false);
+    expect(settings.checkMistakes, isFalse); // some minutes left: still the reader's to turn on
+    settings.checkMistakes = true;
     s.checkAsTimeAllows(); // a place opened from a search
-    expect(settings.checkMistakes, isFalse);
+    s.checking.apply(day(60, 30));
+    expect(settings.checkMistakes, isTrue); // on as long as the app is open
+    expect((await Settings.load()).checkMistakes, isFalse); // the app opened again
     s.checking.apply(day(60, 0)); // the day's minutes used up...
+    expect(settings.checkMistakes, isFalse);
     s.checking.apply(day(60, 60)); // ...and back the next day
-    expect(settings.checkMistakes, isFalse); // still as the reader left it
-    s.chooseChecking(true);
-    s.checking.apply(day(60, 0));
-    expect(settings.checkMistakes, isFalse); // nothing left
-    s.checking.apply(day(60, 60));
-    s.checkAsTimeAllows();
-    expect(settings.checkMistakes, isTrue); // back the next day
+    expect(settings.checkMistakes, isFalse);
   });
 }

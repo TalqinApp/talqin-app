@@ -156,19 +156,15 @@ class Settings extends ChangeNotifier {
   bool get aiNoteHidden => _p.getBool('aiNoticeHidden') ?? false;
   set aiNoteHidden(bool v) => _set('aiNoticeHidden', v);
 
-  /// Check mistakes while reciting (needs a server with the judging model), else only follow. Kept for the next time.
-  bool get checkMistakes => _p.getBool('checkMistakes') ?? false;
-  set checkMistakes(bool v) => _set('checkMistakes', v);
-
-  /// The reader turned checking off themselves: it stays off (a new day, a search never turn it on) until they turn it
-  /// on.
-  bool get checkOffByReader => _p.getBool('checkOffByReader') ?? false;
-  set checkOffByReader(bool v) => _set('checkOffByReader', v);
-
-  /// Whether mistakes could be checked, as last known (signed in, some of the day's minutes left; null: never known):
-  /// checking turns on or off with it, at each change only (the reader's own choice in between stays). services.dart.
-  bool? get couldCheck => _p.getBool('checkByPlan');
-  set couldCheck(bool? v) => _set('checkByPlan', v);
+  /// Check mistakes while reciting (needs a server with the judging model), else only follow. Off each time the app
+  /// opens: on once the reader turns it on, until the app is closed (not kept).
+  bool get checkMistakes => _checkMistakes;
+  bool _checkMistakes = false;
+  set checkMistakes(bool v) {
+    if (v == _checkMistakes) return;
+    _checkMistakes = v;
+    notifyListeners();
+  }
 
   /// The words already reported (a recitation's word `recitation:word`, a saved mistake `m:id`): once each.
   Set<String> get reported => {...?_p.getStringList('reported')};
