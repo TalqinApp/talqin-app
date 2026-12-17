@@ -429,46 +429,6 @@ class _BadgePainter extends CustomPainter {
   bool shouldRepaint(_BadgePainter old) => old.n != n || old.color != color || old.fill != fill;
 }
 
-/// A dashboard card for what needs an account (a guest's lesson, wird and streak): an icon in a soft square, a title
-/// and a line, opening [onTap] (the account page).
-class StartCard extends StatelessWidget {
-  final IconData icon;
-  final String title, subtitle;
-  final VoidCallback onTap;
-  final double bottom; // room under it
-  const StartCard(
-      {super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.bottom = 12});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottom),
-      child: SoftCard(
-        onTap: onTap,
-        padding: const EdgeInsets.all(14),
-        child: Row(children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(15)),
-            child: Icon(icon, color: c.primary, size: 24),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text, height: 1.35)),
-              const SizedBox(height: 3),
-              Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-            ]),
-          ),
-          Icon(Icons.chevron_right_rounded, color: c.faint),
-        ]),
-      ),
-    );
-  }
-}
-
 /// What a dashboard card as wide as the page, or a row of a list in one, shows: its icon (or ring) drawn at 40, its title
 /// (with a [badge] at the line's other end) and a line under it, and an arrow at the end (or [trailing]).
 class DashRow extends StatelessWidget {
