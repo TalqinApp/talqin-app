@@ -1,11 +1,13 @@
 // What the adhkar's and the learn part's pages share (screens/adhkar_screen.dart, words_screen.dart...): the page while
 // its file is read, the surah and the ayah chosen, ayahs in the Mushaf's script with words that can be tapped, verses of
 // a poem, and the sources at the end.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:go_router/go_router.dart';
 
 import '../app.dart' show quranAddress;
+import '../data/books.dart';
 import '../data/library.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/listen.dart' show ReciterPlayer;
@@ -317,18 +319,24 @@ class VerseLines extends StatelessWidget {
   }
 }
 
-/// A published book, opened in the browser.
+/// A published book: one read inside the app ([book]), or opened in the browser at [address].
 class BookCard extends StatelessWidget {
   final String title, by, address;
-  const BookCard({super.key, required this.title, required this.by, required this.address});
+  final Book? book;
+  const BookCard({super.key, required this.title, required this.by, required this.address}) : book = null;
+  BookCard.inApp(Book this.book, {super.key})
+      : title = book.title,
+        by = book.by,
+        address = book.page;
 
   @override
   Widget build(BuildContext context) {
+    final inside = book != null && !kIsWeb;
     final c = context.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SoftCard(
-        onTap: () => openLink(context, address),
+        onTap: () => inside ? context.push('/book/${book!.id}') : openLink(context, address),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Row(children: [
           Expanded(
@@ -338,7 +346,7 @@ class BookCard extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 12),
-          Icon(Icons.open_in_new_rounded, size: 20, color: c.primary),
+          Icon(inside ? Icons.auto_stories_outlined : Icons.open_in_new_rounded, size: 20, color: c.primary),
         ]),
       ),
     );

@@ -1,20 +1,19 @@
-"""The meanings of the Quran's words and the reasons of revelation, in Warsh numbering, from Tafsir Center's database
+"""The meanings of the Quran's words, and the reasons of revelation in Warsh numbering, from Tafsir Center's database
 (CC BY 4.0, tafsir.net): https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data (quran.db).
 
-Both are made there on the Hafs text. Each Warsh word gets the meaning of the Hafs word at its place: the two texts
-aligned on their letters, as for the ayah map (make_tafsir.py). Where the Hafs word has other letters, it is
-kept, and the app says that the meaning is that word's.
+The meanings are of the reading of Hafs, and are shown as that: the Hafs ayahs with their own words, in the Hafs count,
+and the page says so. They are not put on the Warsh words: the readings differ, some words in their vowels alone.
+The ayahs' text: Tanzil's simple text (CC BY 3.0, tanzil.net), as in fawazahmed0/quran-api (ara-quransimple.json).
 
 Writes:
-  assets/learn/words.json   {"t": the distinct meanings, "s": per surah {"w": per Warsh word (no basmala) its meaning's
-                            place in t (-1: none), "g": the places of the words shown only when tapped (prepositions,
-                            pronouns, the most repeated words), "d": place: the Hafs word, where its letters differ}}
+  assets/learn/words.json   {"w": the distinct words, "t": the distinct meanings, "s": per surah, per ayah [its text,
+                            [word, meaning * 2 + (1: a known word, grammar or much repeated), word, ...]]}
   assets/learn/asbab.json   per surah, [first ayah, last ayah, [narrations]], Warsh ayahs; the texts as in the tafsirs
                             (quotes in {...}, the sources between ¬ and ¥)
                             Kept only if its own sources' note grades it sahih or hasan, or it is in al-Bukhari or Muslim
                             (graded())
 
-Run:  python3 -I tool/make_learn.py <quran.db>
+Run:  python3 -I tool/make_learn.py <quran.db> <hafs_simple.json>
 """
 import collections
 import difflib
@@ -40,41 +39,12 @@ GRAMMAR = re.compile(r"^(?:[^\s:]{1,12}\s*:\s*)?(?:و?ال)?(?:حرف|أداة|�
 GRAMMAR2 = re.compile(r"^(?:فعل (?:ماض|أمر|مضارع)\S* (?:ناسخ|ناقص)|\S*:? ?يحتمل أن|كان: تأتي|من التوكيدية|لفظ يدل على الشمول|كل: لفظ|اسم يشار|"
                       r"أي مثل ذلك|بعد: نقيض|قبل: نقيض|بعض الشيء: طائفة|الضمير|للتعليل|للنفي|للجمع|جواب|صلة|اسم للاستفهام|يؤتى بها|أي \"عن ما|غير: وردت|من دونه: غيره)")
 OFTEN = 60  # a word as often as this in the Quran (Allah, said, the people...) is known: its meaning only when tapped
-# Hafs words written otherwise in the Warsh text, the same words (read in the list of all that differ)
-SPELLING = set("""كلام والدة والدتك بالليل وبالليل أفإن كلالة واللاتي اللاتي واللذان اللذين فما لهؤلاء ما لهذا أفئدتهم أفئدة ومحياي ووري
-بالغوه بالغيه بالغة ولايتهم بلاغ بلاغا كلاهما ونأى فأووا ورأى لاهية كالحون فلانا اللائي واللائي ولات وراء أإذا وطئا لنسفعن ننجي""".split()) | {"فإن لم"}
 MARKS = re.compile("[\u064b-\u0652\u0670]")
 
 
-def letters(w):
-    """The word's letters (tafsir.letters), the Maghribi final ya and the stray spaces of the Warsh font's text too."""
-    return re.sub("[^\u0621-\u064a]", "", tafsir.letters(w.replace("\u06d2", "\u064a")))
-
-
-def sound(w):
-    """The letters that make it another word, not another spelling: long vowels, doubled letters and the final ta left
-    out (the first letter kept: ya'malun and ta'malun are two words)."""
-    w = w.replace("ص", "س")
-    if len(w) > 2 and w[0] in "وف" and w[1] != w[0]:
-        w = w[1:]
-    return w[:1] + re.sub(r"(.)\1", r"\1", re.sub("[وي]", "", w[1:])).rstrip("هت")
-
-
-def alifs_warsh(w):
-    """How many long a's a Warsh word has inside (the small alif or the letter; not the article's nor the last one)."""
-    b = re.sub("[^\u0621-\u064a\u0670]", "", re.sub("[\u064b-\u0652]", "", w))
-    b = re.sub("[يى]\u0670$", "", b)
-    b = re.sub("ا$", "", re.sub("وا$", "و", b))
-    return len(re.findall("(?<=.)(?:ا\u0670|\u0670ا|ا|\u0670)", re.sub("^[وفبكل]?(?:ا?ل|لل)(?=..)", "", b)))
-
-
-def alifs_hafs(w):
-    w = re.sub("ا$", "", re.sub("وا$", "و", w))
-    return len(re.findall("(?<=.)ا", re.sub("^[وفبكل]?(?:ال|لل)(?=..)", "", w)))
-
-
-# words whose long a the two texts only write differently
-NO_ALIF = re.compile("[أآإءئؤ/]|ذلك|هذ|هكذا|لكن|إله|الرحمن|للرحمن|بالرحمن|الذي|التي|والدي|زكريا|^لا[^ه]|^إ?ل?ه[اؤ]|^ها")
+def letters(t):
+    """The bare letters, a final open ta as a closed one: the database writes today's spelling, the text the Mushaf's."""
+    return re.sub("[^\u0621-\u064a]", "", re.sub("[\u064b-\u0652\u0670\u0640]", "", t)).replace("ة", "ت")
 
 
 def strip(t):
@@ -83,62 +53,44 @@ def strip(t):
     return re.sub(r"[ \t]+", " ", re.sub(r"\s*\n\s*", " ", t)).strip()
 
 
-def words(db, quran):
+def words(db, text):
+    """Hafs, as the database has it: each ayah, its words and their meanings. Nothing is moved to the Warsh text."""
     meaning = {(s, a, w): strip(m or "") for s, a, w, m in db.execute("select surahNo, ayahNo, wordNo, meaning from word_content_meaning")}
-    hafs = {s: [] for s in range(1, 115)}
+    ayahs = {(v["chapter"], v["verse"]): v["text"] for v in text}
+    basmala = ayahs[1, 1]
+    of = collections.defaultdict(list)
+    last = ""
     for s, a, n, w in db.execute("select surahNo, ayahNo, wordNo, word from word_content_rasm order by id"):
-        if not (s == 1 and a == 1):
-            m = meaning.get((s, a, n), "")
-            if re.match("^(ا|أ)نظر ما قبلها", MARKS.sub("", m)) and hafs[s]:
-                m = hafs[s][-1][1]  # "see the one before it"
-            hafs[s].append((letters(w), m, w))
-    mine, raw = {s: [] for s in range(1, 115)}, {s: [] for s in range(1, 115)}
-    for w, s, a in quran["words"]:
-        if a > 0:
-            mine[s].append((a, letters(w)))
-            raw[s].append(w)
-    often = collections.Counter(w for s in mine.values() for _, w in s)
-    texts, place = [], {}
-    out, seen = [], collections.Counter()
-    for s in range(1, 115):
-        w, h = [x[1] for x in mine[s]], [x[0] for x in hafs[s]]
-        got, differ = [""] * len(w), {}
-        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, w, h, autojunk=False).get_opcodes():
-            for k in range(i1, i2):
-                if op == "equal":
-                    got[k] = hafs[s][j1 + k - i1][1]
-                    theirs = hafs[s][j1 + k - i1][2]
-                    if not NO_ALIF.search(theirs) and alifs_warsh(raw[s][k]) != alifs_hafs(theirs):
-                        differ[k] = theirs
-                elif i2 - i1 == j2 - j1:
-                    got[k] = hafs[s][j1 + k - i1][1]
-                    if sound(w[k]) != sound(h[j1 + k - i1]):
-                        differ[k] = hafs[s][j1 + k - i1][2]
-                elif j2 > j1:  # words joined in one text and apart in the other: the stretch's meanings
-                    part = range(j1 + (k - i1) * (j2 - j1) // (i2 - i1), max(j1 + (k - i1) * (j2 - j1) // (i2 - i1) + 1, j1 + (k + 1 - i1) * (j2 - j1) // (i2 - i1)))
-                    got[k] = " ".join(dict.fromkeys(hafs[s][j][1] for j in part))
-            if op != "equal":
-                if len(sys.argv) > 2:
-                    print(s, mine[s][i1][0] if i1 < len(w) else "", op, w[i1:i2], h[j1:j2])
-        ids, grammar = [], []
-        for k, m in enumerate(got):
-            m = "" if m in ("-", ".") else m
-            if m and m not in place:
-                place[m] = len(texts)
-                texts.append(m)
-            ids.append(place[m] if m else -1)
+        m = meaning.get((s, a, n), "")
+        if re.match("^(ا|أ)نظر ما قبلها", MARKS.sub("", m)):
+            m = last  # "see the one before it"
+        last = "" if m in ("-", ".") else m
+        of[s, a].append((w.strip(), last))
+    often = collections.Counter(w for x in of.values() for w, _ in x)
+    many = collections.Counter(m for x in of.values() for _, m in x)
+    place = ({}, {})  # the distinct words, the distinct meanings
+    out = [[] for _ in range(114)]
+    spelled = []
+    for (s, a), ws in sorted(of.items()):
+        t = ayahs[s, a]
+        if a == 1 and s not in (1, 9):  # this text has the basmala before the first ayah
+            first = " ".join(t.split()[:4])
+            assert letters(first) == letters(basmala), (s, first)
+            t = " ".join(t.split()[4:])
+        # the same ayah in both: its letters, but for a word or two spelled in two ways
+        x, y = letters("".join(w for w, _ in ws)), letters(t)
+        if x != y:
+            spelled.append((s, a))
+            assert difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() > 0.9, (s, a, x, y)
+        row = []
+        for w, m in ws:
+            assert m, (s, a, w)
             plain = MARKS.sub("", m)
-            if m and (GRAMMAR.match(plain) or GRAMMAR2.match(plain) or often[w[k]] >= OFTEN):
-                grammar.append(k)
-            else:
-                seen[m] += 1
-        differ = {k: v for k, v in differ.items() if v.strip() not in SPELLING}
-        out.append({"w": ids, "g": grammar, "d": differ})
-    # a meaning given again and again is of a known word too
-    many = {place[m] for m, n in collections.Counter(texts[i] for s in out for i in s["w"] if i >= 0).items() if n >= OFTEN}
-    for s in out:
-        s["g"] = sorted({*s["g"], *(k for k, i in enumerate(s["w"]) if i in many)})
-    return {"t": texts, "s": out}, seen
+            known = bool(GRAMMAR.match(plain) or GRAMMAR2.match(plain) or often[w] >= OFTEN or many[m] >= OFTEN)
+            row += [place[0].setdefault(w, len(place[0])), place[1].setdefault(m, len(place[1])) * 2 + known]
+        out[s - 1].append([t, row])
+    print("ayahs", len(of), "spelled in two ways", spelled)
+    return {"w": list(place[0]), "t": list(place[1]), "s": out}
 
 
 # slips in the database's text: a brace not closed or not opened; a piece of 2:135's entry at the end of 2:125's
@@ -192,19 +144,15 @@ def asbab(db, quran):
 def main():
     db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
     quran = json.load(open(ROOT / "assets/riwayat/warsh/quran.json", encoding="utf-8"))
-    w, seen = words(db, quran)
+    w = words(db, json.load(open(sys.argv[2], encoding="utf-8"))["quran"])
     a = asbab(db, quran)
     for name, j in (("words", w), ("asbab", a)):
         p = ROOT / f"assets/learn/{name}.json"
         p.write_text(json.dumps(j, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
         print(p, p.stat().st_size)
-    n = [x for s in w["s"] for x in s["w"]]
-    print("words", len(n), "none", n.count(-1), "grammar", sum(len(s["g"]) for s in w["s"]), "differ", sum(len(s["d"]) for s in w["s"]), "texts", len(w["t"]))
+    print("words", sum(len(x[1]) // 2 for y in w["s"] for x in y), "texts", len(w["t"]))
     print("asbab", sum(len(x) for x in a), "narrations", sum(len(e[2]) for x in a for e in x))
-    return seen
 
 
 if __name__ == "__main__":
-    seen = main()
-    if len(sys.argv) > 2:
-        print(seen.most_common(260))
+    main()

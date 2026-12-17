@@ -280,7 +280,7 @@ class _Text extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(color: c.cardHigh, borderRadius: BorderRadius.circular(14)),
-          child: Text('${book.nameIn(lang)}: ${book.byIn(lang)}\n${t.tafsirSource}',
+          child: Text('${book.nameIn(lang)}: ${book.byIn(lang)}\n${t.tafsirSource}\n${t.tafsirHafs}',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.6, color: c.soft)),
         ),
       ]),

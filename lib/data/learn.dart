@@ -1,6 +1,7 @@
 // What the dashboard's adhkar card and «learn» part show, all inside the app (assets/learn, made and checked by
 // tool/make_adhkar.py, make_learn.py, make_mutun.py and make_hadith.py, where the sources are named): the adhkar, the
-// meanings of the Quran's words, the reasons of revelation, the poems (mutun) and the hadiths. Each file is read once, when first asked for. Ayahs are in the text's (Madani) count.
+// meanings of the Quran's words, the reasons of revelation, the poems (mutun) and the hadiths. Each file is read once, when first asked for. Ayahs are in the text's (Madani) count,
+// but for the meanings': they are Hafs's.
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show compute;
@@ -54,25 +55,24 @@ class AdhkarCounts {
   }
 }
 
-/// A surah's words with their meanings, as they come in it from its first ayah (its basmala not among them).
-class SurahWords {
-  final List<String> _meanings;
-  final List<int> _of; // each word's place in [_meanings] (-1: none)
-  final Set<int> _known; // the words shown only when tapped: grammar, the most repeated
-  final Map<int, String> otherWord; // where Hafs's word is another: the meaning is that word's
-  SurahWords(this._meanings, this._of, this._known, this.otherWord);
+/// A word of an ayah of Hafs and its meaning; [known]: grammar, or much repeated (shown only when asked for).
+typedef WordMeaning = ({String word, String meaning, bool known});
 
-  int get length => _of.length;
-  String? meaning(int i) => i < 0 || i >= _of.length || _of[i] < 0 ? null : _meanings[_of[i]];
+/// The Quran's ayahs in the reading of Hafs, in its count, with the meanings of their words (the source's own).
+class HafsWords {
+  final List<String> _words, _meanings;
+  final List<List> _ayahs; // per surah, per ayah: its text and its words (make_learn.py)
+  HafsWords(this._words, this._meanings, this._ayahs);
 
-  /// The words whose meanings are listed: not the known ones, each meaning at its first place in the surah only.
-  late final Set<int> listed = () {
-    final seen = <int>{};
-    return {
-      for (var i = 0; i < _of.length; i++)
-        if (_of[i] >= 0 && !_known.contains(i) && seen.add(_of[i])) i,
-    };
-  }();
+  int ayahs(int sura) => _ayahs[sura - 1].length;
+  String text(int sura, int ayah) => (_ayahs[sura - 1][ayah - 1] as List)[0] as String;
+
+  List<WordMeaning> words(int sura, int ayah) {
+    final w = ((_ayahs[sura - 1][ayah - 1] as List)[1] as List).cast<int>();
+    return [
+      for (var i = 0; i < w.length; i += 2) (word: _words[w[i]], meaning: _meanings[w[i + 1] >> 1], known: w[i + 1].isOdd),
+    ];
+  }
 }
 
 class Revelation {
@@ -144,15 +144,9 @@ class Learn {
           ]),
       ]);
 
-  /// Every surah's words (index surah - 1).
-  late final Future<List<SurahWords>> words = _load('words', (j) {
-    final all = j as _Json, meanings = (all['t'] as List).cast<String>();
-    return [
-      for (final s in (all['s'] as List).cast<_Json>())
-        SurahWords(meanings, (s['w'] as List).cast<int>(), (s['g'] as List).cast<int>().toSet(), {
-          for (final e in (s['d'] as _Json? ?? const {}).entries) int.parse(e.key): e.value as String,
-        }),
-    ];
+  late final Future<HafsWords> words = _load('words', (j) {
+    final all = j as _Json;
+    return HafsWords((all['w'] as List).cast<String>(), (all['t'] as List).cast<String>(), (all['s'] as List).cast<List>());
   });
 
   /// Every surah's reasons of revelation (index surah - 1; none: empty).

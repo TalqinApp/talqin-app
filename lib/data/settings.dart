@@ -194,6 +194,10 @@ class Settings extends ChangeNotifier {
   String get tafsir => _p.getString('tafsir') ?? 'muyassar';
   set tafsir(String v) => _p.setString('tafsir', v);
 
+  /// The page a book was left at (ui/screens/book_screen.dart).
+  int? bookPage(String id) => _p.getInt('book:$id');
+  void setBookPage(String id, int page) => _p.setInt('book:$id', page);
+
   /// How fast the reciters read (1, 1.25 or 1.5; listen.dart tells its own listeners, not the whole app).
   double get reciterSpeed => _p.getDouble('reciterSpeed') ?? 1;
   set reciterSpeed(double v) => _p.setDouble('reciterSpeed', v);

@@ -1,8 +1,9 @@
-// المتون: the poems on Warsh, in their printed books (opened in the browser: the web's typed copies have mistakes), and
+// المتون: the poems on Warsh, in printed books (the web's typed copies have mistakes), and
 // the two on tajweed, read here (poem_screen.dart).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/books.dart';
 import '../../data/learn.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
@@ -26,10 +27,7 @@ class MutunScreen extends StatelessWidget {
         SectionLabel(t.learnAzraq),
         const BookCard(
             title: 'الدرر اللوامع في أصل مقرأ الإمام نافع', by: 'علي بن محمد ابن بري (ت 730هـ)', address: durarBook),
-        const BookCard(
-            title: 'فتح المعطي وغنية المقري في شرح مقدمة ورش المصري',
-            by: 'محمد بن أحمد المتولي (ت 1313هـ)',
-            address: warshPoemBook),
+        BookCard.inApp(nujum),
         SectionLabel(t.learnAsbahani),
         const BookCard(
             title: 'القول الأصدق في بيان ما خالف فيه الأصبهاني الأزرق', by: 'علي محمد الضباع', address: asbahaniBook),

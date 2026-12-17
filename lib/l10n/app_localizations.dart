@@ -161,7 +161,7 @@ abstract class AppLocalizations {
   /// No description provided for @wordsHelp.
   ///
   /// In ar, this message translates to:
-  /// **'معنى الكلمة في موضعها من الآية'**
+  /// **'على رواية حفص عن عاصم'**
   String get wordsHelp;
 
   /// No description provided for @tajweedTitle.
@@ -4724,6 +4724,12 @@ abstract class AppLocalizations {
   /// **'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)'**
   String get tafsirSource;
 
+  /// No description provided for @tafsirHafs.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير مكتوب في الأصل على رواية حفص، وقد تختلف بعض الكلمات في رواية ورش.'**
+  String get tafsirHafs;
+
   /// No description provided for @tafsirLoading.
   ///
   /// In ar, this message translates to:
@@ -6893,26 +6899,26 @@ abstract class AppLocalizations {
   /// No description provided for @wordsNote.
   ///
   /// In ar, this message translates to:
-  /// **'المعاني لمركز تفسير للدراسات القرآنية، وهي على رواية حفص، وقد وُضعت هنا على كلمات ورش. لمسة على أي كلمة في الآية تُظهر معناها.'**
+  /// **'هذه الصفحة على رواية حفص عن عاصم: نص الآيات وعددها ومعاني الكلمات. وقد تختلف بعض الكلمات ومعانيها في رواية ورش.'**
   String get wordsNote;
 
-  /// No description provided for @wordsOther.
+  /// No description provided for @wordsCredit.
   ///
   /// In ar, this message translates to:
-  /// **'في رواية حفص «{word}»، والمعنى لها.'**
-  String wordsOther(String word);
+  /// **'المعاني: مركز تفسير للدراسات القرآنية (tafsir.net). نص الآيات: tanzil.net.'**
+  String get wordsCredit;
 
-  /// No description provided for @wordsNone.
+  /// No description provided for @wordsAyah.
   ///
   /// In ar, this message translates to:
-  /// **'لا معنى مسجّل لهذه الكلمة.'**
-  String get wordsNone;
+  /// **'الآية {n} (بعدّ حفص)'**
+  String wordsAyah(int n);
 
-  /// No description provided for @wordsNothing.
+  /// No description provided for @wordsAll.
   ///
   /// In ar, this message translates to:
-  /// **'معاني كلمات هذه الآية تقدّمت في السورة؛ المس الكلمة لتقرأ معناها.'**
-  String get wordsNothing;
+  /// **'كل كلمات الآية'**
+  String get wordsAll;
 
   /// No description provided for @asbabNote.
   ///
@@ -6929,8 +6935,56 @@ abstract class AppLocalizations {
   /// No description provided for @tajweedNote.
   ///
   /// In ar, this message translates to:
-  /// **'كتب منشورة في أحكام رواية ورش، تُفتح في المتصفّح. ولا تغني عن معلّم متقن.'**
+  /// **'كتب منشورة في أحكام رواية ورش، ولا تغني عن معلّم متقن. ما عليه علامة الخروج يُفتح في المتصفّح.'**
   String get tajweedNote;
+
+  /// No description provided for @bookDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل الكتاب ({mb} م.ب)'**
+  String bookDownload(int mb);
+
+  /// No description provided for @bookOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُنزَّل مرة واحدة من archive.org، ثم يُقرأ دون إنترنت.'**
+  String get bookOnce;
+
+  /// No description provided for @bookFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تنزيل الكتاب. تحقّق من الإنترنت ثم حاول مجددًا.'**
+  String get bookFailed;
+
+  /// No description provided for @bookSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة الكتاب في archive.org'**
+  String get bookSource;
+
+  /// No description provided for @bookPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {n} من {all}'**
+  String bookPage(int n, int all);
+
+  /// No description provided for @bookNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة التالية'**
+  String get bookNext;
+
+  /// No description provided for @bookBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة السابقة'**
+  String get bookBefore;
+
+  /// No description provided for @bookUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الكتاب.'**
+  String get bookUnreadable;
 
   /// No description provided for @learnAzraq.
   ///

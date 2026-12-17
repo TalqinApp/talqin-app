@@ -40,7 +40,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wordsTitle => 'Word meanings';
 
   @override
-  String get wordsHelp => 'What a word means where it is in the ayah';
+  String get wordsHelp => 'In the reading of Hafs';
 
   @override
   String get tajweedTitle => 'Tajweed rules';
@@ -2860,6 +2860,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Source: Tafsir Center for Quranic Studies (tafsir.net)';
 
   @override
+  String get tafsirHafs =>
+      'The tafsir was written on the reading of Hafs: some words are different in Warsh.';
+
+  @override
   String get tafsirLoading => 'Loading…';
 
   @override
@@ -4239,19 +4243,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wordsNote =>
-      'The meanings are by the Tafsir Center for Quranic Studies, made for the Hafs reading and placed here on Warsh\'s words. Tap any word of an ayah to see its meaning.';
+      'This page is in the reading of Hafs from \'Asim: the ayahs\' text, their numbers and the words\' meanings. Some words and their meanings are different in Warsh.';
 
   @override
-  String wordsOther(String word) {
-    return 'In Hafs the word is “$word”, and the meaning is that word\'s.';
+  String get wordsCredit =>
+      'The meanings: Tafsir Center for Quranic Studies (tafsir.net). The ayahs\' text: tanzil.net.';
+
+  @override
+  String wordsAyah(int n) {
+    return 'Ayah $n (Hafs count)';
   }
 
   @override
-  String get wordsNone => 'No meaning is recorded for this word.';
-
-  @override
-  String get wordsNothing =>
-      'The words of this ayah were explained earlier in the surah; tap a word to read its meaning.';
+  String get wordsAll => 'All the words of the ayah';
 
   @override
   String get asbabNote =>
@@ -4270,7 +4274,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tajweedNote =>
-      'Published books on the rules of Warsh, opened in the browser. They do not replace a skilled teacher.';
+      'Published books on the rules of Warsh; they do not replace a skilled teacher. Those with the arrow open in the browser.';
+
+  @override
+  String bookDownload(int mb) {
+    return 'Download the book ($mb MB)';
+  }
+
+  @override
+  String get bookOnce =>
+      'Downloaded once from archive.org, then read without internet.';
+
+  @override
+  String get bookFailed =>
+      'The book could not be downloaded. Check your internet and try again.';
+
+  @override
+  String get bookSource => 'The book\'s page on archive.org';
+
+  @override
+  String bookPage(int n, int all) {
+    return 'Page $n of $all';
+  }
+
+  @override
+  String get bookNext => 'Next page';
+
+  @override
+  String get bookBefore => 'Previous page';
+
+  @override
+  String get bookUnreadable => 'The book could not be opened.';
 
   @override
   String get learnAzraq => 'Al-Azraq\'s way';

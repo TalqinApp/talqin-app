@@ -14,6 +14,7 @@ import 'data/account.dart';
 import 'data/activity.dart';
 import 'data/api.dart';
 import 'data/bookmarks.dart';
+import 'data/books.dart';
 import 'data/library.dart';
 import 'data/here.dart' show followHere;
 import 'data/lesson_reminders.dart';
@@ -61,6 +62,7 @@ class Services {
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
   final Tafsirs tafsirs; // what an ayah means (al-Muyassar in the app, the others from core)
   final mutashabihat = Mutashabihat(); // the ayahs that look alike (read when first asked for)
+  final books = Books(); // those read inside the app
   final learn = Learn(); // the adhkar and what the learn part shows (read when first asked for)
   final Challenges challenges; // تحدّيات الحفظ: the reader's range, records, weak spots, badges and streak
   late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts

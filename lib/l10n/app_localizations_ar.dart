@@ -40,7 +40,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wordsTitle => 'معاني الكلمات';
 
   @override
-  String get wordsHelp => 'معنى الكلمة في موضعها من الآية';
+  String get wordsHelp => 'على رواية حفص عن عاصم';
 
   @override
   String get tajweedTitle => 'أحكام التجويد';
@@ -2898,6 +2898,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'المصدر: مركز تفسير للدراسات القرآنية (tafsir.net)';
 
   @override
+  String get tafsirHafs =>
+      'التفسير مكتوب في الأصل على رواية حفص، وقد تختلف بعض الكلمات في رواية ورش.';
+
+  @override
   String get tafsirLoading => 'جاري التحميل…';
 
   @override
@@ -4308,19 +4312,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wordsNote =>
-      'المعاني لمركز تفسير للدراسات القرآنية، وهي على رواية حفص، وقد وُضعت هنا على كلمات ورش. لمسة على أي كلمة في الآية تُظهر معناها.';
+      'هذه الصفحة على رواية حفص عن عاصم: نص الآيات وعددها ومعاني الكلمات. وقد تختلف بعض الكلمات ومعانيها في رواية ورش.';
 
   @override
-  String wordsOther(String word) {
-    return 'في رواية حفص «$word»، والمعنى لها.';
+  String get wordsCredit =>
+      'المعاني: مركز تفسير للدراسات القرآنية (tafsir.net). نص الآيات: tanzil.net.';
+
+  @override
+  String wordsAyah(int n) {
+    return 'الآية $n (بعدّ حفص)';
   }
 
   @override
-  String get wordsNone => 'لا معنى مسجّل لهذه الكلمة.';
-
-  @override
-  String get wordsNothing =>
-      'معاني كلمات هذه الآية تقدّمت في السورة؛ المس الكلمة لتقرأ معناها.';
+  String get wordsAll => 'كل كلمات الآية';
 
   @override
   String get asbabNote =>
@@ -4342,7 +4346,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tajweedNote =>
-      'كتب منشورة في أحكام رواية ورش، تُفتح في المتصفّح. ولا تغني عن معلّم متقن.';
+      'كتب منشورة في أحكام رواية ورش، ولا تغني عن معلّم متقن. ما عليه علامة الخروج يُفتح في المتصفّح.';
+
+  @override
+  String bookDownload(int mb) {
+    return 'تنزيل الكتاب ($mb م.ب)';
+  }
+
+  @override
+  String get bookOnce =>
+      'يُنزَّل مرة واحدة من archive.org، ثم يُقرأ دون إنترنت.';
+
+  @override
+  String get bookFailed =>
+      'تعذّر تنزيل الكتاب. تحقّق من الإنترنت ثم حاول مجددًا.';
+
+  @override
+  String get bookSource => 'صفحة الكتاب في archive.org';
+
+  @override
+  String bookPage(int n, int all) {
+    return 'صفحة $n من $all';
+  }
+
+  @override
+  String get bookNext => 'الصفحة التالية';
+
+  @override
+  String get bookBefore => 'الصفحة السابقة';
+
+  @override
+  String get bookUnreadable => 'تعذّر فتح الكتاب.';
 
   @override
   String get learnAzraq => 'من طريق الأزرق';

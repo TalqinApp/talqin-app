@@ -2,10 +2,11 @@ The adhkar, word meanings, reasons of revelation, poems and hadiths (the Learn p
 
 Word meanings and reasons of revelation: from the Tafsir MCP database of the Tafsir Center for Quranic Studies
 (https://tafsir.net), https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data, under the Creative Commons
-Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/). Changes: the meanings, made on the
-text of Hafs, are placed on the words of the Warsh text (where the two readings have different words, the app says so);
-the reasons of revelation are moved to the Warsh Mushaf's numbering, only those graded sahih or hasan there (or found in
+Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/). Changes: the reasons of revelation are moved to the Warsh Mushaf's numbering, only those graded sahih or hasan there (or found in
 al-Bukhari or Muslim) are kept, and a closing bracket missing in two of them is added.
+
+The text of the ayahs of Hafs shown with the word meanings: Tanzil Quran Text (https://tanzil.net), under the Creative
+Commons Attribution 3.0 license (https://creativecommons.org/licenses/by/3.0/).
 
 Hadiths: from the Encyclopedia of Translated Prophetic Hadiths (https://hadeethenc.com), word for word.
 

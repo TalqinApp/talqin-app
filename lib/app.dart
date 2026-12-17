@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/books.dart';
 import 'data/mushafs.dart' show imageMushafs;
 import 'data/library.dart';
 import 'data/settings.dart';
@@ -35,6 +36,7 @@ import 'ui/screens/mutashabihat_screen.dart';
 import 'ui/screens/adhkar_group_screen.dart';
 import 'ui/screens/adhkar_screen.dart';
 import 'ui/screens/asbab_screen.dart';
+import 'ui/screens/book_screen.dart';
 import 'ui/screens/hadith_page_screen.dart';
 import 'ui/screens/hadith_screen.dart';
 import 'ui/screens/mutun_screen.dart';
@@ -204,6 +206,10 @@ final router = GoRouter(
         ),
         GoRoute(path: 'words', pageBuilder: (_, s) => _page(s, const WordsScreen())),
         GoRoute(path: 'asbab', pageBuilder: (_, s) => _page(s, const AsbabScreen())),
+        GoRoute(
+            path: 'book/:id',
+            pageBuilder: (_, s) => _page(
+                s, ScreenOn(child: BookScreen(books.firstWhere((b) => b.id == s.pathParameters['id'], orElse: () => books.first))))),
         GoRoute(path: 'tajweed', pageBuilder: (_, s) => _page(s, const TajweedScreen())),
         GoRoute(
           path: 'mutun',

@@ -8,10 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:talqin/app.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/books.dart';
 import 'package:talqin/data/learn.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
@@ -137,11 +140,12 @@ void main() {
       }
     }
     final words = await learn.words;
-    expect(words.length, 114);
-    for (var su = 1; su <= 114; su++) {
-      final count = [for (var a = 1; a <= index.ayahCount(su); a++) wordsIn(su, a)].reduce((a, b) => a + b);
-      expect(words[su - 1].length, count, reason: 'surah $su');
-      expect([for (var i = 0; i < count; i++) if (words[su - 1].meaning(i) == null) i], isEmpty, reason: 'surah $su');
+    expect([for (var s = 1; s <= 114; s++) words.ayahs(s)].reduce((a, b) => a + b), 6236); // Hafs's count
+    for (var s = 1; s <= 114; s++) {
+      for (var a = 1; a <= words.ayahs(s); a++) {
+        expect(words.text(s, a), isNotEmpty);
+        expect(words.words(s, a).every((w) => w.word.isNotEmpty && w.meaning.isNotEmpty), isTrue, reason: '$s:$a');
+      }
     }
     final asbab = await learn.asbab;
     expect(asbab.length, 114);
@@ -164,6 +168,24 @@ void main() {
     final ids = [for (final c in await learn.hadiths) ...c.items.map((h) => h.id)];
     expect(ids.toSet().length, ids.length);
   }, skip: data == null);
+
+  test('a book: kept once whole, not when cut short', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_books');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    const book = Book('b', '', '', 'https://example.com/b.pdf', '', 5, 1);
+    Books serving(List<int> bytes, [int status = 200]) =>
+        Books(dir: dir, client: () => MockClient((_) async => http.Response.bytes(bytes, status)));
+    for (final bad in [serving([1, 2, 3]), serving([1, 2, 3, 4, 5, 6]), serving([1, 2, 3, 4, 5], 503)]) {
+      await expectLater(bad.download(book, (_) {}), throwsA(isA<HttpException>()));
+      expect(await bad.kept(book), isNull);
+      expect(dir.listSync(), isEmpty);
+    }
+    final good = serving([1, 2, 3, 4, 5]);
+    var done = 0.0;
+    await good.download(book, (d) => done = d);
+    expect(done, 1);
+    expect((await good.kept(book))!.readAsBytesSync(), [1, 2, 3, 4, 5]);
+  });
 
   testWidgets('the adhkar: the cards, one said as many times as it should be, all again', (tester) async {
     await start(tester);
@@ -211,23 +233,24 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('the word meanings: a word tapped, another surah, from an ayah', (tester) async {
+  testWidgets('the word meanings: said to be Hafs, another surah, all the words of an ayah', (tester) async {
     await start(tester);
     await go(tester, '/words');
+    expect(find.text(t.wordsNote), findsOneWidget);
     await take(tester, 'words');
-    final index = s.library.index!;
-    final w = index.firstWord(1, 1)!;
-    final words = find.byType(QuranWords).first;
-    // its first word: at its right edge
-    await tester.tapAt(tester.getTopRight(words) + const Offset(-12, 24));
-    await settle(tester, 3);
-    expect(tester.widget<QuranWords>(words).chosen, w);
-    await take(tester, 'words_tapped');
     await tester.tap(find.byType(DropdownButtonFormField<int>).first);
     await settle(tester);
     await tester.tap(find.textContaining('2 · ').last);
     await settle(tester);
-    expect(tester.widget<QuranWords>(words).words.first, index.firstWord(2, 1));
+    final learn = await tester.runAsync(() => s.learn.words);
+    expect(find.text(learn!.text(2, 2)), findsOneWidget);
+    final known = learn.words(2, 2).firstWhere((w) => w.known);
+    expect(find.textContaining(known.meaning), findsNothing);
+    await tester.ensureVisible(find.text(t.wordsAll).first);
+    await settle(tester, 4);
+    await tester.tap(find.text(t.wordsAll).first);
+    await settle(tester, 4);
+    expect(find.textContaining(known.meaning), findsWidgets);
     await take(tester, 'words_baqarah');
     await end(tester);
   }, skip: data == null);
@@ -251,6 +274,12 @@ void main() {
     await go(tester, '/tajweed');
     expect(find.byType(BookCard), findsNWidgets(3));
     await take(tester, 'tajweed');
+    // the one read in the app: asked before its download
+    await tester.tap(find.text(nujum.title));
+    await settle(tester, 12);
+    expect(router.state.matchedLocation, '/book/nujum');
+    expect(find.text(t.bookDownload(nujum.megabytes)), findsOneWidget);
+    await take(tester, 'book');
     await end(tester);
   }, skip: data == null);
 
