@@ -1,22 +1,75 @@
-# Talqin App
+<p align="center">
+  <img src="docs/images/logo.png" width="110" alt="The Talqin logo">
+</p>
+<h1 align="center">Talqin</h1>
+<p align="center"><b>Recite the Quran, and Talqin follows you word by word, on your own device.</b></p>
 
-Talqin follows your Quran recitation word by word and shows your mistakes. This is its app, in Flutter: for Android,
-for Windows and Linux, for iPhone (not released yet), and in the browser at [web.talqin.app](https://web.talqin.app). It is free.
+<p align="center">
+  <a href="https://github.com/TalqinApp/talqin-app/releases/latest"><img src="https://img.shields.io/github/v/release/TalqinApp/talqin-app?style=flat-square&label=release&color=047857" alt="Latest release"></a>
+  <a href="https://github.com/TalqinApp/talqin-app/releases"><img src="https://img.shields.io/github/downloads/TalqinApp/talqin-app/total?style=flat-square&color=047857" alt="Downloads"></a>
+  <a href="https://github.com/TalqinApp/talqin-app/stargazers"><img src="https://img.shields.io/github/stars/TalqinApp/talqin-app?style=flat-square&color=047857" alt="Stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-047857?style=flat-square" alt="Licence: AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Flutter-3.47+-02569B?style=flat-square&logo=flutter" alt="Flutter 3.47 or newer">
+</p>
 
-It talks to the [Talqin API](https://github.com/TalqinApp/talqin-api). The riwayah is Warsh from Nafi, by the path of
-al-Azraq, for now.
+<p align="center">
+  <a href="https://talqin.app">Website</a> ·
+  <a href="https://github.com/TalqinApp/talqin-app/releases/latest">Download</a> ·
+  <a href="https://github.com/TalqinApp/talqin-api">API and engine</a> ·
+  <a href="https://huggingface.co/TalqinApp">Models and data (Hugging Face)</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/following.gif" width="330" alt="Surah Al-Fatihah recited: the words are marked as they are said">
+</p>
+
+Talqin is a free and open source app for reciting, memorizing and understanding the Quran, in the riwayah of Warsh from
+Nafi (by the path of al-Azraq, for now). It has no ads and nothing to buy. This repository is the app, made with
+Flutter.
+
+## Where it works
+
+| System | | Get it |
+| --- | :---: | --- |
+| Android 7 or newer | ✅ | [`.apk`](https://github.com/TalqinApp/talqin-app/releases/latest) |
+| Windows 10 and 11 | ✅ | [installer](https://github.com/TalqinApp/talqin-app/releases/latest) |
+| Linux (Debian, Ubuntu, Fedora, openSUSE, Arch and others) | ✅ | [`.deb`, `.rpm`, `.pkg.tar.zst`, `.tar.gz`](https://github.com/TalqinApp/talqin-app/releases/latest) |
+| Web browser | 🔜 | The code is here; the page is not open yet |
+| iPhone and iPad | 🛠️ | It can be built from this code. We do not publish it: Apple's developer account is paid, every year |
+
+The first time, the app downloads its listening model (26 MB). How to install each file is in the
+[release notes](https://github.com/TalqinApp/talqin-app/releases/latest).
 
 ## What it does
 
-- **Following**: the Mushaf page follows your voice and turns by itself. It runs on your own device, without internet
-  once the model is downloaded (26 MB).
-- **Find an ayah**: recite a few words, and the app finds where they are.
-- **Mistake detection**: the missed words, the wrong letters and the wrong tashkeel are marked. Tap a word to see the
-  right one. This one needs the server: your voice is sent to it. (Closed for now, opening soon.)
-- **Memorization**: plans with a small lesson a day, reviews, and challenges.
-- **Reading and listening**: several Mushafs, reciters, look-alike ayahs, bookmarks.
-- **Learning**: tafsirs, reasons of revelation, word meanings, tajweed books, poems, hadiths, and the daily adhkar.
-- **Daily wird** and statistics.
+- **Follows your recitation.** The word you say is marked, and the page turns by itself. It works without internet:
+  your voice is not sent anywhere, unless you agree to share recordings to improve the models.
+- **Finds an ayah.** Recite a few words from anywhere, and it opens their place.
+- **Helps you memorize.** Plans with a small lesson a day (listen, repeat, recite with the text hidden), reviews, and
+  challenges.
+- **Reads and listens.** Two Mushafs, reciters with each word marked as it is read, look-alike ayahs, bookmarks.
+- **Explains.** Tafsirs, reasons of revelation, word meanings, tajweed books, poems, hadiths, and the daily adhkar.
+- **Keeps you going.** A daily wird and your statistics.
+- **Detects mistakes** (closed for now, opening soon). Missed words, wrong letters and wrong tashkeel are marked. This
+  one needs the server: your voice is sent to it.
+
+<p align="center">
+  <img src="docs/images/home.webp" width="200" alt="The first page">
+  <img src="docs/images/learn.webp" width="200" alt="Memorizing and learning">
+  <img src="docs/images/tafsir.webp" width="200" alt="Tafsir">
+  <img src="docs/images/adhkar.webp" width="200" alt="The daily adhkar">
+</p>
+<p align="center">
+  <img src="docs/images/computer.webp" width="820" alt="Two pages side by side on a computer">
+</p>
+
+## How it follows you
+
+1. A small AI model on your device hears the **sounds** of your recitation, not words: one every 40 ms
+   ([talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh), run by sherpa-onnx).
+2. The tracker looks for these sounds in the whole Quran, then follows you from there: pauses, repeats and jumps too
+   ([`packages/tracker_dart`](https://github.com/TalqinApp/talqin-api/tree/master/packages/tracker_dart)).
+3. The page marks the word you are on.
 
 ## An account
 
@@ -123,6 +176,17 @@ TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/screens_test.dart  # eve
 Mistake detection is an artificial intelligence model that may make mistakes. It is for assistance only and must not be
 relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through
 oral transmission (mushafahah).
+
+## The rest of Talqin
+
+| | |
+| --- | --- |
+| [talqin.app](https://talqin.app) | The website |
+| [talqin-api](https://github.com/TalqinApp/talqin-api) | The engine, the servers and the tracker |
+| [talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | The model on the device |
+| [warsh-recitations](https://huggingface.co/datasets/TalqinApp/warsh-recitations) | 1,932 hours of recitations in Warsh, to train such models |
+
+Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 
 ## Credits
 
