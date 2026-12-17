@@ -12,7 +12,6 @@ import 'dart:async';
 import 'dart:math' show max, min;
 
 import 'package:flutter/material.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:go_router/go_router.dart';
@@ -32,6 +31,7 @@ import '../../app.dart' show quranAddress;
 import '../../platform/desk.dart';
 import '../../platform/desk_window.dart';
 import '../../platform/fullscreen.dart';
+import '../../platform/online.dart';
 import '../ai_note.dart';
 import '../ayah_sheet.dart';
 import '../bookmarks_sheet.dart';
@@ -768,7 +768,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     s.settings.checkMistakes = on;
     r.dismissError();
     // on: said simply, unless there is no internet now (checking needs it)
-    final offline = on && (await Connectivity().checkConnectivity()).every((c) => c == ConnectivityResult.none);
+    final offline = on && !await maybeOnline();
     showAlert(!on ? t.mistakesOffHint : (offline ? t.mistakesNeedInternet : t.mistakesOnHint),
         duration: const Duration(seconds: 2));
   }

@@ -14,12 +14,12 @@ import 'dart:convert';
 import 'dart:io' show Directory, File;
 import 'dart:math' as math;
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../platform/browser_parts.dart';
+import '../platform/online.dart';
 import '../recite/audio.dart';
 import '../recite/recitation.dart' show RecitedAt, Tracking;
 import 'account.dart';
@@ -166,15 +166,8 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   }
 
   /// Connected to a network (Wi-Fi, mobile data, a cable...): recordings go; with none, they wait for it.
-  static Future<bool> _onlineNow() async {
-    if (kIsWeb) return true; // a browser: tried, and kept if it fails
-    try {
-      final c = await Connectivity().checkConnectivity();
-      return c.any((n) => n != ConnectivityResult.none);
-    } on Object {
-      return true; // not known (no plugin): tried
-    }
-  }
+  /// Not known (a browser): tried, and kept if it fails.
+  static Future<bool> _onlineNow() => maybeOnline();
 
   /// Whose choices and parts: the signed-in reader's, else the guest's.
   String get _who => account.uid ?? guest;

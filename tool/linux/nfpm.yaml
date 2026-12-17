@@ -1,0 +1,60 @@
+# The packages (build.sh, run in the folder of what is installed). The app brings its own libraries; the system's: GTK,
+# GStreamer with what reads MP3 and plays, parecord (the microphone), EGL and OpenGL ES (Flutter opens them by itself).
+name: talqin
+arch: amd64
+platform: linux
+version: ${VERSION}
+maintainer: Talqin <https://talqin.app>
+description: |
+  The Quran in the recitation of Warsh, followed as you recite
+  Read and recite the Quran in Warsh from Nafi: the app follows your voice
+  word by word on your own computer, with memorization plans, reciters,
+  tafsir and tajweed books. Free and open source.
+vendor: Talqin
+homepage: https://talqin.app
+license: AGPL-3.0-only
+section: education
+priority: optional
+contents:
+  - {src: ./talqin, dst: /opt/talqin, type: tree}
+  - {src: /opt/talqin/talqin, dst: /usr/bin/talqin, type: symlink}
+  - {src: ./app.talqin.Talqin.desktop, dst: /usr/share/applications/app.talqin.Talqin.desktop, file_info: {mode: 0644}}
+  - {src: ./app.talqin.Talqin.metainfo.xml, dst: /usr/share/metainfo/app.talqin.Talqin.metainfo.xml, file_info: {mode: 0644}}
+  # the files alone: the folders are the system's
+  - {src: ./icons/48x48/apps/app.talqin.Talqin.png, dst: /usr/share/icons/hicolor/48x48/apps/app.talqin.Talqin.png}
+  - {src: ./icons/64x64/apps/app.talqin.Talqin.png, dst: /usr/share/icons/hicolor/64x64/apps/app.talqin.Talqin.png}
+  - {src: ./icons/128x128/apps/app.talqin.Talqin.png, dst: /usr/share/icons/hicolor/128x128/apps/app.talqin.Talqin.png}
+  - {src: ./icons/256x256/apps/app.talqin.Talqin.png, dst: /usr/share/icons/hicolor/256x256/apps/app.talqin.Talqin.png}
+  - {src: ./icons/512x512/apps/app.talqin.Talqin.png, dst: /usr/share/icons/hicolor/512x512/apps/app.talqin.Talqin.png}
+overrides:
+  deb:
+    depends:
+      - libgtk-3-0t64 | libgtk-3-0
+      - libgstreamer1.0-0t64 | libgstreamer1.0-0
+      - libgstreamer-plugins-base1.0-0
+      - gstreamer1.0-plugins-base
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-pulseaudio | gstreamer1.0-pipewire
+      - pulseaudio-utils
+      - libegl1
+      - libgl1
+      - libgles2
+      - ca-certificates
+  rpm:
+    depends:
+      - libgtk-3.so.0()(64bit)
+      - libgstreamer-1.0.so.0()(64bit)
+      - libgstapp-1.0.so.0()(64bit)
+      - (gstreamer1-plugins-good or gstreamer-plugins-good)
+      - /usr/bin/parecord
+      - libEGL.so.1()(64bit)
+      - libGL.so.1()(64bit)
+      - libGLESv2.so.2()(64bit)
+      - ca-certificates
+  archlinux:
+    depends: [gtk3, gstreamer, gst-plugins-base, gst-plugins-good, libpulse, libglvnd, ca-certificates]
+rpm:
+  group: Amusements/Teaching/Other
+  summary: The Quran in the recitation of Warsh, followed as you recite
+archlinux:
+  packager: Talqin <https://talqin.app>

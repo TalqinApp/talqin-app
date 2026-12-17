@@ -13,11 +13,11 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
+import '../platform/online.dart';
 import 'library.dart';
 import 'settings.dart';
 import 'storage.dart';
@@ -447,14 +447,8 @@ class MushafImages {
   /// The quiet download ended (the reader let the pages go).
   void stopQuiet() => _quiet++;
 
-  /// Some network (none: waited for, not tried and failed).
-  static Future<bool> _online() async {
-    try {
-      return !(await Connectivity().checkConnectivity()).every((c) => c == ConnectivityResult.none);
-    } on Object {
-      return true; // not known: tried (a page that fails is tried again later)
-    }
-  }
+  /// Some network (none: waited for, not tried and failed; not known: tried, a page that fails is tried again later).
+  static Future<bool> _online() => maybeOnline();
 
   /// The whole Mushaf's download stopped now: what is going on is cut (the pages already there stay).
   void stopAll() {

@@ -9,6 +9,7 @@ import 'package:pdfx/pdfx.dart';
 
 import '../../data/books.dart';
 import '../../l10n/app_localizations.dart';
+import '../../platform/book_file.dart';
 import '../../platform/desk.dart';
 import '../../platform/desk_window.dart';
 import '../../services.dart';
@@ -130,7 +131,7 @@ class BookPages extends StatefulWidget {
 
 class _BookPagesState extends State<BookPages> {
   late int _page = context.talqin.settings.bookPage(widget.book.id) ?? widget.book.firstPage;
-  late final _pages = PdfController(document: PdfDocument.openFile(widget.file.path), initialPage: _page);
+  late final _pages = PdfController(document: openBook(widget.file.path), initialPage: _page);
   int? _all;
   final _held = <int, (PhotoViewController, PhotoViewScaleStateController)>{}; // each page's place and zoom
   bool _full = false; // the page alone

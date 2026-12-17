@@ -60,6 +60,25 @@ powershell -ExecutionPolicy Bypass -File tool\windows\build.ps1 -Defines storage
   Windows drops those of an app that never showed a notification itself, so the first start shows a silent one
   (`windows/runner/notices.cpp`). The uninstaller cancels the planned ones.
 
+## Linux
+
+On Linux (64-bit Intel or AMD), with Flutter, Docker, ImageMagick (`magick`) and rsync:
+
+```bash
+tool/linux/build.sh storage.json desk.json
+```
+
+- It writes four packages of the same app in `build/linux/`: `.deb` (Debian, Ubuntu, Mint), `.rpm` (Fedora, openSUSE),
+  `.pkg.tar.zst` (Arch, Manjaro) and `.tar.gz` (any other: its `install.sh` adds the app to the menu).
+- The app is built in a container of an older system (`tool/linux/Dockerfile`), so it runs on that system and on newer
+  ones.
+- Its window and project files are in `tool/linux/project/`, put in place as `linux/` in the script's own folder: with a
+  `linux/` folder here, Flutter would make links that some disks cannot hold.
+- The books' pages are drawn by PDFium (`lib/platform/book_file_linux.dart`), which the script downloads and checks.
+  Test it: `TALQIN_PDFIUM=<libpdfium.so> TALQIN_PDF=<a pdf> flutter test test/book_linux_test.dart`.
+- There are no reminders on Linux: nothing there shows one while the app is closed.
+- What the reader has is in `~/.local/share/app.talqin.Talqin`, and stays after an uninstall.
+
 ## A newer version
 
 At each opening the app asks Talqin's backend for the newest release, and shows what it brings, with a button to the

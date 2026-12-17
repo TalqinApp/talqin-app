@@ -80,6 +80,21 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 
 ## Release notes (500 characters at most in each language)
 
+1.5.5:
+
+- ar: قسم جديد: تعلّم وافهم.
+  - التفسير: الميسر والسعدي وابن كثير وغيرها
+  - أسباب النزول ومعاني الكلمات
+  - كتب في أحكام التجويد، ومتون، وأحاديث
+  - أذكار الصباح والمساء وبعد الصلاة وغيرها
+  - تحسينات وإصلاحات
+- en: A new part: Learn and understand.
+  - Tafsir: Al-Muyassar, al-Sa'di, Ibn Kathir and others
+  - Reasons of revelation and word meanings
+  - Tajweed books, poems and hadiths
+  - Adhkar for the morning, the evening, after prayer and more
+  - Improvements and fixes
+
 1.5.0:
 
 - ar: تلقين الآن مجاني كله للجميع.

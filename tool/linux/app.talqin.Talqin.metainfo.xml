@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.talqin.Talqin</id>
+  <name>Talqin</name>
+  <summary>The Quran in the recitation of Warsh, followed as you recite</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <developer id="app.talqin"><name>Talqin</name></developer>
+  <description>
+    <p>Read and recite the Quran in Warsh from Nafi: the app follows your voice word by word on your own computer, with
+      memorization plans, reciters, tafsir and tajweed books. Free and open source.</p>
+  </description>
+  <launchable type="desktop-id">app.talqin.Talqin.desktop</launchable>
+  <url type="homepage">https://talqin.app</url>
+  <content_rating type="oars-1.1"/>
+</component>

@@ -1,7 +1,7 @@
 # Talqin App
 
 Talqin follows your Quran recitation word by word and shows your mistakes. This is its app, in Flutter: for Android,
-for Windows, for iPhone (not released yet), and in the browser at [web.talqin.app](https://web.talqin.app). It is free.
+for Windows and Linux, for iPhone (not released yet), and in the browser at [web.talqin.app](https://web.talqin.app). It is free.
 
 It talks to the [Talqin API](https://github.com/TalqinApp/talqin-api). The riwayah is Warsh from Nafi, by the path of
 al-Azraq, for now.
@@ -14,7 +14,8 @@ al-Azraq, for now.
 - **Mistake detection**: the missed words, the wrong letters and the wrong tashkeel are marked. Tap a word to see the
   right one. This one needs the server: your voice is sent to it. (Closed for now, opening soon.)
 - **Memorization**: plans with a small lesson a day, reviews, and challenges.
-- **Reading and listening**: several Mushafs, reciters, tafsirs, look-alike ayahs, bookmarks.
+- **Reading and listening**: several Mushafs, reciters, look-alike ayahs, bookmarks.
+- **Learning**: tafsirs, reasons of revelation, word meanings, tajweed books, poems, hadiths, and the daily adhkar.
 - **Daily wird** and statistics.
 
 ## An account
@@ -71,6 +72,7 @@ Given when building, with `--dart-define=NAME=value`:
 | `lib/l10n/` | Every text: `app_ar.arb` (the template) and `app_en.arb`. A new language is one more file |
 | `assets/` | The Quran's text, the fonts, the tafsir, and their licences |
 | `windows/` | The Windows app's window |
+| `tool/linux/` | The Linux app's window, its build and its packages |
 | `web_ear/`, `web/` | The browser's version of the model and the tracker |
 | `tool/` | Scripts that make the data, the icons and the web build |
 
@@ -90,6 +92,16 @@ powershell -ExecutionPolicy Bypass -File tool\windows\build.ps1            # bui
 
 The same app, with what a computer has: two pages side by side in a wide window, full screen (F11), the arrows to turn the
 pages, Space to start and stop reciting, H to hide the text, Esc to go back. No vibration there.
+
+## The Linux version
+
+On Linux (64-bit), with Docker, ImageMagick and rsync:
+
+```bash
+tool/linux/build.sh            # build/linux/: .deb, .rpm, .pkg.tar.zst and .tar.gz
+```
+
+The same as on Windows, without reminders. More in [docs/release.md](docs/release.md).
 
 ## The browser version
 

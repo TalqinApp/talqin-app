@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Talqin - تلقين
+GenericName=Quran
+GenericName[ar]=القرآن الكريم
+Comment=The Quran in the recitation of Warsh, followed as you recite
+Comment[ar]=اتلُ القرآن برواية ورش، وتلقين يتابعك كلمة كلمة
+Exec=talqin
+Icon=app.talqin.Talqin
+Terminal=false
+Categories=Education;
+Keywords=Quran;Warsh;Tafsir;Tajweed;قرآن;ورش;تفسير;تجويد;
+StartupWMClass=app.talqin.Talqin
