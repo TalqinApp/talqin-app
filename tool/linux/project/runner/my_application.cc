@@ -147,6 +147,9 @@ static void my_application_activate(GApplication* application) {
   g_signal_connect(window, "delete-event", G_CALLBACK(delete_cb), self);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  // Skia, not Impeller: measured on an AMD laptop chip (Flutter 3.47, 1920x1080), half the time for each frame, and no
+  // frames of 75 to 120 ms when a page opens or closes.
+  fl_dart_project_set_enable_impeller(project, FALSE);
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
