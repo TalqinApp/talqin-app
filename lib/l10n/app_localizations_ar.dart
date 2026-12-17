@@ -31,12 +31,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarHelp => 'أذكار الصباح والمساء والنوم وبعد الصلاة';
 
   @override
-  String get adhkarMorning => 'الصباح';
-
-  @override
-  String get adhkarEvening => 'المساء';
-
-  @override
   String get asbabTitle => 'أسباب النزول';
 
   @override
@@ -52,13 +46,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tajweedTitle => 'أحكام التجويد';
 
   @override
-  String get tajweedHelp => 'قواعد التلاوة بأمثلة من الآيات';
+  String get tajweedHelp => 'كتب في أحكام رواية ورش';
 
   @override
   String get mutunTitle => 'المتون القرآنية';
 
   @override
-  String get mutunHelp => 'متون التجويد والقراءات للحفظ والشرح';
+  String get mutunHelp => 'متون في رواية ورش وفي التجويد';
 
   @override
   String get hadithTitle => 'الأحاديث';
@@ -4247,4 +4241,160 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reviewedToday => 'راجعته اليوم';
+
+  @override
+  String adhkarCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ذكر',
+      many: '$count ذكرًا',
+      few: '$count أذكار',
+      two: 'ذكران',
+      one: 'ذكر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adhkarSaid(int done, int all) {
+    return 'قلت $done من $all';
+  }
+
+  @override
+  String get adhkarAllSaid => 'أتممتها، تقبّل الله منك';
+
+  @override
+  String get adhkarAgain => 'ابدأ من جديد';
+
+  @override
+  String get adhkarTap => 'لمسة على الذكر كلما قلته تعدّه.';
+
+  @override
+  String adhkarTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adhkarCredit =>
+      'ألفاظ الأذكار منقولة بنصّها من كتب الحديث المذكورة معها، والآيات برواية ورش. ما لم يكن في الصحيحين فقد صحّحه الألباني أو حسّنه، أو ذُكر حكمه في موسوعة الأحاديث النبوية.';
+
+  @override
+  String get adhkarHadith => 'نصّ الحديث';
+
+  @override
+  String get learnArabic => 'النصوص هنا بالعربية.';
+
+  @override
+  String get learnAyah => 'من الآية';
+
+  @override
+  String get learnOpenAyah => 'افتحها في المصحف';
+
+  @override
+  String get learnMore => 'اقرأ المزيد';
+
+  @override
+  String get learnLess => 'إخفاء';
+
+  @override
+  String get wordsNote =>
+      'المعاني لمركز تفسير للدراسات القرآنية، وهي على رواية حفص، وقد وُضعت هنا على كلمات ورش. لمسة على أي كلمة في الآية تُظهر معناها.';
+
+  @override
+  String wordsOther(String word) {
+    return 'في رواية حفص «$word»، والمعنى لها.';
+  }
+
+  @override
+  String get wordsNone => 'لا معنى مسجّل لهذه الكلمة.';
+
+  @override
+  String get wordsNothing =>
+      'معاني كلمات هذه الآية تقدّمت في السورة؛ المس الكلمة لتقرأ معناها.';
+
+  @override
+  String get asbabNote =>
+      'ما رُوي في سبب نزول الآيات، مع تخريجه. المصدر: مركز تفسير للدراسات القرآنية. وما بين القوسين من الآيات منقول كما في الكتاب، على رواية حفص.';
+
+  @override
+  String asbabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موضع',
+      many: '$count موضعًا',
+      few: '$count مواضع',
+      two: 'موضعان',
+      one: 'موضع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tajweedNote =>
+      'كتب منشورة في أحكام رواية ورش، تُفتح في المتصفّح. ولا تغني عن معلّم متقن.';
+
+  @override
+  String get learnAzraq => 'من طريق الأزرق';
+
+  @override
+  String get learnAsbahani => 'من طريق الأصبهاني';
+
+  @override
+  String get mutunAll => 'متون في التجويد، ليست خاصة برواية ورش';
+
+  @override
+  String mutunVerses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بيت',
+      many: '$count بيتًا',
+      few: '$count أبيات',
+      two: 'بيتان',
+      one: 'بيت واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mutunChapter => 'الباب';
+
+  @override
+  String get mutunHide => 'إخفاء الشطر الثاني';
+
+  @override
+  String get mutunHideHelp => 'للحفظ: لمسة على البيت تُظهره';
+
+  @override
+  String mutunNext(String title) {
+    return 'الباب التالي: $title';
+  }
+
+  @override
+  String get mutunCredit =>
+      'نصّا الجزرية والتحفة منقولان كما هما من نسختين مضبوطتين في موقع ketabonline.com. إن وجدت خطأ فأخبرنا.';
+
+  @override
+  String get hadithExplain => 'الشرح';
+
+  @override
+  String get hadithLessons => 'من فوائد الحديث';
+
+  @override
+  String get hadithNext => 'الحديث التالي';
+
+  @override
+  String get hadithCredit =>
+      'المصدر: موسوعة الأحاديث النبوية (HadeethEnc.com)، منقولة بنصّها.';
 }

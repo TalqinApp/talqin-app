@@ -125,11 +125,17 @@ void main() {
       find.text(t.mutunTitle), find.text(t.hadithTitle), //
     ].map((f) => c(f).dy).toList();
     expect(down, [...down]..sort());
-    // the ones with no page yet: seen when scrolled to, a tap stays on the dashboard
-    for (final title in [t.adhkarTitle, t.asbabTitle, t.wordsTitle, t.tajweedTitle, t.mutunTitle, t.hadithTitle]) {
+    // the adhkar and the learn part: each opens its page
+    for (final (title, page) in [
+      (t.adhkarTitle, '/adhkar'), (t.asbabTitle, '/asbab'), (t.wordsTitle, '/words'), //
+      (t.tajweedTitle, '/tajweed'), (t.mutunTitle, '/mutun'), (t.hadithTitle, '/hadith'),
+    ]) {
       await tester.ensureVisible(find.text(title));
       await settle(tester);
       await tester.tap(find.text(title));
+      await settle(tester);
+      expect(router.state.matchedLocation, page);
+      router.pop();
       await settle(tester);
       expect(router.state.matchedLocation, '/');
     }

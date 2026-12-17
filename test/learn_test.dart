@@ -1,0 +1,312 @@
+// The adhkar and the learn part (the word meanings, the reasons of revelation, the poems, the hadiths): their files are whole and point to ayahs, words and verses that are there; every page opens and does what
+// it is for. With TALQIN_SHOTS=<folder>, a picture of each (TALQIN_LANG=en, TALQIN_DARK=1, TALQIN_SMALL=1).
+//   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/learn_test.dart
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:talqin/app.dart';
+import 'package:talqin/data/api.dart';
+import 'package:talqin/data/learn.dart';
+import 'package:talqin/data/library.dart';
+import 'package:talqin/data/settings.dart';
+import 'package:talqin/data/tafsir.dart';
+import 'package:talqin/l10n/app_localizations.dart';
+import 'package:talqin/recite/ear.dart';
+import 'package:talqin/recite/listen.dart' show ReciterPlayer;
+import 'package:talqin/recite/recitation.dart';
+import 'package:talqin/services.dart';
+import 'package:talqin/ui/learn_ui.dart';
+import 'package:talqin/ui/widgets/common.dart';
+
+final env = Platform.environment;
+final data = env['TALQIN_TEST_DATA'], shots = env['TALQIN_SHOTS'];
+
+Learn _files() => Learn(read: (name) => File('assets/learn/$name.json').readAsString());
+
+void main() {
+  late Services s;
+  late AppLocalizations t;
+  late List<AdhkarGroup> adhkar;
+  late List<Poem> poems;
+  late List<HadithChapter> hadiths;
+  final shot = GlobalKey();
+
+  Future<void> settle(WidgetTester tester, [int frames = 10]) async {
+    for (var i = 0; i < frames; i++) {
+      // the files read in [start], out of the test's clock: handed to the page in real time
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<Library> library() async {
+    final dir = Directory.systemTemp.createTempSync('talqin_learn');
+    addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null);
+    for (final f in ['info.json', 'quran.json', 'sounds.json']) {
+      if (File('$data/$f').existsSync()) File('$data/$f').copySync('${dir.path}/$f');
+    }
+    final l = Library(Api('http://localhost:9'), 'warsh', dir: dir);
+    await l.open();
+    return l;
+  }
+
+  Future<void> start(WidgetTester tester) async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
+      'setupDone': true, 'aiNoticeHidden': true, 'locale': env['TALQIN_LANG'] ?? 'ar',
+      'theme': env['TALQIN_DARK'] != null ? 'dark' : 'light',
+      'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
+    });
+    await tester.runAsync(() async {
+      if (shots != null) {
+        for (final (family, files) in [
+          ('Almarai', ['assets/fonts/Almarai-Regular.ttf', 'assets/fonts/Almarai-Bold.ttf']),
+          ('UthmanicWarsh', ['assets/fonts/uthmanic_warsh.ttf']),
+          ('MaterialIcons', ['${env['FLUTTER_ROOT'] ?? '/opt/flutter'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']),
+        ]) {
+          final loader = FontLoader(family);
+          for (final f in files) {
+            loader.addFont(Future.value(ByteData.sublistView(File(f).readAsBytesSync())));
+          }
+          await loader.load();
+        }
+      }
+      final settings = await Settings.load();
+      final l = await library();
+      final ear = Ear();
+      s = Services(settings, l, ear, Recitation(settings, l, ear), dataDir: Directory('${(await l.dir).path}/data'), sync: false);
+      s.account.debugProfile = ('Reader', 'r@example.com');
+      await Future.wait([s.plans.ready, s.activity.ready]);
+      // read before the pages ask (out of the test's clock)
+      final learn = s.learn;
+      await Future.wait([learn.words, learn.asbab]);
+      (adhkar, poems, hadiths) = (await learn.adhkar, await learn.poems, await learn.hadiths);
+    });
+    tester.view.physicalSize = env['TALQIN_SMALL'] != null ? const Size(960, 1600) : const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    if (env['TALQIN_WIDE'] != null) {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+    }
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(RepaintBoundary(key: shot, child: TalqinApp(services: s, loader: false)));
+    await settle(tester);
+    t = AppLocalizations.of(tester.element(find.byType(Scaffold).first));
+  }
+
+  Future<void> go(WidgetTester tester, String to) async {
+    router.go(to);
+    await settle(tester, 12);
+    expect(tester.takeException(), isNull, reason: to);
+  }
+
+  Future<void> take(WidgetTester tester, String name) async {
+    if (shots == null) return;
+    await tester.runAsync(() async {
+      final ro = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await ro.toImage(pixelRatio: 2);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      (File('$shots/$name.png')..createSync(recursive: true)).writeAsBytesSync(png!.buffer.asUint8List());
+    });
+  }
+
+  Future<void> end(WidgetTester tester) async {
+    s.recitation.debugState(Status.idle);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 1));
+  }
+
+  test('the files: every ayah, word and verse they point to is there', () async {
+    final index = (await library()).index!;
+    final learn = _files();
+    int wordsIn(int sura, int ayah) => ReciterPlayer.wordsOf(index, sura, ayah).length;
+
+    for (final g in await learn.adhkar) {
+      for (final d in g.items) {
+        expect(d.times, greaterThan(0));
+        expect(d.hadiths, isNotEmpty, reason: '${g.id}: ${d.text}');
+        expect(d.text.isEmpty, d.quran.isNotEmpty);
+        for (final q in d.quran) {
+          expect(wordsIn(q.sura, q.from) > q.skip && wordsIn(q.sura, q.to) > 0, isTrue, reason: '$q');
+        }
+      }
+    }
+    final words = await learn.words;
+    expect(words.length, 114);
+    for (var su = 1; su <= 114; su++) {
+      final count = [for (var a = 1; a <= index.ayahCount(su); a++) wordsIn(su, a)].reduce((a, b) => a + b);
+      expect(words[su - 1].length, count, reason: 'surah $su');
+      expect([for (var i = 0; i < count; i++) if (words[su - 1].meaning(i) == null) i], isEmpty, reason: 'surah $su');
+    }
+    final asbab = await learn.asbab;
+    expect(asbab.length, 114);
+    for (final (i, all) in asbab.indexed) {
+      for (final r in all) {
+        expect(r.from <= r.to && r.from > 0 && r.to <= index.ayahCount(i + 1), isTrue, reason: '${i + 1}:${r.from}');
+        for (final x in r.stories) {
+          expect(parseTafsir(x).$1, isNotEmpty);
+        }
+      }
+    }
+    for (final p in await learn.poems) {
+      var n = 1;
+      for (final c in p.chapters) {
+        expect(c.first, n, reason: '${p.id}: ${c.title}');
+        n += c.verses.length;
+      }
+      expect(n - 1, p.count);
+    }
+    final ids = [for (final c in await learn.hadiths) ...c.items.map((h) => h.id)];
+    expect(ids.toSet().length, ids.length);
+  }, skip: data == null);
+
+  testWidgets('the adhkar: the cards, one said as many times as it should be, all again', (tester) async {
+    await start(tester);
+    await go(tester, '/adhkar');
+    await take(tester, 'adhkar');
+    final group = adhkar.first;
+    final english = env['TALQIN_LANG'] == 'en';
+    await tester.tap(find.text(english ? group.english : group.title));
+    await settle(tester, 12);
+    expect(router.state.matchedLocation, '/adhkar/morning');
+    expect(find.text(t.adhkarSaid(0, group.items.length)), findsOneWidget);
+    await take(tester, 'adhkar_morning');
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f.first);
+      await settle(tester, 6);
+      await tester.tap(f.first);
+      await settle(tester, 8);
+    }
+
+    // its hadith, read whole
+    await tap(find.text(t.adhkarHadith));
+    expect(find.text(group.items.first.hadiths.first.$2), findsOneWidget);
+    await take(tester, 'adhkar_hadith');
+    await tap(find.text(t.adhkarHadith));
+    // one said once, one three times
+    await tap(find.text('×1'));
+    expect(find.text(t.adhkarSaid(1, group.items.length)), findsOneWidget);
+    for (final x in ['×3', '1/3', '2/3']) {
+      await tap(find.text(x));
+    }
+    expect(find.text(t.adhkarSaid(2, group.items.length)), findsOneWidget);
+    await take(tester, 'adhkar_said');
+    // left and opened again: where it was
+    router.pop();
+    await settle(tester);
+    await go(tester, '/adhkar/morning');
+    expect(find.text(t.adhkarSaid(2, group.items.length)), findsOneWidget);
+    await tester.tap(find.byTooltip(t.adhkarAgain));
+    await settle(tester);
+    expect(find.text(t.adhkarSaid(0, group.items.length)), findsOneWidget);
+    for (final g in adhkar) {
+      await go(tester, '/adhkar/${g.id}');
+      await take(tester, 'adhkar_${g.id}');
+    }
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the word meanings: a word tapped, another surah, from an ayah', (tester) async {
+    await start(tester);
+    await go(tester, '/words');
+    await take(tester, 'words');
+    final index = s.library.index!;
+    final w = index.firstWord(1, 1)!;
+    final words = find.byType(QuranWords).first;
+    // its first word: at its right edge
+    await tester.tapAt(tester.getTopRight(words) + const Offset(-12, 24));
+    await settle(tester, 3);
+    expect(tester.widget<QuranWords>(words).chosen, w);
+    await take(tester, 'words_tapped');
+    await tester.tap(find.byType(DropdownButtonFormField<int>).first);
+    await settle(tester);
+    await tester.tap(find.textContaining('2 · ').last);
+    await settle(tester);
+    expect(tester.widget<QuranWords>(words).words.first, index.firstWord(2, 1));
+    await take(tester, 'words_baqarah');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the reasons of revelation: read whole, with the sources', (tester) async {
+    await start(tester);
+    await go(tester, '/asbab');
+    await take(tester, 'asbab');
+    await tester.ensureVisible(find.text(t.learnMore).first);
+    await settle(tester, 3);
+    await tester.tap(find.text(t.learnMore).first);
+    await settle(tester, 3);
+    expect(find.textContaining('(1) '), findsWidgets);
+    expect(find.text(t.learnLess), findsWidgets);
+    await take(tester, 'asbab_open');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('tajweed: the published books', (tester) async {
+    await start(tester);
+    await go(tester, '/tajweed');
+    expect(find.byType(BookCard), findsNWidgets(3));
+    await take(tester, 'tajweed');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the poems: a chapter, the next, the second halves hidden until tapped', (tester) async {
+    await start(tester);
+    await go(tester, '/mutun');
+    await take(tester, 'mutun');
+    final poem = poems.firstWhere((p) => p.id == 'tuhfah');
+    await go(tester, '/mutun/tuhfah');
+    await take(tester, 'poem');
+    final (first, second) = poem.verse(1);
+    expect(find.text(second), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await settle(tester, 4);
+    expect([find.text(first), find.text(second)], [findsOneWidget, findsNothing]);
+    await tester.tap(find.text(first));
+    await settle(tester, 3);
+    expect(find.text(second), findsOneWidget);
+    await take(tester, 'poem_hidden');
+    final next = find.byType(NextButton);
+    await tester.scrollUntilVisible(next, 400, scrollable: find.byType(Scrollable).first);
+    await settle(tester, 6);
+    await tester.tap(next);
+    await settle(tester, 6);
+    expect(find.text(poem.chapters[1].verses.first.$1), findsOneWidget);
+    for (final p in poems) {
+      await go(tester, '/mutun/${p.id}');
+      await take(tester, 'poem_${p.id}');
+    }
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the hadiths: the chapters, one with its explanation, the next', (tester) async {
+    await start(tester);
+    await go(tester, '/hadith');
+    await take(tester, 'hadith');
+    final all = hadiths;
+    final english = env['TALQIN_LANG'] == 'en';
+    HadithText text(Hadith h) => english ? h.english ?? h.arabic : h.arabic;
+    await tester.tap(find.text(text(all.first.items.first).title));
+    await settle(tester, 12);
+    expect(router.state.matchedLocation, '/hadith/${all.first.items.first.id}');
+    expect(find.text(t.hadithExplain), findsOneWidget);
+    await take(tester, 'hadith_one');
+    await tester.scrollUntilVisible(find.byType(NextButton), 400, scrollable: find.byType(Scrollable).first);
+    await settle(tester, 6);
+    await take(tester, 'hadith_one_end');
+    await tester.tap(find.byType(NextButton));
+    await settle(tester, 12);
+    expect(router.state.matchedLocation, '/hadith/${all.first.items[1].id}');
+    router.pop();
+    await settle(tester, 8);
+    await tester.tap(find.byType(ChoiceChip).last);
+    await settle(tester, 6);
+    expect(find.text(text(all.last.items.first).title), findsOneWidget);
+    expect(find.byType(LoadingDot), findsNothing);
+    await end(tester);
+  }, skip: data == null);
+}

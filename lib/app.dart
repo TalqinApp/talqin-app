@@ -32,6 +32,15 @@ import 'ui/screens/challenge_round_screen.dart';
 import 'ui/screens/challenges_screen.dart';
 import 'ui/screens/mistakes_screen.dart';
 import 'ui/screens/mutashabihat_screen.dart';
+import 'ui/screens/adhkar_group_screen.dart';
+import 'ui/screens/adhkar_screen.dart';
+import 'ui/screens/asbab_screen.dart';
+import 'ui/screens/hadith_page_screen.dart';
+import 'ui/screens/hadith_screen.dart';
+import 'ui/screens/mutun_screen.dart';
+import 'ui/screens/poem_screen.dart';
+import 'ui/screens/tajweed_screen.dart';
+import 'ui/screens/words_screen.dart';
 import 'ui/screens/lesson_screen.dart';
 import 'ui/screens/new_plan_screen.dart';
 import 'ui/screens/notifications_screen.dart';
@@ -181,6 +190,38 @@ final router = GoRouter(
                 return _page(s, ScreenOn(child: screen), room: screen is PassageScreen ? Room.pages : Room.column);
               },
             ),
+          ],
+        ),
+        // the adhkar (the screen kept on while they are said), and the learn part
+        GoRoute(
+          path: 'adhkar',
+          pageBuilder: (_, s) => _page(s, const AdhkarScreen()),
+          routes: [
+            GoRoute(
+                path: ':id',
+                pageBuilder: (_, s) => _page(s, ScreenOn(child: AdhkarGroupScreen(key: ValueKey(s.uri.path), id: s.pathParameters['id']!)))),
+          ],
+        ),
+        GoRoute(path: 'words', pageBuilder: (_, s) => _page(s, const WordsScreen())),
+        GoRoute(path: 'asbab', pageBuilder: (_, s) => _page(s, const AsbabScreen())),
+        GoRoute(path: 'tajweed', pageBuilder: (_, s) => _page(s, const TajweedScreen())),
+        GoRoute(
+          path: 'mutun',
+          pageBuilder: (_, s) => _page(s, const MutunScreen()),
+          routes: [
+            GoRoute(
+                path: ':id',
+                pageBuilder: (_, s) => _page(s, PoemScreen(key: ValueKey(s.uri.path), id: s.pathParameters['id']!))),
+          ],
+        ),
+        GoRoute(
+          path: 'hadith',
+          pageBuilder: (_, s) => _page(s, const HadithScreen()),
+          routes: [
+            GoRoute(
+                path: ':id',
+                pageBuilder: (_, s) => _page(
+                    s, HadithPageScreen(key: ValueKey(s.uri.path), id: int.tryParse(s.pathParameters['id']!) ?? 0))),
           ],
         ),
         // the ayahs that look alike: a surah's, or one ayah's (?sura=&ayah=, held on the Quran page; &to=: ayahs

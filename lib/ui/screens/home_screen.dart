@@ -2,7 +2,6 @@
 // swiped sideways), then the app's tools in three parts: today (the wird, the days in a row, the adhkar), memorizing and
 // reviewing (the lesson, the challenges, the ayahs that look alike, the saved mistakes), learning (the Quran's sciences
 // and the hadiths); a bar at the bottom for the account, the notifications (with how many are new) and the settings.
-// The adhkar and the learning part have no pages yet: a tap on them does nothing.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -268,54 +267,21 @@ class _MutashabihatCard extends StatelessWidget {
   }
 }
 
-void _noPageYet() {} // its page is still to be made: a tap does nothing
-
-/// The Muslim's adhkar, with the ones of this time of the day: the evening's from the middle of the afternoon.
-class _AdhkarCard extends StatefulWidget {
+/// The Muslim's adhkar (adhkar_screen.dart).
+class _AdhkarCard extends StatelessWidget {
   const _AdhkarCard();
-
-  @override
-  State<_AdhkarCard> createState() => _AdhkarCardState();
-}
-
-class _AdhkarCardState extends State<_AdhkarCard> {
-  late final AppLifecycleListener _life;
-
-  @override
-  void initState() {
-    super.initState();
-    _life = AppLifecycleListener(onResume: () => setState(() {})); // back to the app later in the day
-  }
-
-  @override
-  void dispose() {
-    _life.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final hour = DateTime.now().hour;
-    final morning = hour >= 4 && hour < 15;
     return SoftCard(
-      onTap: _noPageYet,
+      onTap: () => context.push('/adhkar'),
       color: c.warnBg,
       borderColor: c.warnLine,
       padding: const EdgeInsets.all(12),
       child: DashRow(
-        leading: TileIcon(morning ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined, warm: true),
-        title: t.adhkarTitle,
-        subtitle: Text(t.adhkarHelp),
-        trailing: Pill(
-          background: c.warnText,
-          foreground: c.warnBg,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Text(morning ? t.adhkarMorning : t.adhkarEvening,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        ),
-      ),
+          leading: const TileIcon(Icons.wb_sunny_outlined, warm: true), title: t.adhkarTitle, subtitle: Text(t.adhkarHelp)),
     );
   }
 }
@@ -329,19 +295,19 @@ class _LearnCard extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final rows = [
-      (Icons.receipt_long_outlined, t.asbabTitle, t.asbabHelp),
-      (Icons.lightbulb_outline_rounded, t.wordsTitle, t.wordsHelp),
-      (Icons.graphic_eq_rounded, t.tajweedTitle, t.tajweedHelp),
-      (Icons.library_books_outlined, t.mutunTitle, t.mutunHelp),
-      (Icons.format_quote_rounded, t.hadithTitle, t.hadithHelp),
+      (Icons.receipt_long_outlined, t.asbabTitle, t.asbabHelp, '/asbab'),
+      (Icons.lightbulb_outline_rounded, t.wordsTitle, t.wordsHelp, '/words'),
+      (Icons.graphic_eq_rounded, t.tajweedTitle, t.tajweedHelp, '/tajweed'),
+      (Icons.library_books_outlined, t.mutunTitle, t.mutunHelp, '/mutun'),
+      (Icons.format_quote_rounded, t.hadithTitle, t.hadithHelp, '/hadith'),
     ];
     return SoftCard(
       padding: EdgeInsets.zero,
       child: Column(children: [
-        for (final (i, (icon, title, help)) in rows.indexed) ...[
+        for (final (i, (icon, title, help, page)) in rows.indexed) ...[
           if (i > 0) Divider(color: c.line, thickness: 1, height: 1),
           InkWell(
-            onTap: _noPageYet,
+            onTap: () => context.push(page),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: DashRow(leading: TileIcon(icon), title: title, subtitle: Text(help)),

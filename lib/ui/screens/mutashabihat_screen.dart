@@ -3,7 +3,6 @@
 // asked for. A tap on an ayah opens it on the Quran page, its words boxed. The data is in the text's (Madani) count;
 // the ayahs are numbered as the Mushaf read counts them (the Shathili's Kufan count). Where the data comes from, at the
 // end.
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -63,7 +62,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
             if (seen.add(group)) group,
       ];
     }
-    await _slidIn();
+    if (mounted) await slidIn(context);
     if (!mounted) return;
     setState(() {
       _groups = g;
@@ -78,21 +77,6 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
         setState(() => _cards = _cards < 6 ? _cards + 1 : g.length); // past the screen: the list builds them as seen
         _oneMore();
       });
-
-  /// Once the page has slid in: the cards' first build is heavy (a tenth of a second on a phone), not in the middle of
-  /// the slide.
-  Future<void> _slidIn() async {
-    final a = mounted ? ModalRoute.of(context)?.animation : null;
-    if (a == null || a.status != AnimationStatus.forward) return;
-    final done = Completer<void>();
-    void settled(AnimationStatus s) {
-      if (s != AnimationStatus.forward && !done.isCompleted) done.complete();
-    }
-
-    a.addStatusListener(settled);
-    await done.future;
-    a.removeStatusListener(settled);
-  }
 
   void _choose(int sura) {
     setState(() {

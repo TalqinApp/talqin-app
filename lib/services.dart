@@ -30,6 +30,7 @@ import 'data/surah_names.dart';
 import 'data/sync.dart';
 import 'data/challenges.dart';
 import 'data/checking.dart';
+import 'data/learn.dart';
 import 'data/mutashabihat.dart';
 import 'data/tafsir.dart';
 import 'data/updates.dart';
@@ -60,6 +61,7 @@ class Services {
   final Mushafs mushafs; // the Mushaf being read (the font one, or the page images)
   final Tafsirs tafsirs; // what an ayah means (al-Muyassar in the app, the others from core)
   final mutashabihat = Mutashabihat(); // the ayahs that look alike (read when first asked for)
+  final learn = Learn(); // the adhkar and what the learn part shows (read when first asked for)
   final Challenges challenges; // تحدّيات الحفظ: the reader's range, records, weak spots, badges and streak
   late final LessonReminders lessonReminders = LessonReminders(settings, plans, reminders); // made as the app starts
   final ValueNotifier<Release?> update = ValueNotifier(null); // a newer version announced (told on the dashboard)

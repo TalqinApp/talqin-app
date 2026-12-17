@@ -140,18 +140,6 @@ abstract class AppLocalizations {
   /// **'أذكار الصباح والمساء والنوم وبعد الصلاة'**
   String get adhkarHelp;
 
-  /// No description provided for @adhkarMorning.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصباح'**
-  String get adhkarMorning;
-
-  /// No description provided for @adhkarEvening.
-  ///
-  /// In ar, this message translates to:
-  /// **'المساء'**
-  String get adhkarEvening;
-
   /// No description provided for @asbabTitle.
   ///
   /// In ar, this message translates to:
@@ -185,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @tajweedHelp.
   ///
   /// In ar, this message translates to:
-  /// **'قواعد التلاوة بأمثلة من الآيات'**
+  /// **'كتب في أحكام رواية ورش'**
   String get tajweedHelp;
 
   /// No description provided for @mutunTitle.
@@ -197,7 +185,7 @@ abstract class AppLocalizations {
   /// No description provided for @mutunHelp.
   ///
   /// In ar, this message translates to:
-  /// **'متون التجويد والقراءات للحفظ والشرح'**
+  /// **'متون في رواية ورش وفي التجويد'**
   String get mutunHelp;
 
   /// No description provided for @hadithTitle.
@@ -6823,6 +6811,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'راجعته اليوم'**
   String get reviewedToday;
+
+  /// No description provided for @adhkarCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ذكر واحد} =2{ذكران} few{{count} أذكار} many{{count} ذكرًا} other{{count} ذكر}}'**
+  String adhkarCount(int count);
+
+  /// No description provided for @adhkarSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلت {done} من {all}'**
+  String adhkarSaid(int done, int all);
+
+  /// No description provided for @adhkarAllSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممتها، تقبّل الله منك'**
+  String get adhkarAllSaid;
+
+  /// No description provided for @adhkarAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد'**
+  String get adhkarAgain;
+
+  /// No description provided for @adhkarTap.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمسة على الذكر كلما قلته تعدّه.'**
+  String get adhkarTap;
+
+  /// No description provided for @adhkarTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مرة واحدة} =2{مرتان} few{{count} مرات} many{{count} مرة} other{{count} مرة}}'**
+  String adhkarTimes(int count);
+
+  /// No description provided for @adhkarCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألفاظ الأذكار منقولة بنصّها من كتب الحديث المذكورة معها، والآيات برواية ورش. ما لم يكن في الصحيحين فقد صحّحه الألباني أو حسّنه، أو ذُكر حكمه في موسوعة الأحاديث النبوية.'**
+  String get adhkarCredit;
+
+  /// No description provided for @adhkarHadith.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصّ الحديث'**
+  String get adhkarHadith;
+
+  /// No description provided for @learnArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصوص هنا بالعربية.'**
+  String get learnArabic;
+
+  /// No description provided for @learnAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الآية'**
+  String get learnAyah;
+
+  /// No description provided for @learnOpenAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتحها في المصحف'**
+  String get learnOpenAyah;
+
+  /// No description provided for @learnMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ المزيد'**
+  String get learnMore;
+
+  /// No description provided for @learnLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get learnLess;
+
+  /// No description provided for @wordsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاني لمركز تفسير للدراسات القرآنية، وهي على رواية حفص، وقد وُضعت هنا على كلمات ورش. لمسة على أي كلمة في الآية تُظهر معناها.'**
+  String get wordsNote;
+
+  /// No description provided for @wordsOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'في رواية حفص «{word}»، والمعنى لها.'**
+  String wordsOther(String word);
+
+  /// No description provided for @wordsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا معنى مسجّل لهذه الكلمة.'**
+  String get wordsNone;
+
+  /// No description provided for @wordsNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاني كلمات هذه الآية تقدّمت في السورة؛ المس الكلمة لتقرأ معناها.'**
+  String get wordsNothing;
+
+  /// No description provided for @asbabNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما رُوي في سبب نزول الآيات، مع تخريجه. المصدر: مركز تفسير للدراسات القرآنية. وما بين القوسين من الآيات منقول كما في الكتاب، على رواية حفص.'**
+  String get asbabNote;
+
+  /// No description provided for @asbabCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{موضع واحد} =2{موضعان} few{{count} مواضع} many{{count} موضعًا} other{{count} موضع}}'**
+  String asbabCount(int count);
+
+  /// No description provided for @tajweedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتب منشورة في أحكام رواية ورش، تُفتح في المتصفّح. ولا تغني عن معلّم متقن.'**
+  String get tajweedNote;
+
+  /// No description provided for @learnAzraq.
+  ///
+  /// In ar, this message translates to:
+  /// **'من طريق الأزرق'**
+  String get learnAzraq;
+
+  /// No description provided for @learnAsbahani.
+  ///
+  /// In ar, this message translates to:
+  /// **'من طريق الأصبهاني'**
+  String get learnAsbahani;
+
+  /// No description provided for @mutunAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'متون في التجويد، ليست خاصة برواية ورش'**
+  String get mutunAll;
+
+  /// No description provided for @mutunVerses.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بيت واحد} =2{بيتان} few{{count} أبيات} many{{count} بيتًا} other{{count} بيت}}'**
+  String mutunVerses(int count);
+
+  /// No description provided for @mutunChapter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباب'**
+  String get mutunChapter;
+
+  /// No description provided for @mutunHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الشطر الثاني'**
+  String get mutunHide;
+
+  /// No description provided for @mutunHideHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'للحفظ: لمسة على البيت تُظهره'**
+  String get mutunHideHelp;
+
+  /// No description provided for @mutunNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباب التالي: {title}'**
+  String mutunNext(String title);
+
+  /// No description provided for @mutunCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصّا الجزرية والتحفة منقولان كما هما من نسختين مضبوطتين في موقع ketabonline.com. إن وجدت خطأ فأخبرنا.'**
+  String get mutunCredit;
+
+  /// No description provided for @hadithExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرح'**
+  String get hadithExplain;
+
+  /// No description provided for @hadithLessons.
+  ///
+  /// In ar, this message translates to:
+  /// **'من فوائد الحديث'**
+  String get hadithLessons;
+
+  /// No description provided for @hadithNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحديث التالي'**
+  String get hadithNext;
+
+  /// No description provided for @hadithCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: موسوعة الأحاديث النبوية (HadeethEnc.com)، منقولة بنصّها.'**
+  String get hadithCredit;
 }
 
 class _AppLocalizationsDelegate

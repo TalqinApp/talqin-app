@@ -31,12 +31,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarHelp => 'Morning, evening, sleep and after prayer';
 
   @override
-  String get adhkarMorning => 'Morning';
-
-  @override
-  String get adhkarEvening => 'Evening';
-
-  @override
   String get asbabTitle => 'Reasons of revelation';
 
   @override
@@ -52,15 +46,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tajweedTitle => 'Tajweed rules';
 
   @override
-  String get tajweedHelp =>
-      'The rules of recitation, with examples from the ayahs';
+  String get tajweedHelp => 'Books on the rules of Warsh';
 
   @override
   String get mutunTitle => 'Quranic mutun';
 
   @override
-  String get mutunHelp =>
-      'Texts on tajweed and the qira\'at, to memorize and understand';
+  String get mutunHelp => 'Poems on Warsh and on tajweed';
 
   @override
   String get hadithTitle => 'Hadiths';
@@ -4185,4 +4177,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewedToday => 'Reviewed today';
+
+  @override
+  String adhkarCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adhkar',
+      one: '1 dhikr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adhkarSaid(int done, int all) {
+    return '$done of $all said';
+  }
+
+  @override
+  String get adhkarAllSaid => 'All said. May Allah accept it from you';
+
+  @override
+  String get adhkarAgain => 'Start again';
+
+  @override
+  String get adhkarTap => 'Tap a dhikr each time you say it.';
+
+  @override
+  String adhkarTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'Twice',
+      one: 'Once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adhkarCredit =>
+      'The words of the adhkar are copied as they are from the hadith books named with them; the ayahs are in Warsh. What is not in al-Bukhari or Muslim was graded sahih or hasan by al-Albani, or is graded in the Encyclopedia of Prophetic Hadiths.';
+
+  @override
+  String get adhkarHadith => 'The hadith';
+
+  @override
+  String get learnArabic => 'The texts here are in Arabic.';
+
+  @override
+  String get learnAyah => 'From ayah';
+
+  @override
+  String get learnOpenAyah => 'Open in the Mushaf';
+
+  @override
+  String get learnMore => 'Read more';
+
+  @override
+  String get learnLess => 'Show less';
+
+  @override
+  String get wordsNote =>
+      'The meanings are by the Tafsir Center for Quranic Studies, made for the Hafs reading and placed here on Warsh\'s words. Tap any word of an ayah to see its meaning.';
+
+  @override
+  String wordsOther(String word) {
+    return 'In Hafs the word is “$word”, and the meaning is that word\'s.';
+  }
+
+  @override
+  String get wordsNone => 'No meaning is recorded for this word.';
+
+  @override
+  String get wordsNothing =>
+      'The words of this ayah were explained earlier in the surah; tap a word to read its meaning.';
+
+  @override
+  String get asbabNote =>
+      'What was narrated about why ayahs were revealed, with its sources. By the Tafsir Center for Quranic Studies. Ayahs quoted inside the texts are as in the book, in Hafs.';
+
+  @override
+  String asbabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tajweedNote =>
+      'Published books on the rules of Warsh, opened in the browser. They do not replace a skilled teacher.';
+
+  @override
+  String get learnAzraq => 'Al-Azraq\'s way';
+
+  @override
+  String get learnAsbahani => 'Al-Asbahani\'s way';
+
+  @override
+  String get mutunAll => 'On tajweed, not for Warsh in particular';
+
+  @override
+  String mutunVerses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verses',
+      one: '1 verse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mutunChapter => 'Chapter';
+
+  @override
+  String get mutunHide => 'Hide the second half';
+
+  @override
+  String get mutunHideHelp => 'To memorize: tap a verse to see it';
+
+  @override
+  String mutunNext(String title) {
+    return 'Next chapter: $title';
+  }
+
+  @override
+  String get mutunCredit =>
+      'The texts of al-Jazariyyah and the Tuhfah are copied as they are from two edited copies on ketabonline.com. If you find a mistake, please tell us.';
+
+  @override
+  String get hadithExplain => 'Explanation';
+
+  @override
+  String get hadithLessons => 'What it teaches';
+
+  @override
+  String get hadithNext => 'Next hadith';
+
+  @override
+  String get hadithCredit =>
+      'Source: the Encyclopedia of Prophetic Hadiths (HadeethEnc.com), word for word.';
 }

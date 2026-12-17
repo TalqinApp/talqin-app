@@ -1,5 +1,7 @@
 // Small pieces every screen uses: the Talqin mark, the page's soft emerald glow, cards, pills and notes, a dot for
 // numbers on their way, and a list that says there is more of it below.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
@@ -901,4 +903,19 @@ class InfoPart extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Once the page of [context] has slid in: heavy cards are not first built in the middle of the slide (a tenth of a
+/// second on a phone).
+Future<void> slidIn(BuildContext context) async {
+  final a = context.mounted ? ModalRoute.of(context)?.animation : null;
+  if (a == null || a.status != AnimationStatus.forward) return;
+  final done = Completer<void>();
+  void settled(AnimationStatus s) {
+    if (s != AnimationStatus.forward && !done.isCompleted) done.complete();
+  }
+
+  a.addStatusListener(settled);
+  await done.future;
+  a.removeStatusListener(settled);
 }
