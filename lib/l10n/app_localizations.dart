@@ -6920,6 +6920,12 @@ abstract class AppLocalizations {
   /// **'كل كلمات الآية'**
   String get wordsAll;
 
+  /// No description provided for @wordsFewer.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الكلمات المعروفة'**
+  String get wordsFewer;
+
   /// No description provided for @asbabNote.
   ///
   /// In ar, this message translates to:
@@ -6935,19 +6941,19 @@ abstract class AppLocalizations {
   /// No description provided for @tajweedNote.
   ///
   /// In ar, this message translates to:
-  /// **'كتب منشورة في أحكام رواية ورش، ولا تغني عن معلّم متقن. ما عليه علامة الخروج يُفتح في المتصفّح.'**
+  /// **'كتب منشورة في أحكام رواية ورش، ولا تغني عن معلّم متقن.'**
   String get tajweedNote;
 
   /// No description provided for @bookDownload.
   ///
   /// In ar, this message translates to:
   /// **'تنزيل الكتاب ({mb} م.ب)'**
-  String bookDownload(int mb);
+  String bookDownload(String mb);
 
   /// No description provided for @bookOnce.
   ///
   /// In ar, this message translates to:
-  /// **'يُنزَّل مرة واحدة من archive.org، ثم يُقرأ دون إنترنت.'**
+  /// **'يُنزَّل مرة واحدة، ثم يُقرأ دون إنترنت.'**
   String get bookOnce;
 
   /// No description provided for @bookFailed.
@@ -6956,11 +6962,11 @@ abstract class AppLocalizations {
   /// **'تعذّر تنزيل الكتاب. تحقّق من الإنترنت ثم حاول مجددًا.'**
   String get bookFailed;
 
-  /// No description provided for @bookSource.
+  /// No description provided for @bookPages.
   ///
   /// In ar, this message translates to:
-  /// **'صفحة الكتاب في archive.org'**
-  String get bookSource;
+  /// **'عدد الصفحات: {n}'**
+  String bookPages(int n);
 
   /// No description provided for @bookPage.
   ///
@@ -6991,12 +6997,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من طريق الأزرق'**
   String get learnAzraq;
-
-  /// No description provided for @learnAsbahani.
-  ///
-  /// In ar, this message translates to:
-  /// **'من طريق الأصبهاني'**
-  String get learnAsbahani;
 
   /// No description provided for @mutunAll.
   ///

@@ -114,7 +114,8 @@ class _AyahCard extends StatefulWidget {
 }
 
 class _AyahCardState extends State<_AyahCard> {
-  late bool _all = widget.words.every((w) => w.known); // its known words too
+  late final _onlyKnown = widget.words.every((w) => w.known);
+  late bool _all = _onlyKnown; // its known words too
 
   @override
   Widget build(BuildContext context) {
@@ -132,17 +133,16 @@ class _AyahCardState extends State<_AyahCard> {
           Divider(color: c.line, thickness: 1, height: 9),
           _Meaning(w),
         ],
-        if (shown.length < widget.words.length)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(onPressed: () => setState(() => _all = true), child: Text(t.wordsAll)),
-          ),
+        if (!_onlyKnown && widget.words.any((w) => w.known)) ...[
+          Divider(color: c.line, thickness: 1, height: 9),
+          MoreButton(open: _all, label: t.wordsAll, less: t.wordsFewer, onTap: () => setState(() => _all = !_all)),
+        ],
       ]),
     );
   }
 }
 
-/// A word and its meaning: two lines of it, all of it at a tap.
+/// A word and its meaning: two lines of it; a longer one has an arrow at its end, and opens at a tap.
 class _Meaning extends StatefulWidget {
   final WordMeaning of;
   const _Meaning(this.of);
@@ -152,27 +152,48 @@ class _Meaning extends StatefulWidget {
 }
 
 class _MeaningState extends State<_Meaning> {
+  static const _lines = 2;
   bool _whole = false;
+
+  /// The meaning takes more than its two lines at this width.
+  bool _long(InlineSpan text, double width) {
+    final p = TextPainter(
+        text: text, textDirection: TextDirection.rtl, maxLines: _lines, textScaler: MediaQuery.textScalerOf(context))
+      ..layout(maxWidth: width);
+    final long = p.didExceedMaxLines;
+    p.dispose();
+    return long;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     final c = context.colors;
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () => setState(() => _whole = !_whole),
-      child: SizedBox(
-        width: double.infinity,
-        child: Text.rich(
-          TextSpan(children: [
-            TextSpan(text: widget.of.word, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.primaryText)),
-            TextSpan(text: '   ${widget.of.meaning}'),
-          ]),
-          textDirection: TextDirection.rtl,
-          maxLines: _whole ? null : 2,
-          overflow: _whole ? null : TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 14.5, color: c.text, height: 1.75),
-        ),
-      ),
+    final text = TextSpan(
+      style: DefaultTextStyle.of(context).style.merge(TextStyle(fontSize: 14.5, color: c.text, height: 1.75)),
+      children: [
+        TextSpan(text: widget.of.word, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.primaryText)),
+        TextSpan(text: '   ${widget.of.meaning}'),
+      ],
     );
+    return LayoutBuilder(builder: (context, box) {
+      final long = _long(text, box.maxWidth);
+      void turn() => setState(() => _whole = !_whole);
+      return InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: long ? turn : null,
+        child: Row(textDirection: TextDirection.rtl, crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(
+            child: Text.rich(text,
+                textDirection: TextDirection.rtl,
+                maxLines: _whole ? null : _lines,
+                overflow: _whole ? null : TextOverflow.ellipsis),
+          ),
+          if (long)
+            Icon(_whole ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                size: 26, color: c.primary, semanticLabel: _whole ? t.learnLess : t.learnMore),
+        ]),
+      );
+    });
   }
 }

@@ -8,10 +8,6 @@ const supportPlain = 'talqin.app/support'; // ...as it is written for the reader
 const storePage = 'https://play.google.com/store/apps/details?id=app.talqin.mobile'; // the app on Google Play
 const maarifahShop = 'https://tajweedquran-store.com'; // the Dar Al-Maarifah tajweed Mushaf, printed
 const shathiliSource = 'https://github.com/neon-x-hub/mushaf-shathili'; // the Shathili Mushaf's scans, and where from
-// the learn part's books still under their publishers' rights, read where they are published (data/books.dart: the free)
-const beginnersBook = 'https://ketabonline.com/ar/books/17781'; // tajweed for beginners, Warsh
-const asbahaniBook = 'https://ketabonline.com/ar/books/2638'; // al-Qawl al-Asdaq, with the Asbahaniyyah poem
-const durarBook = 'https://archive.org/details/drr_lwame3'; // al-Durar al-Lawami', edited and vowelled
 
 /// A build for Google Play: its store allows no link to a page that asks for money (--dart-define=TALQIN_PLAY=true).
 const playBuild = bool.fromEnvironment('TALQIN_PLAY');

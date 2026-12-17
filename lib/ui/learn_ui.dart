@@ -1,7 +1,6 @@
 // What the adhkar's and the learn part's pages share (screens/adhkar_screen.dart, words_screen.dart...): the page while
 // its file is read, the surah and the ayah chosen, ayahs in the Mushaf's script with words that can be tapped, verses of
 // a poem, and the sources at the end.
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:go_router/go_router.dart';
@@ -319,35 +318,53 @@ class VerseLines extends StatelessWidget {
   }
 }
 
-/// A published book: one read inside the app ([book]), or opened in the browser at [address].
+/// A published book, read inside the app; where it cannot be (a browser), its own page is opened.
 class BookCard extends StatelessWidget {
-  final String title, by, address;
-  final Book? book;
-  const BookCard({super.key, required this.title, required this.by, required this.address}) : book = null;
-  BookCard.inApp(Book this.book, {super.key})
-      : title = book.title,
-        by = book.by,
-        address = book.page;
+  final Book book;
+  const BookCard(this.book, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    final inside = book != null && !kIsWeb;
+    final inside = book.inApp, page = book.page;
+    if (!inside && page == null) return const SizedBox();
     final c = context.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SoftCard(
-        onTap: () => inside ? context.push('/book/${book!.id}') : openLink(context, address),
+        onTap: () => inside ? context.push('/book/${book.id}') : openLink(context, page!),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ArabicText(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
-              ArabicText(by, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+              ArabicText(book.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
+              ArabicText(book.by, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
             ]),
           ),
           const SizedBox(width: 12),
           Icon(inside ? Icons.auto_stories_outlined : Icons.open_in_new_rounded, size: 20, color: c.primary),
         ]),
+      ),
+    );
+  }
+}
+
+/// Under a text cut short: an arrow down and [label] ("read more" when not said), or an arrow up and [less] ("hide").
+class MoreButton extends StatelessWidget {
+  final bool open;
+  final String? label, less;
+  final VoidCallback onTap;
+  const MoreButton({super.key, required this.open, required this.onTap, this.label, this.less});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), visualDensity: VisualDensity.compact),
+        icon: Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 20),
+        label: Text(open ? less ?? t.learnLess : label ?? t.learnMore),
       ),
     );
   }

@@ -1,11 +1,10 @@
-// أحكام التجويد: published books on Warsh's rules: al-Azraq's way first, then al-Asbahani's. The one free of rights is
-// read in the app, the others in the browser. The app writes no rules of its own.
+// أحكام التجويد: published books on Warsh's rules by al-Azraq's way (the Shatibiyyah's), read in the app. The app writes
+// no rules of its own.
 import 'package:flutter/material.dart';
 
 import '../../data/books.dart';
 import '../../l10n/app_localizations.dart';
 import '../learn_ui.dart';
-import '../links.dart';
 import '../widgets/common.dart';
 
 class TajweedScreen extends StatelessWidget {
@@ -20,14 +19,7 @@ class TajweedScreen extends StatelessWidget {
       body: (context, _) => MoreBelow.list(padding: learnPadding(context), children: [
         LearnIntro(t.tajweedNote),
         SectionLabel(t.learnAzraq),
-        BookCard.inApp(nujum),
-        const BookCard(
-            title: 'أحكام التجويد للمبتدئين برواية ورش عن نافع من طريق الشاطبية',
-            by: 'يوسف عبد الدائم',
-            address: beginnersBook),
-        SectionLabel(t.learnAsbahani),
-        const BookCard(
-            title: 'القول الأصدق في بيان ما خالف فيه الأصبهاني الأزرق', by: 'علي محمد الضباع', address: asbahaniBook),
+        for (final b in [taii, rawd, nujum]) BookCard(b),
       ]),
     );
   }

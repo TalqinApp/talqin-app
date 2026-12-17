@@ -15,3 +15,13 @@ Adhkar: copied word for word from the hadith books named with each one, in the t
 
 Poems (old works, in the public domain), copied as they are from Ketab Online (https://ketabonline.com):
 al-Muqaddimah by Ibn al-Jazari (book 12734) and Tuhfat al-Atfal by al-Jamzuri (book 55040, edited by Wa'il al-Disuqi).
+
+The books read in the app:
+- al-Nujum al-Tawali' by Ibrahim al-Marghini, printed in 1904, free of rights; from the scan at
+  https://archive.org/details/ahmed_0410. Changes: the paper's colour is removed, the ink is kept as scanned.
+- al-Rawd al-Mati' by Hisham bin Mahjub, as published at https://archive.org/details/Raodh.
+- Ahkam al-Tajwid by Isam Abd Ali Hazza' al-Ta'i (2017), as published.
+- al-Durar al-Lawami' by Ibn Barri, edited by Salim bin Muhammad Rabi' al-Jaza'iri, as published at
+  https://archive.org/details/drr_lwame3.
+The last three belong to their authors and are not under the app's licence. An author who does not want their book here
+only has to tell us: it is taken out.

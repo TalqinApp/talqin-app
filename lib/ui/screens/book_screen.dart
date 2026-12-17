@@ -10,7 +10,6 @@ import '../../data/books.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../learn_ui.dart';
-import '../links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -85,6 +84,7 @@ class _BookScreenState extends State<BookScreen> {
                         align: TextAlign.center,
                         style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text, height: 1.6)),
                     ArabicText(_book.by, align: TextAlign.center, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
+                    Text(t.bookPages(_book.pages), style: TextStyle(fontSize: 13, color: c.faint, height: 1.8)),
                     const SizedBox(height: 24),
                     if (done != null) ...[
                       LinearProgressIndicator(value: done, minHeight: 6, borderRadius: BorderRadius.circular(9), backgroundColor: c.line),
@@ -103,7 +103,6 @@ class _BookScreenState extends State<BookScreen> {
                       const SizedBox(height: 10),
                       Text(t.bookOnce, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.faint, height: 1.6)),
                     ],
-                    TextButton(onPressed: () => openLink(context, _book.page), child: Text(t.bookSource)),
                   ]),
                 ),
               ),
@@ -166,6 +165,8 @@ class _BookPagesState extends State<BookPages> {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final all = _all;
+    // still: on a computer with no graphics card, a moving dot kept the page's picture waiting for good
+    final loading = Center(child: Icon(Icons.auto_stories_outlined, size: 40, color: c.line));
     // turned as an Arabic book in every language: the next page is to the left
     return Backdrop(
       child: Scaffold(
@@ -181,6 +182,8 @@ class _BookPagesState extends State<BookPages> {
               child: PdfView(
                 controller: _pages,
                 reverse: true,
+                renderer: (p) => p.render(
+                    width: p.width * 2.5, height: p.height * 2.5, format: PdfPageImageFormat.jpeg, backgroundColor: '#ffffff'),
                 onDocumentLoaded: (d) => setState(() => _all = d.pagesCount),
                 onDocumentError: (e) => debugPrint('book: $e'),
                 onPageChanged: (n) {
@@ -189,8 +192,8 @@ class _BookPagesState extends State<BookPages> {
                 },
                 builders: PdfViewBuilders<DefaultBuilderOptions>(
                   options: const DefaultBuilderOptions(),
-                  documentLoaderBuilder: (_) => const Center(child: LoadingDot(size: 12)),
-                  pageLoaderBuilder: (_) => const Center(child: LoadingDot(size: 12)),
+                  documentLoaderBuilder: (_) => loading,
+                  pageLoaderBuilder: (_) => loading,
                   errorBuilder: (_, _) => Center(child: Text(t.bookUnreadable, style: TextStyle(color: c.soft))),
                 ),
               ),

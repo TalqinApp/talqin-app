@@ -4327,6 +4327,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wordsAll => 'كل كلمات الآية';
 
   @override
+  String get wordsFewer => 'إخفاء الكلمات المعروفة';
+
+  @override
   String get asbabNote =>
       'ما رُوي في سبب نزول الآيات، مع تخريجه. المصدر: مركز تفسير للدراسات القرآنية. وما بين القوسين من الآيات منقول كما في الكتاب، على رواية حفص.';
 
@@ -4346,23 +4349,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tajweedNote =>
-      'كتب منشورة في أحكام رواية ورش، ولا تغني عن معلّم متقن. ما عليه علامة الخروج يُفتح في المتصفّح.';
+      'كتب منشورة في أحكام رواية ورش، ولا تغني عن معلّم متقن.';
 
   @override
-  String bookDownload(int mb) {
+  String bookDownload(String mb) {
     return 'تنزيل الكتاب ($mb م.ب)';
   }
 
   @override
-  String get bookOnce =>
-      'يُنزَّل مرة واحدة من archive.org، ثم يُقرأ دون إنترنت.';
+  String get bookOnce => 'يُنزَّل مرة واحدة، ثم يُقرأ دون إنترنت.';
 
   @override
   String get bookFailed =>
       'تعذّر تنزيل الكتاب. تحقّق من الإنترنت ثم حاول مجددًا.';
 
   @override
-  String get bookSource => 'صفحة الكتاب في archive.org';
+  String bookPages(int n) {
+    return 'عدد الصفحات: $n';
+  }
 
   @override
   String bookPage(int n, int all) {
@@ -4380,9 +4384,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get learnAzraq => 'من طريق الأزرق';
-
-  @override
-  String get learnAsbahani => 'من طريق الأصبهاني';
 
   @override
   String get mutunAll => 'متون في التجويد، ليست خاصة برواية ورش';

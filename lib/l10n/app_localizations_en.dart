@@ -4258,6 +4258,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wordsAll => 'All the words of the ayah';
 
   @override
+  String get wordsFewer => 'Hide the known words';
+
+  @override
   String get asbabNote =>
       'What was narrated about why ayahs were revealed, with its sources. By the Tafsir Center for Quranic Studies. Ayahs quoted inside the texts are as in the book, in Hafs.';
 
@@ -4274,23 +4277,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tajweedNote =>
-      'Published books on the rules of Warsh; they do not replace a skilled teacher. Those with the arrow open in the browser.';
+      'Published books on the rules of Warsh; they do not replace a skilled teacher.';
 
   @override
-  String bookDownload(int mb) {
+  String bookDownload(String mb) {
     return 'Download the book ($mb MB)';
   }
 
   @override
-  String get bookOnce =>
-      'Downloaded once from archive.org, then read without internet.';
+  String get bookOnce => 'Downloaded once, then read without internet.';
 
   @override
   String get bookFailed =>
       'The book could not be downloaded. Check your internet and try again.';
 
   @override
-  String get bookSource => 'The book\'s page on archive.org';
+  String bookPages(int n) {
+    return '$n pages';
+  }
 
   @override
   String bookPage(int n, int all) {
@@ -4308,9 +4312,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnAzraq => 'Al-Azraq\'s way';
-
-  @override
-  String get learnAsbahani => 'Al-Asbahani\'s way';
 
   @override
   String get mutunAll => 'On tajweed, not for Warsh in particular';

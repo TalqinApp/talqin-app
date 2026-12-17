@@ -1,30 +1,50 @@
-// The books read inside the app (ui/screens/book_screen.dart): only those free of rights. A book is downloaded once from
-// where it is published, when first opened, and kept on the device.
+// The books read inside the app (ui/screens/book_screen.dart), on Talqin's files (storage.dart). A book is downloaded once,
+// when the reader asks, and kept on the device. Only old books free of rights, and those their authors gave out with no
+// rights reserved: never one that says its rights are reserved. The PDFs are as published; only al-Nujum's scan is made
+// light (tool/make_book.py): an old phone took 8 seconds to draw one of its pages.
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
-class Book {
-  final String id, title, by, address, page; // address: the PDF; page: where it is published
-  final int bytes, firstPage; // the PDF's size (another one is not kept); where its text starts
-  const Book(this.id, this.title, this.by, this.address, this.page, this.bytes, this.firstPage);
+import 'storage.dart';
 
-  int get megabytes => (bytes / 1e6).round();
+class Book {
+  final String id, title, by;
+  final String? page; // where it is published: opened when it cannot be read in the app
+  final int bytes, pages, firstPage; // the PDF's size (another one is not kept); firstPage: where its text starts
+  const Book(this.id, this.title, this.by, this.page, {required this.bytes, required this.pages, this.firstPage = 1});
+
+  String get megabytes => bytes < 1e6 ? '0.6' : '${(bytes / 1e6).round()}';
+
+  /// It can be read in this app (a browser, or a build without Talqin's files, cannot).
+  bool get inApp => booksInApp;
 }
+
+@visibleForTesting
+bool booksInApp = storageOn && !kIsWeb;
+
+/// A short course in 13 lessons (2017).
+const taii = Book('taii', 'أحكام التجويد برواية ورش عن نافع من طريق الأزرق', 'عصام عبد علي هزاع الطائي', null,
+    bytes: 2623866, pages: 24);
+
+/// Every rule explained with tables and examples.
+const rawd = Book('rawd', 'الروض الماتع في شرح أصول ورش عن نافع', 'هشام بن محجوب', 'https://archive.org/details/Raodh',
+    bytes: 7814389, pages: 379);
 
 /// Al-Nujum al-Tawali' by al-Marghini, the 1904 printing (its author died in 1349 AH): all of Ibn Barri's al-Durar
 /// al-Lawami' with its explanation.
-const nujum = Book(
-    'nujum',
-    'النجوم الطوالع على الدرر اللوامع في أصل مقرأ الإمام نافع',
-    'إبراهيم المارغني (ت 1349هـ)، طبعة 1904م',
-    'https://archive.org/download/ahmed_0410/0410%20-%20%D8%A7%D9%84%D9%86%D8%AC%D9%88%D9%85%20%D8%A7%D9%84%D8%B7%D9%88%D8%A7%D9%84%D8%B9%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%AF%D8%B1%D8%B1%20%D8%A7%D9%84%D9%84%D9%88%D8%A7%D9%85%D8%B9%20%D9%81%D9%8A%20%D8%A3%D8%B5%D9%84%20%D9%85%D9%82%D8%B1%D8%A7%20%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85%20%D9%86%D8%A7%D9%81%D8%B9.pdf',
-    'https://archive.org/details/ahmed_0410',
-    27675267,
-    3);
+const nujum = Book('nujum', 'النجوم الطوالع على الدرر اللوامع في أصل مقرأ الإمام نافع',
+    'إبراهيم المارغني (ت 1349هـ)، طبعة 1904م', 'https://archive.org/details/ahmed_0410',
+    bytes: 11129760, pages: 256, firstPage: 3);
 
-const books = [nujum];
+/// Ibn Barri's poem alone, vowelled.
+const durar = Book('durar', 'متن الدرر اللوامع في أصل مقرأ الإمام نافع',
+    'علي بن محمد ابن بري (ت 730هـ)، تحقيق سليم بن محمد ربيع الجزائري', 'https://archive.org/details/drr_lwame3',
+    bytes: 570741, pages: 52);
+
+const books = [taii, rawd, nujum, durar];
 
 class Books {
   final Directory? dir; // null: the app's support folder
@@ -48,7 +68,8 @@ class Books {
     final out = part.openWrite();
     var got = 0;
     try {
-      final r = await c.send(http.Request('GET', Uri.parse(b.address))).timeout(const Duration(seconds: 30));
+      final address = Uri.parse('$imagesOrigin/books/v1/${b.id}.pdf');
+      final r = await c.send(http.Request('GET', address)..headers.addAll(storageHeaders(address))).timeout(const Duration(seconds: 30));
       if (r.statusCode != 200) throw HttpException('${r.statusCode}');
       await for (final x in r.stream.timeout(const Duration(seconds: 30))) {
         if (stopped?.call() ?? false) throw const HttpException('stopped');

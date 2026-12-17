@@ -65,7 +65,12 @@ class _ChaptersState extends State<_Chapters> {
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: DashRow(
-                    leading: NumberBadge(i + 1),
+                    leading: SizedBox(
+                      width: 26,
+                      child: Text('${i + 1}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.primaryText)),
+                    ),
                     title: hadithText(context, h).title,
                     subtitle: Text(hadithText(context, h).by, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),

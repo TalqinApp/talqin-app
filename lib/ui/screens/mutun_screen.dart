@@ -1,5 +1,5 @@
-// المتون: the poems on Warsh, in printed books (the web's typed copies have mistakes), and
-// the two on tajweed, read here (poem_screen.dart).
+// المتون: the poem on Warsh, in its edited book (the web's typed copies have mistakes; its explanation, al-Nujum, is
+// with the tajweed books), and the two on tajweed, read here (poem_screen.dart).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +8,6 @@ import '../../data/learn.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../learn_ui.dart';
-import '../links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -25,12 +24,7 @@ class MutunScreen extends StatelessWidget {
       body: (context, all) => MoreBelow.list(padding: learnPadding(context), children: [
         if (inEnglish(context)) const LearnIntro(''),
         SectionLabel(t.learnAzraq),
-        const BookCard(
-            title: 'الدرر اللوامع في أصل مقرأ الإمام نافع', by: 'علي بن محمد ابن بري (ت 730هـ)', address: durarBook),
-        BookCard.inApp(nujum),
-        SectionLabel(t.learnAsbahani),
-        const BookCard(
-            title: 'القول الأصدق في بيان ما خالف فيه الأصبهاني الأزرق', by: 'علي محمد الضباع', address: asbahaniBook),
+        BookCard(durar),
         SectionLabel(t.mutunAll),
         for (final p in all) ...[
           SoftCard(

@@ -92,7 +92,6 @@ class _EntryState extends State<_Entry> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final t = AppLocalizations.of(context);
     final c = context.colors;
     final e = widget.entry;
     final words = ayahWords(widget.index, widget.sura, e.from, e.to);
@@ -135,16 +134,12 @@ class _EntryState extends State<_Entry> with AutomaticKeepAliveClientMixin {
         if (!_open && words.length > most) Text('…', style: TextStyle(color: c.faint)),
         Divider(color: c.line, thickness: 1, height: 17),
         ...stories,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: () {
-              setState(() => _open = !_open);
-              updateKeepAlive();
-            },
-            icon: Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 20),
-            label: Text(_open ? t.learnLess : t.learnMore),
-          ),
+        MoreButton(
+          open: _open,
+          onTap: () {
+            setState(() => _open = !_open);
+            updateKeepAlive();
+          },
         ),
       ]),
     );
