@@ -1,6 +1,6 @@
 // The Mushaf's look: the Mushaf to read in, each with a sight of it, and the text's size for the font Mushaf (its
-// ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it is). The font
-// Mushaf is the default; the page-image Mushafs (the Shathili one, and Dar Al-Maarifah's when it is offered:
+// ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it is). The
+// Shathili Mushaf is chosen for a new reader (welcome_screen.dart); the page-image Mushafs (the Shathili one, and Dar Al-Maarifah's when it is offered:
 // mushafs.dart) come with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in
 // the settings.
 import 'package:flutter/foundation.dart';

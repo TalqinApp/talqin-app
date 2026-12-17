@@ -377,6 +377,17 @@ void main() {
     final all = hadiths;
     final english = env['TALQIN_LANG'] == 'en';
     HadithText text(Hadith h) => english ? h.english ?? h.arabic : h.arabic;
+    // another chapter: its hadiths, then back to the first
+    Future<void> choose(HadithChapter x) async {
+      await tester.tap(find.text(english ? x.english : x.title).first);
+      await settle(tester, 6);
+    }
+
+    await choose(all[1]);
+    expect(find.text(text(all[1].items.first).title), findsOneWidget);
+    expect(find.text(text(all.first.items.first).title), findsNothing);
+    await take(tester, 'hadith_second');
+    await choose(all.first);
     await tester.tap(find.text(text(all.first.items.first).title));
     await settle(tester, 12);
     expect(router.state.matchedLocation, '/hadith/${all.first.items.first.id}');
@@ -390,8 +401,7 @@ void main() {
     expect(router.state.matchedLocation, '/hadith/${all.first.items[1].id}');
     router.pop();
     await settle(tester, 8);
-    await tester.tap(find.byType(ChoiceChip).last);
-    await settle(tester, 6);
+    await choose(all.last);
     expect(find.text(text(all.last.items.first).title), findsOneWidget);
     expect(find.byType(LoadingDot), findsNothing);
     await end(tester);

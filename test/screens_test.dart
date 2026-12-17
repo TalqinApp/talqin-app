@@ -195,7 +195,6 @@ void main() {
     final activityDir = Directory('${dir.path}/data/activity')..createSync(recursive: true);
     await tester.runAsync(() async {
       final settings = await Settings.load();
-      settings.mushaf = MushafKind.font.name; // the text (the page images, offered in this build or not: at the end)
       settings.swipePages = false; // scrolled down (swiped: at the end)
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
@@ -292,6 +291,8 @@ void main() {
     await tapText(arT.signUpWithout);
     await take('00b5_mushaf');
     s.settings.aiNoteHidden = true; // the AI warning: once, below
+    expect(s.settings.mushaf, MushafKind.shathili.name); // the one first offered
+    s.settings.mushaf = MushafKind.font.name; // the text from here (the page images, offered in this build or not: at the end)
     await tapText(arT.mushafStart);
     await tester.pump(const Duration(seconds: 1));
     expect(s.settings.setupDone, isTrue);
@@ -1077,6 +1078,14 @@ void main() {
       router.go('/account');
       await tester.pump(const Duration(seconds: 1));
       await take('10b_account_in_$tag');
+      // signing out is asked first
+      await tester.tap(find.text(tOf(lang).signOut));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(tOf(lang).signOutBody), findsOneWidget);
+      await take('10b3_sign_out_$tag');
+      await tester.tap(find.text(tOf(lang).cancel));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(s.account.signedIn, isTrue);
       // the social media at the end: a round arrow says there is more below, gone once there
       final moreBelow =
           find.descendant(of: find.byType(AccountScreen), matching: find.byIcon(Icons.keyboard_arrow_down_rounded));

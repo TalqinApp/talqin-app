@@ -200,6 +200,8 @@
   "mutNoneAyah": "No similar ayahs recorded",
   "mutCredit": "Source: Quran_Mutashabihat_Data by Waqar144 (CC0), based on the work of Qari Idrees Al Asim. It counts the ayahs as Hafs does and was moved to Talqin's Warsh numbering and text, so where the two riwayat differ it may need review.",
   "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutBody": "What is in your account is kept, and you find it when you sign in again.",
   "deleteAccount": "Delete account",
   "deleteAccountHelp": "Your account and everything kept in it are deleted for good.",
   "deleteAccountTitle": "Delete your account?",
@@ -599,7 +601,7 @@
   "signUpTermsLink": "terms of use and privacy policy",
   "termsAndPrivacy": "Terms and privacy",
   "mushafTitle": "Mushaf settings",
-  "mushafBody": "Choose the font size that suits you.",
+  "mushafBody": "Choose the Mushaf you read in. You can change it later in the settings.",
   "mushafStart": "Start now",
   "mushafWarsh": "Warsh from Nafi'",
   "mushafFont": "Using the King Fahd Complex's Warsh Mushaf font",
@@ -1198,5 +1200,7 @@
   "hadithExplain": "Explanation",
   "hadithLessons": "What it teaches",
   "hadithNext": "Next hadith",
+  "hadithChoose": "Choose a chapter",
+  "hadithCount": "{count, plural, =1{1 hadith} other{{count} hadiths}}",
   "hadithCredit": "Source: the Encyclopedia of Prophetic Hadiths (HadeethEnc.com), word for word."
 }

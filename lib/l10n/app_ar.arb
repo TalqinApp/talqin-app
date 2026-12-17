@@ -335,6 +335,8 @@
   "mutNoneAyah": "لا متشابهات مسجّلة لهذه الآية",
   "mutCredit": "المصدر: بيانات Quran_Mutashabihat_Data من Waqar144 (رخصة CC0)، مبنية على عمل القارئ إدريس العاصم رحمه الله. هي على عدّ حفص، ونُقلت إلى ترقيم ورش ونصّه في تلقين؛ فما يختلف بين الروايتين قد يحتاج مراجعة.",
   "signOut": "تسجيل الخروج",
+  "signOutTitle": "تسجيل الخروج؟",
+  "signOutBody": "ما في حسابك محفوظ، وتجده حين تسجّل الدخول من جديد.",
   "deleteAccount": "حذف الحساب",
   "deleteAccountHelp": "يحذف حسابك وكل ما فيه نهائيًا.",
   "deleteAccountTitle": "حذف حسابك؟",
@@ -1140,7 +1142,7 @@
   "signUpTermsLink": "شروط الاستخدام وسياسة الخصوصية",
   "termsAndPrivacy": "الشروط والخصوصية",
   "mushafTitle": "إعدادات المصحف",
-  "mushafBody": "اختر حجم الخط المناسب لك.",
+  "mushafBody": "اختر المصحف الذي تقرأ فيه. يمكنك تغييره لاحقًا من الإعدادات.",
   "mushafStart": "ابدأ الآن",
   "mushafWarsh": "رواية ورش عن نافع",
   "mushafFont": "بخط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف",
@@ -1955,5 +1957,8 @@
   "hadithExplain": "الشرح",
   "hadithLessons": "من فوائد الحديث",
   "hadithNext": "الحديث التالي",
+  "hadithChoose": "اختر بابًا",
+  "hadithCount": "{count, plural, =1{حديث واحد} =2{حديثان} few{{count} أحاديث} many{{count} حديثًا} other{{count} حديث}}",
+  "@hadithCount": {"placeholders": {"count": {"type": "int"}}},
   "hadithCredit": "المصدر: موسوعة الأحاديث النبوية (HadeethEnc.com)، منقولة بنصّها."
 }

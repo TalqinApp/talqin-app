@@ -45,16 +45,23 @@ class _ChaptersState extends State<_Chapters> {
       key: ValueKey(_chapter),
       padding: learnPadding(context),
       children: [
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final (i, x) in widget.all.indexed)
-            ChoiceChip(
-              label: Text(english ? x.english : x.title),
-              selected: i == _chapter,
-              showCheckmark: false,
-              onSelected: (_) => setState(() => _chapter = i),
-            ),
-        ]),
-        const SizedBox(height: 12),
+        SectionLabel(t.hadithChoose),
+        for (var i = 0; i < widget.all.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var k = i; k < i + 2; k++) ...[
+                if (k > i) const SizedBox(width: 10),
+                Expanded(
+                  child: k < widget.all.length
+                      ? _ChapterTile(widget.all[k], chosen: k == _chapter, onTap: () => setState(() => _chapter = k))
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ]),
+          ),
+        ],
+        SectionLabel(english ? chapter.english : chapter.title),
         SoftCard(
           padding: EdgeInsets.zero,
           child: Column(children: [
@@ -81,6 +88,48 @@ class _ChaptersState extends State<_Chapters> {
         ),
         LearnCredit(t.hadithCredit),
       ],
+    );
+  }
+}
+
+/// A chapter to choose: its name and how many hadiths it has; the chosen one green, with a tick.
+class _ChapterTile extends StatelessWidget {
+  final HadithChapter chapter;
+  final bool chosen;
+  final VoidCallback onTap;
+  const _ChapterTile(this.chapter, {required this.chosen, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return Semantics(
+      selected: chosen,
+      button: true,
+      child: SoftCard(
+        onTap: onTap,
+        color: chosen ? c.primarySoft : null,
+        borderColor: chosen ? c.primary : null,
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        child: Row(children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(inEnglish(context) ? chapter.english : chapter.title,
+                    style: TextStyle(
+                        fontSize: 14.5, height: 1.4, fontWeight: FontWeight.w700, color: chosen ? c.primaryText : c.text)),
+                const SizedBox(height: 2),
+                Text(t.hadithCount(chapter.items.length), style: TextStyle(fontSize: 12.5, color: c.soft)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Icon(chosen ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              size: 22, color: chosen ? c.primary : c.faint),
+        ]),
+      ),
     );
   }
 }

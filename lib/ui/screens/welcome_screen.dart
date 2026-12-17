@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../platform/desk.dart';
 import '../../data/account.dart';
+import '../../data/mushafs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../browser_wait.dart';
@@ -100,6 +101,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     }
     var i = _i + 1;
     if (i < _steps.length && _steps[i] == _Step.aboutYou && !_aboutYou) i++;
+    // the Mushaf first offered to a new reader: the Shathili one (they choose another there, or later)
+    if (i < _steps.length && _steps[i] == _Step.mushaf) s.settings.mushaf ??= MushafKind.shathili.name;
     if (i < _steps.length) return setState(() => _i = i);
     if (widget.signInOnly) return context.go('/');
     _finish();

@@ -702,6 +702,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'What is in your account is kept, and you find it when you sign in again.';
+
+  @override
   String get deleteAccount => 'Delete account';
 
   @override
@@ -2122,7 +2129,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafTitle => 'Mushaf settings';
 
   @override
-  String get mushafBody => 'Choose the font size that suits you.';
+  String get mushafBody =>
+      'Choose the Mushaf you read in. You can change it later in the settings.';
 
   @override
   String get mushafStart => 'Start now';
@@ -4365,6 +4373,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hadithNext => 'Next hadith';
+
+  @override
+  String get hadithChoose => 'Choose a chapter';
+
+  @override
+  String hadithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hadiths',
+      one: '1 hadith',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get hadithCredit =>

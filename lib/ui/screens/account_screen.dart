@@ -54,7 +54,7 @@ class AccountScreen extends StatelessWidget {
                     child: SizedBox(
                       height: 46,
                       child: OutlinedButton.icon(
-                        onPressed: a.busy ? null : a.signOut,
+                        onPressed: a.busy ? null : () => _signOut(context),
                         style: OutlinedButton.styleFrom(
                             shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 26)),
                         icon: const Icon(Icons.logout_rounded, size: 19),
@@ -139,6 +139,25 @@ class AccountScreen extends StatelessWidget {
       debugPrint('account: sign-in failed: $e');
       showAlert(Account.otherWay(e) ? t.signInOtherWay : '${t.signInFailed} (${Account.reason(e)})');
     }
+  }
+
+  /// Asked first: the button is easy to touch by mistake.
+  Future<void> _signOut(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final account = context.talqin.account;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.logout_rounded),
+        title: Text(t.signOutTitle),
+        content: Text(t.signOutBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.signOut)),
+        ],
+      ),
+    );
+    if (yes == true) await account.signOut();
   }
 
   Future<void> _delete(BuildContext context) async {

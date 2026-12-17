@@ -1298,6 +1298,18 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج'**
   String get signOut;
 
+  /// No description provided for @signOutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج؟'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في حسابك محفوظ، وتجده حين تسجّل الدخول من جديد.'**
+  String get signOutBody;
+
   /// No description provided for @deleteAccount.
   ///
   /// In ar, this message translates to:
@@ -3497,7 +3509,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafBody.
   ///
   /// In ar, this message translates to:
-  /// **'اختر حجم الخط المناسب لك.'**
+  /// **'اختر المصحف الذي تقرأ فيه. يمكنك تغييره لاحقًا من الإعدادات.'**
   String get mushafBody;
 
   /// No description provided for @mushafStart.
@@ -7081,6 +7093,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحديث التالي'**
   String get hadithNext;
+
+  /// No description provided for @hadithChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر بابًا'**
+  String get hadithChoose;
+
+  /// No description provided for @hadithCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حديث واحد} =2{حديثان} few{{count} أحاديث} many{{count} حديثًا} other{{count} حديث}}'**
+  String hadithCount(int count);
 
   /// No description provided for @hadithCredit.
   ///

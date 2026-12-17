@@ -44,7 +44,8 @@ class Settings extends ChangeNotifier {
   set quranSize(double v) => _set('quranSize', v.clamp(minQuranSize, maxQuranSize));
   static const double minQuranSize = 18, maxQuranSize = 44;
 
-  /// The Mushaf the reader chose (mushafs.dart's MushafKind; null: never chose, the default one).
+  /// The Mushaf the reader chose (mushafs.dart's MushafKind; null: never chose, the default one; a
+  /// new reader's is set in the first-run steps).
   String? get mushaf => _p.getString('mushaf');
   set mushaf(String v) => _set('mushaf', v);
 

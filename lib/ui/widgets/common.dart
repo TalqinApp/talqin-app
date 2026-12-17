@@ -644,24 +644,31 @@ class CountBadge extends StatelessWidget {
 
 /// A tile's icon in its rounded square (grey when locked).
 class TileIcon extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget Function(double size, Color color)? drawn; // ...or a drawing of the app's own
   final bool locked;
   final Color? background, color;
   final double size;
   final bool warm; // amber: what is for today, on the dashboard
   const TileIcon(this.icon,
-      {super.key, this.locked = false, this.background, this.color, this.size = 46, this.warm = false});
+      {super.key, this.locked = false, this.background, this.color, this.size = 46, this.warm = false})
+      : drawn = null;
+  const TileIcon.drawn(this.drawn, {super.key, this.background, this.color, this.size = 46, this.warm = false})
+      : icon = null,
+        locked = false;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final ink = locked ? c.faint : color ?? (warm ? c.warnIcon : c.primary);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
           color: locked ? c.cardHigh : background ?? (warm ? c.warnLine.withValues(alpha: 0.55) : c.primarySoft),
           borderRadius: BorderRadius.circular(size / 3)),
-      child: Icon(icon, color: locked ? c.faint : color ?? (warm ? c.warnIcon : c.primary), size: size * 0.52),
+      alignment: Alignment.center,
+      child: drawn?.call(size * 0.58, ink) ?? Icon(icon, color: ink, size: size * 0.52),
     );
   }
 }

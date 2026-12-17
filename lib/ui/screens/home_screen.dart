@@ -18,6 +18,7 @@ import '../share_sheet.dart';
 import '../theme.dart';
 import '../challenge_ui.dart' show ChallengesCard;
 import '../widgets/common.dart';
+import '../widgets/misbaha.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
 import 'plans_screen.dart';
@@ -281,7 +282,9 @@ class _AdhkarCard extends StatelessWidget {
       borderColor: c.warnLine,
       padding: const EdgeInsets.all(12),
       child: DashRow(
-          leading: const TileIcon(Icons.wb_sunny_outlined, warm: true), title: t.adhkarTitle, subtitle: Text(t.adhkarHelp)),
+          leading: TileIcon.drawn((size, color) => Misbaha(size: size, color: color), warm: true),
+          title: t.adhkarTitle,
+          subtitle: Text(t.adhkarHelp)),
     );
   }
 }
