@@ -536,12 +536,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get close => 'إغلاق';
-
-  @override
-  String get riwayah => 'الرواية';
-
-  @override
   String get sectionAbout => 'عن التطبيق';
 
   @override
@@ -1810,9 +1804,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareNoMore => 'لا تسألني مرة أخرى';
-
-  @override
-  String get notNow => 'غير متاح الآن';
 
   @override
   String lineQueue(int position, String wait) {

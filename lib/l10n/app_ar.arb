@@ -268,8 +268,6 @@
   },
   "save": "حفظ",
   "cancel": "إلغاء",
-  "close": "إغلاق",
-  "riwayah": "الرواية",
   "sectionAbout": "عن التطبيق",
   "versionN": "الإصدار {version}",
   "@versionN": {
@@ -922,7 +920,6 @@
   "contactNoConnection": "تعذّر الإرسال. تحقّق من الإنترنت وأعد المحاولة.",
   "errorQuiet": "انتهت الجلسة بسبب عدم النشاط.",
   "shareNoMore": "لا تسألني مرة أخرى",
-  "notNow": "غير متاح الآن",
   "lineQueue": "أنت رقم {position} في الانتظار (نحو {wait}). تابع تلاوتك، وسنعرض لك الأخطاء إن وجدت فور وصول دورك.",
   "@lineQueue": {
     "placeholders": {

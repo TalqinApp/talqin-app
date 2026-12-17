@@ -535,12 +535,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get close => 'Close';
-
-  @override
-  String get riwayah => 'Riwayah';
-
-  @override
   String get sectionAbout => 'About';
 
   @override
@@ -1767,9 +1761,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareNoMore => 'Don\'t ask me again';
-
-  @override
-  String get notNow => 'Not now';
 
   @override
   String lineQueue(int position, String wait) {

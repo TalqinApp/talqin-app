@@ -1016,18 +1016,6 @@ abstract class AppLocalizations {
   /// **'إلغاء'**
   String get cancel;
 
-  /// No description provided for @close.
-  ///
-  /// In ar, this message translates to:
-  /// **'إغلاق'**
-  String get close;
-
-  /// No description provided for @riwayah.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرواية'**
-  String get riwayah;
-
   /// No description provided for @sectionAbout.
   ///
   /// In ar, this message translates to:
@@ -2947,12 +2935,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا تسألني مرة أخرى'**
   String get shareNoMore;
-
-  /// No description provided for @notNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير متاح الآن'**
-  String get notNow;
 
   /// No description provided for @lineQueue.
   ///
