@@ -147,7 +147,6 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
 
   // scrolled down: as wide as the screen (as big as can be), a thin line between one page and the next
   static const _pad = EdgeInsets.only(bottom: 3);
-  static const _margin = EdgeInsets.symmetric(horizontal: 8, vertical: 10); // the text alone: paper around it
 
   /// The part of the image shown: all of it, or the text alone.
   Rect get _shown => pageShown(widget.boxes, widget.page, frame: widget.paper.frame);
@@ -285,13 +284,14 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     final part = whole ? marks : _ShownPart(shown: shown, width: b.width, height: b.height, child: marks);
     final aspect = shown.width / shown.height;
     // filling the space: stretched down to a taller one, as a printed page on a phone, never sideways (a computer's
-    // window is wider than the page): there the page as it is, in the middle
+    // window is wider than the page): there the page as it is, in the middle (the text alone: [textWider] at most)
+    final widest = whole ? aspect : aspect * textWider;
     Widget fitted(Widget child) => LayoutBuilder(
-        builder: (context, box) => box.maxHeight.isFinite && box.maxWidth / box.maxHeight > aspect
+        builder: (context, box) => box.maxHeight.isFinite && box.maxWidth / box.maxHeight > widest
             ? GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap, // beside the page: as beside the words
-                child: Center(child: AspectRatio(aspectRatio: aspect, child: child)))
+                child: Center(child: AspectRatio(aspectRatio: widest, child: child)))
             : child);
     final sized = widget.fill
         ? (whole ? SizedBox.expand(key: _pageKey, child: part) : fitted(SizedBox.expand(key: _pageKey, child: part)))
@@ -305,7 +305,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap, // on the paper around the text: as beside the words
                 child: Padding(
-                  padding: _margin,
+                  padding: textMargin,
                   child: Column(
                     mainAxisSize: widget.fill ? MainAxisSize.max : MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -313,7 +313,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
                       if (widget.fill) Expanded(child: sized) else sized,
                       if (widget.pageLabel != null)
                         PageEnd(widget.pageLabel!,
-                            paper: paperColor(paper.warmth), padding: const EdgeInsets.fromLTRB(4, 8, 4, 0)),
+                            paper: paperColor(paper.warmth), padding: const EdgeInsets.fromLTRB(4, 5, 4, 0)),
                     ],
                   ),
                 ),
@@ -949,7 +949,7 @@ class _LessonStripState extends State<_LessonStrip> {
       child: ColoredBox(
         color: paper,
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (widget.fill) Expanded(child: strip) else strip,
             PageEnd(label,

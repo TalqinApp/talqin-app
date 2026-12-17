@@ -101,9 +101,17 @@ void main() {
       }
     });
 
-    test('the text alone: pages 1 and 2 (all ornament) stay whole', () {
-      expect(pageShown(boxes, 1, frame: false).width, boxes.width);
-      expect(pageShown(boxes, 3, frame: false), imageMushafs[maarifah]!.textArea);
+    test('the text alone: pages 1 and 2 inside their ornament, the others close round their words', () {
+      final m = imageMushafs[maarifah]!;
+      expect(pageShown(boxes, 1, frame: false), m.opening);
+      for (var p = 3; p <= 604; p++) {
+        final r = pageShown(boxes, p, frame: false);
+        expect(m.textArea.intersect(r), r, reason: 'page $p');
+        for (final w in boxes.pageWords[p - 1]) {
+          final i = boxes.ink(w).intersect(m.textArea);
+          expect(r.left <= i.left && r.right >= i.right, isTrue, reason: 'word $w');
+        }
+      }
       expect(pageShown(boxes, 3, frame: true).height, boxes.height);
     });
   });

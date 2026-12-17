@@ -46,14 +46,15 @@ enum MushafKind {
 /// A Mushaf read as its scanned pages: where they are (page001.webp ..., [width] x [height]), how many, its word
 /// boxes, the page that comes inside the app (the first-run steps and the settings show it; no download), whether
 /// it is printed in tajweed colours (black ink is made from them; the other is black already), and its text inside
-/// the frame (the text alone: the frame and the colours' key left out).
+/// the frame (the text alone: the frame and the colours' key left out; pages 1 and 2, all ornament, [opening]: inside
+/// their outer border, from the surah's title on).
 class ImageMushaf {
   final MushafKind kind;
   final String folder, dir; // on Talqin's files (under imagesOrigin), on the phone
   final int pages, inside;
   final String boxes, sample;
   final bool colors;
-  final Rect textArea;
+  final Rect textArea, opening;
   const ImageMushaf(this.kind,
       {required this.folder,
       required this.dir,
@@ -62,7 +63,8 @@ class ImageMushaf {
       required this.boxes,
       required this.sample,
       required this.colors,
-      required this.textArea});
+      required this.textArea,
+      required this.opening});
 
   /// Where its pages are (their host written scrambled: storage.dart).
   String get base => '$imagesOrigin/$folder';
@@ -80,7 +82,8 @@ const imageMushafs = {
       sample: 'assets/mushafs/maarifah/page604.webp',
       colors: true,
       // under the surah and hizb labels, above the colours' key, inside the thin line beside the text
-      textArea: Rect.fromLTRB(36, 57, 1222, 1830)),
+      textArea: Rect.fromLTRB(36, 57, 1222, 1830),
+      opening: Rect.fromLTRB(233, 300, 1028, 1482)),
   MushafKind.shathili: ImageMushaf(MushafKind.shathili,
       folder: 'al-shazly/v1',
       dir: 'shathili',
@@ -91,7 +94,8 @@ const imageMushafs = {
       colors: false,
       // the text alone: inside the scans' lines round the page (the innermost at x 46 and 1443, y 47 and 2163), every
       // word's ink in it (x 53-1436, y 50-2158)
-      textArea: Rect.fromLTRB(48, 49, 1441, 2161)),
+      textArea: Rect.fromLTRB(48, 49, 1441, 2161),
+      opening: Rect.fromLTRB(100, 94, 1393, 2112)),
 };
 
 const maarifah = MushafKind.maarifah;
@@ -127,6 +131,21 @@ class WordBoxes {
   bool get fatihaBasmala => line[0] != 0;
 
   bool has(int w) => line[w] != 0;
+
+  /// The text alone on [page]: its words with a little white beside them (each page's are at their own place on its
+  /// scan), never less than the surahs' titles take.
+  Rect textOf(int page) => _text[page] ??= () {
+        if (page <= 2) return mushaf.opening;
+        final a = mushaf.textArea;
+        var l = a.right, r = a.left;
+        for (final w in pageWords[page - 1]) {
+          final i = ink(w);
+          if (i.left < l) l = i.left;
+          if (i.right > r) r = i.right;
+        }
+        return Rect.fromLTRB((l - 10).clamp(a.left, a.left + 16), a.top, (r + 10).clamp(a.right - 12, a.right), a.bottom);
+      }();
+  final Map<int, Rect> _text = {};
   Rect tap(int w) => Rect.fromLTRB(_box[w * 8].toDouble(), _box[w * 8 + 2].toDouble(), _box[w * 8 + 1].toDouble(),
       _box[w * 8 + 3].toDouble());
   Rect ink(int w) => Rect.fromLTRB(_box[w * 8 + 4].toDouble(), _box[w * 8 + 6].toDouble(), _box[w * 8 + 5].toDouble(),

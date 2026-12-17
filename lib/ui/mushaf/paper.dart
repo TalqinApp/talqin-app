@@ -36,11 +36,16 @@ class PaperLook {
   int get hashCode => Object.hash(colors, frame, warmth);
 }
 
-/// What of the page image is shown: [frame] false, the text alone (its Mushaf's text area, the same on every page;
-/// pages 1 and 2, all ornament, stay whole).
-Rect pageShown(WordBoxes b, int page, {required bool frame}) => frame || page <= 2
-    ? Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble())
-    : b.mushaf.textArea;
+/// What of the page image is shown: [frame] false, the text alone ([WordBoxes.textOf]).
+Rect pageShown(WordBoxes b, int page, {required bool frame}) =>
+    frame ? Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble()) : b.textOf(page);
+
+/// The text alone in a computer's window, as high as it: drawn a little wider than printed at most, larger so.
+const textWider = 1.06;
+
+/// The paper around the text alone, and its page and juz under it.
+const textMargin = EdgeInsets.symmetric(horizontal: 5, vertical: 6);
+const textLabel = 34.0;
 
 /// The paper made warmer (yellower) by [warmth] (0: white, as printed; 1: the warmest): blue taken most, green a
 /// little. The page image is multiplied by it (paperTint): the ink stays as dark.

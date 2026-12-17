@@ -9,7 +9,7 @@
 // the top bar sets the text size. The phone on its side, the pages (the page images too) scroll down, one as wide as
 // the screen or two side by side (reading_mode.dart, rotation.dart).
 import 'dart:async';
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -39,7 +39,7 @@ import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../mushaf/image_page.dart';
 import '../mushaf/mushaf_page.dart';
-import '../mushaf/paper.dart' show PaperLook;
+import '../mushaf/paper.dart' show PaperLook, pageShown, textLabel, textMargin, textWider;
 import '../page_look.dart';
 import '../checking_ui.dart';
 import '../reading_mode.dart';
@@ -312,6 +312,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   /// The page images swiped, upright: each fills the space, stretched to it as a printed page on a phone; in a big
   /// window, whole too ([_spread]), until it is full screen.
   bool get _fills => _swipe && _images && !_wide && (!_landscape || _big);
+
+  /// The text alone has its page and juz under it, but in a big window while the top bar says them: more room for it.
+  bool get _labels => !(_fills && _big) || _full || r.busy;
 
   /// The pages swiped, each scrolled down by itself when longer than the screen: the text, and the page images as wide
   /// as there is room.
@@ -1068,9 +1071,21 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           Expanded(
             child: LayoutBuilder(builder: (context, box) {
               final slot = _two ? 2 : 1;
-              final aspect = boxes.width / boxes.height;
-              final w = min((box.maxWidth - 3 * (slot - 1)) / slot, box.maxHeight * aspect);
-              final h = min(box.maxHeight, w / aspect * 1.06); // a little taller than printed at most
+              final room = (box.maxWidth - 3 * (slot - 1)) / slot;
+              final double w, h;
+              if (s.settings.pageFrame) {
+                final aspect = boxes.width / boxes.height;
+                w = min(room, box.maxHeight * aspect);
+                h = min(box.maxHeight, w / aspect * 1.06); // a little taller than printed at most
+              } else {
+                // the text alone: as large as the room lets it be, the paper around it close
+                final aspect = [
+                  for (final p in pages) pageShown(boxes, p, frame: false)
+                ].fold(0.0, (a, r) => max(a, r.width / r.height));
+                final side = textMargin.horizontal, around = textMargin.vertical + (_labels ? textLabel : 0);
+                w = min(room, (box.maxHeight - around) * aspect * textWider + side);
+                h = min(box.maxHeight, (w - side) / aspect * 1.06 + around);
+              }
               return Center(
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   for (var i = 0; i < slot; i++) ...[
@@ -1121,7 +1136,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           child: ImageMushafPage(
             fill: _fills, // swiped, upright: filling the space; else as wide as the screen, scrolled down
             paper: PaperLook.of(s.settings), // black ink, the text alone, a warmer paper (the top bar's palette)
-            pageLabel: label, // under the text alone
+            pageLabel: _labels ? label : null, // under the text alone
             index: index,
             boxes: boxes,
             page: p,

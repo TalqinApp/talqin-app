@@ -699,7 +699,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count days in a row',
       one: '1 day in a row',
-      zero: 'Start your streak today',
+      zero: 'Your statistics',
     );
     return '$_temp0';
   }
@@ -2785,7 +2785,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count days',
       one: '1 day',
-      zero: 'Start today',
+      zero: 'Stats',
     );
     return '$_temp0';
   }

@@ -1259,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakDays.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =0{ابدأ سلسلتك اليوم} =1{يوم واحد على التوالي} =2{يومان على التوالي} few{{count} أيام على التوالي} many{{count} يومًا على التوالي} other{{count} يوم على التوالي}}'**
+  /// **'{count, plural, =0{إحصائياتك} =1{يوم واحد على التوالي} =2{يومان على التوالي} few{{count} أيام على التوالي} many{{count} يومًا على التوالي} other{{count} يوم على التوالي}}'**
   String streakDays(int count);
 
   /// No description provided for @streakBest.
@@ -4583,7 +4583,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakShort.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =0{ابدأ اليوم} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  /// **'{count, plural, =0{إحصائياتك} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
   String streakShort(int count);
 
   /// No description provided for @wirdShort.

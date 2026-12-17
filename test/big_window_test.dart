@@ -3,6 +3,7 @@
 // page. TALQIN_SHOTS=<folder> keeps the pictures.
 //   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/big_window_test.dart
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -140,6 +141,25 @@ void main() {
     expect(s.settings.hideText, isTrue);
     s.settings.hideText = false;
     await settle();
+
+    // the text alone (no border): its words larger than with the border, the pages still whole
+    final boxes = s.mushafs.boxes!;
+    double words() => [
+          for (final e in find.byType(CustomPaint).evaluate())
+            if ((e.widget as CustomPaint).foregroundPainter != null && e.size!.height > 400) e.size!.width,
+        ].reduce(max) / boxes.width; // how large a pixel of the page image is drawn
+    final framed = words();
+    s.settings.pageFrame = false;
+    await settle('big_text_alone');
+    expect(pages(), at);
+    expect(words(), greaterThan(framed * 1.05));
+    router.go(quranAddress(word: 0));
+    await settle('big_text_alone_opening');
+    expect(words(), greaterThan(framed * 1.1)); // pages 1 and 2 inside their ornament
+    s.settings.pageFrame = true;
+    router.go(quranAddress(word: index.startWord(2, 6)));
+    await settle();
+    expect(pages(), at);
 
     // full screen (F11): the page alone, the two pages as wide as the screen, scrolled down; the wheel going on at the
     // end turns them, and back to the end of the ones before

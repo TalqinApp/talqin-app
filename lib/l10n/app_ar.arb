@@ -335,7 +335,7 @@
       }
     }
   },
-  "streakDays": "{count, plural, =0{ابدأ سلسلتك اليوم} =1{يوم واحد على التوالي} =2{يومان على التوالي} few{{count} أيام على التوالي} many{{count} يومًا على التوالي} other{{count} يوم على التوالي}}",
+  "streakDays": "{count, plural, =0{إحصائياتك} =1{يوم واحد على التوالي} =2{يومان على التوالي} few{{count} أيام على التوالي} many{{count} يومًا على التوالي} other{{count} يوم على التوالي}}",
   "@streakDays": {
     "placeholders": {
       "count": {
@@ -1377,7 +1377,7 @@
   "planAyahRepeats": "تكرار كل آية عند الاستماع",
   "wirdPickShort": "حدّد وردك اليومي",
   "streakGuestShort": "داوم على التلاوة",
-  "streakShort": "{count, plural, =0{ابدأ اليوم} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "streakShort": "{count, plural, =0{إحصائياتك} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
   "@streakShort": {"placeholders": {"count": {"type": "int"}}},
   "wirdShort": "وردك اليومي",
   "statsShort": "إحصائياتك",

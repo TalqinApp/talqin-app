@@ -703,7 +703,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$count أيام على التوالي',
       two: 'يومان على التوالي',
       one: 'يوم واحد على التوالي',
-      zero: 'ابدأ سلسلتك اليوم',
+      zero: 'إحصائياتك',
     );
     return '$_temp0';
   }
@@ -2823,7 +2823,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$count أيام',
       two: 'يومان',
       one: 'يوم واحد',
-      zero: 'ابدأ اليوم',
+      zero: 'إحصائياتك',
     );
     return '$_temp0';
   }
