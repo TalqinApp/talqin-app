@@ -123,7 +123,6 @@ class StatsSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final c = context.colors;
     final s = context.talqin;
     return ListenableBuilder(
       listenable: Listenable.merge([s.account, s.activity]),
@@ -133,24 +132,20 @@ class StatsSummary extends StatelessWidget {
           // a guest: the streak to come, and the account page (recitations are counted with one)
           return DashTile(
               compact: compact,
-              leading: TileIcon(Icons.local_fire_department_rounded,
-                  background: c.cardHigh, color: c.faint, size: compact ? 36 : 46),
+              leading: TileIcon(Icons.local_fire_department_rounded, warm: true, size: compact ? 36 : 46),
               title: compact ? t.streakShort(0) : t.streakDays(0),
               subtitle: Text(compact ? t.streakGuestShort : t.streakGuestHelp),
               onTap: () => context.push('/account'));
         }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
         final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile
-        final lit = (st?.streak ?? 0) > 0;
         // small: the days in a row in a word or two (the flame says the rest), today's time and ayahs under them
         final today = st?.day(st.today);
         return DashTile(
           compact: compact,
           onTap: () => context.push(st == null ? '/account' : '/stats'),
           leading: TileIcon(st == null ? Icons.insights_rounded : Icons.local_fire_department_rounded,
-              background: st == null ? c.primarySoft : (lit ? c.warnBg : c.cardHigh),
-              color: st == null ? c.primary : (lit ? c.warnIcon : c.faint),
-              size: compact ? 36 : 46),
+              warm: true, size: compact ? 36 : 46),
           title: st == null ? (compact ? t.statsShort : t.homeSignInTitle) : (compact ? t.streakShort : t.streakDays)(st.streak),
           subtitle: Pending(
             ready: ready, // a long history being added up: a dot meanwhile

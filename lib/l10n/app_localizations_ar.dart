@@ -16,7 +16,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeHeadline => 'اتلُ، وتلقين يتابعك كلمةً كلمة';
 
   @override
-  String get homeTools => 'أدوات التطبيق';
+  String get homeToday => 'اليوم';
+
+  @override
+  String get homeMemorize => 'الحفظ والمراجعة';
+
+  @override
+  String get homeLearn => 'تعلّم وافهم';
+
+  @override
+  String get adhkarTitle => 'أذكار المسلم';
+
+  @override
+  String get adhkarHelp => 'أذكار الصباح والمساء والنوم وبعد الصلاة';
+
+  @override
+  String get adhkarMorning => 'الصباح';
+
+  @override
+  String get adhkarEvening => 'المساء';
+
+  @override
+  String get asbabTitle => 'أسباب النزول';
+
+  @override
+  String get asbabHelp => 'لماذا نزلت الآية وفي أي سياق';
+
+  @override
+  String get wordsTitle => 'معاني الكلمات';
+
+  @override
+  String get wordsHelp => 'معنى الكلمة في موضعها من الآية';
+
+  @override
+  String get tajweedTitle => 'أحكام التجويد';
+
+  @override
+  String get tajweedHelp => 'قواعد التلاوة بأمثلة من الآيات';
+
+  @override
+  String get mutunTitle => 'المتون القرآنية';
+
+  @override
+  String get mutunHelp => 'متون التجويد والقراءات للحفظ والشرح';
+
+  @override
+  String get hadithTitle => 'الأحاديث';
+
+  @override
+  String get hadithHelp => 'أحاديث نبوية مختارة مع شرح موجز';
 
   @override
   String get navAccount => 'حسابي';
@@ -45,6 +93,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mistakesSoonBadge => 'غير متاح حاليًا، قريبًا إن شاء الله';
+
+  @override
+  String get soonBadge => 'قريبًا إن شاء الله';
 
   @override
   String get mistakesSoonTitle => 'كشف الأخطاء غير متاح الآن';
@@ -1552,8 +1603,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiNoteIcon => 'عن كشف الأخطاء';
 
   @override
-  String get streakGuestHelp =>
-      'داوم على تلاوة القرآن، وتابع عدد أيام التزامك ومدة قراءتك';
+  String get streakGuestHelp => 'داوم على التلاوة، وتابع أيام التزامك';
 
   @override
   String licensesCount(int count) {
@@ -1915,7 +1965,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newStart => 'تلاوة جديدة';
 
   @override
-  String get mistakesCardHelp => 'أخطاءك السابقة وإحصائياتها';
+  String get mistakesCardHelp => 'أخطاؤك السابقة وإحصائياتها';
 
   @override
   String get mistakesSignIn =>

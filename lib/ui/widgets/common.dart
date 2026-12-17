@@ -467,7 +467,79 @@ class StartCard extends StatelessWidget {
   }
 }
 
-/// A dashboard tile, two to a row: what it shows at the top (an icon, or a ring), its title and a line or two; a lock
+/// What a dashboard card as wide as the page, or a row of a list in one, shows: its icon (or ring) drawn at 40, its title
+/// (with a [badge] at the line's other end) and a line under it, and an arrow at the end (or [trailing]).
+class DashRow extends StatelessWidget {
+  final Widget leading;
+  final String title;
+  final Widget subtitle;
+  final Widget? badge, trailing;
+  final bool muted; // not open yet: its title softer
+  const DashRow(
+      {super.key,
+      required this.leading,
+      required this.title,
+      required this.subtitle,
+      this.badge,
+      this.trailing,
+      this.muted = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final name = Text(title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: muted ? c.soft : c.text, height: 1.35));
+    return Row(children: [
+      SizedBox.square(dimension: 40, child: FittedBox(child: leading)),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (badge == null)
+            name
+          else // beside the title, or under it where there is no room
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 2,
+                  children: [name, badge!]),
+            ),
+          const SizedBox(height: 2),
+          DefaultTextStyle.merge(style: TextStyle(fontSize: 12, color: c.soft, height: 1.45), child: subtitle),
+        ]),
+      ),
+      if (badge == null) ...[
+        const SizedBox(width: 10),
+        trailing ?? Icon(Icons.chevron_right_rounded, size: 22, color: c.faint),
+      ],
+    ]);
+  }
+}
+
+/// A dashed outline with rounded corners: what is not open yet.
+class DashedOutline extends CustomPainter {
+  final Color color;
+  final double radius;
+  const DashedOutline({required this.color, this.radius = 20});
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+      dashPath(Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), Radius.circular(radius))),
+          dashArray: CircularIntervalList([4.0, 3.0])),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1);
+
+  @override
+  bool shouldRepaint(DashedOutline old) => old.color != color || old.radius != radius;
+}
+
+/// A dashboard tile, two to a row (or one as wide as the page: [wide], a [DashRow]): what it shows at the top (an icon, or a ring), its title and a line or two; a lock
 /// in the corner when the reader's plan does not open it.
 class DashTile extends StatelessWidget {
   final Widget leading;
@@ -476,6 +548,7 @@ class DashTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool locked;
   final bool compact; // small: its icon beside one line of title and one of subtitle (the lock in the subtitle)
+  final bool wide;
   const DashTile(
       {super.key,
       required this.leading,
@@ -483,11 +556,19 @@ class DashTile extends StatelessWidget {
       required this.subtitle,
       required this.onTap,
       this.locked = false,
-      this.compact = false});
+      this.compact = false,
+      this.wide = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (wide) {
+      return SoftCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(12),
+        child: DashRow(leading: leading, title: title, subtitle: subtitle),
+      );
+    }
     if (compact) {
       return SoftCard(
         onTap: onTap,
@@ -535,7 +616,6 @@ class DashTile extends StatelessWidget {
   }
 }
 
-/// A tile's icon in its rounded square (grey when locked).
 /// How a Mushaf counts its ayahs, small under its name where one is chosen: Madani (the Warsh texts), or Kufan (the
 /// Shathili one, its ayahs so numbered everywhere while it is read).
 class CountBadge extends StatelessWidget {
@@ -560,12 +640,15 @@ class CountBadge extends StatelessWidget {
   }
 }
 
+/// A tile's icon in its rounded square (grey when locked).
 class TileIcon extends StatelessWidget {
   final IconData icon;
   final bool locked;
   final Color? background, color;
   final double size;
-  const TileIcon(this.icon, {super.key, this.locked = false, this.background, this.color, this.size = 46});
+  final bool warm; // amber: what is for today, on the dashboard
+  const TileIcon(this.icon,
+      {super.key, this.locked = false, this.background, this.color, this.size = 46, this.warm = false});
 
   @override
   Widget build(BuildContext context) {
@@ -574,8 +657,9 @@ class TileIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-          color: locked ? c.cardHigh : background ?? c.primarySoft, borderRadius: BorderRadius.circular(size / 3)),
-      child: Icon(icon, color: locked ? c.faint : color ?? c.primary, size: size * 0.52),
+          color: locked ? c.cardHigh : background ?? (warm ? c.warnLine.withValues(alpha: 0.55) : c.primarySoft),
+          borderRadius: BorderRadius.circular(size / 3)),
+      child: Icon(icon, color: locked ? c.faint : color ?? (warm ? c.warnIcon : c.primary), size: size * 0.52),
     );
   }
 }

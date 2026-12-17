@@ -1,7 +1,8 @@
-// The dashboard, where the app opens: where the reader stopped (small), the index, finding an ayah and the bookmarks
-// (a row swiped sideways), then the app's tools (today's wird, the days in a row, today's lesson, the challenges, the
-// saved mistakes, the ayahs that look alike); a bar at the bottom for the account, the notifications (with
-// how many are new) and the settings.
+// The dashboard, where the app opens: where the reader stopped, the index, finding an ayah and the bookmarks (a row
+// swiped sideways), then the app's tools in three parts: today (the wird, the days in a row, the adhkar), memorizing and
+// reviewing (the lesson, the challenges, the ayahs that look alike, the saved mistakes), learning (the Quran's sciences
+// and the hadiths); a bar at the bottom for the account, the notifications (with how many are new) and the settings.
+// The adhkar and the learning part have no pages yet: a tap on them does nothing.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
 import '../bookmarks_sheet.dart';
-import '../mushaf/mushaf_page.dart' show pageEndLabel;
+import '../mushaf/mushaf_page.dart' show juzHizb;
 import '../checking_ui.dart' show MistakesCard;
 import '../widgets/contact_button.dart';
 import '../share_sheet.dart';
@@ -72,10 +73,11 @@ class _Home extends StatelessWidget {
     // more below: a fade and a round arrow that scrolls on (as on the plans' list)
     return MoreBelow(
       end: 84,
-      builder: (scroll) => ListView(
+      // all its parts built at once (not a ListView: one further down would fade in late, as it is scrolled to)
+      builder: (scroll) => SingleChildScrollView(
         controller: scroll,
         padding: const EdgeInsets.fromLTRB(0, 14, 0, 84), // room for contact us (the bar keeps clear of the phone's)
-        children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // the mark beside the headline (the account, plans, notifications and settings: the bar at the bottom)
           FadeIn(
             delay: d(),
@@ -106,17 +108,22 @@ class _Home extends StatelessWidget {
           const SizedBox(height: 12),
           // the index, finding an ayah and the bookmarks: small, two at a time and the third peeking, swiped sideways
           FadeIn(delay: d(), child: const _Quick()),
-          FadeIn(delay: d(), child: pad(_ToolsLabel(t.homeTools))),
-          // the app's tools: today's wird and the days in a row, today's lesson and the challenges, the saved mistakes
-          // and the ayahs that look alike
+          // today
+          FadeIn(delay: d(), child: pad(_PartLabel(t.homeToday, top: 10))), // the row's dots above it make room too
           FadeIn(delay: d(), child: pad(const _Pair(WirdCard(), StatsSummary()))),
           const SizedBox(height: 12),
-          // تحدّيات الحفظ (from Basic: locked for the others)
-          FadeIn(delay: d(), child: pad(const _Pair(PlanCard(), ChallengesCard()))),
+          FadeIn(delay: d(), child: pad(const _AdhkarCard())),
+          // memorizing and reviewing
+          FadeIn(delay: d(), child: pad(_PartLabel(t.homeMemorize))),
+          FadeIn(delay: d(), child: pad(const PlanCard())),
           const SizedBox(height: 12),
-          // the ayahs that look alike (mutashabihat_screen.dart): for everyone
-          FadeIn(delay: d(), child: pad(const _Pair(MistakesCard(), _MutashabihatCard()))),
-        ],
+          FadeIn(delay: d(), child: pad(const _Pair(ChallengesCard(), _MutashabihatCard()))),
+          const SizedBox(height: 12),
+          FadeIn(delay: d(), child: pad(const MistakesCard())),
+          // learning
+          FadeIn(delay: d(), child: pad(_PartLabel(t.homeLearn))),
+          FadeIn(delay: d(), child: pad(const _LearnCard())),
+        ]),
       ),
     );
   }
@@ -261,7 +268,93 @@ class _MutashabihatCard extends StatelessWidget {
   }
 }
 
-/// Where the reader stopped (or Al-Fatihah the first time): the surah, the ayah's first words, a tap to go on.
+void _noPageYet() {} // its page is still to be made: a tap does nothing
+
+/// The Muslim's adhkar, with the ones of this time of the day: the evening's from the middle of the afternoon.
+class _AdhkarCard extends StatefulWidget {
+  const _AdhkarCard();
+
+  @override
+  State<_AdhkarCard> createState() => _AdhkarCardState();
+}
+
+class _AdhkarCardState extends State<_AdhkarCard> {
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: () => setState(() {})); // back to the app later in the day
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final hour = DateTime.now().hour;
+    final morning = hour >= 4 && hour < 15;
+    return SoftCard(
+      onTap: _noPageYet,
+      color: c.warnBg,
+      borderColor: c.warnLine,
+      padding: const EdgeInsets.all(12),
+      child: DashRow(
+        leading: TileIcon(morning ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined, warm: true),
+        title: t.adhkarTitle,
+        subtitle: Text(t.adhkarHelp),
+        trailing: Pill(
+          background: c.warnText,
+          foreground: c.warnBg,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Text(morning ? t.adhkarMorning : t.adhkarEvening,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        ),
+      ),
+    );
+  }
+}
+
+/// What helps to understand the Quran, and the hadiths: a list in one card.
+class _LearnCard extends StatelessWidget {
+  const _LearnCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final rows = [
+      (Icons.receipt_long_outlined, t.asbabTitle, t.asbabHelp),
+      (Icons.lightbulb_outline_rounded, t.wordsTitle, t.wordsHelp),
+      (Icons.graphic_eq_rounded, t.tajweedTitle, t.tajweedHelp),
+      (Icons.library_books_outlined, t.mutunTitle, t.mutunHelp),
+      (Icons.format_quote_rounded, t.hadithTitle, t.hadithHelp),
+    ];
+    return SoftCard(
+      padding: EdgeInsets.zero,
+      child: Column(children: [
+        for (final (i, (icon, title, help)) in rows.indexed) ...[
+          if (i > 0) Divider(color: c.line, thickness: 1, height: 1),
+          InkWell(
+            onTap: _noPageYet,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: DashRow(leading: TileIcon(icon), title: title, subtitle: Text(help)),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Where the reader stopped (or Al-Fatihah the first time): the surah, its juz, hizb and page, a tap to go on; an open
+/// Mushaf on its stand beside them (tool/make_mushaf_art.py).
 class _ContinueCard extends StatelessWidget {
   final int word;
   final bool first; // never read yet
@@ -275,19 +368,16 @@ class _ContinueCard extends StatelessWidget {
     final index = (s.mushafs.reading ?? s.library.index!);
     final q = index.q;
     // the page and the surah the reader was in (not the ayah: reciting, they are found wherever they start): the page
-    // from its top, or the surah from its title when it starts lower on the page; its first words, as much as one line
-    // holds
+    // from its top, or the surah from its title when it starts lower on the page
     final at = index.ayahStart(word), page = index.pageOf(at), sura = q.sura[at];
     final surahStart = index.firstWord(sura, 1)!;
     final top = index.pageFirst[page - 1];
     final from = index.pageOf(surahStart) == page && surahStart > top ? surahStart : top;
     final opens = q.ayah[from] == 0 ? index.firstWord(q.sura[from], 1)! : from; // its words: not the basmala's
-    final ayah = q.ayah[opens];
-    final words = [
-      for (var w = opens; w < index.length && w < opens + 30 && q.ayah[w] == ayah && q.sura[w] == sura; w++) q.text[w]
-    ];
     const white = Colors.white;
     final deep = Color.lerp(c.primary, Colors.black, 0.38)!;
+    // one line each, smaller when there is no room (a long name, large text)
+    Widget line(Widget child) => FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child);
     return Material(
       color: Colors.transparent,
       child: Ink(
@@ -304,58 +394,51 @@ class _ContinueCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           // that page, from its top (or the surah's title): the reader is found as they recite
           onTap: () => context.go(quranAddress(word: from)),
-          // what and where on top, the surah and "continue" beside it, its first words under
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              // its page, juz and hizb: never more than most of the line (cut short on a narrow one)
-              LayoutBuilder(
-                builder: (context, box) => Row(children: [
-                  Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded,
-                      color: white.withValues(alpha: 0.85), size: 15),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(first ? t.startFatiha : t.continueTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 8, 14),
+            child: Row(children: [
+              Expanded(
+                flex: 11,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  line(Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(first ? Icons.auto_stories_rounded : Icons.bookmark_rounded,
+                        color: white.withValues(alpha: 0.85), size: 15),
+                    const SizedBox(width: 6),
+                    Text(first ? t.startFatiha : t.continueTitle,
                         style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w700)),
-                  ),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
-                    child: Text(pageEndLabel(t, index, page, opens),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: white.withValues(alpha: 0.8), fontSize: 12.5)),
+                  ])),
+                  const SizedBox(height: 8),
+                  line(Text(t.surahName(context.surahName(sura)),
+                      style: const TextStyle(color: white, fontSize: 20, fontWeight: FontWeight.w700, height: 1.3))),
+                  const SizedBox(height: 4),
+                  line(Text('${juzHizb(t, index, opens)} · ${t.pageN(page)}',
+                      style: TextStyle(color: white.withValues(alpha: 0.85), fontSize: 12.5, height: 1.4))),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    constraints: const BoxConstraints(maxWidth: 220), // a big window
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(99)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 14.5)),
+                        const SizedBox(width: 6),
+                        Icon(Icons.arrow_forward_rounded, color: c.primary, size: 17),
+                      ]),
+                    ),
                   ),
                 ]),
               ),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  child: Text(t.surahName(context.surahName(sura)),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: white, fontSize: 20, fontWeight: FontWeight.w700, height: 1.3)),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(99)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(t.continueAction, style: TextStyle(color: c.primary, fontWeight: FontWeight.w700, fontSize: 14.5)),
-                    const SizedBox(width: 5),
-                    Icon(Icons.arrow_forward_rounded, color: c.primary, size: 17),
-                  ]),
-                ),
-              ]),
-              // wrapped, then one line: its first words show (unwrapped, a right-to-left line too long loses its start)
-              Directionality(
-                textDirection: TextDirection.rtl,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Text(words.join(' '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontFamily: quranFont, fontSize: 19, color: white.withValues(alpha: 0.95), height: 1.8)),
+              const SizedBox(width: 8),
+              const Expanded(
+                flex: 10,
+                child: ExcludeSemantics(
+                  child: Image(
+                      image: AssetImage('assets/art/mushaf.webp'),
+                      height: 136,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.medium),
                 ),
               ),
             ]),
@@ -391,16 +474,17 @@ class _SmallTile extends StatelessWidget {
       );
 }
 
-/// A small divider with its title between: the app's tools.
-class _ToolsLabel extends StatelessWidget {
+/// A part's title with a thin line after it.
+class _PartLabel extends StatelessWidget {
   final String text;
-  const _ToolsLabel(this.text);
+  final double top;
+  const _PartLabel(this.text, {this.top = 22});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 10, 2, 12), // the row's dots above it make room too
+      padding: EdgeInsets.fromLTRB(2, top, 2, 12),
       child: Row(children: [
         Text(text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
         const SizedBox(width: 10),

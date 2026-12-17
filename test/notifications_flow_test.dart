@@ -84,7 +84,7 @@ void main() {
 
   Finder bellCount(String n) => find.descendant(of: find.byType(Badge), matching: find.text(n));
 
-  testWidgets('the dashboard: the row swiped to the bookmarks, the tools in their order, the bell in the bar',
+  testWidgets('the dashboard: the row swiped to the bookmarks, the parts in their order, the bell in the bar',
       (tester) async {
     await start(tester);
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
@@ -111,14 +111,28 @@ void main() {
     await tester.drag(find.text(t.modeFindTitle), const Offset(-80, 0));
     await settle(tester);
     expect(at(t.tileSurahTitle).right, closeTo(width - 20, 1));
-    // the tools: today's wird and the days in a row; today's lesson and the challenges; the mistakes and the look-alikes
+    // the parts in their order: today (the wird, the days in a row, the adhkar), memorizing (the lesson; the challenges and
+    // the look-alikes; the mistakes), learning
     Offset c(Finder f) => tester.getCenter(f);
     final wird = c(find.byType(WirdCard)), days = c(find.byType(StatsSummary));
-    final lesson = c(find.byType(PlanCard)), games = c(find.byType(ChallengesCard));
-    final mistakes = c(find.byType(MistakesCard)), alike = c(find.text(t.mutTitle));
-    expect([wird.dx > days.dx, lesson.dx > games.dx, mistakes.dx > alike.dx], [true, true, true], reason: 'first at the right');
-    expect([wird.dy == days.dy, lesson.dy == games.dy, (mistakes.dy - alike.dy).abs() < 40], [true, true, true]);
-    expect(wird.dy < lesson.dy && lesson.dy < mistakes.dy, isTrue);
+    final games = c(find.byType(ChallengesCard)), alike = c(find.text(t.mutTitle));
+    expect([wird.dx > days.dx, games.dx > alike.dx], [true, true], reason: 'first at the right');
+    expect([wird.dy == days.dy, (games.dy - alike.dy).abs() < 40], [true, true]);
+    final down = [
+      find.text(t.homeToday), find.byType(WirdCard), find.text(t.adhkarTitle), //
+      find.text(t.homeMemorize), find.byType(PlanCard), find.byType(ChallengesCard), find.byType(MistakesCard),
+      find.text(t.homeLearn), find.text(t.asbabTitle), find.text(t.wordsTitle), find.text(t.tajweedTitle),
+      find.text(t.mutunTitle), find.text(t.hadithTitle), //
+    ].map((f) => c(f).dy).toList();
+    expect(down, [...down]..sort());
+    // the ones with no page yet: seen when scrolled to, a tap stays on the dashboard
+    for (final title in [t.adhkarTitle, t.asbabTitle, t.wordsTitle, t.tajweedTitle, t.mutunTitle, t.hadithTitle]) {
+      await tester.ensureVisible(find.text(title));
+      await settle(tester);
+      await tester.tap(find.text(title));
+      await settle(tester);
+      expect(router.state.matchedLocation, '/');
+    }
     await end(tester);
   }, skip: data == null);
 

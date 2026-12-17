@@ -493,7 +493,7 @@ class WirdCard extends StatelessWidget {
           // a guest: what a wird is, and the account page (a wird needs one)
           return DashTile(
               compact: compact,
-              leading: TileIcon(Icons.flag_rounded, size: compact ? 36 : 46),
+              leading: TileIcon(Icons.flag_rounded, warm: true, size: compact ? 36 : 46),
               title: compact ? t.wirdShort : t.wirdPick,
               subtitle: Text(compact ? t.wirdPickShort : t.wirdPickHelp),
               onTap: () => context.push('/account'));
@@ -505,7 +505,7 @@ class WirdCard extends StatelessWidget {
           compact: compact,
           onTap: () => context.push('/wird'),
           leading: g == null
-              ? TileIcon(Icons.flag_rounded, size: compact ? 36 : 46)
+              ? TileIcon(Icons.flag_rounded, warm: true, size: compact ? 36 : 46)
               : ProgressRing(
                   share: ready ? s.wird.share(st.today, day!) : 0,
                   size: compact ? 38 : 46,

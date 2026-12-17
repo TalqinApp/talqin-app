@@ -156,11 +156,42 @@ class MistakesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return DashTile(
-      leading: const TileIcon(Icons.history_rounded),
-      title: t.mistakesTitle,
-      subtitle: WithSoonBadge(Text(t.mistakesCardHelp)),
-      onTap: () => context.push('/mistakes'),
+    final c = context.colors;
+    void open() => context.push('/mistakes');
+    final library = context.talqin.library;
+    return ListenableBuilder(
+      listenable: library,
+      builder: (context, _) {
+        if (!library.mistakesSoon) {
+          return DashTile(
+              wide: true,
+              leading: const TileIcon(Icons.history_rounded),
+              title: t.mistakesTitle,
+              subtitle: Text(t.mistakesCardHelp),
+              onTap: open);
+        }
+        // closed for now: grey, its outline dashed (a tap still opens the page)
+        return CustomPaint(
+          foregroundPainter: DashedOutline(color: c.faint.withValues(alpha: 0.7)),
+          child: Material(
+            color: c.cardHigh.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(20),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: open,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: DashRow(
+                    leading: const TileIcon(Icons.history_rounded, locked: true),
+                    title: t.mistakesTitle,
+                    subtitle: Text(t.mistakesCardHelp),
+                    badge: const SoonBadge(short: true),
+                    muted: true),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -351,6 +351,7 @@ class PlanCard extends StatelessWidget {
         if (!s.account.signedIn) {
           // a guest: what a plan is, and the account page (plans need one)
           return DashTile(
+              wide: true,
               leading: const TileIcon(Icons.school_rounded),
               title: t.planStart,
               subtitle: Text(t.planStartHelp),
@@ -379,6 +380,7 @@ class PlanCard extends StatelessWidget {
           subtitle = [planTitle(context, p), if (due > 0) t.reviewsDue(due)].join(' · ');
         }
         return DashTile(
+          wide: true,
           onTap: () => context.push(p == null ? '/plans/new' : '/plans'),
           leading: p == null
               ? const TileIcon(Icons.school_rounded)

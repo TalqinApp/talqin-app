@@ -16,7 +16,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeadline => 'Talqin follows you word by word';
 
   @override
-  String get homeTools => 'App tools';
+  String get homeToday => 'Today';
+
+  @override
+  String get homeMemorize => 'Memorize and review';
+
+  @override
+  String get homeLearn => 'Learn and understand';
+
+  @override
+  String get adhkarTitle => 'Daily adhkar';
+
+  @override
+  String get adhkarHelp => 'Morning, evening, sleep and after prayer';
+
+  @override
+  String get adhkarMorning => 'Morning';
+
+  @override
+  String get adhkarEvening => 'Evening';
+
+  @override
+  String get asbabTitle => 'Reasons of revelation';
+
+  @override
+  String get asbabHelp => 'Why an ayah was revealed, and in what context';
+
+  @override
+  String get wordsTitle => 'Word meanings';
+
+  @override
+  String get wordsHelp => 'What a word means where it is in the ayah';
+
+  @override
+  String get tajweedTitle => 'Tajweed rules';
+
+  @override
+  String get tajweedHelp =>
+      'The rules of recitation, with examples from the ayahs';
+
+  @override
+  String get mutunTitle => 'Quranic mutun';
+
+  @override
+  String get mutunHelp =>
+      'Texts on tajweed and the qira\'at, to memorize and understand';
+
+  @override
+  String get hadithTitle => 'Hadiths';
+
+  @override
+  String get hadithHelp => 'Selected hadiths with a short explanation';
 
   @override
   String get navAccount => 'Account';
@@ -45,6 +95,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mistakesSoonBadge => 'Not available yet, coming soon';
+
+  @override
+  String get soonBadge => 'Coming soon';
 
   @override
   String get mistakesSoonTitle =>
@@ -1510,8 +1563,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiNoteIcon => 'About finding mistakes';
 
   @override
-  String get streakGuestHelp =>
-      'Keep reciting the Quran and track your reading streak and time spent reciting';
+  String get streakGuestHelp => 'Recite every day and follow your streak';
 
   @override
   String licensesCount(int count) {

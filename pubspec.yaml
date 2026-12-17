@@ -58,6 +58,7 @@ flutter:
     - assets/tafsir/ # al-Muyassar and the Warsh to Hafs ayah map (tool/make_tafsir.py); the other tafsirs from core
     - assets/places/ # the cities for the prayers' times, from GeoNames (tool/make_cities.py)
     - assets/mutashabihat.json # the ayahs that look alike, in Warsh numbering (tool/make_mutashabihat.py)
+    - assets/art/ # the dashboard's drawing, Talqin's own (tool/make_mushaf_art.py)
     - assets/licenses/ # the fonts', drawing's and runtimes' licenses (main.dart adds them to the licenses page)
     - assets/sounds/ # the soft sound when a recitation starts and stops (Google's Material sounds, CC BY 4.0)
   shaders:

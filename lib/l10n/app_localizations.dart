@@ -110,11 +110,107 @@ abstract class AppLocalizations {
   /// **'اتلُ، وتلقين يتابعك كلمةً كلمة'**
   String get homeHeadline;
 
-  /// No description provided for @homeTools.
+  /// No description provided for @homeToday.
   ///
   /// In ar, this message translates to:
-  /// **'أدوات التطبيق'**
-  String get homeTools;
+  /// **'اليوم'**
+  String get homeToday;
+
+  /// No description provided for @homeMemorize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ والمراجعة'**
+  String get homeMemorize;
+
+  /// No description provided for @homeLearn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعلّم وافهم'**
+  String get homeLearn;
+
+  /// No description provided for @adhkarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المسلم'**
+  String get adhkarTitle;
+
+  /// No description provided for @adhkarHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح والمساء والنوم وبعد الصلاة'**
+  String get adhkarHelp;
+
+  /// No description provided for @adhkarMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح'**
+  String get adhkarMorning;
+
+  /// No description provided for @adhkarEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساء'**
+  String get adhkarEvening;
+
+  /// No description provided for @asbabTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسباب النزول'**
+  String get asbabTitle;
+
+  /// No description provided for @asbabHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا نزلت الآية وفي أي سياق'**
+  String get asbabHelp;
+
+  /// No description provided for @wordsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاني الكلمات'**
+  String get wordsTitle;
+
+  /// No description provided for @wordsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'معنى الكلمة في موضعها من الآية'**
+  String get wordsHelp;
+
+  /// No description provided for @tajweedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحكام التجويد'**
+  String get tajweedTitle;
+
+  /// No description provided for @tajweedHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'قواعد التلاوة بأمثلة من الآيات'**
+  String get tajweedHelp;
+
+  /// No description provided for @mutunTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتون القرآنية'**
+  String get mutunTitle;
+
+  /// No description provided for @mutunHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'متون التجويد والقراءات للحفظ والشرح'**
+  String get mutunHelp;
+
+  /// No description provided for @hadithTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحاديث'**
+  String get hadithTitle;
+
+  /// No description provided for @hadithHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحاديث نبوية مختارة مع شرح موجز'**
+  String get hadithHelp;
 
   /// No description provided for @navAccount.
   ///
@@ -169,6 +265,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'غير متاح حاليًا، قريبًا إن شاء الله'**
   String get mistakesSoonBadge;
+
+  /// No description provided for @soonBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريبًا إن شاء الله'**
+  String get soonBadge;
 
   /// No description provided for @mistakesSoonTitle.
   ///
@@ -2477,7 +2579,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakGuestHelp.
   ///
   /// In ar, this message translates to:
-  /// **'داوم على تلاوة القرآن، وتابع عدد أيام التزامك ومدة قراءتك'**
+  /// **'داوم على التلاوة، وتابع أيام التزامك'**
   String get streakGuestHelp;
 
   /// No description provided for @licensesCount.
@@ -3053,7 +3155,7 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesCardHelp.
   ///
   /// In ar, this message translates to:
-  /// **'أخطاءك السابقة وإحصائياتها'**
+  /// **'أخطاؤك السابقة وإحصائياتها'**
   String get mistakesCardHelp;
 
   /// No description provided for @mistakesSignIn.
