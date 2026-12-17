@@ -1,7 +1,7 @@
 // The riwayah's texts, kept on the phone: its description, the Mushaf text and the Quran as sounds. They come inside
 // the app (assets/riwayat/<id>, made by tool/bundle_data.py), so it works with no server at all; a server, when it
 // answers, is asked in the background whether they changed (only what changed is sent). The streaming model is
-// downloaded once from Hugging Face (model.json), or from the server.
+// downloaded once from Hugging Face (model.json), else from Talqin's files (R2).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -14,6 +14,7 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 
 import 'api.dart';
 import 'hizbs.dart';
+import 'storage.dart';
 
 /// Where every word is in a Mushaf's pages: the page of every word, the first and last word of every page.
 class PageMap {
@@ -280,6 +281,7 @@ class ModelSource {
   final String model; // the model file's address: a full URL, or a path on the API
   final String tokens;
   final Map<String, String> sha256; // file name -> SHA-256 (empty: checked by size only)
+  final String? folder; // the same files' folder on Talqin's files (under imagesOrigin); null: not there
 
   const ModelSource(
       {required this.name,
@@ -287,7 +289,8 @@ class ModelSource {
       required this.size,
       required this.model,
       required this.tokens,
-      this.sha256 = const {}});
+      this.sha256 = const {},
+      this.folder});
 
   factory ModelSource.fromJson(Map<String, dynamic> j) => ModelSource(
         name: j['name'] as String,
@@ -296,7 +299,19 @@ class ModelSource {
         model: j['model'] as String,
         tokens: j['tokens'] as String,
         sha256: (j['sha256'] as Map? ?? const {}).cast<String, String>(),
+        folder: j['folder'] as String?,
       );
+
+  /// The same model on Talqin's files; null when it is not there.
+  ModelSource? on(String origin) => folder == null || origin.isEmpty
+      ? null
+      : ModelSource(
+          name: name,
+          version: version,
+          size: size,
+          model: '$origin/$folder/model.int8.onnx',
+          tokens: '$origin/$folder/tokens.txt',
+          sha256: sha256);
 }
 
 class Library extends ChangeNotifier {
@@ -359,13 +374,14 @@ class Library extends ChangeNotifier {
 
   File _file(Directory d, String name) => File('${d.path}/$name');
 
-  /// Where the streaming model can come from, in order: Hugging Face (model.json), then the server's copy
-  /// of the same model.
+  /// Where the streaming model can come from, in order: Hugging Face (model.json), then the same model on Talqin's
+  /// files, or (a build that does not know them) the server's copy.
   List<ModelSource> get modelSources {
-    final hub = model, server = info?.stream;
+    final hub = model, ours = hub?.on(imagesOrigin), server = info?.stream;
     return [
       ?hub,
-      if (server != null && (hub == null || (server.version == hub.version && server.model != hub.model)))
+      ?ours,
+      if (ours == null && server != null && (hub == null || (server.version == hub.version && server.model != hub.model)))
         ModelSource(
             name: server.name,
             version: server.version,

@@ -35,6 +35,11 @@ void main() {
       expect(address, matches(r'^https://huggingface\.co/TalqinApp/[\w-]+/resolve/v[\d.]+/'));
       expect(storageHeaders(Uri.parse(address)), isEmpty);
     }
+    // the same files on Talqin's own: after it, when the build knows them
+    final ours = model.on('https://images.example')!;
+    expect(ours.model, 'https://images.example/model/v1.1-opt/model.int8.onnx');
+    expect((ours.version, ours.size, ours.sha256), (model.version, model.size, model.sha256));
+    expect(model.on(''), isNull);
     final info = jsonDecode(File('assets/riwayat/warsh/info.json').readAsStringSync()) as Map<String, dynamic>;
     expect((info['stream'] as Map)['model'], startsWith('/v1/files/stream/'));
   });

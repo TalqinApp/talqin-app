@@ -90,7 +90,6 @@ class _TafsirSheetState extends State<TafsirSheet> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final lang = Localizations.localeOf(context).languageCode;
     final q = index.q;
     final book = tafsirOf(s.settings.tafsir);
     final quran = TextStyle(fontFamily: quranFont, fontSize: 23, height: 1.9, color: c.quranText);
@@ -136,41 +135,7 @@ class _TafsirSheetState extends State<TafsirSheet> {
         // the tafsir, from a list (small)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 2, 20, 2),
-          child: DropdownButtonFormField<String>(
-            key: ValueKey(book.id), // changed from outside (al-Muyassar, no internet): shown
-            initialValue: book.id,
-            isExpanded: true,
-            isDense: true,
-            decoration: InputDecoration(
-              isDense: true,
-              contentPadding: const EdgeInsetsDirectional.fromSTEB(4, 10, 10, 10),
-              prefixIcon: Icon(Icons.menu_book_rounded, color: c.primary, size: 20),
-              prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 36),
-            ),
-            selectedItemBuilder: (context) => [
-              for (final b in tafsirBooks)
-                Text(b.nameIn(lang),
-                    overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
-            ],
-            items: [
-              for (final b in tafsirBooks)
-                DropdownMenuItem(
-                  value: b.id,
-                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(b.nameIn(lang), style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(b.inApp ? '${b.byIn(lang)} · ${t.tafsirInApp}' : b.byIn(lang),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: c.soft)),
-                  ]),
-                ),
-            ],
-            onChanged: (id) {
-              if (id == null || id == s.settings.tafsir) return;
-              s.settings.tafsir = id;
-              _reload(_lo);
-            },
-          ),
+          child: TafsirChoice(onChanged: () => _reload(_lo)),
         ),
         Expanded(
           child: MoreBelow(
@@ -205,9 +170,9 @@ class _TafsirSheetState extends State<TafsirSheet> {
                   future: _shown,
                   builder: (context, got) {
                     // another tafsir (or ayah) coming: the spinner, not the one before (a FutureBuilder keeps it)
-                    if (got.connectionState != ConnectionState.done) return const _Loading();
+                    if (got.connectionState != ConnectionState.done) return const TafsirLoading();
                     if (got.hasError) {
-                      return _Offline(
+                      return TafsirOffline(
                           onRetry: () => _reload(_lo),
                           onMuyassar: book.inApp
                               ? null
@@ -216,7 +181,11 @@ class _TafsirSheetState extends State<TafsirSheet> {
                                   _reload(_lo);
                                 });
                     }
-                    return _Text(book: book, shown: got.data!, lang: lang);
+                    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      TafsirText(book: book, parts: got.data!.parts),
+                      const SizedBox(height: 18),
+                      TafsirCredit(book),
+                    ]);
                   },
                 ),
               ]),
@@ -228,38 +197,105 @@ class _TafsirSheetState extends State<TafsirSheet> {
   }
 }
 
-/// The tafsir's text: the Quran's words in it coloured, its footnotes numbered and listed under it, the source.
-class _Text extends StatelessWidget {
-  final TafsirBook book;
-  final _Shown shown;
-  final String lang;
-  const _Text({required this.book, required this.shown, required this.lang});
+/// The tafsir read, chosen from a list and kept for the next time ([onChanged]: another one now).
+class TafsirChoice extends StatelessWidget {
+  final VoidCallback onChanged;
+  const TafsirChoice({super.key, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final notes = <String>[];
-    final spans = <InlineSpan>[];
-    for (final (i, p) in shown.parts.indexed) {
-      if (i > 0) spans.add(const TextSpan(text: '\n\n'));
-      final (bits, more) = parseTafsir(p.text, firstNote: notes.length + 1, underscores: book.id == 'mukhtasar');
-      notes.addAll(more);
-      for (final b in bits) {
-        spans.add(switch (b) {
-          Plain(:final text) => TextSpan(text: text),
-          QuranQuote(:final text) => TextSpan(text: text, style: TextStyle(color: c.primaryText, fontWeight: FontWeight.w700)),
-          NoteMark(:final n) => TextSpan(text: ' ($n)', style: TextStyle(fontSize: 13, color: c.soft)),
-        });
-      }
+    final settings = context.talqin.settings;
+    final lang = Localizations.localeOf(context).languageCode;
+    final book = tafsirOf(settings.tafsir);
+    return DropdownButtonFormField<String>(
+      key: ValueKey(book.id), // changed from outside (al-Muyassar, no internet): shown
+      initialValue: book.id,
+      isExpanded: true,
+      isDense: true,
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(4, 10, 10, 10),
+        prefixIcon: Icon(Icons.menu_book_rounded, color: c.primary, size: 20),
+        prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 36),
+      ),
+      selectedItemBuilder: (context) => [
+        for (final b in tafsirBooks)
+          Text(b.nameIn(lang),
+              overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+      ],
+      items: [
+        for (final b in tafsirBooks)
+          DropdownMenuItem(
+            value: b.id,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(b.nameIn(lang), style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(b.inApp ? '${b.byIn(lang)} · ${t.tafsirInApp}' : b.byIn(lang),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: c.soft)),
+            ]),
+          ),
+      ],
+      onChanged: (id) {
+        if (id == null || id == settings.tafsir) return;
+        settings.tafsir = id;
+        onChanged();
+      },
+    );
+  }
+}
+
+/// A tafsir's [parts] as they are shown: the Quran's words in them coloured, their footnotes numbered, and those notes;
+/// [most]: only the first so many letters.
+(List<InlineSpan>, List<String>) tafsirSpans(BuildContext context, TafsirBook book, List<TafsirPart> parts, {int? most}) {
+  final c = context.colors;
+  final notes = <String>[], spans = <InlineSpan>[];
+  var left = most ?? 0;
+  for (final (i, p) in parts.indexed) {
+    if (i > 0) spans.add(const TextSpan(text: '\n\n'));
+    final (bits, more) = parseTafsir(p.text, firstNote: notes.length + 1, underscores: book.id == 'mukhtasar');
+    notes.addAll(more);
+    String cut(String text) {
+      if (most == null) return text;
+      final shown = text.length <= left ? text : text.substring(0, left);
+      left -= shown.length;
+      return shown;
     }
+
+    for (final b in bits) {
+      if (most != null && left <= 0) return (spans, notes);
+      spans.add(switch (b) {
+        Plain(:final text) => TextSpan(text: cut(text)),
+        QuranQuote(:final text) =>
+          TextSpan(text: cut(text), style: TextStyle(color: c.primaryText, fontWeight: FontWeight.w700)),
+        NoteMark(:final n) => TextSpan(text: ' ($n)', style: TextStyle(fontSize: 13, color: c.soft)),
+      });
+    }
+  }
+  return (spans, notes);
+}
+
+/// The tafsir's text, its footnotes listed under it.
+class TafsirText extends StatelessWidget {
+  final TafsirBook book;
+  final List<TafsirPart> parts;
+  final double size;
+  const TafsirText({super.key, required this.book, required this.parts, this.size = 19});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final (spans, notes) = tafsirSpans(context, book, parts);
     final dir = book.english ? TextDirection.ltr : TextDirection.rtl;
     return SelectionArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Directionality(
           textDirection: dir,
           child: Text.rich(TextSpan(children: spans),
-              textAlign: TextAlign.start, style: TextStyle(fontSize: 19, height: 1.85, color: c.text)),
+              textAlign: TextAlign.start, style: TextStyle(fontSize: size, height: 1.85, color: c.text)),
         ),
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -275,22 +311,33 @@ class _Text extends StatelessWidget {
               ),
             ),
         ],
-        const SizedBox(height: 18),
-        // the tafsir and where it comes from (its license: on the licenses page)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(color: c.cardHigh, borderRadius: BorderRadius.circular(14)),
-          child: Text('${book.nameIn(lang)}: ${book.byIn(lang)}\n${t.tafsirSource}\n${t.tafsirHafs}',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.6, color: c.soft)),
-        ),
       ]),
     );
   }
 }
 
+/// The tafsir and where it comes from (its license: on the licenses page).
+class TafsirCredit extends StatelessWidget {
+  final TafsirBook book;
+  const TafsirCredit(this.book, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final lang = Localizations.localeOf(context).languageCode;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: c.cardHigh, borderRadius: BorderRadius.circular(14)),
+      child: Text('${book.nameIn(lang)}: ${book.byIn(lang)}\n${t.tafsirSource}\n${t.tafsirHafs}',
+          textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.6, color: c.soft)),
+    );
+  }
+}
+
 /// The tafsir coming (another one chosen, downloaded the first time): a spinner and «loading».
-class _Loading extends StatelessWidget {
-  const _Loading();
+class TafsirLoading extends StatelessWidget {
+  const TafsirLoading({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -307,10 +354,10 @@ class _Loading extends StatelessWidget {
 }
 
 /// Not downloaded and no internet: try again, or read al-Muyassar (in the app).
-class _Offline extends StatelessWidget {
+class TafsirOffline extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback? onMuyassar;
-  const _Offline({required this.onRetry, this.onMuyassar});
+  const TafsirOffline({super.key, required this.onRetry, this.onMuyassar});
 
   @override
   Widget build(BuildContext context) {

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/storage.dart';
 import 'package:talqin/data/tafsir.dart';
 
 void main() {
@@ -52,7 +53,9 @@ void main() {
 
     final t = Tafsirs(api: () => Api('https://core.example'), dir: dir, fetch: fetch);
     expect((await t.explain('saadi', 112, [2])).single.text, 'الثانية');
-    expect(asked, [Uri.parse('https://core.example/v1/files/tafsir/v1/saadi/112')]);
+    expect(asked, [
+      Uri.parse(storageOn ? '$imagesOrigin/tafsir/v1/saadi/112.json.gz' : 'https://core.example/v1/files/tafsir/v1/saadi/112')
+    ]);
     expect(File('${dir.path}/v1/saadi/112.json').existsSync(), isTrue);
     // the app opened again: from the phone, nothing asked
     final again = Tafsirs(api: () => Api('https://core.example'), dir: dir, fetch: (_) => throw StateError('asked'));

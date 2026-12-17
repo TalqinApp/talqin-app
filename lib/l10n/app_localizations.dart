@@ -140,6 +140,18 @@ abstract class AppLocalizations {
   /// **'أذكار الصباح والمساء والنوم وبعد الصلاة'**
   String get adhkarHelp;
 
+  /// No description provided for @tafsirTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير'**
+  String get tafsirTitle;
+
+  /// No description provided for @tafsirHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميسر والسعدي وابن كثير وغيرها'**
+  String get tafsirHelp;
+
   /// No description provided for @asbabTitle.
   ///
   /// In ar, this message translates to:
@@ -6967,6 +6979,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد الصفحات: {n}'**
   String bookPages(int n);
+
+  /// No description provided for @bookGoTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى صفحة'**
+  String get bookGoTo;
+
+  /// No description provided for @bookPageNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم الصفحة'**
+  String get bookPageNumber;
 
   /// No description provided for @bookPage.
   ///

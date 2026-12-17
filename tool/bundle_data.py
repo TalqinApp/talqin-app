@@ -3,7 +3,8 @@
                                        talqin-api's own code, byte for byte
   quran.etag, sounds.etag              the API's tags for them: a server with the same texts sends nothing again
   model.json                           where the streaming model is downloaded from (Hugging Face, at a fixed version),
-                                       with each file's size and SHA-256, checked by the app: the copy optimized ahead
+                                       with each file's size and SHA-256, checked by the app, and the folder of the same files
+                                       on Talqin's own (R2), the second source: the copy optimized ahead
                                        (tool/optimize_model.py: loads in half the time, hears the same)
 
 Run with talqin-api's Python environment, after a new Mushaf index or a new streaming model:
@@ -64,6 +65,8 @@ info = {"id": r.id, "name": r.name, "short": r.short, "model": {"name": r.model,
 (out / "info.json").write_text(json.dumps(info, ensure_ascii=False))
 version = hashlib.sha1(files["model.int8.onnx"] + files["tokens.txt"]).hexdigest()[:16]  # as stream.py names one
 model = {"name": stream.name, "version": version, "size": len(files["model.int8.onnx"]),
-         "model": f"{REPO}/model.int8.onnx", "tokens": f"{REPO}/tokens.txt", "sha256": sha}
+         "model": f"{REPO}/model.int8.onnx", "tokens": f"{REPO}/tokens.txt",
+         "folder": f"model/{version_there}-opt",  # put the same files there too (R2)
+         "sha256": sha}
 (out / "model.json").write_text(json.dumps(model, indent=2))
 print(f"{out}: " + ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(out.iterdir())))

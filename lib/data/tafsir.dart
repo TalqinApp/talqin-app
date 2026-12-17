@@ -1,6 +1,6 @@
 // The tafsirs: what an ayah means, from Tafsir Center's database (CC BY 4.0, tafsir.net; tool/make_tafsir.py).
-// Al-Muyassar is in the app; the others come from core a surah at a time (/v1/files/tafsir/...), kept on the phone once
-// read. They are numbered as Hafs counts the ayahs: a Warsh ayah is the Hafs ayahs it covers
+// Al-Muyassar is in the app; the others come a surah at a time from Talqin's files (R2: tafsir/v1/...; a build that does not know them, and a
+// browser: from core, /v1/files/tafsir/...), kept on the phone once read. They are numbered as Hafs counts the ayahs: a Warsh ayah is the Hafs ayahs it covers
 // (assets/tafsir/warsh_hafs.json, made from the two texts and checked against risan/quran-json's own map: the same for
 // all 6214 ayahs).
 import 'dart:convert';
@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'api.dart';
+import 'storage.dart';
 
 const tafsirVersion = 'v1';
 
@@ -56,7 +57,7 @@ typedef TafsirPart = ({int ayah, String text});
 class Tafsirs {
   final Api Function() api;
   final Directory? dir; // where the downloaded surahs are kept (null: the app's support folder; none in a browser)
-  final Future<String> Function(Uri)? fetch; // the tests' own (null: from core)
+  final Future<String> Function(Uri)? fetch; // the tests' own (null: downloaded)
   Tafsirs({required this.api, this.dir, this.fetch});
 
   Map<int, Map<int, List<int>>>? _map; // Warsh surah: ayah: Hafs ayahs (the ones numbered otherwise)
@@ -121,7 +122,9 @@ class Tafsirs {
     if (file != null && await file.exists()) {
       texts = await compute(_readTexts, file.path);
     } else {
-      final raw = await (fetch ?? _get)(Uri.parse('${api().base}/v1/files/tafsir/$tafsirVersion/$id/$sura'));
+      final raw = await (fetch ?? _get)(Uri.parse(storageOn && !kIsWeb
+          ? '$imagesOrigin/tafsir/$tafsirVersion/$id/$sura.json.gz'
+          : '${api().base}/v1/files/tafsir/$tafsirVersion/$id/$sura'));
       texts = await compute(_keepTexts, (raw, file?.path));
     }
     _surahs[key] = texts;
@@ -132,7 +135,7 @@ class Tafsirs {
   }
 
   static Future<String> _get(Uri u) async {
-    final r = await http.get(u).timeout(const Duration(seconds: 30));
+    final r = await http.get(u, headers: storageHeaders(u)).timeout(const Duration(seconds: 30));
     if (r.statusCode != 200) throw Exception('tafsir: ${r.statusCode} for $u');
     return compute(_utf8, r.bodyBytes);
   }
@@ -143,7 +146,9 @@ class Tafsirs {
   }
 }
 
-String _utf8(Uint8List bytes) => utf8.decode(bytes);
+/// Talqin's files keep them packed (gzip); core sends them plain.
+String _utf8(Uint8List bytes) =>
+    utf8.decode(bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b ? gzip.decode(bytes) : bytes);
 
 List<String> _texts(String raw) => [for (final x in jsonDecode(raw) as List) x as String];
 

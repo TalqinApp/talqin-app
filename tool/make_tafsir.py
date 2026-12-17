@@ -11,6 +11,7 @@ Writes:
   assets/tafsir/warsh_hafs.json      the map: per surah, per Warsh ayah, its Hafs ayahs (only where they differ)
   assets/tafsir/muyassar.json        al-Muyassar in the app (per surah, per Hafs ayah)
   <server>/tafsir/v1/<id>/<sura>.json.gz   every tafsir, a surah a file, for core to send (data/tafsir on the server)
+                                    (and the same files on Talqin's own, R2: tafsir/v1/, where the app reads them)
 
 Run:  python3 tool/make_tafsir.py <quran.db> <server folder> [risan warsh.json]
 """

@@ -31,6 +31,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarHelp => 'Morning, evening, sleep and after prayer';
 
   @override
+  String get tafsirTitle => 'Tafsir';
+
+  @override
+  String get tafsirHelp => 'Al-Muyassar, al-Sa\'di, Ibn Kathir and others';
+
+  @override
   String get asbabTitle => 'Reasons of revelation';
 
   @override
@@ -4295,6 +4301,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String bookPages(int n) {
     return '$n pages';
   }
+
+  @override
+  String get bookGoTo => 'Go to a page';
+
+  @override
+  String get bookPageNumber => 'Type the page number';
 
   @override
   String bookPage(int n, int all) {

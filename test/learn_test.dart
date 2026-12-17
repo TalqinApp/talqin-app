@@ -25,7 +25,9 @@ import 'package:talqin/recite/listen.dart' show ReciterPlayer;
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/learn_ui.dart';
+import 'package:talqin/ui/screens/book_screen.dart';
 import 'package:talqin/ui/widgets/common.dart';
+import 'package:talqin/ui/widgets/sheet.dart';
 
 final env = Platform.environment;
 final data = env['TALQIN_TEST_DATA'], shots = env['TALQIN_SHOTS'];
@@ -87,7 +89,7 @@ void main() {
       await Future.wait([s.plans.ready, s.activity.ready]);
       // read before the pages ask (out of the test's clock)
       final learn = s.learn;
-      await Future.wait([learn.words, learn.asbab]);
+      await Future.wait([learn.words, learn.asbab, s.tafsirs.surah('muyassar', 1), s.tafsirs.hafsOf('warsh', 1, 1, count: 7)]);
       (adhkar, poems, hadiths) = (await learn.adhkar, await learn.poems, await learn.hadiths);
     });
     tester.view.physicalSize = env['TALQIN_SMALL'] != null ? const Size(960, 1600) : const Size(1080, 2340);
@@ -264,6 +266,24 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
+  testWidgets('the tafsir: a surah, then the one after it', (tester) async {
+    await start(tester);
+    await go(tester, '/tafsir');
+    expect(find.text('التفسير الميسر'), findsOneWidget);
+    await take(tester, 'tafsir');
+    await tester.scrollUntilVisible(find.byType(NextButton), 400,
+        scrollable: find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
+    await take(tester, 'tafsir_end');
+    await tester.tap(find.byType(NextButton));
+    for (var i = 0; i < 20 && find.byType(QuranWords).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await settle(tester, 3);
+    }
+    await take(tester, 'tafsir_baqarah');
+    expect(find.byType(QuranWords), findsWidgets);
+    await end(tester);
+  }, skip: data == null);
+
   testWidgets('the reasons of revelation: read whole, with the sources', (tester) async {
     await start(tester);
     await go(tester, '/asbab');
@@ -275,6 +295,33 @@ void main() {
     expect(find.textContaining('(1) '), findsWidgets);
     expect(find.text(t.learnLess), findsWidgets);
     await take(tester, 'asbab_open');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a book: its pages to choose from, the one read in view, one typed', (tester) async {
+    await start(tester);
+    Future<int?> choose(int page, int all, Future<void> Function() act) async {
+      final got = showSheet<int>(tester.element(find.byType(Scaffold).last),
+          builder: (_) => BookPageChoice(page: page, all: all));
+      await settle(tester, 12);
+      expect(find.text('$page'), findsOneWidget);
+      await act();
+      await settle(tester, 12);
+      return got;
+    }
+
+    expect(await choose(7, 24, () async {
+      await take(tester, 'book_pages');
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.text('12'));
+    }), 12);
+    expect(await choose(250, 379, () async {
+      await take(tester, 'book_pages_long');
+      await tester.enterText(find.byType(TextField), '١٢٣');
+      await settle(tester, 3);
+      expect(find.text('250'), findsNothing);
+      await tester.testTextInput.receiveAction(TextInputAction.go);
+    }), 123);
     await end(tester);
   }, skip: data == null);
 

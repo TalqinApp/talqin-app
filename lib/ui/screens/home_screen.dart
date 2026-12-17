@@ -295,6 +295,7 @@ class _LearnCard extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final rows = [
+      (Icons.import_contacts_rounded, t.tafsirTitle, t.tafsirHelp, '/tafsir'),
       (Icons.receipt_long_outlined, t.asbabTitle, t.asbabHelp, '/asbab'),
       (Icons.lightbulb_outline_rounded, t.wordsTitle, t.wordsHelp, '/words'),
       (Icons.graphic_eq_rounded, t.tajweedTitle, t.tajweedHelp, '/tajweed'),

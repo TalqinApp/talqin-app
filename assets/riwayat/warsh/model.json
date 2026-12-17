@@ -4,6 +4,7 @@
   "size": 26058094,
   "model": "https://huggingface.co/TalqinApp/talqin-zipformer-warsh/resolve/v1.1/model.int8.onnx",
   "tokens": "https://huggingface.co/TalqinApp/talqin-zipformer-warsh/resolve/v1.1/tokens.txt",
+  "folder": "model/v1.1-opt",
   "sha256": {
     "model.int8.onnx": "9b4b87702c76efaeecd63415a567a95048bc276c4c413785370c36639f4d6f4c",
     "tokens.txt": "b8944ba102447d7feba5400ba59983ecddb329b239106e5900535be940050808"
