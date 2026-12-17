@@ -1071,7 +1071,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           Expanded(
             child: LayoutBuilder(builder: (context, box) {
               final slot = _two ? 2 : 1;
-              final room = (box.maxWidth - 3 * (slot - 1)) / slot;
+              final line = !s.settings.pageFrame; // between the two, the text alone
+              final room = (box.maxWidth - (line ? PagePair.lineGap : 3) * (slot - 1)) / slot;
               final double w, h;
               if (s.settings.pageFrame) {
                 final aspect = boxes.width / boxes.height;
@@ -1086,13 +1087,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                 w = min(room, (box.maxHeight - around) * aspect * textWider + side);
                 h = min(box.maxHeight, (w - side) / aspect * 1.06 + around);
               }
+              Widget sized(int p) => SizedBox(width: w, height: h, child: page(p));
+              if (!_two) return Center(child: sized(pages.first));
               return Center(
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  for (var i = 0; i < slot; i++) ...[
-                    if (i > 0) const SizedBox(width: 3), // the fold
-                    SizedBox(width: w, height: h, child: i < pages.length ? page(pages[i]) : null),
-                  ],
-                ]),
+                child: pages.length > 1
+                    ? PagePair(tight: true, line: line, right: sized(pages[0]), left: sized(pages[1]))
+                    : PagePair(tight: true, line: line, right: Padding(padding: EdgeInsets.only(left: w), child: sized(pages[0]))),
               );
             }),
           ),
@@ -1177,11 +1177,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     // a place in the list (or a swipe): a page, or a pair (the page images on its side, as chosen; the odd on the right)
     Widget item(int n) => !_two
         ? page(n)
-        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: page(2 * n - 1)),
-            const SizedBox(width: 3), // a thin line between the two pages
-            Expanded(child: 2 * n <= index.pageCount ? page(2 * n) : const SizedBox.shrink()),
-          ]);
+        : PagePair(
+            line: !s.settings.pageFrame, right: page(2 * n - 1), left: 2 * n <= index.pageCount ? page(2 * n) : null);
     if (_swipe) {
       // the pages turned by a swipe as a book's (the next one from the left): the page images upright fill the space
       // between the bars (the whole screen without them), stretched to it as a printed page on a phone; the text, and

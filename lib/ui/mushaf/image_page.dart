@@ -622,6 +622,43 @@ class _Waiting extends StatelessWidget {
   }
 }
 
+/// Two pages side by side, [right] the first. The text alone ([line]): a grey line between them, where an open Mushaf
+/// folds; with their borders, only [gap]. As wide as the room there is, or each page in its own box ([tight]: both as
+/// wide). No [left] (the last of an odd number): no line.
+class PagePair extends StatelessWidget {
+  static const lineGap = 16.0; // between the two pages, the line in it
+  final Widget right;
+  final Widget? left;
+  final bool tight, line;
+  final double gap;
+  const PagePair({super.key, required this.right, this.left, required this.line, double gap = 3, this.tight = false})
+      : gap = line ? lineGap : gap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget side(Widget w) => tight ? w : Expanded(child: w);
+    return Stack(children: [
+      Row(
+          textDirection: TextDirection.rtl, // the first page on the right, whatever the app's language
+          mainAxisSize: tight ? MainAxisSize.min : MainAxisSize.max,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [side(right), SizedBox(width: gap), side(left ?? const SizedBox.shrink())]),
+      if (line && left != null)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: Container(
+                width: 3,
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                decoration: BoxDecoration(color: context.colors.soft.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
 /// A lesson's ayahs on the page-image Mushaf (lesson_text.dart's twin, the same inputs): each page they are on, whole
 /// (its own number on it), the page's other words greyed, a line between two pages; each word as the step wants it
 /// ([look]: hidden, peeked at, skipped, judged), the marker on its word and a box behind its ayah, kept in view (the
@@ -717,11 +754,12 @@ class LessonImages extends StatelessWidget {
           for (var i = 0; i < pages.length; i += 2) ...[
             if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
             if (i + 1 < pages.length)
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i], half: true)),
-                const SizedBox(width: 10),
-                Expanded(child: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i + 1])), lesson: this, page: pages[i + 1], half: true)),
-              ])
+              PagePair(
+                line: !paper.frame,
+                gap: 10,
+                right: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i], half: true),
+                left: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i + 1])), lesson: this, page: pages[i + 1], half: true),
+              )
             else
               // no second page: this one as wide as the screen
               _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i]),

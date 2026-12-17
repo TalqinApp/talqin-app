@@ -17,7 +17,7 @@ import 'package:talqin/data/settings.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/listen.dart' show ReciterPlayer;
 import 'package:talqin/ui/mushaf/image_page.dart';
-import 'package:talqin/ui/mushaf/paper.dart' show pageShown;
+import 'package:talqin/ui/mushaf/paper.dart' show PaperLook, pageShown;
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart' show ayahsOf;
 import 'package:talqin/ui/theme.dart';
@@ -468,7 +468,7 @@ void main() {
     final w1 = index.firstWord(2, 5)!, last = index.firstWord(2, 17)! - 1; // pages 2 and 3
     final pages = {for (var w = w1; w <= last; w++) boxes.pages.wordPage[w]};
     expect(pages.length, 2);
-    for (final lang in ['ar', 'en']) {
+    for (final (lang, frame) in [('ar', true), ('en', true), ('ar', false)]) {
       await tester.pumpWidget(MaterialApp(
         theme: talqinTheme(Brightness.light),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -482,6 +482,7 @@ void main() {
               first: w1,
               last: last,
               look: (w) => WordLook.plain,
+              paper: PaperLook(frame: frame),
               two: true,
               image: (context, page) => const ColoredBox(color: Colors.white),
             ),
@@ -491,6 +492,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       final whole = tester.getRect(find.byType(LessonImages));
+      // the text alone: a line between the two
+      expect(tester.widget<PagePair>(find.byType(PagePair)).line, !frame);
+      if (!frame) continue;
       final strips = find.descendant(of: find.byType(LessonImages), matching: find.byType(GestureDetector));
       expect(strips, findsNWidgets(2));
       final first = tester.getRect(strips.at(0)), second = tester.getRect(strips.at(1));

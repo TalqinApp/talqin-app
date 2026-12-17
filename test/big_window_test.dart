@@ -149,8 +149,11 @@ void main() {
             if ((e.widget as CustomPaint).foregroundPainter != null && e.size!.height > 400) e.size!.width,
         ].reduce(max) / boxes.width; // how large a pixel of the page image is drawn
     final framed = words();
+    bool line() => tester.widgetList<PagePair>(find.byType(PagePair)).first.line;
+    expect(line(), isFalse);
     s.settings.pageFrame = false;
     await settle('big_text_alone');
+    expect(line(), isTrue); // a line between the two
     expect(pages(), at);
     expect(words(), greaterThan(framed * 1.05));
     router.go(quranAddress(word: 0));
