@@ -193,10 +193,12 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 - The Quran's text: the Warsh text of the [King Fahd Glorious Quran Printing Complex](https://qurancomplex.gov.sa/fonts),
   version 2.1, unchanged (in talqin-api, `data/warsh/warsh-quran.json`). Keep to 2.1: version 3.0 writes some letters
   with other characters, and the model, the trackers and the word timings are all built on 2.1
-- The Quran's font (`assets/fonts/uthmanic_warsh.ttf`): the Complex's Warsh font, changed by Duhaim al-Buraidi to the
-  Mashriqi (Eastern) dabt, the eastern way of writing the dots and vowels (written in the font itself, 2023). Only 13 of
-  its 559 characters are drawn differently from the Complex's version 2.1; the letters' widths are the same (this
-  comparison and the picture were made by an AI, Claude, comparing the two font files; not checked by a person):
+- The Quran's fonts, the reader chooses: the Complex's own Warsh font, version 2.1, unchanged, in the Maghribi dabt
+  (`assets/fonts/uthmanic_warsh_maghribi.ttf`), or (`assets/fonts/uthmanic_warsh.ttf`, the default) the same font
+  changed by Duhaim al-Buraidi to the Mashriqi (Eastern) dabt, the eastern way of writing the dots and vowels
+  (written in the font itself, 2023). Only 13 of its 559 characters are drawn differently from the Complex's version
+  2.1; the letters' widths are the same (this comparison and the picture were made by an AI, Claude, comparing the two
+  font files; not checked by a person):
 
   | | The Complex's font (Maghribi) | In the app (Mashriqi) |
   |---|---|---|

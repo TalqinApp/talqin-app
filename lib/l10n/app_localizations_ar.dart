@@ -2166,10 +2166,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafStart => 'ابدأ الآن';
 
   @override
-  String get mushafWarsh => 'رواية ورش عن نافع';
+  String get mushafMaghribi => 'ورش · الضبط المغربي (الأصلي)';
 
   @override
-  String get mushafFont => 'بخط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف';
+  String get mushafMaghribiHelp =>
+      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشره، بالضبط المغربي: الفاء بنقطة من تحت، والقاف بنقطة من فوق.';
+
+  @override
+  String get mushafMashriqi => 'ورش · الضبط المشرقي (معدَّل)';
+
+  @override
+  String get mushafMashriqiHelp =>
+      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي: الفاء بنقطة من فوق، والقاف بنقطتين.';
 
   @override
   String mushafPages(int pages) {
@@ -2561,7 +2569,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingText => 'نص مجمع الملك فهد';
 
   @override
-  String get readingTextHelp => 'نص قرآني';
+  String get readingMaghribi => 'النص بالضبط المغربي';
+
+  @override
+  String get readingMashriqi => 'النص بالضبط المشرقي';
+
+  @override
+  String get readingOriginal => 'خط المجمع الأصلي';
+
+  @override
+  String get readingModified => 'خط المجمع معدَّلًا';
 
   @override
   String get optionAyahBox => 'إطار الآية';

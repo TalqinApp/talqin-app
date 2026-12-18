@@ -17,6 +17,7 @@ class QuranLines extends StatefulWidget {
   final int? marker; // the word the marker is on (null: none)
   final bool soft; // the marker's lighter colour (mistake detection, or a guess)
   final bool guess; // ...with a dashed outline (following, before the model heard the word)
+  final String? font; // another font than the reader's (the Mushaf's settings: each dabt's own sight)
 
   const QuranLines({
     super.key,
@@ -28,6 +29,7 @@ class QuranLines extends StatefulWidget {
     this.marker,
     this.soft = false,
     this.guess = false,
+    this.font,
   });
 
   @override
@@ -81,7 +83,7 @@ class _QuranLinesState extends State<QuranLines> {
     final c = context.colors;
     final q = widget.index.q;
     final base = TextStyle(
-      fontFamily: quranFont,
+      fontFamily: widget.font ?? quranFont,
       fontSize: widget.size,
       height: 2.05,
       leadingDistribution: TextLeadingDistribution.even,

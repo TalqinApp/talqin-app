@@ -1,4 +1,4 @@
-// The Mushaf's look: the Mushaf to read in, each with a sight of it, and the text's size for the font Mushaf (its
+// The Mushaf's look: the Mushaf to read in (the King Fahd text in the Maghribi or the Mashriqi dabt), each with a sight of it, and the text's size for the font Mushaf (its
 // ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it is). The
 // Shathili Mushaf is chosen for a new reader (welcome_screen.dart); the page-image Mushafs (the Shathili one, and Dar Al-Maarifah's when it is offered:
 // mushafs.dart) come with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in
@@ -39,21 +39,28 @@ class MushafLook extends StatelessWidget {
       listenable: Listenable.merge([s.settings, s.mushafs]),
       builder: (context, _) {
         final chosen = s.mushafs.chosen, images = chosen.images;
-        final font = _Choice(
-          kind: MushafKind.font,
-          chosen: !images,
-          onTap: () => s.settings.mushaf = MushafKind.font.name,
-          title: t.mushafWarsh,
-          subtitle: t.mushafFont,
-          footer: t.mushafPages(index.fontPages.pageCount),
-          child: SizedBox(
-            height: 210,
-            child: SingleChildScrollView(
-              child: QuranLines(
-                  index: index, from: index.startWord(1, 1)!, to: index.firstWord(1, 5)! - 1, size: s.settings.quranSize),
-            ),
-          ),
-        );
+        // the King Fahd Complex's text in either dabt: its own font (Maghribi), or the one changed to the Mashriqi
+        Widget font(String script, String title, String help) => _Choice(
+              kind: MushafKind.font,
+              chosen: !images && s.settings.quranScript == script,
+              onTap: () => s.settings
+                ..quranScript = script
+                ..mushaf = MushafKind.font.name,
+              title: title,
+              subtitle: help,
+              footer: t.mushafPages(index.fontPages.pageCount),
+              child: SizedBox(
+                height: 210,
+                child: SingleChildScrollView(
+                  child: QuranLines(
+                      index: index,
+                      from: index.startWord(1, 1)!,
+                      to: index.firstWord(1, 5)! - 1,
+                      size: s.settings.quranSize,
+                      font: quranFontOf(script)),
+                ),
+              ),
+            );
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (maarifahOn) ...[
             _Choice(
@@ -80,7 +87,9 @@ class MushafLook extends StatelessWidget {
             child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
           ),
           const SizedBox(height: 16),
-          font,
+          font('maghribi', t.mushafMaghribi, t.mushafMaghribiHelp),
+          const SizedBox(height: 16),
+          font('mashriqi', t.mushafMashriqi, t.mushafMashriqiHelp),
           const SizedBox(height: 18),
           if (!images) ...[
             Text(t.quranTextSize, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),

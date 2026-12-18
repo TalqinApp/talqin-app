@@ -331,6 +331,9 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
     // a reminder tapped: the lessons' to the plans, the wird's to the Quran page, where the reader stopped
     // signed in or out: the router looks again (an account is asked for, or the steps are done)
     widget.services.account.addListener(router.refresh);
+    // the Warsh text's font (the Maghribi or the Mashriqi dabt): the reader's, and again each time it is changed
+    useQuranScript(widget.services.settings.quranScript, redraw: false);
+    widget.services.settings.addListener(_script);
     final reminders = widget.services.reminders;
     reminders.onOpen = (kind) {
       if (kind == 'lessons') return router.go('/plans');
@@ -338,6 +341,8 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
     };
     if (reminders.openedByReminder) reminders.onOpen!(reminders.openedBy);
   }
+
+  void _script() => useQuranScript(widget.services.settings.quranScript);
 
   /// The phone's back over a newer version's page: as its "later".
   @override
@@ -351,6 +356,7 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.services.account.removeListener(router.refresh);
+    widget.services.settings.removeListener(_script);
     _life.dispose();
     super.dispose();
   }

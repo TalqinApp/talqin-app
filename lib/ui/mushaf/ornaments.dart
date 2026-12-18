@@ -31,7 +31,7 @@ void paintAyahMark(Canvas canvas, Offset c, double signSize, int n, Color color,
   final inside = signSize * _inside;
   if (fill != null) canvas.drawCircle(c, inside / 2, Paint()..color = fill);
   final size = signSize.toStringAsFixed(1), argb = color.toARGB32();
-  final sign = _cached('sign|$size|$argb',
+  final sign = _cached('sign|$quranFont|$size|$argb',
       () => TextSpan(text: _sign, style: TextStyle(fontFamily: quranFont, fontSize: signSize, color: color)), TextDirection.rtl);
   sign.paint(canvas, c - _centre * signSize);
   final digits = '$n'.length;

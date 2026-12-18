@@ -49,6 +49,11 @@ class Settings extends ChangeNotifier {
   String? get mushaf => _p.getString('mushaf');
   set mushaf(String v) => _set('mushaf', v);
 
+  /// The font Mushaf's dabt: 'mashriqi' (the Complex's Warsh font changed to the Mashriqi dabt, as the app first had
+  /// it) or 'maghribi' (the Complex's own font, as it published it). The whole Warsh text is drawn in it.
+  String get quranScript => _p.getString('quranScript') == 'maghribi' ? 'maghribi' : 'mashriqi';
+  set quranScript(String v) => _set('quranScript', v);
+
   /// The pages turned by a swipe to the side, one at a time as a book's (else one list, scrolled down).
   bool get swipePages => _p.getBool('swipePages') ?? true;
   set swipePages(bool v) => _set('swipePages', v);

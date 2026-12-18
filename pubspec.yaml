@@ -70,9 +70,12 @@ flutter:
         - asset: assets/fonts/Almarai-Regular.ttf
         - asset: assets/fonts/Almarai-Bold.ttf
           weight: 700
-    - family: UthmanicWarsh # the Mushaf text: King Fahd Complex's Uthmanic Warsh font
+    - family: UthmanicWarsh # the Mushaf text: King Fahd Complex's Warsh font, changed to the Mashriqi dabt (al-Buraidi)
       fonts:
         - asset: assets/fonts/uthmanic_warsh.ttf
+    - family: UthmanicWarshMaghribi # ...or the Complex's own, version 2.1, in the Maghribi dabt (the reader chooses)
+      fonts:
+        - asset: assets/fonts/uthmanic_warsh_maghribi.ttf
     - family: UthmanicHafs # the Hafs ayahs of the word meanings: King Fahd Complex's Uthmanic Hafs font, version 2.2
       fonts:
         - asset: assets/fonts/uthmanic_hafs.ttf

@@ -37,6 +37,7 @@ import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
+import 'package:talqin/ui/theme.dart' show quranFont, maghribiFont, mashriqiFont;
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mistakes_soon.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
@@ -176,6 +177,7 @@ void main() {
     await tester.runAsync(() async {
       await _font('Almarai', ['assets/fonts/Almarai-Regular.ttf', 'assets/fonts/Almarai-Bold.ttf']);
       await _font('UthmanicWarsh', ['assets/fonts/uthmanic_warsh.ttf']);
+      await _font('UthmanicWarshMaghribi', ['assets/fonts/uthmanic_warsh_maghribi.ttf']);
       await _font('UthmanicHafs', ['assets/fonts/uthmanic_hafs.ttf']);
       await _font('MaterialIcons', ['$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
     });
@@ -1126,6 +1128,19 @@ void main() {
       router.go('/settings/mushaf');
       await tester.pump(const Duration(seconds: 1));
       await take('10g_settings_mushaf_$tag');
+      // the Complex's own font (the Maghribi dabt), chosen there: the whole Warsh text drawn in it; then as it was
+      final maghribi = find.text(tOf(lang).mushafMaghribi);
+      await tester.scrollUntilVisible(maghribi, 300, scrollable: find.byType(Scrollable).first);
+      await tester.tap(maghribi);
+      await tester.pump(const Duration(seconds: 1));
+      expect((s.settings.quranScript, s.settings.mushaf, quranFont), ('maghribi', MushafKind.font.name, maghribiFont));
+      await take('10g2_settings_mushaf_maghribi_$tag');
+      router.go('/quran');
+      await tester.pump(const Duration(seconds: 2));
+      await take('10g3_quran_maghribi_$tag');
+      s.settings.quranScript = 'mashriqi';
+      await tester.pump(const Duration(seconds: 1));
+      expect(quranFont, mashriqiFont);
       // the listening settings, with the reciters' audio on the phone (Al-Hussary's, written at the start)
       // (read from the files: real reading, a step at a time, outside the test's own clock)
       Future<void> until(Finder f) async {

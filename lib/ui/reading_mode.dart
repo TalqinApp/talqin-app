@@ -90,13 +90,21 @@ class _ReadingMode extends StatelessWidget {
             help: t.mushafShathiliShort,
             count: MushafKind.shathili,
             onTap: () => then(() => onMushaf(MushafKind.shathili))),
-        _Tile(
-            on: !images,
-            icon: Icons.article_rounded,
-            title: t.readingText,
-            help: t.readingTextHelp,
-            count: MushafKind.font,
-            onTap: () => then(() => onMushaf(MushafKind.font))),
+        // the King Fahd text in either dabt: the Complex's own font, or the one changed to the Mashriqi
+        for (final (script, title, help) in [
+          ('maghribi', t.readingMaghribi, t.readingOriginal),
+          ('mashriqi', t.readingMashriqi, t.readingModified),
+        ])
+          _Tile(
+              on: !images && settings.quranScript == script,
+              icon: Icons.article_rounded,
+              title: title,
+              help: help,
+              count: MushafKind.font,
+              onTap: () => then(() {
+                    settings.quranScript = script;
+                    if (images) onMushaf(MushafKind.font);
+                  })),
       ]),
       if (turning)
         part(t.pagesTurn, [

@@ -2127,10 +2127,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafStart => 'Start now';
 
   @override
-  String get mushafWarsh => 'Warsh from Nafi\'';
+  String get mushafMaghribi => 'Warsh · Maghribi dabt (original)';
 
   @override
-  String get mushafFont => 'Using the King Fahd Complex\'s Warsh Mushaf font';
+  String get mushafMaghribiHelp =>
+      'The King Fahd Complex\'s Warsh Mushaf font as it published it, in the Maghribi dabt: fa with a dot below, qaf with one dot above.';
+
+  @override
+  String get mushafMashriqi => 'Warsh · Mashriqi dabt (modified)';
+
+  @override
+  String get mushafMashriqiHelp =>
+      'The King Fahd Complex\'s Warsh Mushaf font, changed to the Mashriqi dabt by Duhaim al-Buraidi: fa with a dot above, qaf with two dots.';
 
   @override
   String mushafPages(int pages) {
@@ -2526,7 +2534,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingText => 'King Fahd Complex text';
 
   @override
-  String get readingTextHelp => 'Quran text';
+  String get readingMaghribi => 'Text, Maghribi dabt';
+
+  @override
+  String get readingMashriqi => 'Text, Mashriqi dabt';
+
+  @override
+  String get readingOriginal => 'The Complex\'s original font';
+
+  @override
+  String get readingModified => 'The Complex\'s font, modified';
 
   @override
   String get optionAyahBox => 'Ayah box';

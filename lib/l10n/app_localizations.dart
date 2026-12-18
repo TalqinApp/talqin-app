@@ -3500,17 +3500,29 @@ abstract class AppLocalizations {
   /// **'ابدأ الآن'**
   String get mushafStart;
 
-  /// No description provided for @mushafWarsh.
+  /// No description provided for @mushafMaghribi.
   ///
   /// In ar, this message translates to:
-  /// **'رواية ورش عن نافع'**
-  String get mushafWarsh;
+  /// **'ورش · الضبط المغربي (الأصلي)'**
+  String get mushafMaghribi;
 
-  /// No description provided for @mushafFont.
+  /// No description provided for @mushafMaghribiHelp.
   ///
   /// In ar, this message translates to:
-  /// **'بخط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف'**
-  String get mushafFont;
+  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشره، بالضبط المغربي: الفاء بنقطة من تحت، والقاف بنقطة من فوق.'**
+  String get mushafMaghribiHelp;
+
+  /// No description provided for @mushafMashriqi.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورش · الضبط المشرقي (معدَّل)'**
+  String get mushafMashriqi;
+
+  /// No description provided for @mushafMashriqiHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي: الفاء بنقطة من فوق، والقاف بنقطتين.'**
+  String get mushafMashriqiHelp;
 
   /// No description provided for @mushafPages.
   ///
@@ -4214,11 +4226,29 @@ abstract class AppLocalizations {
   /// **'نص مجمع الملك فهد'**
   String get readingText;
 
-  /// No description provided for @readingTextHelp.
+  /// No description provided for @readingMaghribi.
   ///
   /// In ar, this message translates to:
-  /// **'نص قرآني'**
-  String get readingTextHelp;
+  /// **'النص بالضبط المغربي'**
+  String get readingMaghribi;
+
+  /// No description provided for @readingMashriqi.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص بالضبط المشرقي'**
+  String get readingMashriqi;
+
+  /// No description provided for @readingOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط المجمع الأصلي'**
+  String get readingOriginal;
+
+  /// No description provided for @readingModified.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط المجمع معدَّلًا'**
+  String get readingModified;
 
   /// No description provided for @optionAyahBox.
   ///

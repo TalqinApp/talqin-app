@@ -56,7 +56,32 @@ abstract final class Palette {
   static const darkLine = Color(0xFF232826);
 }
 
-const quranFont = 'UthmanicWarsh';
+/// The Warsh text's two fonts, both the King Fahd Complex's: its Warsh font changed to the Mashriqi dabt by Duhaim
+/// al-Buraidi (the app's first, the default), and its own, version 2.1, in the Maghribi dabt. Their letters are as wide:
+/// the text is laid out the same in both.
+const mashriqiFont = 'UthmanicWarsh', maghribiFont = 'UthmanicWarshMaghribi';
+
+/// The font the Warsh text is drawn in: the reader's choice (Settings.quranScript, [useQuranScript]).
+String quranFont = mashriqiFont;
+
+/// The font of [script] ('maghribi' or 'mashriqi').
+String quranFontOf(String script) => script == 'maghribi' ? maghribiFont : mashriqiFont;
+
+/// The Warsh text in [script]'s font from now on; [redraw]: every page built and drawn again (a change, not the start).
+void useQuranScript(String script, {bool redraw = true}) {
+  final font = quranFontOf(script);
+  if (font == quranFont) return;
+  quranFont = font;
+  if (!redraw) return;
+  // what the font drew is everywhere: every widget built again (each text and page then laid out in the new font)
+  void again(Element e) {
+    e.markNeedsBuild();
+    e.visitChildren(again);
+  }
+
+  final root = WidgetsBinding.instance.rootElement;
+  if (root != null) again(root);
+}
 const hafsFont = 'UthmanicHafs'; // the Hafs ayahs (word meanings): the King Fahd Complex's Hafs font, version 2.2
 
 /// Hafs text as [hafsFont] draws it: the font has no «آ» (U+0622) of its own, so it is written as its canonical
