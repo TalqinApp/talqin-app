@@ -86,6 +86,19 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 
 ## Release notes (500 characters at most in each language)
 
+1.5.6:
+
+- ar: ابحث عن آية بالكتابة أيضًا، ولو أخطأت في الإملاء، بلا إنترنت.
+  - المصحف بالضبط المغربي (خط المجمع الأصلي) أو المشرقي، كما تختار
+  - آيات رواية حفص بخط المجمع لحفص، في التفسير ومعاني الكلمات
+  - بطاقات أسباب النزول تُفتح بلمسة
+  - تحسينات وإصلاحات
+- en: Find an ayah by typing too, spelling slips and all, offline.
+  - The Mushaf in the Maghribi dabt (the Complex's original font) or the Mashriqi one, your choice
+  - The Hafs ayahs in the Complex's Hafs font, in the tafsir and word meanings
+  - Reasons of revelation open with a tap on the card
+  - Improvements and fixes
+
 1.5.5:
 
 - ar: قسم جديد: تعلّم وافهم.
