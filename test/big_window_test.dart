@@ -39,6 +39,7 @@ void main() {
       for (final (family, file) in [
         ('Almarai', 'assets/fonts/Almarai-Regular.ttf'),
         ('UthmanicWarsh', 'assets/fonts/uthmanic_warsh.ttf'),
+        ('UthmanicHafs', 'assets/fonts/uthmanic_hafs.ttf'),
         ('MaterialIcons', '$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'),
       ]) {
         await (FontLoader(family)..addFont(File(file).readAsBytes().then((b) => ByteData.sublistView(b)))).load();

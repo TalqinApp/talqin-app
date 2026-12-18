@@ -248,8 +248,9 @@ class TafsirChoice extends StatelessWidget {
 }
 
 /// A tafsir's [parts] as they are shown: the Quran's words in them coloured, their footnotes numbered, and those notes;
-/// [most]: only the first so many letters.
-(List<InlineSpan>, List<String>) tafsirSpans(BuildContext context, TafsirBook book, List<TafsirPart> parts, {int? most}) {
+/// [most]: only the first so many letters; [size]: the text's (the quotes are drawn by it).
+(List<InlineSpan>, List<String>) tafsirSpans(BuildContext context, TafsirBook book, List<TafsirPart> parts,
+    {int? most, required double size}) {
   final c = context.colors;
   final notes = <String>[], spans = <InlineSpan>[];
   var left = most ?? 0;
@@ -268,8 +269,7 @@ class TafsirChoice extends StatelessWidget {
       if (most != null && left <= 0) return (spans, notes);
       spans.add(switch (b) {
         Plain(:final text) => TextSpan(text: cut(text)),
-        QuranQuote(:final text) =>
-          TextSpan(text: cut(text), style: TextStyle(color: c.primaryText, fontWeight: FontWeight.w700)),
+        QuranQuote(:final text) => quranQuote(cut(text), color: c.primaryText, size: size, height: 1.85),
         NoteMark(:final n) => TextSpan(text: ' ($n)', style: TextStyle(fontSize: 13, color: c.soft)),
       });
     }
@@ -288,7 +288,7 @@ class TafsirText extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final (spans, notes) = tafsirSpans(context, book, parts);
+    final (spans, notes) = tafsirSpans(context, book, parts, size: size);
     final dir = book.english ? TextDirection.ltr : TextDirection.rtl;
     return SelectionArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

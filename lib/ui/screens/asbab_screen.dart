@@ -108,7 +108,7 @@ class _EntryState extends State<_Entry> with AutomaticKeepAliveClientMixin {
             for (final b in bits)
               switch (b) {
                 Plain(:final text) => TextSpan(text: text),
-                QuranQuote(:final text) => TextSpan(text: text, style: TextStyle(color: c.primaryText, fontWeight: FontWeight.w700)),
+                QuranQuote(:final text) => quranQuote(text, color: c.primaryText, size: 16.5, height: 1.9),
                 NoteMark(:final n) => TextSpan(text: ' ($n)', style: TextStyle(fontSize: 12, color: c.soft)),
               },
           ]),

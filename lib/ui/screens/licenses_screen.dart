@@ -16,6 +16,7 @@ void addAppLicenses() => LicenseRegistry.addLicense(() async* {
       for (final (names, file) in [
         (['Almarai (font)'], 'almarai'),
         (['KFGQPC Uthmanic Script Warsh (Mushaf font)'], 'kfgqpc_warsh'),
+        (['KFGQPC HAFS Uthmanic Script (the Hafs ayahs of the word meanings)'], 'kfgqpc_hafs'),
         (['The Shathili Mushaf (scanned pages)'], 'shathili'),
         (['Bismillah.svg (drawing)'], 'basmala'),
         (['Tafsir Center for Quranic Studies (tafsirs)'], 'tafsir_center'),

@@ -73,3 +73,6 @@ flutter:
     - family: UthmanicWarsh # the Mushaf text: King Fahd Complex's Uthmanic Warsh font
       fonts:
         - asset: assets/fonts/uthmanic_warsh.ttf
+    - family: UthmanicHafs # the Hafs ayahs of the word meanings: King Fahd Complex's Uthmanic Hafs font, version 2.2
+      fonts:
+        - asset: assets/fonts/uthmanic_hafs.ttf

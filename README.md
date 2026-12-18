@@ -206,6 +206,8 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
   | damma, dammatan, fatha with two dots | Maghribi shape | Eastern shape |
 
   <img src="docs/images/font-mashriqi.png" alt="The same ayahs in the Complex's font and in the app's font" width="700">
+- The Hafs font (`assets/fonts/uthmanic_hafs.ttf`), for the Hafs ayahs of the word meanings and the Quran quoted in
+  the tafsirs: the Complex's Hafs font, version 2.2, unchanged
 - The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)
 - The model on the device: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime
 - The basmala of the loading screen: ["Bismillah.svg"](https://commons.wikimedia.org/wiki/File:Bismillah.svg) by

@@ -57,6 +57,29 @@ abstract final class Palette {
 }
 
 const quranFont = 'UthmanicWarsh';
+const hafsFont = 'UthmanicHafs'; // the Hafs ayahs (word meanings): the King Fahd Complex's Hafs font, version 2.2
+
+/// Hafs text as [hafsFont] draws it: the font has no «آ» (U+0622) of its own, so it is written as its canonical
+/// equivalent, alif and maddah (U+0627 U+0653), as the Complex's own text writes it. The text is the same.
+String forHafsFont(String text) => text.replaceAll('\u0622', '\u0627\u0653');
+
+/// A Quran quote in a tafsir or a narration, as its book writes it (Hafs), in text of [size] and line [height]: its words
+/// in [hafsFont], a little larger (its letters are smaller) on lines as high as the others, coloured, not bold (the font
+/// has none); its brackets ({ } ﴿ ﴾, not in that font) in the app's. One with no Arabic letters (an English tafsir's):
+/// bold, in the app's font.
+TextSpan quranQuote(String text, {required Color color, required double size, required double height}) {
+  if (!RegExp('[\u0621-\u064a]').hasMatch(text)) {
+    return TextSpan(text: text, style: TextStyle(color: color, fontWeight: FontWeight.w700));
+  }
+  final m = RegExp(r'^([\s{﴿]*)([\s\S]*?)([\s}﴾]*)$').firstMatch(text)!;
+  return TextSpan(style: TextStyle(color: color), children: [
+    if (m[1]!.isNotEmpty) TextSpan(text: m[1]),
+    TextSpan(
+        text: forHafsFont(m[2]!),
+        style: TextStyle(fontFamily: hafsFont, fontSize: size * 1.15, height: height / 1.15)),
+    if (m[3]!.isNotEmpty) TextSpan(text: m[3]),
+  ]);
+}
 const uiFont = 'Almarai';
 
 /// The colours the app's own parts use (the Mushaf text, the marker, the verdicts, the cards), light or dark.

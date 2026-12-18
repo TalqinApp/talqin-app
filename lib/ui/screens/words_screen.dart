@@ -127,7 +127,8 @@ class _AyahCardState extends State<_AyahCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t.wordsAyah(widget.ayah), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.primaryText)),
         const SizedBox(height: 4),
-        ArabicText(widget.text, style: TextStyle(fontSize: 20, height: 2, color: c.quranText)),
+        // in the Complex's Hafs font: Almarai has none of the Quran's stop marks (ۚ ۖ ۗ ۛ ۞ ۩...)
+        ArabicText(forHafsFont(widget.text), style: TextStyle(fontFamily: hafsFont, fontSize: 23, height: 2, color: c.quranText)),
         const SizedBox(height: 6),
         for (final w in shown) ...[
           Divider(color: c.line, thickness: 1, height: 9),

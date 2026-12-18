@@ -187,7 +187,7 @@ class _EntryState extends State<_Entry> with AutomaticKeepAliveClientMixin {
     final parts = widget.group.parts, book = widget.book;
     final words = [for (final a in widget.group.ayahs) ...ReciterPlayer.wordsOf(widget.index, widget.sura, a)];
     final dir = book.english ? TextDirection.ltr : TextDirection.rtl;
-    final (spans, notes) = tafsirSpans(context, book, parts, most: _most);
+    final (spans, notes) = tafsirSpans(context, book, parts, most: _most, size: _size);
     final first = TextSpan(
         style: DefaultTextStyle.of(context).style.merge(TextStyle(fontSize: _size, height: 1.85, color: c.text)), children: spans);
     return SoftCard(

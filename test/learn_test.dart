@@ -72,6 +72,7 @@ void main() {
         for (final (family, files) in [
           ('Almarai', ['assets/fonts/Almarai-Regular.ttf', 'assets/fonts/Almarai-Bold.ttf']),
           ('UthmanicWarsh', ['assets/fonts/uthmanic_warsh.ttf']),
+          ('UthmanicHafs', ['assets/fonts/uthmanic_hafs.ttf']),
           ('MaterialIcons', ['${env['FLUTTER_ROOT'] ?? '/opt/flutter'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']),
         ]) {
           final loader = FontLoader(family);
