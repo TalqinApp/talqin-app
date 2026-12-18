@@ -10,23 +10,25 @@ import '../../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-/// Beside the Dart packages' own (Flutter lists those by itself): the fonts, the basmala drawing, and the speech
-/// runtimes the browser's model uses (assets/licenses). Once, at the start (main.dart).
+/// Beside the Dart packages' own (Flutter lists those by itself): the fonts, the texts and data, the reciters' audio, the
+/// drawing and the sound, and the runtimes the packages carry inside (assets/licenses). Once, at the start (main.dart).
 void addAppLicenses() => LicenseRegistry.addLicense(() async* {
       for (final (names, file) in [
         (['Almarai (font)'], 'almarai'),
         (['KFGQPC Uthmanic Script Warsh (the Mushaf fonts, Maghribi and Mashriqi)'], 'kfgqpc_warsh'),
-        (['KFGQPC HAFS Uthmanic Script (the Hafs ayahs of the word meanings)'], 'kfgqpc_hafs'),
+        (['KFGQPC HAFS Uthmanic Script (the Hafs ayahs, and the Quran quoted in the tafsirs)'], 'kfgqpc_hafs'),
         (['The Shathili Mushaf (scanned pages)'], 'shathili'),
         (['Bismillah.svg (drawing)'], 'basmala'),
         (['Tafsir Center for Quranic Studies (tafsirs)'], 'tafsir_center'),
         (['Quran Mutashabihat Data (similar ayahs)'], 'mutashabihat'),
         (['Nur al-Hifz data (hizbs)'], 'hizbs'),
-        (['Tafsir Center, HadeethEnc, Ketab Online, Wikisource (the learn part)'], 'learn'),
+        (['Tafsir Center, Tanzil, HadeethEnc, hadith-api, Ketab Online, the books (the learn part)'], 'learn'),
+        (['The reciters (their audio)'], 'reciters'),
         (['GeoNames (cities for the prayers\' times)'], 'geonames'),
         (['Material Design sounds (start and stop sound)'], 'material_sounds'),
         (['sherpa-onnx (WebAssembly)'], 'sherpa_onnx'),
         (['ONNX Runtime'], 'onnxruntime'),
+        (['PDFium (the books\' pages on computers)'], 'pdfium'),
       ]) {
         yield LicenseEntryWithLineBreaks(names, await rootBundle.loadString('assets/licenses/$file.txt'));
       }

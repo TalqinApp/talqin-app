@@ -44,10 +44,12 @@ The first time, the app downloads its listening model (26 MB). How to install ea
 
 - **Follows your recitation.** The word you say is marked, and the page turns by itself. It works without internet:
   your voice is not sent anywhere, unless you agree to share recordings to improve the models.
-- **Finds an ayah.** Recite a few words from anywhere, and it opens their place.
+- **Finds an ayah.** Recite or type a few words from anywhere (spelled as usual, slips allowed), and it opens their
+  place.
 - **Helps you memorize.** Plans with a small lesson a day (listen, repeat, recite with the text hidden), reviews, and
   challenges.
-- **Reads and listens.** Two Mushafs, reciters with each word marked as it is read, look-alike ayahs, bookmarks.
+- **Reads and listens.** The Shathili Mushaf's pages, or the text in the Maghribi or Mashriqi dabt; reciters with each
+  word marked as it is read, look-alike ayahs, bookmarks.
 - **Explains.** Tafsirs, reasons of revelation, word meanings, tajweed books, poems, hadiths, and the daily adhkar.
 - **Keeps you going.** A daily wird and your statistics.
 - **Detects mistakes** (closed for now, opening soon). Missed words, wrong letters and wrong tashkeel are marked. This
@@ -107,11 +109,17 @@ Given when building, with `--dart-define=NAME=value`:
 | `TALQIN_UPDATES` | Where the app asks for its newest version |
 | `TALQIN_DESK_API_KEY`, `TALQIN_DESK_CLIENT_ID`, `TALQIN_DESK_CLIENT_SECRET` | Signing in on a computer ([docs/release.md](docs/release.md)) |
 | `TALQIN_CONTACT` | Where the "contact us" messages are sent |
+| `TALQIN_STORAGE` | Where the reciters' audio and the Shathili Mushaf's pages are, scrambled: ours, from `--dart-define-from-file=storage.json` (never in git) |
+| `TALQIN_FIREBASE_API_KEY`, `TALQIN_FIREBASE_APP_ID`, `TALQIN_FIREBASE_SENDER_ID` | Signing in, in the browser version ([docs/release.md](docs/release.md)) |
+| `TALQIN_RIWAYAH` | The riwayah (default `warsh`, the only one for now) |
+| `TALQIN_MAARIFAH=true` | Offers the Dar Al-Maarifah Mushaf (off: waiting for its publisher's permission) |
 | `TALQIN_PLAY=true` | The Google Play build: no link to the page that takes donations |
 | `TALQIN_FAKE_MIC=name.f32` | Testing: the app hears this file (16 kHz float32, in the app's files folder on the phone) instead of the microphone |
 | `TALQIN_AUTOSTART=follow` | Testing: starts reciting at once (`follow`, or `memorize` for mistake detection) |
 | `TALQIN_AUTOSTOP=200` | Testing: stops after that many seconds |
 | `TALQIN_DEBUG=true` | Testing: writes every message and marker move to the log |
+| `TALQIN_LAG=6` | Testing: how many seconds the model may fall behind the microphone before the recitation stops |
+| `TALQIN_EAR_WAIT=15` | Testing: the model says it is ready that many seconds late |
 
 ## Where things are
 
@@ -211,10 +219,18 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 - The Hafs font (`assets/fonts/uthmanic_hafs.ttf`), for the Hafs ayahs of the word meanings and the Quran quoted in
   the tafsirs: the Complex's Hafs font, version 2.2, unchanged
 - The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)
-- The model on the device: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime
+- The reciters' audio (Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi and Ibrahim Al-Dossary,
+  in Warsh): from [midad.com](https://midad.com) and [mp3quran.net](https://mp3quran.net), cut into ayahs by Talqin. It
+  is not in this repository, and belongs to its reciters and publishers
+- The model on the device: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime. The books' pages on
+  Windows and Linux: [PDFium](https://pdfium.googlesource.com/pdfium/)
+- The tafsirs, the word meanings and the reasons of revelation: [Tafsir Center for Quranic Studies](https://tafsir.net),
+  CC BY 4.0. The hadiths: [HadeethEnc](https://hadeethenc.com). The Hafs text with the word meanings:
+  [Tanzil](https://tanzil.net), CC BY 3.0
 - The basmala of the loading screen: ["Bismillah.svg"](https://commons.wikimedia.org/wiki/File:Bismillah.svg) by
   Frater5, CC BY-SA 3.0
-- The tafsirs, the hizbs, the look-alike ayahs, the cities and the rest: [NOTICE](NOTICE) and `assets/licenses/`
+- The adhkar, the poems, the books, the hizbs, the look-alike ayahs, the cities and the rest: [NOTICE](NOTICE) and
+  `assets/licenses/`
 
 ## Licence
 

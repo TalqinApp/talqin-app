@@ -21,8 +21,8 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 ● تتبّع التلاوة كلمة بكلمة
 اضغط على الميكروفون واتلُ: تتقدّم العلامة على الكلمات التي تتلوها، وتُقلب الصفحات وحدها. يعمل على جهازك نفسه في أغلب الأجهزة، دون إنترنت بعد تنزيل نموذجه مرة واحدة.
 
-● ابحث عن آية بتلاوتها
-اتلُ شيئًا من الآية، ويجد تلقين موضعها في المصحف.
+● ابحث عن آية بتلاوتها أو كتابتها
+اتلُ شيئًا من الآية أو اكتبه، ويجد تلقين موضعها في المصحف.
 
 ● استمع إلى القرّاء
 اضغط على أي آية لتسمعها بصوت الشيخ محمود خليل الحصري أو عبد الباسط عبد الصمد أو ياسين الجزائري أو إبراهيم الدوسري، والكلمات تضيء كلمةً كلمة.
@@ -39,8 +39,11 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 ● حساب مجاني
 اقرأ واستمع وتابع تلاوتك وابحث عن آية بلا حساب. وسجّل الدخول، بحساب Google أو ببريدك الإلكتروني وكلمة مرور، لخطط الحفظ والورد والإحصاءات، فتجدها على كل أجهزتك.
 
+● تعلّم وافهم
+التفسير (الميسر والسعدي وابن كثير وغيرها)، وأسباب النزول، ومعاني الكلمات، وكتب في أحكام التجويد، ومتون، وأحاديث، وأذكار الصباح والمساء وغيرها.
+
 ● مصحف ورش
-بخط مجمع الملك فهد لطباعة المصحف الشريف، بالعربية والإنجليزية، في الوضع الفاتح والداكن.
+مصحف الشاذلي، أو خط مجمع الملك فهد لطباعة المصحف الشريف بالضبط المغربي أو المشرقي، بالعربية والإنجليزية، في الوضع الفاتح والداكن.
 
 قريبًا: كشف الأخطاء في التلاوة.
 
@@ -53,8 +56,8 @@ Talqin follows your Quran recitation word by word, in the riwayah of Warsh from 
 ● Follow your recitation word by word
 Press the microphone and recite: the marker moves along the words you recite, and the pages turn by themselves. On most phones it runs on the phone itself, without internet once its model is downloaded.
 
-● Find an ayah by reciting it
-Recite part of an ayah, and Talqin finds where it is in the Mushaf.
+● Find an ayah by reciting or typing it
+Recite or type part of an ayah, and Talqin finds where it is in the Mushaf.
 
 ● Listen to reciters
 Tap any ayah to hear it from Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi or Ibrahim Al-Dossary, its words lit one by one.
@@ -71,8 +74,11 @@ Your streak of days, reciting time, pages and ayahs, how much of the Quran you h
 ● A free account
 Read, listen, follow your recitation and find an ayah without an account. Sign in, with Google or with an email and a password, for memorization plans, the wird and statistics, kept on all your devices.
 
+● Learn and understand
+Tafsir (Al-Muyassar, al-Sa'di, Ibn Kathir and others), reasons of revelation, word meanings, tajweed books, poems, hadiths, and the adhkar of the morning, the evening and more.
+
 ● The Warsh Mushaf
-In the King Fahd Complex's script, in Arabic and English, light and dark.
+The Shathili Mushaf, or the King Fahd Complex's script in the Maghribi or Mashriqi dabt, in Arabic and English, light and dark.
 
 Coming soon: mistake detection.
 

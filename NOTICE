@@ -29,7 +29,12 @@ Not ours, each under its own terms: the texts are in assets/licenses, shown in t
   https://qurancomplex.gov.sa/fonts. The font may be copied and distributed, not changed or sold:
   assets/licenses/kfgqpc_hafs.txt.
 - The Almarai font, the tafsirs, the hizb divisions, the mutashabihat, the cities (GeoNames), the basmala drawing, the
-  sounds, sherpa-onnx and ONNX Runtime.
+  sound, sherpa-onnx, ONNX Runtime and PDFium (the books' pages on Windows and Linux).
+- The learn part: the word meanings and the reasons of revelation (Tafsir Center for Quranic Studies), the Hafs text of
+  the ayahs shown with them (Tanzil), the hadiths (HadeethEnc), the adhkar (copied from the hadith books named with
+  each, through fawazahmed0/hadith-api and HadeethEnc), the poems (Ketab Online) and the books: assets/licenses/learn.txt.
+- The reciters' audio (Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi, Ibrahim Al-Dossary), from midad.com and
+  mp3quran.net, cut into ayahs by Talqin. It is not in this repository: assets/licenses/reciters.txt.
 - The Shathili Mushaf (assets/mushafs/shathili; its other pages are in Talqin's storage): its scans come from
   https://github.com/neon-x-hub/mushaf-shathili, which states no licence. They are not under this repository's licence.
 - The Dar Al-Maarifah Mushaf's files are not here: assets/mushafs/maarifah/README.md.

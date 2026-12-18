@@ -989,13 +989,18 @@ void main() {
       await take('09a3_about_end_$tag');
       // the licenses: the packages, fonts, drawing and runtimes, then one of them
       router.go('/settings/about/licenses');
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500))); // read from the assets
+      for (var i = 0; i < 40 && find.text('Almarai (font)').evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250))); // read from the assets
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       await tester.pump(const Duration(seconds: 1));
       await take('09b_licenses_$tag');
       expect(find.text('Almarai (font)'), findsOneWidget);
-      router.go('/settings/about/licenses/${Uri.encodeComponent('KFGQPC Uthmanic Script Warsh (Mushaf font)')}');
+      const warsh = 'KFGQPC Uthmanic Script Warsh (the Mushaf fonts, Maghribi and Mashriqi)';
+      router.go('/settings/about/licenses/${Uri.encodeComponent(warsh)}');
       await tester.pump(const Duration(seconds: 1));
       await take('09c_license_$tag');
+      expect(find.textContaining('King Fahd Glorious Quran Printing Complex'), findsWidgets);
 
       // signed out: the account step comes back alone (Google's button); then signed in: the profile, the dashboard
       // (sharing on from the start) and the settings, down to privacy
