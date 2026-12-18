@@ -6299,7 +6299,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepListenPart.
   ///
   /// In ar, this message translates to:
-  /// **'استمع إلى الجزء {n}'**
+  /// **'استمع إلى المقطع {n}'**
   String stepListenPart(int n);
 
   /// No description provided for @stepRepeatWhole.
@@ -6311,19 +6311,19 @@ abstract class AppLocalizations {
   /// No description provided for @stepRepeatPart.
   ///
   /// In ar, this message translates to:
-  /// **'ردّد الجزء {n}'**
+  /// **'ردّد المقطع {n}'**
   String stepRepeatPart(int n);
 
   /// No description provided for @stepRepeatParts.
   ///
   /// In ar, this message translates to:
-  /// **'ردّد الأجزاء {a}–{b} معًا'**
+  /// **'ردّد المقاطع {a}–{b} معًا'**
   String stepRepeatParts(int a, int b);
 
   /// No description provided for @stepTestPart.
   ///
   /// In ar, this message translates to:
-  /// **'سمّع الجزء {n} من حفظك'**
+  /// **'سمّع المقطع {n} من حفظك'**
   String stepTestPart(int n);
 
   /// No description provided for @stepTestWhole.
@@ -6383,7 +6383,7 @@ abstract class AppLocalizations {
   /// No description provided for @testHint.
   ///
   /// In ar, this message translates to:
-  /// **'النص مخفي: سمّع الجزء من حفظك، ويظهر ما تقوله. اضغط مطوّلًا على كلمة لتراها.'**
+  /// **'النص مخفي: سمّع المقطع من حفظك، ويظهر ما تقوله. اضغط مطوّلًا على كلمة لتراها.'**
   String get testHint;
 
   /// No description provided for @holdAyahTip.
@@ -6407,13 +6407,13 @@ abstract class AppLocalizations {
   /// No description provided for @wayParts.
   ///
   /// In ar, this message translates to:
-  /// **'أجزاء ثم الكل'**
+  /// **'مقاطع ثم الكل'**
   String get wayParts;
 
   /// No description provided for @wayLinked.
   ///
   /// In ar, this message translates to:
-  /// **'أجزاء مترابطة'**
+  /// **'مقاطع مترابطة'**
   String get wayLinked;
 
   /// No description provided for @wayAyahs.
@@ -6431,13 +6431,13 @@ abstract class AppLocalizations {
   /// No description provided for @wayPartsHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ثلاثة أجزاء: تستمع إلى كل جزء وتردّده، ثم تردّد المقطع كاملًا.'**
+  /// **'ثلاثة مقاطع: تستمع إلى كل مقطع وتردّده، ثم تردّد المقطع كاملًا.'**
   String get wayPartsHelp;
 
   /// No description provided for @wayLinkedHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ثلاثة أجزاء: كل جزء تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد المقطع كاملًا.'**
+  /// **'ثلاثة مقاطع: كل مقطع تستمع إليه وتردّده ثم تربطه بما قبله، ثم تردّد المقطع كاملًا.'**
   String get wayLinkedHelp;
 
   /// No description provided for @wayAyahsHelp.
@@ -6515,7 +6515,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayCutParts.
   ///
   /// In ar, this message translates to:
-  /// **'أجزاء'**
+  /// **'مقاطع'**
   String get wayCutParts;
 
   /// No description provided for @wayCutAyahs.
@@ -6527,13 +6527,13 @@ abstract class AppLocalizations {
   /// No description provided for @wayPartsCount.
   ///
   /// In ar, this message translates to:
-  /// **'عدد الأجزاء'**
+  /// **'عدد المقاطع'**
   String get wayPartsCount;
 
   /// No description provided for @wayAyahsAPart.
   ///
   /// In ar, this message translates to:
-  /// **'آيات في كل جزء'**
+  /// **'آيات في كل مقطع'**
   String get wayAyahsAPart;
 
   /// No description provided for @wayCutHelpWhole.
@@ -6545,13 +6545,13 @@ abstract class AppLocalizations {
   /// No description provided for @wayCutHelpParts.
   ///
   /// In ar, this message translates to:
-  /// **'أجزاء متقاربة الطول تنتهي عند نهايات الآيات، أو عند الوقف داخل الآية الطويلة.'**
+  /// **'مقاطع متقاربة الطول تنتهي عند نهايات الآيات، أو عند الوقف داخل الآية الطويلة.'**
   String get wayCutHelpParts;
 
   /// No description provided for @wayCutHelpAyahs.
   ///
   /// In ar, this message translates to:
-  /// **'كل جزء آية أو بضع آيات، وآخر جزء قصير جدًا يُضمّ إلى ما قبله.'**
+  /// **'كل مقطع آية أو بضع آيات، وآخر مقطع قصير جدًا يُضمّ إلى ما قبله.'**
   String get wayCutHelpAyahs;
 
   /// No description provided for @wayFirst.
@@ -6563,7 +6563,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayEachPart.
   ///
   /// In ar, this message translates to:
-  /// **'لكل جزء'**
+  /// **'لكل مقطع'**
   String get wayEachPart;
 
   /// No description provided for @wayTheLesson.
@@ -6593,7 +6593,7 @@ abstract class AppLocalizations {
   /// No description provided for @wayLink.
   ///
   /// In ar, this message translates to:
-  /// **'اربط كل جزء جديد'**
+  /// **'اربط كل مقطع جديد'**
   String get wayLink;
 
   /// No description provided for @wayLinkNone.
@@ -6671,19 +6671,19 @@ abstract class AppLocalizations {
   /// No description provided for @wayGuide.
   ///
   /// In ar, this message translates to:
-  /// **'قسّم مقطعك كما تحفظ: كاملًا، أو أجزاءً متقاربة الطول، أو آيةً آية. ثم اختر لكل جزء كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل جزء جديد بما قبله ليتماسك حفظك، ثم ردّد المقطع كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة أجزاء. كل جزء تستمع إليه 3 مرات وتردّده 10، وبعد كل جزء جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات المقطع مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.'**
+  /// **'قسّم مقطعك كما تحفظ: كاملًا، أو مقاطعَ متقاربة الطول، أو آيةً آية. ثم اختر لكل مقطع كم مرة تستمع إلى القارئ، وكم مرة تردّده والنص أمامك، وإن شئت تسمّعه من حفظك. واربط كل مقطع جديد بما قبله ليتماسك حفظك، ثم ردّد المقطع كاملًا في الختام.\n\nمثال: صفحة في اليوم في ثلاثة مقاطع. كل مقطع تستمع إليه 3 مرات وتردّده 10، وبعد كل مقطع جديد تردّده مع ما قبله 5 مرات، وفي الختام تردّد الصفحة كلها 10 مرات، ثم تسمّعها من حفظك.\n\nتظهر خطوات المقطع مرقّمة كما ستكون في دروسك، وتُحفظ طريقتك لتستعملها في خططك القادمة.'**
   String get wayGuide;
 
   /// No description provided for @waySumParts.
   ///
   /// In ar, this message translates to:
-  /// **'{n} أجزاء'**
+  /// **'{n} مقاطع'**
   String waySumParts(int n);
 
   /// No description provided for @waySumAyahs.
   ///
   /// In ar, this message translates to:
-  /// **'{n} آيات لكل جزء'**
+  /// **'{n} آيات لكل مقطع'**
   String waySumAyahs(int n);
 
   /// No description provided for @waySumAyah.
@@ -6731,7 +6731,7 @@ abstract class AppLocalizations {
   /// No description provided for @howWay.
   ///
   /// In ar, this message translates to:
-  /// **'المقطع كله دفعة واحدة، أو مقسّمًا أجزاءً تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».'**
+  /// **'المقطع كله دفعة واحدة، أو مقسّمًا مقاطعَ تحفظ كلًّا منها ثم تربطها: اختر طريقة جاهزة أو اصنع طريقتك في «طريقة الحفظ».'**
   String get howWay;
 
   /// No description provided for @wayRestore.

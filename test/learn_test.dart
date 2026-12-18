@@ -297,6 +297,19 @@ void main() {
     expect(find.textContaining('(1) '), findsWidgets);
     expect(find.text(t.learnLess), findsWidgets);
     await take(tester, 'asbab_open');
+    // closed again by its button; a tap anywhere on the card (here its line under the ayahs) opens it too
+    await tester.ensureVisible(find.text(t.learnLess).first);
+    await settle(tester, 3);
+    await tester.tap(find.text(t.learnLess).first);
+    await settle(tester, 3);
+    expect(find.text(t.learnLess), findsNothing);
+    final card = find.ancestor(of: find.text(t.learnMore).first, matching: find.byType(SoftCard)).first;
+    final line = find.descendant(of: card, matching: find.byType(Divider)).first;
+    await tester.ensureVisible(line);
+    await settle(tester, 3);
+    await tester.tap(line);
+    await settle(tester, 3);
+    expect(find.text(t.learnLess), findsOneWidget);
     await end(tester);
   }, skip: data == null);
 

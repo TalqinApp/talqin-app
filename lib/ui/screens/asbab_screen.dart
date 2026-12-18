@@ -126,21 +126,21 @@ class _EntryState extends State<_Entry> with AutomaticKeepAliveClientMixin {
         ));
       }
     }
+    void toggle() {
+      setState(() => _open = !_open);
+      updateKeepAlive();
+    }
+
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
+      onTap: _open ? null : toggle, // closed: a tap anywhere reads on (open, only its button closes it: text is selected)
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         AyahsHead(index: widget.index, words: words, surah: false),
         QuranWords(index: widget.index, words: _open ? words : words.take(most).toList()),
         if (!_open && words.length > most) Text('…', style: TextStyle(color: c.faint)),
         Divider(color: c.line, thickness: 1, height: 17),
         ...stories,
-        MoreButton(
-          open: _open,
-          onTap: () {
-            setState(() => _open = !_open);
-            updateKeepAlive();
-          },
-        ),
+        MoreButton(open: _open, onTap: toggle),
       ]),
     );
   }
