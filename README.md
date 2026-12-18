@@ -195,7 +195,8 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
   with other characters, and the model, the trackers and the word timings are all built on 2.1
 - The Quran's font (`assets/fonts/uthmanic_warsh.ttf`): the Complex's Warsh font, changed by Duhaim al-Buraidi to the
   Mashriqi (Eastern) dabt, the eastern way of writing the dots and vowels (written in the font itself, 2023). Only 13 of
-  its 559 characters are drawn differently from the Complex's version 2.1; the letters' widths are the same:
+  its 559 characters are drawn differently from the Complex's version 2.1; the letters' widths are the same (this
+  comparison and the picture were made by an AI, Claude, comparing the two font files; not checked by a person):
 
   | | The Complex's font (Maghribi) | In the app (Mashriqi) |
   |---|---|---|
