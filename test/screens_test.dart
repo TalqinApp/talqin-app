@@ -377,7 +377,9 @@ void main() {
       throw StateError('word $w is not on the screen');
     }
 
-    for (final (lang, theme) in [('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark)]) {
+    // TALQIN_SHOTS_EN_DARK=1: English dark too (the website's pictures)
+    for (final (lang, theme) in [('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark),
+      if (Platform.environment['TALQIN_SHOTS_EN_DARK'] != null) ('en', ThemeMode.dark)]) {
       s.settings.locale = Locale(lang);
       s.settings.themeMode = theme;
       final tag = '${lang}_${theme.name}';

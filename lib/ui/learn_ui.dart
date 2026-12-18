@@ -318,7 +318,7 @@ class VerseLines extends StatelessWidget {
   }
 }
 
-/// A published book, read inside the app; where it cannot be (a browser), its own page is opened.
+/// A published book, read inside the app; where it cannot be (a build without Talqin's files), its own page is opened.
 class BookCard extends StatelessWidget {
   final Book book;
   const BookCard(this.book, {super.key});

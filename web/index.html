@@ -57,6 +57,17 @@
       setTimeout(function () { l.remove(); }, 400);
     });
   </script>
+  <script>
+    // PDF.js (web/pdfjs: Mozilla's, 4.6.82, Apache-2.0) draws the books' pages, loaded the first time a book opens
+    // (platform/book_file_web.dart); pdfx reads pdfjsLib and pdfRenderOptions.
+    window.pdfRenderOptions = { cMapUrl: 'pdfjs/cmaps/', cMapPacked: true };
+    window.talqinPdfjs = function () {
+      return window.talqinPdfjsLoading || (window.talqinPdfjsLoading = import('./pdfjs/pdf.min.mjs').then(function (lib) {
+        lib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.mjs';
+        window.pdfjsLib = lib;
+      }, function (e) { window.talqinPdfjsLoading = null; throw e; }));
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -2,8 +2,8 @@
 // Arabic book's, zoomed with two fingers. It opens where it was left. Full screen (a button, or a phone turned on its
 // side: the page then as wide as the screen, scrolled down), a tap shows the bars again; a button turns a phone's screen.
 import 'dart:async';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
 
@@ -30,7 +30,7 @@ class BookScreen extends StatefulWidget {
 }
 
 class _BookScreenState extends State<BookScreen> {
-  File? _file;
+  String? _file; // where the book is (data/books.dart's kept)
   bool _looked = false, _failed = false;
   double? _done; // of the download, while it goes
 
@@ -108,8 +108,10 @@ class _BookScreenState extends State<BookScreen> {
                         icon: const Icon(Icons.download_rounded),
                         label: Text(t.bookDownload(_book.megabytes)),
                       ),
-                      const SizedBox(height: 10),
-                      Text(t.bookOnce, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.faint, height: 1.6)),
+                      if (!kIsWeb) ...[ // a browser keeps it for the visit only
+                        const SizedBox(height: 10),
+                        Text(t.bookOnce, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.faint, height: 1.6)),
+                      ],
                     ],
                   ]),
                 ),
@@ -122,7 +124,7 @@ class _BookScreenState extends State<BookScreen> {
 /// The book's pages.
 class BookPages extends StatefulWidget {
   final Book book;
-  final File file;
+  final String file; // where the book is (data/books.dart's kept)
   const BookPages(this.book, this.file, {super.key});
 
   @override
@@ -131,7 +133,7 @@ class BookPages extends StatefulWidget {
 
 class _BookPagesState extends State<BookPages> {
   late int _page = context.talqin.settings.bookPage(widget.book.id) ?? widget.book.firstPage;
-  late final _pages = PdfController(document: openBook(widget.file.path), initialPage: _page);
+  late final _pages = PdfController(document: openBook(widget.file), initialPage: _page);
   int? _all;
   final _held = <int, (PhotoViewController, PhotoViewScaleStateController)>{}; // each page's place and zoom
   bool _full = false; // the page alone

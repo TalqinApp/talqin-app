@@ -29,6 +29,7 @@ void addAppLicenses() => LicenseRegistry.addLicense(() async* {
         (['sherpa-onnx (WebAssembly)'], 'sherpa_onnx'),
         (['ONNX Runtime'], 'onnxruntime'),
         (['PDFium (the books\' pages on computers)'], 'pdfium'),
+        (['PDF.js (the books\' pages in a browser)'], 'pdfjs'),
       ]) {
         yield LicenseEntryWithLineBreaks(names, await rootBundle.loadString('assets/licenses/$file.txt'));
       }

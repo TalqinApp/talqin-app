@@ -223,7 +223,8 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
   in Warsh): from [midad.com](https://midad.com) and [mp3quran.net](https://mp3quran.net), cut into ayahs by Talqin. It
   is not in this repository, and belongs to its reciters and publishers
 - The model on the device: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime. The books' pages on
-  Windows and Linux: [PDFium](https://pdfium.googlesource.com/pdfium/)
+  Windows and Linux: [PDFium](https://pdfium.googlesource.com/pdfium/), and in a browser
+  [PDF.js](https://github.com/mozilla/pdf.js)
 - The tafsirs, the word meanings and the reasons of revelation: [Tafsir Center for Quranic Studies](https://tafsir.net),
   CC BY 4.0. The hadiths: [HadeethEnc](https://hadeethenc.com). The Hafs text with the word meanings:
   [Tanzil](https://tanzil.net), CC BY 3.0
