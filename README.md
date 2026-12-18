@@ -190,7 +190,12 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 
 ## Credits
 
-- The Quran's text and font: [King Fahd Glorious Quran Printing Complex](https://qurancomplex.gov.sa)
+- The Quran's text: the Warsh text of the [King Fahd Glorious Quran Printing Complex](https://qurancomplex.gov.sa/fonts),
+  version 2.1, unchanged (in talqin-api, `data/warsh/warsh-quran.json`). Keep to 2.1: version 3.0 writes some letters
+  with other characters, and the model, the trackers and the word timings are all built on 2.1
+- The Quran's font (`assets/fonts/uthmanic_warsh.ttf`): the Complex's Warsh font (version 2.00), changed by Duhaim
+  al-Buraidi to the Mashriqi (Eastern) dabt, the eastern way of writing the vowel and reading marks; this is written
+  in the font itself
 - The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)
 - The model on the device: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime
 - The basmala of the loading screen: ["Bismillah.svg"](https://commons.wikimedia.org/wiki/File:Bismillah.svg) by

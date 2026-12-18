@@ -18,9 +18,11 @@ Arabic, and to carry no advertisements. The model itself is not in this reposito
 
 Not ours, each under its own terms: the texts are in assets/licenses, shown in the app's licences page
 
-- The Uthmanic Warsh font (assets/fonts/uthmanic_warsh.ttf) and the Warsh text of the Quran: King Fahd Glorious Quran
-  Printing Complex. The font may be copied and distributed, not changed or sold; the text of the Quran is not to be
-  changed.
+- The Warsh text of the Quran: King Fahd Glorious Quran Printing Complex, https://qurancomplex.gov.sa/fonts, version
+  2.1. The text of the Quran is not to be changed.
+- The Uthmanic Warsh font (assets/fonts/uthmanic_warsh.ttf): King Fahd Glorious Quran Printing Complex's font, version
+  2.00, changed to the Mashriqi (Eastern) dabt by Duhaim al-Buraidi, as the font itself says. The Complex's licence:
+  assets/licenses/kfgqpc_warsh.txt.
 - The Almarai font, the tafsirs, the hizb divisions, the mutashabihat, the cities (GeoNames), the basmala drawing, the
   sounds, sherpa-onnx and ONNX Runtime.
 - The Shathili Mushaf (assets/mushafs/shathili; its other pages are in Talqin's storage): its scans come from
