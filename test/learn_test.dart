@@ -271,7 +271,7 @@ void main() {
   testWidgets('the tafsir: a surah, then the one after it', (tester) async {
     await start(tester);
     await go(tester, '/tafsir');
-    expect(find.text('التفسير الميسر'), findsOneWidget);
+    expect(find.text(env['TALQIN_LANG'] == 'en' ? 'Al-Muyassar' : 'التفسير الميسر'), findsOneWidget);
     await take(tester, 'tafsir');
     await tester.scrollUntilVisible(find.byType(NextButton), 400,
         scrollable: find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
