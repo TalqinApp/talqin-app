@@ -115,7 +115,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeFindHelp =>
-      'اتلُ بضع كلمات من أي آية، ويمكنك الضغط عليها للانتقال إليها.';
+      'اتلُ بضع كلمات من أي آية أو اكتبها، ثم اضغط على موضعها للانتقال إليه.';
 
   @override
   String get disclaimer =>
@@ -385,7 +385,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resume => 'متابعة';
 
   @override
-  String get findPrompt => 'اضغط على الميكروفون واتلُ بضع كلمات.';
+  String get findPrompt =>
+      'اضغط على الميكروفون واتلُ بضع كلمات، أو اكتبها في الأعلى.';
 
   @override
   String get findSearching => 'يبحث عن الآية…';
@@ -413,6 +414,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get findUnsure => 'ليس هذا ما قرأت؟ أعد المحاولة بكلمات أكثر.';
+
+  @override
+  String get findTypeHint => 'أو اكتب كلمات من الآية';
+
+  @override
+  String get findTypedNone =>
+      'لا آية بهذه الكلمات. تحقّق مما كتبت، أو اكتب كلمات أخرى منها.';
 
   @override
   String get errorConnect =>

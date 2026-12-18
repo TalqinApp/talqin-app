@@ -305,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFindHelp.
   ///
   /// In ar, this message translates to:
-  /// **'اتلُ بضع كلمات من أي آية، ويمكنك الضغط عليها للانتقال إليها.'**
+  /// **'اتلُ بضع كلمات من أي آية أو اكتبها، ثم اضغط على موضعها للانتقال إليه.'**
   String get modeFindHelp;
 
   /// No description provided for @disclaimer.
@@ -755,7 +755,7 @@ abstract class AppLocalizations {
   /// No description provided for @findPrompt.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على الميكروفون واتلُ بضع كلمات.'**
+  /// **'اضغط على الميكروفون واتلُ بضع كلمات، أو اكتبها في الأعلى.'**
   String get findPrompt;
 
   /// No description provided for @findSearching.
@@ -787,6 +787,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ليس هذا ما قرأت؟ أعد المحاولة بكلمات أكثر.'**
   String get findUnsure;
+
+  /// No description provided for @findTypeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اكتب كلمات من الآية'**
+  String get findTypeHint;
+
+  /// No description provided for @findTypedNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا آية بهذه الكلمات. تحقّق مما كتبت، أو اكتب كلمات أخرى منها.'**
+  String get findTypedNone;
 
   /// No description provided for @errorConnect.
   ///

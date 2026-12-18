@@ -1,6 +1,7 @@
 // Find an ayah by reciting it: the likely places come up as you recite, and the microphone stops by itself at a pause
 // (a word or two may be all the reader is looking for). Every place written with the words heard is shown, in the
 // Quran's order, and the reader opens the one they want. It listens only once the microphone is pressed.
+// Or by typing its words (TypedSearch): spelled as people type, slips allowed; the places come up as they type.
 import 'dart:async';
 import 'dart:math';
 
@@ -9,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 import '../../app.dart' show quranAddress;
+import '../../data/typed_search.dart';
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/recitation.dart';
@@ -48,6 +50,9 @@ class _FindScreenState extends State<FindScreen> {
   (List<(int, int)>, bool)? _kept;
   bool _spoke = false; // the reader spoke since the places were kept
   bool _cleared = false; // what the last recitation left (on another page) is gone: nothing of it is shown here
+  final _typing = TextEditingController();
+  Timer? _typed; // a letter typed: the search runs once the reader stops a moment
+  List<TypedPlace>? _found; // the places of what is typed (null: nothing typed to look for)
 
   @override
   void initState() {
@@ -61,8 +66,12 @@ class _FindScreenState extends State<FindScreen> {
     });
   }
 
-  /// A new search: nothing heard, nothing kept.
+  /// A new search: nothing heard, nothing kept, nothing typed.
   void _start() {
+    _typed?.cancel();
+    _typing.clear();
+    _found = null;
+    FocusManager.instance.primaryFocus?.unfocus();
     _pieces = _said = 0;
     _cands = const [];
     _kept = null;
@@ -70,8 +79,25 @@ class _FindScreenState extends State<FindScreen> {
     r.start(null, Mode.find);
   }
 
+  /// The reader types: the microphone stops, and the places of what they typed come up as they go.
+  void _type(String text) {
+    if (r.status == Status.mic) r.stop();
+    _typed?.cancel();
+    if (typedLetters(text).length < typedLeast) {
+      setState(() => _found = null);
+      return;
+    }
+    _typed = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      final index = context.talqin.mushafs.reading ?? context.talqin.library.index!;
+      setState(() => _found = TypedSearch.of(index.q).find(_typing.text));
+    });
+  }
+
   @override
   void dispose() {
+    _typed?.cancel();
+    _typing.dispose();
     _pause?.cancel();
     r.removeListener(_onChange);
     super.dispose();
@@ -189,10 +215,18 @@ class _FindScreenState extends State<FindScreen> {
       Status.finishing => MicState.finishing,
     };
     final e = r.error;
-    // after a pause, the places kept then (until the reader speaks again); while they speak, as heard so far
-    final (places, unsure) = !_cleared ? (const <(int, int)>[], false) : _kept != null && !_spoke ? _kept! : _places();
+    final found = _found;
+    // what is typed; else after a pause, the places kept then (until the reader speaks again); while they speak, as
+    // heard so far
+    final (places, unsure) = found != null
+        ? ([for (final p in found) (p.w0, p.w1)], false)
+        : !_cleared
+            ? (const <(int, int)>[], false)
+            : _kept != null && !_spoke
+                ? _kept!
+                : _places();
     // stopped with nothing clear: the reader is told so
-    final none = _cleared && r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
+    final none = found == null && _cleared && r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && r.busy) r.stop();
@@ -202,7 +236,30 @@ class _FindScreenState extends State<FindScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(title: Text(t.modeFindTitle), actions: const [HomeButton()]),
           body: Column(children: [
-            if (e != null)
+            // or typed
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: TextField(
+                controller: _typing,
+                onChanged: _type,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: t.findTypeHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _typing.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _typing.clear();
+                            _type('');
+                          },
+                        ),
+                ),
+              ),
+            ),
+            if (e != null && found == null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(
@@ -212,12 +269,17 @@ class _FindScreenState extends State<FindScreen> {
                   child: Text(errorText(context, e, Mode.find)),
                 ),
               ),
+            if (found != null && found.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Note(kind: NoteKind.info, icon: Icons.search_off_rounded, child: Text(t.findTypedNone)),
+              ),
             if (none)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(kind: NoteKind.info, icon: Icons.search_off_rounded, child: Text(t.findNone)),
               ),
-            if (unsure && r.status == Status.idle)
+            if (unsure && r.status == Status.idle && found == null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(kind: NoteKind.warn, icon: Icons.hearing_rounded, child: Text(t.findUnsure)),
@@ -226,14 +288,15 @@ class _FindScreenState extends State<FindScreen> {
               child: places.isEmpty
                   ? _Prompt(
                       key: ValueKey(listening),
-                      listening: listening,
+                      listening: listening && found == null,
                       heard: r.said.isNotEmpty || r.candidates.isNotEmpty || r.pieces.isNotEmpty)
                   // the places found: an arrow while more are below
                   : MoreBelow(
-                      key: const ValueKey('places'),
+                      key: ValueKey(found == null ? 'places' : 'typed'),
                       end: 16,
                       builder: (scroll) => ListView.builder(
                         controller: scroll,
+                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                         itemCount: places.length + 1,
                         itemBuilder: (context, i) => i == 0

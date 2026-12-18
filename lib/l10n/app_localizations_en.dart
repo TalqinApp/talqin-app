@@ -116,7 +116,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeFindHelp =>
-      'Recite a few words from any ayah, then tap it to jump to it.';
+      'Recite or type a few words from any ayah, then tap its place to jump to it.';
 
   @override
   String get disclaimer =>
@@ -385,7 +385,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findPrompt =>
-      'Tap the microphone, then recite an ayah or a few words.';
+      'Tap the microphone, then recite an ayah or a few words, or type them above.';
 
   @override
   String get findSearching => 'Looking for the ayah…';
@@ -411,6 +411,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get findUnsure =>
       'If this is not what you recited, tap the microphone and recite again with more words.';
+
+  @override
+  String get findTypeHint => 'Or type words from the ayah';
+
+  @override
+  String get findTypedNone =>
+      'No ayah has these words. Check what you typed, or type other words from it.';
 
   @override
   String get errorConnect =>

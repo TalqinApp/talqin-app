@@ -926,6 +926,18 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('07c_find_unsure_$tag');
       expect(find.byIcon(Icons.hearing_rounded), findsOneWidget);
+      // typed as people type (the usual spelling, a slip): its places, in place of what was heard
+      await tester.enterText(find.byType(TextField), 'اللة لا الاه الا هو الحى القيوم');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(SoftCard), findsNWidgets(2)); // 2:255 and 3:2 (Warsh: 2:253, 3:1)
+      await take('07e_find_typed_$tag');
+      await tester.enterText(find.byType(TextField), 'قثصضشسيبلتنمكطظ');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(tOf(lang).findTypedNone), findsOneWidget);
+      await take('07f_find_typed_none_$tag');
+      await tester.tap(find.byTooltip(lang == 'ar' ? 'محو النص' : 'Clear text'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byIcon(Icons.hearing_rounded), findsOneWidget); // what was heard, back
       if (tag == 'ar_light') {
         // an ayah found, opened: its ayah boxed (no word lit), and on the screen
         await tester.tap(find.byType(SoftCard).first);
