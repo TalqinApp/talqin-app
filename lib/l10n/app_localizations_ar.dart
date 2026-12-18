@@ -628,16 +628,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInUnavailable => 'تسجيل الدخول غير متاح في هذه النسخة.';
 
   @override
-  String get webAndroidTitle => 'تلقين على Google Play';
-
-  @override
-  String get webAndroidBody =>
-      'على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على جهازك نفسه، وبأداء أفضل.';
-
-  @override
-  String get webAndroidButton => 'حمّل التطبيق من Google Play';
-
-  @override
   String get fullScreen => 'ملء الشاشة';
 
   @override

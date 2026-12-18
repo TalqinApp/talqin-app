@@ -627,16 +627,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Signing in is not available in this version yet.';
 
   @override
-  String get webAndroidTitle => 'Talqin is on Google Play';
-
-  @override
-  String get webAndroidBody =>
-      'On an Android phone, get the Talqin app from Google Play: it follows your recitation right on your device, and runs better.';
-
-  @override
-  String get webAndroidButton => 'Get the app on Google Play';
-
-  @override
   String get fullScreen => 'Full screen';
 
   @override

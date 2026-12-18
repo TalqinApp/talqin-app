@@ -14,6 +14,7 @@
 
 <p align="center">
   <a href="https://talqin.app">Website</a> ·
+  <a href="https://web.talqin.app">Open it in your browser</a> ·
   <a href="https://github.com/TalqinApp/talqin-app/releases/latest">Download</a> ·
   <a href="https://github.com/TalqinApp/talqin-api">API and engine</a> ·
   <a href="https://huggingface.co/TalqinApp">Models and data (Hugging Face)</a>
@@ -34,8 +35,8 @@ Flutter.
 | Android 7 or newer | ✅ | [`.apk`](https://github.com/TalqinApp/talqin-app/releases/latest) |
 | Windows 10 and 11 | ✅ | [installer](https://github.com/TalqinApp/talqin-app/releases/latest) |
 | Linux (Debian, Ubuntu, Fedora, openSUSE, Arch and others) | ✅ | [`.deb`, `.rpm`, `.pkg.tar.zst`, `.tar.gz`](https://github.com/TalqinApp/talqin-app/releases/latest) |
-| Web browser | 🔜 | The code is here; the page is not open yet |
-| iPhone and iPad | 🛠️ | It can be built from this code. We do not publish it: Apple's developer account is paid, every year |
+| Web browser, on a computer or a phone | ✅ | [web.talqin.app](https://web.talqin.app): nothing to install |
+| iPhone and iPad | ✅ / 🛠️ | [web.talqin.app](https://web.talqin.app) in Safari. The app itself can be built from this code; we do not publish it: Apple's developer account is paid, every year |
 
 The first time, the app downloads its listening model (26 MB). How to install each file is in the
 [release notes](https://github.com/TalqinApp/talqin-app/releases/latest).
@@ -166,9 +167,13 @@ The same as on Windows, without reminders. More in [docs/release.md](docs/releas
 
 ## The browser version
 
+The same app at [web.talqin.app](https://web.talqin.app), on computers and phones. The model runs in the browser
+(sherpa-onnx in WebAssembly, `web/ear/`) with the TypeScript tracker, so following and finding an ayah stay on the
+reader's device there too; the books' pages are drawn by PDF.js (`web/pdfjs/`).
+
 ```bash
 bash tool/build_web_ear.sh     # only after a change in web_ear/ or in talqin-api's packages/tracker
-bash tool/build_web.sh         # build/web
+bash tool/build_web.sh         # build/web: plain files, for any web host
 ```
 
 ## Tests

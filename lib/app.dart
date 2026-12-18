@@ -2,7 +2,7 @@
 // light and dark looks, and the basmala loader over everything until the Mushaf text is ready.
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -16,7 +16,6 @@ import 'services.dart';
 import 'ui/update_sheet.dart';
 import 'ui/desk_keys.dart';
 import 'ui/frame.dart';
-import 'ui/get_the_app.dart';
 import 'ui/rotation.dart' show AppTurned, turnedInBrowser;
 import 'ui/screens/about_screen.dart';
 import 'ui/screens/reciter_download_screen.dart';
@@ -385,8 +384,6 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
           routerConfig: router,
           scrollBehavior: const _DragAll(),
           builder: (context, child) {
-            // a browser on an Android phone: the app on Google Play instead (the web app is for computers)
-            if (kIsWeb && defaultTargetPlatform == TargetPlatform.android) return const GetTheApp();
             // an iPhone's browser, its button pressed: the app turned sideways by itself (rotation.dart)
             return ValueListenableBuilder<bool>(
               valueListenable: turnedInBrowser,

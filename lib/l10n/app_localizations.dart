@@ -1178,24 +1178,6 @@ abstract class AppLocalizations {
   /// **'تسجيل الدخول غير متاح في هذه النسخة.'**
   String get signInUnavailable;
 
-  /// No description provided for @webAndroidTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلقين على Google Play'**
-  String get webAndroidTitle;
-
-  /// No description provided for @webAndroidBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'على هاتف أندرويد، حمّل تطبيق تلقين من Google Play: يتابع تلاوتك على جهازك نفسه، وبأداء أفضل.'**
-  String get webAndroidBody;
-
-  /// No description provided for @webAndroidButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'حمّل التطبيق من Google Play'**
-  String get webAndroidButton;
-
   /// No description provided for @fullScreen.
   ///
   /// In ar, this message translates to:
