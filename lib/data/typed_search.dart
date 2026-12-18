@@ -85,26 +85,40 @@ class TypedSearch {
     final k = typedSlips(m);
     // first the places of its first letters (all of them when few), then each measured with all of them
     final m1 = min(m, _bits), k1 = typedSlips(m1);
-    final found = <(int, int, int)>[]; // (wrong, first letter, last letter)
-    final seen = <int>{};
-    for (final end in _ends(q.sublist(0, m1), k1)) {
-      final lo = max(0, end - m1 - k1 + 1), hi = min(_text.length, end + (m - m1) + k + 1);
-      final (d, s, e) = _align(q, lo, hi);
-      if (d <= k && seen.add(e)) found.add((d, s, e));
-    }
-    if (found.isEmpty) return const [];
-    final best = found.map((f) => f.$1).reduce(min);
-    final out = <(int, int, TypedPlace)>[]; // (wrong, cut words, place)
-    final taken = <int>{};
-    for (final (d, s, e) in found) {
-      if (d > best + (m >= 6 ? 1 : 0)) continue;
+    // each place as one number, to sort by: (wrong, cut words, first word, last word); multiplied, not shifted, so it
+    // stays exact where integers are 53 bits (the web). A short word has thousands of places: numbers sort fast.
+    const word = 1 << 17; // more than the words of the Quran
+    int key(int d, int s, int e) {
       final w0 = _word[s], w1 = _word[e];
-      if (!taken.add(w0 * 100000 + w1)) continue; // the same words, found twice
       final cut = (_first[w0] == s ? 0 : 1) + (_last[w1] == e ? 0 : 1);
-      out.add((d, cut, (w0: w0, w1: w1, wrong: d)));
+      return ((d * 4 + cut) * word + w0) * word + w1;
     }
-    out.sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 != b.$2 ? a.$2 - b.$2 : a.$3.w0 - b.$3.w0);
-    return [for (final o in out.take(most)) o.$3];
+
+    final keys = <int>[];
+    final seen = <int>{};
+    final work = _Work(m);
+    for (final end in _ends(q.sublist(0, m1), k1)) {
+      if (k1 == 0 && m == m1) { // exact: it starts m letters back (most short words: thousands of places, no measuring)
+        keys.add(key(0, end - m + 1, end));
+        continue;
+      }
+      final lo = max(0, end - m1 - k1 + 1), hi = min(_text.length, end + (m - m1) + k + 1);
+      final (d, s, e) = _align(q, lo, hi, work);
+      if (d <= k && seen.add(e)) keys.add(key(d, s, e));
+    }
+    if (keys.isEmpty) return const [];
+    keys.sort();
+    final best = keys.first ~/ (4 * word * word);
+    final out = <TypedPlace>[];
+    final taken = <int>{};
+    for (final x in keys) {
+      final d = x ~/ (4 * word * word);
+      if (d > best + (m >= 6 ? 1 : 0) || out.length >= most) break;
+      final words = x % (word * word); // w0 * word + w1
+      if (!taken.add(words)) continue; // the same words, found twice
+      out.add((w0: words ~/ word, w1: words % word, wrong: d));
+    }
+    return out;
   }
 
   /// The last letters of the places [q] (at most 30 letters) fits with at most [k] different: the best of each run of
@@ -155,10 +169,9 @@ class TypedSearch {
 
   /// The best fit of all of [q] in the text's letters [lo, hi): (letters different, first letter, last letter). Of
   /// fits as good, the one that ends first, and of those the shortest.
-  (int, int, int) _align(List<int> q, int lo, int hi) {
+  (int, int, int) _align(List<int> q, int lo, int hi, _Work work) {
     final m = q.length, n = hi - lo;
-    var prev = Int32List(m + 1), cur = Int32List(m + 1);
-    var pStart = Int32List(m + 1), cStart = Int32List(m + 1);
+    var prev = work.a, cur = work.b, pStart = work.c, cStart = work.d;
     for (var i = 0; i <= m; i++) {
       prev[i] = i;
       pStart[i] = lo;
@@ -194,4 +207,14 @@ class TypedSearch {
     }
     return (best, min(bs, be), be);
   }
+}
+
+/// [TypedSearch._align]'s rows, made once for a search.
+class _Work {
+  final Int32List a, b, c, d;
+  _Work(int m)
+      : a = Int32List(m + 1),
+        b = Int32List(m + 1),
+        c = Int32List(m + 1),
+        d = Int32List(m + 1);
 }
