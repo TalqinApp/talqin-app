@@ -777,8 +777,9 @@ const challengeBadges = ['first', 'allGames', 'right100', 'similar25', 'hardPage
 /// ...and those no longer given (a daily challenge and its streak): shown to whoever earned them.
 const retiredChallengeBadges = ['daily7', 'daily30'];
 
-/// The challenges' record for the signed-in reader: their range, each game's record, the weak spots, badges and some
-/// totals. Kept with the account (shared prefs) and copied with it (sync.dart).
+/// The challenges' record for the reader: their range, each game's record, the weak spots, badges and some totals. Kept
+/// on the device for the account (shared prefs) and copied with it (sync.dart); a guest's joined to the account's when
+/// they sign in.
 class Challenges extends ChangeNotifier {
   final Settings settings;
   final Account account;
@@ -802,6 +803,9 @@ class Challenges extends ChangeNotifier {
     _follow();
   }
 
+  /// Whose record it is when not signed in.
+  static const guest = 'guest';
+
   bool get on => _uid != null;
   MemoRange get range => MemoRange(_range);
   GameRecord record(Game g) => _records[g] ?? const GameRecord(0, 0, 0, 0);
@@ -818,21 +822,34 @@ class Challenges extends ChangeNotifier {
   }
 
   void _follow() {
-    final uid = account.uid;
+    final uid = account.uid ?? guest;
     if (uid == _uid) return;
     _uid = uid;
     _reset();
-    if (uid != null) {
-      final saved = settings.challengesOf(uid);
-      if (saved != null) {
-        try {
-          _take(jsonDecode(saved) as Map<String, dynamic>);
-        } on Object catch (e) {
-          debugPrint('challenges: not read ($e)');
-        }
-      }
+    final saved = _read(uid);
+    if (saved != null) _take(saved);
+    final theirs = uid == guest ? null : _read(guest);
+    if (theirs != null) {
+      // signed in: what was played as a guest joins the account's (the totals added), and the guest's goes
+      final mine = toDoc(), merged = mergeChallengeDocs(mine, theirs);
+      final a = mine['totals'] as Map, b = theirs['totals'] as Map? ?? const {};
+      merged['totals'] = {for (final k in a.keys) k: (a[k] as int) + (b[k] as int? ?? 0)};
+      _take(merged);
+      settings.setChallengesOf(uid, jsonEncode(toDoc()));
+      settings.setChallengesOf(guest, null);
     }
     notifyListeners();
+  }
+
+  Map<String, dynamic>? _read(String uid) {
+    final saved = settings.challengesOf(uid);
+    if (saved == null) return null;
+    try {
+      return jsonDecode(saved) as Map<String, dynamic>;
+    } on Object catch (e) {
+      debugPrint('challenges: not read ($e)');
+      return null;
+    }
   }
 
   void _reset() {

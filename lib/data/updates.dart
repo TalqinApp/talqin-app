@@ -2,17 +2,22 @@
 // "appupdates": the newest release marked active): told each time the app is opened to readers of an older
 // version, with its message, what it brings, and a button to the store or, on a computer, to the download
 // (update_sheet.dart); they may put it off. Each system has its own newest release. Not in
-// the browser: the web app is always the newest one.
+// the browser: the web app is always the newest one. The dashboard away (Talqin's servers stopped): the newest release
+// on GitHub, with no message.
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../platform/desk.dart';
+import '../ui/links.dart' show playBuild, storePage;
 import 'settings.dart' show appVersion;
 
 const updatesUrl =
     String.fromEnvironment('TALQIN_UPDATES', defaultValue: 'https://backend.talqin.app/api/app/latest/');
+
+/// The newest release on GitHub (its version in its tag: v1.5.6).
+const releasesUrl = 'https://api.github.com/repos/TalqinApp/talqin-app/releases/latest';
 
 class Release {
   final String version;
@@ -46,14 +51,21 @@ bool isNewer(String a, String b) {
 }
 
 /// The release to tell of: newer than this app ([current]), with an address for this [platform] (android, ios, windows, linux);
-/// null when there is none, in the browser, or when the server cannot be reached (next time the app opens).
+/// null when there is none, in the browser, or when neither the dashboard nor GitHub can be reached (next time the app
+/// opens).
 Future<Release?> findUpdate({http.Client? client, String current = appVersion, String? platform}) async {
   platform ??= kIsWeb ? null : (onDesk ? deskName : defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
   if (platform == null) return null;
   final c = client ?? http.Client();
   try {
-    final res = await c.get(Uri.parse('$updatesUrl?platform=$platform')).timeout(const Duration(seconds: 8));
-    if (res.statusCode != 200) return null;
+    final http.Response res;
+    try {
+      res = await c.get(Uri.parse('$updatesUrl?platform=$platform')).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) throw http.ClientException('${res.statusCode}');
+    } on Object catch (e) {
+      debugPrint('updates: the dashboard is away ($e), GitHub instead');
+      return await _fromGitHub(c, current, platform);
+    }
     final j = jsonDecode(utf8.decode(res.bodyBytes));
     if (j is! Map || j['version'] is! String) return null;
     final version = j['version'] as String;
@@ -72,4 +84,18 @@ Future<Release?> findUpdate({http.Client? client, String current = appVersion, S
   } finally {
     if (client == null) c.close();
   }
+}
+
+/// The newest release on GitHub, newer than [current]: its page (on Android, the Google Play build's store page); none
+/// for iOS (no App Store page known).
+Future<Release?> _fromGitHub(http.Client c, String current, String platform) async {
+  if (platform == 'ios') return null;
+  final res = await c
+      .get(Uri.parse(releasesUrl), headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 8));
+  if (res.statusCode != 200) return null;
+  final j = jsonDecode(utf8.decode(res.bodyBytes));
+  if (j is! Map || j['tag_name'] is! String || j['html_url'] is! String) return null;
+  final version = (j['tag_name'] as String).replaceFirst(RegExp('^v'), ''), page = j['html_url'] as String;
+  if (!isNewer(version, current) || !page.startsWith('https://github.com/')) return null;
+  return Release(version, const {}, const {}, platform == 'android' && playBuild ? storePage : page);
 }

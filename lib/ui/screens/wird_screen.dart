@@ -19,7 +19,6 @@ import '../widgets/stats_charts.dart';
 import '../../data/salah.dart' show SalahRemind;
 import '../salah_remind.dart';
 import '../widgets/alert.dart';
-import 'stats_screen.dart' show SignInFirst;
 
 /// A time of day (minutes since midnight) as the phone shows it, in Latin digits as the rest of the app: 8:00 PM.
 String timeText(BuildContext context, int minute) {
@@ -77,9 +76,6 @@ class _WirdScreenState extends State<WirdScreen> {
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.wird, s.activity, s.library]),
           builder: (context, _) {
-            if (!s.account.signedIn) {
-              return SignInFirst(icon: Icons.flag_rounded, title: t.wirdTitle, text: t.homeSignInHelp);
-            }
             final st = s.wird.stats;
             if (st == null) return const SizedBox.shrink();
             final ready = s.activity.statsReady; // a long history being added up: a dot for today's part meanwhile
@@ -489,15 +485,6 @@ class WirdCard extends StatelessWidget {
       listenable: Listenable.merge([s.account, s.wird, s.activity]),
       builder: (context, _) {
         final g = s.wird.goal, st = s.wird.stats;
-        if (!s.account.signedIn) {
-          // a guest: what a wird is, and the account page (a wird needs one)
-          return DashTile(
-              compact: compact,
-              leading: TileIcon(Icons.flag_rounded, warm: true, size: compact ? 36 : 46),
-              title: compact ? t.wirdShort : t.wirdPick,
-              subtitle: Text(compact ? t.wirdPickShort : t.wirdPickHelp),
-              onTap: () => context.push('/account'));
-        }
         final ready = st != null && s.activity.statsReady; // a long history being added up: a dot meanwhile
         final day = st?.day(st.today);
         final done = ready && g != null && s.wird.met(st.today, day!);

@@ -12,7 +12,6 @@ import '../badges.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
-import 'stats_screen.dart' show SignInFirst;
 
 /// Each badge the reader has, with the day it was earned (yyyy-mm-dd).
 Map<String, String> earnedDays(Services s) => {
@@ -34,9 +33,6 @@ class AchievementsScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.plans, s.challenges, s.activity, s.library]),
           builder: (context, _) {
-            if (!s.account.signedIn) {
-              return SignInFirst(icon: Icons.emoji_events_rounded, title: t.achievementsTitle, text: t.plansSignIn);
-            }
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);

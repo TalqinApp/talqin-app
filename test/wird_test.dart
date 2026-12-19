@@ -83,10 +83,17 @@ void main() {
     final activity = Activity(account, dir: dir);
     final reminders = _Planned();
     final wird = Wird(settings, account, activity, Library(Api('http://localhost:9'), 'warsh', dir: dir), reminders);
-    expect(wird.on, isFalse);
+    // a guest's wird: kept, and the account's when they sign in
+    expect(wird.on, isTrue);
+    wird.goal = const WirdGoal(WirdKind.pages, 2);
+    wird.mark('2026-11-01', true);
 
     account.debugProfile = ('Reader', 'reader@example.com');
     expect(wird.on, isTrue);
+    expect(wird.goal, const WirdGoal(WirdKind.pages, 2));
+    expect(wird.markedOn('2026-11-01'), isTrue);
+    expect(settings.wirdOf('guest'), isNull);
+    wird.goal = null;
     expect(wird.goal, isNull);
     wird.goal = const WirdGoal(WirdKind.minutes, 10);
     expect(reminders.times, isNull); // no reminder asked for
@@ -94,7 +101,7 @@ void main() {
     expect(reminders.times, isNotEmpty);
     expect(reminders.body, 'تذكير بوردك: 10 دقائق. أكمل تلاوتك.'); // the text as worded on 2026-11-28
 
-    account.debugProfile = null; // signed out: no wird, no reminders
+    account.debugProfile = null; // signed out: a guest again, with no wird yet, no reminders
     expect(wird.goal, isNull);
     expect(reminders.times, isNull);
 

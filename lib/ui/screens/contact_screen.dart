@@ -10,6 +10,7 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/social.dart';
+import '../links.dart';
 
 /// Opens the contact page.
 void openContact(BuildContext context) => context.push('/settings/contact');
@@ -32,6 +33,7 @@ class _ContactScreenState extends State<ContactScreen> {
   late ContactKind _kind = widget.deleteShared ? ContactKind.problem : ContactKind.question;
   bool _busy = false, _sent = false;
   String? _error;
+  bool _away = false; // Talqin's server could not be reached: GitHub offered instead
 
   @override
   void dispose() {
@@ -60,7 +62,18 @@ class _ContactScreenState extends State<ContactScreen> {
       _busy = false;
       _sent = failed == null;
       _error = failed == null ? null : (failed.isEmpty ? t.contactNoConnection : failed);
+      _away = failed != null && failed.isEmpty;
     });
+  }
+
+  /// A new GitHub issue with the message (cut to fit an address).
+  String _issue() {
+    final text = _message.text.trim();
+    final title = text.split('\n').first.trim();
+    return Uri.https('github.com', '/TalqinApp/talqin-app/issues/new', {
+      'title': '[${_kind.tag}] ${title.length > 80 ? '${title.substring(0, 80)}…' : title}',
+      'body': text.length > 3000 ? '${text.substring(0, 3000)}…' : text,
+    }).toString();
   }
 
   @override
@@ -174,6 +187,20 @@ class _ContactScreenState extends State<ContactScreen> {
           if (_error != null) ...[
             const SizedBox(height: 10),
             Note(kind: NoteKind.danger, child: Text(_error!)),
+            if (_away) ...[
+              // the server away for good, or this device offline: the same message as a public GitHub issue (no name,
+              // no email in it)
+              const SizedBox(height: 8),
+              Text(t.contactGithubHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6)),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => openLink(context, _issue()),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                  label: Text(t.contactOnGithub),
+                ),
+              ),
+            ],
           ],
           const SizedBox(height: 14),
           SizedBox(

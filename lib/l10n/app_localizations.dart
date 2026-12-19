@@ -1340,12 +1340,6 @@ abstract class AppLocalizations {
   /// **'إحصائياتك'**
   String get statsTitle;
 
-  /// No description provided for @statsSignIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول لمتابعة وقت تلاوتك والآيات التي قرأتها وأيام التزامك.'**
-  String get statsSignIn;
-
   /// No description provided for @streakCaption.
   ///
   /// In ar, this message translates to:
@@ -1724,18 +1718,6 @@ abstract class AppLocalizations {
   /// **'تذكير الورد'**
   String get wirdChannel;
 
-  /// No description provided for @homeSignInTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحفظ والورد والإحصائيات'**
-  String get homeSignInTitle;
-
-  /// No description provided for @homeSignInHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول لإدارة خطط الحفظ والورد اليومي والمزيد'**
-  String get homeSignInHelp;
-
   /// No description provided for @lessonAyah.
   ///
   /// In ar, this message translates to:
@@ -2047,12 +2029,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد في الأسفل'**
   String get moreBelow;
-
-  /// No description provided for @plansSignIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول لبدء خطة حفظك: استمع، ردّد، ثم سمّع.'**
-  String get plansSignIn;
 
   /// No description provided for @planStart.
   ///
@@ -2570,12 +2546,6 @@ abstract class AppLocalizations {
   /// **'عن كشف الأخطاء'**
   String get aiNoteIcon;
 
-  /// No description provided for @streakGuestHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'داوم على التلاوة، وتابع أيام التزامك'**
-  String get streakGuestHelp;
-
   /// No description provided for @licensesCount.
   ///
   /// In ar, this message translates to:
@@ -2917,6 +2887,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر الإرسال. تحقّق من الإنترنت وأعد المحاولة.'**
   String get contactNoConnection;
+
+  /// No description provided for @contactGithubHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اكتب لنا على GitHub إن لم يصل الإرسال من هنا: ما تكتبه فيه يراه الجميع، ويحتاج إلى حساب فيه، فلا تكتب فيه ما يخصّك.'**
+  String get contactGithubHelp;
+
+  /// No description provided for @contactOnGithub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكتابة على GitHub'**
+  String get contactOnGithub;
 
   /// No description provided for @errorQuiet.
   ///
@@ -3455,7 +3437,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpWithoutHelp.
   ///
   /// In ar, this message translates to:
-  /// **'القراءة والاستماع ومتابعة تلاوتك والبحث عن آية لا تحتاج إلى حساب. أما خطط الحفظ والورد والإحصاءات والتحدّيات وكشف الأخطاء فتحتاج إليه، ويمكنك إنشاؤه متى شئت.'**
+  /// **'كل شيء يعمل بلا حساب، ويُحفظ تقدّمك على هذا الجهاز. أما الحساب فيحفظه على جميع أجهزتك، ويحتاج إليه كشف الأخطاء. ويمكنك إنشاؤه متى شئت.'**
   String get signUpWithoutHelp;
 
   /// No description provided for @signUpTerms.
@@ -3559,12 +3541,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تذكير يومي بوردك'**
   String get settingRemindHelp;
-
-  /// No description provided for @settingRemindSignIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول لضبط تذكير وردك اليومي'**
-  String get settingRemindSignIn;
 
   /// No description provided for @sectionDownloads.
   ///
@@ -4694,12 +4670,6 @@ abstract class AppLocalizations {
   /// **'حدّد وردك اليومي'**
   String get wirdPickShort;
 
-  /// No description provided for @streakGuestShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'داوم على التلاوة'**
-  String get streakGuestShort;
-
   /// No description provided for @streakShort.
   ///
   /// In ar, this message translates to:
@@ -5239,12 +5209,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم'**
   String get chCardHelp;
-
-  /// No description provided for @chSignIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول لتثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها.'**
-  String get chSignIn;
 
   /// No description provided for @howChTitle.
   ///

@@ -29,7 +29,7 @@ void main() {
         await req.response.flush();
         return; // never closed
       }
-      req.response.add(List.filled(5000, 7));
+      req.response.add([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBP'.codeUnits, ...List.filled(4988, 7)]); // a WebP's start (5000 in all)
       await req.response.close();
     });
   });

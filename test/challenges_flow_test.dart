@@ -24,7 +24,6 @@ import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/challenge_ui.dart';
 import 'package:talqin/ui/screens/challenge_passage_screen.dart';
-import 'package:talqin/ui/screens/stats_screen.dart' show SignInFirst;
 import 'package:talqin/ui/screens/challenge_round_screen.dart';
 import 'package:talqin/ui/screens/challenges_screen.dart';
 import 'package:talqin/ui/mushaf/ornaments.dart' show SurahTitle;
@@ -114,18 +113,12 @@ void main() {
   }
 
   group('signed out', () {
-    testWidgets('signed out: the page and a game ask to sign in', (tester) async {
+    testWidgets('signed out: the page and a game open all the same (kept on the device)', (tester) async {
       await start(tester, signedIn: false);
       await go(tester, '/challenges');
-      expect(find.byType(SignInFirst), findsOneWidget);
-      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.surah(1)]).address);
-      expect(find.byType(SignInFirst), findsOneWidget);
-      expect(find.byType(MicButton), findsNothing);
-      s.account.debugProfile = ('Reader', 'r@example.com');
-      await settle(tester); // signed in meanwhile: open at once
-      expect(find.byType(SignInFirst), findsNothing);
-      await go(tester, '/challenges');
       expect(find.text(t.chHidden), findsOneWidget);
+      await go(tester, GameSetup(Game.hidden, Level.hard, 1, const [Span.surah(1)]).address);
+      expect(find.byType(MicButton), findsOneWidget);
       await end(tester);
     }, skip: data == null);
   });
@@ -545,7 +538,7 @@ void main() {
       await end(tester);
     }, skip: data == null);
 
-    testWidgets('left while it would go on by itself; signed out mid-round', (tester) async {
+    testWidgets('left while it would go on by itself; signed out mid-round: it goes on', (tester) async {
       await start(tester);
       final qs = await draw(tester, const [Span.juz(30)], Game.nextAyah, 3, 5);
       await go(tester, '/challenges');
@@ -557,13 +550,13 @@ void main() {
       await settle(tester, 25);
       expect(find.byType(RoundScreen), findsNothing);
       expect(tester.takeException(), isNull);
-      // signed out mid-round: asked to sign in, the microphone off
+      // signed out mid-round: the round goes on (a guest plays too)
       await go(tester, GameSetup(Game.nextAyah, Level.medium, 3, const [Span.juz(30)], seed: 5).address);
       await micOn(tester);
       s.account.debugProfile = null;
       await settle(tester, 5);
-      expect(find.byType(SignInFirst), findsOneWidget);
-      expect(s.recitation.status, Status.idle);
+      expect(find.byType(RoundScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await end(tester);
     }, skip: data == null);
 

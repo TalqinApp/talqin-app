@@ -26,9 +26,6 @@ class StatsScreen extends StatelessWidget {
           listenable: Listenable.merge([s.account, s.activity, s.library]),
           builder: (context, _) {
             final index = s.library.index;
-            if (!s.account.signedIn) {
-              return SignInFirst(icon: Icons.insights_rounded, title: t.statsTitle, text: t.statsSignIn);
-            }
             if (index == null) return const SizedBox.shrink();
             final st = s.activity.stats(index, s.library.riwayah);
             if (!s.activity.statsReady) return const Center(child: LoadingDot(size: 12)); // a long history: a moment
@@ -128,29 +125,19 @@ class StatsSummary extends StatelessWidget {
       listenable: Listenable.merge([s.account, s.activity]),
       builder: (context, _) {
         final index = s.library.index;
-        if (!s.account.signedIn) {
-          // a guest: the streak to come, and the account page (recitations are counted with one)
-          return DashTile(
-              compact: compact,
-              leading: TileIcon(Icons.local_fire_department_rounded, warm: true, size: compact ? 36 : 46),
-              title: compact ? t.streakShort(0) : t.streakDays(0),
-              subtitle: Text(compact ? t.streakGuestShort : t.streakGuestHelp),
-              onTap: () => context.push('/account'));
-        }
         final Stats? st = index != null ? s.activity.stats(index, s.library.riwayah) : null;
-        final ready = st == null || s.activity.statsReady; // a long history being added up: a dot meanwhile
+        final ready = st != null && s.activity.statsReady; // the Mushaf text, or a long history added up: a dot meanwhile
         // small: the days in a row in a word or two (the flame says the rest), today's time and ayahs under them
         final today = st?.day(st.today);
         return DashTile(
           compact: compact,
-          onTap: () => context.push(st == null ? '/account' : '/stats'),
-          leading: TileIcon(st == null ? Icons.insights_rounded : Icons.local_fire_department_rounded,
-              warm: true, size: compact ? 36 : 46),
-          title: st == null ? (compact ? t.statsShort : t.homeSignInTitle) : (compact ? t.streakShort : t.streakDays)(st.streak),
+          onTap: () => context.push('/stats'),
+          leading: TileIcon(Icons.local_fire_department_rounded, warm: true, size: compact ? 36 : 46),
+          title: (compact ? t.streakShort : t.streakDays)(st?.streak ?? 0),
           subtitle: Pending(
-            ready: ready, // a long history being added up: a dot meanwhile
+            ready: ready,
             child: Text(st == null
-                ? t.homeSignInHelp
+                ? ''
                 : compact
                     ? '${duration(t, today!.seconds)} · ${t.ayahCount(today.ayahs)}'
                     : '${t.statsToday}: ${duration(t, today!.seconds)} · ${t.ayahCount(today.ayahs)}'),

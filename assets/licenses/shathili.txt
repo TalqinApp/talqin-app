@@ -1,4 +1,5 @@
 The Shathili Mushaf (the Algerian Warsh Mushaf, written by Dr. Mohamed Cherifi; King Fahd Glorious Quran Printing
 Complex print): its scanned pages come from https://github.com/neon-x-hub/mushaf-shathili, whose authors say they were
 first offered by the King Fahd Complex. That repository states no licence: if you hold rights to these pages, please
-write to us at https://talqin.app/contact.
+write to us at https://talqin.app/contact
+or https://github.com/TalqinApp/talqin-app/issues.

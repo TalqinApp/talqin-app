@@ -66,10 +66,12 @@ class ImageMushaf {
       required this.textArea,
       required this.opening});
 
-  /// Where its pages are (their host written scrambled: storage.dart).
-  String get base => '$imagesOrigin/$folder';
+  /// Where [page] is: on Talqin's own host (written scrambled), or its copy on Hugging Face when that one does not
+  /// answer (storage.dart).
+  String page(int page) => imageFiles.at(pagePath(page));
 
-  String page(int page) => '$base/page${page.toString().padLeft(3, '0')}.webp';
+  /// [page]'s file under the hosts.
+  String pagePath(int page) => '$folder/page${page.toString().padLeft(3, '0')}.webp';
 }
 
 const imageMushafs = {
@@ -205,7 +207,8 @@ class WordBoxes {
 class MushafImages {
   final ImageMushaf mushaf;
   final Directory? dir; // the tests' folder (else the app's own)
-  final String base; // where the pages are (the tests': a server of their own)
+  final FileHost files; // where the pages are (the tests': a server of their own)
+  final String _under; // the pages' folder there
   final Duration idle; // a download quiet this long is given up
   late final HttpClient _http = HttpClient()
     ..connectionTimeout = const Duration(seconds: 15)
@@ -238,7 +241,8 @@ class MushafImages {
 
   MushafImages({ImageMushaf? mushaf, this.dir, String? base, this.idle = const Duration(seconds: 20)})
       : mushaf = mushaf ?? imageMushafs[maarifah]!,
-        base = base ?? (mushaf ?? imageMushafs[maarifah]!).base;
+        files = base != null ? FileHost(base, '') : imageFiles,
+        _under = base != null ? '' : '${(mushaf ?? imageMushafs[maarifah]!).folder}/';
 
   Future<Directory> _folder() async {
     final d = dir ?? Directory('${(await getApplicationSupportDirectory()).path}/mushafs/${mushaf.dir}');
@@ -273,7 +277,7 @@ class MushafImages {
     }
     for (var attempt = 1;; attempt++) {
       try {
-        return await _download(page, f);
+        return await files.fetch('$_under${_name(page)}', (address) => _download(address, page, f), stop: (_) => _stop);
       } on Object catch (e) {
         debugPrint('mushaf: page $page, attempt $attempt: $e');
         if (attempt >= 2 || _stop) rethrow;
@@ -281,9 +285,8 @@ class MushafImages {
     }
   }
 
-  Future<File> _download(int page, File f) async {
+  Future<File> _download(Uri address, int page, File f) async {
     final watch = Stopwatch()..start();
-    final address = Uri.parse('$base/${_name(page)}');
     final req = await _http.getUrl(address);
     storageHeaders(address).forEach(req.headers.set); // the key Cloudflare asks of Talqin's files
     _requests.add(req);
@@ -295,6 +298,7 @@ class MushafImages {
       }
       final bytes = await _body(res);
       if (bytes.length < 1024) throw const HttpException('too small');
+      if (!isWebp(bytes)) throw const HttpException('not a picture');
       final tmp = File('${f.path}.part');
       await tmp.writeAsBytes(bytes, flush: true);
       final done = await tmp.rename(f.path);

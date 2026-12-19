@@ -54,7 +54,7 @@ void main() {
     final t = Tafsirs(api: () => Api('https://core.example'), dir: dir, fetch: fetch);
     expect((await t.explain('saadi', 112, [2])).single.text, 'الثانية');
     expect(asked, [
-      Uri.parse(storageOn ? '$imagesOrigin/tafsir/v1/saadi/112.json.gz' : 'https://core.example/v1/files/tafsir/v1/saadi/112')
+      Uri.parse('${imageFiles.base}/tafsir/v1/saadi/112.json.gz')
     ]);
     expect(File('${dir.path}/v1/saadi/112.json').existsSync(), isTrue);
     // the app opened again: from the phone, nothing asked

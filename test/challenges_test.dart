@@ -405,17 +405,20 @@ void main() {
       c = Challenges(settings, account);
     });
 
-    test('nothing without an account; signed in: kept, and read again', () async {
-      expect(c.on, isFalse);
+    test('a guest\'s: kept, joined to the account when they sign in (the totals added); kept, and read again', () async {
+      expect(c.on, isTrue);
+      c.played(Game.nextAyah, 50, answers: [Answered.right]);
       account.debugProfile = ('Reader', 'r@example.com');
       expect(c.on, isTrue);
+      expect((c.record(Game.nextAyah).plays, c.rightAnswers), (1, 1));
+      expect(settings.challengesOf('guest'), isNull);
       c.range = const MemoRange([Span.juz(30)]);
       c.played(Game.nextAyah, 80, answers: [Answered.right, Answered.wrong], weak: [(2, 3)]);
       final again = Challenges(settings, account);
       expect(again.range.spans, const [Span.juz(30)]);
-      expect((again.record(Game.nextAyah).plays, again.record(Game.nextAyah).best), (1, 80));
+      expect((again.record(Game.nextAyah).plays, again.record(Game.nextAyah).best), (2, 80));
       expect([for (final w in again.weakSpots) w.key], ['2:3']);
-      expect((again.rightAnswers, again.questionsAnswered), (1, 2));
+      expect((again.rightAnswers, again.questionsAnswered), (2, 3));
     });
 
     test('today\'s challenge is gone (1.4): its streak, kept by an older version, is copied on untouched', () {

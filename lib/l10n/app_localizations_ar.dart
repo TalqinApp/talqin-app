@@ -726,10 +726,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statsTitle => 'إحصائياتك';
 
   @override
-  String get statsSignIn =>
-      'سجّل الدخول لمتابعة وقت تلاوتك والآيات التي قرأتها وأيام التزامك.';
-
-  @override
   String streakCaption(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1070,13 +1066,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdChannel => 'تذكير الورد';
 
   @override
-  String get homeSignInTitle => 'الحفظ والورد والإحصائيات';
-
-  @override
-  String get homeSignInHelp =>
-      'سجّل الدخول لإدارة خطط الحفظ والورد اليومي والمزيد';
-
-  @override
   String lessonAyah(String surah, int ayah) {
     return '$surah: الآية $ayah';
   }
@@ -1287,9 +1276,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreBelow => 'المزيد في الأسفل';
-
-  @override
-  String get plansSignIn => 'سجّل الدخول لبدء خطة حفظك: استمع، ردّد، ثم سمّع.';
 
   @override
   String get planStart => 'ابدأ خطة الحفظ';
@@ -1602,9 +1588,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiNoteIcon => 'عن كشف الأخطاء';
 
   @override
-  String get streakGuestHelp => 'داوم على التلاوة، وتابع أيام التزامك';
-
-  @override
   String licensesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1796,6 +1779,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get contactNoConnection =>
       'تعذّر الإرسال. تحقّق من الإنترنت وأعد المحاولة.';
+
+  @override
+  String get contactGithubHelp =>
+      'أو اكتب لنا على GitHub إن لم يصل الإرسال من هنا: ما تكتبه فيه يراه الجميع، ويحتاج إلى حساب فيه، فلا تكتب فيه ما يخصّك.';
+
+  @override
+  String get contactOnGithub => 'الكتابة على GitHub';
 
   @override
   String get errorQuiet => 'انتهت الجلسة بسبب عدم النشاط.';
@@ -2142,7 +2132,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signUpWithoutHelp =>
-      'القراءة والاستماع ومتابعة تلاوتك والبحث عن آية لا تحتاج إلى حساب. أما خطط الحفظ والورد والإحصاءات والتحدّيات وكشف الأخطاء فتحتاج إليه، ويمكنك إنشاؤه متى شئت.';
+      'كل شيء يعمل بلا حساب، ويُحفظ تقدّمك على هذا الجهاز. أما الحساب فيحفظه على جميع أجهزتك، ويحتاج إليه كشف الأخطاء. ويمكنك إنشاؤه متى شئت.';
 
   @override
   String get signUpTerms => 'بالمتابعة، أنت توافق على';
@@ -2199,9 +2189,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingRemindHelp => 'تذكير يومي بوردك';
-
-  @override
-  String get settingRemindSignIn => 'سجّل الدخول لضبط تذكير وردك اليومي';
 
   @override
   String get sectionDownloads => 'التنزيلات';
@@ -2875,9 +2862,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdPickShort => 'حدّد وردك اليومي';
 
   @override
-  String get streakGuestShort => 'داوم على التلاوة';
-
-  @override
   String streakShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3210,10 +3194,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chCardHelp => 'ثبّت حفظك بتحدّيات تشبه اختبار المعلّم';
-
-  @override
-  String get chSignIn =>
-      'سجّل الدخول لتثبّت حفظك بتحدّيات تشبه اختبار المعلّم: آيات مخفية، أوائل الصفحات، أكمل الآية، المتشابهات وغيرها.';
 
   @override
   String get howChTitle => 'كيف تعمل تحدّيات الحفظ؟';

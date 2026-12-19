@@ -161,16 +161,18 @@ Uint8List plainPixels(Uint8List rgba, int width, int height, List<Int32List> tex
 
 /// A page image with its ink black: drawn by the GPU (shaders/plain_ink.frag, a few milliseconds), else (no shader
 /// there) worked out by plainPixels away from the screen's thread (much longer; a phone's only). From the page's file
-/// on the phone, or (a browser) its address. Kept in the images' cache as any image is.
+/// on the phone, or (a browser) its file on Talqin's hosts. Kept in the images' cache as any image is.
 @immutable
 class PlainPageImage extends ImageProvider<PlainPageImage> {
   final File? file;
-  final String? url; // a browser: the page's address (its server lets the app read its pixels: CORS)
+  final String? url; // a browser: the page's file under Talqin's hosts (webPageBytes)
   final int page;
   final List<Int32List> text; // pageText: the same for the same page
 
   const PlainPageImage(File this.file, this.page, this.text) : url = null;
-  const PlainPageImage.network(String this.url, this.page, this.text) : file = null;
+  const PlainPageImage.network(String path, this.page, this.text)
+      : url = path,
+        file = null;
 
   String get _source => file?.path ?? url!;
 
@@ -194,9 +196,7 @@ class PlainPageImage extends ImageProvider<PlainPageImage> {
   Future<Uint8List> _bytes() async {
     final f = file;
     if (f != null) return f.readAsBytes();
-    final got = await http.get(Uri.parse(url!), headers: storageHeadersOf(url!)); // the key Cloudflare asks
-    if (got.statusCode != 200) throw StateError('page $page: ${got.statusCode}');
-    return got.bodyBytes;
+    return webPageBytes(url!);
   }
 
   Future<ImageInfo> _load() async {
@@ -272,4 +272,34 @@ Future<ui.Image> plainOnGpu(ui.FragmentProgram program, ui.Image image, List<Int
   } finally {
     picture.dispose();
   }
+}
+
+/// A browser: a Mushaf page's picture, [path] under Talqin's hosts, from the first that has it (storage.dart: its own
+/// host with the key Cloudflare asks, else the copy on Hugging Face). Their servers let the app read its pixels (CORS).
+Future<Uint8List> webPageBytes(String path) => imageFiles.fetch(path, (address) async {
+      final got = await http.get(address, headers: storageHeaders(address)).timeout(const Duration(seconds: 30));
+      if (got.statusCode != 200 || !isWebp(got.bodyBytes)) throw StateError('$path: ${got.statusCode}');
+      return got.bodyBytes;
+    });
+
+/// A browser: a Mushaf page's picture as printed ([webPageBytes]).
+@immutable
+class WebPageImage extends ImageProvider<WebPageImage> {
+  final String path;
+  const WebPageImage(this.path);
+
+  @override
+  Future<WebPageImage> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(WebPageImage key, ImageDecoderCallback decode) => MultiFrameImageStreamCompleter(
+      codec: webPageBytes(path).then(ui.ImmutableBuffer.fromUint8List).then(decode),
+      scale: 1,
+      informationCollector: () => [DiagnosticsProperty('page', path)]);
+
+  @override
+  bool operator ==(Object other) => other is WebPageImage && other.path == path;
+
+  @override
+  int get hashCode => path.hashCode;
 }

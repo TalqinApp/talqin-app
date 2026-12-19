@@ -76,9 +76,19 @@ The first time, the app downloads its listening model (26 MB). How to install ea
 
 ## An account
 
-An account is free and optional, with Google or with an email and a password. Without one you can read, listen, follow
-your recitation and find an ayah. Memorization plans, challenges, the wird, statistics and mistake detection need one; what
-you do is kept with it, on all your devices.
+An account is free and optional, with Google or with an email and a password. Everything works without one: what you do
+is kept on your device. With one, it is kept on all your devices. Only mistake detection needs an account.
+
+## If Talqin's servers stop
+
+The app does not depend on them to keep working. Following, finding an ayah, the Mushafs, the learn part, plans, the wird,
+statistics and challenges all run on the device. The files it downloads (the model, the reciters' audio, the Shathili
+Mushaf's pages, the books and the tafsirs) are also on Hugging Face
+([talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh),
+[talqin-files](https://huggingface.co/datasets/TalqinApp/talqin-files)), and the app takes them from there when Talqin's
+own storage does not answer. The update check falls back to this repository's releases, and the contact form to its
+issues. What needs Talqin's servers: signing in and syncing between devices, mistake detection, and sharing
+recitations. The privacy policy is copied in [docs/privacy.md](docs/privacy.md).
 
 ## Run it
 
@@ -92,10 +102,9 @@ flutter pub get
 flutter run --profile          # on a connected phone (a debug build is much slower)
 ```
 
-Your own build does not have three things that are only in ours: the reciters' audio, the pages of the Shathili Mushaf,
-and signing in. Without signing in, it opens with no account: you can read, follow and find an ayah, but the plans, the
-challenges, the wird, the statistics and mistake detection ask for one. To have accounts, add your own Firebase project:
-[docs/release.md](docs/release.md), with the release builds and Google Play.
+Your own build has everything but signing in: it downloads the reciters' audio, the Shathili Mushaf's pages, the books
+and the tafsirs from their copy on Hugging Face, and keeps the reader's progress on the device. To have accounts, add your
+own Firebase project: [docs/release.md](docs/release.md), with the release builds and Google Play.
 
 If you publish a changed version, please give it its own name, application id and server: ours is one small server.
 
@@ -110,7 +119,7 @@ Given when building, with `--dart-define=NAME=value`:
 | `TALQIN_UPDATES` | Where the app asks for its newest version |
 | `TALQIN_DESK_API_KEY`, `TALQIN_DESK_CLIENT_ID`, `TALQIN_DESK_CLIENT_SECRET` | Signing in on a computer ([docs/release.md](docs/release.md)) |
 | `TALQIN_CONTACT` | Where the "contact us" messages are sent |
-| `TALQIN_STORAGE` | Where the reciters' audio and the Shathili Mushaf's pages are, scrambled: ours, from `--dart-define-from-file=storage.json` (never in git) |
+| `TALQIN_STORAGE` | Talqin's own storage for the downloaded files, scrambled: ours, from `--dart-define-from-file=storage.json` (never in git). Without it, the copy on Hugging Face |
 | `TALQIN_FIREBASE_API_KEY`, `TALQIN_FIREBASE_APP_ID`, `TALQIN_FIREBASE_SENDER_ID` | Signing in, in the browser version ([docs/release.md](docs/release.md)) |
 | `TALQIN_RIWAYAH` | The riwayah (default `warsh`, the only one for now) |
 | `TALQIN_MAARIFAH=true` | Offers the Dar Al-Maarifah Mushaf (off: waiting for its publisher's permission) |

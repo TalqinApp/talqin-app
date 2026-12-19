@@ -319,10 +319,16 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
     final account = Account.off();
     final plans = Plans(account, dir: dir);
-    expect(await plans.add(preset: 'own', parts: const [Part(112, 1, 4)], perDay: 5, reciter: 'r'), isNull); // a guest
+    // a guest: kept on the device, and joined to the account when they sign in
+    await plans.ready;
+    final theirs = (await plans.add(preset: 'own', parts: const [Part(112, 1, 4)], perDay: 5, reciter: 'r'))!;
+    expect(File('${dir.path}/guest.json').existsSync(), isTrue);
 
     account.debugProfile = ('Reader', 'reader@example.com');
     await plans.ready;
+    expect([for (final x in plans.plans) x.id], [theirs.id]);
+    expect(File('${dir.path}/guest.json').existsSync(), isFalse);
+    await plans.remove(theirs.id);
     final day1 = DateTime(2026, 11, 6, 9);
     final p = (await plans.add(
         preset: 'own', parts: const [Part(112, 1, 4), Part(113, 1, 5)], perDay: 5, reciter: 'r', days: 7, now: day1))!;
@@ -368,10 +374,30 @@ void main() {
     expect(again.badges.keys, containsAll(['first_lesson', 'first_surah', 'challenge']));
     expect(again.points(null), plans.points(null));
 
-    account.debugProfile = null; // signed out: nothing shown, the file stays
+    account.debugProfile = null; // signed out: a guest again, with nothing yet; the account's file stays
+    await again.ready;
     expect(again.plans, isEmpty);
     await again.forget('debug'); // the account was deleted
     expect(dir.listSync(), isEmpty);
+  });
+
+  test('a guest\'s points and reviews are added to the account\'s when they sign in', () async {
+    final dir = Directory.systemTemp.createTempSync('talqin_plans');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final account = Account.off()..debugProfile = ('Reader', 'reader@example.com');
+    final plans = Plans(account, dir: dir);
+    await plans.ready;
+    await plans.listened((await plans.add(preset: 'own', parts: const [Part(112, 1, 4)], perDay: 5, reciter: 'r'))!);
+    account.debugProfile = null;
+    await plans.ready;
+    final p = (await plans.add(preset: 'own', parts: const [Part(113, 1, 5)], perDay: 5, reciter: 'r'))!;
+    await plans.listened(p);
+    await plans.nextStep(p);
+    await plans.repeated(p);
+    expect(plans.points(null), 3);
+    account.debugProfile = ('Reader', 'reader@example.com');
+    await plans.ready;
+    expect((plans.plans.length, plans.points(null)), (2, 4));
   });
 
   test('a review as it went: no peek, a longer while; a peek or two, the same while again; forgotten, tomorrow', () async {

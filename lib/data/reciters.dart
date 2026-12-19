@@ -36,11 +36,10 @@ const wordsFolder = 'words_v2';
 
 Reciter reciterOf(String id) => reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
-/// Where the files are: `<audioBase>/<riwayah>/<reciter>/<sss><aaa>.mp3` (ayah 000: the surah's basmala). A
-/// R2 bucket (its host given to Talqin's own builds: storage.dart); `--dart-define=TALQIN_AUDIO=...` uses another
-/// (a computer of the local network, after `adb reverse`).
+/// Where the files are: `<base>/<riwayah>/<reciter>/<sss><aaa>.mp3` (ayah 000: the surah's basmala). A R2 bucket
+/// (its host given to Talqin's own builds), else its copy on Hugging Face (storage.dart); `--dart-define=TALQIN_AUDIO=...`
+/// uses another (a computer of the local network, after `adb reverse`).
 const _audioHere = String.fromEnvironment('TALQIN_AUDIO');
-final audioBase = _audioHere.isNotEmpty ? _audioHere : audioOrigin;
 
 /// Bytes of a second of the reciters' files (40 kbps): a surah's size from its seconds, before it is downloaded.
 const audioBytesPerSecond = 5000;
@@ -67,7 +66,7 @@ class AudioUnavailable implements Exception {
 
 class AyahAudio {
   final Directory? dir; // the tests' folder (else the app's own)
-  final String base; // the audio server (the tests': their own)
+  final FileHost files; // where the files are (the tests': a server of their own)
   final int keepBytes; // the ayahs' files kept on the phone, at most (an ayah is 20 to 300 KB)
   late final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 10); // phones only
   final Map<String, Map<int, List<double>>> _words = {}; // riwayah/reciter/sura -> ayah -> word starts
@@ -81,7 +80,8 @@ class AyahAudio {
   bool _shown = true; // the app on the screen
   int _hidings = 0;
   Completer<void>? _back;
-  AyahAudio({this.dir, String? base, this.keepBytes = 150 * 1024 * 1024}) : base = base ?? audioBase;
+  AyahAudio({this.dir, String? base, this.keepBytes = 150 * 1024 * 1024})
+      : files = base != null || _audioHere.isNotEmpty ? FileHost(base ?? _audioHere, '') : audioFiles;
 
   /// The app left the screen (the phone cuts a hidden app's network): a download cut then waits for it to be back.
   void appHidden() {
@@ -99,21 +99,27 @@ class AyahAudio {
 
   Future<Directory> _folder() async => dir ?? Directory('${(await getApplicationSupportDirectory()).path}/audio');
 
-  /// [address] into [f] (through a .part file: whole or not at all); at least [min] bytes.
-  Future<void> _download(Uri address, File f, {int min = 1}) async {
-    final req = await _http.getUrl(address);
-    storageHeaders(address).forEach(req.headers.set); // the key Cloudflare asks of Talqin's files
-    final res = await req.close().timeout(const Duration(seconds: 30));
-    if (res.statusCode != 200) {
-      await res.drain<void>();
-      throw HttpException('${res.statusCode}');
-    }
-    await f.parent.create(recursive: true);
-    final tmp = File('${f.path}.part');
-    await res.pipe(tmp.openWrite()).timeout(const Duration(seconds: 60));
-    if (await tmp.length() < min) throw const HttpException('too small');
-    await tmp.rename(f.path);
-  }
+  /// The file at [path] into [f] (through a .part file: whole or not at all); at least [min] bytes, and its first
+  /// bytes such that [kind] says yes (not a page in its place).
+  Future<void> _download(String path, File f, {int min = 1, required bool Function(List<int>) kind}) =>
+      files.fetch(path, (address) async {
+        final req = await _http.getUrl(address);
+        storageHeaders(address).forEach(req.headers.set); // the key Cloudflare asks of Talqin's files
+        final res = await req.close().timeout(const Duration(seconds: 30));
+        if (res.statusCode != 200) {
+          await res.drain<void>();
+          throw HttpException('${res.statusCode}');
+        }
+        await f.parent.create(recursive: true);
+        final tmp = File('${f.path}.part');
+        await res.pipe(tmp.openWrite()).timeout(const Duration(seconds: 60));
+        if (await tmp.length() < min) throw const HttpException('too small');
+        final head = await tmp.openRead(0, 16).fold(<int>[], (a, b) => a..addAll(b));
+        if (!kind(head)) throw const HttpException('not the file');
+        await tmp.rename(f.path);
+      });
+
+  static bool _json(List<int> b) => b.isNotEmpty && b[0] == 0x7B; // '{'
 
   /// When each word of each ayah of [sura] starts in [reciter]'s files (seconds; ayah 0: the basmala), downloaded
   /// the first time; null when not to be had (no internet, not online yet: the words then get a share of the time).
@@ -122,17 +128,18 @@ class AyahAudio {
     final known = _words[key];
     if (known != null) return known;
     final name = '$wordsFolder/${sura.toString().padLeft(3, '0')}.json';
-    final address = Uri.parse('$base/$riwayah/$reciter/$name');
     try {
       final String text;
       if (kIsWeb) {
         // a browser keeps it in its own cache (the bucket needs CORS for this site)
-        final res = await http.get(address, headers: storageHeaders(address)).timeout(const Duration(seconds: 20));
-        if (res.statusCode != 200) throw StateError('${res.statusCode}');
-        text = utf8.decode(res.bodyBytes);
+        text = await files.fetch('$riwayah/$reciter/$name', (address) async {
+          final res = await http.get(address, headers: storageHeaders(address)).timeout(const Duration(seconds: 20));
+          if (res.statusCode != 200 || !_json(res.bodyBytes)) throw StateError('${res.statusCode}');
+          return utf8.decode(res.bodyBytes);
+        });
       } else {
         final f = File('${(await _folder()).path}/$riwayah/$reciter/$name');
-        if (!await f.exists()) await _download(address, f, min: 2);
+        if (!await f.exists()) await _download('$riwayah/$reciter/$name', f, min: 2, kind: _json);
         text = await f.readAsString();
       }
       final j = jsonDecode(text) as Map<String, dynamic>;
@@ -148,17 +155,16 @@ class AyahAudio {
   static String name(int sura, int ayah) =>
       '${sura.toString().padLeft(3, '0')}${ayah.toString().padLeft(3, '0')}.mp3';
 
-  Uri address(String riwayah, String reciter, int sura, int ayah) =>
-      Uri.parse('$base/$riwayah/$reciter/${name(sura, ayah)}');
+  static String _path(String riwayah, String reciter, int sura, int ayah) => '$riwayah/$reciter/${name(sura, ayah)}';
 
   /// A browser: the ayah's file as it is, fetched with the key Cloudflare asks of Talqin's files (an <audio> element
   /// cannot send it); the browser keeps it in its cache.
-  Future<Uint8List> webBytes(String riwayah, String reciter, int sura, int ayah) async {
-    final at = address(riwayah, reciter, sura, ayah);
-    final res = await http.get(at, headers: storageHeaders(at)).timeout(const Duration(seconds: 30));
-    if (res.statusCode != 200) throw AudioUnavailable('$at: ${res.statusCode}');
-    return res.bodyBytes;
-  }
+  Future<Uint8List> webBytes(String riwayah, String reciter, int sura, int ayah) =>
+      files.fetch(_path(riwayah, reciter, sura, ayah), (at) async {
+        final res = await http.get(at, headers: storageHeaders(at)).timeout(const Duration(seconds: 30));
+        if (res.statusCode != 200 || !isMp3(res.bodyBytes)) throw AudioUnavailable('$at: ${res.statusCode}');
+        return res.bodyBytes;
+      });
 
   /// The ayah's file on the phone (ayah 0: the basmala), downloaded the first time; heard now, so kept longest.
   Future<File> file(String riwayah, String reciter, int sura, int ayah) async {
@@ -168,9 +174,9 @@ class AyahAudio {
       return f;
     }
     try {
-      await _download(address(riwayah, reciter, sura, ayah), f, min: 512); // smaller: not an audio file
+      await _download(_path(riwayah, reciter, sura, ayah), f, min: 512, kind: isMp3); // smaller: not an audio file
     } on Object catch (e) {
-      debugPrint('audio: ${address(riwayah, reciter, sura, ayah)}: $e');
+      debugPrint('audio: ${_path(riwayah, reciter, sura, ayah)}: $e');
       throw AudioUnavailable(e);
     }
     _added(f);
@@ -274,7 +280,7 @@ class AyahAudio {
     if (_index[key] != null) return _index[key];
     final f = File('${(await _folder()).path}/$key/index.json');
     try {
-      await _download(Uri.parse('$base/$key/index.json'), f, min: 2);
+      await _download('$key/index.json', f, min: 2, kind: _json);
     } on Object catch (e) {
       debugPrint('audio: index of $key: $e');
     }
@@ -349,7 +355,7 @@ class AyahAudio {
     for (var attempt = 1;; attempt++) {
       final hidings = _hidings;
       try {
-        await _download(address(riwayah, reciter, sura, ayah), f, min: 512);
+        await _download(_path(riwayah, reciter, sura, ayah), f, min: 512, kind: isMp3);
         return;
       } on Object catch (e) {
         if (_stopDownload) return;

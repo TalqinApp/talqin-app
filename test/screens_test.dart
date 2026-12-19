@@ -52,7 +52,6 @@ import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart';
 import 'package:talqin/ui/screens/quran_screen.dart';
-import 'package:talqin/ui/screens/stats_screen.dart' show SignInFirst;
 import 'package:talqin/ui/screens/way_screen.dart' show WayScreen;
 import 'package:talqin/ui/widgets/lesson_text.dart' show LessonText, lessonWords;
 import 'package:talqin/ui/share_sheet.dart' show ShareAsk;
@@ -1012,7 +1011,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(router.state.matchedLocation, '/welcome');
       await take('10_account_$tag');
-      // on without an account, from there: the dashboard, and a page that needs one asks to sign in
+      // on without an account, from there: the dashboard, and the plans open all the same (kept on the device)
       await tester.scrollUntilVisible(find.text(tOf(lang).signUpWithout), 100);
       await tester.tap(find.text(tOf(lang).signUpWithout));
       await tester.pump();
@@ -1023,7 +1022,8 @@ void main() {
       router.go('/plans');
       await tester.pump(); // the new page's first frame, then its way in
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(SignInFirst), findsOneWidget);
+      expect(router.state.matchedLocation, '/plans');
+      expect(find.text(tOf(lang).plansTitle), findsWidgets);
       s.settings.guestOk = false;
       router.go('/account');
       await tester.pump();

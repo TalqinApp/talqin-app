@@ -4,8 +4,9 @@
 // (each word peeked at costs a star). The reader's own ways are kept with their plans. A lesson done comes back for
 // review after 1, 3, 7, 14 and 30 days, then every 60 and 90 days for good, sooner when a review needed peeks; at most
 // [reviewsADay] a day. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
-// with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next. For a
-// signed-in reader: kept on the phone for their account, in plans/<uid>.json. A plan's ayahs are numbered as its Mushaf
+// with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next. Kept
+// on the device: an account's in plans/<uid>.json, a guest's in plans/guest.json (joined to the account's when they
+// sign in). A plan's ayahs are numbered as its Mushaf
 // counts them ([Plans.countOf]: the Shathili one's own count is Kufan, the others the text's): its lessons are so many
 // of that Mushaf's ayahs; another Mushaf chosen for it with another count, they are counted again ([recount]).
 import 'dart:convert';
@@ -678,7 +679,7 @@ class Plans extends ChangeNotifier {
   final Account account;
   final Directory? dir; // the tests' folder (else the app's own)
   late final Store _store = dir != null ? Store.at(dir!) : Store.app('plans');
-  String? _uid; // whose plans are loaded (null: signed out)
+  String? _uid; // whose plans are loaded: an account's uid, or [guest]
   List<Plan> _plans = [];
   int _points = 0; // from steps, lessons and reviews (each ayah recited whole adds its point apart: stats)
   int _reviews = 0;
@@ -697,6 +698,9 @@ class Plans extends ChangeNotifier {
     account.addListener(_follow);
     _follow();
   }
+
+  /// Whose plans they are when not signed in.
+  static const guest = 'guest';
 
   bool get on => _uid != null;
   Future<void> get ready => _loading;
@@ -717,7 +721,7 @@ class Plans extends ChangeNotifier {
   Plan? byId(String id) => _plans.where((p) => p.id == id).firstOrNull;
 
   void _follow() {
-    final uid = account.uid;
+    final uid = account.uid ?? guest;
     if (uid == _uid) return;
     _uid = uid;
     _loaded = null;
@@ -727,20 +731,39 @@ class Plans extends ChangeNotifier {
     _deleted = {};
     _methods = {};
     notifyListeners();
-    if (uid != null) _loading = _load(uid);
+    _loading = _load(uid);
+  }
+
+  Future<Map<String, dynamic>?> _read(String uid) async {
+    try {
+      final text = await _store.read(_name(uid));
+      return text == null ? null : jsonDecode(text) as Map<String, dynamic>;
+    } on Object catch (e) {
+      debugPrint('plans: could not read: $e');
+      return null;
+    }
   }
 
   Future<void> _load(String uid) async {
-    try {
-      final text = await _store.read(_name(uid));
-      if (text != null && _uid == uid) {
-        final j = jsonDecode(text) as Map<String, dynamic>;
-        if (_uid == uid) _take(j);
-      }
-    } on Object catch (e) {
-      debugPrint('plans: could not read: $e');
-    }
+    var j = await _read(uid);
     if (_uid != uid) return; // signed out, or in as someone else, meanwhile
+    final theirs = uid == guest ? null : await _read(guest);
+    if (_uid != uid) return;
+    if (theirs != null) {
+      // signed in: the plans made as a guest join the account's (their points and reviews added), and the guest's go
+      final mine = j ?? const <String, dynamic>{};
+      j = mergePlanDocs(mine, theirs)
+        ..['points'] = (mine['points'] as int? ?? 0) + (theirs['points'] as int? ?? 0)
+        ..['reviews'] = (mine['reviews'] as int? ?? 0) + (theirs['reviews'] as int? ?? 0);
+      try {
+        await _store.write(_name(uid), jsonEncode(j));
+        await _store.remove(_name(guest));
+      } on Object catch (e) {
+        debugPrint('plans: could not join the guest\'s: $e');
+      }
+      if (_uid != uid) return;
+    }
+    if (j != null) _take(j);
     _loaded = uid; // none kept yet counts too
     notifyListeners();
   }
@@ -801,7 +824,7 @@ class Plans extends ChangeNotifier {
 
   String _name(String uid) => '${safeName(uid)}.json';
 
-  /// A new plan (signed in only): [perDay] ayahs a lesson, or [pages] pages ([pageOf]: the page an ayah starts on, in
+  /// A new plan: [perDay] ayahs a lesson, or [pages] pages ([pageOf]: the page an ayah starts on, in
   /// the plan's Mushaf), or all its ayahs in [days].
   Future<Plan?> add({
     required String preset,

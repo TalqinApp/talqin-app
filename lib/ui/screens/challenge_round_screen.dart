@@ -32,7 +32,6 @@ import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
 import 'challenge_passage_screen.dart' show challengeQuietS;
-import 'stats_screen.dart' show SignInFirst;
 
 class RoundScreen extends StatefulWidget {
   final GameSetup setup;
@@ -115,11 +114,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
-  /// Signed out: the microphone stops (the page asks to sign in).
-  void _onAccount() {
-    if (!challengesOpen(s) && _mine && _r.started) _r.stop();
-    _redraw();
-  }
+  void _onAccount() => _redraw();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -130,7 +125,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
 
   Future<void> _load() async {
     final index = s.mushafs.reading;
-    if (index == null || !challengesOpen(s)) return _redraw();
+    if (index == null) return _redraw();
     final ranges = MemoRange(widget.setup.spans).words(index);
     final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
     final qs = await questions(index, s.mutashabihat, ranges, _game, widget.setup.count, seed);
@@ -142,9 +137,8 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   /// What was heard: the answer judged (right: the next question soon; wrong: where the reader was).
   void _onRecitation() {
     final q = _q;
-    // the microphone came on after the question was answered (it was still connecting), or the plan no longer opens
-    // the challenges: it stops
-    if (_mine && _r.started && (_answered || !challengesOpen(s))) _r.stop();
+    // the microphone came on after the question was answered (it was still connecting): it stops
+    if (_mine && _r.started && _answered) _r.stop();
     if (q == null || !_mine || _answered) return _redraw();
     final index = s.mushafs.reading!;
     final e = _r.elsewhere;
@@ -290,7 +284,6 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   Widget _body(BuildContext context, List<Question>? qs, Question? q, bool reciting) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    if (!challengesOpen(s)) return SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn);
     if (qs == null) return const Center(child: LoadingDot(size: 12));
     if (qs.isEmpty) {
       return Center(
@@ -630,7 +623,7 @@ class _WhereScreenState extends State<WhereScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final index = s.mushafs.reading;
-      if (index == null || !challengesOpen(s)) return setState(() {});
+      if (index == null) return setState(() {});
       final ranges = MemoRange(widget.setup.spans).words(index);
       final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
       setState(() => _qs = whereQuestions(index, ranges, widget.setup.level, widget.setup.count, seed,
@@ -685,9 +678,7 @@ class _WhereScreenState extends State<WhereScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
-        body: !challengesOpen(s)
-            ? SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn)
-            : qs == null
+        body: qs == null
                 ? const Center(child: LoadingDot(size: 12))
                 : qs.isEmpty
                     ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoQuestions, textAlign: TextAlign.center)))
@@ -846,7 +837,7 @@ class _FinishScreenState extends State<FinishScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final index = s.mushafs.reading;
-      if (index == null || !challengesOpen(s)) return setState(() {});
+      if (index == null) return setState(() {});
       final ranges = MemoRange(widget.setup.spans).words(index);
       final seed = widget.setup.seed ?? Random().nextInt(1 << 30);
       setState(() => _qs = finishQuestions(index, ranges, widget.setup.level, widget.setup.count, seed));
@@ -895,9 +886,7 @@ class _FinishScreenState extends State<FinishScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
-        body: !challengesOpen(s)
-            ? SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn)
-            : qs == null
+        body: qs == null
                 ? const Center(child: LoadingDot(size: 12))
                 : qs.isEmpty
                     ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t.chNoQuestions, textAlign: TextAlign.center)))

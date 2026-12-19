@@ -52,4 +52,21 @@ void main() {
     final away = MockClient((req) async => throw http.ClientException('no network'));
     expect(await findUpdate(client: away, current: '1.1.0', platform: 'android'), isNull);
   });
+
+  test('the dashboard away: the newest release on GitHub, its page', () async {
+    final asked = <String>[];
+    MockClient gone(Object github) => MockClient((req) async {
+          asked.add(req.url.host);
+          if (req.url.host == 'api.github.com') return http.Response.bytes(utf8.encode(jsonEncode(github)), 200);
+          throw http.ClientException('no such host');
+        });
+    final tag = {'tag_name': 'v1.6.0', 'html_url': 'https://github.com/TalqinApp/talqin-app/releases/tag/v1.6.0'};
+    final r = (await findUpdate(client: gone(tag), current: '1.5.6', platform: 'linux'))!;
+    expect([r.version, r.url, r.messageIn('ar')], ['1.6.0', tag['html_url'], '']);
+    expect(asked.last, 'api.github.com');
+    expect(await findUpdate(client: gone(tag), current: '1.6.0', platform: 'android'), isNull);
+    expect(await findUpdate(client: gone(tag), current: '1.5.6', platform: 'ios'), isNull);
+    final elsewhere = {...tag, 'html_url': 'https://example.com/x'};
+    expect(await findUpdate(client: gone(elsewhere), current: '1.5.6', platform: 'windows'), isNull);
+  });
 }

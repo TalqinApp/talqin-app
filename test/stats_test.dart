@@ -210,7 +210,7 @@ void main() {
     expect(all(activity.stats(index, 'warsh', now: now), grown), all(Stats.of(grown, index, 'warsh', now), grown));
   });
 
-  test('recitations are kept for the signed-in account only, and go with it', () async {
+  test('a guest\'s recitations are kept, joined to the account when they sign in; an account\'s go with it', () async {
     final dir = Directory.systemTemp.createTempSync('talqin_activity');
     addTearDown(() => dir.deleteSync(recursive: true));
     final account = Account.off();
@@ -219,28 +219,58 @@ void main() {
     expect(s.words, [(3, 5), (9, 10)]);
     expect(s.day, '2026-11-06');
 
-    await activity.add(s); // a guest: not kept
-    expect(activity.sessions, isEmpty);
-    expect(dir.listSync(), isEmpty);
+    await activity.ready;
+    await activity.add(s); // a guest: kept on the device
+    expect(activity.sessions, hasLength(1));
+    final guest = File('${dir.path}/guest.jsonl');
+    expect(guest.readAsLinesSync(), hasLength(1));
 
     account.debugProfile = ('Reader', 'reader@example.com');
     await activity.ready;
-    await activity.add(s);
+    expect([for (final x in activity.sessions) x.id], [s.id]); // the guest's joined the account's
+    expect(guest.existsSync(), isFalse);
+    final s2 = Session.of(DateTime(2026, 11, 7, 9), 'follow', 'warsh', 10, [20, 21]);
+    await activity.add(s2);
     final file = File('${dir.path}/debug.jsonl');
-    expect(file.readAsLinesSync(), hasLength(1));
+    expect(file.readAsLinesSync(), hasLength(2));
     file.writeAsStringSync('{"id": "cut sho', mode: FileMode.append); // the phone died while writing
 
     final again = Activity(account, dir: dir);
     await again.ready;
-    expect(again.sessions, hasLength(1));
+    expect(again.sessions, hasLength(2));
     expect((again.sessions[0].id, again.sessions[0].seconds), (s.id, 42.3));
     expect(again.sessions[0].words, s.words);
 
-    account.debugProfile = null; // signed out: nothing shown, the file stays
+    account.debugProfile = null; // signed out: a guest again, with nothing yet; the account's file stays
+    await again.ready;
     expect(again.sessions, isEmpty);
     expect(file.existsSync(), isTrue);
 
     await again.forget('debug'); // the account was deleted
     expect(file.existsSync(), isFalse);
+  });
+
+  test('a guest\'s long history packed: each old day one recitation, the same statistics', () async {
+    final list = history(400);
+    final now = dateOf('2026-11-06').add(const Duration(hours: 20));
+    final packed = packSessions(list, '2026-10-01');
+    expect(packed.length, lessThan(list.length));
+    final old = packed.where((x) => x.day.compareTo('2026-10-01') < 0);
+    expect(old.map((x) => '${x.day} ${x.riwayah}').toSet().length, old.length); // one a day (of each riwayah)
+    // the same, but for the last digits of the fractions of pages (added in another order)
+    Object round(Object x) => x is double ? x.toStringAsFixed(6) : x is List ? [for (final y in x) round(y as Object)] : x;
+    expect(round(all(Stats.of(packed, index, 'warsh', now), list)), round(all(Stats.of(list, index, 'warsh', now), list)));
+
+    // packed when the guest's file is past the size
+    final dir = Directory.systemTemp.createTempSync('talqin_activity');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final lines = [for (final x in list) '${jsonEncode(x.toJson())}\n'].join();
+    final times = Activity.packOver ~/ lines.length + 1; // the same recitations again and again: past the size
+    final file = File('${dir.path}/guest.jsonl')..writeAsStringSync(lines * times);
+    final activity = Activity(Account.off(), dir: dir);
+    await activity.ready;
+    expect(file.lengthSync(), lessThan(Activity.packOver));
+    expect(activity.sessions.length, lessThan(list.length * times));
+    expect(file.readAsLinesSync().length, activity.sessions.length);
   });
 }

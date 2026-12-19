@@ -142,17 +142,16 @@ class Services {
   /// What the notifications tell, as the stores change (inbox.dart). Badges and levels once all that counts for them
   /// is read from the phone.
   void _notify() {
-    final uid = account.uid;
+    final uid = account.uid ?? Plans.guest; // a guest's badges and levels are told too
     inbox.uid = uid;
     inbox.release(update.value?.version, appVersion, link: update.value?.url);
-    if (uid == null) return;
     final index = library.index;
     if (index != null &&
         plans.loaded &&
         activity.loaded &&
         activity.statsReady) {
       final level = levelOf(points(activity.stats(index, library.riwayah)));
-      inbox.achievements(uid, badges, level, settled: sync.lastDone != null || !sync.enabled);
+      inbox.achievements(uid, badges, level, settled: uid == Plans.guest || sync.lastDone != null || !sync.enabled);
     }
   }
 

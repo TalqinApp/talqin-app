@@ -19,12 +19,12 @@ class Book {
 
   String get megabytes => bytes < 1e6 ? '0.6' : '${(bytes / 1e6).round()}';
 
-  /// It can be read in this app (a build without Talqin's files cannot).
+  /// It can be read in this app (from Talqin's files, or their copy on Hugging Face: storage.dart).
   bool get inApp => booksInApp;
 }
 
 @visibleForTesting
-bool booksInApp = storageOn;
+bool booksInApp = true;
 
 /// A short course in 13 lessons (2017).
 const taii = Book('taii', 'أحكام التجويد برواية ورش عن نافع من طريق الأزرق', 'عصام عبد علي هزاع الطائي', null,
@@ -77,32 +77,37 @@ class Books {
   /// Downloads [b], saying how much is done (0 to 1), and says where it is (as [kept]). Nothing is kept of one cut
   /// short, or stopped by [stopped].
   Future<String> download(Book b, void Function(double done) progress, {bool Function()? stopped}) async {
+    final bytes = await _fetch(b, progress, stopped);
     if (kIsWeb) {
-      final got = BytesBuilder(copy: false);
-      await _fetch(b, got.add, progress, stopped);
-      bookBytes[b.id] = got.takeBytes();
+      bookBytes[b.id] = bytes;
       return 'memory:${b.id}';
     }
     final file = await _file(b), part = File('${file.path}.part');
     await part.parent.create(recursive: true);
-    final out = part.openWrite();
     try {
-      await _fetch(b, out.add, progress, stopped);
-      await out.close();
+      await part.writeAsBytes(bytes, flush: true);
       return (await part.rename(file.path)).path;
     } catch (_) {
-      await out.close().catchError((_) {});
       if (await part.exists()) await part.delete();
       rethrow;
     }
   }
 
-  /// [b]'s bytes, given to [add] as they come; throws if they do not come whole.
-  Future<void> _fetch(Book b, void Function(List<int>) add, void Function(double) progress, bool Function()? stopped) async {
+  /// [b]'s bytes, from Talqin's files or their copy (each try from the start); throws if they do not come whole.
+  Future<Uint8List> _fetch(Book b, void Function(double) progress, bool Function()? stopped) =>
+      imageFiles.fetch('books/v1/${b.id}.pdf', (address) async {
+        final got = BytesBuilder(copy: false);
+        await _from(address, b, got.add, progress, stopped);
+        final bytes = got.takeBytes();
+        if (!beginsWith(bytes, '%PDF'.codeUnits)) throw const BookDownloadFailed('not a PDF');
+        return bytes;
+      }, stop: (e) => e is BookDownloadFailed && e.why == 'stopped');
+
+  Future<void> _from(Uri address, Book b, void Function(List<int>) add, void Function(double) progress,
+      bool Function()? stopped) async {
     final c = client();
     var got = 0;
     try {
-      final address = Uri.parse('$imagesOrigin/books/v1/${b.id}.pdf');
       final r = await c.send(http.Request('GET', address)..headers.addAll(storageHeaders(address))).timeout(const Duration(seconds: 30));
       if (r.statusCode != 200) throw BookDownloadFailed('${r.statusCode}');
       await for (final x in r.stream.timeout(const Duration(seconds: 30))) {

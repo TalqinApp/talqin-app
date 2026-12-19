@@ -87,9 +87,6 @@ String rangeText(BuildContext context, MemoRange r) {
   return parts.join('، ');
 }
 
-/// The challenges need an account.
-bool challengesOpen(Services s) => s.account.signedIn;
-
 // ---------------------------------------------------------------------------------------------------------------------
 // Picking a stretch
 
@@ -1054,7 +1051,7 @@ class ChallengesCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([s.account, s.challenges]),
       builder: (context, _) {
-        final weak = challengesOpen(s) ? s.challenges.weakSpots.length : 0;
+        final weak = s.challenges.weakSpots.length;
         return DashTile(
           leading: const TileIcon(Icons.emoji_events_rounded),
           title: t.chTitle,

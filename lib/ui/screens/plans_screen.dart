@@ -21,7 +21,6 @@ import 'lesson_screen.dart';
 import 'new_plan_screen.dart' show PlanHeader;
 import 'ready_plans_screen.dart' show ReadyPlans, presetTitle;
 import 'wird_screen.dart' show RemindCard;
-import 'stats_screen.dart' show SignInFirst;
 
 /// A plan's name: a ready plan's, or its surahs'.
 String planTitle(BuildContext context, Plan p) {
@@ -104,9 +103,6 @@ class _PlansScreenState extends State<PlansScreen> {
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.plans, s.activity, s.library]),
           builder: (context, _) {
-            if (!s.account.signedIn) {
-              return SignInFirst(icon: Icons.school_rounded, title: t.plansTitle, text: t.plansSignIn);
-            }
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
             final today = dayOf(DateTime.now());
@@ -348,15 +344,6 @@ class PlanCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([s.account, s.plans]),
       builder: (context, _) {
-        if (!s.account.signedIn) {
-          // a guest: what a plan is, and the account page (plans need one)
-          return DashTile(
-              wide: true,
-              leading: const TileIcon(Icons.school_rounded),
-              title: t.planStart,
-              subtitle: Text(t.planStartHelp),
-              onTap: () => context.push('/account'));
-        }
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;
         final due = plans.fold(0, (n, p) => n + p.due(today).length);

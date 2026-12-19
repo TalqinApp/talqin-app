@@ -122,9 +122,21 @@ class Tafsirs {
     if (file != null && await file.exists()) {
       texts = await compute(_readTexts, file.path);
     } else {
-      final raw = await (fetch ?? _get)(Uri.parse(storageOn && !kIsWeb
-          ? '$imagesOrigin/tafsir/$tafsirVersion/$id/$sura.json.gz'
-          : '${api().base}/v1/files/tafsir/$tafsirVersion/$id/$sura'));
+      // Talqin's files (its own host, else the copy on Hugging Face: storage.dart); a browser asks the server first
+      final get = fetch ?? _get;
+      Future<String> json(Uri u) async {
+        final raw = await get(u);
+        if (!raw.trimLeft().startsWith('[')) throw FormatException('tafsir: not its texts at $u'); // a page instead
+        return raw;
+      }
+
+      Future<String> files() => imageFiles.fetch('tafsir/$tafsirVersion/$id/$sura.json.gz', json);
+      final raw = kIsWeb
+          ? await json(Uri.parse('${api().base}/v1/files/tafsir/$tafsirVersion/$id/$sura')).catchError((Object e) {
+              debugPrint('tafsir: from the server: $e');
+              return files();
+            })
+          : await files();
       texts = await compute(_keepTexts, (raw, file?.path));
     }
     _surahs[key] = texts;

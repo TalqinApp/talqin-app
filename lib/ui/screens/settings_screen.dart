@@ -280,20 +280,19 @@ class _Notifications extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final a = context.talqin.account;
     return Group(t.sectionNotifications, [
       SettingRow(
         icon: Icons.notifications_active_outlined,
         title: t.wirdRemind,
-        subtitle: a.signedIn ? t.settingRemindHelp : t.settingRemindSignIn,
-        onTap: a.signedIn ? () => context.push('/wird?remind=1') : null, // the wird, at its reminder
+        subtitle: t.settingRemindHelp,
+        onTap: () => context.push('/wird?remind=1'), // the wird, at its reminder
       ),
       // the plans, at their reminder
       SettingRow(
         icon: Icons.school_outlined,
         title: t.lessonRemind,
-        subtitle: a.signedIn ? t.settingLessonRemindHelp : t.settingRemindSignIn,
-        onTap: a.signedIn ? () => context.push('/plans?remind=1') : null,
+        subtitle: t.settingLessonRemindHelp,
+        onTap: () => context.push('/plans?remind=1'),
       ),
       // shown there unless the phone hides them: its own settings for Talqin's notifications
       if (!onDesk)

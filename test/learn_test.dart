@@ -179,16 +179,22 @@ void main() {
     const book = Book('b', '', '', null, bytes: 5, pages: 1);
     Books serving(List<int> bytes, [int status = 200]) =>
         Books(dir: dir, client: () => MockClient((_) async => http.Response.bytes(bytes, status)));
-    for (final bad in [serving([1, 2, 3]), serving([1, 2, 3, 4, 5, 6]), serving([1, 2, 3, 4, 5], 503)]) {
+    final pdf = '%PDF-'.codeUnits; // a PDF's first bytes
+    for (final bad in [
+      serving(pdf.sublist(0, 3)),
+      serving([...pdf, 6]),
+      serving(pdf, 503),
+      serving('<html'.codeUnits), // a page in its place (a domain not renewed)
+    ]) {
       await expectLater(bad.download(book, (_) {}), throwsA(isA<BookDownloadFailed>()));
       expect(await bad.kept(book), isNull);
       expect(dir.listSync(), isEmpty);
     }
-    final good = serving([1, 2, 3, 4, 5]);
+    final good = serving(pdf);
     var done = 0.0;
     await good.download(book, (d) => done = d);
     expect(done, 1);
-    expect(File((await good.kept(book))!).readAsBytesSync(), [1, 2, 3, 4, 5]);
+    expect(File((await good.kept(book))!).readAsBytesSync(), pdf);
   });
 
   testWidgets('the adhkar: the cards, one said as many times as it should be, all again', (tester) async {

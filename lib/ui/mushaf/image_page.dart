@@ -18,7 +18,6 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../data/settings.dart';
-import '../../data/storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../frame.dart';
@@ -56,21 +55,21 @@ Widget _fromFile(File f, int page, PlainText? plain, {bool gapless = true, Color
 /// [tint] multiplied with it (a warmer paper). [waiting]: what shows while it comes.
 Widget _fromNetwork(ImageMushaf m, int page, PlainText? plain, {Color? tint, Widget? waiting, Widget? failed}) {
   final blend = tint == null ? null : BlendMode.multiply;
-  Widget printed() => Image.network(m.page(page),
-      headers: storageHeadersOf(m.page(page)), // the key Cloudflare asks (with it, never a bare <img>)
+  final ImageFrameBuilder? wait = waiting == null ? null : (context, child, frame, _) => frame == null ? waiting : child;
+  Widget printed() => Image(
+      image: WebPageImage(m.pagePath(page)),
       fit: BoxFit.fill,
       color: tint,
       colorBlendMode: blend,
-      webHtmlElementStrategy: WebHtmlElementStrategy.fallback, // (an <img> if its pixels cannot be read)
-      loadingBuilder: waiting == null ? null : (context, child, progress) => progress == null ? child : waiting,
+      frameBuilder: wait,
       errorBuilder: failed == null ? null : (context, e, _) => failed);
   if (plain == null) return printed();
   return Image(
-      image: PlainPageImage.network(m.page(page), page, plain(page)),
+      image: PlainPageImage.network(m.pagePath(page), page, plain(page)),
       fit: BoxFit.fill,
       color: tint,
       colorBlendMode: blend,
-      loadingBuilder: waiting == null ? null : (context, child, progress) => progress == null ? child : waiting,
+      frameBuilder: wait,
       errorBuilder: (context, e, _) {
         debugPrint('mushaf: page $page in black: $e');
         return printed();
@@ -527,8 +526,8 @@ Future<void> warmPage(BuildContext context, int page, PaperLook paper, WordBoxes
   if (kIsWeb) {
     // a browser: from the page's address
     final ImageProvider<Object> provider = black
-        ? PlainPageImage.network(m.page(page), page, pageText(boxes, index, page))
-        : NetworkImage(m.page(page), headers: storageHeadersOf(m.page(page)));
+        ? PlainPageImage.network(m.pagePath(page), page, pageText(boxes, index, page))
+        : WebPageImage(m.pagePath(page));
     return precacheImage(provider, context, onError: (e, _) {});
   }
   final images = context.talqin.mushafs.imagesOf(m.kind);

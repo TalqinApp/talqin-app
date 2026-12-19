@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:audioplayers/audioplayers.dart' show DeviceFileSource, Source, UrlSource;
+import 'package:audioplayers/audioplayers.dart' show BytesSource, DeviceFileSource, Source;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -256,7 +256,7 @@ class _ReciterButtonState extends State<_ReciterButton> {
     try {
       if (s.player.active) await s.player.stop(); // the Quran page's reciter: quiet
       final Source source = kIsWeb
-          ? UrlSource(s.audio.address(riwayah, reciter, sura, ayah).toString())
+          ? BytesSource(await s.audio.webBytes(riwayah, reciter, sura, ayah), mimeType: 'audio/mpeg')
           : DeviceFileSource((await s.audio.file(riwayah, reciter, sura, ayah)).path);
       if (!mounted || !(route?.isActive ?? false)) return; // the sheet closed meanwhile: nothing plays
       await widget.r.playback.playSource(_id, source);

@@ -31,7 +31,6 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
-import 'stats_screen.dart' show SignInFirst;
 
 /// Seconds of silence before the microphone pauses (the Quran page's: 25): a reader thinking is part of the game.
 const challengeQuietS = 60.0;
@@ -104,11 +103,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     if (mounted) setState(() {});
   }
 
-  /// Signed out: the microphone stops (the page asks to sign in).
-  void _onAccount() {
-    if (!challengesOpen(s) && _mine && _r.started) _r.stop();
-    _redraw();
-  }
+  void _onAccount() => _redraw();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -122,7 +117,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
   /// The passage: the stretch picked, or (a flash) a few ayahs of what the reader memorizes.
   Future<void> _begin() async {
     final index = s.mushafs.reading;
-    if (index == null || !challengesOpen(s)) return _redraw();
+    if (index == null) return _redraw();
     (int, int)? words;
     if (_game == Game.flash) {
       words = _flashPassage(index, MemoRange(widget.setup.spans).words(index));
@@ -219,9 +214,8 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
   /// What the tracker heard: the words shown, those left out (red), the passage done.
   void _onRecitation() {
     final p = _p;
-    // the microphone came on after the passage was done (it was still connecting), or the plan no longer opens the
-    // challenges: it stops
-    if (_mine && _r.started && (_done || !challengesOpen(s))) _r.stop();
+    // the microphone came on after the passage was done (it was still connecting): it stops
+    if (_mine && _r.started && _done) _r.stop();
     if (p == null || !_mine || _done) return _redraw();
     // stopped by itself (no recitation heard for a while): a pause, on from where the reader stopped
     if (_r.error is QuietStop && _r.status != Status.mic) _paused = true;
@@ -410,7 +404,6 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
 
   Widget _body(BuildContext context, Passage? p, bool reciting) {
     final t = AppLocalizations.of(context);
-    if (!challengesOpen(s)) return SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn);
     if (p == null) {
       return s.mushafs.reading == null
           ? const Center(child: LoadingDot(size: 12))

@@ -10,7 +10,6 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../challenge_ui.dart';
 import 'achievements_screen.dart' show BadgesLink;
-import 'stats_screen.dart' show SignInFirst;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/how_sheet.dart';
@@ -35,9 +34,6 @@ class ChallengesScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: Listenable.merge([s.account, s.challenges, s.library]),
           builder: (context, _) {
-            if (!challengesOpen(s)) {
-              return SignInFirst(icon: Icons.emoji_events_rounded, title: t.chTitle, text: t.chSignIn);
-            }
             if (s.mushafs.reading == null) return const Center(child: LoadingDot(size: 12));
             // not const: drawn again at each change of the challenges (a const one would keep what it showed)
             return _Hub();

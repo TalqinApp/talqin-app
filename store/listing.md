@@ -5,7 +5,7 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 
 - Name (30 letters at most): **Talqin - تلقين**
 - Default language: Arabic (ar); a translation: English (en-US)
-- An app, free, in Education. Website: https://talqin.app. Privacy policy: https://talqin.app/terms
+- An app, free, in Education. Website: https://talqin.app. Privacy policy: https://github.com/TalqinApp/talqin-app/blob/master/docs/privacy.md (its copy that needs no domain; the site's is https://talqin.app/terms)
 
 ## Short description (80 at most)
 
@@ -37,7 +37,7 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 أيام المواظبة، ووقت التلاوة، والصفحات والآيات، وما تلوته من القرآن، مع النقاط والمستويات والأوسمة.
 
 ● حساب مجاني
-اقرأ واستمع وتابع تلاوتك وابحث عن آية بلا حساب. وسجّل الدخول، بحساب Google أو ببريدك الإلكتروني وكلمة مرور، لخطط الحفظ والورد والإحصاءات، فتجدها على كل أجهزتك.
+كل شيء يعمل بلا حساب، ويُحفظ تقدّمك على جهازك. وسجّل الدخول، بحساب Google أو ببريدك الإلكتروني وكلمة مرور، لتجده على كل أجهزتك.
 
 ● تعلّم وافهم
 التفسير (الميسر والسعدي وابن كثير وغيرها)، وأسباب النزول، ومعاني الكلمات، وكتب في أحكام التجويد، ومتون، وأحاديث، وأذكار الصباح والمساء وغيرها.
@@ -72,7 +72,7 @@ A goal for each day, in minutes, pages or ayahs, with a reminder at the time you
 Your streak of days, reciting time, pages and ayahs, how much of the Quran you have recited, with points, levels and badges.
 
 ● A free account
-Read, listen, follow your recitation and find an ayah without an account. Sign in, with Google or with an email and a password, for memorization plans, the wird and statistics, kept on all your devices.
+Everything works without an account, your progress kept on your device. Sign in, with Google or with an email and a password, to keep it on all your devices.
 
 ● Learn and understand
 Tafsir (Al-Muyassar, al-Sa'di, Ibn Kathir and others), reasons of revelation, word meanings, tajweed books, poems, hadiths, and the adhkar of the morning, the evening and more.

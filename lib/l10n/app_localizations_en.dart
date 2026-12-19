@@ -727,10 +727,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTitle => 'Your statistics';
 
   @override
-  String get statsSignIn =>
-      'Sign in to track your recitation time, the verses you\'ve read, and your daily streak.';
-
-  @override
   String streakCaption(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1041,13 +1037,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdChannel => 'Wird reminders';
 
   @override
-  String get homeSignInTitle => 'Memorization, wird and statistics';
-
-  @override
-  String get homeSignInHelp =>
-      'Sign in to manage your memorization plans, daily wird, and more';
-
-  @override
   String lessonAyah(String surah, int ayah) {
     return '$surah: ayah $ayah';
   }
@@ -1251,10 +1240,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreBelow => 'More below';
-
-  @override
-  String get plansSignIn =>
-      'Sign in to start your memorization plan: listen, repeat, then recite.';
 
   @override
   String get planStart => 'Start a memorization plan';
@@ -1559,9 +1544,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiNoteIcon => 'About finding mistakes';
 
   @override
-  String get streakGuestHelp => 'Recite every day and follow your streak';
-
-  @override
   String licensesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1752,6 +1734,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get contactNoConnection =>
       'Could not send it. Check your internet connection, then try again.';
+
+  @override
+  String get contactGithubHelp =>
+      'Or write to us on GitHub if sending from here does not work: what you write there is public and needs a GitHub account, so leave out anything personal.';
+
+  @override
+  String get contactOnGithub => 'Write on GitHub';
 
   @override
   String get errorQuiet => 'Session stopped because of inactivity.';
@@ -2102,7 +2091,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpWithoutHelp =>
-      'Reading, listening, following your recitation and finding an ayah need no account. Memorization plans, the wird, statistics, challenges and mistake detection do; you can make one at any time.';
+      'Everything works without an account, and your progress is kept on this device. An account keeps it on all your devices, and mistake detection needs one. You can make one at any time.';
 
   @override
   String get signUpTerms => 'By continuing, you agree to the';
@@ -2159,9 +2148,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingRemindHelp => 'A daily reminder of your wird';
-
-  @override
-  String get settingRemindSignIn => 'Sign in to set your daily wird reminder';
 
   @override
   String get sectionDownloads => 'Downloads';
@@ -2839,9 +2825,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdPickShort => 'Set up your daily wird';
 
   @override
-  String get streakGuestShort => 'Make recitation a daily habit';
-
-  @override
   String streakShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3172,10 +3155,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chCardHelp =>
       'Strengthen your memorization with teacher-style challenges';
-
-  @override
-  String get chSignIn =>
-      'Sign in to strengthen your memorization with teacher-style challenges: hidden words, the start of pages, continue the ayah, the look-alike ayahs and more.';
 
   @override
   String get howChTitle => 'How do the challenges work?';

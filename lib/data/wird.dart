@@ -96,7 +96,7 @@ class Wird extends ChangeNotifier {
   final Activity activity;
   final Library library;
   final Reminders reminders;
-  String? _uid; // whose wird this is (null: signed out, no wird)
+  String? _uid; // whose wird this is: an account's uid, or [guest]
   WirdGoal? _goal;
   int? _remindAt; // minute of the day (null: no reminder)
   String _planned = ''; // the reminders last planned, not to plan the same again
@@ -114,7 +114,10 @@ class Wird extends ChangeNotifier {
     _follow();
   }
 
-  /// Signed in: a wird can be chosen.
+  /// Whose wird it is when not signed in.
+  static const guest = 'guest';
+
+  /// A wird can be chosen (signed in or not).
   bool get on => _uid != null;
   WirdGoal? get goal => _goal;
   int? get remindAt => _remindAt;
@@ -160,20 +163,34 @@ class Wird extends ChangeNotifier {
   }
 
   void _follow() {
-    final uid = account.uid;
+    final uid = account.uid ?? guest;
     if (uid == _uid) return;
     _uid = uid;
     _take(null);
-    final saved = uid == null ? null : settings.wirdOf(uid);
-    if (saved != null) {
-      try {
-        _take(jsonDecode(saved) as Map<String, dynamic>);
-      } on Object catch (e) {
-        debugPrint('wird: $e');
-      }
+    final saved = _read(uid);
+    if (saved != null) _take(saved);
+    final theirs = uid == guest ? null : _read(guest);
+    if (theirs != null) {
+      // signed in: the wird chosen as a guest, when chosen after the account's; the days marked done, all of them
+      final marked = {..._marked};
+      if ((theirs['updated'] as int? ?? 0) > _updated) _take(theirs);
+      _marked.addAll([...marked, for (final d in theirs['marked'] as List? ?? const []) '$d']);
+      settings.setWirdOf(uid, jsonEncode(toDoc()));
+      settings.setWirdOf(guest, null);
     }
     notifyListeners();
     _plan();
+  }
+
+  Map<String, dynamic>? _read(String uid) {
+    final saved = settings.wirdOf(uid);
+    if (saved == null) return null;
+    try {
+      return jsonDecode(saved) as Map<String, dynamic>;
+    } on Object catch (e) {
+      debugPrint('wird: $e');
+      return null;
+    }
   }
 
   void _take(Map<String, dynamic>? j) {

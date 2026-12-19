@@ -80,7 +80,7 @@ void main() {
         } else if (failing && path.endsWith('.mp3')) {
           req.response.statusCode = 503;
         } else if (path.endsWith('.mp3')) {
-          req.response.add(List.filled(600, 1));
+          req.response.add([0x49, 0x44, 0x33, ...List.filled(597, 1)]); // 'ID3': an MP3's first bytes (600 in all)
         } else if (path.contains('/words_v2/')) {
           req.response.write('{"1": [0.0, 0.5]}');
         } else {

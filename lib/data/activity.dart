@@ -1,8 +1,9 @@
-// The reader's recitations, kept on the phone for their account: when, for how long, and which words. The
-// statistics (stats.dart) are added up from them: a new recitation counts its day again, not the whole history, and a
-// long history is first added up in the background, so the screen never stops for it. Kept only while signed in
-// (guests have no statistics), one file per account: activity/<uid>.jsonl, one line per recitation, so a line is only
-// ever added. Deleting the account deletes its file.
+// The reader's recitations, kept on the device: when, for how long, and which words. The statistics (stats.dart) are
+// added up from them: a new recitation counts its day again, not the whole history, and a long history is first added
+// up in the background, so the screen never stops for it. One file per account, activity/<uid>.jsonl, one line per
+// recitation, so a line is only ever added; a guest's in activity/guest.jsonl, joined to the account's when they sign
+// in. A guest's file kept small: past [Activity.packOver] bytes, the days older than [Activity.packAfter] become one
+// line each (the same statistics). Deleting the account deletes its file.
 import 'dart:convert';
 import 'dart:io' show Directory;
 import 'dart:math';
@@ -95,7 +96,7 @@ class Activity extends ChangeNotifier {
   final Account account;
   final Directory? dir; // the tests' folder (else the app's own)
   late final Store _store = dir != null ? Store.at(dir!) : Store.app('activity');
-  String? _uid; // whose recitations are loaded (null: signed out)
+  String? _uid; // whose recitations are loaded: an account's uid, or [guest]
   List<Session> _sessions = const [];
   Future<void> _loading = Future.value();
   String? _loaded; // whose recitations have been read
@@ -111,19 +112,26 @@ class Activity extends ChangeNotifier {
   /// phone); a longer one in the background, its statistics empty for that moment.
   static const atOnce = 40000;
 
+  /// Whose recitations they are when not signed in.
+  static const guest = 'guest';
+
+  /// A guest's file this big (about 8,000 recitations) is packed: each day older than [packAfter] days one line.
+  static const packOver = 1 << 20;
+  static const packAfter = 90;
+
   Activity(this.account, {this.dir}) {
     account.addListener(_follow);
     _follow();
   }
 
-  /// Signed in: recitations are kept.
+  /// Recitations are kept (signed in or not).
   bool get on => _uid != null;
 
-  /// The signed-in reader's recitations are read from the phone.
+  /// The reader's recitations are read from the device.
   Future<void> get ready => _loading;
   bool get loaded => _uid != null && _loaded == _uid;
 
-  /// The signed-in reader's recitations, oldest first.
+  /// The reader's recitations, oldest first.
   List<Session> get sessions => _sessions;
 
   /// The statistics for the Mushaf text [index] of [riwayah], as of [now] (worked out again only after a change).
@@ -182,7 +190,7 @@ class Activity extends ChangeNotifier {
   }
 
   void _follow() {
-    final uid = account.uid;
+    final uid = account.uid ?? guest;
     if (uid == _uid) return;
     _uid = uid;
     _loaded = null;
@@ -190,13 +198,14 @@ class Activity extends ChangeNotifier {
     _list++;
     _version++;
     notifyListeners();
-    if (uid != null) _loading = _load(uid);
+    _loading = _load(uid);
   }
 
-  Future<void> _load(String uid) async {
+  Future<List<Session>> _read(String uid) async {
     final list = <Session>[];
     try {
-      for (final line in (await _store.read(_name(uid)) ?? '').split('\n')) {
+      final text = await _store.read(_name(uid)) ?? '';
+      for (final line in text.split('\n')) {
         if (line.trim().isEmpty) continue;
         try {
           if (Session.fromJson(jsonDecode(line)) case final s?) list.add(s);
@@ -204,10 +213,37 @@ class Activity extends ChangeNotifier {
           // a line cut short: the others are fine
         }
       }
+      if (uid == guest && text.length > packOver) {
+        final packed = packSessions(list, addDays(dayOf(DateTime.now()), -packAfter));
+        await _store.write(_name(uid), [for (final s in packed) '${jsonEncode(s.toJson())}\n'].join());
+        return packed;
+      }
     } on Object catch (e) {
       debugPrint('activity: could not read: $e');
     }
+    return list;
+  }
+
+  Future<void> _load(String uid) async {
+    final list = await _read(uid);
     if (_uid != uid) return; // signed out, or in as someone else, meanwhile
+    if (uid != guest) {
+      // signed in: what they recited as a guest joins the account's, and the guest's file goes
+      final theirs = await _read(guest);
+      if (_uid != uid) return;
+      if (theirs.isNotEmpty) {
+        final have = {for (final s in list) s.id};
+        final more = [for (final s in theirs) if (have.add(s.id)) s];
+        try {
+          if (more.isNotEmpty) await _store.append(_name(uid), [for (final s in more) '${jsonEncode(s.toJson())}\n'].join());
+          await _store.remove(_name(guest));
+        } on Object catch (e) {
+          debugPrint('activity: could not join the guest\'s: $e');
+        }
+        if (_uid != uid) return;
+        list.addAll(more);
+      }
+    }
     _sessions = [...list, ..._sessions]; // any added while reading come after
     _loaded = uid;
     _list++;
@@ -215,7 +251,7 @@ class Activity extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A recitation ended: kept when signed in.
+  /// A recitation ended: kept.
   Future<void> add(Session s) async {
     final uid = _uid;
     if (uid == null) return;
@@ -273,4 +309,42 @@ class Activity extends ChangeNotifier {
     account.removeListener(_follow);
     super.dispose();
   }
+}
+
+/// [list] with the recitations of each day before [before] (of each riwayah) as one: their seconds added up, their
+/// words together, the first one's id and time. A day's statistics come out the same (stats.dart adds up a day so).
+List<Session> packSessions(List<Session> list, String before) {
+  final out = <Session>[];
+  final at = <String, int>{}; // a day and riwayah -> its recitation's place in [out]
+  for (final s in list) {
+    final key = '${s.day} ${s.riwayah}';
+    final i = at[key];
+    if (s.day.compareTo(before) >= 0) {
+      out.add(s);
+    } else if (i == null) {
+      at[key] = out.length;
+      out.add(s);
+    } else {
+      final p = out[i];
+      final ranges = [...p.words, ...s.words]..sort((a, b) => a.$1.compareTo(b.$1));
+      final words = <(int, int)>[];
+      for (final r in ranges) {
+        if (words.isNotEmpty && r.$1 <= words.last.$2 + 1) {
+          words.last = (words.last.$1, max(words.last.$2, r.$2));
+        } else {
+          words.add(r);
+        }
+      }
+      out[i] = Session(
+          id: p.id,
+          day: p.day,
+          at: p.at,
+          riwayah: p.riwayah,
+          mode: p.mode,
+          seconds: p.seconds + s.seconds,
+          words: words,
+          followed: p.followed);
+    }
+  }
+  return out;
 }

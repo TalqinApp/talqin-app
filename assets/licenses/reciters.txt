@@ -1,7 +1,9 @@
-The reciters' audio (played by Talqin's own builds from its storage; not in this repository): the recitations, in the
+The reciters' audio (downloaded by the app from Talqin's storage, or its copy at
+https://huggingface.co/datasets/TalqinApp/talqin-files; not in this repository): the recitations, in the
 riwayah of Warsh, of Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi and Ibrahim Al-Dossary, from
 midad.com and mp3quran.net. Changes: cut into ayahs, with the time of each word, by Talqin.
 
 They belong to their reciters and publishers, and are not under the app's licence. mp3quran.net lets anyone use its
 recitations; midad.com lets them be used without selling them, naming the source. If you hold rights to one of them,
-please write to us at https://talqin.app/contact.
+please write to us at https://talqin.app/contact
+or https://github.com/TalqinApp/talqin-app/issues.
