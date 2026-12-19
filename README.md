@@ -35,7 +35,7 @@ Flutter.
 | Android 7 or newer | ✅ | [`.apk`](https://github.com/TalqinApp/talqin-app/releases/latest) |
 | Windows 10 and 11 | ✅ | [installer](https://github.com/TalqinApp/talqin-app/releases/latest) |
 | Linux (Debian, Ubuntu, Fedora, openSUSE, Arch and others) | ✅ | [`.deb`, `.rpm`, `.pkg.tar.zst`, `.tar.gz`](https://github.com/TalqinApp/talqin-app/releases/latest) |
-| Web browser, on a computer or a phone | ✅ | [web.talqin.app](https://web.talqin.app): nothing to install |
+| Web browser, on a computer or a phone | ✅ | [web.talqin.app](https://web.talqin.app) (or [webtalqin.pages.dev](https://webtalqin.pages.dev)): nothing to install |
 | iPhone and iPad | ✅ / 🛠️ | [web.talqin.app](https://web.talqin.app) in Safari. The app itself can be built from this code; we do not publish it: Apple's developer account is paid, every year |
 
 The first time, the app downloads its listening model (26 MB). How to install each file is in the
@@ -92,7 +92,8 @@ days (each reader's own data, reachable only with their sign-in: [firestore.rule
 servers: mistake detection, and sharing recitations. Shared
 recitations wait on the device for the server (at most 300 MB, the oldest dropped first); when none has gone for two weeks
 though the device was online, at most 20 MB wait. Signing in is Firebase's, on its own domain. The privacy policy is
-copied in [docs/privacy.md](docs/privacy.md).
+copied in [docs/privacy.md](docs/privacy.md). Without the talqin.app domain, the website stays at
+[talqin.pages.dev](https://talqin.pages.dev) and the browser version at [webtalqin.pages.dev](https://webtalqin.pages.dev).
 
 ## Run it
 
@@ -180,7 +181,8 @@ The same as on Windows, without reminders. More in [docs/release.md](docs/releas
 
 ## The browser version
 
-The same app at [web.talqin.app](https://web.talqin.app), on computers and phones. The model runs in the browser
+The same app at [web.talqin.app](https://web.talqin.app), on computers and phones; also at
+[webtalqin.pages.dev](https://webtalqin.pages.dev), the same site. The model runs in the browser
 (sherpa-onnx in WebAssembly, `web/ear/`) with the TypeScript tracker, so following and finding an ayah stay on the
 reader's device there too; the books' pages are drawn by PDF.js (`web/pdfjs/`).
 
@@ -207,7 +209,7 @@ oral transmission (mushafahah).
 
 | | |
 | --- | --- |
-| [talqin.app](https://talqin.app) | The website |
+| [talqin.app](https://talqin.app) (or [talqin.pages.dev](https://talqin.pages.dev)) | The website |
 | [talqin-api](https://github.com/TalqinApp/talqin-api) | The engine, the servers and the tracker |
 | [talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | The model on the device |
 | [warsh-recitations](https://huggingface.co/datasets/TalqinApp/warsh-recitations) | 1,932 hours of recitations in Warsh, to train such models |
