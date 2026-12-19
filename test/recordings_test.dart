@@ -301,6 +301,33 @@ void main() {
       expect(r.details.containsKey('country'), isFalse);
     });
 
+    test('the server away for two weeks (gone, perhaps): only the newest wait; back, the cap as before', () async {
+      const cap = 3 * 1024 * 1024, away = 300 * 1024;
+      r = Recordings(settings: settings, account: account, server: server, dir: dir, maxBytes: cap, awayMax: away);
+      await r.setSharing(true);
+      final folder = Directory('${dir.path}/${account.uid}');
+      int onDisk() =>
+          folder.listSync().whereType<File>().where((f) => f.path.endsWith('.wav')).fold(0, (n, f) => n + f.lengthSync());
+      server.down = true;
+      for (var i = 0; i < 10; i++) {
+        await recite([phrase(1, 5, 10, 14)], 6);
+      }
+      await r.send();
+      expect(settings.shareFailingSince, isNotNull);
+      expect(r.serverAway, isFalse); // not yet two weeks
+      expect(onDisk(), greaterThan(away));
+      settings.shareFailingSince = DateTime.now().subtract(const Duration(days: 15)).millisecondsSinceEpoch;
+      await r.send();
+      expect(r.serverAway, isTrue);
+      expect(onDisk(), inInclusiveRange(1, away)); // the newest wait still: one may go when it is back
+      await recite([phrase(1, 5, 10, 14)], 6);
+      expect(onDisk(), lessThanOrEqualTo(away));
+      server.down = false; // back
+      await r.send();
+      expect((r.serverAway, settings.shareFailingSince, r.waiting), (false, null, 0));
+      expect(server.got, isNotEmpty);
+    });
+
     test('a part the server refuses goes; when it is away, they wait', () async {
       await r.setSharing(true);
       final s = await recite([phrase(1, 4, 1, 3)], 6);

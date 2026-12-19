@@ -87,8 +87,10 @@ Mushaf's pages, the books and the tafsirs) are also on Hugging Face
 ([talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh),
 [talqin-files](https://huggingface.co/datasets/TalqinApp/talqin-files)), and the app takes them from there when Talqin's
 own storage does not answer. The update check falls back to this repository's releases, and the contact form to its
-issues. What needs Talqin's servers: signing in and syncing between devices, mistake detection, and sharing
-recitations. The privacy policy is copied in [docs/privacy.md](docs/privacy.md).
+issues. What needs Talqin's servers: syncing between devices, mistake detection, and sharing recitations. Shared
+recitations wait on the device for the server (at most 300 MB, the oldest dropped first); when none has gone for two weeks
+though the device was online, at most 20 MB wait. Signing in is Firebase's, on its own domain. The privacy policy is
+copied in [docs/privacy.md](docs/privacy.md).
 
 ## Run it
 

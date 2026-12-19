@@ -8,7 +8,9 @@
 // tracker heard, and where it was recited: the Quran page, a lesson, a challenge, finding an ayah...), sent on any
 // network (Wi-Fi or mobile data), and deleted here once the server has it. With no internet they wait, across
 // restarts (files on a phone, the browser's own storage on the web: a closed tab loses none), and go once it is back.
-// The server cuts the phrases at their pauses and times each word.
+// The server cuts the phrases at their pauses and times each word. A server away for [awayAfter] (none sent though the
+// device was online: stopped for good, perhaps) keeps at most [awayBytes] waiting, the newest: the device is not filled
+// for nothing, and one sent again (the server back) lifts that.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory, File;
@@ -33,6 +35,8 @@ const maxPartS = 10 * 60.0; // seconds of audio in one part (the server takes up
 const restS = 30.0; // a longer silence between phrases ends a part (the silence is not sent)
 const keptBytes = 300 * 1024 * 1024; // parts waiting to be sent on a phone, at most: the oldest go first
 const keptBytesWeb = 100 * 1024 * 1024; // ...in a browser (less room there: some give a site little)
+const awayAfter = Duration(days: 14); // none sent this long, though online: the server away
+const awayBytes = 20 * 1024 * 1024; // ...then kept waiting, at most
 const guest = 'guest'; // whose choices and parts, when not signed in (an account's are under its uid)
 
 /// The server will never take this part (not a recitation it can use): it is not kept here either.
@@ -143,6 +147,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   late final RecordingParts _parts = (kIsWeb ? browserParts() : null) ?? _FileParts(dir);
   final Future<bool> Function() _sendable; // connected now (the tests: their own)
   final int maxBytes; // the most audio kept waiting (whoever's): the oldest parts go first
+  final int awayMax; // ...while the server is away ([serverAway])
   int waiting = 0; // parts kept here, not sent yet: the guest's, and the signed-in reader's
   bool sending = false;
   bool keepOnDelete = true; // deleting the account: its shared recordings stay (linked to no one), unless false
@@ -159,6 +164,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
     this.fromAccount = true,
     Future<bool> Function()? online,
     int? maxBytes,
+    this.awayMax = awayBytes,
   })  : _sendable = online ?? _onlineNow,
         maxBytes = maxBytes ?? (kIsWeb ? keptBytesWeb : keptBytes) {
     account.addListener(_onAccount);
@@ -168,6 +174,15 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   /// Connected to a network (Wi-Fi, mobile data, a cable...): recordings go; with none, they wait for it.
   /// Not known (a browser): tried, and kept if it fails.
   static Future<bool> _onlineNow() => maybeOnline();
+
+  /// The server has taken none for [awayAfter], though the device was online.
+  bool get serverAway {
+    final since = settings.shareFailingSince;
+    return since != null && DateTime.now().millisecondsSinceEpoch - since > awayAfter.inMilliseconds;
+  }
+
+  /// The most audio kept waiting now.
+  int get _cap => serverAway ? math.min(maxBytes, awayMax) : maxBytes;
 
   /// Whose choices and parts: the signed-in reader's, else the guest's.
   String get _who => account.uid ?? guest;
@@ -434,7 +449,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
         };
         await _parts.put(who, id, wav(pcm), jsonEncode(meta));
       }
-      await _parts.trim(who, maxBytes);
+      await _parts.trim(who, _cap);
     } on Object catch (e) {
       debugPrint('recordings: not kept: $e');
     }
@@ -468,7 +483,10 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
         for (final id in await _parts.ids(who)) {
           if (!go(who)) break;
           final token = who == guest ? null : await account.token();
-          if (who != guest && token == null) break;
+          if (who != guest && token == null) {
+            settings.shareFailingSince ??= DateTime.now().millisecondsSinceEpoch; // no sign-in to be had (Firebase away?)
+            break;
+          }
           final String meta;
           final Uint8List audio;
           try {
@@ -484,6 +502,7 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
             final m = jsonDecode(meta) as Map<String, dynamic>;
             final publish = m['publish'] = settings.publishOf(who) == true; // the choice now, not when it was kept
             await server.upload(token, settings.deviceId, id, jsonEncode(m), audio);
+            settings.shareFailingSince = null; // the server is there
             settings.setSharedAny(who, true);
             if (publish != (settings.publishOf(who) == true)) settings.setPublishSentOf(who, null); // changed meanwhile
           } on RecordingRefused catch (e) {
@@ -496,6 +515,13 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
       }
     } on Object catch (e) {
       debugPrint('recordings: not sent now: $e'); // no network, the server away: later
+      settings.shareFailingSince ??= DateTime.now().millisecondsSinceEpoch;
+      if (serverAway) {
+        // away a long while: only the newest wait
+        for (final who in whose) {
+          await _parts.trim(who, _cap).catchError((Object e) => debugPrint('recordings: $e'));
+        }
+      }
     } finally {
       sending = false;
       await _count();

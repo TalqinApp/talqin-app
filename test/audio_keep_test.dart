@@ -66,9 +66,11 @@ void main() {
     late HttpServer server;
     final asked = <String>[];
     var failing = false;
+    var tooMany = 0; // asks answered "too many requests" first
     setUp(() async {
       asked.clear();
       failing = false;
+      tooMany = 0;
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((req) async {
         final path = req.uri.path;
@@ -77,6 +79,9 @@ void main() {
           req.response.write(jsonEncode({
             'seconds': {'1:0': 1.0, '1:1': 2.0, '1:2': 2.0, '112:0': 1.0, '112:1': 1.5, '112:2': 1.5},
           }));
+        } else if (tooMany > 0 && path.endsWith('.mp3')) {
+          tooMany--;
+          req.response.statusCode = 429;
         } else if (failing && path.endsWith('.mp3')) {
           req.response.statusCode = 503;
         } else if (path.endsWith('.mp3')) {
@@ -115,6 +120,13 @@ void main() {
       expect(heard.where((f) => !f.existsSync()), isNotEmpty);
       // known again by a new start (kept on the phone)
       expect(await audio().downloaded('warsh', 'mahmoud_khalil_hussary'), {1, 112});
+    });
+
+    test('"too many requests" (Hugging Face\'s limit): it waits, then goes on', () async {
+      AyahAudio.tooMany = Duration.zero;
+      tooMany = 5; // more than the three tries of an error
+      expect(await audio().download('warsh', 'mahmoud_khalil_hussary', [112]), isTrue);
+      expect(asked.where((p) => p.endsWith('.mp3')).length, 3 + 5);
     });
 
     test('no internet: stopped with an error, what came stays, the surah not marked', () async {

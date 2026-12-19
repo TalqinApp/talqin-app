@@ -58,7 +58,9 @@ for f, body in files.items():  # the files there are this very model
     assert there == local, f"{f} at {REPO} differs from {app_dir / f}"
     sha[f] = local
 # the server's copy as the API itself answers it (GET /v1/riwayat/<id>): the app's second source
+# mistake detection "soon" until the server says otherwise: it needs the server, which a new install may never reach
 info = {"id": r.id, "name": r.name, "short": r.short, "model": {"name": r.model, "device": "", "int8": False},
+        "mistakes_soon": True,
         "stream": {"name": stream.name, "version": stream.version, "size": stream.size,
                    "model": f"/v1/files/stream/{stream.version}/model.int8.onnx",
                    "tokens": f"/v1/files/stream/{stream.version}/tokens.txt"}}

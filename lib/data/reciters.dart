@@ -363,11 +363,20 @@ class AyahAudio {
           await _untilShown(); // cut while off the screen: again once the app is back
           continue;
         }
+        if (e is HttpException && e.message == '429' && attempt < 20) {
+          // too many asked at once (Hugging Face's limit, the copy taking a whole reciter): a minute, then on
+          await Future<void>.delayed(tooMany);
+          continue;
+        }
         if (attempt >= 3) throw AudioUnavailable(e);
         await Future<void>.delayed(Duration(seconds: attempt));
       }
     }
   }
+
+  /// The wait after a host said "too many requests".
+  @visibleForTesting
+  static Duration tooMany = const Duration(minutes: 1);
 
   Future<void> _trim() async {
     _trimming = true;

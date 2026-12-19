@@ -283,6 +283,11 @@ class Settings extends ChangeNotifier {
 
   /// Some of their recitations reached the server (so there is something there to delete).
   bool sharedAny(String uid) => _p.getBool('shared:$uid') ?? false;
+
+  /// Since when (ms since 1970) the shared recordings could not be sent though the device was online; null: sent the
+  /// last time (recordings.dart: the server away).
+  int? get shareFailingSince => _p.getInt('shareFailingSince');
+  set shareFailingSince(int? v) => v == null ? _p.remove('shareFailingSince') : _p.setInt('shareFailingSince', v);
   void setSharedAny(String uid, bool v) => v ? _p.setBool('shared:$uid', true) : _p.remove('shared:$uid');
 
   /// A signed-in reader's daily wird (wird.dart's JSON), kept per account. Kept quietly.
