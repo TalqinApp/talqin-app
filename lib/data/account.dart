@@ -103,7 +103,7 @@ class Account extends ChangeNotifier {
   /// The reader's Firebase ID token, for the server (renewed when old); null when signed out, or before an email
   /// account's email is confirmed (the server would not take it).
   Future<String?> token() async {
-    if (_fake != null) return 'debug';
+    if (_fake != null) return debugToken;
     if (needsConfirming) return null;
     try {
       if (_desk != null) return await _desk.token();
@@ -119,6 +119,10 @@ class Account extends ChangeNotifier {
       return null;
     }
   }
+
+  /// The token of the account [debugProfile] makes.
+  @visibleForTesting
+  String debugToken = 'debug';
 
   /// For the screen pictures: signed in as a name and an email, or signed out (null).
   @visibleForTesting

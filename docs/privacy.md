@@ -21,7 +21,7 @@ _Last updated: 19 December 2026_
 ### What we collect
 
 - Your account (optional): if you sign in with Google, or with an email and a password (both through Google's Firebase Authentication), we keep your account id, name and email. Your password is handled by Firebase: we never see it.
-- Your progress (with an account): your recitations (the words you recited and how long), memorization plans and their reviews, your challenges, your daily wird (its goal, its reminder's time, the days you marked done) and bookmarks, so you find them on all your devices. Without an account, your progress is kept on your device only, and we never receive it.
+- Your progress (with an account): your recitations (the words you recited and how long), memorization plans and their reviews, your challenges, your daily wird (its goal, its reminder's time, the days you marked done) and bookmarks, so you find them on all your devices. Without an account, your progress is kept on your device only, and we never receive it. If our server cannot be reached for some days, the same progress is kept in Google's Firebase (Cloud Firestore) under your account, which only your own sign-in can reach, so your devices stay in step.
 - Your choices (with an account): whether you share your recitations and allow them to be published, and what you said about yourself (sex, age range, knowing tajweed and country, all optional), so you are not asked again on another device. You can change them at any time on the account page.
 - Device information: the device or browser and its system, how fast the following model runs on it, how many recitations it followed, and the time recited, with a random id the app makes (not one of your device's ids); linked to your account while you are signed in.
 - Shared recitations (only if you agree): see "Your voice" below.
@@ -53,7 +53,7 @@ _Last updated: 19 December 2026_
 ### Where it is kept, and with whom it is shared
 
 - Your data is kept on Talqin's servers, rented from hosting providers, and on a computer of ours that keeps a copy of the shared recitations and of the databases. It always travels encrypted (HTTPS), and only the Talqin team can reach it, each for what their work needs.
-- We do not sell your data. We share it only with: Google (Firebase), for signing in; Cloudflare, which serves this website and the files the app downloads (the Mushaf pages, the reciters' audio); the hosting providers our servers run on; Hugging Face, where the app downloads the model that follows you (and the same files when Cloudflare cannot serve them), and which keeps a private (unpublished) copy of the shared recitations; and, with your agreement, the people we publish the open dataset for.
+- We do not sell your data. We share it only with: Google (Firebase), for signing in, and for keeping your progress while our server cannot be reached; Cloudflare, which serves this website and the files the app downloads (the Mushaf pages, the reciters' audio); the hosting providers our servers run on; Hugging Face, where the app downloads the model that follows you (and the same files when Cloudflare cannot serve them), and which keeps a private (unpublished) copy of the shared recitations; and, with your agreement, the people we publish the open dataset for.
 - These providers may keep data outside Algeria. Mistake checking runs on a computer of ours, which our server reaches through an encrypted connection.
 
 ### How long we keep it

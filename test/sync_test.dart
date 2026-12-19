@@ -25,6 +25,8 @@ import 'package:talqin/data/sync.dart';
 import 'package:talqin/data/wird.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
 
+import 'fake_firestore.dart';
+
 /// The server's rules, in memory.
 class FakeServer implements SyncServer {
   final List<Map<String, dynamic>> kept = [];
@@ -94,14 +96,16 @@ class Phone {
   late final Bookmarks bookmarks;
   late final Sync sync;
 
-  Phone(Directory dir, Settings settings, FakeServer server, {ReaderChoices Function(Account account)? reader}) {
+  Phone(Directory dir, Settings settings, FakeServer server,
+      {ReaderChoices Function(Account account)? reader, SyncServer? spare, DateTime Function()? clock}) {
     activity = Activity(account, dir: Directory('${dir.path}/activity'));
     plans = Plans(account, dir: Directory('${dir.path}/plans'));
     wird = Wird(settings, account, activity, Library(Api('http://localhost:9'), 'warsh', dir: dir), Reminders.off());
     bookmarks = Bookmarks(account, dir: Directory('${dir.path}/bookmarks'));
     sync = Sync(
         account: account, activity: activity, plans: plans, wird: wird, bookmarks: bookmarks, server: server,
-        reader: reader?.call(account), dir: Directory('${dir.path}/sync'), wait: const Duration(days: 1)); // copied when the test says
+        reader: reader?.call(account), dir: Directory('${dir.path}/sync'), wait: const Duration(days: 1), // copied when the test says
+        spare: spare, clock: clock ?? DateTime.now);
   }
 
   Future<void> signIn() async {
@@ -328,6 +332,106 @@ void main() {
     await b.signIn();
     await b.sync.now();
     expect(server.docs, isEmpty);
+  });
+
+  test('the server away for days: the spare is used (at most every 10 minutes), a new phone takes it at once; '
+      'the server back: the spare left', () async {
+    var t = DateTime(2026, 12, 1);
+    final spare = FakeServer();
+    final a = Phone(Directory('${dir.path}/a'), settings, server, spare: spare, clock: () => t);
+    await a.signIn();
+    await a.activity.add(recitation(1));
+    final plan = (await a.plans.add(preset: 'own', parts: const [Part(112, 1, 4)], perDay: 2, reciter: 'r'))!;
+    await a.sync.now();
+    expect(server.kept, hasLength(1));
+    expect(spare.kept, isEmpty); // the server answered: the spare not asked
+
+    server.down = true;
+    await a.activity.add(recitation(2));
+    await a.sync.now();
+    t = t.add(const Duration(days: 2));
+    await a.sync.now();
+    expect(spare.kept, isEmpty); // away a while: it comes back
+    t = t.add(const Duration(days: 1));
+    await a.sync.now();
+    expect(spare.kept, hasLength(2)); // three days: everything there
+    expect(spare.docs['plans'], isNotNull);
+
+    final b = Phone(Directory('${dir.path}/b'), settings, server, spare: spare, clock: () => t); // a new phone
+    await b.signIn();
+    await b.sync.now();
+    expect(b.activity.sessions, hasLength(2));
+    expect(b.plans.byId(plan.id), isNotNull);
+    await b.activity.add(recitation(3));
+    await b.sync.now();
+    expect(spare.kept, hasLength(2)); // not again within ten minutes
+    t = t.add(const Duration(minutes: 10));
+    await b.sync.now();
+    expect(spare.kept, hasLength(3));
+
+    server.down = false; // back
+    t = t.add(const Duration(minutes: 20));
+    await a.activity.add(recitation(4));
+    await a.sync.now();
+    expect(server.kept, hasLength(3)); // 1, 2 and 4 (3 is in the spare, B sends it to the server)
+    expect(spare.kept, hasLength(3));
+    server.down = true;
+    t = t.add(const Duration(hours: 1));
+    await a.activity.add(recitation(5));
+    await a.sync.now();
+    expect(spare.kept, hasLength(3)); // away again, but only just: the spare waits again
+  });
+
+  test('deleting the account: the spare emptied too; a server gone for a month is not waited for', () async {
+    var t = DateTime(2026, 12, 1);
+    final spare = FakeServer();
+    final a = Phone(Directory('${dir.path}/a'), settings, server, spare: spare, clock: () => t);
+    await a.signIn();
+    await a.activity.add(recitation(1));
+    await a.sync.now();
+    server.down = true;
+    await a.sync.now();
+    t = t.add(const Duration(days: 3));
+    await a.sync.now();
+    expect(spare.kept, hasLength(1));
+    expect(await a.sync.forgetOnServer(), isFalse); // away three days: it may come back with the account's
+    expect(spare.kept, hasLength(1)); // nothing deleted
+    t = t.add(const Duration(days: 30));
+    await a.sync.now();
+    expect(a.sync.serverGone, isTrue);
+    expect(await a.sync.forgetOnServer(), isTrue);
+    expect(spare.kept, isEmpty);
+    expect(spare.docs, isEmpty);
+  });
+
+  test('the spare in Firestore (its REST rules in memory): a new phone gets everything from it', () async {
+    var t = DateTime(2026, 12, 1);
+    final firestore = FakeFirestore();
+    server.down = true; // never reached by either phone
+    final a = Phone(Directory('${dir.path}/a'), settings, server, spare: firestore.server(), clock: () => t);
+    a.account.debugToken = tokenOf('debug'); // the fake account's
+    await a.signIn();
+    await a.activity.add(recitation(1));
+    await a.activity.add(recitation(2));
+    final plan = (await a.plans.add(preset: 'own', parts: const [Part(112, 1, 4), Part(113, 1, 5)], perDay: 2, reciter: 'r'))!;
+    await a.plans.learned(plan, plan.lessons[0], 3, index: index);
+    await a.bookmarks.toggle(100, page: false);
+    t = t.add(const Duration(minutes: 10)); // (the copy at signing in was the last within ten minutes)
+    await a.sync.now();
+    expect(firestore.docs.keys.toSet(),
+        {for (final k in ['sessions/2026-11', 'docs/plans', 'docs/bookmarks']) 'users/${a.account.uid}/$k'});
+
+    final b = Phone(Directory('${dir.path}/b'), settings, server, spare: firestore.server(), clock: () => t);
+    b.account.debugToken = tokenOf('debug');
+    await b.signIn();
+    await b.sync.now();
+    expect(b.activity.sessions.map((s) => s.id).toSet(), a.activity.sessions.map((s) => s.id).toSet());
+    expect(b.plans.byId(plan.id)!.done.keys, [0]);
+    expect(b.bookmarks.ofAyah(100), isNotNull);
+    final writes = firestore.writes;
+    t = t.add(const Duration(minutes: 10));
+    await b.sync.now();
+    expect(firestore.writes, writes); // nothing new: nothing written
   });
 
   test('JSON compared whatever the order of its keys (the database reorders them)', () {

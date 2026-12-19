@@ -1,0 +1,31 @@
+// Firestore's rules for Talqin's Firebase project: the spare copy of each reader's progress
+// (lib/data/firestore_sync.dart), used only when Talqin's server cannot be reached for days. Each reader reaches only
+// their own, once their email is confirmed (as Talqin's server asks). Paste into Firebase console, Firestore, Rules.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true;
+    }
+
+    // only the JSON (and the write's time), under 1 MB
+    function fits() {
+      return request.resource.data.keys().hasOnly(['json', 't'])
+          && request.resource.data.json is string
+          && request.resource.data.json.size() < 1000000;
+    }
+
+    match /users/{uid}/docs/{kind} {
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && fits()
+          && kind in ['plans', 'wird', 'bookmarks', 'challenges', 'reader'];
+    }
+
+    match /users/{uid}/sessions/{month} {
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && fits()
+          && month.matches('20[2-9][0-9]-(0[1-9]|1[0-2])')
+          && request.resource.data.t == request.time;
+    }
+  }
+}

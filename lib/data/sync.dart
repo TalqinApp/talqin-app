@@ -4,7 +4,8 @@
 // version, a phone writes only over the version it read, else merges the newer one and writes again). Done when the
 // reader signs in or the app comes back, and a few seconds after a change; when the server cannot be reached, quietly
 // again the next time. Kept for each account in sync/<uid>.json: which recitations the server has, how far its
-// recitations were read, the documents' versions.
+// recitations were read, the documents' versions. When Talqin's server cannot be reached for days, the same is copied
+// to a spare too (Firestore, under the reader's own account: firestore_sync.dart; sync/<uid>.spare.json).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory;
@@ -99,6 +100,26 @@ class HttpSyncServer implements SyncServer {
       _ok('DELETE', '/v1/me?recordings=${keepRecordings ? 'keep' : 'delete'}', token);
 }
 
+/// What this phone knows of one server's copy of an account (kept in `sync/<uid><suffix>.json`).
+class _Kept {
+  final String suffix;
+  _Kept(this.suffix);
+  String? of; // whose
+  Set<String> sent = {}; // recitations the server has
+  int after = 0; // the server's recitations read up to here
+  Map<String, int> versions = {}; // the documents' versions last read or written
+  bool reached = false; // the server has kept something of this account (so a deletion must reach it)
+  bool done = false; // a copy there was finished once
+
+  void clear() {
+    sent = {};
+    after = 0;
+    versions = {};
+    reached = false;
+    done = false;
+  }
+}
+
 class Sync {
   final Account account;
   final Activity activity;
@@ -108,18 +129,30 @@ class Sync {
   final ReaderChoices? reader; // ...and the reader's choices about their recitations
   final Challenges? challenges; // ...and their challenges (records, weak spots, badges, streak)
   final SyncServer server;
+  final SyncServer? spare; // used when [server] cannot be reached for [spareAfter] (Firestore: firestore_sync.dart)
   final Directory? dir; // the tests' folder (else the app's own)
   late final Store _store = dir != null ? Store.at(dir!) : Store.app('sync');
   final Duration wait; // after a change, before copying (more changes come together)
   final bool enabled; // false: nothing copied (the screen tests)
+  final DateTime Function() clock; // the tests' time
+
+  /// Talqin's server failing this long: the spare is used too (a phone that never reached it: at once).
+  static const spareAfter = Duration(days: 3);
+
+  /// The spare, at most once in this time (its free use is shared by all readers).
+  static const spareEvery = Duration(minutes: 10);
+
+  /// Talqin's server failing this long: taken as gone (deleting an account no longer waits for it).
+  static const goneAfter = Duration(days: 30);
 
   String? _uid;
-  Set<String> _sent = {}; // recitations the server has
-  int _after = 0; // the server's recitations read up to here
-  Map<String, int> _versions = {}; // the documents' versions last read or written
-  bool _reached = false; // the server has kept something of this account (so a deletion must reach it)
+  final _main = _Kept('');
+  final _second = _Kept('.spare');
+  int? _awaySince; // Talqin's server failing since (ms; kept in away.json)
+  int? _spareAt; // the spare last used (ms)
+  bool _awayRead = false;
   Timer? _soon;
-  Future<void>? _running;
+  Completer<void>? _running; // the copies going on (one, and one more if asked meanwhile)
   bool _again = false;
   bool _applying = false; // this phone's stores taking the server's: no copying back of it
   String? _deleting; // the account being deleted: nothing more copied for it (a copy after would make it again)
@@ -127,7 +160,8 @@ class Sync {
   VoidCallback? onDone; // ...told each time
 
   Sync({required this.account, required this.activity, required this.plans, required this.wird, required this.server,
-      this.bookmarks, this.reader, this.challenges, this.dir, this.wait = const Duration(seconds: 5), this.enabled = true}) {
+      this.spare, this.bookmarks, this.reader, this.challenges, this.dir, this.wait = const Duration(seconds: 5),
+      this.enabled = true, this.clock = DateTime.now}) {
     account.addListener(_follow);
     activity.addListener(_changed);
     plans.addListener(_changed);
@@ -143,10 +177,8 @@ class Sync {
     if (uid == _uid) return;
     _uid = uid;
     _deleting = null;
-    _sent = {};
-    _after = 0;
-    _versions = {};
-    _reached = false;
+    _main.clear();
+    _second.clear();
     if (uid != null) soon(Duration.zero); // signed in: what the server has comes here (a new phone)
   }
 
@@ -162,95 +194,135 @@ class Sync {
   }
 
   /// A copy now (after the one going on, if any): the server and this phone both have everything after it.
-  Future<void> now() async {
-    if (_running != null) {
+  Future<void> now() {
+    final going = _running;
+    if (going != null) {
       _again = true;
-      return _running;
+      return going.future;
     }
-    _running = _copy();
-    try {
-      await _running;
-    } finally {
-      _running = null;
-    }
-    if (_again) {
-      _again = false;
-      await now();
-    }
+    final done = _running = Completer<void>();
+    () async {
+      try {
+        do {
+          _again = false;
+          await _copy();
+        } while (_again);
+      } on Object catch (e) {
+        debugPrint('sync: $e');
+      } finally {
+        _running = null;
+        done.complete();
+      }
+    }();
+    return done.future;
   }
+
+  /// Talqin's server has failed for [goneAfter].
+  bool get serverGone => _awaySince != null && clock().millisecondsSinceEpoch - _awaySince! >= goneAfter.inMilliseconds;
 
   Future<void> _copy() async {
     final uid = _uid;
     if (uid == null || uid == _deleting) return;
     await Future.wait([activity.ready, plans.ready, ?bookmarks?.ready]);
-    await _readState(uid);
+    await _readState(_main, uid);
+    await _readAway();
     final token = await account.token();
     if (token == null || _uid != uid || uid == _deleting) return;
+    final ok = await _copyTo(server, _main, uid, token);
+    if (_uid != uid) return;
+    final now = clock().millisecondsSinceEpoch;
+    if (ok) {
+      if (_awaySince != null) await _writeAway(null, _spareAt);
+      return;
+    }
+    if (_awaySince == null) await _writeAway(now, _spareAt);
+    final second = spare;
+    if (second == null || uid == _deleting) return;
+    if (_main.done && now - _awaySince! < spareAfter.inMilliseconds) return; // away a short while: it comes back
+    final last = _spareAt;
+    if (last != null && now - last < spareEvery.inMilliseconds) {
+      soon(Duration(milliseconds: spareEvery.inMilliseconds - (now - last))); // then
+      return;
+    }
+    await _writeAway(_awaySince, now);
+    await _readState(_second, uid);
+    await _copyTo(second, _second, uid, token);
+  }
+
+  /// Everything copied with [to]: false when something failed (no server, no internet: next time).
+  Future<bool> _copyTo(SyncServer to, _Kept k, String uid, String token) async {
+    var ok = true;
     // first, alone: the reader's choices (a new install asks nothing they answered on another one)
     final choices = reader;
     if (choices != null) {
       try {
-        await _doc(token, 'reader', choices.toDoc, (server, mine) {
+        await _doc(to, k, token, 'reader', choices.toDoc, (server, mine) {
           final s = server == null ? 0 : server['updated'] as int? ?? 0;
           return s > (mine['updated'] as int? ?? 0) ? server! : mine;
         }, choices.applyDoc, empty: (d) => (d['updated'] as int? ?? 0) == 0);
         if (_uid == uid) choices.accountRead(uid);
       } on Object catch (e) {
-        debugPrint('sync: reader: $e'); // no server, no internet: next time (asked here meanwhile, after a wait)
+        ok = false;
+        debugPrint('sync: reader: $e'); // asked here meanwhile, after a wait
       }
     }
     try {
       // this phone's recitations the server has not, then the server's this phone has not
-      final mine = [for (final s in activity.sessions) if (!_sent.contains(s.id)) s];
+      final mine = [for (final s in activity.sessions) if (!k.sent.contains(s.id)) s];
       for (var i = 0; i < mine.length; i += 500) {
         final batch = mine.sublist(i, i + 500 > mine.length ? mine.length : i + 500);
-        await server.addSessions(token, [for (final s in batch) s.toJson()]);
-        _sent.addAll(batch.map((s) => s.id));
-        _reached = true;
+        await to.addSessions(token, [for (final s in batch) s.toJson()]);
+        k.sent.addAll(batch.map((s) => s.id));
+        k.reached = true;
       }
       var more = true;
       while (more && _uid == uid) {
-        final (list, after, more_) = await server.sessions(token, _after);
+        final (list, after, more_) = await to.sessions(token, k.after);
         more = more_;
         final got = [for (final j in list) Session.fromJson(j)].whereType<Session>().toList();
-        _sent.addAll(got.map((s) => s.id));
+        k.sent.addAll(got.map((s) => s.id));
         _applying = true;
         try {
           await activity.addAll(got);
         } finally {
           _applying = false;
         }
-        _after = after;
+        k.after = after;
       }
       // the documents: each merged with the server's when it changed there, and written when this phone's differs
-      await _doc(token, 'plans', () => plans.toDoc(), (server, mine) => mergePlanDocs(mine, server),
+      await _doc(to, k, token, 'plans', () => plans.toDoc(), (server, mine) => mergePlanDocs(mine, server),
           (d) => plans.applyDoc(d),
           empty: (d) => (d['plans'] as List).isEmpty && (d['badges'] as Map).isEmpty && (d['deleted'] as Map).isEmpty);
-      await _doc(token, 'wird', () => wird.toDoc(), (server, mine) {
+      await _doc(to, k, token, 'wird', () => wird.toDoc(), (server, mine) {
         final s = server == null ? 0 : server['updated'] as int? ?? 0;
         return s > (mine['updated'] as int? ?? 0) ? server! : mine;
       }, (d) async => wird.applyDoc(d), empty: (d) => (d['updated'] as int? ?? 0) == 0);
       final marks = bookmarks;
       if (marks != null) {
-        await _doc(token, 'bookmarks', marks.toDoc, (server, mine) => mergeBookmarkDocs(mine, server), marks.applyDoc,
-            empty: (d) => (d['marks'] as List).isEmpty && (d['deleted'] as Map).isEmpty);
+        await _doc(to, k, token, 'bookmarks', marks.toDoc, (server, mine) => mergeBookmarkDocs(mine, server),
+            marks.applyDoc, empty: (d) => (d['marks'] as List).isEmpty && (d['deleted'] as Map).isEmpty);
       }
       final games = challenges;
       if (games != null) {
-        await _doc(token, 'challenges', games.toDoc,
+        await _doc(to, k, token, 'challenges', games.toDoc,
             (server, mine) => mergeChallengeDocs(mine, server), (d) async => games.applyDoc(d),
             empty: (d) => (d['updated'] as int? ?? 0) == 0);
       }
+      if (ok) k.done = true;
       lastDone = DateTime.now();
       onDone?.call();
     } on Object catch (e) {
+      ok = false;
       debugPrint('sync: $e'); // no server, no internet: next time
     } finally {
-      if (_uid == uid) await _writeState(uid);
+      if (_uid == uid) await _writeState(k, uid);
     }
+    return ok;
   }
 
   Future<void> _doc(
+    SyncServer to,
+    _Kept k,
     String token,
     String kind,
     Map<String, dynamic> Function() mine,
@@ -258,7 +330,7 @@ class Sync {
     Future<void> Function(Map<String, dynamic>) apply, {
     required bool Function(Map<String, dynamic>) empty, // nothing to keep yet
   }) async {
-    var (version, data) = await server.doc(token, kind);
+    var (version, data) = await to.doc(token, kind);
     for (var tries = 0; tries < 4; tries++) {
       final merged = merge(data, mine());
       if (data == null && empty(merged)) return; // nothing here, nothing there
@@ -271,77 +343,116 @@ class Sync {
         }
       }
       if (data != null && jsonEquals(merged, data)) {
-        _versions[kind] = version; // the same on both
-        if (data.isNotEmpty) _reached = true;
+        k.versions[kind] = version; // the same on both
+        if (data.isNotEmpty) k.reached = true;
         return;
       }
-      final (written, newer) = await server.putDoc(token, kind, version, merged);
+      final (written, newer) = await to.putDoc(token, kind, version, merged);
       if (written != null) {
-        _versions[kind] = written;
-        _reached = true;
+        k.versions[kind] = written;
+        k.reached = true;
         return;
       }
       (version, data) = newer!; // another phone wrote meanwhile: merged with it, and again
     }
   }
 
-  /// Before the account is deleted: what the server keeps for it goes. False when the server kept something and
-  /// cannot be reached (the account then stays, to be deleted again later).
+  /// Before the account is deleted: what the servers keep for it goes. False when one kept something and cannot be
+  /// reached (the account then stays, to be deleted again later); Talqin's server gone for [goneAfter] is not waited
+  /// for.
   Future<bool> forgetOnServer({bool keepRecordings = false}) async {
     final uid = _uid;
     final token = await account.token();
     if (uid == null || token == null) return false;
     _deleting = uid; // no copy from now on, and the one going on ends first
     _soon?.cancel();
-    await _running;
-    await _readState(uid);
+    await _running?.future;
+    await _readState(_main, uid);
+    await _readState(_second, uid);
+    await _readAway();
+    var ok = true;
     try {
       await server.forget(token, keepRecordings: keepRecordings);
-      return true;
     } on Object catch (e) {
       debugPrint('sync: forget: $e');
-      if (_reached) _deleting = null; // the account stays (to be deleted again later): copied as before
-      return !_reached; // nothing ever kept there: nothing to delete
+      if (_main.reached && !serverGone) ok = false; // nothing ever kept there, or gone: nothing to wait for
     }
+    final second = spare;
+    if (ok && second != null) { // (the account staying, the spare stays too)
+      try {
+        await second.forget(token, keepRecordings: keepRecordings);
+      } on Object catch (e) {
+        debugPrint('sync: forget the spare: $e');
+        if (_second.reached) ok = false;
+      }
+    }
+    if (!ok) _deleting = null; // the account stays (to be deleted again later): copied as before
+    return ok;
   }
 
   /// The account [uid] was deleted: what this phone knew of its copies goes too.
   Future<void> forget(String uid) async {
-    try {
-      await _store.remove(_name(uid));
-    } on Object catch (e) {
-      debugPrint('sync: $e');
+    for (final k in [_main, _second]) {
+      try {
+        await _store.remove(_name(k, uid));
+      } on Object catch (e) {
+        debugPrint('sync: $e');
+      }
     }
   }
 
-  String? _stateOf; // whose state is read
-
-  Future<void> _readState(String uid) async {
-    if (_stateOf == uid) return;
-    _stateOf = uid;
+  Future<void> _readState(_Kept k, String uid) async {
+    if (k.of == uid) return;
+    k.of = uid;
+    k.clear();
     try {
-      final text = await _store.read(_name(uid));
+      final text = await _store.read(_name(k, uid));
       if (text == null) return;
       final j = jsonDecode(text) as Map<String, dynamic>;
-      _sent = {...(j['sent'] as List).cast<String>()};
-      _after = j['after'] as int? ?? 0;
-      _versions = (j['versions'] as Map? ?? {}).cast<String, int>();
-      _reached = j['reached'] as bool? ?? false;
+      k.sent = {...(j['sent'] as List).cast<String>()};
+      k.after = j['after'] as int? ?? 0;
+      k.versions = (j['versions'] as Map? ?? {}).cast<String, int>();
+      k.reached = j['reached'] as bool? ?? false;
+      k.done = j['done'] as bool? ?? (k.reached || k.after > 0); // kept before "done" was: copied there if it had any
     } on Object catch (e) {
       debugPrint('sync: could not read: $e');
     }
   }
 
-  Future<void> _writeState(String uid) async {
+  Future<void> _writeState(_Kept k, String uid) async {
     try {
-      await _store.write(
-          _name(uid), jsonEncode({'sent': _sent.toList(), 'after': _after, 'versions': _versions, 'reached': _reached}));
+      await _store.write(_name(k, uid), jsonEncode(
+          {'sent': k.sent.toList(), 'after': k.after, 'versions': k.versions, 'reached': k.reached, 'done': k.done}));
     } on Object catch (e) {
       debugPrint('sync: could not keep: $e');
     }
   }
 
-  String _name(String uid) => '${safeName(uid)}.json';
+  Future<void> _readAway() async {
+    if (_awayRead) return;
+    _awayRead = true;
+    try {
+      final text = await _store.read('away.json');
+      if (text == null) return;
+      final j = jsonDecode(text) as Map<String, dynamic>;
+      _awaySince = j['since'] as int?;
+      _spareAt = j['spare'] as int?;
+    } on Object catch (e) {
+      debugPrint('sync: could not read: $e');
+    }
+  }
+
+  Future<void> _writeAway(int? since, int? spareAt) async {
+    _awaySince = since;
+    _spareAt = spareAt;
+    try {
+      await _store.write('away.json', jsonEncode({'since': since, 'spare': spareAt}));
+    } on Object catch (e) {
+      debugPrint('sync: could not keep: $e');
+    }
+  }
+
+  String _name(_Kept k, String uid) => '${safeName(uid)}${k.suffix}.json';
 
   void dispose() {
     _soon?.cancel();

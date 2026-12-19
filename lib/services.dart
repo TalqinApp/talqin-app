@@ -28,6 +28,7 @@ import 'data/reminders.dart';
 import 'data/settings.dart';
 import 'data/stats.dart';
 import 'data/surah_names.dart';
+import 'data/firestore_sync.dart';
 import 'data/sync.dart';
 import 'data/challenges.dart';
 import 'data/checking.dart';
@@ -99,9 +100,9 @@ class Services {
     };
     recitation.onRecorded = recordings.keep; // ...and its audio, if they share it (signed in or not)
     // what the server keeps goes first: their shared recordings too (and this install's as a guest), unless they
-    // chose to leave them for training
+    // chose to leave them for training (a server gone for a month is not waited for)
     account.beforeDelete = () async =>
-        (recordings.keepOnDelete || await recordings.deleteGuestOnServer()) &&
+        (recordings.keepOnDelete || await recordings.deleteGuestOnServer() || sync.serverGone) &&
         await sync.forgetOnServer(keepRecordings: recordings.keepOnDelete);
     // badges earned by reciting alone (a streak, pages), after each recitation
     activity.addListener(() {
@@ -192,6 +193,7 @@ class Services {
         reader: recordings, // whether they share their recitations, and what they said about themselves
         challenges: challenges,
         server: HttpSyncServer(() => library.api),
+        spare: FirestoreSyncServer(),
         dir: sub('sync'),
         enabled: sync);
     final devices = DeviceReport(settings: settings, account: a, ear: ear, api: () => library.api);
