@@ -21,14 +21,15 @@ import 'package:talqin/data/api.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/methods.dart';
 import 'package:talqin/data/plans.dart';
-import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/stats.dart' show dayOf;
+import 'package:talqin/data/settings.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/listen.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/screens/new_plan_screen.dart' show NewPlanScreen;
+import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
 import 'package:talqin/ui/screens/way_screen.dart';
 import 'package:talqin/ui/way_ui.dart' show waySummary;
 import 'package:talqin/ui/widgets/lesson_text.dart';
@@ -681,51 +682,72 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('review days: chosen on the plan page (the reader\'s rule for the next ones); on one, the plans list '
-      'gives the day\'s share in place of a new lesson, each ticked once reviewed', (tester) async {
+  testWidgets('memorizing days: step 5 of the plan page, for every plan (no new lesson on the others); review days on '
+      'the review page (nothing due on the others)', (tester) async {
     await start(tester);
     final today = DateTime.now().weekday;
     await go(tester, '/plans/new');
-    await tapPlan(tester, find.text(t.planReviewDays));
-    await settle(tester, 6);
-    await tapPlan(tester, find.byKey(ValueKey('reviewDay$today')));
-    await settle(tester, 3);
-    await tapPlan(tester, find.text(t.reviewUnitPage));
-    await settle(tester, 3);
-    await tapPlan(tester, find.descendant(
-        of: find.byKey(const ValueKey('reviewMost')), matching: find.byIcon(Icons.add_circle_outline_rounded)));
-    await settle(tester, 3);
+    expect(find.text(t.planReviewDays), findsNothing, reason: 'the old review days card is gone');
+    // today taken off the memorizing days, step 5, in sight
+    final chip = find.byKey(ValueKey('memorizeDay$today'));
+    await tester.scrollUntilVisible(chip, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(chip);
+    await settle(tester, 4);
+    await tapReal(tester, find.byKey(ValueKey('memorizeDay$today')));
+    await settle(tester, 4);
+    expect(s.plans.hifz.weekdays, isEmpty, reason: 'kept on saving only');
+    await tester.ensureVisible(find.text(t.planCreate));
     await tapReal(tester, find.text(t.planCreate));
     await settle(tester, 8);
     final p = s.plans.plans.single;
-    expect(p.reviewWeekdays, {today});
-    expect(p.reviewCap, const ReviewCap(2, 'page'));
-    expect((s.settings.reviewDays, s.settings.reviewMost), ('$today', '2 page'), reason: 'the rule for the next ones');
-    // nothing learned yet: an ordinary day (its lesson offered)
+    expect(s.plans.hifz.weekdays, {today});
+    expect(stored(p).reviewWeekdays, {today}, reason: 'every plan (as older apps read it)');
+    await go(tester, '/plans');
+    expect(find.text(t.planBegin), findsNothing, reason: 'no new lesson today');
+    expect(find.text(t.revDayNote), findsOneWidget);
+    // the plans list shows them, a tap changes them: today back, then off again
+    final row = find.byKey(const ValueKey('memorizeDays'));
+    await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    await tapReal(tester, row);
+    await settle(tester, 6);
+    await tapReal(tester, find.byKey(ValueKey('memorizeDay$today')).last);
+    expect(stored(p).reviewWeekdays, isEmpty);
+    await tapReal(tester, find.byKey(ValueKey('memorizeDay$today')).last);
+    expect(stored(p).reviewWeekdays, {today});
+    await tester.tapAt(const Offset(20, 20)); // the sheet closed
+    await settle(tester, 6);
+    // a plan started after takes them too
+    final other = (await tester.runAsync(() => s.plans.add(
+        preset: 'own', parts: const [Part(67, 1, 30)], perDay: 5, reciter: s.settings.reciter)))!;
+    expect(other.reviewWeekdays, {today});
+    await tester.runAsync(() => s.plans.remove(other.id));
+
+    // the review days: today taken off, nothing due today
+    await tester.runAsync(() => s.plans.addMemorized(const [Part(67, 1, 30)], recent: false));
+    await go(tester, '/review');
+    expect(find.text(t.revRestToday), findsNothing);
+    await tapReal(tester, find.text(t.revSetup));
+    await settle(tester, 4);
+    final day = find.byKey(ValueKey('reviewDay$today'));
+    final list = find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first;
+    for (var i = 0; i < 30 && day.evaluate().isEmpty; i++) {
+      await tester.drag(list, const Offset(0, -200));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.runAsync(() => Scrollable.ensureVisible(tester.element(day), alignment: 0.5));
+    await settle(tester, 4);
+    await tapReal(tester, day);
+    await settle(tester, 4);
+    expect(s.plans.hifz.reviewOn, isNot(contains(today)));
+    expect(s.plans.reviewDay(index, dayOf(DateTime.now())).rest, isTrue);
+    await tester.scrollUntilVisible(find.text(t.revRestToday), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text(t.revRestToday), findsOneWidget);
+    // and back: memorizing again today
+    await tester.runAsync(() => s.plans.setReviewOn({1, 2, 3, 4, 5, 6, 7}));
+    await tester.runAsync(() => s.plans.setMemorizeOn({1, 2, 3, 4, 5, 6, 7}));
+    expect(stored(p).reviewWeekdays, isEmpty);
     await go(tester, '/plans');
     expect(find.text(t.planBegin), findsOneWidget);
-    // three lessons learned on days before: today the share, no new lesson
-    final before = DateTime.now().subtract(const Duration(days: 10));
-    for (var i = 0; i < 3; i++) {
-      await tester.runAsync(() => s.plans.learned(stored(p), stored(p).current!, 3, index: index, now: before));
-    }
-    await settle(tester, 6);
-    expect(find.text(t.planBegin), findsNothing, reason: 'a review day: nothing new');
-    final share = stored(p).reviewShare(dayOf(DateTime.now()), pagesOf(index, index.fontPages));
-    expect(share, isNotEmpty);
-    expect(find.text(t.reviewDayTitle), findsNWidgets(share.length));
-    // each reviewed: ticked; all of them: the day's review done
-    for (final l in share) {
-      await tester.runAsync(() => s.plans.reviewed(stored(p), l, 3, index: index));
-      await settle(tester, 3);
-    }
-    expect(find.text(t.reviewedToday), findsNWidgets(share.length));
-    expect(find.text(t.reviewDayDone), findsOneWidget);
-    // the next plan starts with the reader's rule
-    await go(tester, '/plans/new');
-    await tapPlan(tester, find.text(t.planReviewDays));
-    await settle(tester, 6);
-    expect(tester.widget<FilterChip>(find.byKey(ValueKey('reviewDay$today'))).selected, isTrue);
     await end(tester);
   }, skip: data == null);
 }

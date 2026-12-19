@@ -2,8 +2,8 @@
 // and each lesson's steps by its way of memorizing (methods.dart: the whole lesson, or in parts, linked): listen to a
 // reciter, repeat with the text showing (the tracker counts each pass), then recite from memory with the text hidden
 // (each word peeked at costs a star). The reader's own ways are kept with their plans. A lesson done comes back for
-// review after 1, 3, 7, 14 and 30 days, then every 60 and 90 days for good, sooner when a review needed peeks; at most
-// [reviewsADay] a day. Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
+// review after 1, 3, 7, 14 and 30 days (the recent past), sooner when a review needed peeks, at most [reviewsADay] a
+// day; then the distant past's round takes it (hifz.dart, with what the reader added as memorized: kept here too). Points (each step, each lesson and review, and each ayah recited whole), levels and badges come
 // with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next. Kept
 // on the device: an account's in plans/<uid>.json, a guest's in plans/guest.json (joined to the account's when they
 // sign in). A plan's ayahs are numbered as its Mushaf
@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 
 import '../platform/store.dart';
 import 'account.dart';
+import 'hifz.dart';
 import 'library.dart';
 import 'methods.dart';
 import 'stats.dart';
@@ -444,6 +445,9 @@ class Plan {
   /// [day] is one of its review days, with something learned to review: no new lesson then.
   bool reviewsOn(String day) => reviewWeekdays.contains(dateOf(day).weekday) && done.isNotEmpty;
 
+  /// [day] is not a day for memorizing (the reader's memorizing days): no new lesson.
+  bool restsOn(String day) => reviewWeekdays.contains(dateOf(day).weekday);
+
   /// On a review day ([day]), the lessons to review: the lessons learned, in order, taken in shares of at most
   /// [reviewCap] pages ([pageOf]), each review day the share after the last one (after the last share, the first
   /// again): all of them reviewed in turn, however much is learned. The same on every device (counted from the day).
@@ -471,10 +475,14 @@ class Plan {
     return shares[max(0, turn) % shares.length];
   }
 
-  /// The lessons to review on [day] (due then or before): the weakest first (fewest stars), then the most overdue;
-  /// no more than [reviewsADay] in the day (those reviewed already that day counted), the rest the next days.
+  /// The lessons to review on [day] (due then or before), in the recent past ([nearStages]: after them, the distant
+  /// past's round reviews them): the weakest first (fewest stars), then the most overdue; no more than [reviewsADay] in
+  /// the day (those reviewed already that day counted), the rest the next days.
   List<Lesson> due(String day) {
-    final all = [for (final e in reviews.entries) if (e.value.$2.compareTo(day) <= 0 && e.key < lessons.length) e]
+    final all = [
+      for (final e in reviews.entries)
+        if (e.value.$2.compareTo(day) <= 0 && e.key < lessons.length && e.value.$1 < nearStages) e
+    ]
       ..sort((a, b) {
         final stars = a.value.$3.compareTo(b.value.$3);
         return stars != 0 ? stars : a.value.$2.compareTo(b.value.$2);
@@ -686,6 +694,7 @@ class Plans extends ChangeNotifier {
   Map<String, String> _badges = {}; // badge -> the day it was earned
   Map<String, int> _deleted = {}; // plans and ways deleted -> when (so another phone's copy is not brought back)
   Map<String, Method> _methods = {}; // the reader's own ways of memorizing, and the ready ones they changed, by id
+  Hifz _hifz = Hifz(); // what they memorized and its review (hifz.dart)
   Future<void> _loading = Future.value();
   String? _loaded; // whose plans have been read (their badges and points are known)
   Future<void> _writing = Future.value(); // one write after another
@@ -730,6 +739,7 @@ class Plans extends ChangeNotifier {
     _badges = {};
     _deleted = {};
     _methods = {};
+    _hifz = Hifz();
     notifyListeners();
     _loading = _load(uid);
   }
@@ -785,6 +795,11 @@ class Plans extends ChangeNotifier {
     _methods = {
       for (final x in [for (final m in j['methods'] as List? ?? const []) Method.fromJson(m)].nonNulls) x.id: x,
     };
+    _hifz = Hifz.fromJson(j['hifz']);
+    // the plans' days for reviewing only, from before they were one choice for all
+    if (_hifz.updated == 0 && _hifz.weekdays.isEmpty) {
+      _hifz.weekdays = {for (final p in _plans) ...p.reviewWeekdays};
+    }
   }
 
   /// All of it, as kept on the phone and on the server (sync.dart).
@@ -795,6 +810,7 @@ class Plans extends ChangeNotifier {
         'badges': _badges,
         'deleted': _deleted,
         'methods': [for (final m in _methods.values) m.toJson()],
+        'hifz': _hifz.toJson(),
       };
 
   /// What the server had, merged with this phone's (sync.dart): kept as this phone's.
@@ -868,7 +884,7 @@ class Plans extends ChangeNotifier {
       pages: byPages ? pages : 0,
       mushaf: mushaf,
       chosen: chosen,
-      reviewWeekdays: reviewWeekdays,
+      reviewWeekdays: reviewWeekdays ?? {..._hifz.weekdays}, // the review page's days with no new lesson
       reviewCap: reviewCap,
     )..updated = _now();
     _plans = [..._plans, p];
@@ -1084,7 +1100,8 @@ class Plans extends ChangeNotifier {
   /// A review of lesson [l] with [stars], the next one as it went: recited with no peek, after a longer while (past the
   /// last, every [reviewDays.last] days for good); a peek or two, after the same while again; forgotten (no star left),
   /// tomorrow, the reviews begun again.
-  Future<List<String>> reviewed(Plan p, Lesson l, int stars, {required QuranIndex index, Stats? stats, DateTime? now}) async {
+  Future<List<String>> reviewed(Plan p, Lesson l, int stars,
+      {required QuranIndex index, Stats? stats, DateTime? now, bool manual = false}) async {
     final today = dayOf(now ?? DateTime.now());
     final was = p.reviews[l.index]?.$1 ?? 0;
     final stage = stars >= fullStars ? min(was + 1, reviewDays.length - 1) : (stars > 0 ? was : 0);
@@ -1094,10 +1111,244 @@ class Plans extends ChangeNotifier {
     p.reviewDay = today;
     p.updated = _now();
     _reviews++;
-    _points += 10 + 2 * stars;
+    _points += manual ? 10 : 10 + 2 * stars; // reviewed by the reader alone (with a teacher, in prayer): no stars
     final earned = _award(index, stats, today);
     await _save();
     return earned;
+  }
+
+  /// What the reader memorized and its review (hifz.dart).
+  Hifz get hifz => _hifz;
+
+  /// The parts of lesson [l] of [p] as [text] counts them.
+  List<Part> _inText(Plan p, Lesson l, QuranIndex text) {
+    final own = countOf?.call(p.mushaf);
+    return own == null || own == text ? l.pieces : recount(l.pieces, own, text);
+  }
+
+  /// All the reader memorized: the plans' lessons learned and what they added (sura -> its ayahs, as [text] counts).
+  Map<int, Set<int>> memorized(QuranIndex text) {
+    final out = learnedAyahs(text);
+    for (final p in _hifz.portions) {
+      addAyahs(out, p.parts);
+    }
+    return out;
+  }
+
+  /// Today's review ([day]): the recent past (the plans' lessons and the parts added as memorized lately, as they come
+  /// due; the parts to make firm) and the distant past's share.
+  ReviewDay reviewDay(QuranIndex text, String day) {
+    final all = memorized(text);
+    final near = <int, Set<int>>{};
+    final items = <ReviewItem>[];
+    for (final p in _plans) {
+      for (final l in p.lessons) {
+        final r = p.reviews[l.index];
+        if (p.done.containsKey(l.index) && r != null && r.$1 < nearStages) addAyahs(near, _inText(p, l, text));
+      }
+      for (final l in p.due(day)) {
+        items.add(ReviewItem('lesson', '${p.id}/${l.index}', l.pieces, due: p.reviews[l.index]?.$2, plan: p, lesson: l));
+      }
+    }
+    // parts added as memorized lately: no more than [reviewsADay] a day, the most overdue first
+    final dueParts = <Portion>[];
+    for (final x in _hifz.portions) {
+      if (!x.near) continue;
+      addAyahs(near, x.parts);
+      if ((x.review?.$2 ?? day).compareTo(day) <= 0) dueParts.add(x);
+    }
+    dueParts.sort((a, b) => (a.review?.$2 ?? day).compareTo(b.review?.$2 ?? day));
+    for (final x in dueParts.take(reviewsADay)) {
+      items.add(ReviewItem('portion', x.id, x.parts, due: x.review?.$2 ?? day));
+    }
+    for (final w in _hifz.weak) {
+      if (w.day.compareTo(day) <= 0) items.add(ReviewItem('weak', w.key, w.parts, due: w.day, weak: true));
+    }
+    final far = withoutAyahs(all, near);
+    // not a day for reviewing: nothing due (the recent past's wait, the round stays where it is)
+    if (!reviewsToday(day)) {
+      return ReviewDay(
+          memorized: all, farAyahs: far, near: const [], far: const [], farDone: false, rest: true,
+          roundDays: _roundDays(text, far), farWords: wordsOf(text, far));
+    }
+    final done = _hifz.farDay == day;
+    final share = farItems(text, far);
+    return ReviewDay(
+      memorized: all,
+      farAyahs: far,
+      near: items,
+      far: done
+          ? [for (final r in _hifz.farLast) ReviewItem('far', partsKey(r), r, done: true)]
+          : [for (final r in share) ReviewItem('far', partsKey(r), r, done: _hifz.marks.contains(partsKey(r)))],
+      more: done ? [for (final r in share) ReviewItem('far', partsKey(r), r, done: _hifz.marks.contains(partsKey(r)))] : const [],
+      farDone: done,
+      roundDays: _roundDays(text, far),
+      farWords: wordsOf(text, far),
+    );
+  }
+
+  /// [day] is one of the reader's days for reviewing.
+  bool reviewsToday(String day) => _hifz.reviewOn.contains(dateOf(day).weekday);
+
+  /// About how many days the distant past's round takes (in days of the week, the reviewing ones counted).
+  int _roundDays(QuranIndex text, Map<int, Set<int>> far) {
+    final n = roundDays(text, far, _hifz.amount), a = _hifz.reviewOn.length;
+    return a == 0 || a == 7 ? n : (n * 7 / a).ceil();
+  }
+
+  /// The distant past's share from where the round is: each part at most a hizb (a recitation each).
+  List<List<Part>> farItems(QuranIndex text, Map<int, Set<int>> far) =>
+      [for (final run in shareOf(text, far, _hifz.at, _hifz.amount)) ...byHizb(run)];
+
+  /// The ayahs of a part to review (as [text] counts them): a portion's, or those its name says.
+  List<Part>? reviewParts(String kind, String key) {
+    if (kind == 'portion') return _hifz.portions.where((p) => p.id == key).firstOrNull?.parts;
+    final out = <Part>[];
+    for (final x in key.split(',')) {
+      final m = RegExp(r'^(\d+):(\d+)-(\d+)$').firstMatch(x);
+      if (m == null) return null;
+      out.add(Part(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!)));
+    }
+    return out.isEmpty ? null : out;
+  }
+
+  /// A part to review as a plan of one lesson, for the lesson page (not kept): its ayahs as [mushaf] counts them.
+  Plan? reviewPlan(String kind, String key, {required QuranIndex text, required String mushaf, required String reciter}) {
+    final parts = reviewParts(kind, key);
+    if (parts == null) return null;
+    final own = countOf?.call(mushaf);
+    final pieces = own == null || own == text ? parts : recount(parts, text, own);
+    if (pieces.isEmpty) return null;
+    return Plan(
+      id: 'review',
+      preset: 'review',
+      parts: pieces,
+      perDay: 1 << 30,
+      reciter: reciter,
+      started: dayOf(DateTime.now()),
+      kept: pieces,
+      joins: pieces.length > 1 ? [(0, pieces.length)] : const [],
+      mushaf: mushaf,
+    );
+  }
+
+  /// A part of the review recited with [stars] (or reviewed by the reader alone: [manual]): a portion's next review as
+  /// a lesson's; a part to make firm, gone once recited with no peek (else again tomorrow); a part of the distant past's
+  /// share, marked (with peeks: back tomorrow to be made firm), the share done once all are (the round goes on after
+  /// it). The day it is next due (null: none).
+  Future<(List<String>, String?)> reviewedPart(String kind, String key, int stars,
+      {required QuranIndex index, Stats? stats, bool manual = false, DateTime? now}) async {
+    final today = dayOf(now ?? DateTime.now());
+    final h = _hifz;
+    String? next;
+    switch (kind) {
+      case 'portion':
+        final x = h.portions.where((p) => p.id == key).firstOrNull;
+        if (x == null) return (const <String>[], null);
+        final was = x.review?.$1 ?? 0;
+        final stage = stars >= fullStars ? min(was + 1, reviewDays.length - 1) : (stars > 0 ? was : 0);
+        x.review = (stage, addDays(today, reviewDays[stage]), stars);
+        if (stage < nearStages) next = x.review!.$2;
+      case 'weak':
+        final w = h.weak.where((w) => w.key == key).firstOrNull;
+        if (stars >= fullStars) {
+          h.weak.removeWhere((w) => w.key == key);
+        } else if (w != null) {
+          w
+            ..day = addDays(today, 1)
+            ..stars = stars;
+          next = w.day;
+        }
+      case 'far':
+        final parts = reviewParts(kind, key);
+        if (parts == null) return (const <String>[], null);
+        h.marks.add(key);
+        if (stars < fullStars && !h.weak.any((w) => w.key == key)) {
+          h.weak.add(Weak(parts, addDays(today, 1), stars));
+          next = addDays(today, 1);
+        }
+        final text = index.text;
+        final share = farItems(text, reviewDay(text, today).farAyahs);
+        if (share.isNotEmpty && share.every((r) => h.marks.contains(partsKey(r)))) {
+          final last = share.last.last;
+          h
+            ..farLast = h.farDay == today ? [...h.farLast, ...share] : share
+            ..farDay = today
+            ..at = ayahAfter(text, last.sura, last.to)
+            ..marks = {};
+        }
+    }
+    h.updated = _now();
+    _reviews++;
+    _points += manual ? 10 : 10 + 2 * stars;
+    final earned = _award(index, stats, today);
+    await _save();
+    return (earned, next);
+  }
+
+  /// Ayahs memorized added ([recent]: lately, reviewed in the recent past first, a hizb at a time).
+  Future<void> addMemorized(List<Part> parts, {required bool recent, DateTime? now}) async {
+    if (parts.isEmpty) return;
+    final today = dayOf(now ?? DateTime.now());
+    final id = 'h${_now()}';
+    if (!recent) {
+      _hifz.portions.add(Portion(id, parts, today));
+    } else {
+      final cut = byHizb(parts);
+      for (var i = 0; i < cut.length; i++) {
+        _hifz.portions.add(Portion(i == 0 ? id : '$id-$i', cut[i], today,
+            recent: true, group: cut.length > 1 ? id : null, review: (0, addDays(today, reviewDays[0]), fullStars)));
+      }
+    }
+    _hifz.updated = _now();
+    await _save();
+  }
+
+  /// A part added as memorized, taken back (with all it was added with).
+  Future<void> removeMemorized(String id) async {
+    for (final p in _hifz.portions.where((p) => p.together == id)) {
+      _hifz.deleted[p.id] = _now();
+    }
+    _hifz.portions.removeWhere((p) => p.together == id);
+    _hifz.updated = _now();
+    await _save();
+  }
+
+  /// How much of the distant past a day.
+  Future<void> setReviewAmount(ReviewAmount a) async {
+    if (_hifz.amount == a) return;
+    _hifz
+      ..amount = a
+      ..marks = {} // the share is another now
+      ..updated = _now();
+    await _save();
+  }
+
+  /// The days of the week for reviewing (none: nothing comes back to review).
+  Future<void> setReviewOn(Set<int> days) async {
+    _hifz
+      ..reviewOn = {...days}
+      ..updated = _now();
+    await _save();
+  }
+
+  /// The days of the week for memorizing: no new lesson in any plan on the others (each plan keeps those as its days
+  /// for reviewing only, as an older app reads them).
+  Future<void> setMemorizeOn(Set<int> days) => setReviewWeekdays({for (var d = 1; d <= 7; d++) if (!days.contains(d)) d});
+
+  /// The days of the week with no new lesson in any plan.
+  Future<void> setReviewWeekdays(Set<int> days) async {
+    _hifz
+      ..weekdays = {...days}
+      ..updated = _now();
+    for (final p in _plans) {
+      if (p.reviewWeekdays.length == days.length && p.reviewWeekdays.containsAll(days)) continue;
+      p.reviewWeekdays
+        ..clear()
+        ..addAll(days);
+      p.updated = _now();
+    }
+    await _save();
   }
 
   /// The ayahs learned in all the plans: sura -> its ayahs, as [text] counts them (a plan counting its ayahs otherwise,
@@ -1254,5 +1505,6 @@ Map<String, dynamic> mergePlanDocs(Map<String, dynamic> a, Map<String, dynamic>?
     'badges': badges,
     'deleted': deleted,
     'methods': methods.values.toList(),
+    'hifz': ?mergeHifz(a['hifz'], b['hifz']),
   };
 }

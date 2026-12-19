@@ -7081,6 +7081,432 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المصدر: موسوعة الأحاديث النبوية (HadeethEnc.com)، منقولة بنصّها.'**
   String get hadithCredit;
+
+  /// No description provided for @homeMemorizeTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ'**
+  String get homeMemorizeTile;
+
+  /// No description provided for @homeReviewTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get homeReviewTile;
+
+  /// No description provided for @revTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get revTitle;
+
+  /// No description provided for @revLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مقطع واحد للمراجعة اليوم} =2{مقطعان للمراجعة اليوم} few{{count} مقاطع للمراجعة اليوم} many{{count} مقطعًا للمراجعة اليوم} other{{count} مقطع للمراجعة اليوم}}'**
+  String revLeft(int count);
+
+  /// No description provided for @revAllDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت مراجعة اليوم'**
+  String get revAllDone;
+
+  /// No description provided for @revStartHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ما تحفظه، وراجعه كما يراجع الحفّاظ'**
+  String get revStartHelp;
+
+  /// No description provided for @revToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة اليوم'**
+  String get revToday;
+
+  /// No description provided for @revTodayHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع كل مقطع من حفظك، أو علّمه إن راجعته بنفسك'**
+  String get revTodayHelp;
+
+  /// No description provided for @revNear.
+  ///
+  /// In ar, this message translates to:
+  /// **'الماضي القريب'**
+  String get revNear;
+
+  /// No description provided for @revNearHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما حفظته في آخر 30 يومًا: يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30'**
+  String get revNearHelp;
+
+  /// No description provided for @revNearNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء منه اليوم'**
+  String get revNearNone;
+
+  /// No description provided for @revFar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الماضي البعيد'**
+  String get revFar;
+
+  /// No description provided for @revFarHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{what} كل يوم · تتم مراجعة محفوظك كله في نحو {days, plural, =1{يوم} =2{يومين} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}'**
+  String revFarHelp(String what, int days);
+
+  /// No description provided for @revFarDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت حصة اليوم من الماضي البعيد'**
+  String get revFarDone;
+
+  /// No description provided for @revFarMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن شئت فزد: الحصة التالية'**
+  String get revFarMore;
+
+  /// No description provided for @revFarNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ الماضي البعيد بعد أن يمضي على حفظك 30 يومًا'**
+  String get revFarNone;
+
+  /// No description provided for @revWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'للتثبيت: يعود كل يوم حتى تسمّعه بلا نظر'**
+  String get revWeak;
+
+  /// No description provided for @revRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع'**
+  String get revRecite;
+
+  /// No description provided for @revSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعته بنفسي'**
+  String get revSelf;
+
+  /// No description provided for @revSelfDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّلت مراجعته'**
+  String get revSelfDone;
+
+  /// No description provided for @revMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظك'**
+  String get revMine;
+
+  /// No description provided for @revMineHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما حفظته في خططك، وما تضيفه هنا مما حفظته من قبل'**
+  String get revMineHelp;
+
+  /// No description provided for @revMineAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو {juz} من 30 جزءًا'**
+  String revMineAmount(String juz);
+
+  /// No description provided for @revMineEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تضف شيئًا بعد'**
+  String get revMineEmpty;
+
+  /// No description provided for @revMineAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ما تحفظه'**
+  String get revMineAdd;
+
+  /// No description provided for @revMineFromPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من خططك: آية واحدة} =2{من خططك: آيتان} few{من خططك: {count} آيات} many{من خططك: {count} آية} other{من خططك: {count} آية}}'**
+  String revMineFromPlans(int count);
+
+  /// No description provided for @revMineRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظته حديثًا'**
+  String get revMineRecent;
+
+  /// No description provided for @revMineLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظته منذ مدة'**
+  String get revMineLong;
+
+  /// No description provided for @revRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get revRemove;
+
+  /// No description provided for @revAddTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تحفظ؟'**
+  String get revAddTitle;
+
+  /// No description provided for @revAddWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرآن كله'**
+  String get revAddWhole;
+
+  /// No description provided for @revAddJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجزاء'**
+  String get revAddJuzs;
+
+  /// No description provided for @revAddHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحزاب'**
+  String get revAddHizbs;
+
+  /// No description provided for @revAddSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'سور'**
+  String get revAddSurahs;
+
+  /// No description provided for @revAddWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى حفظته؟'**
+  String get revAddWhen;
+
+  /// No description provided for @revAddLongHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدخل الماضي البعيد مباشرة'**
+  String get revAddLongHelp;
+
+  /// No description provided for @revAddRecentHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'في آخر 30 يومًا: يُراجع في الماضي القريب أولًا'**
+  String get revAddRecentHelp;
+
+  /// No description provided for @revAddButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف'**
+  String get revAddButton;
+
+  /// No description provided for @revAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم تراجع كل يوم؟'**
+  String get revAmount;
+
+  /// No description provided for @revAmountHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الماضي البعيد، وكل حصة تبدأ من حيث انتهت التي قبلها'**
+  String get revAmountHelp;
+
+  /// No description provided for @revQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربع حزب'**
+  String get revQuarter;
+
+  /// No description provided for @revHalf.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصف حزب'**
+  String get revHalf;
+
+  /// No description provided for @revCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get revCustom;
+
+  /// No description provided for @revCustomTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدار مخصص'**
+  String get revCustomTitle;
+
+  /// No description provided for @revCustomCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد'**
+  String get revCustomCount;
+
+  /// No description provided for @revDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام المراجعة'**
+  String get revDays;
+
+  /// No description provided for @revDaysHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام التي تراجع فيها. في غيرها لا يُطلب منك شيء، وما حان وقته ينتظر يوم مراجعتك التالي'**
+  String get revDaysHelp;
+
+  /// No description provided for @revHowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تراجع؟'**
+  String get revHowTitle;
+
+  /// No description provided for @revHowMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ما تحفظه: القرآن كله، أو أجزاء، أو أحزابًا، أو سورًا. وما تحفظه في خططك يُضاف وحده.'**
+  String get revHowMine;
+
+  /// No description provided for @revHowNear.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما حفظته في آخر 30 يومًا يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30. وإن نظرت في كلمات عاد أسرع.'**
+  String get revHowNear;
+
+  /// No description provided for @revHowFar.
+  ///
+  /// In ar, this message translates to:
+  /// **'وما سوى ذلك يُراجع بالتناوب: حصة في كل يوم من أيام مراجعتك بالمقدار الذي تختاره، تبدأ من حيث انتهت التي قبلها، حتى تتم مراجعة محفوظك كله، ثم تبدأ من جديد.'**
+  String get revHowFar;
+
+  /// No description provided for @revHowRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «سمّع» واقرأ من حفظك والكلمات مخفية: يتابعك تلقين، وكل كلمة تنظر إليها تُنقص نجمة.'**
+  String get revHowRecite;
+
+  /// No description provided for @revHowSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن راجعت مع شيخك أو في صلاتك، فاختر «راجعته بنفسي».'**
+  String get revHowSelf;
+
+  /// No description provided for @revHowWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نظرت فيه من الماضي البعيد يعود في الغد للتثبيت، حتى تسمّعه بلا نظر.'**
+  String get revHowWeak;
+
+  /// No description provided for @revDayNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس اليوم من أيام الحفظ: لا درس جديد'**
+  String get revDayNote;
+
+  /// No description provided for @revFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get revFrom;
+
+  /// No description provided for @revTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get revTo;
+
+  /// No description provided for @revWeakTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'للتثبيت'**
+  String get revWeakTitle;
+
+  /// No description provided for @revJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء {a}–{b}'**
+  String revJuzs(int a, int b);
+
+  /// No description provided for @revHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحزاب {a}–{b}'**
+  String revHizbs(int a, int b);
+
+  /// No description provided for @revAddPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات'**
+  String get revAddPages;
+
+  /// No description provided for @revPerDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{what} كل يوم'**
+  String revPerDay(String what);
+
+  /// No description provided for @revSetup.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظك وإعداد المراجعة'**
+  String get revSetup;
+
+  /// No description provided for @revNothingToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء للمراجعة اليوم'**
+  String get revNothingToday;
+
+  /// No description provided for @revDaysNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا أيام مراجعة'**
+  String get revDaysNone;
+
+  /// No description provided for @revDaysNoneHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تختر أي يوم: لن يعود إليك شيء من محفوظك للمراجعة'**
+  String get revDaysNoneHelp;
+
+  /// No description provided for @revRestToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس اليوم من أيام مراجعتك'**
+  String get revRestToday;
+
+  /// No description provided for @memDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الحفظ'**
+  String get memDays;
+
+  /// No description provided for @memDaysAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل يوم'**
+  String get memDaysAll;
+
+  /// No description provided for @memDaysNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوم للحفظ: لا درس جديد'**
+  String get memDaysNone;
+
+  /// No description provided for @memDaysHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل خططك: الأيام التي يأتيك فيها درس جديد، ولا درس جديد في غيرها. أما المراجعة فلها أيامها في صفحة المراجعة'**
+  String get memDaysHelp;
 }
 
 class _AppLocalizationsDelegate

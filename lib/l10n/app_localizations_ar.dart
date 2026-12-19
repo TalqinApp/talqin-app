@@ -4455,4 +4455,270 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get hadithCredit =>
       'المصدر: موسوعة الأحاديث النبوية (HadeethEnc.com)، منقولة بنصّها.';
+
+  @override
+  String get homeMemorizeTile => 'الحفظ';
+
+  @override
+  String get homeReviewTile => 'المراجعة';
+
+  @override
+  String get revTitle => 'المراجعة';
+
+  @override
+  String revLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع للمراجعة اليوم',
+      many: '$count مقطعًا للمراجعة اليوم',
+      few: '$count مقاطع للمراجعة اليوم',
+      two: 'مقطعان للمراجعة اليوم',
+      one: 'مقطع واحد للمراجعة اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get revAllDone => 'أتممت مراجعة اليوم';
+
+  @override
+  String get revStartHelp => 'أضف ما تحفظه، وراجعه كما يراجع الحفّاظ';
+
+  @override
+  String get revToday => 'مراجعة اليوم';
+
+  @override
+  String get revTodayHelp => 'سمّع كل مقطع من حفظك، أو علّمه إن راجعته بنفسك';
+
+  @override
+  String get revNear => 'الماضي القريب';
+
+  @override
+  String get revNearHelp =>
+      'ما حفظته في آخر 30 يومًا: يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30';
+
+  @override
+  String get revNearNone => 'لا شيء منه اليوم';
+
+  @override
+  String get revFar => 'الماضي البعيد';
+
+  @override
+  String revFarHelp(String what, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$what كل يوم · تتم مراجعة محفوظك كله في نحو $_temp0';
+  }
+
+  @override
+  String get revFarDone => 'أتممت حصة اليوم من الماضي البعيد';
+
+  @override
+  String get revFarMore => 'إن شئت فزد: الحصة التالية';
+
+  @override
+  String get revFarNone => 'يبدأ الماضي البعيد بعد أن يمضي على حفظك 30 يومًا';
+
+  @override
+  String get revWeak => 'للتثبيت: يعود كل يوم حتى تسمّعه بلا نظر';
+
+  @override
+  String get revRecite => 'سمّع';
+
+  @override
+  String get revSelf => 'راجعته بنفسي';
+
+  @override
+  String get revSelfDone => 'سُجّلت مراجعته';
+
+  @override
+  String get revMine => 'محفوظك';
+
+  @override
+  String get revMineHelp => 'ما حفظته في خططك، وما تضيفه هنا مما حفظته من قبل';
+
+  @override
+  String revMineAmount(String juz) {
+    return 'نحو $juz من 30 جزءًا';
+  }
+
+  @override
+  String get revMineEmpty => 'لم تضف شيئًا بعد';
+
+  @override
+  String get revMineAdd => 'أضف ما تحفظه';
+
+  @override
+  String revMineFromPlans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من خططك: $count آية',
+      many: 'من خططك: $count آية',
+      few: 'من خططك: $count آيات',
+      two: 'من خططك: آيتان',
+      one: 'من خططك: آية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get revMineRecent => 'حفظته حديثًا';
+
+  @override
+  String get revMineLong => 'حفظته منذ مدة';
+
+  @override
+  String get revRemove => 'إزالة';
+
+  @override
+  String get revAddTitle => 'ماذا تحفظ؟';
+
+  @override
+  String get revAddWhole => 'القرآن كله';
+
+  @override
+  String get revAddJuzs => 'أجزاء';
+
+  @override
+  String get revAddHizbs => 'أحزاب';
+
+  @override
+  String get revAddSurahs => 'سور';
+
+  @override
+  String get revAddWhen => 'متى حفظته؟';
+
+  @override
+  String get revAddLongHelp => 'يدخل الماضي البعيد مباشرة';
+
+  @override
+  String get revAddRecentHelp =>
+      'في آخر 30 يومًا: يُراجع في الماضي القريب أولًا';
+
+  @override
+  String get revAddButton => 'أضف';
+
+  @override
+  String get revAmount => 'كم تراجع كل يوم؟';
+
+  @override
+  String get revAmountHelp =>
+      'من الماضي البعيد، وكل حصة تبدأ من حيث انتهت التي قبلها';
+
+  @override
+  String get revQuarter => 'ربع حزب';
+
+  @override
+  String get revHalf => 'نصف حزب';
+
+  @override
+  String get revCustom => 'مخصص';
+
+  @override
+  String get revCustomTitle => 'مقدار مخصص';
+
+  @override
+  String get revCustomCount => 'العدد';
+
+  @override
+  String get revDays => 'أيام المراجعة';
+
+  @override
+  String get revDaysHelp =>
+      'الأيام التي تراجع فيها. في غيرها لا يُطلب منك شيء، وما حان وقته ينتظر يوم مراجعتك التالي';
+
+  @override
+  String get revHowTitle => 'كيف تراجع؟';
+
+  @override
+  String get revHowMine =>
+      'أضف ما تحفظه: القرآن كله، أو أجزاء، أو أحزابًا، أو سورًا. وما تحفظه في خططك يُضاف وحده.';
+
+  @override
+  String get revHowNear =>
+      'ما حفظته في آخر 30 يومًا يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30. وإن نظرت في كلمات عاد أسرع.';
+
+  @override
+  String get revHowFar =>
+      'وما سوى ذلك يُراجع بالتناوب: حصة في كل يوم من أيام مراجعتك بالمقدار الذي تختاره، تبدأ من حيث انتهت التي قبلها، حتى تتم مراجعة محفوظك كله، ثم تبدأ من جديد.';
+
+  @override
+  String get revHowRecite =>
+      'اضغط «سمّع» واقرأ من حفظك والكلمات مخفية: يتابعك تلقين، وكل كلمة تنظر إليها تُنقص نجمة.';
+
+  @override
+  String get revHowSelf =>
+      'إن راجعت مع شيخك أو في صلاتك، فاختر «راجعته بنفسي».';
+
+  @override
+  String get revHowWeak =>
+      'ما نظرت فيه من الماضي البعيد يعود في الغد للتثبيت، حتى تسمّعه بلا نظر.';
+
+  @override
+  String get revDayNote => 'ليس اليوم من أيام الحفظ: لا درس جديد';
+
+  @override
+  String get revFrom => 'من';
+
+  @override
+  String get revTo => 'إلى';
+
+  @override
+  String get revWeakTitle => 'للتثبيت';
+
+  @override
+  String revJuzs(int a, int b) {
+    return 'الأجزاء $a–$b';
+  }
+
+  @override
+  String revHizbs(int a, int b) {
+    return 'الأحزاب $a–$b';
+  }
+
+  @override
+  String get revAddPages => 'صفحات';
+
+  @override
+  String revPerDay(String what) {
+    return '$what كل يوم';
+  }
+
+  @override
+  String get revSetup => 'محفوظك وإعداد المراجعة';
+
+  @override
+  String get revNothingToday => 'لا شيء للمراجعة اليوم';
+
+  @override
+  String get revDaysNone => 'بلا أيام مراجعة';
+
+  @override
+  String get revDaysNoneHelp =>
+      'لم تختر أي يوم: لن يعود إليك شيء من محفوظك للمراجعة';
+
+  @override
+  String get revRestToday => 'ليس اليوم من أيام مراجعتك';
+
+  @override
+  String get memDays => 'أيام الحفظ';
+
+  @override
+  String get memDaysAll => 'كل يوم';
+
+  @override
+  String get memDaysNone => 'لا يوم للحفظ: لا درس جديد';
+
+  @override
+  String get memDaysHelp =>
+      'لكل خططك: الأيام التي يأتيك فيها درس جديد، ولا درس جديد في غيرها. أما المراجعة فلها أيامها في صفحة المراجعة';
 }

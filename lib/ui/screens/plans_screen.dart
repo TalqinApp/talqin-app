@@ -13,12 +13,13 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/sheet.dart';
 import '../widgets/how_sheet.dart';
 import '../widgets/stats_charts.dart';
 import '../plan_ui.dart';
 import 'achievements_screen.dart' show BadgesLink;
 import 'lesson_screen.dart';
-import 'new_plan_screen.dart' show PlanHeader;
+import 'new_plan_screen.dart' show MemorizeDays, PlanHeader, memorizeDaysText;
 import 'ready_plans_screen.dart' show ReadyPlans, presetTitle;
 import 'wird_screen.dart' show RemindCard;
 
@@ -126,7 +127,10 @@ class _PlansScreenState extends State<PlansScreen> {
                         PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp),
                         ReadyPlans(mushaf: s.mushafs.chosen.name),
                       ] else ...[
+                        // the days for memorizing, in sight: a tap changes them (for all the plans)
                         const SizedBox(height: 18),
+                        _MemorizeDaysRow(plans: s.plans),
+                        const SizedBox(height: 12),
                         if (canRemind)
                           RemindCard(
                             key: _reminder,
@@ -193,12 +197,8 @@ class _PlanCard extends StatelessWidget {
     final c = context.colors;
     final p = plan;
     final lesson = p.current;
-    final s = context.talqin;
-    // a review day: its share of what was learned, in place of a new lesson (pages as its Mushaf has them)
-    final index = s.plans.countOf?.call(p.mushaf) ?? s.library.index;
-    final share = index == null ? const <Lesson>[] : p.reviewShare(today, ReadyPlans.pageOf(s, p.mushaf, index));
-    final shared = {for (final l in share) l.index};
-    final due = [for (final l in p.due(today)) if (!shared.contains(l.index)) l];
+    // its reviews are on the review page (review_screen.dart), with all the reader memorized
+    final due = p.due(today);
     final learnedToday = p.learnedOn(today);
     final daysLeft = p.deadline == null ? null : dateOf(p.deadline!).difference(dateOf(today)).inDays;
     return SoftCard(
@@ -237,31 +237,10 @@ class _PlanCard extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 12),
-        if (share.isNotEmpty) ...[
-          // a review day: nothing new, this share of what was learned (the rest on the next ones)
-          Note(
-            kind: share.every((l) => p.reviewedOn[l.index] == today) ? NoteKind.success : NoteKind.info,
-            icon: Icons.event_repeat_rounded,
-            child: Text(share.every((l) => p.reviewedOn[l.index] == today)
-                ? t.reviewDayDone
-                : () {
-                    final what = t.reviewPages(pageCountOf([for (final l in share) ...l.pieces],
-                        ReadyPlans.pageOf(s, p.mushaf, index!)));
-                    return share.length == p.done.length ? t.reviewDayAll(what) : t.reviewDayShare(what);
-                  }()),
-          ),
-          for (final l in share) ...[
-            const SizedBox(height: 8),
-            _LessonRow(
-              icon: p.reviewedOn[l.index] == today ? Icons.check_circle_rounded : Icons.replay_rounded,
-              title: '${t.reviewTitle} · ${lessonTitle(context, l)}',
-              subtitle: p.reviewedOn[l.index] == today ? t.reviewedToday : t.reviewDayTitle,
-              done: p.reviewedOn[l.index] == today,
-              onTap: () => context.push('/plans/${p.id}/review/${l.index}'),
-            ),
-          ],
-        ] else if (lesson == null)
+        if (lesson == null)
           Note(kind: NoteKind.success, child: Text(t.planFinished))
+        else if (p.restsOn(today))
+          Note(kind: NoteKind.info, icon: Icons.event_busy_rounded, child: Text(t.revDayNote))
         else
           _LessonRow(
             icon: learnedToday ? Icons.check_circle_rounded : Icons.play_circle_rounded,
@@ -272,20 +251,14 @@ class _PlanCard extends StatelessWidget {
             done: learnedToday,
             onTap: () => context.push('/plans/${p.id}/lesson'),
           ),
-        for (final l in due.take(5)) ...[
+        if (due.isNotEmpty && context.talqin.plans.reviewsToday(today)) ...[
           const SizedBox(height: 8),
-          // when it was due: today, or how long ago (the reader missed it)
-          if (p.reviews[l.index] case (_, final day, _))
-            _LessonRow(
-              icon: Icons.replay_rounded,
-              title: '${t.reviewTitle} · ${lessonTitle(context, l)}',
-              subtitle: switch (dateOf(today).difference(dateOf(day)).inDays) {
-                final late when late > 0 => t.reviewLate(late),
-                _ => t.reviewToday,
-              },
-              late: dateOf(today).difference(dateOf(day)).inDays > 0,
-              onTap: () => context.push('/plans/${p.id}/review/${l.index}'),
-            ),
+          _LessonRow(
+            icon: Icons.replay_rounded,
+            title: t.revTitle,
+            subtitle: t.reviewsDue(due.length),
+            onTap: () => context.push('/review'),
+          ),
         ],
       ]),
     );
@@ -296,10 +269,8 @@ class _LessonRow extends StatelessWidget {
   final IconData icon;
   final String title, subtitle;
   final bool done;
-  final bool late; // a review past its day: its line in the warning colour
   final VoidCallback onTap;
-  const _LessonRow(
-      {required this.icon, required this.title, required this.subtitle, this.done = false, this.late = false, required this.onTap});
+  const _LessonRow({required this.icon, required this.title, required this.subtitle, this.done = false, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -320,7 +291,7 @@ class _LessonRow extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                  Text(subtitle, style: TextStyle(fontSize: 12.5, color: done ? c.soft : (late ? c.warnText : c.primaryText))),
+                  Text(subtitle, style: TextStyle(fontSize: 12.5, color: done ? c.soft : c.primaryText)),
                 ]),
               ),
               Icon(Icons.chevron_right_rounded, color: c.faint),
@@ -332,7 +303,8 @@ class _LessonRow extends StatelessWidget {
   }
 }
 
-/// On the dashboard: today's lesson and reviews of the reader's plans (or a way to start one); nothing for a guest.
+/// On the dashboard, beside the review (review_screen.dart): memorizing, today's lesson of the reader's plans (or a
+/// way to start one).
 class PlanCard extends StatelessWidget {
   const PlanCard({super.key});
 
@@ -346,28 +318,21 @@ class PlanCard extends StatelessWidget {
       builder: (context, _) {
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;
-        final due = plans.fold(0, (n, p) => n + p.due(today).length);
-        // a plan with a lesson to learn today (not a review day of its), else a review day's, else the first
-        final p = plans.where((p) => !p.finished && !p.learnedOn(today) && !p.reviewsOn(today)).firstOrNull ??
-            plans.where((p) => p.reviewsOn(today)).firstOrNull ??
+        // a plan with a lesson to learn today (not a review day), else the first
+        final p = plans.where((p) => !p.finished && !p.learnedOn(today) && !p.restsOn(today)).firstOrNull ??
             plans.firstOrNull;
         final lesson = p?.current;
-        final String title, subtitle;
+        final String subtitle;
         if (s.library.index == null || p == null) {
-          title = t.planStart;
-          subtitle = t.planStartHelp;
-        } else if (p.reviewsOn(today)) {
-          title = planTitle(context, p);
-          subtitle = [t.reviewDayTitle, if (due > 0) t.reviewsDue(due)].join(' · ');
+          subtitle = t.planStart;
+        } else if (p.restsOn(today) && p.current != null) {
+          subtitle = t.revDayNote;
         } else if (lesson == null || p.learnedOn(today)) {
-          title = planTitle(context, p);
-          subtitle = [if (lesson == null) t.planFinished else t.planTodayDone, if (due > 0) t.reviewsDue(due)].join(' · ');
+          subtitle = lesson == null ? t.planFinished : t.planTodayDone;
         } else {
-          title = '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}';
-          subtitle = [planTitle(context, p), if (due > 0) t.reviewsDue(due)].join(' · ');
+          subtitle = '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}';
         }
         return DashTile(
-          wide: true,
           onTap: () => context.push(p == null ? '/plans/new' : '/plans'),
           leading: p == null
               ? const TileIcon(Icons.school_rounded)
@@ -375,12 +340,52 @@ class PlanCard extends StatelessWidget {
                   share: p.ayahs == 0 ? 0 : p.learnedAyahs / p.ayahs,
                   size: 46,
                   stroke: 5,
-                  child: Icon(due > 0 ? Icons.replay_rounded : Icons.school_rounded, size: 20, color: c.primary),
+                  child: Icon(Icons.school_rounded, size: 20, color: c.primary),
                 ),
-          title: title,
+          title: t.homeMemorizeTile,
           subtitle: Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis),
         );
       },
+    );
+  }
+}
+
+/// The days for memorizing, on the plans list: a line, a tap changes them (in a sheet, for all the plans).
+class _MemorizeDaysRow extends StatelessWidget {
+  final Plans plans;
+  const _MemorizeDaysRow({required this.plans});
+
+  Set<int> get _on => {for (var d = 1; d <= 7; d++) if (!plans.hifz.weekdays.contains(d)) d};
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return SoftCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        key: const ValueKey('memorizeDays'),
+        leading: Icon(Icons.event_available_rounded, color: c.primary),
+        title: Text(t.memDays, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+        subtitle: Text(memorizeDaysText(context, _on), style: TextStyle(fontSize: 12.5, color: c.soft)),
+        trailing: Icon(Icons.edit_rounded, size: 20, color: c.soft),
+        onTap: () => showSheet<void>(
+          context,
+          builder: (sheet) => ListenableBuilder(
+            listenable: plans,
+            builder: (sheet, _) => Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(t.memDays, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: c.text)),
+                const SizedBox(height: 6),
+                Text(t.memDaysHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+                const SizedBox(height: 14),
+                MemorizeDays(on: _on, onChanged: plans.setMemorizeOn),
+              ]),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -28,7 +28,7 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 اضغط على أي آية لتسمعها بصوت الشيخ محمود خليل الحصري أو عبد الباسط عبد الصمد أو ياسين الجزائري أو إبراهيم الدوسري، والكلمات تضيء كلمةً كلمة.
 
 ● خطط الحفظ
-خطة جاهزة (جزء عمّ، سورة الملك، سورة الكهف...) أو خطتك أنت، بطريقة الحفظ التي تختارها. في كل درس: تستمع إلى القارئ، ثم تردّد والنص ظاهر (ويحسب تلقين كل مرة وحده)، ثم تسمّع من حفظك والنص مخفي. وتعود الدروس للمراجعة بعد يوم، ثم 3 و7 و14 و30 يومًا، ثم كل 60 و90 يومًا، حتى لا تنسى ما حفظت.
+خطة جاهزة (جزء عمّ، سورة الملك، سورة الكهف...) أو خطتك أنت، بطريقة الحفظ التي تختارها. في كل درس: تستمع إلى القارئ، ثم تردّد والنص ظاهر (ويحسب تلقين كل مرة وحده)، ثم تسمّع من حفظك والنص مخفي. ثم تراجع كما يراجع الحفّاظ: الماضي القريب يعود بعد يوم، ثم 3 و7 و14 و30 يومًا، والماضي البعيد بالتناوب، حصة كل يوم بالمقدار الذي تختاره. وأضف ما حفظته من قبل، ولو القرآن كله.
 
 ● وردك اليومي
 هدفك كل يوم: دقائق أو صفحات أو آيات، مع تذكير في الوقت الذي تختاره، لا يصلك إن أتممت وردك.
@@ -63,7 +63,7 @@ Recite or type part of an ayah, and Talqin finds where it is in the Mushaf.
 Tap any ayah to hear it from Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi or Ibrahim Al-Dossary, its words lit one by one.
 
 ● Memorization plans
-A ready plan (Juz Amma, Al-Mulk, Al-Kahf...) or your own, with the way of memorizing you choose. Each lesson: listen to the reciter, repeat with the text showing (Talqin counts each time by itself), then recite from memory with the text hidden. Lessons come back for review after a day, then 3, 7, 14 and 30 days, then every 60 and 90 days, so that you keep what you memorized.
+A ready plan (Juz Amma, Al-Mulk, Al-Kahf...) or your own, with the way of memorizing you choose. Each lesson: listen to the reciter, repeat with the text showing (Talqin counts each time by itself), then recite from memory with the text hidden. Then review as the huffaz do: the recent past comes back after a day, then 3, 7, 14 and 30 days, and the distant past in turn, a share every day, as much as you choose. Add what you memorized before too, even the whole Quran.
 
 ● Your daily wird
 A goal for each day, in minutes, pages or ayahs, with a reminder at the time you choose, skipped when your wird is done.
@@ -85,6 +85,23 @@ Coming soon: mistake detection.
 Note: Talqin relies on AI and can be wrong; it does not replace learning from a qualified teacher.
 
 ## Release notes (500 characters at most in each language)
+
+1.5.7:
+
+- ar: قسم جديد: المراجعة، كما يراجع الحفّاظ.
+  - الماضي القريب: ما حفظته حديثًا يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30
+  - الماضي البعيد: حصة كل يوم، من ربع حزب إلى 3 أجزاء، أو مقدار تختاره
+  - أضف ما حفظته من قبل، ولو القرآن كله
+  - اختر أيام الحفظ وأيام المراجعة
+  - كل شيء يعمل بلا حساب
+  - تحسينات وإصلاحات
+- en: A new part: Review, as the huffaz review.
+  - The recent past: what you memorized lately comes back after 1 day, then 3, 7, 14 and 30
+  - The distant past: a share every day, from a quarter hizb to 3 juz, or your own amount
+  - Add what you memorized before, even the whole Quran
+  - Choose your memorizing days and your review days
+  - Everything works without an account
+  - Improvements and fixes
 
 1.5.6:
 

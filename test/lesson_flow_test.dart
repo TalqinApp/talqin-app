@@ -14,15 +14,18 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:talqin/app.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/hifz.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/settings.dart';
+import 'package:talqin/data/stats.dart' show dayOf;
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/screens/lesson_screen.dart';
+import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
 import 'package:talqin/ui/widgets/lesson_text.dart';
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -439,6 +442,111 @@ void main() {
     await recite(tester, w(78, 1), ayahEnd(78, 5));
     await closeCelebration(tester);
     expect(stored(p).reviews[0]!.$1, greaterThan(before!.$1), reason: 'a stage on');
+    await end(tester);
+  }, skip: data == null);
+
+  /// [f] brought into view on the review page (built further down when not yet).
+  Future<void> reach(WidgetTester tester, Finder f) async {
+    final list = find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first;
+    for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
+      await tester.drag(list, const Offset(0, -200));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.runAsync(() => Scrollable.ensureVisible(tester.element(f.first), alignment: 0.4));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('the review page: the whole Quran added, a juz a day (its two hizbs), one marked reviewed alone',
+      (tester) async {
+    await start(tester);
+    await go(tester, '/review');
+    final list = find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first;
+    expect(find.text(t.revStartHelp), findsOneWidget);
+    // in real time: the sheet's answer, and the plans written after it, in real time too
+    await tester.runAsync(() async => tester.tap(find.byKey(const ValueKey('revAdd'))));
+    await settle(tester, 8);
+    expect(find.text(t.revAddTitle), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('addDone')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 8);
+    expect(s.plans.hifz.portions.single.recent, isFalse);
+    expect(find.text(t.revMineAmount('30')), findsOneWidget);
+    // pages of the reader's Mushaf, from one to another: page 1 is al-Fatihah
+    await reach(tester, find.byKey(const ValueKey('revAdd')));
+    // in real time: the sheet's answer, and the plans written after it, in real time too
+    await tester.runAsync(() async => tester.tap(find.byKey(const ValueKey('revAdd'))));
+    await settle(tester, 8);
+    await tester.tap(find.byKey(const ValueKey('addpage')));
+    await settle(tester, 4);
+    expect(find.byKey(const ValueKey('addFromPage')), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('addDone')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 8);
+    expect([for (final p in s.plans.hifz.portions.last.parts) p.toJson()], [
+      [1, 1, 7],
+    ]);
+    await tester.runAsync(() => s.plans.removeMemorized(s.plans.hifz.portions.last.id));
+    await settle(tester, 4);
+    expect(find.text(t.revAddWhole), findsOneWidget, reason: 'listed as the whole Quran');
+    await reach(tester, find.byKey(const ValueKey('amount1juz')));
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('amount1juz')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 6);
+    expect(s.plans.hifz.amount, const ReviewAmount(1, 'juz'));
+    final r = s.plans.reviewDay(index, dayOf(DateTime.now()));
+    expect(r.far, hasLength(2));
+    expect(r.roundDays, 30);
+    await tester.drag(list, const Offset(0, 4000)); // back to the top
+    await settle(tester, 4);
+    await reach(tester, find.text(t.revLeft(2))); // today's review, under the setup
+    expect(find.text(t.revLeft(2)), findsOneWidget);
+    await reach(tester, find.byKey(ValueKey('self${r.far.first.key}')));
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(ValueKey('self${r.far.first.key}')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 6);
+    expect(find.text(t.revLeft(1)), findsOneWidget);
+    expect(s.plans.hifz.marks, {r.far.first.key});
+    // a custom amount: so many pages
+    await reach(tester, find.byKey(const ValueKey('amountCustom')));
+    await tester.tap(find.byKey(const ValueKey('amountCustom')));
+    await settle(tester, 4);
+    await reach(tester, find.text(t.reviewUnitPage));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(t.reviewUnitPage));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 4);
+    expect(s.plans.hifz.amount, const ReviewAmount(1, 'page'));
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a part of the distant past recited from memory: the share done, the round goes on after it',
+      (tester) async {
+    await start(tester);
+    final last = index.ayahCount(78);
+    await tester.runAsync(() => s.plans.addMemorized([Part(78, 1, last)], recent: false));
+    await go(tester, '/review');
+    final item = s.plans.reviewDay(index, dayOf(DateTime.now())).far.single;
+    expect(item.key, '78:1-$last');
+    await reach(tester, find.byKey(ValueKey('recite${item.key}')));
+    await tester.tap(find.byKey(ValueKey('recite${item.key}')));
+    await settle(tester, 12);
+    expect(find.byType(LessonScreen), findsOneWidget);
+    expect(find.text(t.reviewTitle), findsOneWidget);
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, last));
+    await closeCelebration(tester);
+    expect(s.plans.hifz.farDay, dayOf(DateTime.now()));
+    expect(s.plans.hifz.at, (78 + 1, 1));
+    expect(s.plans.hifz.weak, isEmpty, reason: 'no peek');
     await end(tester);
   }, skip: data == null);
 }

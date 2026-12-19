@@ -47,8 +47,8 @@ The first time, the app downloads its listening model (26 MB). How to install ea
   your voice is not sent anywhere, unless you agree to share recordings to improve the models.
 - **Finds an ayah.** Recite or type a few words from anywhere (spelled as usual, slips allowed), and it opens their
   place.
-- **Helps you memorize.** Plans with a small lesson a day (listen, repeat, recite with the text hidden), reviews, and
-  challenges.
+- **Helps you memorize.** Plans with a small lesson a day (listen, repeat, recite with the text hidden), a review of all
+  you know by heart (the recent past on spaced days, the distant past a share a day), and challenges.
 - **Reads and listens.** The Shathili Mushaf's pages, or the text in the Maghribi or Mashriqi dabt; reciters with each
   word marked as it is read, look-alike ayahs, bookmarks.
 - **Explains.** Tafsirs, reasons of revelation, word meanings, tajweed books, poems, hadiths, and the daily adhkar.

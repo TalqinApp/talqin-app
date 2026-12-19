@@ -22,6 +22,7 @@ import '../widgets/misbaha.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
 import 'plans_screen.dart';
+import 'review_screen.dart' show ReviewCard;
 import 'stats_screen.dart';
 import 'wird_screen.dart';
 
@@ -115,7 +116,7 @@ class _Home extends StatelessWidget {
           FadeIn(delay: d(), child: pad(const _AdhkarCard())),
           // memorizing and reviewing
           FadeIn(delay: d(), child: pad(_PartLabel(t.homeMemorize))),
-          FadeIn(delay: d(), child: pad(const PlanCard())),
+          FadeIn(delay: d(), child: pad(const _Pair(PlanCard(), ReviewCard()))),
           const SizedBox(height: 12),
           FadeIn(delay: d(), child: pad(const _Pair(ChallengesCard(), _MutashabihatCard()))),
           const SizedBox(height: 12),

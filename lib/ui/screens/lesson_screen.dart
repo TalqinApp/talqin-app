@@ -54,14 +54,17 @@ import '../widgets/alert.dart';
 
 /// A lesson's name: An-Naba, ayahs 1–5; short surahs on a page: Al-Ikhlas، Al-Falaq، An-Nas (whole), or each one's
 /// ayahs.
-String lessonTitle(BuildContext context, Lesson l) {
+String lessonTitle(BuildContext context, Lesson l) => partsTitle(context, l.pieces);
+
+/// Some ayahs in a line: «البقرة 1-20»; whole surahs by their names.
+String partsTitle(BuildContext context, List<Part> pieces) {
   final t = AppLocalizations.of(context);
   String one(Part p) {
     final name = context.surahName(p.sura);
     return p.from == p.to ? t.lessonAyah(name, p.from) : t.lessonAyahs(name, p.from, p.to);
   }
 
-  final pieces = l.pieces;
+  if (pieces.isEmpty) return '';
   if (pieces.length == 1) return one(pieces.first);
   final index = context.talqin.library.index;
   final whole = index != null && pieces.every((p) => p.from == 1 && p.to == index.ayahCount(p.sura));
@@ -74,7 +77,8 @@ const maxPeeks = 3;
 class LessonScreen extends StatefulWidget {
   final String planId;
   final int? review; // the lesson to review (else the plan's next lesson)
-  const LessonScreen({super.key, required this.planId, this.review});
+  final String? part, partKey; // ...or a part of what the reader memorized to review (hifz.dart: its kind and name)
+  const LessonScreen({super.key, required this.planId, this.review, this.part, this.partKey});
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();
@@ -83,10 +87,24 @@ class LessonScreen extends StatefulWidget {
 class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver {
   final _turner = PageTurner(); // the keyboard's arrows
   late final Services s = context.talqin;
-  late Plan? _plan = s.plans.byId(widget.planId);
+  late Plan? _plan = widget.part != null ? _partPlan(_mushafName) : s.plans.byId(widget.planId);
   late Lesson? _lesson = _plan == null
       ? null
-      : (widget.review != null && widget.review! < _plan!.lessons.length ? _plan!.lessons[widget.review!] : _plan!.current);
+      : widget.part != null
+          ? _plan!.lessons.first
+          : (widget.review != null && widget.review! < _plan!.lessons.length ? _plan!.lessons[widget.review!] : _plan!.current);
+
+  /// A review: of a plan's lesson, or of a part of what the reader memorized.
+  bool get _isReview => widget.review != null || widget.part != null;
+
+  /// The part of what the reader memorized as a plan of one lesson, in [mushaf].
+  Plan? _partPlan(String mushaf) => s.library.index == null
+      ? null
+      : s.plans.reviewPlan(widget.part!, widget.partKey ?? '',
+          text: s.library.index!.text, mushaf: mushaf, reciter: s.settings.reciter);
+
+  /// The Mushaf the reader reads in (a part of what they memorized is reviewed in it).
+  String get _mushafName => s.mushafs.chosen.name;
   late (int, int) _words = lessonWords(_index, _lesson!);
 
   /// The text as the plan's Mushaf counts its ayahs (the Shathili one's own count: Kufan), its lessons so numbered.
@@ -122,7 +140,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final p = _plan!, key = (p.method, _words, _index);
     if (_stepsKey != key || _stepsMemo == null) {
       _stepsKey = key;
-      _stepsMemo = widget.review != null
+      _stepsMemo = _isReview
           ? [LessonStep(StepKind.recite, _words.$1, _words.$2, 1, 1, 1, 1)]
           : stepsOf(p.method, _index, _words);
     }
@@ -133,7 +151,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   Object? _stepsKey;
 
   /// The step the lesson is at (a review: its only one).
-  int get _stage => widget.review != null ? 0 : _plan!.stage.clamp(0, _steps.length - 1);
+  int get _stage => _isReview ? 0 : _plan!.stage.clamp(0, _steps.length - 1);
   LessonStep get _cur => _steps[_stage];
   StepKind get _step => _cur.kind;
 
@@ -141,7 +159,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   bool get _partly => !_cur.whole;
 
   /// Times the step was done so far.
-  int get _count => widget.review != null ? 0 : _plan!.count;
+  int get _count => _isReview ? 0 : _plan!.count;
 
   int get _stars => max(0, maxPeeks - _peeked.length);
 
@@ -168,6 +186,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// The plans read again (what the server had, merged: new objects): this lesson's plan as it is now, so that the
   /// steps done from here on are kept in it. Its lesson the same, unless it changed elsewhere (its words then too).
   void _onPlans() {
+    if (widget.part != null) return _redraw(); // a part of what was memorized: its ayahs stay
     final now = s.plans.byId(widget.planId);
     final l = _lesson, was = _plan;
     if (identical(now, was)) return _redraw(); // a step done or gone to (here, or by the reciter's rounds)
@@ -216,6 +235,20 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         chosen: _kind,
         onFullscreen: () => _full ? null : _toggleBars(), // a browser: the lesson's page alone, full screen
         onMushaf: (kind) async {
+      if (widget.part != null) {
+        // a part of what was memorized: the same ayahs in that Mushaf (as it counts them)
+        final now = _partPlan(kind.name);
+        if (now != null && mounted) {
+          setState(() {
+            _plan = now;
+            _lesson = now.lessons.first;
+            _words = lessonWords(_index, _lesson!);
+            _fresh();
+          });
+        }
+        _loadMushaf();
+        return;
+      }
       final was = _plan!;
       final now = await s.plans.setMushaf(was, kind.name);
       if (!mounted) return;
@@ -509,7 +542,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         within: (_first == _words.$1 ? (_index.startWord(l.sura, l.from) ?? _first) : _first, _last),
         fatihaBasmala: _index.fatihaBasmala, // said first, lit as the lesson's first ayah
         // its shared recording says it was a lesson (or a review), and which step
-        at: RecitedAt(widget.review != null ? 'review' : 'lesson', {'step': _step.name}));
+        at: RecitedAt(_isReview ? 'review' : 'lesson', {'step': _step.name}));
     _redraw();
   }
 
@@ -649,16 +682,21 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final index = s.library.index!;
     final stats = s.activity.stats(index, s.library.riwayah);
     final before = s.plans.points(stats);
-    final badges = widget.review != null
-        ? await s.plans.reviewed(_plan!, _lesson!, _stars, index: index, stats: stats)
-        : await s.plans.learned(_plan!, _lesson!, _stars, index: index, stats: stats);
+    final List<String> badges;
+    String? next; // when it comes back: later as it was recited well, sooner with peeks, tomorrow when forgotten
+    if (widget.part != null) {
+      (badges, next) = await s.plans.reviewedPart(widget.part!, widget.partKey ?? '', _stars, index: index, stats: stats);
+    } else {
+      badges = _isReview
+          ? await s.plans.reviewed(_plan!, _lesson!, _stars, index: index, stats: stats)
+          : await s.plans.learned(_plan!, _lesson!, _stars, index: index, stats: stats);
+      next = _plan!.reviews[_lesson!.index]?.$2;
+    }
     if (!mounted) return;
     final checked = _judged.isNotEmpty, mistakes = _mistakes;
-    // when it comes back: later as it was recited well, sooner with peeks, tomorrow when forgotten
-    final next = _plan!.reviews[_lesson!.index]?.$2;
     final days = next == null ? null : dateOf(next).difference(dateOf(dayOf(DateTime.now()))).inDays;
     await celebrate(context,
-        title: widget.review != null ? t.reviewDone(title) : t.lessonDone(title),
+        title: _isReview ? t.reviewDone(title) : t.lessonDone(title),
         stars: _stars,
         points: s.plans.points(stats) - before,
         badges: badges,
@@ -886,7 +924,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       count: _count,
       times: _cur.times,
       first: _stage == 0,
-      review: widget.review != null,
+      review: _isReview,
       player: _player,
       recitation: _r,
       stars: _stars,
@@ -941,10 +979,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 ? AppBar(
                     toolbarHeight: landscape ? 48 : null, // on its side: lower, on one line
                     title: landscape
-                        ? Text('${widget.review != null ? t.reviewTitle : t.planLesson(l.index + 1)} · '
+                        ? Text('${_isReview ? t.reviewTitle : t.planLesson(l.index + 1)} · '
                             '${lessonTitle(context, l)}', style: const TextStyle(fontSize: 17))
                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(widget.review != null ? t.reviewTitle : t.planLesson(l.index + 1)),
+                            Text(_isReview ? t.reviewTitle : t.planLesson(l.index + 1)),
                             Text(lessonTitle(context, l),
                                 style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
                           ]),

@@ -44,6 +44,7 @@ import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/salah_remind.dart' show showMethodSheet, showPlaceSheet;
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
+import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
 import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/email_screen.dart';
 import 'package:talqin/ui/screens/lesson_screen.dart' show maxPeeks;
@@ -1373,23 +1374,6 @@ void main() {
       await reach(find.byKey(const ValueKey('way')), 0.4);
       await tester.tap(find.byKey(const ValueKey('way'))); // folded again
       await tester.pump(const Duration(milliseconds: 600));
-      // its review days: Friday, a hizb at most (opened, then folded again)
-      await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // from the top
-      await tester.pump(const Duration(milliseconds: 300));
-      await reach(find.byKey(const ValueKey('review')), 0.2);
-      await tester.tap(find.byKey(const ValueKey('review')));
-      await tester.pump(const Duration(milliseconds: 600));
-      await reach(find.byKey(const ValueKey('reviewDay5')), 0.4);
-      await tester.tap(find.byKey(const ValueKey('reviewDay5')));
-      await tester.pump(const Duration(milliseconds: 300));
-      await reach(find.byKey(const ValueKey('review')), 0.15);
-      await take('13b04_new_plan_review_$tag');
-      await reach(find.byKey(const ValueKey('reviewDay5')), 0.4);
-      await tester.tap(find.byKey(const ValueKey('reviewDay5'))); // as it was
-      await tester.pump(const Duration(milliseconds: 300));
-      await reach(find.byKey(const ValueKey('review')), 0.3);
-      await tester.tap(find.byKey(const ValueKey('review')));
-      await tester.pump(const Duration(milliseconds: 600));
       await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // back to the top
       await tester.pump(const Duration(milliseconds: 300));
       // what to learn: a juz (from its end, if chosen), or juzs from one to another, how many ayahs that is
@@ -1420,6 +1404,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await take('13b3_new_plan_pages_$tag');
       await tester.tap(find.text(tOf(lang).planByAyahs));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.drag(find.byType(ListView).last, const Offset(0, 3000)); // back to the top
+      await tester.pump(const Duration(milliseconds: 300));
+      await reach(find.text(tOf(lang).planScopeSurah), 0.4);
       await tester.tap(find.text(tOf(lang).planScopeSurah));
       await tester.pump(const Duration(milliseconds: 300));
       // the ready plans, folded at the bottom: opened (Juz Amma started already, its progress shown)
@@ -1577,6 +1565,46 @@ void main() {
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
       await take('13h_home_plan_$tag');
+      // the review: juz 30 memorized long ago, al-Mulk lately (the recent past); today's, then what is memorized, how
+      // much a day, the review days; adding more; how it works
+      await tester.runAsync(() async {
+        await s.plans.addMemorized(juzParts(index, 30, 30), recent: false);
+        await s.plans.addMemorized([Part(67, 1, index.ayahCount(67))], recent: true,
+            now: DateTime.now().subtract(const Duration(days: 1)));
+      });
+      router.go('/review');
+      await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await take('13i_review_$tag');
+      // the setup, folded on top: opened
+      await tester.tap(find.text(tOf(lang).revSetup));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await take('13i1_review_mine_$tag');
+      final reviewList = find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first;
+      await tester.drag(reviewList, const Offset(0, -700));
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('13i2_review_amount_$tag');
+      await tester.drag(reviewList, const Offset(0, 3000));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byKey(const ValueKey('revAdd')));
+      await tester.pump(const Duration(milliseconds: 800));
+      await take('13i3_review_add_$tag');
+      Navigator.of(tester.element(find.text(tOf(lang).revAddTitle))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byTooltip(tOf(lang).revHowTitle));
+      await tester.pump(const Duration(milliseconds: 800));
+      await take('13i4_review_how_$tag');
+      Navigator.of(tester.element(find.text(tOf(lang).howPlansOk))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      for (final id in {for (final p in s.plans.hifz.portions) p.together}) {
+        await tester.runAsync(() => s.plans.removeMemorized(id));
+      }
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
 
       // the account page with the day's checking time (some left, then used up; nothing of it while checking is closed);
       // the Quran page waiting in line for the judge, then checking stopped (the day's minutes used up) while

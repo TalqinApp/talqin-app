@@ -4375,4 +4375,266 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hadithCredit =>
       'Source: the Encyclopedia of Prophetic Hadiths (HadeethEnc.com), word for word.';
+
+  @override
+  String get homeMemorizeTile => 'Memorizing';
+
+  @override
+  String get homeReviewTile => 'Review';
+
+  @override
+  String get revTitle => 'Review';
+
+  @override
+  String revLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts to review today',
+      one: '1 part to review today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get revAllDone => 'Today\'s review is done';
+
+  @override
+  String get revStartHelp =>
+      'Add what you know by heart, and review it as the huffaz do';
+
+  @override
+  String get revToday => 'Today\'s review';
+
+  @override
+  String get revTodayHelp =>
+      'Recite each part from memory, or mark it if you reviewed it yourself';
+
+  @override
+  String get revNear => 'The recent past';
+
+  @override
+  String get revNearHelp =>
+      'What you memorized in the last 30 days: back after 1 day, then 3, 7, 14 and 30';
+
+  @override
+  String get revNearNone => 'Nothing from it today';
+
+  @override
+  String get revFar => 'The distant past';
+
+  @override
+  String revFarHelp(String what, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$what a day · all you know reviewed in about $_temp0';
+  }
+
+  @override
+  String get revFarDone => 'Today\'s share of the distant past is done';
+
+  @override
+  String get revFarMore => 'More if you like: the next share';
+
+  @override
+  String get revFarNone =>
+      'The distant past begins once what you memorized is 30 days old';
+
+  @override
+  String get revWeak =>
+      'To make firm: back every day until recited with no peek';
+
+  @override
+  String get revRecite => 'Recite';
+
+  @override
+  String get revSelf => 'I reviewed it myself';
+
+  @override
+  String get revSelfDone => 'Marked as reviewed';
+
+  @override
+  String get revMine => 'What you know by heart';
+
+  @override
+  String get revMineHelp =>
+      'What you memorized in your plans, and what you add here from before';
+
+  @override
+  String revMineAmount(String juz) {
+    return 'About $juz of 30 juz';
+  }
+
+  @override
+  String get revMineEmpty => 'Nothing added yet';
+
+  @override
+  String get revMineAdd => 'Add what you know';
+
+  @override
+  String revMineFromPlans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ayahs',
+      one: '1 ayah',
+    );
+    return 'From your plans: $_temp0';
+  }
+
+  @override
+  String get revMineRecent => 'Memorized lately';
+
+  @override
+  String get revMineLong => 'Memorized long ago';
+
+  @override
+  String get revRemove => 'Remove';
+
+  @override
+  String get revAddTitle => 'What do you know by heart?';
+
+  @override
+  String get revAddWhole => 'The whole Quran';
+
+  @override
+  String get revAddJuzs => 'Juzs';
+
+  @override
+  String get revAddHizbs => 'Hizbs';
+
+  @override
+  String get revAddSurahs => 'Surahs';
+
+  @override
+  String get revAddWhen => 'When did you memorize it?';
+
+  @override
+  String get revAddLongHelp => 'Goes straight into the distant past';
+
+  @override
+  String get revAddRecentHelp =>
+      'In the last 30 days: reviewed in the recent past first';
+
+  @override
+  String get revAddButton => 'Add';
+
+  @override
+  String get revAmount => 'How much a day?';
+
+  @override
+  String get revAmountHelp =>
+      'Of the distant past; each share starts where the last one ended';
+
+  @override
+  String get revQuarter => 'A quarter hizb';
+
+  @override
+  String get revHalf => 'Half a hizb';
+
+  @override
+  String get revCustom => 'Custom';
+
+  @override
+  String get revCustomTitle => 'Your own amount';
+
+  @override
+  String get revCustomCount => 'How many';
+
+  @override
+  String get revDays => 'Review days';
+
+  @override
+  String get revDaysHelp =>
+      'The days you review. On the others nothing is asked of you, and what comes due waits for your next review day';
+
+  @override
+  String get revHowTitle => 'How the review works';
+
+  @override
+  String get revHowMine =>
+      'Add what you know by heart: the whole Quran, juzs, hizbs or surahs. What you memorize in your plans is added by itself.';
+
+  @override
+  String get revHowNear =>
+      'What you memorized in the last 30 days comes back after 1 day, then 3, 7, 14 and 30 days. Words peeked at bring it back sooner.';
+
+  @override
+  String get revHowFar =>
+      'All the rest is reviewed in turn: a share on each of your review days, as much as you choose, each from where the last ended, until all you know is reviewed; then from the start again.';
+
+  @override
+  String get revHowRecite =>
+      'Tap “Recite” and recite from memory with the words hidden: Talqin follows you, and each word you peek at costs a star.';
+
+  @override
+  String get revHowSelf =>
+      'If you reviewed with your teacher or in your prayer, choose “I reviewed it myself”.';
+
+  @override
+  String get revHowWeak =>
+      'What you peeked at in the distant past comes back the next day to be made firm, until you recite it with no peek.';
+
+  @override
+  String get revDayNote => 'Today is not a memorizing day: no new lesson';
+
+  @override
+  String get revFrom => 'From';
+
+  @override
+  String get revTo => 'To';
+
+  @override
+  String get revWeakTitle => 'To make firm';
+
+  @override
+  String revJuzs(int a, int b) {
+    return 'Juz $a–$b';
+  }
+
+  @override
+  String revHizbs(int a, int b) {
+    return 'Hizbs $a–$b';
+  }
+
+  @override
+  String get revAddPages => 'Pages';
+
+  @override
+  String revPerDay(String what) {
+    return '$what a day';
+  }
+
+  @override
+  String get revSetup => 'What you know and your review';
+
+  @override
+  String get revNothingToday => 'Nothing to review today';
+
+  @override
+  String get revDaysNone => 'No review days';
+
+  @override
+  String get revDaysNoneHelp =>
+      'No day chosen: nothing you memorized will come back to review';
+
+  @override
+  String get revRestToday => 'Today is not one of your review days';
+
+  @override
+  String get memDays => 'Memorizing days';
+
+  @override
+  String get memDaysAll => 'Every day';
+
+  @override
+  String get memDaysNone => 'No memorizing day: no new lesson';
+
+  @override
+  String get memDaysHelp =>
+      'For all your plans: the days a new lesson comes, and none on the others. Review has its own days on the review page';
 }

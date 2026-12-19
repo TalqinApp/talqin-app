@@ -48,6 +48,7 @@ import 'ui/screens/new_plan_screen.dart';
 import 'ui/screens/notifications_screen.dart';
 import 'ui/screens/plans_screen.dart';
 import 'ui/screens/quran_screen.dart';
+import 'ui/screens/review_screen.dart';
 import 'ui/screens/settings_screen.dart';
 import 'ui/screens/start_screen.dart';
 import 'ui/screens/stats_screen.dart';
@@ -241,6 +242,21 @@ final router = GoRouter(
                     sura: int.tryParse(s.uri.queryParameters['sura'] ?? ''),
                     ayah: int.tryParse(s.uri.queryParameters['ayah'] ?? ''),
                     to: int.tryParse(s.uri.queryParameters['to'] ?? '')))),
+        // the review of what the reader memorized; a part of it recited (?kind=&key=: hifz.dart's)
+        GoRoute(path: 'review', pageBuilder: (_, s) => _page(s, const ReviewScreen()), routes: [
+          GoRoute(
+              path: 'recite',
+              pageBuilder: (_, s) => _page(
+                  s,
+                  ScreenOn(
+                    child: LessonScreen(
+                        key: ValueKey(s.uri.toString()),
+                        planId: 'review',
+                        part: s.uri.queryParameters['kind'] ?? 'far',
+                        partKey: s.uri.queryParameters['key'] ?? ''),
+                  ),
+                  room: Room.lesson)),
+        ]),
         GoRoute(
             path: 'plans',
             pageBuilder: (_, s) => _page(s, PlansScreen(toReminder: s.uri.queryParameters['remind'] == '1')),

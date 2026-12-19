@@ -21,7 +21,7 @@ import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../challenge_ui.dart' show hizbChoice;
-import '../plan_ui.dart' show reviewMostText, weekOrder, weekdayName;
+import '../plan_ui.dart' show weekdayName, weekOrder;
 import '../theme.dart';
 import '../way_ui.dart';
 import '../widgets/common.dart';
@@ -44,10 +44,10 @@ class NewPlanScreen extends StatefulWidget {
 
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
-  // its review days (no new lesson then) and the most to review on each: the plan's, else the reader's rule
-  late final Set<int> _reviewDays = _plan?.reviewWeekdays.toSet() ??
-      {for (final d in context.talqin.settings.reviewDays.split(',')) ?int.tryParse(d)}.where((d) => d >= 1 && d <= 7).toSet();
-  late ReviewCap _reviewCap = _plan != null && _plan.reviewWeekdays.isNotEmpty
+  // the days with no new lesson (the others: the days for memorizing): one choice for all the plans, kept on saving;
+  // the most to review on each: the plan's, else the reader's rule
+  late final Set<int> _reviewDays = context.talqin.plans.hifz.weekdays.toSet();
+  late final ReviewCap _reviewCap = _plan != null && _plan.reviewWeekdays.isNotEmpty
       ? _plan.reviewCap
       : () {
           final kept = context.talqin.settings.reviewMost.split(' ');
@@ -189,6 +189,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       reviewWeekdays: _reviewDays,
       reviewCap: _reviewCap,
     );
+    if (!mounted) return;
+    await context.talqin.plans.setReviewWeekdays(_reviewDays); // for every plan
+    if (!mounted) return;
     _keepReviewRule();
     if (mounted) context.pop();
   }
@@ -209,69 +212,13 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       reviewWeekdays: _reviewDays,
       reviewCap: _reviewCap,
     );
+    if (p != null) await s.plans.setReviewWeekdays(_reviewDays); // for every plan
     if (p != null) _keepReviewRule();
     if (p != null && mounted) context.go('/plans');
   }
 
-  /// The review days chosen: the reader's rule for their next plans.
-  void _keepReviewRule() {
-    final settings = context.talqin.settings;
-    settings.reviewDays = (_reviewDays.toList()..sort()).join(',');
-    settings.reviewMost = '${_reviewCap.count} ${_reviewCap.unit}';
-  }
-
-  /// Its review days: the days of the week (none, one or several), and the most to review on each.
-  Widget _reviewDaysCard(int step) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    final days = [for (final d in weekOrder(context)) if (_reviewDays.contains(d)) weekdayName(context, d)];
-    return _Folded(
-      key: const ValueKey('review'),
-      step: step,
-      icon: Icons.event_repeat_rounded,
-      title: t.planReviewDays,
-      subtitle: days.isEmpty
-          ? t.planReviewNone
-          : t.planReviewSummary(days.join('، '), reviewMostText(t, _reviewCap.count, _reviewCap.unit)),
-      children: [
-        Text(t.planReviewDaysHelp, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-        const SizedBox(height: 10),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final d in weekOrder(context))
-            FilterChip(
-              key: ValueKey('reviewDay$d'),
-              label: Text(weekdayName(context, d)),
-              selected: _reviewDays.contains(d),
-              showCheckmark: false,
-              onSelected: (on) => setState(() => on ? _reviewDays.add(d) : _reviewDays.remove(d)),
-            ),
-        ]),
-        if (_reviewDays.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(t.planReviewMost, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-          const SizedBox(height: 6),
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: [
-              for (final (u, label) in [('page', t.reviewUnitPage), ('hizb', t.reviewUnitHizb), ('juz', t.reviewUnitJuz)])
-                ButtonSegment(
-                    value: u,
-                    label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
-            ],
-            selected: {_reviewCap.unit},
-            onSelectionChanged: (v) => setState(() => _reviewCap = ReviewCap(_reviewCap.count, v.first)),
-          ),
-          PlanCount(
-              key: const ValueKey('reviewMost'),
-              label: reviewMostText(t, _reviewCap.count, _reviewCap.unit),
-              value: _reviewCap.count,
-              min: 1,
-              max: _reviewCap.unit == 'page' ? 60 : (_reviewCap.unit == 'hizb' ? 60 : 30),
-              onChanged: (v) => setState(() => _reviewCap = ReviewCap(v, _reviewCap.unit))),
-        ],
-      ],
-    );
-  }
+  /// The most to review on a review day: the reader's rule for their next plans.
+  void _keepReviewRule() => context.talqin.settings.reviewMost = '${_reviewCap.count} ${_reviewCap.unit}';
 
   void _setAyahs(RangeValues v) => _choose(() => _ayahs = v);
 
@@ -341,7 +288,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     }
     // the page read in numbered steps, as shown: the practice, the Mushaf, what to memorize (while it can still be
     // chosen), how much each day, then the button
-    final steps = ['mushaf', if (_free) 'what', 'pace', 'review', 'way', 'go'];
+    final steps = ['mushaf', if (_free) 'what', 'pace', 'way', 'days', 'go'];
     int step(String s) => steps.indexOf(s) + 1;
     return Backdrop(
       child: Scaffold(
@@ -568,18 +515,25 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       },
                     ]),
                   ),
-                  // its review days, folded
-                  const SizedBox(height: 16),
-                  _reviewDaysCard(step('review')),
                   // its way of memorizing, last: as most readers keep it, folded
                   const SizedBox(height: 16),
-                  _Folded(
+                  FoldedCard(
                     key: const ValueKey('way'),
                     step: step('way'),
                     icon: Icons.route_rounded,
                     title: t.planWay,
                     subtitle: '${wayName(t, _method)} · ${waySummary(t, _method)}',
                     children: [_ways()],
+                  ),
+                  // the days for memorizing, for all the plans: in sight, a tap changes them
+                  PlanHeader(step: step('days'), icon: Icons.event_available_rounded, title: t.memDays, help: t.memDaysHelp),
+                  SoftCard(
+                    child: MemorizeDays(
+                      on: {for (var d = 1; d <= 7; d++) if (!_reviewDays.contains(d)) d},
+                      onChanged: (on) => setState(() => _reviewDays
+                        ..clear()
+                        ..addAll([for (var d = 1; d <= 7; d++) if (!on.contains(d)) d])),
+                    ),
                   ),
                   // the ready plans, folded at the bottom, apart from making one's own (a line, "or"; a tinted card
                   // of their own): a tap starts one
@@ -596,7 +550,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                         Expanded(child: Divider(color: c.line, thickness: 1)),
                       ]),
                     ),
-                    _Folded(
+                    FoldedCard(
                       key: const ValueKey('ready'),
                       icon: Icons.auto_awesome_rounded,
                       title: t.planReady,
@@ -825,20 +779,22 @@ class _WayTile extends StatelessWidget {
 }
 
 /// A part of the page folded (opened by a tap): an icon, its name, a line under it, and what it holds.
-class _Folded extends StatelessWidget {
+class FoldedCard extends StatelessWidget {
   final IconData icon;
   final int? step; // its number on a page of numbered steps (in place of its icon)
   final String title, subtitle;
   final List<Widget> children;
   final bool tinted; // apart from the steps (the ready plans): green-tinted, its icon in a filled circle
-  const _Folded(
+  final bool open; // open at first
+  const FoldedCard(
       {super.key,
       required this.icon,
       this.step,
       required this.title,
       required this.subtitle,
       required this.children,
-      this.tinted = false});
+      this.tinted = false,
+      this.open = false});
 
   @override
   Widget build(BuildContext context) {
@@ -865,6 +821,7 @@ class _Folded extends StatelessWidget {
         collapsedIconColor: tinted ? c.primary : null,
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 4, 12),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        initiallyExpanded: open,
         children: children,
       ),
     );
@@ -879,6 +836,42 @@ class _Folded extends StatelessWidget {
       child: tile,
     );
   }
+}
+
+/// The days of the week for memorizing ([on]), for all the plans: a chip a day, and what they come to.
+class MemorizeDays extends StatelessWidget {
+  final Set<int> on;
+  final ValueChanged<Set<int>> onChanged;
+  const MemorizeDays({super.key, required this.on, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final d in weekOrder(context))
+          FilterChip(
+            key: ValueKey('memorizeDay$d'),
+            label: Text(weekdayName(context, d)),
+            selected: on.contains(d),
+            showCheckmark: false,
+            onSelected: (yes) => onChanged(yes ? {...on, d} : ({...on}..remove(d))),
+          ),
+      ]),
+      if (on.isEmpty) ...[
+        const SizedBox(height: 10),
+        Note(kind: NoteKind.warn, child: Text(t.memDaysNone)),
+      ],
+    ]);
+  }
+}
+
+/// The days for memorizing in a few words: every day, none, or their names.
+String memorizeDaysText(BuildContext context, Set<int> on) {
+  final t = AppLocalizations.of(context);
+  if (on.length == 7) return t.memDaysAll;
+  if (on.isEmpty) return t.memDaysNone;
+  return [for (final d in weekOrder(context)) if (on.contains(d)) weekdayName(context, d)].join('، ');
 }
 
 /// A section of the plan pages: an icon (or, on a page of numbered steps, its number), a clear title, and a line under
