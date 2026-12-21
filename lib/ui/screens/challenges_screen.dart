@@ -13,6 +13,7 @@ import 'achievements_screen.dart' show BadgesLink;
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/how_sheet.dart';
+import '../widgets/today_card.dart';
 
 class ChallengesScreen extends StatelessWidget {
   const ChallengesScreen({super.key});
@@ -73,13 +74,47 @@ class _Hub extends StatelessWidget {
     return MoreBelow.list(
       padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
       children: [
-        // the ayahs that needed help, first: folded, how many shown (a tap opens them)
+        // on top, one to try now: the places they stumbled on, else what they memorize (none chosen yet), else
+        // their memorization tested
+        const SizedBox(height: 8),
+        if (weak.isNotEmpty)
+          TodayCard(
+            icon: Icons.healing_rounded,
+            title: t.chSuggested,
+            what: t.chSuggestWeak(weak.length),
+            status: _spotName(context, weak.first),
+            action: t.chPractise,
+            actionIcon: Icons.mic_rounded,
+            actionKey: const ValueKey('chSuggest'),
+            onAction: () => _practise(context, weak.first),
+          )
+        else if (memo.isEmpty)
+          TodayCard(
+            icon: Icons.menu_book_rounded,
+            title: t.chSuggested,
+            what: t.chRangeFirst,
+            action: t.chStepRange,
+            actionIcon: Icons.add_rounded,
+            actionKey: const ValueKey('chSuggest'),
+            onAction: () => showMemoRange(context),
+          )
+        else
+          TodayCard(
+            icon: gameLook(t, Game.hidden).icon,
+            title: t.chSuggested,
+            what: gameLook(t, Game.hidden).name,
+            status: gameLook(t, Game.hidden).help,
+            action: t.chStart,
+            actionKey: const ValueKey('chSuggest'),
+            onAction: () => play(Game.hidden),
+          ),
+        // the ayahs that needed help: folded, how many shown (a tap opens them)
         if (weak.isNotEmpty) ...[
           const SizedBox(height: 8),
           _WeakList(spots: weak),
         ],
         // in two numbered steps: 1, what they memorize (every game draws from it); 2, a game
-        StepHeader(1, t.chStepRange, help: memo.isEmpty ? t.chRangeFirst : null),
+        StepHeader(1, t.chStepRange),
         SoftCard(
           onTap: () => showMemoRange(context),
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
@@ -123,6 +158,17 @@ class _Hub extends StatelessWidget {
     );
   }
 }
+
+/// A place stumbled on, named: its surah and ayah (as the Mushaf read numbers it).
+String _spotName(BuildContext context, WeakSpot w) {
+  final t = AppLocalizations.of(context);
+  final s = context.talqin;
+  return '${t.surahName(context.surahName(w.sura))} · ${t.ayahN(Span.ayahs(w.sura, w.ayah, w.sura, w.ayah).shownIn(s.mushafs.reading ?? s.library.index!).b)}';
+}
+
+/// A place stumbled on, recited again from memory (its words hidden but each ayah's first).
+void _practise(BuildContext context, WeakSpot w) =>
+    context.push(GameSetup(Game.hidden, Level.medium, 1, [Span.ayahs(w.sura, w.ayah, w.sura, w.ayah)]).address);
 
 /// A challenge: its icon, name, what it is, its best stars.
 class _GameTile extends StatelessWidget {
@@ -218,9 +264,7 @@ class _WeakListState extends State<_WeakList> {
             ListTile(
               dense: true,
               // kept as the text counts the ayahs: as the Mushaf read numbers it
-              title: Text(
-                  '${t.surahName(context.surahName(w.sura))} · ${t.ayahN(Span.ayahs(w.sura, w.ayah, w.sura, w.ayah).shownIn(s.mushafs.reading ?? s.library.index!).b)}',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+              title: Text(_spotName(context, w), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
               subtitle: Text(t.chWeakTimes(w.misses), style: TextStyle(fontSize: 12, color: c.soft)),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 IconButton(
@@ -231,8 +275,7 @@ class _WeakListState extends State<_WeakList> {
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                       visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 12)),
-                  onPressed: () => context.push(GameSetup(Game.hidden, Level.medium, 1,
-                      [Span.ayahs(w.sura, w.ayah, w.sura, w.ayah)]).address),
+                  onPressed: () => _practise(context, w),
                   child: Text(t.chPractise),
                 ),
               ]),

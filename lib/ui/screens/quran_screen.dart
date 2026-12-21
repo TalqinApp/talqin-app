@@ -1663,19 +1663,27 @@ class _Dock extends StatelessWidget {
             ),
           ),
           // while the place is looked for: rings that grow with the voice (it is heard), gone once found
-          VoiceRings(
-            voice: r.voice,
-            on: r.searching,
-            size: 50,
-            child: MicButton(
-              state: mic,
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            VoiceRings(
+              voice: r.voice,
+              on: r.searching,
               size: 50,
-              halo: 1.36,
-              tooltip: r.status == Status.mic ? t.stop : t.startReciting,
-              onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
-              progress: r.modelProgress,
+              child: MicButton(
+                state: mic,
+                size: 50,
+                halo: 1.36,
+                tooltip: r.status == Status.mic ? t.stop : t.startReciting,
+                onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+                progress: r.modelProgress,
+              ),
             ),
-          ),
+            // the first recitations: what a tap on it does, under it (as the options have their names)
+            if (r.status == Status.idle && _firstTimes(context))
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(t.micRead, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c.primaryText)),
+              ),
+          ]),
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
         ]),
       ))),
@@ -1824,4 +1832,10 @@ class _ActionsState extends State<_Actions> {
       ),
     ]);
   }
+}
+
+/// The reader's first few recitations on this device: the microphone says what it does under it.
+bool _firstTimes(BuildContext context) {
+  final st = context.talqin.settings;
+  return st.followedOnDevice + st.followedOnServer < 3;
 }

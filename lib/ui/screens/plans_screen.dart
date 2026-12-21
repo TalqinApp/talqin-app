@@ -16,6 +16,7 @@ import '../widgets/common.dart';
 import '../widgets/sheet.dart';
 import '../widgets/how_sheet.dart';
 import '../widgets/stats_charts.dart';
+import '../widgets/today_card.dart';
 import '../plan_ui.dart';
 import 'achievements_screen.dart' show BadgesLink;
 import 'lesson_screen.dart';
@@ -117,6 +118,8 @@ class _PlansScreenState extends State<PlansScreen> {
                     controller: scroll,
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     children: [
+                      // on top, the one thing to do today: the lesson (one big button), else it done or a rest day
+                      if (_today(context, today) case final card?) ...[const SizedBox(height: 8), card],
                       if (s.plans.plans.isNotEmpty) PlanHeader(icon: Icons.menu_book_rounded, title: t.plansYours),
                       for (final p in s.plans.plans) ...[
                         SectionLabel(planTitle(context, p)),
@@ -124,7 +127,7 @@ class _PlansScreenState extends State<PlansScreen> {
                       ],
                       // none yet: the ready plans at once (a tap starts one), in the Mushaf the reader reads
                       if (s.plans.plans.isEmpty) ...[
-                        PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp),
+                        PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp, inline: true),
                         ReadyPlans(mushaf: s.mushafs.chosen.name),
                       ] else ...[
                         // the days for memorizing, in sight: a tap changes them (for all the plans)
@@ -168,6 +171,57 @@ class _PlansScreenState extends State<PlansScreen> {
       ),
     );
   }
+}
+
+/// The next day with a new lesson (after today), said; none: no day has one.
+String? _nextLesson(BuildContext context, String today) {
+  final t = AppLocalizations.of(context);
+  final off = context.talqin.plans.hifz.weekdays;
+  final now = dateOf(today);
+  for (var k = 1; k <= 7 && off.length < 7; k++) {
+    final d = now.add(Duration(days: k));
+    if (off.contains(d.weekday)) continue;
+    return t.todayNextLesson(k == 1 ? t.todayTomorrow : weekdayName(context, d.weekday));
+  }
+  return null;
+}
+
+/// Today's lesson, on top: the first plan with one to learn today, its button; done (or a day with no new lesson),
+/// what comes next. None: no plans, or all finished.
+Widget? _today(BuildContext context, String today) {
+  final t = AppLocalizations.of(context);
+  final s = context.talqin;
+  final plans = s.plans.plans.where((p) => !p.finished).toList();
+  if (plans.isEmpty) return null;
+  final after = _nextLesson(context, today);
+  final p = plans.where((p) => !p.learnedOn(today) && !p.restsOn(today)).firstOrNull;
+  final lesson = p?.current;
+  if (p != null && lesson != null) {
+    return TodayCard(
+      icon: Icons.school_rounded,
+      title: t.todayLesson,
+      what: '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}',
+      status: plans.length > 1 ? planTitle(context, p) : null,
+      action: p.inProgress ? t.planContinue : t.planBegin,
+      actionKey: const ValueKey('planStart'),
+      onAction: () => context.push('/plans/${p.id}/lesson'),
+    );
+  }
+  if (plans.any((p) => p.learnedOn(today))) {
+    return TodayCard(icon: Icons.task_alt_rounded, title: t.todayLesson, what: t.todayLessonDone, status: after, done: true);
+  }
+  // a day with no new lesson: the review, if some is due
+  final index = s.library.index;
+  final review = index != null && s.plans.reviewDay(index, today).left > 0;
+  return TodayCard(
+    icon: Icons.event_busy_rounded,
+    title: t.todayLesson,
+    what: t.revDayNote,
+    status: after,
+    action: review ? t.todayOpenReview : null,
+    actionIcon: Icons.replay_rounded,
+    onAction: review ? () => context.push('/review') : null,
+  );
 }
 
 class _PlanCard extends StatelessWidget {
@@ -240,14 +294,21 @@ class _PlanCard extends StatelessWidget {
         if (lesson == null)
           Note(kind: NoteKind.success, child: Text(t.planFinished))
         else if (p.restsOn(today))
-          Note(kind: NoteKind.info, icon: Icons.event_busy_rounded, child: Text(t.revDayNote))
+          // no new lesson today (the card on top says so): the next one, and its day
+          _LessonRow(
+            icon: Icons.event_busy_rounded,
+            title: '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}',
+            subtitle: _nextLesson(context, today) ?? t.revDayNote,
+            done: true,
+          )
         else
           _LessonRow(
             icon: learnedToday ? Icons.check_circle_rounded : Icons.play_circle_rounded,
             title: '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}',
+            // where it stands (the card on top has the button)
             subtitle: learnedToday
                 ? t.planTodayDone
-                : (p.inProgress ? t.planContinue : t.planBegin),
+                : (p.inProgress ? t.lessonStarted : t.lessonNotStarted),
             done: learnedToday,
             onTap: () => context.push('/plans/${p.id}/lesson'),
           ),
@@ -269,8 +330,8 @@ class _LessonRow extends StatelessWidget {
   final IconData icon;
   final String title, subtitle;
   final bool done;
-  final VoidCallback onTap;
-  const _LessonRow({required this.icon, required this.title, required this.subtitle, this.done = false, required this.onTap});
+  final VoidCallback? onTap; // none: not to open now
+  const _LessonRow({required this.icon, required this.title, required this.subtitle, this.done = false, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -294,7 +355,7 @@ class _LessonRow extends StatelessWidget {
                   Text(subtitle, style: TextStyle(fontSize: 12.5, color: done ? c.soft : c.primaryText)),
                 ]),
               ),
-              Icon(Icons.chevron_right_rounded, color: c.faint),
+              if (onTap != null) Icon(Icons.chevron_right_rounded, color: c.faint),
             ]),
           ),
         ),

@@ -18,6 +18,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/how_sheet.dart';
 import '../widgets/sheet.dart';
+import '../widgets/today_card.dart';
 import 'lesson_screen.dart' show lessonTitle, partsTitle;
 import 'new_plan_screen.dart' show FoldedCard, PlanCount, PlanHeader;
 
@@ -196,33 +197,62 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ),
           ]),
         );
-    final header = PlanHeader(icon: Icons.today_rounded, title: t.revToday);
-    // not a day for reviewing: nothing due (what came due waits for the next one)
-    if (r.rest) return [header, Note(kind: NoteKind.info, icon: Icons.event_busy_rounded, child: Text(t.revRestToday))];
+    // the next review day (after today), said
+    final on = s.plans.hifz.reviewOn;
+    String? nextDay;
+    final now = dateOf(today);
+    for (var k = 1; k <= 7 && on.isNotEmpty; k++) {
+      final d = now.add(Duration(days: k));
+      if (!on.contains(d.weekday)) continue;
+      nextDay = k == 1 ? t.todayTomorrow : weekdayName(context, d.weekday);
+      break;
+    }
+    final after = nextDay == null ? null : t.todayNextReview(nextDay);
+    // on top, the one thing to do: the next part due (the recent past first), one big button; done: what comes next
+    final next = [...r.near.where((i) => !i.done), if (!r.farDone) ...r.far.where((i) => !i.done)].firstOrNull;
+    final begun = r.near.any((i) => i.done) || r.far.any((i) => i.done);
+    final Widget card;
+    if (r.rest) {
+      // not a day for reviewing: nothing due (what came due waits for the next one)
+      card = TodayCard(icon: Icons.event_busy_rounded, title: t.revToday, what: t.revRestToday, status: after);
+    } else if (next != null) {
+      card = TodayCard(
+        icon: Icons.replay_rounded,
+        title: t.revToday,
+        what: _itemTitle(context, index, next),
+        status: t.revLeft(r.left),
+        action: begun ? t.todayGoOnReview : t.todayStartReview,
+        actionIcon: Icons.mic_rounded,
+        actionKey: const ValueKey('revStart'),
+        onAction: () => openReviewItem(context, next),
+      );
+    } else if (r.nothing) {
+      card = TodayCard(icon: Icons.event_note_rounded, title: t.revToday, what: t.revNothingToday, status: after);
+    } else {
+      card = TodayCard(icon: Icons.task_alt_rounded, title: t.revToday, what: t.todayReviewDone, status: after, done: true);
+    }
     return [
-      header,
-      Note(
-        kind: r.left == 0 ? NoteKind.success : NoteKind.info,
-        icon: r.left == 0 ? Icons.task_alt_rounded : Icons.event_note_rounded,
-        child: Text(r.left > 0 ? t.revLeft(r.left) : (r.nothing ? t.revNothingToday : t.revAllDone)),
-      ),
-      label(t.revNear),
-      if (r.near.isEmpty)
-        _Quiet(t.revNearNone)
-      else
-        for (final i in r.near) _ItemRow(item: i, today: today),
-      label(t.revFar),
-      if (r.farAyahs.isEmpty)
-        _Quiet(t.revFarNone)
-      else ...[
-        if (r.farDone) ...[
-          Note(kind: NoteKind.success, icon: Icons.task_alt_rounded, child: Text(t.revFarDone)),
-          const SizedBox(height: 8),
-        ],
-        for (final i in r.far) _ItemRow(item: i, today: today),
-        if (r.more.isNotEmpty) ...[
-          help(t.revFarMore),
-          for (final i in r.more) _ItemRow(item: i, today: today),
+      const SizedBox(height: 16),
+      card,
+      if (!r.rest) ...[
+        label(t.revNear),
+        if (r.near.isEmpty)
+          _Quiet(t.revNearNone)
+        else
+          for (final i in r.near) _ItemRow(item: i, today: today),
+        label(t.revFar),
+        if (r.farAyahs.isEmpty)
+          _Quiet(t.revFarNone)
+        else ...[
+          if (r.farDone) ...[
+            Note(kind: NoteKind.success, icon: Icons.task_alt_rounded, child: Text(t.revFarDone)),
+            const SizedBox(height: 8),
+          ],
+          for (final i in r.far) _ItemRow(item: i, today: today),
+          if (r.more.isNotEmpty) ...[
+            help(t.revFarMore),
+            for (final i in r.more) _ItemRow(item: i, today: today),
+          ],
         ],
       ],
     ];
@@ -491,6 +521,20 @@ class _JuzMap extends StatelessWidget {
 }
 
 /// A part to review: its ayahs, when it was due (or that it is to be made firm), and recite it or mark it reviewed.
+/// A part to review, named: a lesson's, or its surahs and ayahs.
+String _itemTitle(BuildContext context, QuranIndex? index, ReviewItem i) => i.lesson != null
+    ? lessonTitle(context, i.lesson!)
+    : (index == null ? partsTitle(context, i.parts) : reviewTitle(context, index, i.parts));
+
+/// A part opened to be recited from memory: a plan's lesson, or a part of what the reader memorized.
+void openReviewItem(BuildContext context, ReviewItem i) {
+  if (i.plan != null && i.lesson != null) {
+    context.push('/plans/${i.plan!.id}/review/${i.lesson!.index}');
+  } else {
+    context.push(Uri(path: '/review/recite', queryParameters: {'kind': i.kind, 'key': i.key}).toString());
+  }
+}
+
 class _ItemRow extends StatelessWidget {
   final ReviewItem item;
   final String today;
@@ -504,22 +548,21 @@ class _ItemRow extends StatelessWidget {
     final i = item;
     final late = i.due == null ? 0 : dateOf(today).difference(dateOf(i.due!)).inDays;
     final index = s.library.index;
-    final title = i.lesson != null
-        ? lessonTitle(context, i.lesson!)
-        : (index == null ? partsTitle(context, i.parts) : reviewTitle(context, index, i.parts));
+    final title = _itemTitle(context, index, i);
     // a part of a hizb: which one
     final hizb = i.kind == 'far' && index != null && wholeDivisions(index, i.parts) == null
         ? index.hizbOf(index.firstWord(i.parts.first.sura, i.parts.first.from) ?? 0)
         : null;
     final subtitle = [
       if (hizb != null) t.hizbN(hizb),
-      if (i.done) t.reviewedToday else if (i.weak) t.revWeak else if (late > 0) t.reviewLate(late),
+      if (i.done) t.reviewedToday else if (i.weak) t.revWeak else if (late > 0) t.reviewLate(late) else t.revNotYet,
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
+      // plain (the card on top is the green one): a part of the list
       child: Material(
-        color: i.done ? c.cardHigh : c.primarySoft,
-        borderRadius: BorderRadius.circular(14),
+        color: i.done ? c.cardHigh : c.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: c.line)),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -546,10 +589,10 @@ class _ItemRow extends StatelessWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 26, top: 6),
                 child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  FilledButton.icon(
+                  FilledButton.tonalIcon(
                     key: ValueKey('recite${i.key}'),
                     style: _small,
-                    onPressed: () => _recite(context),
+                    onPressed: () => openReviewItem(context, i),
                     icon: const Icon(Icons.mic_rounded, size: 18),
                     label: Text(t.revRecite),
                   ),
@@ -573,15 +616,6 @@ class _ItemRow extends StatelessWidget {
     minimumSize: const WidgetStatePropertyAll(Size(0, 38)),
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
-
-  void _recite(BuildContext context) {
-    final i = item;
-    if (i.plan != null && i.lesson != null) {
-      context.push('/plans/${i.plan!.id}/review/${i.lesson!.index}');
-    } else {
-      context.push(Uri(path: '/review/recite', queryParameters: {'kind': i.kind, 'key': i.key}).toString());
-    }
-  }
 
   /// Reviewed alone (with a teacher, in prayer): as recited with no peek, without the stars' points.
   Future<void> _self(BuildContext context) async {

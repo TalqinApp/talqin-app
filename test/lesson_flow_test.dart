@@ -562,6 +562,13 @@ void main() {
     await go(tester, '/review');
     final list = find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first;
     expect(find.text(t.revStartHelp), findsOneWidget);
+    // a step's explanation behind its (?), not under it
+    expect(find.text(t.revMineHelp), findsNothing);
+    await tester.tap(find.byTooltip(t.whatIsThis).first);
+    await settle(tester, 4);
+    expect(find.text(t.revMineHelp), findsOneWidget);
+    await tester.tap(find.text(t.howPlansOk));
+    await settle(tester, 4);
     // in real time: the sheet's answer, and the plans written after it, in real time too
     await tester.runAsync(() async => tester.tap(find.byKey(const ValueKey('revAdd'))));
     await settle(tester, 8);
@@ -647,8 +654,11 @@ void main() {
     await go(tester, '/review');
     final item = s.plans.reviewDay(index, dayOf(DateTime.now())).far.single;
     expect(item.key, '78:1-$last');
-    await reach(tester, find.byKey(ValueKey('recite${item.key}')));
-    await tester.tap(find.byKey(ValueKey('recite${item.key}')));
+    // on top, the one thing to do: its part named, one big button (the part's own button too, under it)
+    expect(find.text(t.revLeft(1)), findsOneWidget);
+    expect(find.text(t.todayStartReview), findsOneWidget);
+    expect(find.byKey(ValueKey('recite${item.key}')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('revStart')));
     await settle(tester, 12);
     expect(find.byType(LessonScreen), findsOneWidget);
     expect(find.text(t.reviewTitle), findsOneWidget);
@@ -658,6 +668,46 @@ void main() {
     expect(s.plans.hifz.farDay, dayOf(DateTime.now()));
     expect(s.plans.hifz.at, (78 + 1, 1));
     expect(s.plans.hifz.weak, isEmpty, reason: 'no peek');
+    // back on the review page: done, no button, what comes next
+    expect(find.byType(ReviewScreen), findsOneWidget);
+    expect(find.text(t.todayReviewDone), findsOneWidget);
+    expect(find.byKey(const ValueKey('revStart')), findsNothing);
+    expect(find.text(t.todayNextReview(t.todayTomorrow)), findsOneWidget, reason: 'every day a review day');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the plans page: today\'s lesson on top, one button opens it; learned, done and the next day said',
+      (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(78, 1, 11)]);
+    await go(tester, '/plans');
+    expect(find.text(t.todayLesson), findsOneWidget);
+    expect(find.text(t.planBegin), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('planStart')));
+    await settle(tester, 12);
+    expect(find.byType(LessonScreen), findsOneWidget);
+    // the listening step: the play button says what it does; the line's (?) says more
+    expect(find.text(t.listenShort), findsOneWidget);
+    expect(find.text(t.micListen), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('stepHow')));
+    await settle(tester, 6);
+    expect(find.textContaining(t.listenHint), findsOneWidget);
+    await tester.tap(find.text(t.howPlansOk));
+    await settle(tester, 6);
+    // on to repeating: the microphone says so
+    await tapReal(tester, find.text(t.skipSteps));
+    expect(find.text(t.micRepeat), findsOneWidget);
+    // learned (from memory, to the end): the plans page says it is done for today
+    await tester.runAsync(() => s.plans.skipSteps(stored(p)));
+    await settle(tester, 4);
+    expect(find.text(t.micRecite), findsOneWidget);
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 5));
+    await closeCelebration(tester);
+    await go(tester, '/');
+    await go(tester, '/plans');
+    expect(find.text(t.todayLessonDone), findsOneWidget);
+    expect(find.byKey(const ValueKey('planStart')), findsNothing);
     await end(tester);
   }, skip: data == null);
 }

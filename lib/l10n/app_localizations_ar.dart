@@ -1110,6 +1110,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'النص مخفي: اضغط على الميكروفون وسمّع الآيات من حفظك.';
 
   @override
+  String get listenShort => 'استمع إلى القارئ وهو يتلو الآيات';
+
+  @override
+  String get repeatShort => 'ردّد الآيات وأنت تنظر إليها';
+
+  @override
+  String get testShort => 'سمّع المقطع من حفظك';
+
+  @override
+  String get reciteShort => 'سمّع الآيات من حفظك';
+
+  @override
+  String get micListen => 'اضغط واستمع';
+
+  @override
+  String get micRepeat => 'اضغط وردّد';
+
+  @override
+  String get micRecite => 'اضغط وسمّع';
+
+  @override
+  String get micRead => 'اضغط واقرأ';
+
+  @override
+  String get stepHow => 'كيف؟';
+
+  @override
+  String get whatIsThis => 'ما هذا؟';
+
+  @override
   String get listenHint => 'اضغط ▶ في الأسفل واستمع إلى القارئ يتلو الآيات.';
 
   @override
@@ -1328,10 +1358,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planTodayDone => 'أتممت درس اليوم';
 
   @override
-  String get planContinue => 'تابع الدرس';
+  String get planContinue => 'متابعة الدرس';
 
   @override
   String get planBegin => 'ابدأ الدرس';
+
+  @override
+  String get lessonNotStarted => 'لم تبدأه بعد';
+
+  @override
+  String get lessonStarted => 'بدأته';
+
+  @override
+  String get todayLesson => 'درس اليوم';
+
+  @override
+  String get todayLessonDone => 'أحسنت، انتهى درس اليوم';
+
+  @override
+  String todayNextLesson(String day) {
+    return 'الدرس القادم: $day';
+  }
+
+  @override
+  String get todayOpenReview => 'افتح المراجعة';
 
   @override
   String reviewsDue(int count) {
@@ -3446,6 +3496,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chStart => 'ابدأ';
 
   @override
+  String get chSuggested => 'تحدٍّ مقترح';
+
+  @override
+  String chSuggestWeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موضع تعثّرت فيها',
+      many: '$count موضعًا تعثّرت فيها',
+      few: '$count مواضع تعثّرت فيها',
+      two: 'موضعان تعثّرت فيهما',
+      one: 'موضع واحد تعثّرت فيه',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chWeakTitle => 'مواضع تحتاج مراجعة';
 
   @override
@@ -3470,7 +3537,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chWeakAside => 'ثبّتها';
 
   @override
-  String get chPractise => 'راجِع';
+  String get chPractise => 'سمّع';
 
   @override
   String chShowAll(int n) {
@@ -4478,6 +4545,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revAllDone => 'أتممت مراجعة اليوم';
+
+  @override
+  String get todayStartReview => 'ابدأ المراجعة';
+
+  @override
+  String get todayGoOnReview => 'متابعة المراجعة';
+
+  @override
+  String get todayReviewDone => 'أحسنت، انتهت مراجعة اليوم';
+
+  @override
+  String todayNextThing(String what) {
+    return 'التالي: $what';
+  }
+
+  @override
+  String todayNextReview(String day) {
+    return 'المراجعة القادمة: $day';
+  }
+
+  @override
+  String get todayTomorrow => 'غدًا';
+
+  @override
+  String get revNotYet => 'لم تراجعه بعد';
 
   @override
   String get revStartHelp => 'أضف ما تحفظه، وراجعه كما يراجع الحفّاظ';

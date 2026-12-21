@@ -89,17 +89,19 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 1.5.8:
 
 - ar: تسميع أوضح ومراجعة أبسط.
-  - أزرار التسميع أسفل الصفحة لا فوق الآيات، وتختفي بلمسة على الصفحة
-  - عند الإيقاف: تبقى آخر كلمة مضاءة، وزر «متابعة» يكمل من حيث توقفت
-  - لا تعود الصفحة إلى أولها عند الإيقاف، وإن قلّبتها وأنت تسمّع عادت إلى موضعك
-  - إعداد المراجعة يُطوى بزر «حفظ»، وصفحة المراجعة أقصر
+  - درس اليوم ومراجعة اليوم في أعلى صفحتيهما، بزر واحد للبدء
+  - أزرار التسميع أسفل الصفحة لا فوق الآيات، وتختفي بلمسة
+  - عند الإيقاف: تبقى آخر كلمة مضاءة، و«متابعة» يكمل من حيث توقفت
+  - إن قلّبت الصفحة وأنت تسمّع عادت إلى موضعك
+  - سطر واحد يقول ما تفعله الآن، والشرح خلف (؟)
   - الضبط المغربي أو المشرقي في صفحة الخطة
   - تحسينات وإصلاحات
 - en: Clearer reciting, simpler review.
-  - The reciting buttons sit under the page, not over the ayahs, and hide with a tap on the page
-  - Paused: the last word stays lit, and Resume goes on from where you stopped
-  - The page no longer jumps back to its start when you pause, and comes back to your place if you turn it while reciting
-  - The review setup folds with a Save button, and the review page is shorter
+  - Today's lesson and today's review on top, one button to start
+  - The reciting buttons sit under the page, not over the ayahs
+  - Paused: the last word stays lit; Resume goes on from there
+  - A page turned while reciting comes back to your place
+  - One line says what to do now; more behind a (?)
   - The Maghribi or Mashriqi dabt on the plan page
   - Improvements and fixes
 

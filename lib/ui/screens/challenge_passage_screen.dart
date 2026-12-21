@@ -611,7 +611,8 @@ class _Dock extends StatelessWidget {
             Status.mic => MicState.listening,
             Status.finishing => MicState.finishing,
           };
-    final String hint;
+    // what to do now, above the microphone (to begin, or go on after a pause: under it, in its own words)
+    final String? hint;
     if (previewing) {
       hint = t.chPreviewHint;
     } else if (mine && r.error is QuietStop && r.status == Status.idle) {
@@ -622,15 +623,15 @@ class _Dock extends StatelessWidget {
       hint = t.chGapHint;
     } else if (listening) {
       hint = t.chReciteHint;
-    } else if (paused) {
-      hint = t.chPausedHint;
     } else {
-      hint = t.chStartHint;
+      hint = null;
     }
     final error = mine && r.error != null && r.error is! QuietStop
         ? Note(kind: NoteKind.danger, child: Text(errorText(context, r.error!, Mode.follow)))
         : null;
-    final said = Text(hint, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.35));
+    final said = hint == null
+        ? null
+        : Text(hint, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.35));
     final Widget? action = previewing
         ? TextButton(onPressed: onShowNow, child: Text(t.chReady))
         : started
@@ -650,14 +651,21 @@ class _Dock extends StatelessWidget {
       onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
       progress: r.modelProgress,
     );
+    // idle: what a tap does, under it (begin; paused, go on from there)
+    final micShown = previewing || (mine && r.status != Status.idle)
+        ? micButton
+        : Column(mainAxisSize: MainAxisSize.min, children: [
+            micButton,
+            Text(mine && paused ? t.resume : t.micRecite,
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText)),
+          ]);
     if (side) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (error != null) ...[error, const SizedBox(height: 6)],
-          said,
-          const SizedBox(height: 6),
-          micButton,
+          if (said != null) ...[said, const SizedBox(height: 6)],
+          micShown,
           if (action != null) ...[const SizedBox(height: 4), action],
         ]),
       );
@@ -672,11 +680,10 @@ class _Dock extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12, 6, 12, 4 + MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (error != null) ...[error, const SizedBox(height: 6)],
-        said,
-        const SizedBox(height: 2),
+        if (said != null) ...[said, const SizedBox(height: 2)],
         Row(children: [
           Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: action ?? const SizedBox.shrink())),
-          micButton,
+          micShown,
           const Expanded(child: SizedBox()),
         ]),
       ]),

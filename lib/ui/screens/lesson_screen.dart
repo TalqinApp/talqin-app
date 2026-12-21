@@ -46,6 +46,7 @@ import '../rotation.dart';
 import '../theme.dart';
 import '../way_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/how_sheet.dart';
 import '../widgets/lesson_text.dart';
 import '../widgets/mic_button.dart';
 import '../widgets/player_bar.dart';
@@ -935,12 +936,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final steps = !top
         ? null
         : _isReview
-            ? Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(t.reciteHint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.text, height: 1.5)),
-              )
+            ? const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: _StepLine(StepKind.recite))
             : _Steps(
                 steps: _steps,
                 stage: _stage,
@@ -1198,24 +1194,43 @@ class _Steps extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         top,
-        // what to do now, in one line under the steps
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-              switch (now.kind) {
-                StepKind.listen => t.listenHint,
-                StepKind.repeat => t.repeatHint,
-                StepKind.test => t.testHint,
-                StepKind.recite => t.reciteHint,
-              },
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.text, height: 1.5)),
-        ),
-        // listening or repeating: an ayah held, its sheet
-        if (now.kind == StepKind.listen || now.kind == StepKind.repeat)
-          Text(t.holdAyahTip, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4)),
+        // what to do now, in one short line under the steps; more in its (?)
+        Padding(padding: const EdgeInsets.only(top: 4), child: _StepLine(now.kind)),
       ]),
     );
+  }
+}
+
+/// What to do in a step, in one short line, and a (?) that says it at more length (what holding a word or an ayah
+/// does too).
+class _StepLine extends StatelessWidget {
+  final StepKind kind;
+  const _StepLine(this.kind);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final (icon, name, short, long) = switch (kind) {
+      StepKind.listen => (Icons.headphones_rounded, t.stepListen, t.listenShort, '${t.listenHint}\n${t.holdAyahTip}'),
+      StepKind.repeat => (Icons.record_voice_over_rounded, t.stepRepeat, t.repeatShort, '${t.repeatHint}\n${t.holdAyahTip}'),
+      StepKind.test => (Icons.visibility_off_rounded, t.stepRecite, t.testShort, t.testHint),
+      StepKind.recite => (Icons.visibility_off_rounded, t.stepRecite, t.reciteShort, '${t.reciteHint}\n${t.peekCost}'),
+    };
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Flexible(
+        child: Text(short,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text, height: 1.4)),
+      ),
+      IconButton(
+        key: const ValueKey('stepHow'),
+        tooltip: t.stepHow,
+        visualDensity: VisualDensity.compact,
+        onPressed: () => showHowSheet(context, t.stepHow, [(icon, name, long)]),
+        icon: Icon(Icons.help_outline_rounded, size: 20, color: c.soft),
+      ),
+    ]);
   }
 }
 
@@ -1288,10 +1303,13 @@ class _Dock extends StatelessWidget {
         );
     final next = review || step == StepKind.recite ? null : go(t.skipSteps, back: false);
     final back = review || first ? null : go(t.stepBack, back: true);
+    // under the button, what a tap on it does now: begins (each step its own word), or goes on after a pause
+    Widget tapTo(String text) => Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText));
     final Widget body;
     if (step == StepKind.listen) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         PlayerControls(player: player, onPlay: onListen, onStop: player.stop),
+        if (!player.playing) tapTo(t.micListen) else if (player.paused) tapTo(t.resume),
         if (!compact)
           ends([
             Padding(
@@ -1321,10 +1339,10 @@ class _Dock extends StatelessWidget {
         tooltip: listening ? t.pause : (resumes ? t.resume : t.startReciting),
         onPressed: r.status == Status.idle || listening ? onMic : null,
       );
-      final mic = resumes
+      final mic = r.status == Status.idle
           ? Column(mainAxisSize: MainAxisSize.min, children: [
               button,
-              Text(t.resume, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText)),
+              tapTo(resumes ? t.resume : (step == StepKind.repeat ? t.micRepeat : t.micRecite)),
             ])
           : button;
       // paused: from the first word again

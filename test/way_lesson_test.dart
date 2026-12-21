@@ -469,7 +469,7 @@ void main() {
     const m = Method(id: 'x', listen: 0, repeat: 2);
     final p = await plan(tester, [const Part(78, 1, 11)], m, perDay: 5);
     await go(tester, '/plans/${p.id}/lesson');
-    expect(find.text(t.holdAyahTip), findsOneWidget);
+    expect(find.text(t.repeatShort), findsOneWidget);
     await micOn(tester);
     await recite(tester, w(78, 1), ayahEnd(78, 2));
     final hold = tester.widget<LessonText>(find.byType(LessonText)).onHold!;
@@ -502,7 +502,7 @@ void main() {
     s.recitation.debugState(Status.idle);
     await settle(tester, 4);
     expect(tester.widget<LessonText>(find.byType(LessonText)).onHold, isNull);
-    expect(find.text(t.holdAyahTip), findsNothing);
+    expect(find.text(t.repeatShort), findsNothing);
     await end(tester);
   }, skip: data == null);
 

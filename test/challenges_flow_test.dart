@@ -210,19 +210,19 @@ void main() {
       await start(tester);
       s.challenges.range = const MemoRange([Span.surah(1)]);
       await go(tester, '/challenges');
-      await tester.tap(find.text(t.chHidden));
+      await tester.tap(find.text(t.chHidden).last); // its tile (the suggestion on top names it too)
       await settle(tester);
       expect(find.text(t.chWhichPassage), findsOneWidget);
       await tester.tap(find.text(t.chAyahsKind));
       await settle(tester, 3);
       final fields = find.byType(TextField);
-      final go1 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton));
+      final go1 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton)).last;
       await tester.ensureVisible(go1);
       expect(tester.widget<ButtonStyleButton>(go1).onPressed, isNull, reason: 'the last ayah not typed');
       await tester.enterText(fields.at(0), '5');
       await tester.enterText(fields.at(1), '2'); // Al-Fatiha 5 to Al-Fatiha 2
       await settle(tester, 3);
-      final go2 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton));
+      final go2 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton)).last;
       await tester.ensureVisible(go2);
       expect(tester.widget<ButtonStyleButton>(go2).onPressed, isNull);
       await tester.enterText(fields.at(1), '7');
@@ -253,7 +253,7 @@ void main() {
       await settle(tester, 3);
       expect(find.text(t.chCountRange(6)), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '6', reason: 'put back to the most');
-      final go2 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton));
+      final go2 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton)).last;
       await tester.ensureVisible(go2);
       await tester.tap(go2);
       await settle(tester, 12);
@@ -349,7 +349,7 @@ void main() {
         tester.binding.handleAppLifecycleStateChanged(st);
       }
       await settle(tester, 3);
-      expect(find.text(t.chPausedHint), findsOneWidget);
+      expect(find.text(t.resume), findsOneWidget, reason: 'paused: on from there, under the microphone');
       expect(find.text(t.chWordsDone(a4 - n1, a4 - n1 + 0)).evaluate().isNotEmpty ||
           find.textContaining('${a4 - n1} ').evaluate().isNotEmpty, isTrue, reason: 'the words heard kept');
       // on again; then silence: paused by itself, said so, nothing lost
@@ -371,7 +371,7 @@ void main() {
       await tester.tap(find.text(t.chAgain));
       await settle(tester, 12);
       expect(find.byType(PassageScreen), findsOneWidget);
-      expect(find.text(t.chStartHint), findsOneWidget, reason: 'nothing heard yet');
+      expect(find.text(t.micRecite), findsOneWidget, reason: 'nothing heard yet');
       // ...and the microphone on: still nothing (the last round's words are not this one's)
       await micOn(tester);
       await settle(tester, 3);
@@ -588,8 +588,10 @@ void main() {
       // a weak spot practised: recited unaided, it leaves the list
       s.challenges.played(Game.nextAyah, 50, weak: [(112, 2)]);
       await go(tester, '/challenges');
-      // folded under today's challenge (how many shown): opened with a tap
-      expect(find.text(t.chPractise), findsNothing);
+      // the latest suggested on top; the list folded (how many shown): opened with a tap
+      expect(find.byKey(const ValueKey('chSuggest')), findsOneWidget);
+      expect(find.text(t.chSuggestWeak(s.challenges.weakSpots.length)), findsOneWidget);
+      expect(find.text(t.chPractise), findsOneWidget, reason: 'the suggestion\'s button alone');
       await tester.tap(find.text(t.chWeakTitle));
       await settle(tester, 3);
       // the first of the weak spots (the latest): Al-Ikhlas 2

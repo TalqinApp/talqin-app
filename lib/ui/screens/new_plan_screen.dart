@@ -476,7 +476,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       step: step('pace'),
                       icon: Icons.speed_rounded,
                       title: t.planHowMuch,
-                      help: plan != null && plan.through > 0 ? t.planPaceKept : t.planHowMuchHelp),
+                      help: plan != null && plan.through > 0 ? t.planPaceKept : t.planHowMuchHelp,
+                      inline: plan != null && plan.through > 0), // lessons done: what stays, said now
                   SoftCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       if (!_free) ...[
@@ -908,12 +909,15 @@ class PlanHeader extends StatelessWidget {
   final IconData icon;
   final int? step;
   final String title;
-  final String? help;
-  const PlanHeader({super.key, required this.icon, this.step, required this.title, this.help});
+  final String? help; // behind a (?) beside the title (the page kept short), or under it when [inline]
+  final bool inline; // a short instruction, or something to know now: shown
+  const PlanHeader({super.key, required this.icon, this.step, required this.title, this.help, this.inline = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = AppLocalizations.of(context);
+    final name = Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text, height: 1.3));
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -929,8 +933,29 @@ class PlanHeader extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
-            if (help != null) Text(help!, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
+            if (help == null || inline)
+              name
+            else
+              // its (?) right beside it
+              Row(children: [
+                Flexible(child: name),
+                IconButton(
+                  tooltip: t.whatIsThis,
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 28),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text(title),
+                      content: Text(help!, style: const TextStyle(height: 1.6)),
+                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(t.howPlansOk))],
+                    ),
+                  ),
+                  icon: Icon(Icons.help_outline_rounded, size: 20, color: c.soft),
+                ),
+              ]),
+            if (help != null && inline) Text(help!, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
           ]),
         ),
       ]),

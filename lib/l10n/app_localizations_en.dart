@@ -1079,6 +1079,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'The text is hidden: tap the microphone and recite the ayahs from memory.';
 
   @override
+  String get listenShort => 'Listen to the reciter read the ayahs';
+
+  @override
+  String get repeatShort => 'Repeat the ayahs as you read them';
+
+  @override
+  String get testShort => 'Recite the part from memory';
+
+  @override
+  String get reciteShort => 'Recite the ayahs from memory';
+
+  @override
+  String get micListen => 'Tap to listen';
+
+  @override
+  String get micRepeat => 'Tap to repeat';
+
+  @override
+  String get micRecite => 'Tap to recite';
+
+  @override
+  String get micRead => 'Tap and read';
+
+  @override
+  String get stepHow => 'How?';
+
+  @override
+  String get whatIsThis => 'What is this?';
+
+  @override
   String get listenHint =>
       'Tap ▶ below and listen to the reciter read the ayahs.';
 
@@ -1294,6 +1324,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planBegin => 'Start the lesson';
+
+  @override
+  String get lessonNotStarted => 'Not started yet';
+
+  @override
+  String get lessonStarted => 'Started';
+
+  @override
+  String get todayLesson => 'Today\'s lesson';
+
+  @override
+  String get todayLessonDone => 'Well done: today\'s lesson is finished';
+
+  @override
+  String todayNextLesson(String day) {
+    return 'Next lesson: $day';
+  }
+
+  @override
+  String get todayOpenReview => 'Open the review';
 
   @override
   String reviewsDue(int count) {
@@ -3407,6 +3457,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chStart => 'Start';
 
   @override
+  String get chSuggested => 'Suggested challenge';
+
+  @override
+  String chSuggestWeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places you stumbled on',
+      one: 'One place you stumbled on',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chWeakTitle => 'Needs review';
 
   @override
@@ -3428,7 +3492,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chWeakAside => 'Mark as fixed';
 
   @override
-  String get chPractise => 'Practise';
+  String get chPractise => 'Recite';
 
   @override
   String chShowAll(int n) {
@@ -4396,6 +4460,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revAllDone => 'Today\'s review is done';
+
+  @override
+  String get todayStartReview => 'Start the review';
+
+  @override
+  String get todayGoOnReview => 'Continue the review';
+
+  @override
+  String get todayReviewDone => 'Well done: today\'s review is finished';
+
+  @override
+  String todayNextThing(String what) {
+    return 'Next: $what';
+  }
+
+  @override
+  String todayNextReview(String day) {
+    return 'Next review: $day';
+  }
+
+  @override
+  String get todayTomorrow => 'tomorrow';
+
+  @override
+  String get revNotYet => 'Not reviewed yet';
 
   @override
   String get revStartHelp =>

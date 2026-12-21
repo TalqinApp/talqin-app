@@ -1766,6 +1766,66 @@ abstract class AppLocalizations {
   /// **'النص مخفي: اضغط على الميكروفون وسمّع الآيات من حفظك.'**
   String get reciteHint;
 
+  /// No description provided for @listenShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى القارئ وهو يتلو الآيات'**
+  String get listenShort;
+
+  /// No description provided for @repeatShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد الآيات وأنت تنظر إليها'**
+  String get repeatShort;
+
+  /// No description provided for @testShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع المقطع من حفظك'**
+  String get testShort;
+
+  /// No description provided for @reciteShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الآيات من حفظك'**
+  String get reciteShort;
+
+  /// No description provided for @micListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط واستمع'**
+  String get micListen;
+
+  /// No description provided for @micRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط وردّد'**
+  String get micRepeat;
+
+  /// No description provided for @micRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط وسمّع'**
+  String get micRecite;
+
+  /// No description provided for @micRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط واقرأ'**
+  String get micRead;
+
+  /// No description provided for @stepHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف؟'**
+  String get stepHow;
+
+  /// No description provided for @whatIsThis.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما هذا؟'**
+  String get whatIsThis;
+
   /// No description provided for @listenHint.
   ///
   /// In ar, this message translates to:
@@ -2099,7 +2159,7 @@ abstract class AppLocalizations {
   /// No description provided for @planContinue.
   ///
   /// In ar, this message translates to:
-  /// **'تابع الدرس'**
+  /// **'متابعة الدرس'**
   String get planContinue;
 
   /// No description provided for @planBegin.
@@ -2107,6 +2167,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ الدرس'**
   String get planBegin;
+
+  /// No description provided for @lessonNotStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تبدأه بعد'**
+  String get lessonNotStarted;
+
+  /// No description provided for @lessonStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأته'**
+  String get lessonStarted;
+
+  /// No description provided for @todayLesson.
+  ///
+  /// In ar, this message translates to:
+  /// **'درس اليوم'**
+  String get todayLesson;
+
+  /// No description provided for @todayLessonDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت، انتهى درس اليوم'**
+  String get todayLessonDone;
+
+  /// No description provided for @todayNextLesson.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرس القادم: {day}'**
+  String todayNextLesson(String day);
+
+  /// No description provided for @todayOpenReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المراجعة'**
+  String get todayOpenReview;
 
   /// No description provided for @reviewsDue.
   ///
@@ -5630,6 +5726,18 @@ abstract class AppLocalizations {
   /// **'ابدأ'**
   String get chStart;
 
+  /// No description provided for @chSuggested.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدٍّ مقترح'**
+  String get chSuggested;
+
+  /// No description provided for @chSuggestWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{موضع واحد تعثّرت فيه} =2{موضعان تعثّرت فيهما} few{{count} مواضع تعثّرت فيها} many{{count} موضعًا تعثّرت فيها} other{{count} موضع تعثّرت فيها}}'**
+  String chSuggestWeak(int count);
+
   /// No description provided for @chWeakTitle.
   ///
   /// In ar, this message translates to:
@@ -5657,7 +5765,7 @@ abstract class AppLocalizations {
   /// No description provided for @chPractise.
   ///
   /// In ar, this message translates to:
-  /// **'راجِع'**
+  /// **'سمّع'**
   String get chPractise;
 
   /// No description provided for @chShowAll.
@@ -7099,6 +7207,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أتممت مراجعة اليوم'**
   String get revAllDone;
+
+  /// No description provided for @todayStartReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ المراجعة'**
+  String get todayStartReview;
+
+  /// No description provided for @todayGoOnReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة المراجعة'**
+  String get todayGoOnReview;
+
+  /// No description provided for @todayReviewDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت، انتهت مراجعة اليوم'**
+  String get todayReviewDone;
+
+  /// No description provided for @todayNextThing.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي: {what}'**
+  String todayNextThing(String what);
+
+  /// No description provided for @todayNextReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة القادمة: {day}'**
+  String todayNextReview(String day);
+
+  /// No description provided for @todayTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدًا'**
+  String get todayTomorrow;
+
+  /// No description provided for @revNotYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تراجعه بعد'**
+  String get revNotYet;
 
   /// No description provided for @revStartHelp.
   ///
