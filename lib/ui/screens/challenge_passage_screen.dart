@@ -424,7 +424,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
           p: p,
           done: _done,
           previewing: _previewing,
-          marker: reciting,
+          marker: reciting || (_mine && _paused), // paused: where the reader stopped, still lit
           onPeek: _previewing || _done ? null : _peek,
           onTapPage: _toggleBars,
           two: _laidTwo ?? false,
@@ -645,7 +645,8 @@ class _Dock extends StatelessWidget {
       size: 54,
       halo: 1.12,
       pause: true,
-      tooltip: listening ? t.chPause : t.startReciting,
+      resume: mine && paused && r.status == Status.idle, // paused: a play sign, on from there
+      tooltip: listening ? t.chPause : (mine && paused ? t.resume : t.startReciting),
       onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
       progress: r.modelProgress,
     );

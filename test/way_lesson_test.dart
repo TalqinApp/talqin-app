@@ -479,7 +479,7 @@ void main() {
     s.recitation.debugState(Status.idle);
     await tester.tapAt(const Offset(20, 40));
     await settle(tester, 8);
-    expect(find.text(t.lessonPaused), findsOneWidget);
+    expect(find.text(t.resume), findsOneWidget, reason: 'paused: on from there');
     // an ayah heard alone here: the keyboard's space pauses the reciter and goes on, the microphone stays off
     player.play(
         index: s.library.index!, riwayah: 'warsh', reciter: s.settings.reciter, ayahs: const [(78, 2)]).ignore();

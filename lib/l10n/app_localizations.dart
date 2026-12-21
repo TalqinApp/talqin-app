@@ -2612,12 +2612,6 @@ abstract class AppLocalizations {
   /// **'سرعة التلاوة'**
   String get playSpeed;
 
-  /// No description provided for @lessonPaused.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوقف. اضغط على الميكروفون للمتابعة.'**
-  String get lessonPaused;
-
   /// No description provided for @lessonSkipped.
   ///
   /// In ar, this message translates to:
@@ -3029,7 +3023,7 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا أخطاء محفوظة بعد. تُحفظ هنا أحدث {count} خطأ من تلاواتك حتى تحذفها.'**
+  /// **'لا توجد أخطاء حتى الآن. ستظهر هنا آخر {count} خطأ في تلاوتك، ويمكنك حذفها متى شئت.'**
   String mistakesEmpty(int count);
 
   /// No description provided for @mistakesStats.
@@ -3077,13 +3071,13 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesDelete.
   ///
   /// In ar, this message translates to:
-  /// **'حذف كل أخطائي المحفوظة'**
+  /// **'حذف جميع أخطائي المحفوظة'**
   String get mistakesDelete;
 
   /// No description provided for @mistakesDeleteSure.
   ///
   /// In ar, this message translates to:
-  /// **'ستُحذف كل التسجيلات المحفوظة نهائيًا.'**
+  /// **'ستُحذف جميع الأخطاء المحفوظة نهائيًا.'**
   String get mistakesDeleteSure;
 
   /// No description provided for @mistakesMore.
@@ -3095,7 +3089,7 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesNeedInternet.
   ///
   /// In ar, this message translates to:
-  /// **'كشف الأخطاء يحتاج إلى الإنترنت'**
+  /// **'كشف الأخطاء يتطلب اتصالًا بالإنترنت.'**
   String get mistakesNeedInternet;
 
   /// No description provided for @newTitle.
@@ -3107,7 +3101,7 @@ abstract class AppLocalizations {
   /// No description provided for @newBody.
   ///
   /// In ar, this message translates to:
-  /// **'ستختفي نتيجة التلاوة السابقة. هل رأيتها؟'**
+  /// **'ستختفي نتيجة التلاوة السابقة. هل اطّلعت عليها؟'**
   String get newBody;
 
   /// No description provided for @newProSaved.
@@ -3131,7 +3125,7 @@ abstract class AppLocalizations {
   /// No description provided for @mistakesSignIn.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل الدخول لتُحفظ أخطاؤك، فتراجعها وتتابع تحسّنك.'**
+  /// **'سجّل الدخول لحفظ أخطائك، ومراجعتها ومتابعة تقدّمك.'**
   String get mistakesSignIn;
 
   /// No description provided for @lessonCheckSoon.
@@ -3143,7 +3137,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonNotChecked.
   ///
   /// In ar, this message translates to:
-  /// **'لم نكشف الأخطاء هذه المرة. فعّل «الأخطاء» أثناء التسميع إن أردت.'**
+  /// **'لم تكن ميزة كشف الأخطاء مفعّلة أثناء هذه التلاوة. فعّلها أثناء التسميع إذا أردت.'**
   String get lessonNotChecked;
 
   /// No description provided for @lessonClean.
@@ -3221,7 +3215,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportMissed.
   ///
   /// In ar, this message translates to:
-  /// **'قرأتها خطأ لكنه عدّها صحيحة'**
+  /// **'قرأتها خطأ لكنه إعتبرها صحيحة'**
   String get reportMissed;
 
   /// No description provided for @reportNote.
@@ -3245,7 +3239,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportThanks.
   ///
   /// In ar, this message translates to:
-  /// **'شكرًا، وصلنا بلاغك وسنراجعه.'**
+  /// **'شكرًا لك، تم إرسال بلاغك بنجاح.'**
   String get reportThanks;
 
   /// No description provided for @appShortName.
@@ -3353,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoTajweedSoon.
   ///
   /// In ar, this message translates to:
-  /// **'أخطاء التجويد (طريقة نطق الحروف) لا تُكشف بعد، ونحن نعمل عليها.'**
+  /// **'أخطاء التجويد غير مدعومة حاليًا، ونعمل على إضافتها.'**
   String get demoTajweedSoon;
 
   /// No description provided for @demoStreak.
@@ -3437,7 +3431,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpWithoutHelp.
   ///
   /// In ar, this message translates to:
-  /// **'كل شيء يعمل بلا حساب، ويُحفظ تقدّمك على هذا الجهاز. أما الحساب فيحفظه على جميع أجهزتك، ويحتاج إليه كشف الأخطاء. ويمكنك إنشاؤه متى شئت.'**
+  /// **'كل الميزات متاحة دون حساب، ويُحفظ تقدّمك على هذا الجهاز. يتيح لك الحساب مزامنة تقدّمك بين أجهزتك، كما أنه مطلوب لاستخدام ميزة كشف الأخطاء. ويمكنك إنشاء حساب في أي وقت.'**
   String get signUpWithoutHelp;
 
   /// No description provided for @signUpTerms.
@@ -3467,7 +3461,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafBody.
   ///
   /// In ar, this message translates to:
-  /// **'اختر المصحف الذي تقرأ فيه. يمكنك تغييره لاحقًا من الإعدادات.'**
+  /// **'اختر المصحف الذي تقرأ منه. يمكنك تغييره لاحقًا من الإعدادات.'**
   String get mushafBody;
 
   /// No description provided for @mushafStart.
@@ -3485,7 +3479,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafMaghribiHelp.
   ///
   /// In ar, this message translates to:
-  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشره، بالضبط المغربي: الفاء بنقطة من تحت، والقاف بنقطة من فوق.'**
+  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشر، بالضبط المغربي.'**
   String get mushafMaghribiHelp;
 
   /// No description provided for @mushafMashriqi.
@@ -3497,7 +3491,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafMashriqiHelp.
   ///
   /// In ar, this message translates to:
-  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي: الفاء بنقطة من فوق، والقاف بنقطتين.'**
+  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي.'**
   String get mushafMashriqiHelp;
 
   /// No description provided for @mushafPages.
@@ -3563,7 +3557,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingAudioHelp.
   ///
   /// In ar, this message translates to:
-  /// **'تُحفظ الآيات التي تسمعها لتُسمع بلا إنترنت'**
+  /// **'تُنزَّل الآيات التي تستمع إليها لتتمكّن من تشغيلها دون إنترنت.'**
   String get settingAudioHelp;
 
   /// No description provided for @settingAudioClear.
@@ -3581,7 +3575,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingAudioClearBody.
   ///
   /// In ar, this message translates to:
-  /// **'تُحذف الآيات المحفوظة على جهازك، وتُنزَّل من جديد حين تسمعها.'**
+  /// **'تُحذف الآيات المخزّنة على جهازك، وتُنزّل مجددًا عند الاستماع إليها.'**
   String get settingAudioClearBody;
 
   /// No description provided for @sectionPrivacy.
@@ -3671,13 +3665,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSupport1.
   ///
   /// In ar, this message translates to:
-  /// **'تلقين مجاني كله لكل قارئ، بلا إعلانات.'**
+  /// **'تلقين مجاني بالكامل، وبدون إعلانات.'**
   String get aboutSupport1;
 
   /// No description provided for @aboutSupport2.
   ///
   /// In ar, this message translates to:
-  /// **'ويمكنك أن تعين عليه: شارك تلاواتك ليتعلّم من أصوات أكثر، وأخبرنا بما أخطأ فيه، ودُلّ عليه من ينتفع به.'**
+  /// **'ويمكنك المساهمة في تطويره بمشاركة تلاواتك، والإبلاغ عن الأخطاء التي تلاحظها، ومشاركته مع الآخرين ليستفيدوا منه.'**
   String get aboutSupport2;
 
   /// No description provided for @aboutSupportAction.
@@ -3689,7 +3683,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportIntro.
   ///
   /// In ar, this message translates to:
-  /// **'تلقين مجاني لكل من يتلو القرآن برواية ورش، ونريده أن يبقى كذلك. وهذه طرق تعين بها على ذلك.'**
+  /// **'تلقين مجاني بالكامل، ونريد أن يبقى كذلك. إليك بعض الطرق التي يمكنك المساهمة بها.'**
   String get supportIntro;
 
   /// No description provided for @supportGiveTitle.
@@ -3701,7 +3695,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportGiveBody.
   ///
   /// In ar, this message translates to:
-  /// **'لم نفتح باب التبرعات بعد. وحين نفتحه، تجد التفاصيل في موقعنا:'**
+  /// **'لم نفتح باب التبرعات بعد. ستجد التفاصيل على موقعنا:'**
   String get supportGiveBody;
 
   /// No description provided for @supportVoiceTitle.
@@ -3713,13 +3707,13 @@ abstract class AppLocalizations {
   /// No description provided for @supportVoiceBody.
   ///
   /// In ar, this message translates to:
-  /// **'بها يتعلّم تلقين من أصوات أكثر. لا يُرسل شيء قبل موافقتك، وتوقف ذلك متى شئت.'**
+  /// **'تساعد تلاواتك في تدريب الذكاء الاصطناعي وتحسين دقته في التعرّف على التلاوة وكشف الأخطاء.'**
   String get supportVoiceBody;
 
   /// No description provided for @supportVoiceOn.
   ///
   /// In ar, this message translates to:
-  /// **'أنت تشارك تلاواتك، جزاك الله خيرًا'**
+  /// **'أنت تساهم في تطوير تلقين بمشاركة تلاواتك، جزاك الله خيرًا.'**
   String get supportVoiceOn;
 
   /// No description provided for @supportReportTitle.
@@ -3731,7 +3725,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportReportBody.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة لم يسمعها جيدًا، أو خطأ في صفحة، أو شيء لم يعمل: رسالة منك تصلحه للجميع.'**
+  /// **'كلمة لم يتعرّف عليها بشكل صحيح، أو خطأ في صفحة، أو ميزة لا تعمل كما ينبغي. بلاغك يساعدنا على إصلاحه ليستفيد الجميع.'**
   String get supportReportBody;
 
   /// No description provided for @supportCodeTitle.
@@ -3743,19 +3737,19 @@ abstract class AppLocalizations {
   /// No description provided for @supportCodeBody.
   ///
   /// In ar, this message translates to:
-  /// **'مبرمج، أو مصمّم، أو معلّم قرآن، أو مترجم؟ اكتب لنا ما تحبّ أن تعمل عليه.'**
+  /// **'مبرمج، أو مصمّم، أو معلّم قرآن، أو مترجم؟ أخبرنا كيف تحب أن تساهم.'**
   String get supportCodeBody;
 
   /// No description provided for @supportTellTitle.
   ///
   /// In ar, this message translates to:
-  /// **'دلّ عليه'**
+  /// **'شاركه مع الآخرين'**
   String get supportTellTitle;
 
   /// No description provided for @supportTellBody.
   ///
   /// In ar, this message translates to:
-  /// **'أخبر به من يحفظ القرآن حولك، ومدرستك القرآنية.'**
+  /// **'شارك تلقين مع أصدقائك وساعدنا في نشره.'**
   String get supportTellBody;
 
   /// No description provided for @aboutSharingTitle.
@@ -3815,19 +3809,19 @@ abstract class AppLocalizations {
   /// No description provided for @shareAskBody.
   ///
   /// In ar, this message translates to:
-  /// **'يتعلّم تلقين متابعة التلاوة وكشف الأخطاء من تلاوات حقيقية بأصوات مختلفة. بموافقتك، تُرسَل تسجيلات تلاوتك داخل التطبيق، مع الكلمات التي تابعها، إلى خوادم تلقين، ويستعملها فريقنا لتدريب نماذج الذكاء الاصطناعي وتحسينها، فتعمّ الفائدة كل من يحفظ القرآن بإذن الله.'**
+  /// **'يتعلّم تلقين متابعة التلاوة وكشف الأخطاء من تلاوات حقيقية بأصوات مختلفة. بموافقتك، تُرسَل تسجيلات تلاوتك داخل التطبيق، مع الكلمات التي تابعها، إلى خوادم تلقين، ويستعملها فريقنا لتدريب نماذج الذكاء الاصطناعي وتحسينها، فتعمّ الفائدة مع كل من يتلو القرآن بإذن الله.'**
   String get shareAskBody;
 
   /// No description provided for @shareAskWhat.
   ///
   /// In ar, this message translates to:
-  /// **'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول. ويُحفظ عندنا، ومنه نسخة بلا اسم في مساحة خاصة بنا على Hugging Face لا يفتحها غير فريقنا.'**
+  /// **'يُرسَل صوت تلاوتك فقط، دون أي بيانات أخرى من جهازك. نحتفظ بالتسجيلات داخل خوادمنا، وبنسخة مجهولة الهوية في مساحة خاصة بنا على Hugging Face، لا يمكن الوصول إليها إلا من قِبل فريقنا.'**
   String get shareAskWhat;
 
   /// No description provided for @shareAskNot.
   ///
   /// In ar, this message translates to:
-  /// **'لا نبيعها، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.'**
+  /// **'لا نبيع تسجيلاتك، ولا ننشرها إلا إذا سمحت بذلك بنفسك من الإعدادات.'**
   String get shareAskNot;
 
   /// No description provided for @shareAskStop.
@@ -3863,7 +3857,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareAskAbout.
   ///
   /// In ar, this message translates to:
-  /// **'إن شئت، أخبرنا عنك قليلًا ليتعلّم النموذج من كل الأصوات (اختياري):'**
+  /// **'إن شئت، أخبرنا قليلًا عنك لتساعدنا على تدريب النموذج (اختياري):'**
   String get shareAskAbout;
 
   /// No description provided for @shareIsOn.
@@ -3947,7 +3941,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafShathiliHelp.
   ///
   /// In ar, this message translates to:
-  /// **'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّرًا بالحبر الأسود، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.'**
+  /// **'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.'**
   String get mushafShathiliHelp;
 
   /// No description provided for @mushafShathiliSource.
@@ -3959,7 +3953,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafShathiliShort.
   ///
   /// In ar, this message translates to:
-  /// **'صفحات مصوّرة بالحبر الأسود'**
+  /// **'صفحات مصوّرة'**
   String get mushafShathiliShort;
 
   /// No description provided for @countMadani.
@@ -4205,13 +4199,13 @@ abstract class AppLocalizations {
   /// No description provided for @readingOriginal.
   ///
   /// In ar, this message translates to:
-  /// **'خط المجمع الأصلي'**
+  /// **'خط المجمع الأصلي بالضبط المغربي'**
   String get readingOriginal;
 
   /// No description provided for @readingModified.
   ///
   /// In ar, this message translates to:
-  /// **'خط المجمع معدَّلًا'**
+  /// **'خط المجمع معدَّل بالظبط المشرقي'**
   String get readingModified;
 
   /// No description provided for @optionAyahBox.
@@ -7118,23 +7112,11 @@ abstract class AppLocalizations {
   /// **'مراجعة اليوم'**
   String get revToday;
 
-  /// No description provided for @revTodayHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'سمّع كل مقطع من حفظك، أو علّمه إن راجعته بنفسك'**
-  String get revTodayHelp;
-
   /// No description provided for @revNear.
   ///
   /// In ar, this message translates to:
   /// **'الماضي القريب'**
   String get revNear;
-
-  /// No description provided for @revNearHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'ما حفظته في آخر 30 يومًا: يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30'**
-  String get revNearHelp;
 
   /// No description provided for @revNearNone.
   ///
@@ -7453,6 +7435,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'محفوظك وإعداد المراجعة'**
   String get revSetup;
+
+  /// No description provided for @revSetupSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get revSetupSave;
 
   /// No description provided for @revNothingToday.
   ///

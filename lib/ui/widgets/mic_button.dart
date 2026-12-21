@@ -16,6 +16,7 @@ class MicButton extends StatelessWidget {
   final double size;
   final String tooltip;
   final bool pause; // listening, a tap pauses (a lesson: it goes on later from there), not stops
+  final bool resume; // paused: a tap goes on from there (a play sign, not the microphone)
   final double halo; // the room it takes, as a share of its size (the dock is laid out around it)
   // connecting: how much of the phone's model is downloaded (0 to 1; null: the spinner turns), drawn apart
   final ValueListenable<double?>? progress;
@@ -27,6 +28,7 @@ class MicButton extends StatelessWidget {
       required this.tooltip,
       this.size = 76,
       this.pause = false,
+      this.resume = false,
       this.halo = 1.65,
       this.progress});
 
@@ -66,7 +68,10 @@ class MicButton extends StatelessWidget {
                                     builder: (context, v, _) => CircularProgressIndicator(
                                         value: v, strokeWidth: 3, color: Colors.white, backgroundColor: Colors.white24))
                                 : const CircularProgressIndicator(strokeWidth: 3, color: Colors.white)))
-                    : Icon(listening ? (pause ? Icons.pause_rounded : Icons.stop_rounded) : Icons.mic_rounded,
+                    : Icon(
+                        listening
+                            ? (pause ? Icons.pause_rounded : Icons.stop_rounded)
+                            : (resume ? Icons.play_arrow_rounded : Icons.mic_rounded),
                         color: Colors.white, size: size * 0.46),
               ),
             ),

@@ -1386,6 +1386,8 @@ void main() {
       await tester.tap(find.text(tOf(lang).planScopePages).first);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey('fromPage')), findsOneWidget);
+      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.text(tOf(lang).planByPages)), alignment: 0.4));
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text(tOf(lang).planByPages));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.descendant(
@@ -1512,23 +1514,30 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       // reciting: the marker where the reader is, on the words heard (the others hidden, their places kept)
       await tester.tap(find.byType(MicButton));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // no microphone here
-      await tester.pump(const Duration(milliseconds: 500)); // ...its failure settled
+      // no microphone here: its failure settled first, however long it takes
+      for (var i = 0; i < 40 && (s.recitation.error == null || s.recitation.status != Status.idle); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pump(const Duration(milliseconds: 500));
       s.recitation.dismissError();
       s.recitation.debugState(Status.mic, Tracking.device);
       final l1 = index.firstWord(plan.lessons[1].sura, 1)!;
       s.recitation.debugTake(Interim(word: l1 + 3, hasSaid: true, said: (l1, l1 + 3)), fromServer: false);
       await tester.pump(const Duration(milliseconds: 500));
       await take('13e2_review_marker_$tag');
-      // reciting: the page alone (no title, no steps), the controls smaller, floating over it; a tap beside the words
-      // brings the bars back, another hides them again; on its side too
+      // reciting: no title, no steps, the controls smaller under the page (as on the Quran page, never over the
+      // text); a tap beside the words hides them too (the page alone), another shows them again; on its side too
       expect(find.byType(AppBar), findsNothing);
+      expect(find.byType(MicButton), findsOneWidget);
       await tester.tapAt(const Offset(180, 500));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byType(MicButton), findsNothing, reason: 'tapped: the page alone');
+      expect(find.byType(AppBar), findsNothing);
       await take('13e2b_review_marker_bars_$tag');
       await tester.tapAt(const Offset(180, 500));
       await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(MicButton), findsOneWidget);
       expect(find.byType(AppBar), findsNothing);
       tester.view.physicalSize = const Size(2340, 1080);
       tester.view.padding = const FakeViewPadding(top: 72, right: 144);
@@ -1537,7 +1546,15 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
       await tester.pump(const Duration(milliseconds: 500));
+      // paused: the bars back, the button says «go on» (a play sign), the last word heard still lit
+      await tester.tap(find.byType(MicButton));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       s.recitation.debugState(Status.idle);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.text(tOf(lang).resume), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+      await take('13e4_review_paused_$tag');
       s.recitation.clear();
       plan.listened = steps.$1;
       plan.repeated = steps.$2;
@@ -1587,11 +1604,23 @@ void main() {
       await take('13i3_review_add_$tag');
       Navigator.of(tester.element(find.text(tOf(lang).revAddTitle))).pop();
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.byTooltip(tOf(lang).revHowTitle));
+      await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.byTooltip(tOf(lang).revHowTitle)));
       await tester.pump(const Duration(milliseconds: 800));
       await take('13i4_review_how_$tag');
       Navigator.of(tester.element(find.text(tOf(lang).howPlansOk))).pop();
       await tester.pump(const Duration(milliseconds: 500));
+      // the setup's end: «save» folds it, today's review in sight under it
+      final save = find.byKey(const ValueKey('revSetupSave'));
+      await tester.scrollUntilVisible(save, 300, scrollable: reviewList);
+      await tester.pump(const Duration(milliseconds: 300));
+      await take('13i5_review_save_$tag');
+      await tester.tap(save);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const ValueKey('revAdd')), findsNothing, reason: 'folded');
+      expect(find.text(tOf(lang).revToday), findsOneWidget);
+      await take('13i6_review_saved_$tag');
       for (final id in {for (final p in s.plans.hifz.portions) p.together}) {
         await tester.runAsync(() => s.plans.removeMemorized(id));
       }

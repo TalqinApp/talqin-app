@@ -216,7 +216,11 @@ void main() {
     await micOn(tester);
     await recite(tester, w(78, 1), ayahEnd(78, 2));
     await micOff(tester);
-    expect(find.text(t.lessonPaused), findsOneWidget);
+    // paused: the button says it goes on from there (a play sign), the last word heard still lit, its ayah boxed
+    expect(find.text(t.resume), findsOneWidget);
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    expect(tester.widget<LessonText>(find.byType(LessonText)).marker, ayahEnd(78, 2));
+    expect(find.text(t.startOver), findsOneWidget);
     // on again: from the word after the last heard, the pass goes on and counts
     await micOn(tester);
     await recite(tester, w(78, 3), ayahEnd(78, 5));
@@ -228,11 +232,50 @@ void main() {
     expect(stored(p).repeated, 1, reason: 'not a pass: the end only');
     // paused, then started over from the first word: a whole pass counts
     await micOff(tester);
-    await tester.tap(find.byTooltip(t.startOver));
+    await tester.tap(find.byKey(const ValueKey('lessonRestart')));
     await settle(tester, 3);
     await micOn(tester);
     await recite(tester, w(78, 1), ayahEnd(78, 5));
     expect(stored(p).repeated, 2);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a long lesson paused far down: the page stays where it was (not back to the first ayah), the controls '
+      'under the page (not over it); a tap hides them while reciting, another shows them', (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(2, 1, 25)], perDay: 25);
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    final list = find.descendant(of: find.byType(LessonScreen), matching: find.byType(Scrollable)).first;
+    double at() => tester.state<ScrollableState>(list).position.pixels;
+    await micOn(tester);
+    expect(find.byType(AppBar), findsNothing, reason: 'reciting: no title');
+    await recite(tester, w(2, 1), ayahEnd(2, 20), step: 6);
+    await settle(tester, 10);
+    await tester.drag(list, const Offset(0, -700)); // read on down the page
+    await settle(tester, 10);
+    expect(at(), greaterThan(200), reason: 'far down');
+    // the controls are under the page: the list ends above them
+    final listBottom = tester.getRect(list).bottom, micTop = tester.getRect(find.byType(MicButton)).top;
+    expect(listBottom, lessThanOrEqualTo(micTop + 1), reason: 'not floating over the text');
+    // a tap on the page while reciting: the page alone (the controls hidden); another: back
+    await tester.tapAt(Offset(tester.getRect(list).center.dx, tester.getRect(list).center.dy));
+    await settle(tester, 4);
+    expect(find.byType(MicButton), findsNothing, reason: 'tapped: the page alone');
+    await tester.tapAt(Offset(tester.getRect(list).center.dx, tester.getRect(list).center.dy));
+    await settle(tester, 4);
+    expect(find.byType(MicButton), findsOneWidget);
+    final before = at();
+    await micOff(tester);
+    await settle(tester, 10);
+    expect(find.byType(AppBar), findsOneWidget, reason: 'paused: the bars back');
+    expect(at(), closeTo(before, 120), reason: 'paused: the page where it was, not back at the top');
+    expect(tester.widget<LessonText>(find.byType(LessonText)).marker, ayahEnd(2, 20), reason: 'the last word lit');
+    // on again: still there
+    await micOn(tester);
+    await settle(tester, 10);
+    expect(at(), greaterThan(200));
+    await micOff(tester);
     await end(tester);
   }, skip: data == null);
 
@@ -248,7 +291,7 @@ void main() {
     await micOff(tester);
     await tapReal(tester, find.text(t.skipSteps));
     expect(stored(p).repeated, stored(p).repeats);
-    expect(find.text(t.lessonPaused), findsNothing, reason: 'another step: no pause carried over');
+    expect(find.text(t.resume), findsNothing, reason: 'another step: no pause carried over');
     expect(lookOf(tester, w(78, 2)), WordLook.hidden, reason: 'the words heard repeating not shown from memory');
     // the words of the last step not shown here: from memory, every word hidden
     await micOn(tester);
@@ -287,9 +330,10 @@ void main() {
     s.recitation.debugTake(Interim(word: w(78, 3), hasSaid: true, said: (w(78, 3), w(78, 3))), fromServer: false);
     await recite(tester, w(78, 3), ayahEnd(78, 5));
     expect(stored(p).done, isEmpty, reason: 'an ayah skipped');
-    expect(find.text(t.lessonSkipped), findsOneWidget);
+    expect(find.text(t.lessonSkipped), findsOneWidget, reason: 'the end reached, an ayah skipped');
     // paused; on again: from the ayah skipped
     await micOff(tester);
+    expect(find.text(t.lessonSkipped), findsOneWidget);
     await micOn(tester);
     expect(s.recitation.debugStartedAt, w(78, 2), reason: 'on from the ayah skipped');
     await recite(tester, w(78, 2), ayahEnd(78, 2));

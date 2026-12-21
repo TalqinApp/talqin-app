@@ -811,6 +811,7 @@ class FoldedCard extends StatelessWidget {
   final List<Widget> children;
   final bool tinted; // apart from the steps (the ready plans): green-tinted, its icon in a filled circle
   final bool open; // open at first
+  final ExpansibleController? controller; // ...folded or opened from outside (a «save» in it)
   const FoldedCard(
       {super.key,
       required this.icon,
@@ -819,7 +820,8 @@ class FoldedCard extends StatelessWidget {
       required this.subtitle,
       required this.children,
       this.tinted = false,
-      this.open = false});
+      this.open = false,
+      this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -847,6 +849,7 @@ class FoldedCard extends StatelessWidget {
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 4, 12),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         initiallyExpanded: open,
+        controller: controller,
         children: children,
       ),
     );

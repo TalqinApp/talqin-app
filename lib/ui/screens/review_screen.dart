@@ -77,6 +77,21 @@ class ReviewScreen extends StatefulWidget {
 
 class _ReviewScreenState extends State<ReviewScreen> {
   bool _custom = false; // the custom amount open (an amount not offered is custom too)
+  final _setup = ExpansibleController(); // the setup, folded by its «save»
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _setup.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// The setup done: folded, the page back at its top (today's review in sight under it).
+  void _closeSetup() {
+    _setup.collapse();
+    if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +123,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             if (on.length < 7) on.isEmpty ? t.revDaysNone : days.join('، '),
           ].join(' · ');
           return ListView(
+            controller: _scroll,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
               if (r.empty) ...[
@@ -120,10 +136,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 title: t.revSetup,
                 subtitle: setup,
                 open: r.empty,
+                controller: _setup,
                 children: [
                   ..._mine(context, index, r, 1),
                   ..._amount(context, r, 2),
                   ..._days(context, 3),
+                  // something to review: done here, folded (today's review under it)
+                  if (!r.empty) ...[
+                    const SizedBox(height: 18),
+                    FilledButton.icon(
+                      key: const ValueKey('revSetupSave'),
+                      onPressed: _closeSetup,
+                      icon: const Icon(Icons.check_rounded),
+                      label: Text(t.revSetupSave),
+                    ),
+                  ],
                 ],
               ),
               if (!r.empty) ..._today(context, index, r, today),
@@ -140,7 +167,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final c = context.colors;
     Widget help(String text) =>
         Padding(padding: const EdgeInsets.fromLTRB(6, 0, 6, 8), child: Text(text, style: TextStyle(fontSize: 12, color: c.soft, height: 1.5)));
-    final header = PlanHeader(icon: Icons.today_rounded, title: t.revToday, help: t.revTodayHelp);
+    // a part's name, and (?) for how it works (no lines of help under each: the page kept short)
+    Widget label(String text) => Padding(
+          padding: const EdgeInsetsDirectional.only(start: 6, top: 10),
+          child: Row(children: [
+            Flexible(
+              child: Text(text,
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft, letterSpacing: 0.2)),
+            ),
+            IconButton(
+              tooltip: t.revHowTitle,
+              onPressed: () => showHowReviewWorks(context),
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.help_outline_rounded, size: 19, color: c.soft),
+            ),
+          ]),
+        );
+    final header = PlanHeader(icon: Icons.today_rounded, title: t.revToday);
     // not a day for reviewing: nothing due (what came due waits for the next one)
     if (r.rest) return [header, Note(kind: NoteKind.info, icon: Icons.event_busy_rounded, child: Text(t.revRestToday))];
     return [
@@ -150,17 +193,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
         icon: r.left == 0 ? Icons.task_alt_rounded : Icons.event_note_rounded,
         child: Text(r.left > 0 ? t.revLeft(r.left) : (r.nothing ? t.revNothingToday : t.revAllDone)),
       ),
-      SectionLabel(t.revNear),
-      help(t.revNearHelp),
+      label(t.revNear),
       if (r.near.isEmpty)
         _Quiet(t.revNearNone)
       else
         for (final i in r.near) _ItemRow(item: i, today: today),
-      SectionLabel(t.revFar),
+      label(t.revFar),
       if (r.farAyahs.isEmpty)
         _Quiet(t.revFarNone)
       else ...[
-        help(t.revFarHelp(amountText(t, s.plans.hifz.amount), r.roundDays)),
         if (r.farDone) ...[
           Note(kind: NoteKind.success, icon: Icons.task_alt_rounded, child: Text(t.revFarDone)),
           const SizedBox(height: 8),

@@ -1633,9 +1633,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playSpeed => 'سرعة التلاوة';
 
   @override
-  String get lessonPaused => 'متوقف. اضغط على الميكروفون للمتابعة.';
-
-  @override
   String get lessonSkipped =>
       'أكمل تسميع الكلمات والآيات المتبقية لإنهاء الدرس.';
 
@@ -1892,7 +1889,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mistakesEmpty(int count) {
-    return 'لا أخطاء محفوظة بعد. تُحفظ هنا أحدث $count خطأ من تلاواتك حتى تحذفها.';
+    return 'لا توجد أخطاء حتى الآن. ستظهر هنا آخر $count خطأ في تلاوتك، ويمكنك حذفها متى شئت.';
   }
 
   @override
@@ -1929,22 +1926,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mistakesDelete => 'حذف كل أخطائي المحفوظة';
+  String get mistakesDelete => 'حذف جميع أخطائي المحفوظة';
 
   @override
-  String get mistakesDeleteSure => 'ستُحذف كل التسجيلات المحفوظة نهائيًا.';
+  String get mistakesDeleteSure => 'ستُحذف جميع الأخطاء المحفوظة نهائيًا.';
 
   @override
   String get mistakesMore => 'المزيد';
 
   @override
-  String get mistakesNeedInternet => 'كشف الأخطاء يحتاج إلى الإنترنت';
+  String get mistakesNeedInternet => 'كشف الأخطاء يتطلب اتصالًا بالإنترنت.';
 
   @override
   String get newTitle => 'تلاوة جديدة؟';
 
   @override
-  String get newBody => 'ستختفي نتيجة التلاوة السابقة. هل رأيتها؟';
+  String get newBody => 'ستختفي نتيجة التلاوة السابقة. هل اطّلعت عليها؟';
 
   @override
   String get newProSaved => 'أخطاؤك محفوظة في «أخطائي» لتراجعها لاحقًا.';
@@ -1957,7 +1954,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mistakesSignIn =>
-      'سجّل الدخول لتُحفظ أخطاؤك، فتراجعها وتتابع تحسّنك.';
+      'سجّل الدخول لحفظ أخطائك، ومراجعتها ومتابعة تقدّمك.';
 
   @override
   String get lessonCheckSoon =>
@@ -1965,7 +1962,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lessonNotChecked =>
-      'لم نكشف الأخطاء هذه المرة. فعّل «الأخطاء» أثناء التسميع إن أردت.';
+      'لم تكن ميزة كشف الأخطاء مفعّلة أثناء هذه التلاوة. فعّلها أثناء التسميع إذا أردت.';
 
   @override
   String get lessonClean => 'سمّعت بلا أخطاء، ما شاء الله.';
@@ -2014,7 +2011,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportOther => 'سبب آخر';
 
   @override
-  String get reportMissed => 'قرأتها خطأ لكنه عدّها صحيحة';
+  String get reportMissed => 'قرأتها خطأ لكنه إعتبرها صحيحة';
 
   @override
   String get reportNote => 'ملاحظة (اختيارية)';
@@ -2026,7 +2023,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportWhat => 'سيتم ارسال التسجيل ليارجعه فريقنا.';
 
   @override
-  String get reportThanks => 'شكرًا، وصلنا بلاغك وسنراجعه.';
+  String get reportThanks => 'شكرًا لك، تم إرسال بلاغك بنجاح.';
 
   @override
   String get appShortName => 'تلقين';
@@ -2082,7 +2079,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoTajweedSoon =>
-      'أخطاء التجويد (طريقة نطق الحروف) لا تُكشف بعد، ونحن نعمل عليها.';
+      'أخطاء التجويد غير مدعومة حاليًا، ونعمل على إضافتها.';
 
   @override
   String demoStreak(int days) {
@@ -2134,7 +2131,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signUpWithoutHelp =>
-      'كل شيء يعمل بلا حساب، ويُحفظ تقدّمك على هذا الجهاز. أما الحساب فيحفظه على جميع أجهزتك، ويحتاج إليه كشف الأخطاء. ويمكنك إنشاؤه متى شئت.';
+      'كل الميزات متاحة دون حساب، ويُحفظ تقدّمك على هذا الجهاز. يتيح لك الحساب مزامنة تقدّمك بين أجهزتك، كما أنه مطلوب لاستخدام ميزة كشف الأخطاء. ويمكنك إنشاء حساب في أي وقت.';
 
   @override
   String get signUpTerms => 'بالمتابعة، أنت توافق على';
@@ -2150,7 +2147,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafBody =>
-      'اختر المصحف الذي تقرأ فيه. يمكنك تغييره لاحقًا من الإعدادات.';
+      'اختر المصحف الذي تقرأ منه. يمكنك تغييره لاحقًا من الإعدادات.';
 
   @override
   String get mushafStart => 'ابدأ الآن';
@@ -2160,14 +2157,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafMaghribiHelp =>
-      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشره، بالضبط المغربي: الفاء بنقطة من تحت، والقاف بنقطة من فوق.';
+      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشر، بالضبط المغربي.';
 
   @override
   String get mushafMashriqi => 'ورش · الضبط المشرقي (معدَّل)';
 
   @override
   String get mushafMashriqiHelp =>
-      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي: الفاء بنقطة من فوق، والقاف بنقطتين.';
+      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي.';
 
   @override
   String mushafPages(int pages) {
@@ -2204,7 +2201,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingAudioHelp => 'تُحفظ الآيات التي تسمعها لتُسمع بلا إنترنت';
+  String get settingAudioHelp =>
+      'تُنزَّل الآيات التي تستمع إليها لتتمكّن من تشغيلها دون إنترنت.';
 
   @override
   String get settingAudioClear => 'حذف';
@@ -2214,7 +2212,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingAudioClearBody =>
-      'تُحذف الآيات المحفوظة على جهازك، وتُنزَّل من جديد حين تسمعها.';
+      'تُحذف الآيات المخزّنة على جهازك، وتُنزّل مجددًا عند الاستماع إليها.';
 
   @override
   String get sectionPrivacy => 'الخصوصية';
@@ -2262,56 +2260,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutSupportTitle => 'ادعم تلقين';
 
   @override
-  String get aboutSupport1 => 'تلقين مجاني كله لكل قارئ، بلا إعلانات.';
+  String get aboutSupport1 => 'تلقين مجاني بالكامل، وبدون إعلانات.';
 
   @override
   String get aboutSupport2 =>
-      'ويمكنك أن تعين عليه: شارك تلاواتك ليتعلّم من أصوات أكثر، وأخبرنا بما أخطأ فيه، ودُلّ عليه من ينتفع به.';
+      'ويمكنك المساهمة في تطويره بمشاركة تلاواتك، والإبلاغ عن الأخطاء التي تلاحظها، ومشاركته مع الآخرين ليستفيدوا منه.';
 
   @override
   String get aboutSupportAction => 'ساهم معنا';
 
   @override
   String get supportIntro =>
-      'تلقين مجاني لكل من يتلو القرآن برواية ورش، ونريده أن يبقى كذلك. وهذه طرق تعين بها على ذلك.';
+      'تلقين مجاني بالكامل، ونريد أن يبقى كذلك. إليك بعض الطرق التي يمكنك المساهمة بها.';
 
   @override
   String get supportGiveTitle => 'التبرعات';
 
   @override
   String get supportGiveBody =>
-      'لم نفتح باب التبرعات بعد. وحين نفتحه، تجد التفاصيل في موقعنا:';
+      'لم نفتح باب التبرعات بعد. ستجد التفاصيل على موقعنا:';
 
   @override
   String get supportVoiceTitle => 'شارك تلاواتك';
 
   @override
   String get supportVoiceBody =>
-      'بها يتعلّم تلقين من أصوات أكثر. لا يُرسل شيء قبل موافقتك، وتوقف ذلك متى شئت.';
+      'تساعد تلاواتك في تدريب الذكاء الاصطناعي وتحسين دقته في التعرّف على التلاوة وكشف الأخطاء.';
 
   @override
-  String get supportVoiceOn => 'أنت تشارك تلاواتك، جزاك الله خيرًا';
+  String get supportVoiceOn =>
+      'أنت تساهم في تطوير تلقين بمشاركة تلاواتك، جزاك الله خيرًا.';
 
   @override
   String get supportReportTitle => 'أخبرنا بما أخطأ فيه';
 
   @override
   String get supportReportBody =>
-      'كلمة لم يسمعها جيدًا، أو خطأ في صفحة، أو شيء لم يعمل: رسالة منك تصلحه للجميع.';
+      'كلمة لم يتعرّف عليها بشكل صحيح، أو خطأ في صفحة، أو ميزة لا تعمل كما ينبغي. بلاغك يساعدنا على إصلاحه ليستفيد الجميع.';
 
   @override
   String get supportCodeTitle => 'طوّر معنا';
 
   @override
   String get supportCodeBody =>
-      'مبرمج، أو مصمّم، أو معلّم قرآن، أو مترجم؟ اكتب لنا ما تحبّ أن تعمل عليه.';
+      'مبرمج، أو مصمّم، أو معلّم قرآن، أو مترجم؟ أخبرنا كيف تحب أن تساهم.';
 
   @override
-  String get supportTellTitle => 'دلّ عليه';
+  String get supportTellTitle => 'شاركه مع الآخرين';
 
   @override
-  String get supportTellBody =>
-      'أخبر به من يحفظ القرآن حولك، ومدرستك القرآنية.';
+  String get supportTellBody => 'شارك تلقين مع أصدقائك وساعدنا في نشره.';
 
   @override
   String get aboutSharingTitle => 'تلاوتك والبيانات المفتوحة';
@@ -2348,15 +2346,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareAskBody =>
-      'يتعلّم تلقين متابعة التلاوة وكشف الأخطاء من تلاوات حقيقية بأصوات مختلفة. بموافقتك، تُرسَل تسجيلات تلاوتك داخل التطبيق، مع الكلمات التي تابعها، إلى خوادم تلقين، ويستعملها فريقنا لتدريب نماذج الذكاء الاصطناعي وتحسينها، فتعمّ الفائدة كل من يحفظ القرآن بإذن الله.';
+      'يتعلّم تلقين متابعة التلاوة وكشف الأخطاء من تلاوات حقيقية بأصوات مختلفة. بموافقتك، تُرسَل تسجيلات تلاوتك داخل التطبيق، مع الكلمات التي تابعها، إلى خوادم تلقين، ويستعملها فريقنا لتدريب نماذج الذكاء الاصطناعي وتحسينها، فتعمّ الفائدة مع كل من يتلو القرآن بإذن الله.';
 
   @override
   String get shareAskWhat =>
-      'يُرسَل صوت تلاوتك وحده، لا شيء آخر من جهازك، مع حسابك، أو بلا اسم إن لم تسجّل الدخول. ويُحفظ عندنا، ومنه نسخة بلا اسم في مساحة خاصة بنا على Hugging Face لا يفتحها غير فريقنا.';
+      'يُرسَل صوت تلاوتك فقط، دون أي بيانات أخرى من جهازك. نحتفظ بالتسجيلات داخل خوادمنا، وبنسخة مجهولة الهوية في مساحة خاصة بنا على Hugging Face، لا يمكن الوصول إليها إلا من قِبل فريقنا.';
 
   @override
   String get shareAskNot =>
-      'لا نبيعها، ولا تُنشر إلا إن سمحت بذلك بنفسك من الإعدادات.';
+      'لا نبيع تسجيلاتك، ولا ننشرها إلا إذا سمحت بذلك بنفسك من الإعدادات.';
 
   @override
   String get shareAskStop =>
@@ -2376,7 +2374,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareAskAbout =>
-      'إن شئت، أخبرنا عنك قليلًا ليتعلّم النموذج من كل الأصوات (اختياري):';
+      'إن شئت، أخبرنا قليلًا عنك لتساعدنا على تدريب النموذج (اختياري):';
 
   @override
   String get shareIsOn => 'مفعّلة، جزاك الله خيرًا';
@@ -2422,13 +2420,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafShathiliHelp =>
-      'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّرًا بالحبر الأسود، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.';
+      'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.';
 
   @override
   String get mushafShathiliSource => 'مصدر الصفحات المصوّرة';
 
   @override
-  String get mushafShathiliShort => 'صفحات مصوّرة بالحبر الأسود';
+  String get mushafShathiliShort => 'صفحات مصوّرة';
 
   @override
   String get countMadani => 'عدّ مدني';
@@ -2559,10 +2557,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingMashriqi => 'النص بالضبط المشرقي';
 
   @override
-  String get readingOriginal => 'خط المجمع الأصلي';
+  String get readingOriginal => 'خط المجمع الأصلي بالضبط المغربي';
 
   @override
-  String get readingModified => 'خط المجمع معدَّلًا';
+  String get readingModified => 'خط المجمع معدَّل بالظبط المشرقي';
 
   @override
   String get optionAyahBox => 'إطار الآية';
@@ -4488,14 +4486,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get revToday => 'مراجعة اليوم';
 
   @override
-  String get revTodayHelp => 'سمّع كل مقطع من حفظك، أو علّمه إن راجعته بنفسك';
-
-  @override
   String get revNear => 'الماضي القريب';
-
-  @override
-  String get revNearHelp =>
-      'ما حفظته في آخر 30 يومًا: يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30';
 
   @override
   String get revNearNone => 'لا شيء منه اليوم';
@@ -4694,6 +4685,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revSetup => 'محفوظك وإعداد المراجعة';
+
+  @override
+  String get revSetupSave => 'حفظ';
 
   @override
   String get revNothingToday => 'لا شيء للمراجعة اليوم';

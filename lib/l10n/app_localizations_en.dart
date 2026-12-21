@@ -1588,9 +1588,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playSpeed => 'Reading speed';
 
   @override
-  String get lessonPaused => 'Paused. Tap the microphone to continue.';
-
-  @override
   String get lessonSkipped =>
       'Recite the remaining words and ayahs to complete the lesson.';
 
@@ -1845,7 +1842,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mistakesEmpty(int count) {
-    return 'No saved mistakes yet. Your recitations\' latest $count mistakes are kept here until you delete them.';
+    return 'No mistakes yet. Your $count most recent recitation mistakes will appear here until you delete them.';
   }
 
   @override
@@ -1884,21 +1881,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mistakesDelete => 'Delete all my saved mistakes';
 
   @override
-  String get mistakesDeleteSure => 'All the saved clips are deleted for good.';
+  String get mistakesDeleteSure =>
+      'All saved mistakes will be permanently deleted.';
 
   @override
   String get mistakesMore => 'More';
 
   @override
   String get mistakesNeedInternet =>
-      'Mistake detection on: it needs the internet, connect to check your mistakes';
+      'Mistake detection requires an internet connection.';
 
   @override
   String get newTitle => 'A new recitation?';
 
   @override
   String get newBody =>
-      'The last recitation\'s result will be cleared from this page. Did you see it?';
+      'Your previous recitation results will disappear. Have you reviewed them?';
 
   @override
   String get newProSaved =>
@@ -1912,7 +1910,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mistakesSignIn =>
-      'Sign in to keep your mistakes, review them and follow your progress.';
+      'Sign in to save your mistakes, review them, and track your progress.';
 
   @override
   String get lessonCheckSoon =>
@@ -1920,7 +1918,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonNotChecked =>
-      'Mistake detection was off in this recitation. Turn on Mistakes while you recite, if you like.';
+      'Mistake detection was off during this recitation. Turn it on while reciting if you like.';
 
   @override
   String get lessonClean => 'You recited with no mistakes, maa shaa Allah.';
@@ -1982,8 +1980,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportWhat => 'The recording will be sent to our team for review.';
 
   @override
-  String get reportThanks =>
-      'Thank you: your report was sent, and we will look at it.';
+  String get reportThanks => 'Thank you! Your report has been submitted.';
 
   @override
   String get appShortName => 'Talqin';
@@ -2042,7 +2039,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoTajweedSoon =>
-      'Tajweed mistakes (how the letters are pronounced) are not detected yet; we are working on it.';
+      'Tajweed mistakes aren\'t detected yet, but we\'re working on adding this feature.';
 
   @override
   String demoStreak(int days) {
@@ -2095,7 +2092,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpWithoutHelp =>
-      'Everything works without an account, and your progress is kept on this device. An account keeps it on all your devices, and mistake detection needs one. You can make one at any time.';
+      'Everything works without an account, and your progress is saved on this device. An account lets you sync your progress across devices and is required for mistake detection. You can create one at any time.';
 
   @override
   String get signUpTerms => 'By continuing, you agree to the';
@@ -2121,14 +2118,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafMaghribiHelp =>
-      'The King Fahd Complex\'s Warsh Mushaf font as it published it, in the Maghribi dabt: fa with a dot below, qaf with one dot above.';
+      'The King Fahd Complex\'s Warsh Mushaf font as it published it, in the Maghribi dabt.';
 
   @override
   String get mushafMashriqi => 'Warsh · Mashriqi dabt (modified)';
 
   @override
   String get mushafMashriqiHelp =>
-      'The King Fahd Complex\'s Warsh Mushaf font, changed to the Mashriqi dabt by Duhaim al-Buraidi: fa with a dot above, qaf with two dots.';
+      'The King Fahd Complex\'s Warsh Mushaf font, changed to the Mashriqi dabt by Duhaim al-Buraidi.';
 
   @override
   String mushafPages(int pages) {
@@ -2166,7 +2163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingAudioHelp =>
-      'The ayahs you hear are kept to play without internet';
+      'Ayahs you listen to are downloaded for offline playback.';
 
   @override
   String get settingAudioClear => 'Delete';
@@ -2176,7 +2173,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingAudioClearBody =>
-      'The ayahs kept on your device are deleted; each is downloaded again when you listen to it.';
+      'The ayahs stored on your device will be deleted and downloaded again when you listen to them.';
 
   @override
   String get sectionPrivacy => 'Privacy';
@@ -2225,19 +2222,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSupportTitle => 'Support Talqin';
 
   @override
-  String get aboutSupport1 =>
-      'All of Talqin is free for every reader, with no ads.';
+  String get aboutSupport1 => 'Talqin is completely free, with no ads.';
 
   @override
   String get aboutSupport2 =>
-      'You can help it: share your recitations so it learns from more voices, tell us what it gets wrong, and tell others who may benefit from it.';
+      'You can help improve it by sharing your recitations, reporting any mistakes you notice, and sharing it with others so they can benefit from it.';
 
   @override
   String get aboutSupportAction => 'Ways to help';
 
   @override
   String get supportIntro =>
-      'Talqin is free for everyone who recites the Quran in Warsh, and we want it to stay that way. Here is how you can help.';
+      'Talqin is completely free, and we want to keep it that way. Here are a few ways you can help.';
 
   @override
   String get supportGiveTitle => 'Donations';
@@ -2251,31 +2247,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportVoiceBody =>
-      'They let Talqin learn from more voices. Nothing is sent until you agree, and you can stop whenever you want.';
+      'Your recitations help train the AI and improve its accuracy in recognizing recitation and detecting mistakes.';
 
   @override
-  String get supportVoiceOn => 'You are sharing your recitations, thank you';
+  String get supportVoiceOn =>
+      'You\'re helping improve Talqin by sharing your recitations. May Allah reward you.';
 
   @override
   String get supportReportTitle => 'Tell us what it got wrong';
 
   @override
   String get supportReportBody =>
-      'A word it did not hear well, a mistake on a page, something that did not work: one message from you fixes it for everyone.';
+      'A word the AI misrecognized, an error on a page, or a feature that isn\'t working properly. Your report helps us fix it for everyone.';
 
   @override
   String get supportCodeTitle => 'Build it with us';
 
   @override
   String get supportCodeBody =>
-      'A developer, a designer, a Quran teacher, a translator? Write to us about what you would like to work on.';
+      'A developer, designer, Quran teacher, or translator? Tell us how you\'d like to contribute.';
 
   @override
-  String get supportTellTitle => 'Tell others';
+  String get supportTellTitle => 'Share it with others';
 
   @override
   String get supportTellBody =>
-      'Let the people around you who memorize the Quran know, and your Quran school.';
+      'Share Talqin with your friends and help spread the word.';
 
   @override
   String get aboutSharingTitle => 'Your recitations and open data';
@@ -2312,15 +2309,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareAskBody =>
-      'Talqin learns to follow recitations and catch mistakes from real recitations in many different voices. With your agreement, recordings of your recitations in the app, with the words it followed, are sent to Talqin\'s servers, where our team uses them to train and improve its AI models, so that, God willing, everyone memorizing the Quran benefits.';
+      'Talqin learns to follow recitations and catch mistakes from real recitations in many different voices. With your agreement, recordings of your recitations in the app, with the words it followed, are sent to Talqin\'s servers, where our team uses them to train and improve its AI models, so that, God willing, everyone reciting the Quran benefits.';
 
   @override
   String get shareAskWhat =>
-      'Only the sound of your recitation is sent, nothing else from your device, with your account, or without your name if you are not signed in. We keep it, with a copy without your name in our own private storage on Hugging Face, which only our team can open.';
+      'Only your recitation audio is sent; no other data from your device is collected. We store the recordings on our servers, along with an anonymized copy in our private Hugging Face space, which is accessible only to our team.';
 
   @override
   String get shareAskNot =>
-      'We never sell them, and they are only published if you allow it yourself in the settings.';
+      'We never sell your recordings, and they’re only made public if you explicitly allow it in the settings.';
 
   @override
   String get shareAskStop =>
@@ -2340,7 +2337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareAskAbout =>
-      'If you like, tell us a little about yourself so the model learns from every kind of voice (optional):';
+      'If you\'d like, tell us a little about yourself to help train the model (optional):';
 
   @override
   String get shareIsOn => 'Enabled. May Allah reward you';
@@ -2386,13 +2383,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafShathiliHelp =>
-      'The Algerian Warsh Mushaf (King Fahd Complex print) as its scanned pages, in black ink, its ayat numbered the Kufan way. Each page is downloaded as you read it.';
+      'The Algerian Warsh Mushaf (King Fahd Complex print) as its scanned pages, its ayat numbered the Kufan way. Each page is downloaded as you read it.';
 
   @override
   String get mushafShathiliSource => 'Where the scanned pages come from';
 
   @override
-  String get mushafShathiliShort => 'Scanned pages in black ink';
+  String get mushafShathiliShort => 'Scanned pages';
 
   @override
   String get countMadani => 'Madani count';
@@ -2524,10 +2521,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingMashriqi => 'Text, Mashriqi dabt';
 
   @override
-  String get readingOriginal => 'The Complex\'s original font';
+  String get readingOriginal => 'The Complex\'s original font, Maghribi dabt';
 
   @override
-  String get readingModified => 'The Complex\'s font, modified';
+  String get readingModified => 'The Complex\'s font, modified, Mashriqi dabt';
 
   @override
   String get optionAyahBox => 'Ayah box';
@@ -4408,15 +4405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revToday => 'Today\'s review';
 
   @override
-  String get revTodayHelp =>
-      'Recite each part from memory, or mark it if you reviewed it yourself';
-
-  @override
   String get revNear => 'The recent past';
-
-  @override
-  String get revNearHelp =>
-      'What you memorized in the last 30 days: back after 1 day, then 3, 7, 14 and 30';
 
   @override
   String get revNearNone => 'Nothing from it today';
@@ -4612,6 +4601,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revSetup => 'What you know and your review';
+
+  @override
+  String get revSetupSave => 'Save';
 
   @override
   String get revNothingToday => 'Nothing to review today';

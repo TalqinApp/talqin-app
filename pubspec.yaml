@@ -1,7 +1,7 @@
 name: talqin
 description: "Talqin: follow a Quran recitation, find an ayah, and detect mistakes, with AI"
 publish_to: 'none'
-version: 1.5.7+3031
+version: 1.5.8+3032
 
 environment:
   sdk: ^3.13.2
