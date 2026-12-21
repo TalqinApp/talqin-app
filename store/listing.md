@@ -86,6 +86,27 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 
 ## Release notes (500 characters at most in each language)
 
+1.5.9 (Google Play's users come from 1.5.7: 1.5.8's changes are in it too):
+
+- ar: جولة في كل صفحة، وتسميع أوضح.
+  - جولة قصيرة في كل صفحة حين تفتحها أول مرة، تعرّفك بأجزائها
+  - درس اليوم ومراجعة اليوم في أعلى صفحتيهما، بزر واحد للبدء
+  - أزرار التسميع أسفل الصفحة، وعند الإيقاف تبقى آخر كلمة مضاءة و«متابعة» يكمل
+  - الإشعارات أعلى الصفحة الرئيسية، و«راسلنا» في الشريط السفلي
+  - تُحفظ اختياراتك في كل تحدٍّ للمرة القادمة
+  - اختر محفوظك ولو سورًا متفرقة، ويتغيّر في المراجعة والتحديات معًا إن شئت
+  - الضبط المغربي أو المشرقي في صفحة الخطة
+  - تحسينات وإصلاحات
+- en: A tour of each page, and clearer reciting.
+  - A short tour of each page the first time you open it
+  - Today's lesson and review on top, one button to start
+  - Reciting buttons under the page; paused, the last word stays lit
+  - Notifications on top of the home page, Contact in the bottom bar
+  - Each challenge keeps your choices for next time
+  - Pick what you memorize, scattered surahs too, for Review and Challenges at once
+  - The Maghribi or Mashriqi dabt on the plan page
+  - Improvements and fixes
+
 1.5.8:
 
 - ar: تسميع أوضح ومراجعة أبسط.

@@ -1304,6 +1304,40 @@ class Plans extends ChangeNotifier {
     await _save();
   }
 
+  /// What was added as memorized made [want] (sura -> ayahs, as [text] counts; the plans' lessons stay): each part
+  /// kept to its ayahs in [want] (none left: taken off), the rest of [want] added as memorized long ago.
+  Future<void> setMemorized(QuranIndex text, Map<int, Set<int>> want, {DateTime? now}) async {
+    final have = learnedAyahs(text), kept = <Portion>[];
+    for (final p in _hifz.portions) {
+      final ayahs = [
+        for (final x in p.parts)
+          for (var a = x.from; a <= x.to; a++)
+            if (want[x.sura]?.contains(a) ?? false) (x.sura, a),
+      ];
+      if (ayahs.isEmpty) {
+        _hifz.deleted[p.id] = _now();
+        continue;
+      }
+      final parts = partsOf(ayahs);
+      final same = parts.length == p.parts.length &&
+          [for (var i = 0; i < parts.length; i++) parts[i].sura == p.parts[i].sura && parts[i].from == p.parts[i].from && parts[i].to == p.parts[i].to]
+              .every((x) => x);
+      kept.add(same ? p : Portion(p.id, parts, p.added, recent: p.recent, group: p.group, review: p.review));
+      addAyahs(have, parts);
+    }
+    _hifz.portions
+      ..clear()
+      ..addAll(kept);
+    final more = [
+      for (final sura in want.keys.toList()..sort())
+        for (final a in want[sura]!.toList()..sort())
+          if (!(have[sura]?.contains(a) ?? false)) (sura, a),
+    ];
+    if (more.isNotEmpty) _hifz.portions.add(Portion('h${_now()}', partsOf(more), dayOf(now ?? DateTime.now())));
+    _hifz.updated = _now();
+    await _save();
+  }
+
   /// A part added as memorized, taken back (with all it was added with).
   Future<void> removeMemorized(String id) async {
     for (final p in _hifz.portions.where((p) => p.together == id)) {

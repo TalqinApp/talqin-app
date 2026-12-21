@@ -37,6 +37,7 @@ import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
+import 'package:talqin/ui/tour.dart';
 import 'package:talqin/ui/theme.dart' show quranFont, maghribiFont, mashriqiFont;
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mistakes_soon.dart';
@@ -52,6 +53,7 @@ import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart';
+import 'package:talqin/ui/screens/home_screen.dart' show HomeScreen;
 import 'package:talqin/ui/screens/quran_screen.dart';
 import 'package:talqin/ui/screens/way_screen.dart' show WayScreen;
 import 'package:talqin/ui/widgets/lesson_text.dart' show LessonText, lessonWords;
@@ -380,6 +382,16 @@ void main() {
       router.go(quranAddress(word: index.startWord(2, 1)));
       await tester.pump(const Duration(seconds: 1));
       await take('01_quran_$tag');
+      // its walk (shown the first time): the microphone, then the page
+      PageTour.replay(tester.element(find.byType(QuranScreen)));
+      await take('01_tour_quran_mic_$tag');
+      await tester.tap(find.byKey(const ValueKey('tourNext')));
+      await take('01_tour_quran_page_$tag');
+      await tester.tap(find.byKey(const ValueKey('tourSkip')));
+      for (var k = 0; k < 5; k++) {
+        await tester.pump(const Duration(milliseconds: 100)); // it fades out over a few frames
+      }
+      expect(find.byKey(const ValueKey('tourNext')), findsNothing);
       // a swipe to the side, as to turn a page: an arrow says the pages go down
       await tester.timedDrag(find.byType(CustomScrollView), const Offset(-300, 0), const Duration(milliseconds: 300));
       await take('01k_swipe_hint_$tag');
@@ -636,6 +648,21 @@ void main() {
       s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: its page and surah
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
+      // the dashboard's walk (shown the first time): its first step, then its last (the bell, at the top)
+      PageTour.replay(tester.element(find.byType(HomeScreen)));
+      await take('01b2_tour_home_$tag');
+      for (var i = 0; i < 7; i++) {
+        await tester.tap(find.byKey(const ValueKey('tourNext')));
+        for (var k = 0; k < 6; k++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+      await take('01b3_tour_bell_$tag');
+      await tester.tap(find.byKey(const ValueKey('tourNext')));
+      for (var k = 0; k < 5; k++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const ValueKey('tourNext')), findsNothing);
       if (s.update.value == null) {
         // a newer version announced: over the app, until the reader puts it off
         s.update.value = const Release('9.0.0', {'ar': 'أضفنا الإشارات المرجعية وملء الشاشة، وأصلحنا أخطاء.', 'en': 'Bookmarks and full screen, and fixes.'}, {
@@ -1587,7 +1614,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await take('13i_review_$tag');
-      // the setup, folded on top: opened
+      // the setup, folded under today's review: opened (on top then)
+      await tester.scrollUntilVisible(find.text(tOf(lang).revSetup), 200,
+          scrollable: find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first);
       await tester.tap(find.text(tOf(lang).revSetup));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));

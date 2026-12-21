@@ -5,6 +5,7 @@
 // small, and a weak spot practised away. The recitation is played as the
 // screen tests do (no microphone: its messages taken as the phone's own).
 //   TALQIN_TEST_DATA=assets/riwayat/warsh flutter test test/challenges_flow_test.dart
+import 'dart:async' show unawaited;
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -203,6 +204,44 @@ void main() {
       expect(s.challenges.range.spans, want);
       expect(Challenges(s.settings, s.account).range.spans, want, reason: 'kept');
       expect(find.text(t.chRangeFirst), findsNothing);
+      // the review has none of it: asked, and added there (as memorized long ago)
+      expect(find.text(t.memoAlsoReview), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('memoYes')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200))); // written in real time
+      await settle(tester);
+      final added = s.plans.hifz.portions;
+      expect(added, isNotEmpty);
+      expect(added.every((p) => !p.recent), isTrue);
+      final ayahs = s.plans.memorized(s.library.index!);
+      final text = s.library.index!;
+      for (final su in [1, 2, 78, 114]) {
+        expect(ayahs[su]?.length, text.ayahCount(su), reason: 'surah $su whole');
+      }
+      expect(s.settings.memoSync, isNull, reason: 'not ticked: asked again next time');
+      // al-Baqarah taken off: asked again, and taken off the review too (the review the same as the challenges)
+      await tester.tap(find.text(rangeText(tester.element(find.text(t.chStepRange)), s.challenges.range)));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).first, 'البقرة');
+      await settle(tester, 3);
+      await tester.tap(find.byType(CheckboxListTile));
+      await settle(tester, 3);
+      await tester.ensureVisible(find.text(t.save));
+      await tester.tap(find.text(t.save));
+      await settle(tester);
+      expect(s.challenges.range.spans, [Span.surah(1), Span.juz(30), Span.pages(300, 302)]);
+      expect(find.text(t.memoAlsoReview), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('memoYes')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await settle(tester);
+      final now = s.plans.memorized(text);
+      expect((now[1]?.length, now[2], now[114]?.length), (text.ayahCount(1), null, text.ayahCount(114)));
+      // saved again unchanged: nothing to ask
+      await tester.tap(find.text(rangeText(tester.element(find.text(t.chStepRange)), s.challenges.range)));
+      await settle(tester);
+      await tester.ensureVisible(find.text(t.save));
+      await tester.tap(find.text(t.save));
+      await settle(tester);
+      expect(find.text(t.memoAlsoReview), findsNothing);
       await end(tester);
     }, skip: data == null);
 
@@ -228,6 +267,16 @@ void main() {
       await tester.enterText(fields.at(1), '7');
       await settle(tester, 3);
       expect(tester.widget<ButtonStyleButton>(go2).onPressed, isNotNull);
+      // its level not chosen yet: Start shows it in red, and stays
+      expect(find.text(t.chChooseOne), findsNothing);
+      await tester.tap(go2);
+      await settle(tester, 6);
+      expect(find.byType(PassageScreen), findsNothing);
+      expect(find.text(t.chChooseOne), findsOneWidget);
+      await tester.tap(find.text(t.chMedium));
+      await settle(tester, 3);
+      expect(find.text(t.chChooseOne), findsNothing);
+      await tester.ensureVisible(go2);
       await tester.tap(go2);
       await settle(tester, 12);
       expect(find.byType(PassageScreen), findsOneWidget);
@@ -253,11 +302,56 @@ void main() {
       await settle(tester, 3);
       expect(find.text(t.chCountRange(6)), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '6', reason: 'put back to the most');
+      await tester.tap(find.text(t.chAllMemorized));
+      await settle(tester, 3);
       final go2 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton)).last;
       await tester.ensureVisible(go2);
       await tester.tap(go2);
       await settle(tester, 12);
       expect(tester.widget<RoundScreen>(find.byType(RoundScreen)).setup.count, 6);
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('a game\'s sheet: nothing chosen the first time, each missing one red at Start; then as last started',
+        (tester) async {
+      await start(tester);
+      s.challenges.range = const MemoRange([Span.juz(30)]);
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chNextAyah));
+      await settle(tester);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await settle(tester, 3);
+      SegmentedButton<int> counts() => tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>));
+      RadioGroup<bool> where() => tester.widget<RadioGroup<bool>>(find.byType(RadioGroup<bool>));
+      expect(counts().selected, isEmpty);
+      expect(where().groupValue, isNull);
+      Finder startButton() => find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton)).last;
+      await tester.ensureVisible(startButton());
+      await tester.tap(startButton());
+      await settle(tester, 6);
+      expect(find.text(t.chChooseOne), findsNWidgets(2), reason: 'where and how many');
+      expect(find.byType(RoundScreen), findsNothing);
+      await tester.tap(find.text(t.chAllMemorized));
+      await settle(tester, 3);
+      expect(find.text(t.chChooseOne), findsOneWidget);
+      await tester.tap(find.text('10'));
+      await settle(tester, 3);
+      await tester.ensureVisible(startButton());
+      await tester.tap(startButton());
+      await settle(tester, 12);
+      expect(tester.widget<RoundScreen>(find.byType(RoundScreen)).setup.count, 10);
+      // again: their choices, nothing to choose
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chNextAyah));
+      await settle(tester);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await settle(tester, 3);
+      expect(counts().selected, {10});
+      expect(where().groupValue, isFalse);
+      await tester.ensureVisible(startButton());
+      await tester.tap(startButton());
+      await settle(tester, 12);
+      expect(tester.widget<RoundScreen>(find.byType(RoundScreen)).setup.count, 10);
       await end(tester);
     }, skip: data == null);
 
@@ -756,6 +850,48 @@ void main() {
       expect(find.text(t.chRoundDetails(0, 2)), findsOneWidget);
       expect(s.challenges.record(Game.nextAyah).plays, 2);
       expect(s.challenges.record(Game.nextAyah).best, 100, reason: 'the best kept');
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('what I memorize with the Shathili Mushaf (Kufan): the review keeps the text\'s ayahs, both pages '
+        'made the same', (tester) async {
+      await start(tester);
+      final kind = imageMushafs[MushafKind.shathili]!;
+      final boxes = await tester.runAsync(() async =>
+          WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
+      s.mushafs.debugUse(boxes!, index);
+      s.settings.mushaf = MushafKind.shathili.name;
+      s.settings.memoSync = true; // made the same without asking
+      await go(tester, '/challenges');
+      final reading = s.mushafs.reading!;
+      expect(reading.counted, isTrue);
+      // al-Fatihah and al-Baqarah 1-5 as the Shathili Mushaf numbers them: the text's ayahs their words are in
+      final parts = memoParts(s, MemoRange([const Span.surah(1), const Span.ayahs(2, 1, 2, 5).typedIn(reading)]));
+      expect([for (final p in parts) p.toJson()], [
+        [1, 1, 7],
+        [2, 1, 4], // «الم» an ayah of its own in the Kufan count: its ayahs 1-5 are the text's 1-4
+      ]);
+      // challenges -> review, then review -> challenges: nothing changes back and forth
+      s.challenges.range = MemoRange([const Span.surah(1), const Span.ayahs(2, 1, 2, 5).typedIn(reading)]);
+      final ctx = tester.element(find.text(t.chStepRange).first);
+      // started in real time, not awaited (the plans' writes, as a tap's)
+      await tester.runAsync(() async {
+        unawaited(syncReview(ctx));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await settle(tester);
+      final have = s.plans.memorized(index);
+      expect((have[1]?.length, have[2]?.length), (7, 4));
+      final before = s.challenges.range.words(reading);
+      await tester.runAsync(() async {
+        unawaited(syncChallenges(ctx));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await settle(tester);
+      expect(s.challenges.range.words(reading), before);
+      s.settings
+        ..mushaf = MushafKind.font.name
+        ..memoSync = null;
       await end(tester);
     }, skip: data == null);
 

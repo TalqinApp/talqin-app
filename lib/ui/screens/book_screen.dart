@@ -204,7 +204,13 @@ class _BookPagesState extends State<BookPages> {
     final c = context.colors;
     final all = _all;
     // still: on a computer with no graphics card, a moving dot kept the page's picture waiting for good
-    final loading = Center(child: Icon(Icons.auto_stories_outlined, size: 40, color: c.line));
+    final loading = Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.auto_stories_outlined, size: 40, color: c.line),
+        const SizedBox(height: 10),
+        Text(t.pageLoading, style: TextStyle(fontSize: 13.5, color: c.faint)),
+      ]),
+    );
     final side = _side ?? false;
     final turnIcon = onDesk
         ? null

@@ -4,12 +4,15 @@
 // the result at the end (the points and any badge: badges.dart); and the dashboard's card.
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/challenges.dart';
 import '../data/library.dart';
+import '../data/hifz.dart' show addAyahs, partsOf;
+import '../data/plans.dart' show Part;
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'badges.dart';
@@ -245,13 +248,116 @@ class _SpanPickerState extends State<SpanPicker> {
   }
 }
 
-/// "What I memorize": surahs and juz ticked in a list (many at once; the surahs searched by name or number), pages or
-/// ayahs typed, those of the memorization plans with a tap; one button saves it all.
-Future<void> showMemoRange(BuildContext context) =>
-    showSheet<void>(context, builder: (_) => const _RangeSheet());
+/// "What I memorize" for the challenges: surahs and juz ticked in a list (many at once; the surahs searched by name or
+/// number), pages or ayahs typed, those of the memorization plans with a tap; one button saves it all. Then, if the
+/// review lacks some of it, offered there too ([alsoSave]).
+Future<void> showMemoRange(BuildContext context) async {
+  final s = context.talqin;
+  final r = await showSheet<(MemoRange, bool)>(context, builder: (_) => const _RangeSheet());
+  if (r == null) return;
+  s.challenges.range = r.$1;
+  if (context.mounted) await syncReview(context);
+}
 
+/// More memorized, added to the review: the same sheet (what is memorized already faded), with when it was memorized.
+/// Then the challenges made the same, if the reader wants.
+Future<void> addMemorized(BuildContext context) async {
+  final s = context.talqin;
+  final r = await showSheet<(MemoRange, bool)>(context, builder: (_) => const _RangeSheet(review: true));
+  if (r == null) return;
+  await s.plans.addMemorized(memoParts(s, r.$1, without: s.plans.memorized(s.library.index!)), recent: r.$2);
+  if (context.mounted) await syncChallenges(context);
+}
+
+/// The review changed (added to, or something taken off): the challenges' range made all that is memorized (the
+/// plans' lessons and what was added), if it is not already and the reader wants.
+Future<void> syncChallenges(BuildContext context) async {
+  final s = context.talqin;
+  final reading = s.mushafs.reading, text = s.library.index;
+  if (reading == null || text == null) return;
+  final mine = rangeFromLearned(reading.text, s.plans.memorized(reading.text)).pruned(reading);
+  if (listEquals(mine.words(reading), s.challenges.range.words(reading))) return;
+  if (await alsoSave(context, toReview: false)) s.challenges.range = mine;
+}
+
+/// The challenges' range saved: what was added to the review made the same, if it is not already and the reader
+/// wants (the plans' lessons stay memorized).
+Future<void> syncReview(BuildContext context) async {
+  final s = context.talqin;
+  final text = s.library.index;
+  if (text == null) return;
+  final want = <int, Set<int>>{};
+  addAyahs(want, memoParts(s, s.challenges.range));
+  final have = s.plans.memorized(text), learned = s.plans.learnedAyahs(text);
+  final after = {for (final e in want.entries) e.key: {...e.value}};
+  for (final e in learned.entries) {
+    after.putIfAbsent(e.key, () => {}).addAll(e.value);
+  }
+  bool same(Map<int, Set<int>> a, Map<int, Set<int>> b) {
+    final keys = {...a.keys, ...b.keys}.where((k) => (a[k]?.isNotEmpty ?? false) || (b[k]?.isNotEmpty ?? false));
+    return keys.every((k) => setEquals(a[k] ?? const {}, b[k] ?? const {}));
+  }
+
+  if (same(after, have)) return;
+  if (await alsoSave(context, toReview: true)) await s.plans.setMemorized(text, want);
+}
+
+/// [r]'s ayahs as the review counts them (the library's text), those in [without] left out.
+List<Part> memoParts(Services s, MemoRange r, {Map<int, Set<int>>? without}) {
+  final reading = s.mushafs.reading, to = s.library.index;
+  if (reading == null || to == null || reading.length != to.length) return const [];
+  final ayahs = <(int, int)>[];
+  for (final (a, b) in r.words(reading)) {
+    for (var w = a; w <= b; w++) {
+      final x = (to.q.sura[w], to.q.ayah[w]);
+      if (x.$2 == 0 || (without?[x.$1]?.contains(x.$2) ?? false)) continue;
+      if (ayahs.isEmpty || ayahs.last != x) ayahs.add(x); // each ayah once (its words one after another)
+    }
+  }
+  return partsOf(ayahs);
+}
+
+/// Saved in one page (the review's memorized or the challenges' range): saved in the other too? Asked, with a tick to
+/// keep the answer (Settings.memoSync); [toReview]: the other is the review.
+Future<bool> alsoSave(BuildContext context, {required bool toReview}) async {
+  final settings = context.talqin.settings;
+  if (settings.memoSync case final kept?) return kept;
+  final t = AppLocalizations.of(context);
+  var keep = false;
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, set) => AlertDialog(
+        title: Text(toReview ? t.memoAlsoReview : t.memoAlsoChallenges),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(toReview ? t.memoAlsoReviewText : t.memoAlsoChallengesText),
+          const SizedBox(height: 8),
+          CheckboxListTile(
+            key: const ValueKey('memoKeep'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: keep,
+            onChanged: (v) => set(() => keep = v ?? false),
+            title: Text(t.memoDontAsk),
+          ),
+        ]),
+        actions: [
+          TextButton(key: const ValueKey('memoNo'), onPressed: () => Navigator.pop(context, false), child: Text(t.memoNo)),
+          FilledButton(key: const ValueKey('memoYes'), onPressed: () => Navigator.pop(context, true), child: Text(t.memoYes)),
+        ],
+      ),
+    ),
+  );
+  if (yes == null) return false;
+  if (keep) settings.memoSync = yes;
+  return yes;
+}
+
+/// The sheet: the challenges' range (all of it, as saved before), or more memorized for the review ([review]: nothing
+/// ticked at first, when it was memorized asked, «add»).
 class _RangeSheet extends StatefulWidget {
-  const _RangeSheet();
+  final bool review;
+  const _RangeSheet({this.review = false});
 
   @override
   State<_RangeSheet> createState() => _RangeSheetState();
@@ -259,7 +365,13 @@ class _RangeSheet extends StatefulWidget {
 
 class _RangeSheetState extends State<_RangeSheet> {
   late final Services s = context.talqin;
-  late final List<Span> _spans = [...s.challenges.range.spans];
+  late final List<Span> _spans = widget.review ? [] : [...s.challenges.range.spans];
+  bool _recent = false; // the review's: memorized lately (else long ago)
+  /// The review's: what is memorized already (the plans' and what was added), as words of the Mushaf read: shown
+  /// ticked and faded, never added twice.
+  late final List<(int, int)> _had = !widget.review
+      ? const []
+      : rangeFromLearned(s.mushafs.reading!.text, s.plans.memorized(s.mushafs.reading!.text)).words(s.mushafs.reading!);
   SpanKind _kind = SpanKind.surah;
   final _search = TextEditingController();
   final _p1 = TextEditingController(), _p2 = TextEditingController(); // pages: from, to
@@ -348,15 +460,26 @@ class _RangeSheetState extends State<_RangeSheet> {
     ]);
   }
 
-  void _save() {
+  /// What is chosen and typed, without what is inside something bigger.
+  MemoRange get _all {
     final (pages, ayahs) = _typed;
     final all = [..._spans];
     for (final x in [?pages, ?ayahs]) {
       if (!all.contains(x)) all.add(x);
     }
-    s.challenges.range = MemoRange(all).pruned(s.mushafs.reading!);
-    Navigator.pop(context);
+    return MemoRange(all).pruned(s.mushafs.reading!);
   }
+
+  void _save() => Navigator.pop(context, (_all, _recent));
+
+  /// The review's: something chosen that is not memorized already.
+  bool get _new {
+    final index = s.mushafs.reading!;
+    return _all.spans.any((x) => !rangesHold(_had, x.words(index)));
+  }
+
+  /// The whole Quran: its thirty juz.
+  static final _whole = [for (var j = 1; j <= 30; j++) Span.juz(j)];
 
   /// A name as typed when searched: no harakat nor the Mushaf's signs, one alif, ة as ه, ى as ي.
   static String _plain(String x) => x
@@ -375,7 +498,7 @@ class _RangeSheetState extends State<_RangeSheet> {
     final learned = rangeFromLearned(index.text, s.plans.learnedAyahs(index.text)); // kept as the text counts
     final (pages, ayahs) = _typed;
     final kept = _kept;
-    _held = kept.words(index);
+    _held = _had.isEmpty ? kept.words(index) : MemoRange.mergeWords([...kept.words(index), ..._had]);
     final ranges = [for (final x in _spans) if (x.kind == SpanKind.pages || x.kind == SpanKind.ayahs) x];
     Widget number(TextEditingController ctl, String label) => TextField(
           controller: ctl,
@@ -408,13 +531,15 @@ class _RangeSheetState extends State<_RangeSheet> {
         controller: scroll,
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(t.chRangeTitle,
+          Text(widget.review ? t.revAddTitle : t.chRangeTitle,
               textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
           const SizedBox(height: 4),
-          Text(t.chRangeHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+          Text(widget.review ? t.memoPickHelp : t.chRangeHelp,
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
           const SizedBox(height: 10),
-          // what is chosen now, in a line (or nothing yet), and a way to start again
-          Row(children: [
+          // what is chosen now, in a line (or nothing yet; the review's: nothing while nothing is), and a way to start
+          // again
+          if (!widget.review || _spans.isNotEmpty) Row(children: [
             Expanded(
               child: Text(_spans.isEmpty ? t.chRangeNone : rangeText(context, kept),
                   maxLines: 2,
@@ -425,18 +550,29 @@ class _RangeSheetState extends State<_RangeSheet> {
             if (_spans.isNotEmpty)
               TextButton(onPressed: () => setState(_spans.clear), child: Text(t.chClearAll)),
           ]),
-          if (learned.spans.isNotEmpty && !learned.spans.every(_spans.contains)) ...[
-            const SizedBox(height: 6),
-            OutlinedButton.icon(
-              onPressed: () => setState(() {
-                for (final x in learned.spans) {
-                  if (!_spans.contains(x)) _spans.add(x);
-                }
-              }),
-              icon: const Icon(Icons.school_rounded, size: 19),
-              label: Text(t.chFromPlans),
-            ),
-          ],
+          // at once: the whole Quran; those of the plans (the challenges': the review counts the plans already)
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            if (!_whole.every((x) => _spans.contains(x) || _inside(x)))
+              OutlinedButton.icon(
+                key: const ValueKey('memoWhole'),
+                onPressed: () => setState(() => _spans
+                  ..clear()
+                  ..addAll(_whole)),
+                icon: const Icon(Icons.menu_book_rounded, size: 19),
+                label: Text(t.revAddWhole),
+              ),
+            if (!widget.review && learned.spans.isNotEmpty && !learned.spans.every(_spans.contains))
+              OutlinedButton.icon(
+                onPressed: () => setState(() {
+                  for (final x in learned.spans) {
+                    if (!_spans.contains(x)) _spans.add(x);
+                  }
+                }),
+                icon: const Icon(Icons.school_rounded, size: 19),
+                label: Text(t.chFromPlans),
+              ),
+          ]),
           const SizedBox(height: 12),
           SegmentedButton<SpanKind>(
             showSelectedIcon: false,
@@ -458,7 +594,7 @@ class _RangeSheetState extends State<_RangeSheet> {
           // those inside what is chosen: why they are faded
           if (_insideAny()) ...[
             const SizedBox(height: 8),
-            Text(t.chInsideChosen, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+            Text(widget.review && _had.isNotEmpty ? t.memoHadFaded : t.chInsideChosen, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
           ],
           const SizedBox(height: 12),
           ...switch (_kind) {
@@ -545,8 +681,46 @@ class _RangeSheetState extends State<_RangeSheet> {
               ]),
             ],
           ],
+          // the review's: chosen, all memorized already (nothing to add): said
+          if (widget.review && !_all.isEmpty && !_new) ...[
+            const SizedBox(height: 10),
+            Text(t.memoHadAll, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
+          ],
+          // the review's: when it was memorized (lately: the recent past first)
+          if (widget.review) ...[
+            const SizedBox(height: 18),
+            Text(t.revAddWhen, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+            RadioGroup<bool>(
+              groupValue: _recent,
+              onChanged: (v) => setState(() => _recent = v ?? false),
+              child: Column(children: [
+                RadioListTile<bool>(
+                  key: const ValueKey('addLong'),
+                  value: false,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.revMineLong),
+                  subtitle: Text(t.revAddLongHelp),
+                ),
+                RadioListTile<bool>(
+                  key: const ValueKey('addRecent'),
+                  value: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.revMineRecent),
+                  subtitle: Text(t.revAddRecentHelp),
+                ),
+              ]),
+            ),
+          ],
           const SizedBox(height: 18),
-          SizedBox(height: 52, child: FilledButton(onPressed: _bad || _half ? null : _save, child: Text(t.save))),
+          SizedBox(
+            height: 52,
+            child: FilledButton(
+              key: ValueKey(widget.review ? 'addDone' : 'memoSave'),
+              // the review's: something to add
+              onPressed: _bad || _half || (widget.review && !_new) ? null : _save,
+              child: Text(widget.review ? t.revAddButton : t.save),
+            ),
+          ),
         ]),
       ),
     );
@@ -614,6 +788,32 @@ class _SetupSheetState extends State<_SetupSheet> {
   final _typed = TextEditingController();
   bool _own = false; // a stretch of their own, not all they memorize
   late Span? _span = s.challenges.range.spans.firstOrNull;
+  // nothing chosen the first time (each one red if Start is pressed without it); then as last started
+  bool _ownSet = false, _levelSet = false, _countSet = false;
+  bool _tried = false; // Start pressed with something not chosen: those shown in red
+  final _needs = [GlobalKey(), GlobalKey(), GlobalKey()]; // where, level, count: the first not chosen scrolled to
+
+  @override
+  void initState() {
+    super.initState();
+    final last = s.settings.challengeSetup(widget.game.name);
+    if (last == null) return;
+    if (last['own'] case final bool own) {
+      _own = own;
+      _ownSet = true;
+    }
+    if (last['level'] case final int l when l >= 0 && l < Level.values.length) {
+      _level = Level.values[l];
+      _hizb = last['hizb'] == true;
+      _levelSet = true;
+    }
+    if (last['count'] case final int n when n > 0) {
+      _count = _wanted = n;
+      _custom = _wantedOwn = last['custom'] == true;
+      if (_custom) _typed.text = '$n';
+      _countSet = true;
+    }
+  }
   String? _countedFor; // the stretch [_most] was counted for
   int? _most; // the most questions it can ask there (null: being counted)
 
@@ -682,7 +882,30 @@ class _SetupSheetState extends State<_SetupSheet> {
       _most = null;
     }
     final most = _counts ? _most : null;
-    final ok = (_passage || _own ? _span != null : !memo.isEmpty) && most != 0;
+    // Start: off only for a stretch that is not one, or one with no question (a choice not made: pressed, shown in red)
+    final ok = (_passage || _own && _ownSet ? _span != null : !_ownSet || !memo.isEmpty) && most != 0;
+    final needWhere = !_passage, needLevel = g != Game.pageStarts && g != Game.nextAyah && g != Game.similar;
+    final needCount = _counts;
+    // a choice not made, after Start: its title and its box in red, a word under it
+    Widget need(int i, bool set, String title, Widget child) {
+      final red = _tried && !set;
+      return Column(key: _needs[i], crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: red ? c.danger : c.text)),
+        const SizedBox(height: 8),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: red ? c.danger : Colors.transparent, width: 1.5),
+          ),
+          child: Padding(padding: const EdgeInsets.all(2), child: child),
+        ),
+        if (red) ...[
+          const SizedBox(height: 4),
+          Text(t.chChooseOne, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.danger)),
+        ],
+      ]);
+    }
+
     return MoreBelow(
       inSheet: true,
       builder: (scroll) => SingleChildScrollView(
@@ -701,29 +924,41 @@ class _SetupSheetState extends State<_SetupSheet> {
             const SizedBox(height: 10),
             SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
           ] else ...[
-            Text(t.chPlayIn, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-            RadioGroup<bool>(
-              groupValue: _own,
-              onChanged: (v) => setState(() => _own = v ?? false),
-              child: Column(children: [
-                RadioListTile<bool>(
-                  contentPadding: EdgeInsets.zero,
-                  value: false,
-                  title: Text(t.chAllMemorized),
-                  subtitle: Text(rangeText(context, memo), maxLines: 2, overflow: TextOverflow.ellipsis),
-                ),
-                RadioListTile<bool>(contentPadding: EdgeInsets.zero, value: true, title: Text(t.chOneStretch)),
-              ]),
+            need(
+              0,
+              _ownSet,
+              t.chPlayIn,
+              RadioGroup<bool>(
+                groupValue: _ownSet ? _own : null,
+                onChanged: (v) => setState(() {
+                  _own = v ?? false;
+                  _ownSet = true;
+                }),
+                child: Column(children: [
+                  RadioListTile<bool>(
+                    contentPadding: const EdgeInsetsDirectional.only(start: 8),
+                    value: false,
+                    title: Text(t.chAllMemorized),
+                    subtitle: Text(rangeText(context, memo), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ),
+                  RadioListTile<bool>(
+                      contentPadding: const EdgeInsetsDirectional.only(start: 8),
+                      value: true,
+                      title: Text(t.chOneStretch)),
+                ]),
+              ),
             ),
-            if (_own) SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
+            if (_own && _ownSet) SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
           ],
-          if (g != Game.pageStarts && g != Game.nextAyah && g != Game.similar) ...[
+          if (needLevel) ...[
             const SizedBox(height: 18),
-            Text(t.chLevel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-            const SizedBox(height: 8),
-            if (g == Game.whereIs)
+            need(
+              1,
+              _levelSet,
+              t.chLevel,
               // its surah, juz, hizb or page: the hizb is the medium level, asked by its hizb
-              SegmentedButton<(Level, bool)>(
+              g == Game.whereIs
+              ? SegmentedButton<(Level, bool)>(
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
                 segments: [
@@ -737,30 +972,40 @@ class _SetupSheetState extends State<_SetupSheet> {
                         value: v,
                         label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
                 ],
-                selected: {(_level, _hizb && _level == Level.medium)},
+                emptySelectionAllowed: true,
+                selected: {if (_levelSet) (_level, _hizb && _level == Level.medium)},
                 onSelectionChanged: (v) => setState(() {
+                  if (v.isEmpty) return;
                   _level = v.first.$1;
                   _hizb = v.first.$2;
+                  _levelSet = true;
                 }),
               )
-            else
-              SegmentedButton<Level>(
+              : SegmentedButton<Level>(
                 showSelectedIcon: false,
                 segments: [for (final l in Level.values) ButtonSegment(value: l, label: Text(levels[l.index]))],
-                selected: {_level},
-                onSelectionChanged: (v) => setState(() => _level = v.first),
+                emptySelectionAllowed: true,
+                selected: {if (_levelSet) _level},
+                onSelectionChanged: (v) => setState(() {
+                  if (v.isEmpty) return;
+                  _level = v.first;
+                  _levelSet = true;
+                }),
               ),
-            if (levelHelp != null) ...[
+            ),
+            if (levelHelp != null && _levelSet) ...[
               const SizedBox(height: 6),
               Text(levelHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
             ],
           ],
-          if (g != Game.hidden && g != Game.flash) ...[
+          if (needCount) ...[
             const SizedBox(height: 18),
-            Text(t.chQuestions, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-            const SizedBox(height: 8),
             // 5, 10, 20 (those more than the stretch has: off), or a number of their own up to what it has
-            SegmentedButton<int>(
+            need(
+              2,
+              _countSet,
+              t.chQuestions,
+              SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
                 for (final n in const [5, 10, 20])
@@ -770,8 +1015,11 @@ class _SetupSheetState extends State<_SetupSheet> {
                     label: Text(t.chCountOther, maxLines: 1, overflow: TextOverflow.ellipsis),
                     enabled: most != 0),
               ],
-              selected: {_custom ? 0 : _count},
+              emptySelectionAllowed: true,
+              selected: {if (_countSet) _custom ? 0 : _count},
               onSelectionChanged: (v) => setState(() {
+                if (v.isEmpty) return;
+                _countSet = true;
                 _custom = v.first == 0;
                 if (_custom) {
                   _typed.text = '$_count';
@@ -782,7 +1030,8 @@ class _SetupSheetState extends State<_SetupSheet> {
                 _wantedOwn = _custom;
               }),
             ),
-            if (_custom) ...[
+            ),
+            if (_custom && _countSet) ...[
               const SizedBox(height: 10),
               TextField(
                 controller: _typed,
@@ -826,6 +1075,21 @@ class _SetupSheetState extends State<_SetupSheet> {
               onPressed: !ok
                   ? null
                   : () {
+                      final missing = [needWhere && !_ownSet, needLevel && !_levelSet, needCount && !_countSet];
+                      if (missing.contains(true)) {
+                        setState(() => _tried = true);
+                        final first = _needs[missing.indexOf(true)].currentContext;
+                        if (first != null) {
+                          Scrollable.ensureVisible(first,
+                              alignment: 0.2, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+                        }
+                        return;
+                      }
+                      s.settings.setChallengeSetup(g.name, {
+                        if (needWhere) 'own': _own,
+                        if (needLevel) ...{'level': _level.index, 'hizb': _hizb},
+                        if (needCount) ...{'count': _wanted, 'custom': _wantedOwn},
+                      });
                       final setup = GameSetup(g, _level, min(_count, most ?? _count), spans,
                           hizb: g == Game.whereIs && _level == Level.medium && _hizb);
                       final go = GoRouter.of(context);

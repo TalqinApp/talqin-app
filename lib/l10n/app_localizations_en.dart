@@ -3457,6 +3457,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chStart => 'Start';
 
   @override
+  String get chChooseOne => 'Choose one';
+
+  @override
   String get chSuggested => 'Suggested challenge';
 
   @override
@@ -4303,7 +4306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wordsNote =>
-      'This page is in the reading of Hafs from \'Asim: the ayahs\' text, their numbers and the words\' meanings. Some words and their meanings are different in Warsh.';
+      'This page shows the ayahs, their count, and word meanings according to the Hafs ‘an ‘Asim narration. Some words and their meanings may differ in the Warsh narration.';
 
   @override
   String get wordsCredit =>
@@ -4719,4 +4722,398 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get memDaysHelp =>
       'For all your plans: the days a new lesson comes, and none on the others. Review has its own days on the review page';
+
+  @override
+  String get navContact => 'Contact';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourBack => 'Back';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourDone => 'Done';
+
+  @override
+  String tourCount(int n, int all) {
+    return '$n of $all';
+  }
+
+  @override
+  String get tourShow => 'Show the page\'s tour';
+
+  @override
+  String get tourSection => 'Getting to know the app';
+
+  @override
+  String get tourAgain => 'Tour the app';
+
+  @override
+  String get tourAgainHelp => 'Show each page\'s tour again when you open it';
+
+  @override
+  String get tourHomeQuran => 'Recite with the Mushaf';
+
+  @override
+  String get tourHomeQuranText =>
+      'Tap Continue, then the microphone, and recite: Talqin follows you word by word.';
+
+  @override
+  String get tourHomeQuick => 'Index and search';
+
+  @override
+  String get tourHomeQuickText =>
+      'Open a surah or a page, or find an ayah. Swipe for more.';
+
+  @override
+  String get tourHomeWird => 'Your daily wird';
+
+  @override
+  String get tourHomeWirdText =>
+      'Choose how much; it counts by itself as you recite.';
+
+  @override
+  String get tourHomeMemorize => 'Memorizing and review';
+
+  @override
+  String get tourHomeMemorizeText =>
+      'Memorizing: daily lessons. Review: what you memorized comes back until it stays.';
+
+  @override
+  String get tourHomeChallenges => 'Memorization challenges';
+
+  @override
+  String get tourHomeChallengesText =>
+      'Test your memorization with different kinds of questions.';
+
+  @override
+  String get tourHomeLearn => 'Learn and understand';
+
+  @override
+  String get tourHomeLearnText =>
+      'What helps you understand what you recite and memorize.';
+
+  @override
+  String get tourHomeBell => 'Notifications';
+
+  @override
+  String get tourHomeBellText => 'News from Talqin.';
+
+  @override
+  String get tourQuranMic => 'Tap and recite';
+
+  @override
+  String get tourQuranMicText =>
+      'Tap and recite from anywhere: Talqin finds your place and follows you.';
+
+  @override
+  String get tourQuranPage => 'The page';
+
+  @override
+  String get tourQuranPageText =>
+      'Swipe to turn pages, hold an ayah for its options, tap once for full screen.';
+
+  @override
+  String get tourQuranOptions => 'Reciting options';
+
+  @override
+  String get tourQuranOptionsText =>
+      'Hide: recite from memory. Ayah frame: boxes your ayah. Mistakes: mistake detection.';
+
+  @override
+  String get tourQuranTools => 'Page tools';
+
+  @override
+  String get tourQuranToolsText => 'The page\'s look, bookmarks and search.';
+
+  @override
+  String get tourLessonSteps => 'The lesson\'s steps';
+
+  @override
+  String get tourLessonStepsText =>
+      'Listen, repeat, then recite from memory. The green step is where you are.';
+
+  @override
+  String get tourLessonMic => 'Start here';
+
+  @override
+  String get tourLessonMicText =>
+      '▶ to listen, the microphone to repeat and recite.';
+
+  @override
+  String get tourLessonPage => 'The ayahs';
+
+  @override
+  String get tourLessonPageText =>
+      'Hold an ayah to hear it or read its tafsir.';
+
+  @override
+  String get tourReviewReciteWhat => 'Recite from memory';
+
+  @override
+  String get tourReviewReciteWhatText =>
+      'The text is hidden; each word shows as you say it.';
+
+  @override
+  String get tourReviewReciteMicText =>
+      'Tap the microphone and recite from memory.';
+
+  @override
+  String get tourReviewRecitePeek => 'If you forget';
+
+  @override
+  String get tourReviewRecitePeekText =>
+      'Hold a word to see it; it costs a star.';
+
+  @override
+  String get tourReviewSetup => 'What you memorized, and your review';
+
+  @override
+  String get tourReviewStartText =>
+      'Add what you memorized, choose how much to review a day, then tap Save.';
+
+  @override
+  String get tourReviewTodayText =>
+      'Tap Start the review and recite from memory.';
+
+  @override
+  String get tourReviewNearText =>
+      'What you memorized lately, back until it stays.';
+
+  @override
+  String get tourReviewFarText =>
+      'A share each day of what you memorized before, until you have reviewed it all.';
+
+  @override
+  String get tourReviewItem => 'Recite, or reviewed it myself';
+
+  @override
+  String get tourReviewItemText =>
+      'Recite it here, or Reviewed it myself if you did, with your teacher for example.';
+
+  @override
+  String get tourReviewSetupText =>
+      'Tap to change what you memorized and how much you review.';
+
+  @override
+  String get tourPlansReadyText => 'Tap a plan to start it.';
+
+  @override
+  String get tourPlansNewText => 'Or make your own.';
+
+  @override
+  String get tourPlansTodayText => 'Tap Start the lesson.';
+
+  @override
+  String get tourPlansPlan => 'Your plan';
+
+  @override
+  String get tourPlansPlanText =>
+      'Your progress and next lesson. ⋮ to change or delete it.';
+
+  @override
+  String get tourPlansDaysText => 'The days a new lesson comes.';
+
+  @override
+  String get tourChSuggestText => 'A suggestion of what to do now.';
+
+  @override
+  String get tourChRangeText => 'Tap to set what you have memorized.';
+
+  @override
+  String get tourChGamesText => 'Tap a challenge to start it.';
+
+  @override
+  String get tourChWeakText =>
+      'Ayahs you stumbled on: recite them until they stay.';
+
+  @override
+  String get tourChpWords => 'The words are hidden';
+
+  @override
+  String get tourChpWordsText =>
+      'Each word shows as you recite it; if you forget, hold it.';
+
+  @override
+  String get tourChpMicText =>
+      'Tap the microphone and recite from memory, then Finish to see your result.';
+
+  @override
+  String get tourChrAsk => 'The question';
+
+  @override
+  String get tourChrMicText => 'Tap the microphone and answer by reciting.';
+
+  @override
+  String get tourNpWayText =>
+      'How many times to listen and repeat before reciting. Not sure? Leave it.';
+
+  @override
+  String get tourNpGoText => 'Tap here and your first lesson begins.';
+
+  @override
+  String get tourWirdPickText => 'It counts by itself as you recite.';
+
+  @override
+  String get tourWirdToday => 'Today\'s wird';
+
+  @override
+  String get tourWirdTodayText =>
+      'Today\'s progress. Read it without the microphone? Tap I finished my wird.';
+
+  @override
+  String get tourWirdGoalText => 'Change your wird any time.';
+
+  @override
+  String get tourWirdRemindText => 'At the time you choose.';
+
+  @override
+  String get tourFindMic => 'Find by reciting';
+
+  @override
+  String get tourFindMicText =>
+      'Tap the microphone and recite what you remember of the ayah.';
+
+  @override
+  String get tourFindType => 'Or type';
+
+  @override
+  String get tourFindTypeText => 'Type words of the ayah.';
+
+  @override
+  String get tourMutSurahText => 'Choose a surah to see its look-alikes.';
+
+  @override
+  String get tourMutCard => 'An ayah and the ones like it';
+
+  @override
+  String get tourMutCardText =>
+      'The words that differ are marked. Tap an ayah to open it.';
+
+  @override
+  String get tourMutReviewText =>
+      'Hides the look-alikes so you recall them yourself.';
+
+  @override
+  String get tourAdhkar => 'Counting the adhkar';
+
+  @override
+  String get tourAdhkarText =>
+      'Touch a dhikr each time you say it to count it.';
+
+  @override
+  String get tourIndex => 'Find a surah';
+
+  @override
+  String get tourIndexText => 'Type a surah\'s name or a page number.';
+
+  @override
+  String get tourChFlash => 'Take them in before they hide';
+
+  @override
+  String get tourChFlashText =>
+      'Take them in; then they hide and you recite them. The count waits until you close this.';
+
+  @override
+  String get tourChPageStartsText => 'Recite how the page starts, from memory.';
+
+  @override
+  String get tourChNextText => 'Recite the ayah after this one.';
+
+  @override
+  String get tourChSimilarText =>
+      'Recite the ayah after this one, without mixing it with its look-alikes.';
+
+  @override
+  String get tourChWhere => 'Read the ayah';
+
+  @override
+  String get tourChWhereText => 'Read it, then pick where it is.';
+
+  @override
+  String get tourChPick => 'Pick the answer';
+
+  @override
+  String get tourChPickText => 'Tap your answer, then Next.';
+
+  @override
+  String get tourChFinish => 'The ayah without its end';
+
+  @override
+  String get tourChFinishText => 'Remember how this ayah ends.';
+
+  @override
+  String get tourChFinishPickText => 'Tap the right ending, then Next.';
+
+  @override
+  String get tourHomeBar => 'Your account and settings';
+
+  @override
+  String get tourHomeBarText =>
+      'Your account and settings; write to us from here.';
+
+  @override
+  String get tourPlansRemindText => 'At the time you choose.';
+
+  @override
+  String get tourBadges => 'Your badges and level';
+
+  @override
+  String get tourBadgesText => 'What your lessons and challenges earned you.';
+
+  @override
+  String get tourChRecordsText => 'Your results in the challenges.';
+
+  @override
+  String get tourNpMushafText => 'The Mushaf you memorize from.';
+
+  @override
+  String get tourNpWhatText => 'Choose what to memorize.';
+
+  @override
+  String get tourNpPaceText =>
+      'By ayahs or pages a day, or by a date to finish.';
+
+  @override
+  String get tourNpDaysText => 'A new lesson comes on these days only.';
+
+  @override
+  String get tourNpReadyText => 'Or start a ready plan in one tap.';
+
+  @override
+  String get memoAlsoReview => 'Change review too?';
+
+  @override
+  String get memoAlsoReviewText =>
+      'Would you like to change what you\'ve memorized in your review?';
+
+  @override
+  String get memoAlsoChallenges => 'Change challenges too?';
+
+  @override
+  String get memoAlsoChallengesText =>
+      'Would you like to change what you\'re memorizing in your challenges?';
+
+  @override
+  String get memoDontAsk => 'Don\'t ask me again';
+
+  @override
+  String get memoYes => 'Yes';
+
+  @override
+  String get memoNo => 'No';
+
+  @override
+  String get memoPickHelp =>
+      'Choose what you memorized, scattered surahs too, then tap Add.';
+
+  @override
+  String get memoHadFaded => 'The faded ones are already in what you memorized';
+
+  @override
+  String get memoHadAll => 'This is already in what you memorized';
 }

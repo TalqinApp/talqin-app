@@ -12,6 +12,7 @@ import '../../data/stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/sheet.dart';
 import '../widgets/how_sheet.dart';
@@ -108,34 +109,49 @@ class _PlansScreenState extends State<PlansScreen> {
             final index = s.library.index;
             if (index == null) return const SizedBox.shrink();
             final today = dayOf(DateTime.now());
+            // its walk: how to begin (no plan yet), or the plans (each once)
+            final none = s.plans.plans.isEmpty;
+            final tour = none ? 'plansStart' : 'plans';
             // the plans scroll; a new plan stays at the bottom, however many there are
-            return Column(children: [
+            return PageTour(
+              key: ValueKey(tour),
+              id: tour,
+              steps: (context) => _tour(context, none),
+              ready: () => s.plans.loaded,
+              child: Column(children: [
               Expanded(
                 // more plans below: the reader is shown so
                 child: MoreBelow(
                   controller: _scroll,
                   builder: (scroll) => ListView(
                     controller: scroll,
+                    scrollCacheExtent: keepBuilt, // each part there for the walk
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     children: [
                       // on top, the one thing to do today: the lesson (one big button), else it done or a rest day
-                      if (_today(context, today) case final card?) ...[const SizedBox(height: 8), card],
+                      if (_today(context, today) case final card?) ...[
+                        const SizedBox(height: 8),
+                        TourSpot('plans.today', child: card),
+                      ],
                       if (s.plans.plans.isNotEmpty) PlanHeader(icon: Icons.menu_book_rounded, title: t.plansYours),
                       for (final p in s.plans.plans) ...[
                         SectionLabel(planTitle(context, p)),
-                        _PlanCard(plan: p, today: today),
+                        if (p == s.plans.plans.first)
+                          TourSpot('plans.plan', child: _PlanCard(plan: p, today: today))
+                        else
+                          _PlanCard(plan: p, today: today),
                       ],
                       // none yet: the ready plans at once (a tap starts one), in the Mushaf the reader reads
                       if (s.plans.plans.isEmpty) ...[
                         PlanHeader(icon: Icons.auto_awesome_rounded, title: t.planReady, help: t.planReadyHelp, inline: true),
-                        ReadyPlans(mushaf: s.mushafs.chosen.name),
+                        TourSpot('plans.ready', child: ReadyPlans(mushaf: s.mushafs.chosen.name)),
                       ] else ...[
                         // the days for memorizing, in sight: a tap changes them (for all the plans)
                         const SizedBox(height: 18),
-                        _MemorizeDaysRow(plans: s.plans),
+                        TourSpot('plans.days', child: _MemorizeDaysRow(plans: s.plans)),
                         const SizedBox(height: 12),
                         if (canRemind)
-                          RemindCard(
+                          TourSpot('plans.remind', child: RemindCard(
                             key: _reminder,
                             kind: 'lessons',
                             onSalah: t.lessonRemindSalah,
@@ -145,11 +161,11 @@ class _PlansScreenState extends State<PlansScreen> {
                             off: t.lessonRemind,
                             on: t.lessonRemindHelp,
                             set: (at) => s.settings.lessonRemindAt = at,
-                          ),
+                          )),
                       ],
                       // the reader's badges and level (their card is on the account page)
                       const SizedBox(height: 14),
-                      const BadgesLink(),
+                      const TourSpot('plans.badges', child: BadgesLink()),
                     ],
                   ),
                 ),
@@ -158,18 +174,39 @@ class _PlansScreenState extends State<PlansScreen> {
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(context).bottom),
                 child: SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: TourSpot('plans.new', child: FilledButton.icon(
                     onPressed: () => context.push('/plans/new'),
                     icon: const Icon(Icons.add_rounded),
                     label: Text(t.planNew),
-                  ),
+                  )),
                 ),
               ),
-            ]);
+            ]),
+            );
           },
         ),
       ),
     );
+  }
+
+  /// The plans page's walk: the ready plans and making one; or today's lesson, a plan, the memorizing days, a new
+  /// plan.
+  List<TourStep> _tour(BuildContext context, bool none) {
+    final t = AppLocalizations.of(context);
+    if (none) {
+      return [
+        TourStep('plans.ready', t.planReady, t.tourPlansReadyText),
+        TourStep('plans.new', t.planNew, t.tourPlansNewText),
+      ];
+    }
+    return [
+      TourStep('plans.today', t.todayLesson, t.tourPlansTodayText),
+      TourStep('plans.plan', t.tourPlansPlan, t.tourPlansPlanText),
+      TourStep('plans.days', t.memDays, t.tourPlansDaysText),
+      TourStep('plans.remind', t.lessonRemind, t.tourPlansRemindText),
+      TourStep('plans.badges', t.tourBadges, t.tourBadgesText),
+      TourStep('plans.new', t.planNew, t.tourPlansNewText),
+    ];
   }
 }
 

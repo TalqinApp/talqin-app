@@ -14,6 +14,7 @@ import '../../data/wird.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
 import '../../data/salah.dart' show SalahRemind;
@@ -80,23 +81,31 @@ class _WirdScreenState extends State<WirdScreen> {
             if (st == null) return const SizedBox.shrink();
             final ready = s.activity.statsReady; // a long history being added up: a dot for today's part meanwhile
             final g = s.wird.goal;
-            return MoreBelow.list(
+            // its walk: choosing a wird (none yet), or the wird kept (each once)
+            final tour = g == null ? 'wirdStart' : 'wird';
+            return PageTour(
+              key: ValueKey(tour),
+              id: tour,
+              steps: (context) => _tour(context, g == null),
+              ready: () => g == null || ready,
+              child: MoreBelow.list(
               controller: _scroll,
+              scrollCacheExtent: keepBuilt, // each part there for the walk
               padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 if (g != null && !ready)
                   const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40), child: Center(child: LoadingDot(size: 12))),
                 if (g != null && ready) ...[
-                  _Today(goal: g, stats: st),
+                  TourSpot('wird.today', child: _Today(goal: g, stats: st)),
                 ],
                 SectionLabel(g == null ? t.wirdPick : t.wirdGoal),
-                const _Goal(),
+                const TourSpot('wird.goal', child: _Goal()),
                 if (g != null) ...[
                   if (canRemind) ...[
                     // a browser cannot remind
                     SectionLabel(t.wirdRemind),
-                    RemindCard(
+                    TourSpot('wird.remind', child: RemindCard(
                       key: _reminder,
                       kind: 'wird',
                       onSalah: t.wirdRemindSalah,
@@ -106,7 +115,7 @@ class _WirdScreenState extends State<WirdScreen> {
                       off: t.wirdRemind,
                       on: t.wirdRemindHelp,
                       set: (at) => s.wird.remindAt = at,
-                    ),
+                    )),
                   ],
                   const SizedBox(height: 12),
                   Center(
@@ -119,11 +128,23 @@ class _WirdScreenState extends State<WirdScreen> {
                   ),
                 ],
               ],
+            ),
             );
           },
         ),
       ),
     );
+  }
+
+  /// The wird page's walk: choosing one; or today's part, the amount, the reminder.
+  List<TourStep> _tour(BuildContext context, bool none) {
+    final t = AppLocalizations.of(context);
+    if (none) return [TourStep('wird.goal', t.wirdPick, t.tourWirdPickText)];
+    return [
+      TourStep('wird.today', t.tourWirdToday, t.tourWirdTodayText),
+      TourStep('wird.goal', t.wirdGoal, t.tourWirdGoalText),
+      TourStep('wird.remind', t.wirdRemind, t.tourWirdRemindText),
+    ];
   }
 }
 

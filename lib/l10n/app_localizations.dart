@@ -5726,6 +5726,12 @@ abstract class AppLocalizations {
   /// **'ابدأ'**
   String get chStart;
 
+  /// No description provided for @chChooseOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر واحدًا'**
+  String get chChooseOne;
+
   /// No description provided for @chSuggested.
   ///
   /// In ar, this message translates to:
@@ -6989,7 +6995,7 @@ abstract class AppLocalizations {
   /// No description provided for @wordsNote.
   ///
   /// In ar, this message translates to:
-  /// **'هذه الصفحة على رواية حفص عن عاصم: نص الآيات وعددها ومعاني الكلمات. وقد تختلف بعض الكلمات ومعانيها في رواية ورش.'**
+  /// **'تعرض هذه الصفحة نصّ الآيات وعددها ومعاني الكلمات وفق رواية حفص عن عاصم. وقد تختلف بعض الكلمات ومعانيها في رواية ورش.'**
   String get wordsNote;
 
   /// No description provided for @wordsCredit.
@@ -7639,6 +7645,714 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لكل خططك: الأيام التي يأتيك فيها درس جديد، ولا درس جديد في غيرها. أما المراجعة فلها أيامها في صفحة المراجعة'**
   String get memDaysHelp;
+
+  /// No description provided for @navContact.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسلنا'**
+  String get navContact;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get tourNext;
+
+  /// No description provided for @tourBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get tourBack;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطَّ'**
+  String get tourSkip;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get tourDone;
+
+  /// No description provided for @tourCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من {all}'**
+  String tourCount(int n, int all);
+
+  /// No description provided for @tourShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض جولة الصفحة'**
+  String get tourShow;
+
+  /// No description provided for @tourSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعريف بالتطبيق'**
+  String get tourSection;
+
+  /// No description provided for @tourAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة في التطبيق'**
+  String get tourAgain;
+
+  /// No description provided for @tourAgainHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض من جديد شرح كل صفحة حين تفتحها'**
+  String get tourAgainHelp;
+
+  /// No description provided for @tourHomeQuran.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ والمصحف أمامك'**
+  String get tourHomeQuran;
+
+  /// No description provided for @tourHomeQuranText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «تابع» ثم الميكروفون، واتلُ: يتابعك تلقين كلمة كلمة.'**
+  String get tourHomeQuranText;
+
+  /// No description provided for @tourHomeQuick.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفهرس والبحث'**
+  String get tourHomeQuick;
+
+  /// No description provided for @tourHomeQuickText.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح سورة أو صفحة، أو ابحث عن آية. اسحب لترى المزيد.'**
+  String get tourHomeQuickText;
+
+  /// No description provided for @tourHomeWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليومي'**
+  String get tourHomeWird;
+
+  /// No description provided for @tourHomeWirdText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مقداره، ويُحسب وحده وأنت تتلو.'**
+  String get tourHomeWirdText;
+
+  /// No description provided for @tourHomeMemorize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ والمراجعة'**
+  String get tourHomeMemorize;
+
+  /// No description provided for @tourHomeMemorizeText.
+  ///
+  /// In ar, this message translates to:
+  /// **'«الحفظ» دروس يومية، و«المراجعة» يعود إليك فيها ما حفظته حتى يثبت.'**
+  String get tourHomeMemorizeText;
+
+  /// No description provided for @tourHomeChallenges.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّيات الحفظ'**
+  String get tourHomeChallenges;
+
+  /// No description provided for @tourHomeChallengesText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبر حفظك بأسئلة متنوعة.'**
+  String get tourHomeChallengesText;
+
+  /// No description provided for @tourHomeLearn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعلّم وافهم'**
+  String get tourHomeLearn;
+
+  /// No description provided for @tourHomeLearnText.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يعينك على فهم ما تتلو وتحفظ.'**
+  String get tourHomeLearnText;
+
+  /// No description provided for @tourHomeBell.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get tourHomeBell;
+
+  /// No description provided for @tourHomeBellText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبار تلقين.'**
+  String get tourHomeBellText;
+
+  /// No description provided for @tourQuranMic.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط واتلُ'**
+  String get tourQuranMic;
+
+  /// No description provided for @tourQuranMicText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط واتلُ من أي موضع، فيجد تلقين مكانك ويتابعك.'**
+  String get tourQuranMicText;
+
+  /// No description provided for @tourQuranPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة'**
+  String get tourQuranPage;
+
+  /// No description provided for @tourQuranPageText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب لتقلّب الصفحات، واضغط مطوّلًا على آية لخياراتها، ولمسة واحدة لملء الشاشة.'**
+  String get tourQuranPageText;
+
+  /// No description provided for @tourQuranOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات التلاوة'**
+  String get tourQuranOptions;
+
+  /// No description provided for @tourQuranOptionsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'«إخفاء» لتتلو من حفظك، و«إطار الآية» يحيط بآيتك، و«الأخطاء» لكشف الأخطاء.'**
+  String get tourQuranOptionsText;
+
+  /// No description provided for @tourQuranTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات الصفحة'**
+  String get tourQuranTools;
+
+  /// No description provided for @tourQuranToolsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'مظهر الصفحة، والعلامات، والبحث.'**
+  String get tourQuranToolsText;
+
+  /// No description provided for @tourLessonSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات الدرس'**
+  String get tourLessonSteps;
+
+  /// No description provided for @tourLessonStepsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع، ثم ردّد، ثم سمّع من حفظك. الخطوة الخضراء هي التي أنت فيها.'**
+  String get tourLessonStepsText;
+
+  /// No description provided for @tourLessonMic.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من هنا'**
+  String get tourLessonMic;
+
+  /// No description provided for @tourLessonMicText.
+  ///
+  /// In ar, this message translates to:
+  /// **'▶ للاستماع، والميكروفون للترديد والتسميع.'**
+  String get tourLessonMicText;
+
+  /// No description provided for @tourLessonPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات'**
+  String get tourLessonPage;
+
+  /// No description provided for @tourLessonPageText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلًا على آية لتسمعها أو تقرأ تفسيرها.'**
+  String get tourLessonPageText;
+
+  /// No description provided for @tourReviewReciteWhat.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع من حفظك'**
+  String get tourReviewReciteWhat;
+
+  /// No description provided for @tourReviewReciteWhatText.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص مخفي، وتظهر كل كلمة حين تقولها.'**
+  String get tourReviewReciteWhatText;
+
+  /// No description provided for @tourReviewReciteMicText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الميكروفون وسمّع من حفظك.'**
+  String get tourReviewReciteMicText;
+
+  /// No description provided for @tourReviewRecitePeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن نسيت'**
+  String get tourReviewRecitePeek;
+
+  /// No description provided for @tourReviewRecitePeekText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلًا على كلمة لتراها، وتخسر بها نجمة.'**
+  String get tourReviewRecitePeekText;
+
+  /// No description provided for @tourReviewSetup.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظك وإعداد المراجعة'**
+  String get tourReviewSetup;
+
+  /// No description provided for @tourReviewStartText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ما تحفظه، واختر كم تراجع كل يوم، ثم اضغط «حفظ».'**
+  String get tourReviewStartText;
+
+  /// No description provided for @tourReviewTodayText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «ابدأ المراجعة» وسمّع من حفظك.'**
+  String get tourReviewTodayText;
+
+  /// No description provided for @tourReviewNearText.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما حفظته حديثًا، يعود إليك حتى يثبت.'**
+  String get tourReviewNearText;
+
+  /// No description provided for @tourReviewFarText.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصة كل يوم مما حفظته من قبل، حتى تراجعه كله.'**
+  String get tourReviewFarText;
+
+  /// No description provided for @tourReviewItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع، أو راجعته بنفسي'**
+  String get tourReviewItem;
+
+  /// No description provided for @tourReviewItemText.
+  ///
+  /// In ar, this message translates to:
+  /// **'«سمّع» هنا، أو «راجعته بنفسي» إن راجعته مع شيخك مثلًا.'**
+  String get tourReviewItemText;
+
+  /// No description provided for @tourReviewSetupText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتعدّل محفوظك ومقدار مراجعتك.'**
+  String get tourReviewSetupText;
+
+  /// No description provided for @tourPlansReadyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط خطة لتبدأ بها.'**
+  String get tourPlansReadyText;
+
+  /// No description provided for @tourPlansNewText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اصنع خطتك بنفسك.'**
+  String get tourPlansNewText;
+
+  /// No description provided for @tourPlansTodayText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «ابدأ الدرس».'**
+  String get tourPlansTodayText;
+
+  /// No description provided for @tourPlansPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطتك'**
+  String get tourPlansPlan;
+
+  /// No description provided for @tourPlansPlanText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّمك ودرسك التالي. ومن ⋮ تعدّلها أو تحذفها.'**
+  String get tourPlansPlanText;
+
+  /// No description provided for @tourPlansDaysText.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام التي يأتيك فيها درس جديد.'**
+  String get tourPlansDaysText;
+
+  /// No description provided for @tourChSuggestText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح لما تبدأ به الآن.'**
+  String get tourChSuggestText;
+
+  /// No description provided for @tourChRangeText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتحدّد ما تحفظه.'**
+  String get tourChRangeText;
+
+  /// No description provided for @tourChGamesText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على تحدٍّ لتبدأه.'**
+  String get tourChGamesText;
+
+  /// No description provided for @tourChWeakText.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات تعثّرت فيها، سمّعها حتى تثبت.'**
+  String get tourChWeakText;
+
+  /// No description provided for @tourChpWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات مخفية'**
+  String get tourChpWords;
+
+  /// No description provided for @tourChpWordsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر كل كلمة حين تتلوها، وإن نسيت فاضغط عليها مطوّلًا.'**
+  String get tourChpWordsText;
+
+  /// No description provided for @tourChpMicText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الميكروفون واتلُ من حفظك، ثم «إنهاء» لترى نتيجتك.'**
+  String get tourChpMicText;
+
+  /// No description provided for @tourChrAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال'**
+  String get tourChrAsk;
+
+  /// No description provided for @tourChrMicText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الميكروفون وأجب بالتلاوة.'**
+  String get tourChrMicText;
+
+  /// No description provided for @tourNpWayText.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم مرة تستمع وتردّد قبل التسميع. إن لم تعرف فاتركها.'**
+  String get tourNpWayText;
+
+  /// No description provided for @tourNpGoText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط هنا ويبدأ درسك الأول.'**
+  String get tourNpGoText;
+
+  /// No description provided for @tourWirdPickText.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحسب لك وحده وأنت تتلو.'**
+  String get tourWirdPickText;
+
+  /// No description provided for @tourWirdToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get tourWirdToday;
+
+  /// No description provided for @tourWirdTodayText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّمك اليوم. قرأته دون الميكروفون؟ اضغط «لقد أتممت وردي».'**
+  String get tourWirdTodayText;
+
+  /// No description provided for @tourWirdGoalText.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر مقدار وردك متى شئت.'**
+  String get tourWirdGoalText;
+
+  /// No description provided for @tourWirdRemindText.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الوقت الذي تختاره.'**
+  String get tourWirdRemindText;
+
+  /// No description provided for @tourFindMic.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بتلاوتك'**
+  String get tourFindMic;
+
+  /// No description provided for @tourFindMicText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الميكروفون واتلُ ما تذكره من الآية.'**
+  String get tourFindMicText;
+
+  /// No description provided for @tourFindType.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اكتب'**
+  String get tourFindType;
+
+  /// No description provided for @tourFindTypeText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمات من الآية.'**
+  String get tourFindTypeText;
+
+  /// No description provided for @tourMutSurahText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورة لترى متشابهاتها.'**
+  String get tourMutSurahText;
+
+  /// No description provided for @tourMutCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية ومثيلاتها'**
+  String get tourMutCard;
+
+  /// No description provided for @tourMutCardText.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات المختلفة مميّزة. اضغط على آية لتفتحها.'**
+  String get tourMutCardText;
+
+  /// No description provided for @tourMutReviewText.
+  ///
+  /// In ar, this message translates to:
+  /// **'يخفي المتشابهات لتتذكّرها بنفسك.'**
+  String get tourMutReviewText;
+
+  /// No description provided for @tourAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّ الأذكار'**
+  String get tourAdhkar;
+
+  /// No description provided for @tourAdhkarText.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس الذِّكر كلما قلته ليُعدّ.'**
+  String get tourAdhkarText;
+
+  /// No description provided for @tourIndex.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سورة'**
+  String get tourIndex;
+
+  /// No description provided for @tourIndexText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم سورة أو رقم صفحة.'**
+  String get tourIndexText;
+
+  /// No description provided for @tourChFlash.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظها قبل أن تختفي'**
+  String get tourChFlash;
+
+  /// No description provided for @tourChFlashText.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظها، ثم تختفي فتتلوها من حفظك. العدّ ينتظر حتى تغلق هذا.'**
+  String get tourChFlashText;
+
+  /// No description provided for @tourChPageStartsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ أول الصفحة المطلوبة من حفظك.'**
+  String get tourChPageStartsText;
+
+  /// No description provided for @tourChNextText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ الآية التي بعد هذه.'**
+  String get tourChNextText;
+
+  /// No description provided for @tourChSimilarText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلُ الآية التي بعد هذه، ولا تخلطها بمتشابهاتها.'**
+  String get tourChSimilarText;
+
+  /// No description provided for @tourChWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الآية'**
+  String get tourChWhere;
+
+  /// No description provided for @tourChWhereText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأها، ثم اختر أين هي.'**
+  String get tourChWhereText;
+
+  /// No description provided for @tourChPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الإجابة'**
+  String get tourChPick;
+
+  /// No description provided for @tourChPickText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على إجابتك، ثم «التالي».'**
+  String get tourChPickText;
+
+  /// No description provided for @tourChFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية بلا خاتمتها'**
+  String get tourChFinish;
+
+  /// No description provided for @tourChFinishText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكّر بمَ تُختم هذه الآية.'**
+  String get tourChFinishText;
+
+  /// No description provided for @tourChFinishPickText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الخاتمة الصحيحة، ثم «التالي».'**
+  String get tourChFinishPickText;
+
+  /// No description provided for @tourHomeBar.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك والإعدادات'**
+  String get tourHomeBar;
+
+  /// No description provided for @tourHomeBarText.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك والإعدادات، ومن هنا تراسلنا.'**
+  String get tourHomeBarText;
+
+  /// No description provided for @tourPlansRemindText.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الوقت الذي تختاره.'**
+  String get tourPlansRemindText;
+
+  /// No description provided for @tourBadges.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوسمتك ومستواك'**
+  String get tourBadges;
+
+  /// No description provided for @tourBadgesText.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نلته بدروسك وتحدّياتك.'**
+  String get tourBadgesText;
+
+  /// No description provided for @tourChRecordsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتائجك في التحديات.'**
+  String get tourChRecordsText;
+
+  /// No description provided for @tourNpMushafText.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف الذي تحفظ منه.'**
+  String get tourNpMushafText;
+
+  /// No description provided for @tourNpWhatText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ما تريد حفظه.'**
+  String get tourNpWhatText;
+
+  /// No description provided for @tourNpPaceText.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدد الآيات أو الصفحات، أو بموعد تُتمّ فيه.'**
+  String get tourNpPaceText;
+
+  /// No description provided for @tourNpDaysText.
+  ///
+  /// In ar, this message translates to:
+  /// **'يأتيك درس جديد في هذه الأيام وحدها.'**
+  String get tourNpDaysText;
+
+  /// No description provided for @tourNpReadyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو ابدأ بخطة جاهزة بضغطة واحدة.'**
+  String get tourNpReadyText;
+
+  /// No description provided for @memoAlsoReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تغيير المراجعة أيضًا؟'**
+  String get memoAlsoReview;
+
+  /// No description provided for @memoAlsoReviewText.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تغيير محفوظك في المراجعة؟'**
+  String get memoAlsoReviewText;
+
+  /// No description provided for @memoAlsoChallenges.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تغيير التحدّيات أيضًا؟'**
+  String get memoAlsoChallenges;
+
+  /// No description provided for @memoAlsoChallengesText.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تغيير ما تحفظه في تحدّيات الحفظ؟'**
+  String get memoAlsoChallengesText;
+
+  /// No description provided for @memoDontAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تسألني مرة أخرى'**
+  String get memoDontAsk;
+
+  /// No description provided for @memoYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم'**
+  String get memoYes;
+
+  /// No description provided for @memoNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get memoNo;
+
+  /// No description provided for @memoPickHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ما تحفظه، ولو سورًا متفرقة، ثم اضغط «أضف».'**
+  String get memoPickHelp;
+
+  /// No description provided for @memoHadFaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما ظهر باهتًا في محفوظك من قبل'**
+  String get memoHadFaded;
+
+  /// No description provided for @memoHadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا في محفوظك من قبل'**
+  String get memoHadAll;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:talqin/app.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/challenges.dart' show Span;
 import 'package:talqin/data/hifz.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/mushafs.dart';
@@ -569,36 +570,98 @@ void main() {
     expect(find.text(t.revMineHelp), findsOneWidget);
     await tester.tap(find.text(t.howPlansOk));
     await settle(tester, 4);
+    Future<void> add() async {
+      await tester.ensureVisible(find.byKey(const ValueKey('addDone')));
+      await settle(tester, 4);
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const ValueKey('addDone')));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await settle(tester, 8);
+    }
+
     // in real time: the sheet's answer, and the plans written after it, in real time too
     await tester.runAsync(() async => tester.tap(find.byKey(const ValueKey('revAdd'))));
     await settle(tester, 8);
     expect(find.text(t.revAddTitle), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('addDone')));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await settle(tester, 8);
-    expect(s.plans.hifz.portions.single.recent, isFalse);
-    expect(find.text(t.revMineAmount('30')), findsOneWidget);
-    // pages of the reader's Mushaf, from one to another: page 1 is al-Fatihah
-    await reach(tester, find.byKey(const ValueKey('revAdd')));
-    // in real time: the sheet's answer, and the plans written after it, in real time too
-    await tester.runAsync(() async => tester.tap(find.byKey(const ValueKey('revAdd'))));
-    await settle(tester, 8);
-    await tester.tap(find.byKey(const ValueKey('addpage')));
+    // the challenges' sheet: nothing ticked, so nothing to add yet; pages of the reader's Mushaf: page 1 is al-Fatihah
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('addDone'))).onPressed, isNull);
+    await tester.tap(find.text(t.chPagesKind));
     await settle(tester, 4);
-    expect(find.byKey(const ValueKey('addFromPage')), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('addDone')));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await settle(tester, 8);
-    expect([for (final p in s.plans.hifz.portions.last.parts) p.toJson()], [
+    await tester.enterText(find.widgetWithText(TextField, t.chFromPage), '1');
+    await tester.enterText(find.widgetWithText(TextField, t.chToPage), '1');
+    await settle(tester, 4);
+    await add();
+    expect([for (final p in s.plans.hifz.portions.single.parts) p.toJson()], [
       [1, 1, 7],
     ]);
-    await tester.runAsync(() => s.plans.removeMemorized(s.plans.hifz.portions.last.id));
+    expect(s.plans.hifz.portions.single.recent, isFalse);
+    // the challenges have none of it: asked whether to change them too; yes (not ticked: asked again next time)
+    Future<void> answer({bool keep = false}) async {
+      expect(find.text(t.memoAlsoChallenges), findsOneWidget);
+      if (keep) {
+        await tester.tap(find.byKey(const ValueKey('memoKeep')));
+        await settle(tester, 2);
+      }
+      await tester.tap(find.byKey(const ValueKey('memoYes')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // its answer, in real time
+      await settle(tester, 6);
+    }
+
+    await answer();
+    expect(s.challenges.range.spans, [const Span.surah(1)]);
+    expect(s.settings.memoSync, isNull);
+    // taken off the review: asked again, the challenges emptied too
+    await reach(tester, find.byTooltip(t.revRemove));
+    await tester.runAsync(() async {
+      await tester.tap(find.byTooltip(t.revRemove));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 8);
+    await answer();
+    expect(s.challenges.range.isEmpty, isTrue);
+    expect(s.plans.hifz.portions, isEmpty);
+    // added again: asked again; ticked: not asked after
+    await reach(tester, find.byKey(const ValueKey('revAdd')));
+    await tester.runAsync(() async => tester.tap(find.byKey(const ValueKey('revAdd'))));
+    await settle(tester, 8);
+    await tester.tap(find.text(t.chPagesKind));
     await settle(tester, 4);
-    expect(find.text(t.revAddWhole), findsOneWidget, reason: 'listed as the whole Quran');
+    await tester.enterText(find.widgetWithText(TextField, t.chFromPage), '1');
+    await tester.enterText(find.widgetWithText(TextField, t.chToPage), '1');
+    await settle(tester, 4);
+    await add();
+    await answer(keep: true);
+    expect(s.challenges.range.spans, [const Span.surah(1)]);
+    expect(s.settings.memoSync, isTrue);
+    // again: al-Fatihah ticked and faded (memorized already); the whole Quran: only the rest added, the challenges
+    // changed without asking
+    await reach(tester, find.byKey(const ValueKey('revAdd')));
+    await tester.runAsync(() async => tester.tap(find.byKey(const ValueKey('revAdd'))));
+    await settle(tester, 8);
+    final fatiha = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile).first);
+    expect((fatiha.value, fatiha.onChanged), (true, null));
+    expect(find.text(t.memoHadFaded), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('addDone'))).onPressed, isNull, reason: 'nothing new');
+    // page 1 typed again: memorized already, said; nothing added
+    await tester.tap(find.text(t.chPagesKind));
+    await settle(tester, 4);
+    await tester.enterText(find.widgetWithText(TextField, t.chFromPage), '1');
+    await tester.enterText(find.widgetWithText(TextField, t.chToPage), '1');
+    await settle(tester, 4);
+    expect(find.text(t.memoHadAll), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('addDone'))).onPressed, isNull);
+    await tester.enterText(find.widgetWithText(TextField, t.chFromPage), '');
+    await tester.enterText(find.widgetWithText(TextField, t.chToPage), '');
+    await settle(tester, 4);
+    await tester.tap(find.byKey(const ValueKey('memoWhole')));
+    await settle(tester, 4);
+    await add();
+    expect(find.text(t.memoAlsoChallenges), findsNothing);
+    expect(s.plans.hifz.portions.last.parts.first.sura, 2, reason: 'al-Fatihah not added twice');
+    expect(s.challenges.range.spans, [for (var x = 1; x <= 114; x++) Span.surah(x)]);
+    expect(find.text(t.revMineAmount('30')), findsOneWidget);
+    expect(find.byKey(const ValueKey('revAdd')), findsNothing, reason: 'all of it memorized: nothing to add');
     await reach(tester, find.byKey(const ValueKey('amount1juz')));
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('amount1juz')));

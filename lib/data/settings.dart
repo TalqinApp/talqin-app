@@ -11,7 +11,7 @@ import '../platform/desk.dart';
 import 'reciters.dart';
 import 'salah.dart';
 
-const appVersion = '1.5.8'; // as pubspec.yaml
+const appVersion = '1.5.9'; // as pubspec.yaml
 
 /// The API's address: the production server, or `--dart-define=TALQIN_API=http://localhost:8000` when building (a
 /// phone on USB reaches this computer's API after `adb reverse tcp:8000 tcp:8000`). The reader cannot change it.
@@ -96,6 +96,32 @@ class Settings extends ChangeNotifier {
   /// The reader went on without an account (else the app asks for one when it opens).
   bool get guestOk => _p.getBool('guestOk') ?? false;
   set guestOk(bool v) => _set('guestOk', v);
+
+  /// The short walks through each page, the first time it opens (ui/tour.dart): those already seen (or skipped).
+  bool tourSeen(String id) => _p.getBool('tour:$id') ?? false;
+  void setTourSeen(String id) => _p.setBool('tour:$id', true); // quietly: nothing to redraw
+  void resetTours() {
+    for (final k in _p.keys.where((k) => k.startsWith('tour:'))) {
+      _p.remove(k);
+    }
+    notifyListeners(); // the pages open now: their walks again
+  }
+
+  /// What they memorize, saved in the review or the challenges: saved in the other too (true), never (false), or asked
+  /// (null: until they tick "don't ask again").
+  bool? get memoSync => _p.getBool('memoSync');
+  set memoSync(bool? v) => v == null ? _p.remove('memoSync') : _p.setBool('memoSync', v);
+
+  /// A challenge's sheet as the reader last started it (null: never): their choices again, not asked each time.
+  Map<String, Object?>? challengeSetup(String game) {
+    try {
+      return (jsonDecode(_p.getString('chSetup:$game') ?? 'null') as Map?)?.cast<String, Object?>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void setChallengeSetup(String game, Map<String, Object?> v) => _p.setString('chSetup:$game', jsonEncode(v));
 
   bool get haptics => _p.getBool('haptics') ?? true;
   set haptics(bool v) => _set('haptics', v);

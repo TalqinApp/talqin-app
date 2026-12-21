@@ -155,8 +155,11 @@ class MemoRange {
   bool get isEmpty => spans.isEmpty;
 
   /// The word ranges, merged and sorted.
-  List<(int, int)> words(QuranIndex index) {
-    final rs = [for (final s in spans) ?s.words(index)]..sort((x, y) => x.$1.compareTo(y.$1));
+  List<(int, int)> words(QuranIndex index) => mergeWords([for (final s in spans) ?s.words(index)]);
+
+  /// Word ranges merged and sorted.
+  static List<(int, int)> mergeWords(List<(int, int)> ranges) {
+    final rs = [...ranges]..sort((x, y) => x.$1.compareTo(y.$1));
     final out = <(int, int)>[];
     for (final r in rs) {
       if (out.isNotEmpty && r.$1 <= out.last.$2 + 1) {

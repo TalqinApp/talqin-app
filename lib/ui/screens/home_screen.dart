@@ -1,7 +1,8 @@
 // The dashboard, where the app opens: where the reader stopped, the index, finding an ayah and the bookmarks (a row
 // swiped sideways), then the app's tools in three parts: today (the wird, the days in a row, the adhkar), memorizing and
 // reviewing (the lesson, the challenges, the ayahs that look alike, the saved mistakes), learning (the Quran's sciences
-// and the hadiths); a bar at the bottom for the account, the notifications (with how many are new) and the settings.
+// and the hadiths); the notifications at the top (with how many are new); a bar at the bottom for the account, helping
+// Talqin, contacting us and the settings. Its walk (tour.dart) the first time.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -13,14 +14,15 @@ import '../../services.dart';
 import '../bookmarks_sheet.dart';
 import '../mushaf/mushaf_page.dart' show juzHizb;
 import '../checking_ui.dart' show MistakesCard;
-import '../widgets/contact_button.dart';
 import '../share_sheet.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../challenge_ui.dart' show ChallengesCard;
 import '../widgets/common.dart';
 import '../widgets/misbaha.dart';
 import '../widgets/fade_in.dart';
 import 'account_screen.dart';
+import 'contact_screen.dart' show openContact;
 import 'plans_screen.dart';
 import 'review_screen.dart' show ReviewCard;
 import 'stats_screen.dart';
@@ -37,8 +39,7 @@ class HomeScreen extends StatelessWidget {
       child: Backdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton: const ContactButton(),
-          bottomNavigationBar: const _BottomBar(),
+          bottomNavigationBar: const TourSpot('home.bar', child: _BottomBar()),
           body: SafeArea(
             bottom: false,
             child: ListenableBuilder(
@@ -46,7 +47,8 @@ class HomeScreen extends StatelessWidget {
               builder: (context, _) => switch (s.library.state) {
                 LibraryState.loading => const SizedBox.shrink(), // the basmala loader covers it
                 LibraryState.failed => const SetupFailed(),
-                LibraryState.ready => _Home(), // ignore: prefer_const_constructors (built again on every change)
+                // ignore: prefer_const_constructors (built again on every change)
+                LibraryState.ready => PageTour(id: 'home', steps: _tour, child: _Home()),
               },
             ),
           ),
@@ -77,12 +79,12 @@ class _Home extends StatelessWidget {
       // all its parts built at once (not a ListView: one further down would fade in late, as it is scrolled to)
       builder: (scroll) => SingleChildScrollView(
         controller: scroll,
-        padding: const EdgeInsets.fromLTRB(0, 14, 0, 84), // room for contact us (the bar keeps clear of the phone's)
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 84), // room for the round arrow (the bar keeps clear of the phone's)
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // the mark beside the headline (the account, plans, notifications and settings: the bar at the bottom)
+          // the mark beside the headline, the notifications at its end (the account and settings: the bar at the bottom)
           FadeIn(
             delay: d(),
-            child: pad(Row(children: [
+            child: Padding(padding: const EdgeInsetsDirectional.only(start: _side, end: _side - 10), child: Row(children: [
               Semantics(label: t.appName, child: const LogoMark(size: 26)),
               const SizedBox(width: 10),
               // on one line: smaller when the screen (or the language) needs it
@@ -95,37 +97,92 @@ class _Home extends StatelessWidget {
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 19, height: 1.4, color: c.text)),
                 ),
               ),
+              const SizedBox(width: 4),
+              const TourSpot('home.bell', child: _Bell()),
             ])),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           FadeIn(
             delay: d(),
-            child: pad(ValueListenableBuilder<int?>(
+            child: pad(TourSpot('home.continue', child: ValueListenableBuilder<int?>(
               valueListenable: s.settings.lastWordChanged, // where the reader last was, as it changes
               builder: (context, last, _) =>
                   _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
-            )),
+            ))),
           ),
           const SizedBox(height: 12),
           // the index, finding an ayah and the bookmarks: small, two at a time and the third peeking, swiped sideways
-          FadeIn(delay: d(), child: const _Quick()),
+          FadeIn(delay: d(), child: const TourSpot('home.quick', child: _Quick())),
           // today
           FadeIn(delay: d(), child: pad(_PartLabel(t.homeToday, top: 10))), // the row's dots above it make room too
-          FadeIn(delay: d(), child: pad(const _Pair(WirdCard(), StatsSummary()))),
+          FadeIn(delay: d(), child: pad(const _Pair(TourSpot('home.wird', child: WirdCard()), StatsSummary()))),
           const SizedBox(height: 12),
           FadeIn(delay: d(), child: pad(const _AdhkarCard())),
           // memorizing and reviewing
           FadeIn(delay: d(), child: pad(_PartLabel(t.homeMemorize))),
-          FadeIn(delay: d(), child: pad(const _Pair(PlanCard(), ReviewCard()))),
+          FadeIn(delay: d(), child: pad(const TourSpot('home.memorize', child: _Pair(PlanCard(), ReviewCard())))),
           const SizedBox(height: 12),
-          FadeIn(delay: d(), child: pad(const _Pair(ChallengesCard(), _MutashabihatCard()))),
+          FadeIn(
+              delay: d(),
+              child: pad(const _Pair(TourSpot('home.challenges', child: ChallengesCard()), _MutashabihatCard()))),
           const SizedBox(height: 12),
           FadeIn(delay: d(), child: pad(const MistakesCard())),
           // learning
           FadeIn(delay: d(), child: pad(_PartLabel(t.homeLearn))),
-          FadeIn(delay: d(), child: pad(const _LearnCard())),
+          FadeIn(delay: d(), child: pad(const TourSpot('home.learn', child: _LearnCard()))),
         ]),
       ),
+    );
+  }
+}
+
+/// The dashboard's walk: where to recite, the tools, the wird, memorizing, the challenges, learning, the notifications.
+List<TourStep> _tour(BuildContext context) {
+  final t = AppLocalizations.of(context);
+  return [
+    TourStep('home.continue', t.tourHomeQuran, t.tourHomeQuranText),
+    TourStep('home.quick', t.tourHomeQuick, t.tourHomeQuickText),
+    TourStep('home.wird', t.tourHomeWird, t.tourHomeWirdText),
+    TourStep('home.memorize', t.tourHomeMemorize, t.tourHomeMemorizeText),
+    TourStep('home.challenges', t.tourHomeChallenges, t.tourHomeChallengesText),
+    TourStep('home.learn', t.tourHomeLearn, t.tourHomeLearnText),
+    TourStep('home.bar', t.tourHomeBar, t.tourHomeBarText),
+    TourStep('home.bell', t.tourHomeBell, t.tourHomeBellText),
+  ];
+}
+
+/// The notifications, at the top: how many are new on it (inbox.dart).
+class _Bell extends StatelessWidget {
+  const _Bell();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    return ListenableBuilder(
+      listenable: s.inbox,
+      builder: (context, _) {
+        final n = s.inbox.unread;
+        // on a card's white (a soft edge and shadow), as the cards under it
+        return IconButton(
+          tooltip: n > 0 ? t.notificationsNew(n) : t.notificationsTitle,
+          onPressed: () => context.push('/notifications'),
+          style: IconButton.styleFrom(
+            backgroundColor: c.card,
+            fixedSize: const Size(44, 44),
+            side: BorderSide(color: c.line),
+            elevation: 1.5,
+            shadowColor: Colors.black26,
+          ),
+          icon: Badge.count(
+            count: n,
+            maxCount: 99,
+            isLabelVisible: n > 0,
+            child: Icon(n > 0 ? Icons.notifications_rounded : Icons.notifications_outlined, size: 25, color: c.primary),
+          ),
+        );
+      },
     );
   }
 }
@@ -465,7 +522,7 @@ class _PartLabel extends StatelessWidget {
   }
 }
 
-/// At the bottom: the account (its picture), helping Talqin, the notifications, the settings.
+/// At the bottom: the account (its picture), helping Talqin, contacting us, the settings.
 class _BottomBar extends StatelessWidget {
   const _BottomBar();
 
@@ -473,7 +530,6 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final s = context.talqin;
     // [text] under the icon ([label] for screen readers, when it says more)
     Widget item(String label, Widget icon, VoidCallback onTap, {String? text}) => Expanded(
           child: Semantics(
@@ -515,24 +571,7 @@ class _BottomBar extends StatelessWidget {
               () => context.push('/account'),
             ),
             item(t.navSupport, glyph(Icons.favorite_outline_rounded), () => context.push('/support')),
-            // the notifications, with how many are new (inbox.dart)
-            ListenableBuilder(
-              listenable: s.inbox,
-              builder: (context, _) {
-                final n = s.inbox.unread;
-                return item(
-                  n > 0 ? t.notificationsNew(n) : t.notificationsTitle,
-                  Badge.count(
-                    count: n,
-                    maxCount: 99,
-                    isLabelVisible: n > 0,
-                    child: glyph(n > 0 ? Icons.notifications_rounded : Icons.notifications_outlined),
-                  ),
-                  () => context.push('/notifications'),
-                  text: t.notificationsTitle,
-                );
-              },
-            ),
+            item(t.contactTitle, glyph(Icons.mail_outline_rounded), () => openContact(context), text: t.navContact),
             item(t.settingsTitle, glyph(Icons.settings_outlined), () => context.push('/settings')),
           ]),
         ),

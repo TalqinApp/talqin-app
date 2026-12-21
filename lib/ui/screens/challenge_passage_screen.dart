@@ -28,6 +28,7 @@ import '../page_look.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
@@ -136,6 +137,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
       _previewing = true;
       _timer = Timer.periodic(const Duration(seconds: 1), (t) {
         if (!mounted) return t.cancel();
+        if (Tours.running) return; // its walk open: the seconds wait for it
         setState(() => _left--);
         if (_left <= 0) {
           t.cancel();
@@ -358,7 +360,14 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _full) _toggleBars(); // back: the bars shown again first
       },
-      child: Backdrop(
+      // its walk, before the first recitation; a flash's while it shows the ayahs (their seconds wait for it)
+      child: PageTour(
+        id: _game == Game.flash ? 'chFlash' : 'chPassage',
+        steps: _tour,
+        ready: () => _game == Game.flash
+            ? p != null && _previewing && !_full
+            : p != null && !_previewing && !_started && !_done && !_full,
+        child: Backdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: _full
@@ -399,7 +408,18 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
           body: SafeArea(top: _full, bottom: false, child: _body(context, p, reciting)),
         ),
       ),
+      ),
     );
+  }
+
+  /// The walk: the hidden words, the microphone.
+  List<TourStep> _tour(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    if (_game == Game.flash) return [TourStep('chp.words', t.tourChFlash, t.tourChFlashText)];
+    return [
+      TourStep('chp.words', t.tourChpWords, t.tourChpWordsText),
+      TourStep('chp.mic', t.tourLessonMic, t.tourChpMicText),
+    ];
   }
 
   Widget _body(BuildContext context, Passage? p, bool reciting) {
@@ -413,7 +433,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final progress = !_full || _previewing
         ? _Progress(p: p, sheet: _sheet, sheets: _sheets.length, previewing: _previewing, left: _left, total: _previewS)
         : null;
-    final words = TextPageArea(
+    final words = TourSpot('chp.words', child: TextPageArea(
       text: !readsImages(s),
       child: PageView.builder(
         controller: _pages,
@@ -430,9 +450,9 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
           two: _laidTwo ?? false,
         ),
       ),
-    );
+    ));
     final side = isLandscape(context);
-    final dock = _Dock(
+    final dock = TourSpot('chp.mic', child: _Dock(
       r: _r,
       mine: _mine,
       paused: _paused,
@@ -444,7 +464,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
       onMic: _mic,
       onFinish: () => _finish(early: true),
       onShowNow: _endPreview,
-    );
+    ));
     if (side) {
       // on its side: the words the whole height; how far and the controls beside them
       final c = context.colors;

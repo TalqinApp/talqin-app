@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../errors.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
@@ -231,7 +232,11 @@ class _FindScreenState extends State<FindScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && r.busy) r.stop();
       },
-      child: Backdrop(
+      // its walk: reciting to find, or typing
+      child: PageTour(
+        id: 'find',
+        steps: _tour,
+        child: Backdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(title: Text(t.modeFindTitle), actions: const [HomeButton()]),
@@ -239,7 +244,7 @@ class _FindScreenState extends State<FindScreen> {
             // or typed
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: TextField(
+              child: TourSpot('find.type', child: TextField(
                 controller: _typing,
                 onChanged: _type,
                 textInputAction: TextInputAction.search,
@@ -257,7 +262,7 @@ class _FindScreenState extends State<FindScreen> {
                           },
                         ),
                 ),
-              ),
+              )),
             ),
             if (e != null && found == null)
               Padding(
@@ -316,7 +321,7 @@ class _FindScreenState extends State<FindScreen> {
             // the microphone: smaller once places are shown (they get the room)
             Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 8, top: 2),
-              child: VoiceRings(
+              child: TourSpot('find.mic', child: VoiceRings(
                 voice: r.voice,
                 on: listening,
                 size: places.isEmpty ? 72 : 58,
@@ -330,12 +335,22 @@ class _FindScreenState extends State<FindScreen> {
                           ? r.stop
                           : null,
                 ),
-              ),
+              )),
             ),
           ]),
         ),
       ),
+      ),
     );
+  }
+
+  /// The walk: reciting to find, typing.
+  List<TourStep> _tour(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return [
+      TourStep('find.mic', t.tourFindMic, t.tourFindMicText),
+      TourStep('find.type', t.tourFindType, t.tourFindTypeText),
+    ];
   }
 }
 

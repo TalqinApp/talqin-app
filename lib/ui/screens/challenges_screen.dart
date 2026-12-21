@@ -11,6 +11,7 @@ import '../../services.dart';
 import '../challenge_ui.dart';
 import 'achievements_screen.dart' show BadgesLink;
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/how_sheet.dart';
 import '../widgets/today_card.dart';
@@ -37,7 +38,7 @@ class ChallengesScreen extends StatelessWidget {
           builder: (context, _) {
             if (s.mushafs.reading == null) return const Center(child: LoadingDot(size: 12));
             // not const: drawn again at each change of the challenges (a const one would keep what it showed)
-            return _Hub();
+            return PageTour(id: 'challenges', steps: _tour, child: _Hub());
           },
         ),
       ),
@@ -58,6 +59,18 @@ Future<void> showHowChallengesWork(BuildContext context) {
   ]);
 }
 
+/// The challenges page's walk: the suggestion, what they memorize, a challenge, the places stumbled on.
+List<TourStep> _tour(BuildContext context) {
+  final t = AppLocalizations.of(context);
+  return [
+    TourStep('ch.suggest', t.chSuggested, t.tourChSuggestText),
+    TourStep('ch.range', t.chStepRange, t.tourChRangeText),
+    TourStep('ch.games', t.chStepGames, t.tourChGamesText),
+    TourStep('ch.weak', t.chWeakTitle, t.tourChWeakText),
+    TourStep('ch.records', t.chRecords, t.tourChRecordsText),
+  ];
+}
+
 class _Hub extends StatelessWidget {
   // ignore: prefer_const_constructors_in_immutables
   _Hub();
@@ -72,13 +85,14 @@ class _Hub extends StatelessWidget {
     final weak = ch.weakSpots;
     void play(Game g) => memo.isEmpty && g != Game.hidden ? showMemoRange(context) : showGameSetup(context, g);
     return MoreBelow.list(
+      scrollCacheExtent: keepBuilt, // each part there for the walk
       padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
       children: [
         // on top, one to try now: the places they stumbled on, else what they memorize (none chosen yet), else
         // their memorization tested
         const SizedBox(height: 8),
-        if (weak.isNotEmpty)
-          TodayCard(
+        TourSpot('ch.suggest', child: weak.isNotEmpty
+          ? TodayCard(
             icon: Icons.healing_rounded,
             title: t.chSuggested,
             what: t.chSuggestWeak(weak.length),
@@ -88,8 +102,8 @@ class _Hub extends StatelessWidget {
             actionKey: const ValueKey('chSuggest'),
             onAction: () => _practise(context, weak.first),
           )
-        else if (memo.isEmpty)
-          TodayCard(
+        : memo.isEmpty
+          ? TodayCard(
             icon: Icons.menu_book_rounded,
             title: t.chSuggested,
             what: t.chRangeFirst,
@@ -98,8 +112,7 @@ class _Hub extends StatelessWidget {
             actionKey: const ValueKey('chSuggest'),
             onAction: () => showMemoRange(context),
           )
-        else
-          TodayCard(
+          : TodayCard(
             icon: gameLook(t, Game.hidden).icon,
             title: t.chSuggested,
             what: gameLook(t, Game.hidden).name,
@@ -107,15 +120,15 @@ class _Hub extends StatelessWidget {
             action: t.chStart,
             actionKey: const ValueKey('chSuggest'),
             onAction: () => play(Game.hidden),
-          ),
+          )),
         // the ayahs that needed help: folded, how many shown (a tap opens them)
         if (weak.isNotEmpty) ...[
           const SizedBox(height: 8),
-          _WeakList(spots: weak),
+          TourSpot('ch.weak', child: _WeakList(spots: weak)),
         ],
         // in two numbered steps: 1, what they memorize (every game draws from it); 2, a game
         StepHeader(1, t.chStepRange),
-        SoftCard(
+        TourSpot('ch.range', child: SoftCard(
           onTap: () => showMemoRange(context),
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Row(children: [
@@ -133,27 +146,32 @@ class _Hub extends StatelessWidget {
             ),
             Icon(memo.isEmpty ? Icons.add_circle_rounded : Icons.edit_rounded, color: c.primary),
           ]),
-        ),
+        )),
         StepHeader(2, t.chStepGames),
         // the first across (seven: one, then pairs), the next ayah beside finishing one
-        _GameTile(game: Game.hidden, wide: true, onTap: () => play(Game.hidden)),
+        // all seven lit together in the page's walk
+        TourSpot('ch.games', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _GameTile(game: Game.hidden, wide: true, onTap: () => play(Game.hidden)),
+          for (final pair in const [
+            [Game.flash, Game.pageStarts],
+            [Game.nextAyah, Game.finishAyah],
+            [Game.similar, Game.whereIs],
+          ]) ...[
+            const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: _GameTile(game: pair[0], onTap: () => play(pair[0]))),
+                const SizedBox(width: 12),
+                Expanded(child: _GameTile(game: pair[1], onTap: () => play(pair[1]))),
+              ]),
+            ),
+          ],
+        ])),
         const SizedBox(height: 12),
-        for (final pair in const [
-          [Game.flash, Game.pageStarts],
-          [Game.nextAyah, Game.finishAyah],
-          [Game.similar, Game.whereIs],
-        ]) ...[
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: _GameTile(game: pair[0], onTap: () => play(pair[0]))),
-              const SizedBox(width: 12),
-              Expanded(child: _GameTile(game: pair[1], onTap: () => play(pair[1]))),
-            ]),
-          ),
-          const SizedBox(height: 12),
-        ],
-        SectionLabel(t.chRecords),
-        _Records(), // not const: its numbers change
+        TourSpot('ch.records', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SectionLabel(t.chRecords),
+          _Records(), // not const: its numbers change
+        ])),
       ],
     );
   }

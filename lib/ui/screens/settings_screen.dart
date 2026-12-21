@@ -45,6 +45,7 @@ class SettingsScreen extends StatelessWidget {
               _Reciting(), // ignore: prefer_const_constructors
               _QuranLook(), // ignore: prefer_const_constructors
               _AppLook(), // ignore: prefer_const_constructors
+              _Tours(), // ignore: prefer_const_constructors
               if (canRemind) _Notifications(), // ignore: prefer_const_constructors
               const _Talqin(),
               const _FollowUs(),
@@ -242,6 +243,29 @@ class _AppLook extends StatelessWidget {
             s.themeMode,
             [(ThemeMode.system, t.themeSystem), (ThemeMode.light, t.themeLight), (ThemeMode.dark, t.themeDark)],
             (v) => s.themeMode = v),
+      ),
+    ]);
+  }
+}
+
+/// The short walks through the pages (tour.dart): all of them again from the dashboard's, or none.
+class _Tours extends StatelessWidget {
+  const _Tours();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin.settings;
+    return Group(t.tourSection, [
+      SettingRow(
+        key: const ValueKey('toursAgain'),
+        icon: Icons.tour_outlined,
+        title: t.tourAgain,
+        subtitle: t.tourAgainHelp,
+        onTap: () {
+          s.resetTours();
+          context.go('/'); // the dashboard's walk first, each page's when it opens
+        },
       ),
     ]);
   }

@@ -28,6 +28,7 @@ import '../mushaf/mushaf_page.dart' show markerWord;
 import '../page_look.dart';
 import '../rotation.dart' show TurnsHere, isLandscape;
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
@@ -257,7 +258,12 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _full) _toggleBars(); // back: the bars shown again first
       },
-      child: Backdrop(
+      // its walk, at the first question (before answering it)
+      child: PageTour(
+        id: 'chRound.${_game.name}', // each challenge its own
+        steps: _tour,
+        ready: () => q != null && !_answered && !_full,
+        child: Backdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: _full
@@ -278,7 +284,21 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
           body: SafeArea(top: _full, bottom: false, child: _body(context, qs, q, reciting)),
         ),
       ),
+      ),
     );
+  }
+
+  /// The walk: the question, answering it by reciting, a hint.
+  List<TourStep> _tour(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return [
+      TourStep('chr.ask', t.tourChrAsk, switch (_game) {
+        Game.pageStarts => t.tourChPageStartsText,
+        Game.similar => t.tourChSimilarText,
+        _ => t.tourChNextText,
+      }),
+      TourStep('chr.mic', t.tourLessonMic, t.tourChrMicText),
+    ];
   }
 
   Widget _body(BuildContext context, List<Question>? qs, Question? q, bool reciting) {
@@ -293,12 +313,12 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
     }
     final side = isLandscape(context);
     final dots = _full ? null : _Dots(answers: _answers, count: qs.length, at: _i);
-    final ask = Padding(
+    final ask = TourSpot('chr.ask', child: Padding(
       padding: EdgeInsets.fromLTRB(16, side ? 2 : 6, 16, 6),
       child: Text(_ask(context, q!),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: side ? 15 : 16.5, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
-    );
+    ));
     // each question its own page (never the last one's image while the new one comes)
     final words = KeyedSubtree(
       key: ValueKey(_i),
@@ -324,7 +344,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
       ),
     );
     final verdict = _Verdict(q: q, outcome: _outcome, shown: _shown, place: _place, pastAt: _pastAt);
-    final dock = _RoundDock(
+    final dock = TourSpot('chr.mic', child: _RoundDock(
       r: _r,
       mine: _mine,
       answered: _answered,
@@ -335,7 +355,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
       onHint: _giveHint,
       onShow: _showAnswer,
       onNext: _advance,
-    );
+    ));
     if (side) {
       // on its side: the page the whole height; the question, the verdict and the controls beside it
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -674,7 +694,14 @@ class _WhereScreenState extends State<WhereScreen> {
           Level.medium => widget.setup.hizb ? t.hizbN(v) : t.juzN(v),
           Level.hard => t.pageN(v),
         };
-    return Backdrop(
+    return PageTour(
+      id: 'chWhere',
+      steps: (context) => [
+        TourStep('chq.words', t.tourChWhere, t.tourChWhereText),
+        TourStep('chq.choices', t.tourChPick, t.tourChPickText),
+      ],
+      ready: () => qs != null && qs.isNotEmpty && _picked == null,
+      child: Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
@@ -698,11 +725,12 @@ class _WhereScreenState extends State<WhereScreen> {
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 12), // on the page, no card
                                 // the text always: a page image's frame would tell its surah and page
-                                child: ChallengeWords(words: q.ayah, text: true, titles: false, look: (_) => WordLook.plain),
+                                child: TourSpot('chq.words',
+                                    child: ChallengeWords(words: q.ayah, text: true, titles: false, look: (_) => WordLook.plain)),
                               ),
                             ),
                           ),
-                          ChoiceDock(
+                          TourSpot('chq.choices', child: ChoiceDock(
                             count: q.choices.length,
                             answer: q.choices.indexOf(q.answer),
                             picked: _picked == null ? null : q.choices.indexOf(_picked!),
@@ -710,9 +738,10 @@ class _WhereScreenState extends State<WhereScreen> {
                             onPick: (i) => _pick(q.choices[i]),
                             last: _i + 1 >= qs.length,
                             onNext: _next,
-                          ),
+                          )),
                         ]);
                       }),
+      ),
       ),
     );
   }
@@ -882,7 +911,14 @@ class _FinishScreenState extends State<FinishScreen> {
     final c = context.colors;
     final qs = _qs;
     final look = gameLook(t, Game.finishAyah);
-    return Backdrop(
+    return PageTour(
+      id: 'chFinish',
+      steps: (context) => [
+        TourStep('chq.words', t.tourChFinish, t.tourChFinishText),
+        TourStep('chq.choices', t.tourChPick, t.tourChFinishPickText),
+      ],
+      ready: () => qs != null && qs.isNotEmpty && _picked == null,
+      child: Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(look.name), actions: const [HomeButton()]),
@@ -909,15 +945,15 @@ class _FinishScreenState extends State<FinishScreen> {
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 12), // on the page, no card
                                 // the text always (a page image would show the ending); its end a blank until picked
-                                child: ChallengeWords(
+                                child: TourSpot('chq.words', child: ChallengeWords(
                                     words: (max(q.ayah.$1, e0 - _before), q.ayah.$2),
                                     text: true,
                                     titles: false,
-                                    look: (w) => w >= e0 && _picked == null ? WordLook.blank : WordLook.plain),
+                                    look: (w) => w >= e0 && _picked == null ? WordLook.blank : WordLook.plain)),
                               ),
                             ),
                           ),
-                          ChoiceDock(
+                          TourSpot('chq.choices', child: ChoiceDock(
                             count: q.choices.length,
                             answer: q.answer,
                             picked: _picked,
@@ -928,9 +964,10 @@ class _FinishScreenState extends State<FinishScreen> {
                             onPick: _pick,
                             last: _i + 1 >= qs.length,
                             onNext: _next,
-                          ),
+                          )),
                         ]);
                       }),
+      ),
       ),
     );
   }

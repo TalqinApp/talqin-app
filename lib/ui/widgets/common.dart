@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -661,8 +662,14 @@ class MoreBelow extends StatefulWidget {
 
   /// In place of a ListView of [children] (with its [controller], if it has one).
   MoreBelow.list(
-      {super.key, this.controller, EdgeInsetsGeometry? padding, required List<Widget> children, this.inSheet = false})
-      : builder = ((scroll) => ListView(controller: scroll, padding: padding, children: children)),
+      {super.key,
+      this.controller,
+      EdgeInsetsGeometry? padding,
+      required List<Widget> children,
+      this.inSheet = false,
+      ScrollCacheExtent? scrollCacheExtent}) // all built: tour.dart's keepBuilt
+      : builder = ((scroll) =>
+            ListView(controller: scroll, padding: padding, scrollCacheExtent: scrollCacheExtent, children: children)),
         end = padding?.resolve(TextDirection.ltr).bottom ?? 0;
 
   @override
@@ -744,12 +751,14 @@ class _MoreBelowState extends State<MoreBelow> {
                 color: c.card,
                 shape: CircleBorder(side: BorderSide(color: c.line)),
                 elevation: 2,
+                // small: no 48 wide touch area round it (it would make the circle that big)
                 child: IconButton(
                   tooltip: AppLocalizations.of(context).moreBelow,
                   onPressed: _down,
-                  iconSize: 22,
+                  iconSize: 20,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+                  style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                   icon: Icon(Icons.keyboard_arrow_down_rounded, color: c.primary),
                 ),
               ),

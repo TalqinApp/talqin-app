@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme.dart';
+import '../tour.dart';
 import 'common.dart';
 import 'sheet.dart';
 
 /// A step: its icon, its name, what to do.
 typedef HowStep = (IconData icon, String title, String text);
 
-Future<void> showHowSheet(BuildContext context, String title, List<HowStep> steps) {
+/// The page's walk too, when it has one: a button for it under the steps.
+Future<void> showHowSheet(BuildContext context, String title, List<HowStep> steps) async {
   final t = AppLocalizations.of(context);
-  return showSheet<void>(
+  final page = context;
+  final tour = PageTour.has(context);
+  final again = await showSheet<bool>(
     context,
     builder: (context) {
       final c = context.colors;
@@ -41,9 +45,19 @@ Future<void> showHowSheet(BuildContext context, String title, List<HowStep> step
               ),
             const SizedBox(height: 4),
             FilledButton(onPressed: () => Navigator.pop(context), child: Text(t.howPlansOk)),
+            if (tour) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('howTour'),
+                onPressed: () => Navigator.pop(context, true),
+                icon: const Icon(Icons.tour_outlined, size: 19),
+                label: Text(t.tourShow),
+              ),
+            ],
           ]),
         ),
       );
     },
   );
+  if (again == true && page.mounted) PageTour.replay(page);
 }

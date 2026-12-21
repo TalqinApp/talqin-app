@@ -23,6 +23,7 @@ import '../../services.dart';
 import '../challenge_ui.dart' show hizbChoice;
 import '../plan_ui.dart' show weekdayName, weekOrder;
 import '../theme.dart';
+import '../tour.dart';
 import '../way_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show lessonWords;
@@ -302,7 +303,11 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     // chosen), how much each day, then the button
     final steps = ['mushaf', if (_free) 'what', 'pace', 'way', 'days', 'go'];
     int step(String s) => steps.indexOf(s) + 1;
-    return Backdrop(
+    // its walk: making a plan (not changing one)
+    return PageTour(
+      id: 'newPlan',
+      steps: plan == null ? _tour : (_) => const [],
+      child: Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(plan != null ? t.planEdit : t.planNew), actions: [
@@ -319,9 +324,12 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             child: MoreBelow(
               builder: (scroll) => ListView(
                 controller: scroll,
+                scrollCacheExtent: keepBuilt, // each step there for the walk (scrolled to)
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 children: [
                   // the Mushaf its lessons are learned in (a ready plan's too)
+                  // each step a part of the page's walk (lit whole: its title and its choices)
+                  TourSpot('np.mushaf', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf),
                   // the page images, then the King Fahd text in either dabt (the reader's one choice, as in a
                   // lesson's reading sheet): three in a row, two by two when there are four
@@ -341,7 +349,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       ]),
                     ),
                   ],
-                  if (_free) ...[
+                  ])),
+                  if (_free) TourSpot('np.what', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     PlanHeader(step: step('what'), icon: Icons.edit_note_rounded, title: t.planWhat),
                     SoftCard(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -471,7 +480,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                           ),
                       ]),
                     ),
-                  ],
+                  ])),
+                  TourSpot('np.pace', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   PlanHeader(
                       step: step('pace'),
                       icon: Icons.speed_rounded,
@@ -535,17 +545,19 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       },
                     ]),
                   ),
+                  ])),
                   // its way of memorizing, last: as most readers keep it, folded
                   const SizedBox(height: 16),
-                  FoldedCard(
+                  TourSpot('np.way', child: FoldedCard(
                     key: const ValueKey('way'),
                     step: step('way'),
                     icon: Icons.route_rounded,
                     title: t.planWay,
                     subtitle: '${wayName(t, _method)} · ${waySummary(t, _method)}',
                     children: [_ways()],
-                  ),
+                  )),
                   // the days for memorizing, for all the plans: in sight, a tap changes them
+                  TourSpot('np.days', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   PlanHeader(step: step('days'), icon: Icons.event_available_rounded, title: t.memDays, help: t.memDaysHelp),
                   SoftCard(
                     child: MemorizeDays(
@@ -555,6 +567,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                         ..addAll([for (var d = 1; d <= 7; d++) if (!on.contains(d)) d])),
                     ),
                   ),
+                  ])),
                   // the ready plans, folded at the bottom, apart from making one's own (a line, "or"; a tinted card
                   // of their own): a tap starts one
                   if (plan == null) ...[
@@ -570,7 +583,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                         Expanded(child: Divider(color: c.line, thickness: 1)),
                       ]),
                     ),
-                    FoldedCard(
+                    TourSpot('np.ready', child: FoldedCard(
                       key: const ValueKey('ready'),
                       icon: Icons.auto_awesome_rounded,
                       title: t.planReady,
@@ -579,7 +592,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       children: [
                         ReadyPlans(mushaf: _mushaf),
                       ],
-                    ),
+                    )),
                   ],
                 ],
               ),
@@ -590,15 +603,30 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             child: SizedBox(
               width: double.infinity,
               // the last step's number on it
-              child: FilledButton.icon(
+              child: TourSpot('np.go', child: FilledButton.icon(
                   onPressed: plan != null ? _save : _create,
                   icon: StepNumber(step('go'), size: 22, onColor: true),
-                  label: Text(plan != null ? t.save : t.planCreate)),
+                  label: Text(plan != null ? t.save : t.planCreate))),
             ),
           ),
         ]),
       ),
+      ),
     );
+  }
+
+  /// Making a plan, its walk: the steps in order, the way of memorizing, the button.
+  List<TourStep> _tour(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return [
+      TourStep('np.mushaf', t.planMushaf, t.tourNpMushafText),
+      TourStep('np.what', t.planWhat, t.tourNpWhatText),
+      TourStep('np.pace', t.planHowMuch, t.tourNpPaceText),
+      TourStep('np.way', t.planWay, t.tourNpWayText),
+      TourStep('np.days', t.memDays, t.tourNpDaysText),
+      TourStep('np.ready', t.planReady, t.tourNpReadyText),
+      TourStep('np.go', t.planCreate, t.tourNpGoText),
+    ];
   }
 
   /// The plan's first lesson as chosen now (a plan changed: the lesson it is at): its steps shown as an example.

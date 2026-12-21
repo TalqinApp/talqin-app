@@ -45,6 +45,7 @@ import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
 import '../widgets/player_bar.dart';
@@ -876,7 +877,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           constraints: const BoxConstraints.tightFor(width: 34, height: 34),
           padding: EdgeInsets.zero,
         );
-    return TurnsHere(
+    return PageTour(
+      id: 'quran',
+      steps: _tour,
+      // the page there, its bars shown, nothing recited
+      ready: () => showPages && !_full && !r.busy,
+      child: TurnsHere(
       child: PageKeys(
         onTurn: _turnBy,
         onScroll: _swipe && !_tall ? null : _scrollBy,
@@ -944,7 +950,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                               borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(99)),
                             ),
                           ),
-                          child: _Actions(buttons: [
+                          child: TourSpot('quran.tools', child: _Actions(buttons: [
                             action(t.pageLook, Icons.palette_outlined, _showPageLook),
                             action(t.readingMode, Icons.menu_book_rounded, _readingMode),
                             if (s.mushafs.current == MushafKind.font)
@@ -952,7 +958,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                             action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
                             action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
                             action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
-                          ]),
+                          ])),
                         ),
                       ),
                     ],
@@ -968,8 +974,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                     child: Stack(children: [
                       Positioned.fill(
                         key: _listKey,
-                        child:
-                            showPages ? _pagesView(context) : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty),
+                        child: TourSpot('quran.page',
+                            child: showPages
+                                ? _pagesView(context)
+                                : _Empty(waiting: r.busy, guessing: r.candidates.isNotEmpty)),
                       ),
                       // a computer's: the mouse near a side shows the arrow that turns the page
                       if (showPages && _tall && _big) ...[
@@ -1017,7 +1025,19 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         ),
         ),
       ),
+      ),
     );
+  }
+
+  /// The Quran page's walk: the microphone, the page, the options under it, the tools over it.
+  List<TourStep> _tour(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return [
+      TourStep('quran.mic', t.tourQuranMic, t.tourQuranMicText),
+      TourStep('quran.page', t.tourQuranPage, t.tourQuranPageText),
+      TourStep('quran.options', t.tourQuranOptions, t.tourQuranOptionsText),
+      TourStep('quran.tools', t.tourQuranTools, t.tourQuranToolsText),
+    ];
   }
 
   /// Reciting, and the reader heard (the marker on what they said): from then on the page shows where they are.
@@ -1633,7 +1653,7 @@ class _Dock extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                child: TourSpot('quran.options', child: Row(mainAxisSize: MainAxisSize.min, children: [
                   // checking mistakes is chosen before reciting: the server is told when the recitation starts
                   DockOption(
                       icon: Icons.spellcheck_rounded,
@@ -1658,12 +1678,12 @@ class _Dock extends StatelessWidget {
                       tooltip: t.ayahBoxTip,
                       on: boxes,
                       onTap: onBoxes),
-                ]),
+                ])),
               ),
             ),
           ),
           // while the place is looked for: rings that grow with the voice (it is heard), gone once found
-          Column(mainAxisSize: MainAxisSize.min, children: [
+          TourSpot('quran.mic', child: Column(mainAxisSize: MainAxisSize.min, children: [
             VoiceRings(
               voice: r.voice,
               on: r.searching,
@@ -1683,7 +1703,7 @@ class _Dock extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(t.micRead, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c.primaryText)),
               ),
-          ]),
+          ])),
           Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: end)),
         ]),
       ))),

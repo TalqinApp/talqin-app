@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../recite/listen.dart';
 import '../../services.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 
 class MutashabihatScreen extends StatefulWidget {
@@ -97,7 +98,11 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
     final counts = _counts, groups = _groups;
     final suras = counts == null ? const <int>[] : (counts.keys.toList()..sort());
     String suraLabel(int sura) => '$sura · ${context.surahName(sura)} (${counts![sura]})';
-    return Backdrop(
+    return PageTour(
+      id: 'mutashabihat',
+      steps: _tour,
+      ready: () => groups != null && counts != null,
+      child: Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(t.mutTitle), actions: const [HomeButton()]),
@@ -109,7 +114,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                   Text(t.mutHelp, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
                   const SizedBox(height: 12),
                   // the surah, among those that have some (how many in each)
-                  DropdownButtonFormField<int>(
+                  TourSpot('mut.surah', child: DropdownButtonFormField<int>(
                     key: ValueKey(_sura),
                     initialValue: counts.containsKey(_sura) ? _sura : null,
                     isExpanded: true,
@@ -126,8 +131,8 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                             : const SizedBox.shrink(),
                     ],
                     onChanged: (v) => v == null ? null : _choose(v),
-                  ),
-                  SwitchListTile(
+                  )),
+                  TourSpot('mut.review', child: SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                     title: Text(t.mutReview, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
                     subtitle: Text(t.mutReviewHelp, style: TextStyle(fontSize: 12.5, color: c.soft)),
@@ -136,7 +141,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                       _review = v;
                       _shown.clear();
                     }),
-                  ),
+                  )),
                   // one ayah's: and the way to the whole surah's
                   if (_ayah != null)
                     Align(
@@ -154,12 +159,12 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                       child: Text(t.mutNone, textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14.5)),
                     ),
                   for (final g in groups.take(_cards)) ...[
-                    _GroupCard(
+                    TourSpot(g == groups.first ? 'mut.card' : 'mut.other', child: _GroupCard(
                       index: index,
                       group: g,
                       hidden: _review && !_shown.contains(g),
                       onShow: () => setState(() => _shown.add(g)),
-                    ),
+                    )),
                     const SizedBox(height: 12),
                   ],
                   const SizedBox(height: 8),
@@ -167,7 +172,18 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                 ],
               ),
       ),
+      ),
     );
+  }
+
+  /// The walk: a surah's, the review mode, an ayah and the ones like it.
+  List<TourStep> _tour(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return [
+      TourStep('mut.surah', t.mutSurah, t.tourMutSurahText),
+      TourStep('mut.card', t.tourMutCard, t.tourMutCardText),
+      TourStep('mut.review', t.mutReview, t.tourMutReviewText),
+    ];
   }
 }
 

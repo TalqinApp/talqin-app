@@ -3496,6 +3496,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chStart => 'ابدأ';
 
   @override
+  String get chChooseOne => 'اختر واحدًا';
+
+  @override
   String get chSuggested => 'تحدٍّ مقترح';
 
   @override
@@ -4376,7 +4379,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wordsNote =>
-      'هذه الصفحة على رواية حفص عن عاصم: نص الآيات وعددها ومعاني الكلمات. وقد تختلف بعض الكلمات ومعانيها في رواية ورش.';
+      'تعرض هذه الصفحة نصّ الآيات وعددها ومعاني الكلمات وفق رواية حفص عن عاصم. وقد تختلف بعض الكلمات ومعانيها في رواية ورش.';
 
   @override
   String get wordsCredit =>
@@ -4806,4 +4809,381 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get memDaysHelp =>
       'لكل خططك: الأيام التي يأتيك فيها درس جديد، ولا درس جديد في غيرها. أما المراجعة فلها أيامها في صفحة المراجعة';
+
+  @override
+  String get navContact => 'راسلنا';
+
+  @override
+  String get tourNext => 'التالي';
+
+  @override
+  String get tourBack => 'السابق';
+
+  @override
+  String get tourSkip => 'تخطَّ';
+
+  @override
+  String get tourDone => 'تم';
+
+  @override
+  String tourCount(int n, int all) {
+    return '$n من $all';
+  }
+
+  @override
+  String get tourShow => 'اعرض جولة الصفحة';
+
+  @override
+  String get tourSection => 'التعريف بالتطبيق';
+
+  @override
+  String get tourAgain => 'جولة في التطبيق';
+
+  @override
+  String get tourAgainHelp => 'اعرض من جديد شرح كل صفحة حين تفتحها';
+
+  @override
+  String get tourHomeQuran => 'اتلُ والمصحف أمامك';
+
+  @override
+  String get tourHomeQuranText =>
+      'اضغط «تابع» ثم الميكروفون، واتلُ: يتابعك تلقين كلمة كلمة.';
+
+  @override
+  String get tourHomeQuick => 'الفهرس والبحث';
+
+  @override
+  String get tourHomeQuickText =>
+      'افتح سورة أو صفحة، أو ابحث عن آية. اسحب لترى المزيد.';
+
+  @override
+  String get tourHomeWird => 'وردك اليومي';
+
+  @override
+  String get tourHomeWirdText => 'اختر مقداره، ويُحسب وحده وأنت تتلو.';
+
+  @override
+  String get tourHomeMemorize => 'الحفظ والمراجعة';
+
+  @override
+  String get tourHomeMemorizeText =>
+      '«الحفظ» دروس يومية، و«المراجعة» يعود إليك فيها ما حفظته حتى يثبت.';
+
+  @override
+  String get tourHomeChallenges => 'تحدّيات الحفظ';
+
+  @override
+  String get tourHomeChallengesText => 'اختبر حفظك بأسئلة متنوعة.';
+
+  @override
+  String get tourHomeLearn => 'تعلّم وافهم';
+
+  @override
+  String get tourHomeLearnText => 'ما يعينك على فهم ما تتلو وتحفظ.';
+
+  @override
+  String get tourHomeBell => 'الإشعارات';
+
+  @override
+  String get tourHomeBellText => 'أخبار تلقين.';
+
+  @override
+  String get tourQuranMic => 'اضغط واتلُ';
+
+  @override
+  String get tourQuranMicText =>
+      'اضغط واتلُ من أي موضع، فيجد تلقين مكانك ويتابعك.';
+
+  @override
+  String get tourQuranPage => 'الصفحة';
+
+  @override
+  String get tourQuranPageText =>
+      'اسحب لتقلّب الصفحات، واضغط مطوّلًا على آية لخياراتها، ولمسة واحدة لملء الشاشة.';
+
+  @override
+  String get tourQuranOptions => 'خيارات التلاوة';
+
+  @override
+  String get tourQuranOptionsText =>
+      '«إخفاء» لتتلو من حفظك، و«إطار الآية» يحيط بآيتك، و«الأخطاء» لكشف الأخطاء.';
+
+  @override
+  String get tourQuranTools => 'أدوات الصفحة';
+
+  @override
+  String get tourQuranToolsText => 'مظهر الصفحة، والعلامات، والبحث.';
+
+  @override
+  String get tourLessonSteps => 'خطوات الدرس';
+
+  @override
+  String get tourLessonStepsText =>
+      'استمع، ثم ردّد، ثم سمّع من حفظك. الخطوة الخضراء هي التي أنت فيها.';
+
+  @override
+  String get tourLessonMic => 'ابدأ من هنا';
+
+  @override
+  String get tourLessonMicText => '▶ للاستماع، والميكروفون للترديد والتسميع.';
+
+  @override
+  String get tourLessonPage => 'الآيات';
+
+  @override
+  String get tourLessonPageText =>
+      'اضغط مطوّلًا على آية لتسمعها أو تقرأ تفسيرها.';
+
+  @override
+  String get tourReviewReciteWhat => 'سمّع من حفظك';
+
+  @override
+  String get tourReviewReciteWhatText => 'النص مخفي، وتظهر كل كلمة حين تقولها.';
+
+  @override
+  String get tourReviewReciteMicText => 'اضغط الميكروفون وسمّع من حفظك.';
+
+  @override
+  String get tourReviewRecitePeek => 'إن نسيت';
+
+  @override
+  String get tourReviewRecitePeekText =>
+      'اضغط مطوّلًا على كلمة لتراها، وتخسر بها نجمة.';
+
+  @override
+  String get tourReviewSetup => 'محفوظك وإعداد المراجعة';
+
+  @override
+  String get tourReviewStartText =>
+      'أضف ما تحفظه، واختر كم تراجع كل يوم، ثم اضغط «حفظ».';
+
+  @override
+  String get tourReviewTodayText => 'اضغط «ابدأ المراجعة» وسمّع من حفظك.';
+
+  @override
+  String get tourReviewNearText => 'ما حفظته حديثًا، يعود إليك حتى يثبت.';
+
+  @override
+  String get tourReviewFarText =>
+      'حصة كل يوم مما حفظته من قبل، حتى تراجعه كله.';
+
+  @override
+  String get tourReviewItem => 'سمّع، أو راجعته بنفسي';
+
+  @override
+  String get tourReviewItemText =>
+      '«سمّع» هنا، أو «راجعته بنفسي» إن راجعته مع شيخك مثلًا.';
+
+  @override
+  String get tourReviewSetupText => 'اضغط لتعدّل محفوظك ومقدار مراجعتك.';
+
+  @override
+  String get tourPlansReadyText => 'اضغط خطة لتبدأ بها.';
+
+  @override
+  String get tourPlansNewText => 'أو اصنع خطتك بنفسك.';
+
+  @override
+  String get tourPlansTodayText => 'اضغط «ابدأ الدرس».';
+
+  @override
+  String get tourPlansPlan => 'خطتك';
+
+  @override
+  String get tourPlansPlanText =>
+      'تقدّمك ودرسك التالي. ومن ⋮ تعدّلها أو تحذفها.';
+
+  @override
+  String get tourPlansDaysText => 'الأيام التي يأتيك فيها درس جديد.';
+
+  @override
+  String get tourChSuggestText => 'اقتراح لما تبدأ به الآن.';
+
+  @override
+  String get tourChRangeText => 'اضغط لتحدّد ما تحفظه.';
+
+  @override
+  String get tourChGamesText => 'اضغط على تحدٍّ لتبدأه.';
+
+  @override
+  String get tourChWeakText => 'آيات تعثّرت فيها، سمّعها حتى تثبت.';
+
+  @override
+  String get tourChpWords => 'الكلمات مخفية';
+
+  @override
+  String get tourChpWordsText =>
+      'تظهر كل كلمة حين تتلوها، وإن نسيت فاضغط عليها مطوّلًا.';
+
+  @override
+  String get tourChpMicText =>
+      'اضغط الميكروفون واتلُ من حفظك، ثم «إنهاء» لترى نتيجتك.';
+
+  @override
+  String get tourChrAsk => 'السؤال';
+
+  @override
+  String get tourChrMicText => 'اضغط الميكروفون وأجب بالتلاوة.';
+
+  @override
+  String get tourNpWayText =>
+      'كم مرة تستمع وتردّد قبل التسميع. إن لم تعرف فاتركها.';
+
+  @override
+  String get tourNpGoText => 'اضغط هنا ويبدأ درسك الأول.';
+
+  @override
+  String get tourWirdPickText => 'يُحسب لك وحده وأنت تتلو.';
+
+  @override
+  String get tourWirdToday => 'ورد اليوم';
+
+  @override
+  String get tourWirdTodayText =>
+      'تقدّمك اليوم. قرأته دون الميكروفون؟ اضغط «لقد أتممت وردي».';
+
+  @override
+  String get tourWirdGoalText => 'غيّر مقدار وردك متى شئت.';
+
+  @override
+  String get tourWirdRemindText => 'في الوقت الذي تختاره.';
+
+  @override
+  String get tourFindMic => 'ابحث بتلاوتك';
+
+  @override
+  String get tourFindMicText => 'اضغط الميكروفون واتلُ ما تذكره من الآية.';
+
+  @override
+  String get tourFindType => 'أو اكتب';
+
+  @override
+  String get tourFindTypeText => 'اكتب كلمات من الآية.';
+
+  @override
+  String get tourMutSurahText => 'اختر سورة لترى متشابهاتها.';
+
+  @override
+  String get tourMutCard => 'آية ومثيلاتها';
+
+  @override
+  String get tourMutCardText =>
+      'الكلمات المختلفة مميّزة. اضغط على آية لتفتحها.';
+
+  @override
+  String get tourMutReviewText => 'يخفي المتشابهات لتتذكّرها بنفسك.';
+
+  @override
+  String get tourAdhkar => 'عدّ الأذكار';
+
+  @override
+  String get tourAdhkarText => 'المس الذِّكر كلما قلته ليُعدّ.';
+
+  @override
+  String get tourIndex => 'ابحث عن سورة';
+
+  @override
+  String get tourIndexText => 'اكتب اسم سورة أو رقم صفحة.';
+
+  @override
+  String get tourChFlash => 'احفظها قبل أن تختفي';
+
+  @override
+  String get tourChFlashText =>
+      'احفظها، ثم تختفي فتتلوها من حفظك. العدّ ينتظر حتى تغلق هذا.';
+
+  @override
+  String get tourChPageStartsText => 'اتلُ أول الصفحة المطلوبة من حفظك.';
+
+  @override
+  String get tourChNextText => 'اتلُ الآية التي بعد هذه.';
+
+  @override
+  String get tourChSimilarText =>
+      'اتلُ الآية التي بعد هذه، ولا تخلطها بمتشابهاتها.';
+
+  @override
+  String get tourChWhere => 'اقرأ الآية';
+
+  @override
+  String get tourChWhereText => 'اقرأها، ثم اختر أين هي.';
+
+  @override
+  String get tourChPick => 'اختر الإجابة';
+
+  @override
+  String get tourChPickText => 'اضغط على إجابتك، ثم «التالي».';
+
+  @override
+  String get tourChFinish => 'الآية بلا خاتمتها';
+
+  @override
+  String get tourChFinishText => 'تذكّر بمَ تُختم هذه الآية.';
+
+  @override
+  String get tourChFinishPickText => 'اضغط على الخاتمة الصحيحة، ثم «التالي».';
+
+  @override
+  String get tourHomeBar => 'حسابك والإعدادات';
+
+  @override
+  String get tourHomeBarText => 'حسابك والإعدادات، ومن هنا تراسلنا.';
+
+  @override
+  String get tourPlansRemindText => 'في الوقت الذي تختاره.';
+
+  @override
+  String get tourBadges => 'أوسمتك ومستواك';
+
+  @override
+  String get tourBadgesText => 'ما نلته بدروسك وتحدّياتك.';
+
+  @override
+  String get tourChRecordsText => 'نتائجك في التحديات.';
+
+  @override
+  String get tourNpMushafText => 'المصحف الذي تحفظ منه.';
+
+  @override
+  String get tourNpWhatText => 'اختر ما تريد حفظه.';
+
+  @override
+  String get tourNpPaceText => 'بعدد الآيات أو الصفحات، أو بموعد تُتمّ فيه.';
+
+  @override
+  String get tourNpDaysText => 'يأتيك درس جديد في هذه الأيام وحدها.';
+
+  @override
+  String get tourNpReadyText => 'أو ابدأ بخطة جاهزة بضغطة واحدة.';
+
+  @override
+  String get memoAlsoReview => 'هل تريد تغيير المراجعة أيضًا؟';
+
+  @override
+  String get memoAlsoReviewText => 'هل تريد تغيير محفوظك في المراجعة؟';
+
+  @override
+  String get memoAlsoChallenges => 'هل تريد تغيير التحدّيات أيضًا؟';
+
+  @override
+  String get memoAlsoChallengesText =>
+      'هل تريد تغيير ما تحفظه في تحدّيات الحفظ؟';
+
+  @override
+  String get memoDontAsk => 'لا تسألني مرة أخرى';
+
+  @override
+  String get memoYes => 'نعم';
+
+  @override
+  String get memoNo => 'لا';
+
+  @override
+  String get memoPickHelp => 'اختر ما تحفظه، ولو سورًا متفرقة، ثم اضغط «أضف».';
+
+  @override
+  String get memoHadFaded => 'ما ظهر باهتًا في محفوظك من قبل';
+
+  @override
+  String get memoHadAll => 'هذا في محفوظك من قبل';
 }

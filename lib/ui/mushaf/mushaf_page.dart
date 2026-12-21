@@ -582,22 +582,26 @@ class PageEnd extends StatelessWidget {
     final c = paper == null ? context.colors : TalqinColors.light;
     return Padding(
       padding: padding,
-      child: Row(children: [
+      // a narrow screen: cut rather than over the edge (a line left each side, the same: in the middle)
+      child: LayoutBuilder(builder: (context, box) => Row(children: [
         Expanded(child: Divider(color: c.line, thickness: 1)),
-        Container(
+        ConstrainedBox(constraints: BoxConstraints(maxWidth: (box.maxWidth - 32).clamp(0, double.infinity)), child: Container(
           margin: EdgeInsets.symmetric(horizontal: small ? 6 : 10),
           padding: small
               ? const EdgeInsets.symmetric(horizontal: 8, vertical: 1)
-              : const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              : const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
           decoration: BoxDecoration(
             color: paper ?? c.card,
             borderRadius: BorderRadius.circular(99),
             border: Border.all(color: c.line),
           ),
-          child: Text(label, style: TextStyle(fontSize: small ? 10 : 12.5, color: c.soft, fontWeight: FontWeight.w700)),
-        ),
+          child: Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: small ? 10 : 11.5, color: c.soft, fontWeight: FontWeight.w700)),
+        )),
         Expanded(child: Divider(color: c.line, thickness: 1)),
-      ]),
+      ])),
     );
   }
 }

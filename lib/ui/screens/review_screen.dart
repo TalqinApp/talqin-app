@@ -7,17 +7,17 @@ import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/hifz.dart';
-import '../../data/library.dart' show PageMap, QuranIndex;
-import '../../data/mushafs.dart' show MushafKind;
+import '../../data/library.dart' show QuranIndex;
 import '../../data/plans.dart';
 import '../../data/stats.dart' show dateOf, dayOf;
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../challenge_ui.dart' show addMemorized, syncChallenges;
 import '../plan_ui.dart' show reviewMostText, weekOrder, weekdayName;
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/how_sheet.dart';
-import '../widgets/sheet.dart';
 import '../widgets/today_card.dart';
 import 'lesson_screen.dart' show lessonTitle, partsTitle;
 import 'new_plan_screen.dart' show FoldedCard, PlanCount, PlanHeader;
@@ -86,9 +86,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   void initState() {
     super.initState();
-    // opened or folded (also as the card is first built: after that frame)
+    // opened or folded (also as the card is first built: after that frame). Opened, it moves up from under today's
+    // review: the page at its top, where it now is
     _setup.addListener(() => SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _open != _setup.isExpanded) setState(() => _open = _setup.isExpanded);
+          if (!mounted || _open == _setup.isExpanded) return;
+          setState(() => _open = _setup.isExpanded);
+          if (_open && _scroll.hasClients) _scroll.jumpTo(0);
         }));
   }
 
@@ -135,15 +138,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
             t.revPerDay(amountText(t, s.plans.hifz.amount)),
             if (on.length < 7) on.isEmpty ? t.revDaysNone : days.join('، '),
           ].join(' · ');
-          return ListView(
-            controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-            children: [
-              if (r.empty) ...[
-                Note(kind: NoteKind.info, icon: Icons.menu_book_rounded, child: Text(t.revStartHelp)),
-                const SizedBox(height: 12),
-              ],
-              FoldedCard(
+          // its walk: how to begin (nothing memorized yet), or the review itself (each once)
+          final setupCard = TourSpot('review.setup', key: const ValueKey('revSetupSpot'), child: FoldedCard(
                 key: const ValueKey('revSetup'),
                 icon: Icons.tune_rounded,
                 title: t.revSetup,
@@ -165,14 +161,48 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ),
                   ],
                 ],
-              ),
-              // today's review once the setup is saved (folded): as steps, the setup first
-              if (!r.empty && !_open) ..._today(context, index, r, today),
+              ));
+          final tour = r.empty ? 'reviewStart' : 'review';
+          return PageTour(
+            key: ValueKey(tour),
+            id: tour,
+            steps: (context) => _tour(context, r.empty),
+            child: ListView(
+            controller: _scroll,
+            scrollCacheExtent: keepBuilt, // each part there for the walk
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
+              if (r.empty) ...[
+                Note(kind: NoteKind.info, icon: Icons.menu_book_rounded, child: Text(t.revStartHelp)),
+                const SizedBox(height: 12),
+              ],
+              // the setup on top while nothing is memorized, or while it is changed (today's review hidden); else
+              // under today's review (done once, seldom changed)
+              if (r.empty || _open) setupCard,
+              if (!r.empty && !_open) ...[
+                ..._today(context, index, r, today),
+                const SizedBox(height: 20),
+                setupCard,
+              ],
             ],
+          ),
           );
         },
       ),
     );
+  }
+
+  /// The review page's walk: where to begin; or the setup, today's review, the two pasts, a part's buttons.
+  List<TourStep> _tour(BuildContext context, bool empty) {
+    final t = AppLocalizations.of(context);
+    if (empty) return [TourStep('review.setup', t.tourReviewSetup, t.tourReviewStartText)];
+    return [
+      TourStep('review.today', t.revToday, t.tourReviewTodayText),
+      TourStep('review.near', t.revNear, t.tourReviewNearText),
+      TourStep('review.far', t.revFar, t.tourReviewFarText),
+      TourStep('review.item', t.tourReviewItem, t.tourReviewItemText),
+      TourStep('review.setup', t.tourReviewSetup, t.tourReviewSetupText),
+    ];
   }
 
   /// Today's review: the recent past's parts due, then the distant past's share.
@@ -231,16 +261,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
     } else {
       card = TodayCard(icon: Icons.task_alt_rounded, title: t.revToday, what: t.todayReviewDone, status: after, done: true);
     }
+    // the first part to review (its buttons, in the walk)
+    final first = [...r.near, ...r.far].where((i) => !i.done).firstOrNull;
+    Widget row(ReviewItem i) =>
+        i == first ? TourSpot('review.item', child: _ItemRow(item: i, today: today)) : _ItemRow(item: i, today: today);
     return [
       const SizedBox(height: 16),
-      card,
+      TourSpot('review.today', child: card),
       if (!r.rest) ...[
-        label(t.revNear),
+        TourSpot('review.near', child: label(t.revNear)),
         if (r.near.isEmpty)
           _Quiet(t.revNearNone)
         else
-          for (final i in r.near) _ItemRow(item: i, today: today),
-        label(t.revFar),
+          for (final i in r.near) row(i),
+        TourSpot('review.far', child: label(t.revFar)),
         if (r.farAyahs.isEmpty)
           _Quiet(t.revFarNone)
         else ...[
@@ -248,7 +282,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             Note(kind: NoteKind.success, icon: Icons.task_alt_rounded, child: Text(t.revFarDone)),
             const SizedBox(height: 8),
           ],
-          for (final i in r.far) _ItemRow(item: i, today: today),
+          for (final i in r.far) row(i),
           if (r.more.isNotEmpty) ...[
             help(t.revFarMore),
             for (final i in r.more) _ItemRow(item: i, today: today),
@@ -302,9 +336,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ),
               IconButton(
                   tooltip: t.revRemove,
-                  onPressed: () => s.plans.removeMemorized(id),
+                  onPressed: () async {
+                    await s.plans.removeMemorized(id);
+                    if (context.mounted) await syncChallenges(context);
+                  },
                   icon: Icon(Icons.close_rounded, size: 20, color: c.faint)),
             ]),
+          // all of it memorized: nothing more to add
+          if (shares.any((x) => x < 1)) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(
             key: const ValueKey('revAdd'),
@@ -312,6 +351,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             icon: const Icon(Icons.add_rounded),
             label: Text(t.revMineAdd),
           ),
+          ],
         ]),
       ),
     ];
@@ -411,11 +451,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ];
   }
 
-  /// Adding what they memorized: the whole Quran, juzs, hizbs or surahs, from one to another; lately, or long ago.
-  Future<void> _add(BuildContext context, QuranIndex index) async {
-    final added = await showSheet<(List<Part>, bool)>(context, builder: (_) => _AddSheet(index: index));
-    if (added != null) await s.plans.addMemorized(added.$1, recent: added.$2);
-  }
+  /// Adding what they memorized: the challenges' sheet (surahs ticked, scattered too; juz, hizbs, pages, ayahs);
+  /// lately, or long ago (challenge_ui.dart).
+  Future<void> _add(BuildContext context, QuranIndex index) => addMemorized(context);
 }
 
 /// Juzs in words: «12» or «12.5»; under one, a tenth: «0.1» (never 0 when something is memorized).
@@ -635,159 +673,3 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-/// What to add: the whole Quran, juzs, hizbs or surahs (from one to another), memorized lately or long ago.
-class _AddSheet extends StatefulWidget {
-  final QuranIndex index;
-  const _AddSheet({required this.index});
-
-  @override
-  State<_AddSheet> createState() => _AddSheetState();
-}
-
-class _AddSheetState extends State<_AddSheet> {
-  String _kind = 'whole';
-  int _from = 1, _to = 1;
-  bool _recent = false;
-  // pages: those of the Mushaf the reader reads (a page-image Mushaf's own, once read), as it counts its ayahs
-  late final String _mushaf = context.talqin.mushafs.chosen.name;
-  PageMap? _imagePages;
-
-  @override
-  void initState() {
-    super.initState();
-    final kind = MushafKind.named(_mushaf);
-    if (kind != null && kind.images) {
-      context.talqin.mushafs.loadBoxes(kind).then((b) {
-        if (mounted && b != null) setState(() => _imagePages = b.pages);
-      });
-    }
-  }
-
-  QuranIndex get _own => context.talqin.plans.countOf?.call(_mushaf) ?? widget.index;
-  PageMap get _pages => _imagePages ?? _own.fontPages;
-
-  int get _most => switch (_kind) { 'juz' => 30, 'hizb' => 60, 'page' => _pages.pageCount, _ => widget.index.surahCount };
-
-  /// The ayahs chosen, as the text counts them.
-  List<Part> get _parts {
-    final index = widget.index;
-    final a = _from <= _to ? _from : _to, b = _from <= _to ? _to : _from;
-    if (_kind == 'page') {
-      final own = _own, parts = pageParts(own, pagesOf(own, _pages), a, b);
-      return own == index ? parts : recount(parts, own, index);
-    }
-    return switch (_kind) {
-      'juz' => juzParts(index, a, b),
-      'hizb' => hizbParts(index, a, b),
-      'surah' => surahParts(index, a, b),
-      _ => surahParts(index, 1, index.surahCount),
-    };
-  }
-
-  /// The surah a page of the reader's Mushaf begins with.
-  String _pageSurah(int page) => context.surahName(_own.q.sura[_pages.pageFirst[(page - 1).clamp(0, _pages.pageCount - 1)]]);
-
-  String _name(int n) {
-    final t = AppLocalizations.of(context);
-    return switch (_kind) {
-      'juz' => t.juzN(n),
-      'hizb' => t.hizbN(n),
-      _ => '$n · ${context.surahName(n)}',
-    };
-  }
-
-  Widget _pick(String label, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
-        key: ValueKey('$_kind$label'),
-        initialValue: value,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: label),
-        items: [for (var n = 1; n <= _most; n++) DropdownMenuItem(value: n, child: Text(_name(n), overflow: TextOverflow.ellipsis))],
-        onChanged: (v) {
-          if (v != null) setState(() => onChanged(v));
-        },
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final c = context.colors;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text(t.revAddTitle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
-        const SizedBox(height: 14),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final (k, label) in [
-            ('whole', t.revAddWhole),
-            ('juz', t.revAddJuzs),
-            ('hizb', t.revAddHizbs),
-            ('surah', t.revAddSurahs),
-            ('page', t.revAddPages),
-          ])
-            ChoiceChip(
-              key: ValueKey('add$k'),
-              label: Text(label),
-              selected: _kind == k,
-              showCheckmark: false,
-              onSelected: (_) => setState(() {
-                _kind = k;
-                _from = 1;
-                _to = 1;
-              }),
-            ),
-        ]),
-        if (_kind == 'page') ...[
-          const SizedBox(height: 8),
-          PlanCount(
-              key: const ValueKey('addFromPage'),
-              label: '${t.planFromPage} · ${_pageSurah(_from)}',
-              value: _from,
-              min: 1,
-              max: _most,
-              onChanged: (v) => setState(() => _from = v)),
-          PlanCount(
-              key: const ValueKey('addToPage'),
-              label: '${t.planToPage} · ${_pageSurah(_to)}',
-              value: _to,
-              min: 1,
-              max: _most,
-              onChanged: (v) => setState(() => _to = v)),
-        ] else if (_kind != 'whole') ...[
-          const SizedBox(height: 14),
-          _pick(t.revFrom, _from, (v) => _from = v),
-          const SizedBox(height: 10),
-          _pick(t.revTo, _to, (v) => _to = v),
-        ],
-        const SizedBox(height: 18),
-        Text(t.revAddWhen, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-        const SizedBox(height: 8),
-        RadioGroup<bool>(
-          groupValue: _recent,
-          onChanged: (v) => setState(() => _recent = v ?? false),
-          child: Column(children: [
-            RadioListTile<bool>(
-              key: const ValueKey('addLong'),
-              value: false,
-              contentPadding: EdgeInsets.zero,
-              title: Text(t.revMineLong),
-              subtitle: Text(t.revAddLongHelp),
-            ),
-            RadioListTile<bool>(
-              key: const ValueKey('addRecent'),
-              value: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(t.revMineRecent),
-              subtitle: Text(t.revAddRecentHelp),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        FilledButton(
-          key: const ValueKey('addDone'),
-          onPressed: () => Navigator.pop(context, (_parts, _recent)),
-          child: Text(t.revAddButton),
-        ),
-      ]),
-    );
-  }
-}

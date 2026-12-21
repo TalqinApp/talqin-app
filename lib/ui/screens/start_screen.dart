@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../mushaf/mushaf_page.dart' show juzHizb;
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 
 /// Arabic as people type it: no harakat, any alif the same, ta marbuta as ha, alif maqsura as ya.
@@ -59,7 +60,10 @@ class _StartScreenState extends State<StartScreen> {
             _plain(surahNameIn('en', s) ?? '').contains(q))
           s
     ];
-    return Backdrop(
+    return PageTour(
+      id: 'index',
+      steps: (context) => [TourStep('index.search', t.tourIndex, t.tourIndexText)],
+      child: Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -78,7 +82,7 @@ class _StartScreenState extends State<StartScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               sliver: SliverToBoxAdapter(
-                child: TextField(
+                child: TourSpot('index.search', child: TextField(
                   onChanged: (v) => setState(() => _query = v),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
@@ -91,7 +95,7 @@ class _StartScreenState extends State<StartScreen> {
                       icon: Icon(Icons.mic_rounded, color: c.primary),
                     ),
                   ),
-                ),
+                )),
               ),
             ),
             if (page != null)
@@ -116,6 +120,7 @@ class _StartScreenState extends State<StartScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

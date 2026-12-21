@@ -44,6 +44,7 @@ import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../way_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/how_sheet.dart';
@@ -899,11 +900,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: notes.skip(1).toList()),
           );
 
-    final reading = TextPageArea(text: !_images, child: Builder(builder: page));
+    final reading = TourSpot('lesson.page', child: TextPageArea(text: !_images, child: Builder(builder: page)));
     // the step's controls: under the page, or (on its side) beside it; a tap on the page hides them (another shows
     // them)
     final showDock = !_full;
-    final dock = _Dock(
+    final dock = TourSpot('lesson.dock', child: _Dock(
       compact: compact,
       step: step,
       count: _count,
@@ -931,11 +932,11 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         _redraw();
       },
       place: landscape ? _DockPlace.side : _DockPlace.bottom,
-    );
+    ));
     // a review: one step, nothing to choose; what to do in a line (a lesson's steps say it)
     final steps = !top
         ? null
-        : _isReview
+        : TourSpot('lesson.steps', child: _isReview
             ? const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: _StepLine(StepKind.recite))
             : _Steps(
                 steps: _steps,
@@ -943,8 +944,13 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 count: _count,
                 index: index,
                 onAll: () => showLessonSteps(context,
-                    steps: _steps, index: index, stage: _stage, onGo: (i) => _go(to: i)));
-    return TurnsHere(
+                    steps: _steps, index: index, stage: _stage, onGo: (i) => _go(to: i))));
+    return PageTour(
+      // a lesson's own, and a review's (one step)
+      id: _isReview ? 'reviewRecite' : 'lesson',
+      steps: (context) => _tour(context),
+      ready: () => !_full && !_busy,
+      child: TurnsHere(
       child: PageKeys(
         onTurn: (way) => _turner.turn?.call(way),
         scrolls: true,
@@ -1009,7 +1015,26 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         ),
       ),
       ),
+      ),
     );
+  }
+
+  /// The lesson's walk: its steps, what to do now, where to begin, the page; a review's: what to do, the
+  /// microphone, peeking.
+  List<TourStep> _tour(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    if (_isReview) {
+      return [
+        TourStep('lesson.steps', t.tourReviewReciteWhat, t.tourReviewReciteWhatText),
+        TourStep('lesson.dock', t.tourLessonMic, t.tourReviewReciteMicText),
+        TourStep('lesson.page', t.tourReviewRecitePeek, t.tourReviewRecitePeekText),
+      ];
+    }
+    return [
+      TourStep('lesson.steps', t.tourLessonSteps, t.tourLessonStepsText),
+      TourStep('lesson.dock', t.tourLessonMic, t.tourLessonMicText),
+      TourStep('lesson.page', t.tourLessonPage, t.tourLessonPageText),
+    ];
   }
 }
 

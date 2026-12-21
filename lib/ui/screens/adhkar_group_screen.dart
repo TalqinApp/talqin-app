@@ -9,6 +9,7 @@ import '../../recite/haptics.dart';
 import '../../services.dart';
 import '../learn_ui.dart';
 import '../theme.dart';
+import '../tour.dart';
 import '../widgets/common.dart';
 
 class AdhkarGroupScreen extends StatelessWidget {
@@ -64,7 +65,11 @@ class _GroupState extends State<_Group> {
     final g = widget.group;
     final done = [for (var i = 0; i < _said.length; i++) if (_done(i)) i].length;
     final counted = g.inOrder || g.items.any((d) => d.times > 1);
-    return Column(children: [
+    // its walk (one step): counting by tapping, where there is counting
+    return PageTour(
+      id: 'adhkar',
+      steps: (context) => counted ? [TourStep('adhkar.card', t.tourAdhkar, t.tourAdhkarText)] : const [],
+      child: Column(children: [
       if (g.inOrder)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 2, 12, 6),
@@ -95,13 +100,13 @@ class _GroupState extends State<_Group> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (counted || inEnglish(context)) LearnIntro(counted ? t.adhkarTap : ''),
               for (final (i, d) in g.items.indexed) ...[
-                _DhikrCard(
+                TourSpot(i == 0 ? 'adhkar.card' : 'adhkar.other', child: _DhikrCard(
                   key: _cards[i],
                   dhikr: d,
                   said: _said[i],
                   counted: g.inOrder || d.times > 1,
                   onTap: () => _say(i),
-                ),
+                )),
                 const SizedBox(height: 10),
               ],
               if (g.inOrder && done == g.items.length) ...[
@@ -113,7 +118,8 @@ class _GroupState extends State<_Group> {
           ),
         ),
       ),
-    ]);
+    ]),
+    );
   }
 }
 
