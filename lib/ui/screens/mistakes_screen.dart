@@ -156,7 +156,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
                       if (_items.isEmpty && !_failed && !s.library.mistakesSoon)
                         Padding(
                           padding: const EdgeInsets.only(top: 40),
-                          child: Text(t.mistakesEmpty(90),
+                          child: Text(t.mistakesEmpty(5000),
                               textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14.5, height: 1.7)),
                         ),
                       if (_stats != null && _items.isNotEmpty) ..._statsPart(context, _stats!),

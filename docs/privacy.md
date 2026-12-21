@@ -59,7 +59,7 @@ _Last updated: 19 December 2026_
 ### How long we keep it
 
 - Your account, progress and choices: until you delete your account. The backups of our database keep them up to 60 days more.
-- Your saved mistakes (as text): 90 days. Your reports of a verdict: until you delete your account.
+- Your saved mistakes (as text): your latest 5000, until you delete them or your account. Your reports of a verdict: until you delete your account.
 - Shared recitations: until you ask us to delete them, or delete them with your account.
 - Device information: with its random id; it is no longer linked to you once your account is deleted.
 - Contact messages: as long as needed to answer you; ask us, and we delete them.

@@ -28,7 +28,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarTitle => 'Daily adhkar';
 
   @override
-  String get adhkarHelp => 'Morning, evening, sleep and after prayer';
+  String get adhkarHelp =>
+      'A collection of daily supplications and remembrances for everyday Muslim life.';
 
   @override
   String get tafsirTitle => 'Tafsir';
@@ -46,7 +47,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wordsTitle => 'Word meanings';
 
   @override
-  String get wordsHelp => 'In the reading of Hafs';
+  String get wordsHelp => 'An explanation of the meanings of Quranic words.';
 
   @override
   String get tajweedTitle => 'Tajweed rules';
@@ -58,13 +59,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mutunTitle => 'Quranic mutun';
 
   @override
-  String get mutunHelp => 'Poems on Warsh and on tajweed';
+  String get mutunHelp =>
+      'A collection of Tajweed poems for reading and memorization.';
 
   @override
   String get hadithTitle => 'Hadiths';
 
   @override
-  String get hadithHelp => 'Selected hadiths with a short explanation';
+  String get hadithHelp =>
+      'A collection of Prophetic hadiths with simple explanations of their meanings.';
 
   @override
   String get navAccount => 'Account';
@@ -116,11 +119,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeFindHelp =>
-      'Recite or type a few words from any ayah, then tap its place to jump to it.';
+      'Find a verse by voice or text and jump directly to its location in the Quran.';
 
   @override
   String get disclaimer =>
-      'Mistake detection is an artificial intelligence model that may make mistakes. It is for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah).';
+      'Mistake detection uses an AI model that may make errors. It is intended as a learning aid only and is no substitute for a qualified, certified Quran teacher.';
 
   @override
   String get deviceReady => 'Ready';
@@ -137,7 +140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceServer => 'Not available right now';
 
   @override
-  String get deviceSlow => 'This device is too slow to follow your recitation';
+  String get deviceSlow => 'Your device is too slow to follow your recitation.';
 
   @override
   String get deviceError => 'Could not get ready';
@@ -385,7 +388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findPrompt =>
-      'Tap the microphone, then recite an ayah or a few words, or type them above.';
+      'Find a verse by reciting a few words into the microphone or typing them in the search bar.';
 
   @override
   String get findSearching => 'Looking for the ayah…';
@@ -417,7 +420,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findTypedNone =>
-      'No ayah has these words. Check what you typed, or type other words from it.';
+      'No verse found with these words. Check your spelling or try other words from the verse.';
 
   @override
   String get errorConnect =>
@@ -485,7 +488,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageMarginsHelp =>
-      'Show the white margin around the text, or hide it to make the words bigger';
+      'Show the margin around the text, or hide it to make the words bigger';
 
   @override
   String get pageWarmth => 'Warmth';
@@ -519,7 +522,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundsHelp =>
-      'A soft, quiet sound when you start and stop reciting';
+      'Play a notification sound when recitation starts and stops';
 
   @override
   String get sectionDevice => 'Following';
@@ -579,11 +582,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEarSlow =>
-      'Following runs on your own device, and this one is too slow for it. You can read and listen here, and follow your recitation on a faster device.';
+      'Your device is too slow for recitation tracking. You can still read and listen as usual, or switch to a faster device to track your recitation.';
 
   @override
   String get errorEarBehind =>
-      'Following stopped because your device could not keep up with your recitation. Close other apps, then try again.';
+      'Tracking couldn’t keep up. Close some other apps and try again.';
 
   @override
   String get statusLoadingModel => 'Getting ready…';
@@ -637,7 +640,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mutHelp =>
-      'Ayahs whose words are alike, which a hafiz may mix up. The words that differ are colored; tap an ayah to open it in the Mushaf.';
+      'Similar ayahs that are easy to mix up, with differing words highlighted in color. Tap any ayah to open it in the Quran.';
 
   @override
   String get mutSurah => 'Surah';
@@ -646,8 +649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mutReview => 'Review mode';
 
   @override
-  String get mutReviewHelp =>
-      'The similar ayahs stay hidden until you recall them yourself';
+  String get mutReviewHelp => 'Hide similar ayahs and test your memory.';
 
   @override
   String mutWholeSurah(String name) {
@@ -655,7 +657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mutNone => 'None recorded here.';
+  String get mutNone => 'No similar ayahs found here.';
 
   @override
   String mutShow(int count) {
@@ -683,11 +685,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mutNoneAyah => 'No similar ayahs recorded';
+  String get mutNoneAyah => 'No similar ayahs found.';
 
   @override
   String get mutCredit =>
-      'Source: Quran_Mutashabihat_Data by Waqar144 (CC0), based on the work of Qari Idrees Al Asim. It counts the ayahs as Hafs does and was moved to Talqin\'s Warsh numbering and text, so where the two riwayat differ it may need review.';
+      'Source: Quran_Mutashabihat_Data by Waqar144 (CC0 license), based on the work of the reciter Idris Al-Asim (may Allah have mercy on him). Verse numbering was converted from Hafs to Warsh. Some similar ayahs may differ in the Warsh narration due to differences between the two narrations.';
 
   @override
   String get signOut => 'Sign out';
@@ -697,7 +699,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutBody =>
-      'What is in your account is kept, and you find it when you sign in again.';
+      'Your data is saved in your account and will be available when you sign back in.';
 
   @override
   String get deleteAccount => 'Delete account';
@@ -1070,7 +1072,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatHint =>
-      'Tap the microphone and repeat the ayahs with the text in front of you. Each time you finish them counts.';
+      'Tap the microphone and repeat the ayahs as you read along. Each completed recitation counts.';
 
   @override
   String get reciteHint =>
@@ -1466,7 +1468,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publishSwitchHelp =>
-      'Published without your name or account, to help people working on Quranic projects. Your voice may still be recognized, and what others have copied cannot be taken back.';
+      'Recordings are shared without your name or any account information to support research and the development of Quranic projects.';
 
   @override
   String get sexLabel => 'Sex';
@@ -1643,7 +1645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planHowMuchHelp =>
-      'Ayahs or pages each day, or the days to finish it in.';
+      'The number of ayahs or pages you want to memorize each day, or the timeframe you plan to complete your memorization in.';
 
   @override
   String planReadyStarted(int percent) {
@@ -1655,7 +1657,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetJuzAmmaAbout =>
-      'From An-Nas to An-Naba, the short surahs first.';
+      'From Surah An-Nas to Surah An-Naba, starting from the end.';
 
   @override
   String get presetMulkAbout => 'All of Al-Mulk, a page a day.';
@@ -1667,7 +1669,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetYasinAbout => 'All of Ya-Sin, a page a day.';
 
   @override
-  String get presetBaqaraAbout => 'Al-Baqarah at an easy pace, a page a day.';
+  String get presetBaqaraAbout => 'All of Al-Baqarah, a page a day.';
 
   @override
   String get scrollDownHint => 'Scroll down to go from page to page';
@@ -1737,10 +1739,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactGithubHelp =>
-      'Or write to us on GitHub if sending from here does not work: what you write there is public and needs a GitHub account, so leave out anything personal.';
+      'If you can’t send your message here, you can reach us through GitHub Issues. Keep in mind that anything you post there is public and requires a GitHub account. Avoid sharing any personal information.';
 
   @override
-  String get contactOnGithub => 'Write on GitHub';
+  String get contactOnGithub => 'Contact on GitHub';
 
   @override
   String get errorQuiet => 'Session stopped because of inactivity.';
@@ -1793,11 +1795,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String offLimit(String time, String when) {
-    return 'You\'ve used today\'s mistake detection time ($time). It renews $when. You can keep reciting without mistake detection.';
+    return 'You\'ve used up your available error detection time for today ($time). You can use it again $when, or continue reciting without error detection.';
   }
 
   @override
-  String get limitTitle => 'Today\'s mistake detection time is used up';
+  String get limitTitle =>
+      'You\'ve reached your daily limit for error detection.';
 
   @override
   String get atMidnight => 'at midnight';
@@ -1826,10 +1829,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get offSignIn => 'Sign in for mistake detection. Following goes on.';
+  String get offSignIn =>
+      'Sign in to use mistake detection, or continue reciting without it.';
 
   @override
-  String get needSignIn => 'Sign in for mistake detection';
+  String get needSignIn => 'Sign in to use mistake detection.';
 
   @override
   String needSignInFree(String time) {
@@ -1840,8 +1844,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mistakesTitle => 'My mistakes';
 
   @override
-  String mistakesEmpty(int days) {
-    return 'No saved mistakes yet. Your recitations\' mistakes are kept here for $days days.';
+  String mistakesEmpty(int count) {
+    return 'No saved mistakes yet. Your recitations\' latest $count mistakes are kept here until you delete them.';
   }
 
   @override

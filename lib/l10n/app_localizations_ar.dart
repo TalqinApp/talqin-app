@@ -28,7 +28,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarTitle => 'أذكار المسلم';
 
   @override
-  String get adhkarHelp => 'أذكار الصباح والمساء والنوم وبعد الصلاة';
+  String get adhkarHelp =>
+      'مجموعة من الأذكار والأدعية التي يحتاجها المسلم في حياته اليومية.';
 
   @override
   String get tafsirTitle => 'التفسير';
@@ -46,7 +47,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wordsTitle => 'معاني الكلمات';
 
   @override
-  String get wordsHelp => 'على رواية حفص عن عاصم';
+  String get wordsHelp => 'شرح لمعاني كلمات القرآن الكريم.';
 
   @override
   String get tajweedTitle => 'أحكام التجويد';
@@ -58,13 +59,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mutunTitle => 'المتون القرآنية';
 
   @override
-  String get mutunHelp => 'متون في رواية ورش وفي التجويد';
+  String get mutunHelp => 'مجموعة من المتون في التجويد للقراءة والحفظ.';
 
   @override
   String get hadithTitle => 'الأحاديث';
 
   @override
-  String get hadithHelp => 'أحاديث نبوية مختارة مع شرح موجز';
+  String get hadithHelp => 'مجموعة من الأحاديث النبوية مع شرح مبسّط لمعانيها.';
 
   @override
   String get navAccount => 'حسابي';
@@ -115,11 +116,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeFindHelp =>
-      'اتلُ بضع كلمات من أي آية أو اكتبها، ثم اضغط على موضعها للانتقال إليه.';
+      'ابحث عن الآية بصوتك أو بالكتابة، وانتقل مباشرةً إلى موضعها في المصحف.';
 
   @override
   String get disclaimer =>
-      'يعمل كشف الأخطاء بنموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلًا عن معلّم متقن مُجاز؛ لأن القرآن لا يُؤخذ إلا بالمشافهة.';
+      'يعمل كشف الأخطاء بنموذج ذكاء اصطناعي وقد يخطئ؛ فهو للإعانة فقط وليس بديلًا عن شيخ متقن مُجاز.';
 
   @override
   String get deviceReady => 'جاهز';
@@ -133,10 +134,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceChecking => 'جارٍ التجهيز…';
 
   @override
-  String get deviceServer => 'غير متاح الآن';
+  String get deviceServer => 'غير متاح حاليًا';
 
   @override
-  String get deviceSlow => 'هذا الجهاز بطيء على تتبّع التلاوة';
+  String get deviceSlow => 'جهازك بطيء في متابعة التلاوة.';
 
   @override
   String get deviceError => 'تعذّر التجهيز';
@@ -386,7 +387,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get findPrompt =>
-      'اضغط على الميكروفون واتلُ بضع كلمات، أو اكتبها في الأعلى.';
+      'ابحث عن آية بتلاوة بضع كلمات عبر الميكروفون، أو بكتابتها في خانة البحث.';
 
   @override
   String get findSearching => 'يبحث عن الآية…';
@@ -420,7 +421,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get findTypedNone =>
-      'لا آية بهذه الكلمات. تحقّق مما كتبت، أو اكتب كلمات أخرى منها.';
+      'لم نجد آية بهذه الكلمات. تحقّق مما كتبت، أو جرّب كلمات أخرى من الآية.';
 
   @override
   String get errorConnect =>
@@ -488,7 +489,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pageMarginsHelp =>
-      'إظهار الهامش الأبيض حول النص، أو إخفاؤه لتكبير الكلمات';
+      'إظهار الهامش حول النص، أو إخفاؤه لتكبير الكلمات';
 
   @override
   String get pageWarmth => 'درجة الاصفرار';
@@ -521,7 +522,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sounds => 'صوت البدء والإيقاف';
 
   @override
-  String get soundsHelp => 'صوت خفيف هادئ عند بدء التلاوة وإيقافها';
+  String get soundsHelp => 'تشغيل صوت تنبيهي عند بدء التلاوة وإيقافها';
 
   @override
   String get sectionDevice => 'التتبّع';
@@ -581,11 +582,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorEarSlow =>
-      'يعمل تتبّع التلاوة على جهازك نفسه، وهذا الجهاز بطيء عليه. يمكنك القراءة والاستماع هنا، وتتبّع تلاوتك على جهاز أسرع.';
+      'سرعة الجهاز غير كافية لتتبّع التلاوة. يمكنك القراءة والاستماع كالمعتاد، أو استخدام جهاز أسرع لتتبّع تلاوتك.';
 
   @override
   String get errorEarBehind =>
-      'توقّف التتبّع لأن جهازك لم يلحق بتلاوتك. أغلق التطبيقات الأخرى ثم حاول مجددًا.';
+      'تعذّر مواصلة التتبّع بالسرعة المطلوبة. أغلق بعض التطبيقات الأخرى وحاول مجددًا.';
 
   @override
   String get statusLoadingModel => 'جارٍ التجهيز…';
@@ -638,7 +639,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mutHelp =>
-      'آيات تتشابه ألفاظها فيخلط بينها الحافظ. الكلمات التي تختلف ملوّنة، ولمسة على آية تفتحها في المصحف.';
+      'آيات متشابهة قد يخلط بينها الحافظ، مع تمييز الكلمات المختلفة بالألوان. اضغط على أي آية لفتحها في المصحف.';
 
   @override
   String get mutSurah => 'السورة';
@@ -647,7 +648,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mutReview => 'وضع المراجعة';
 
   @override
-  String get mutReviewHelp => 'تُخفى المتشابهات حتى تتذكرها بنفسك';
+  String get mutReviewHelp => 'أخفِ المتشابهات واختبر قدرتك على تذكّرها بنفسك.';
 
   @override
   String mutWholeSurah(String name) {
@@ -655,7 +656,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mutNone => 'لا متشابهات مسجّلة هنا.';
+  String get mutNone => 'لا توجد متشابهات مسجّلة هنا.';
 
   @override
   String mutShow(int count) {
@@ -683,11 +684,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mutNoneAyah => 'لا متشابهات مسجّلة لهذه الآية';
+  String get mutNoneAyah => 'لا توجد متشابهات مسجّلة لهذه الآية';
 
   @override
   String get mutCredit =>
-      'المصدر: بيانات Quran_Mutashabihat_Data من Waqar144 (رخصة CC0)، مبنية على عمل القارئ إدريس العاصم رحمه الله. هي على عدّ حفص، ونُقلت إلى ترقيم ورش ونصّه في تلقين؛ فما يختلف بين الروايتين قد يحتاج مراجعة.';
+      'المصدر: بيانات Quran_Mutashabihat_Data من Waqar144 (برخصة CC0)، المستندة إلى عمل القارئ إدريس العاصم رحمه الله. حُوّلت من ترقيم حفص إلى ترقيم ورش، وقد لا تتطابق بعض المتشابهات مع رواية ورش لاختلاف الروايتين.';
 
   @override
   String get signOut => 'تسجيل الخروج';
@@ -697,7 +698,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOutBody =>
-      'ما في حسابك محفوظ، وتجده حين تسجّل الدخول من جديد.';
+      'بياناتك محفوظة في حسابك، وستجدها عند تسجيل الدخول مجددًا.';
 
   @override
   String get deleteAccount => 'حذف الحساب';
@@ -1007,10 +1008,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get wirdCustomHizbs => 'كم حزبًا كل يوم؟';
+  String get wirdCustomHizbs => 'كم حزب كل يوم؟';
 
   @override
-  String get wirdCustomJuzs => 'كم جزءًا كل يوم؟';
+  String get wirdCustomJuzs => 'كم جزء كل يوم؟';
 
   @override
   String get wirdCustomPages => 'كم صفحة كل يوم؟';
@@ -1102,7 +1103,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repeatHint =>
-      'اضغط على الميكروفون وردّد الآيات والنص أمامك. تُحتسب كل مرة تُكملها.';
+      'اضغط على الميكروفون وردّد الآيات كما تظهر أمامك. تُحتسب لك كل تلاوة مكتملة.';
 
   @override
   String get reciteHint =>
@@ -1510,7 +1511,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get publishSwitchHelp =>
-      'تُنشر بلا اسمك ولا حسابك، لينتفع بها الباحثون والعاملون على المشاريع القرآنية. قد يُعرف صوتك، وما نُشر ونسخه غيرنا لا يمكن استرجاعه.';
+      'تُشارك التسجيلات دون اسمك أو أي معلومات عن حسابك، لدعم الأبحاث وتطوير المشاريع القرآنية.';
 
   @override
   String get sexLabel => 'الجنس';
@@ -1611,7 +1612,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateNow => 'حدّث الآن';
 
   @override
-  String get updateBody => 'حدّث التطبيق لتصلك آخر التحسينات والإصلاحات.';
+  String get updateBody => 'حدّث التطبيق لتصلك أحدث الميزات والإصلاحات.';
 
   @override
   String get updateLater => 'لاحقًا';
@@ -1689,7 +1690,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planHowMuchHelp =>
-      'عدد الآيات أو الصفحات كل يوم، أو الأيام التي تتمّها فيها.';
+      'عدد الآيات أو الصفحات التي تريد حفظها يوميًا، أو المدة التي تخطّط لإتمام الحفظ خلالها.';
 
   @override
   String planReadyStarted(int percent) {
@@ -1701,7 +1702,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get presetJuzAmmaAbout =>
-      'من سورة الناس إلى سورة النبأ، القصيرة أولًا.';
+      'من سورة الناس إلى سورة النبأ، بدءًا من الآخر.';
 
   @override
   String get presetMulkAbout => 'سورة الملك كاملة، صفحة كل يوم.';
@@ -1713,7 +1714,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get presetYasinAbout => 'سورة يس كاملة، صفحة كل يوم.';
 
   @override
-  String get presetBaqaraAbout => 'سورة البقرة على مهل، صفحة كل يوم.';
+  String get presetBaqaraAbout => 'سورة البقرة كاملة، صفحة كل يوم.';
 
   @override
   String get scrollDownHint => 'مرّر للأسفل لتنتقل بين الصفحات';
@@ -1782,10 +1783,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactGithubHelp =>
-      'أو اكتب لنا على GitHub إن لم يصل الإرسال من هنا: ما تكتبه فيه يراه الجميع، ويحتاج إلى حساب فيه، فلا تكتب فيه ما يخصّك.';
+      'إذا تعذّر إرسال رسالتك من هنا، يمكنك مراسلتنا عبر GitHub Issues. تذكّر أن ما تنشره هناك يكون متاحًا للجميع، وأنك تحتاج إلى حساب على GitHub. تجنّب مشاركة أي معلومات شخصية.';
 
   @override
-  String get contactOnGithub => 'الكتابة على GitHub';
+  String get contactOnGithub => 'التواصل عبر GitHub';
 
   @override
   String get errorQuiet => 'انتهت الجلسة بسبب عدم النشاط.';
@@ -1842,11 +1843,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String offLimit(String time, String when) {
-    return 'استعملت وقت كشف الأخطاء المتاح لك اليوم ($time)، ويتجدد $when. يمكنك مواصلة التلاوة دون كشف الأخطاء.';
+    return 'انتهى وقت استخدام ميزة كشف الأخطاء المتاح لك اليوم ($time). يمكنك استخدامها مجددًا $when، أو مواصلة التلاوة دون كشف الأخطاء.';
   }
 
   @override
-  String get limitTitle => 'انتهى وقت كشف الأخطاء لليوم';
+  String get limitTitle => 'بلغت الحدّ اليومي لاستخدام ميزة كشف الأخطاء.';
 
   @override
   String get atMidnight => 'عند منتصف الليل';
@@ -1875,10 +1876,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get offSignIn => 'سجّل الدخول لتكشف أخطاءك. يمكنك مواصلة التلاوة.';
+  String get offSignIn =>
+      'سجّل الدخول لاستخدام ميزة كشف الأخطاء، أو تابع التلاوة دونها.';
 
   @override
-  String get needSignIn => 'سجّل الدخول لتكشف أخطاءك';
+  String get needSignIn => 'سجّل الدخول لاستخدام ميزة كشف الأخطاء.';
 
   @override
   String needSignInFree(String time) {
@@ -1889,8 +1891,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mistakesTitle => 'أخطائي';
 
   @override
-  String mistakesEmpty(int days) {
-    return 'لا أخطاء محفوظة بعد. ستجد هنا أخطاءك لمدة $days يومًا.';
+  String mistakesEmpty(int count) {
+    return 'لا أخطاء محفوظة بعد. تُحفظ هنا أحدث $count خطأ من تلاواتك حتى تحذفها.';
   }
 
   @override
