@@ -20,6 +20,7 @@ import 'package:talqin/app.dart';
 import 'package:talqin/data/api.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/methods.dart';
+import 'package:talqin/data/mushafs.dart' show MushafKind;
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/stats.dart' show dayOf;
 import 'package:talqin/data/settings.dart';
@@ -748,6 +749,33 @@ void main() {
     expect(stored(p).reviewWeekdays, isEmpty);
     await go(tester, '/plans');
     expect(find.text(t.planBegin), findsOneWidget);
+    await end(tester);
+  }, skip: data == null);
+  testWidgets('the plan page offers the text in either dabt: the one chosen is the reader\'s on saving', (tester) async {
+    await start(tester);
+    s.settings.quranScript = 'mashriqi';
+    s.settings.mushaf = MushafKind.font.name;
+    await go(tester, '/plans/new');
+    expect(find.text(t.mushafShathili), findsOneWidget);
+    expect(find.text(t.readingMashriqi), findsOneWidget);
+    await tapReal(tester, find.text(t.readingMaghribi));
+    await settle(tester, 4);
+    expect(s.settings.quranScript, 'mashriqi', reason: 'kept on saving only');
+    await tester.ensureVisible(find.text(t.planCreate));
+    await tapReal(tester, find.text(t.planCreate));
+    await settle(tester, 8);
+    expect(s.plans.plans.single.mushaf, MushafKind.font.name);
+    expect(s.settings.quranScript, 'maghribi');
+    // the Shathili Mushaf chosen for a plan leaves the text's dabt as it is
+    await go(tester, '/plans/new');
+    await tapReal(tester, find.text(t.mushafShathili));
+    await settle(tester, 4);
+    await tester.ensureVisible(find.text(t.planCreate));
+    await tapReal(tester, find.text(t.planCreate));
+    await settle(tester, 8);
+    expect(s.plans.plans.map((p) => p.mushaf), containsAll([MushafKind.font.name, MushafKind.shathili.name]));
+    expect(s.settings.quranScript, 'maghribi');
+    s.settings.quranScript = 'mashriqi';
     await end(tester);
   }, skip: data == null);
 }

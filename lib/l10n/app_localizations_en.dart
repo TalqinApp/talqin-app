@@ -2514,9 +2514,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Mushaf\'s pages, with the tajweed colours';
 
   @override
-  String get readingText => 'King Fahd Complex text';
-
-  @override
   String get readingMaghribi => 'Text, Maghribi dabt';
 
   @override

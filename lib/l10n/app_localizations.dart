@@ -4190,12 +4190,6 @@ abstract class AppLocalizations {
   /// **'صفحات المصحف بألوان التجويد'**
   String get readingImagesHelp;
 
-  /// No description provided for @readingText.
-  ///
-  /// In ar, this message translates to:
-  /// **'نص مجمع الملك فهد'**
-  String get readingText;
-
   /// No description provided for @readingMaghribi.
   ///
   /// In ar, this message translates to:

@@ -2551,9 +2551,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingImagesHelp => 'صفحات المصحف بألوان التجويد';
 
   @override
-  String get readingText => 'نص مجمع الملك فهد';
-
-  @override
   String get readingMaghribi => 'النص بالضبط المغربي';
 
   @override

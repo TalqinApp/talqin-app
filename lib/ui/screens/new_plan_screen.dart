@@ -72,6 +72,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   final Map<MushafKind, WordBoxes> _boxes = {}; // the page-image Mushafs', once read: their pages
   // its lessons' Mushaf: at first the one the reader reads (Dar Al-Maarifah's pages when offered and never chosen)
   late String _mushaf = _plan?.mushaf ?? context.talqin.mushafs.chosen.name;
+  // the text's dabt (Maghribi or Mashriqi): the reader's own for all the text, set as the plan is saved
+  late String _script = context.talqin.settings.quranScript;
 
   @override
   void initState() {
@@ -190,10 +192,17 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       reviewCap: _reviewCap,
     );
     if (!mounted) return;
+    _keepScript(context.talqin);
     await context.talqin.plans.setReviewWeekdays(_reviewDays); // for every plan
     if (!mounted) return;
     _keepReviewRule();
     if (mounted) context.pop();
+  }
+
+  /// Learned in the text: its dabt as chosen here, for the reader's text everywhere (one font for the app).
+  void _keepScript(Services s) {
+    final own = MushafKind.named(_mushaf) ?? MushafKind.font;
+    if (!own.images && s.settings.quranScript != _script) s.settings.quranScript = _script;
   }
 
   Future<void> _create() async {
@@ -212,7 +221,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       reviewWeekdays: _reviewDays,
       reviewCap: _reviewCap,
     );
-    if (p != null) await s.plans.setReviewWeekdays(_reviewDays); // for every plan
+    if (p != null) {
+      _keepScript(s);
+      await s.plans.setReviewWeekdays(_reviewDays); // for every plan
+    }
     if (p != null) _keepReviewRule();
     if (p != null && mounted) context.go('/plans');
   }
@@ -311,17 +323,24 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 children: [
                   // the Mushaf its lessons are learned in (a ready plan's too)
                   PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf),
-                  IntrinsicHeight(
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      if (maarifahOn) ...[
-                        Expanded(child: _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages)),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(child: _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili)),
-                      const SizedBox(width: 8),
-                      Expanded(child: _mushafTile(MushafKind.font, Icons.article_rounded, t.readingText)),
-                    ]),
-                  ),
+                  // the page images, then the King Fahd text in either dabt (the reader's one choice, as in a
+                  // lesson's reading sheet): three in a row, two by two when there are four
+                  for (final (r, row) in _rows([
+                    if (maarifahOn) _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages),
+                    _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili),
+                    _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMaghribi, script: 'maghribi'),
+                    _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMashriqi, script: 'mashriqi'),
+                  ]).indexed) ...[
+                    if (r > 0) const SizedBox(height: 8),
+                    IntrinsicHeight(
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        for (final (i, tile) in row.indexed) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(child: tile),
+                        ],
+                      ]),
+                    ),
+                  ],
                   if (_free) ...[
                     PlanHeader(step: step('what'), icon: Icons.edit_note_rounded, title: t.planWhat),
                     SoftCard(
@@ -691,11 +710,16 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     );
   }
 
-  /// A Mushaf to learn in: its icon and name, tinted with a green border when chosen.
-  Widget _mushafTile(MushafKind kind, IconData icon, String title) {
+  /// [tiles] in rows: three in one, four two by two.
+  static List<List<Widget>> _rows(List<Widget> tiles) =>
+      tiles.length <= 3 ? [tiles] : [for (var i = 0; i < tiles.length; i += 2) tiles.sublist(i, min(i + 2, tiles.length))];
+
+  /// A Mushaf to learn in: its icon and name, tinted with a green border when chosen; the text's in [script]'s dabt.
+  Widget _mushafTile(MushafKind kind, IconData icon, String title, {String? script}) {
     final c = context.colors;
     final own = MushafKind.named(_mushaf) ?? MushafKind.font;
-    final on = (own.offered ? own : MushafKind.font) == kind; // a plan's Mushaf not offered now: learned in the text
+    // a plan's Mushaf not offered now: learned in the text
+    final on = (own.offered ? own : MushafKind.font) == kind && (script == null || script == _script);
     return Material(
       color: on ? c.primarySoft : c.card,
       shape: RoundedRectangleBorder(
@@ -707,6 +731,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
         onTap: () => setState(() {
           final from = _index;
           _mushaf = kind.name;
+          if (script != null) _script = script;
           // counted otherwise there (the Shathili Mushaf: Kufan): the same words, as its ayahs are numbered
           final to = _index;
           if (from != to) {
