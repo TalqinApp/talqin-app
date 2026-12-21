@@ -741,7 +741,12 @@ void main() {
     await settle(tester, 4);
     expect(s.plans.hifz.reviewOn, isNot(contains(today)));
     expect(s.plans.reviewDay(index, dayOf(DateTime.now())).rest, isTrue);
-    await tester.scrollUntilVisible(find.text(t.revRestToday), 200, scrollable: find.byType(Scrollable).first);
+    // saved: the setup folded, today's review under it says so
+    expect(find.text(t.revRestToday), findsNothing, reason: 'the setup open: today\'s review after it is saved');
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('revSetupSave')), 200, scrollable: list);
+    await tester.tap(find.byKey(const ValueKey('revSetupSave')));
+    await settle(tester, 6);
+    await tester.scrollUntilVisible(find.text(t.revRestToday), 200, scrollable: list);
     expect(find.text(t.revRestToday), findsOneWidget);
     // and back: memorizing again today
     await tester.runAsync(() => s.plans.setReviewOn({1, 2, 3, 4, 5, 6, 7}));

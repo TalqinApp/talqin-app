@@ -6,6 +6,7 @@
 // line where it is), an extra word's "+". Tints multiply with the page, so the ink and the tajweed colours stay as
 // printed. The page stays white in the dark theme (its colours are the light theme's). Taps find the word under the
 // finger by its box; the marker is kept in view as on the font page.
+import 'dart:async' show Timer;
 import 'dart:io' show File;
 
 import 'package:flutter/foundation.dart';
@@ -792,13 +793,15 @@ class PageTurner {
 
 /// A lesson's pages one at a time, turned by a swipe (as a book's: the next one to the left), or by themselves to the
 /// page the marker is on (the reciter's word, or the reader's) and to a step's first word when it begins; not for a
-/// few seconds after the reader turned one by hand (they look elsewhere a moment). Two side by side with [two] (on its
-/// side). Each page as tall as the room there is (or scrolled down, when longer), [bottom] left free under it.
+/// few seconds after the reader turned one by hand (they look elsewhere a moment), then back to the marker's page by
+/// itself while [live] (reciting, or the reciter reading), even with the marker still. Two side by side with [two] (on
+/// its side). Each page as tall as the room there is (or scrolled down, when longer), [bottom] left free under it.
 class LessonPages extends StatefulWidget {
   final LessonImages lesson;
   final double bottom;
   final PageTurner? turner;
-  const LessonPages({super.key, required this.lesson, this.bottom = 0, this.turner});
+  final bool live;
+  const LessonPages({super.key, required this.lesson, this.bottom = 0, this.turner, this.live = false});
 
   @override
   State<LessonPages> createState() => _LessonPagesState();
@@ -807,6 +810,9 @@ class LessonPages extends StatefulWidget {
 class _LessonPagesState extends State<LessonPages> {
   late final PageController _turn = PageController(initialPage: _start());
   DateTime _byHand = DateTime(2000); // when the reader last turned a page themselves
+  static const _hold = Duration(seconds: 4); // ...left on it that long
+  Timer? _back; // then back to the marker's page (live)
+  bool _dragged = false; // the page moving now is the reader's own swipe
 
   /// Each swipe's pages: one, or two side by side.
   List<List<int>> get _slots {
@@ -833,11 +839,12 @@ class _LessonPagesState extends State<LessonPages> {
     final l = widget.lesson, was = old.lesson;
     int? to;
     if (l.marker != null && l.marker != was.marker) {
-      if (DateTime.now().difference(_byHand) > const Duration(seconds: 4)) to = _slotOf(l.marker);
+      if (DateTime.now().difference(_byHand) > _hold) to = _slotOf(l.marker);
     } else if (l.focus != null && l.focus?.$2 != was.focus?.$2) {
       to = _slotOf(l.focus!.$1); // a step begun: its page, whatever the reader looked at
     }
     if (l.two != was.two || l.pages.length != was.pages.length) to ??= _slotOf(l.marker) ?? _slotOf(l.focus?.$1);
+    if (!widget.live) _back?.cancel(); // paused: the reader looks where they like
     if (to == null) return;
     final target = to;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -858,10 +865,25 @@ class _LessonPagesState extends State<LessonPages> {
     _byHand = DateTime.now();
     _turn.animateToPage((at.round() + way).clamp(0, _slots.length - 1),
         duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+    _backLater();
+  }
+
+  /// A page turned by hand: a moment later, still live, back to the marker's page (the reader may have stopped a
+  /// while: no new word to turn it).
+  void _backLater() {
+    _back?.cancel();
+    if (!widget.live) return;
+    _back = Timer(_hold, () {
+      final to = _slotOf(widget.lesson.marker);
+      if (!mounted || !widget.live || _dragged || to == null || !_turn.hasClients) return;
+      if ((_turn.page ?? -1).round() == to) return;
+      _turn.animateToPage(to, duration: const Duration(milliseconds: 350), curve: Curves.easeInOutCubic);
+    });
   }
 
   @override
   void dispose() {
+    _back?.cancel();
     if (widget.turner?.turn == _by) widget.turner?.turn = null;
     _turn.dispose();
     super.dispose();
@@ -874,7 +896,16 @@ class _LessonPagesState extends State<LessonPages> {
       textDirection: TextDirection.rtl, // the next page to the left, as a Mushaf's, whatever the app's language
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
-          if (n.depth == 0 && n is ScrollStartNotification && n.dragDetails != null) _byHand = DateTime.now();
+          if (n.depth != 0) return false;
+          if (n is ScrollStartNotification && n.dragDetails != null) {
+            _byHand = DateTime.now();
+            _dragged = true;
+            _back?.cancel();
+          } else if (n is ScrollEndNotification && _dragged) {
+            _dragged = false;
+            _byHand = DateTime.now(); // the hold counted from where the swipe ended
+            _backLater();
+          }
           return false;
         },
         child: PageView.builder(

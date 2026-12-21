@@ -123,6 +123,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   final Map<int, WordVerdict> _judged = {}; // reciting from memory with mistakes checked: each word's verdict
   int _lastHeard = -1; // repeating: the last word heard in this pass
   bool _paused = false; // the reader paused: the microphone goes on from where they stopped
+  int _restarts = 0; // started over so many times (each brings the first word into view again)
   bool _done = false;
   bool _mine = false; // this page started the recitation (another page may have one going as this one closes)
   bool _full = false; // a tap on the page hid the bars and the controls: only the text (as on the Quran page)
@@ -575,6 +576,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     if (_r.busy) return;
     _paused = false;
     _fresh();
+    _restarts++; // its first word brought into view again (its page turned to)
     _redraw();
   }
 
@@ -750,7 +752,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       // under the words: a little room; the page images in full screen, none
       final below = _full && _boxes != null ? 0.0 : 16.0;
       // a step begun: its first word brought near the top (its page turned to)
-      final focus = (_first, (l.index, _stage));
+      final focus = (_first, (l.index, _stage, _restarts));
       // the lesson's words: the page images (or their pages one at a time), or the text
       Widget words({double? fill, bool pages = false}) =>
           ValueListenableBuilder<Marker>(
@@ -806,7 +808,9 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       fill: fill,
                       focus: focus,
                       onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
-                  return pages ? LessonPages(lesson: images, bottom: below, turner: _turner) : images;
+                  return pages
+                      ? LessonPages(lesson: images, bottom: below, turner: _turner, live: _busy)
+                      : images;
                 }
                 return LessonText(
                   index: index,
@@ -818,6 +822,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   onWord: onWord,
                   onHold: hold,
                   focus: focus,
+                  follow: true,
                 );
               },
             );

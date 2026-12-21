@@ -91,14 +91,14 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 - ar: تسميع أوضح ومراجعة أبسط.
   - أزرار التسميع أسفل الصفحة لا فوق الآيات، وتختفي بلمسة على الصفحة
   - عند الإيقاف: تبقى آخر كلمة مضاءة، وزر «متابعة» يكمل من حيث توقفت
-  - لا تعود الصفحة إلى أولها عند الإيقاف
+  - لا تعود الصفحة إلى أولها عند الإيقاف، وإن قلّبتها وأنت تسمّع عادت إلى موضعك
   - إعداد المراجعة يُطوى بزر «حفظ»، وصفحة المراجعة أقصر
   - الضبط المغربي أو المشرقي في صفحة الخطة
   - تحسينات وإصلاحات
 - en: Clearer reciting, simpler review.
   - The reciting buttons sit under the page, not over the ayahs, and hide with a tap on the page
   - Paused: the last word stays lit, and Resume goes on from where you stopped
-  - The page no longer jumps back to its start when you pause
+  - The page no longer jumps back to its start when you pause, and comes back to your place if you turn it while reciting
   - The review setup folds with a Save button, and the review page is shorter
   - The Maghribi or Mashriqi dabt on the plan page
   - Improvements and fixes

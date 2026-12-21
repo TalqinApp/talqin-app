@@ -240,6 +240,60 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
+  testWidgets('the page images one at a time (swiped): another page looked at while reciting, the recited one comes '
+      'back a moment after; started over: the first page at once', (tester) async {
+    await start(tester);
+    final kind = imageMushafs[MushafKind.shathili]!;
+    final boxes = await tester.runAsync(() async =>
+        WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
+    s.mushafs.debugUse(boxes!, index);
+    s.settings.swipePages = true;
+    final p = await plan(tester, [const Part(2, 1, 25)], perDay: 25, mushaf: 'shathili');
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await go(tester, '/plans/${p.id}/lesson');
+    PageController turn() => tester.widget<PageView>(find.byType(PageView)).controller!;
+    int page() => turn().page!.round();
+    final pageOf = boxes.pages.wordPage;
+    final first = pageOf[w(2, 1)];
+    // the first word of the lesson's second page
+    var second = w(2, 1);
+    while (pageOf[second] == first) {
+      second++;
+    }
+    expect(page(), 0);
+    await micOn(tester);
+    await recite(tester, w(2, 1), second + 2);
+    await settle(tester, 6);
+    expect(page(), 1, reason: 'the reader on the second page: turned there');
+    // the reader looks back at the first page, and goes on reciting the second
+    await tester.fling(find.byType(PageView), const Offset(-500, 0), 1500);
+    await settle(tester, 8);
+    expect(page(), 0);
+    await recite(tester, second + 3, second + 5, step: 1);
+    await settle(tester, 6);
+    expect(page(), 0, reason: 'turned by hand a moment ago: left there');
+    // a moment later, the reader still (a breath, no new word): back to the recited page by itself
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester, 6);
+    expect(page(), 1, reason: 'the recited page back');
+    // looked away again, then on reciting after the moment: back with the words too
+    await tester.fling(find.byType(PageView), const Offset(-500, 0), 1500);
+    await settle(tester, 8);
+    expect(page(), 0);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 4300)));
+    await recite(tester, second + 6, second + 8, step: 1);
+    await settle(tester, 6);
+    expect(page(), 1, reason: 'the recited page back');
+    // paused there, started over: the first page at once (not when the microphone is on again)
+    await micOff(tester);
+    await settle(tester, 6);
+    expect(page(), 1);
+    await tester.tap(find.byKey(const ValueKey('lessonRestart')));
+    await settle(tester, 8);
+    expect(page(), 0, reason: 'started over: its first page');
+    await end(tester);
+  }, skip: data == null);
+
   testWidgets('a long lesson paused far down: the page stays where it was (not back to the first ayah), the controls '
       'under the page (not over it); a tap hides them while reciting, another shows them', (tester) async {
     await start(tester);
@@ -252,9 +306,11 @@ void main() {
     expect(find.byType(AppBar), findsNothing, reason: 'reciting: no title');
     await recite(tester, w(2, 1), ayahEnd(2, 20), step: 6);
     await settle(tester, 10);
+    expect(at(), greaterThan(200), reason: 'the text follows the reader down');
+    final followed = at();
     await tester.drag(list, const Offset(0, -700)); // read on down the page
     await settle(tester, 10);
-    expect(at(), greaterThan(200), reason: 'far down');
+    expect(at(), greaterThan(followed + 200), reason: 'far down');
     // the controls are under the page: the list ends above them
     final listBottom = tester.getRect(list).bottom, micTop = tester.getRect(find.byType(MicButton)).top;
     expect(listBottom, lessThanOrEqualTo(micTop + 1), reason: 'not floating over the text');
@@ -546,9 +602,13 @@ void main() {
     final r = s.plans.reviewDay(index, dayOf(DateTime.now()));
     expect(r.far, hasLength(2));
     expect(r.roundDays, 30);
-    await tester.drag(list, const Offset(0, 4000)); // back to the top
-    await settle(tester, 4);
-    await reach(tester, find.text(t.revLeft(2))); // today's review, under the setup
+    // the setup open: today's review not shown yet; saved (folded): under it
+    expect(find.text(t.revToday), findsNothing, reason: 'the setup first');
+    await reach(tester, find.byKey(const ValueKey('revSetupSave')));
+    await tester.tap(find.byKey(const ValueKey('revSetupSave')));
+    await settle(tester, 6);
+    expect(find.byKey(const ValueKey('revAdd')), findsNothing, reason: 'folded');
+    await reach(tester, find.text(t.revLeft(2)));
     expect(find.text(t.revLeft(2)), findsOneWidget);
     await reach(tester, find.byKey(ValueKey('self${r.far.first.key}')));
     await tester.runAsync(() async {
@@ -558,6 +618,12 @@ void main() {
     await settle(tester, 6);
     expect(find.text(t.revLeft(1)), findsOneWidget);
     expect(s.plans.hifz.marks, {r.far.first.key});
+    // the setup opened again: today's review hidden while it is changed
+    await tester.drag(list, const Offset(0, 4000));
+    await settle(tester, 4);
+    await tester.tap(find.text(t.revSetup));
+    await settle(tester, 6);
+    expect(find.text(t.revLeft(1)), findsNothing, reason: 'the setup open');
     // a custom amount: so many pages
     await reach(tester, find.byKey(const ValueKey('amountCustom')));
     await tester.tap(find.byKey(const ValueKey('amountCustom')));
@@ -577,6 +643,7 @@ void main() {
     await start(tester);
     final last = index.ayahCount(78);
     await tester.runAsync(() => s.plans.addMemorized([Part(78, 1, last)], recent: false));
+    await go(tester, '/'); // the page opened afresh (the router is the app's own: it stays where a test left it)
     await go(tester, '/review');
     final item = s.plans.reviewDay(index, dayOf(DateTime.now())).far.single;
     expect(item.key, '78:1-$last');

@@ -3,6 +3,7 @@
 // review only. Each part recited from memory (the lesson page), or marked as reviewed alone (with a teacher, in prayer).
 // Numbered steps, and (?) for how it works. On the dashboard: ReviewCard.
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/hifz.dart';
@@ -79,6 +80,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
   bool _custom = false; // the custom amount open (an amount not offered is custom too)
   final _setup = ExpansibleController(); // the setup, folded by its «save»
   final _scroll = ScrollController();
+  bool _open = false; // the setup open: today's review hidden until it is saved (folded)
+
+  @override
+  void initState() {
+    super.initState();
+    // opened or folded (also as the card is first built: after that frame)
+    _setup.addListener(() => SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _open != _setup.isExpanded) setState(() => _open = _setup.isExpanded);
+        }));
+  }
 
   @override
   void dispose() {
@@ -109,7 +120,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
         listenable: Listenable.merge([s.account, s.plans, s.library]),
         builder: (context, _) {
           final index = s.library.index;
-          if (index == null) return const SizedBox.shrink();
+          // the plans read first: the setup opens at first only when nothing is memorized (not while they load)
+          if (index == null || !s.plans.loaded) return const SizedBox.shrink();
           final today = dayOf(DateTime.now());
           final r = s.plans.reviewDay(index, today);
           // the setup, done once: what they memorized, how much a day, the days with no new lesson (only for a reader
@@ -153,7 +165,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   ],
                 ],
               ),
-              if (!r.empty) ..._today(context, index, r, today),
+              // today's review once the setup is saved (folded): as steps, the setup first
+              if (!r.empty && !_open) ..._today(context, index, r, today),
             ],
           );
         },

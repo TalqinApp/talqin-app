@@ -15,6 +15,7 @@ import '../../data/library.dart';
 import '../../data/plans.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
+import '../mushaf/mushaf_page.dart' show keepInView;
 import '../mushaf/ornaments.dart' show SurahTitle;
 import '../theme.dart';
 import 'common.dart';
@@ -49,6 +50,7 @@ class LessonText extends StatefulWidget {
   // a word brought near the top once each time its second number changes (a lesson's step: its first word; the
   // lesson's first: its top)
   final (int, Object)? focus;
+  final bool follow; // the marker kept in view as it moves (a lesson; a challenge's sheet fits the screen)
 
   const LessonText(
       {super.key,
@@ -61,7 +63,8 @@ class LessonText extends StatefulWidget {
       this.onWord,
       this.onHold,
       this.titles = true,
-      this.focus});
+      this.focus,
+      this.follow = false});
 
   @override
   State<LessonText> createState() => _LessonTextState();
@@ -74,6 +77,7 @@ class _LessonTextState extends State<LessonText> {
   Rect? _box; // where the marker is drawn
   List<Rect> _ayah = const []; // the marker's ayah, line by line
   Object? _focused; // the step last brought near the top
+  int? _kept; // the marker's word last kept in view
 
   /// A step begun ([LessonText.focus]): its first word near the top of the list it is in (the lesson's first: the top).
   void _toFocus() {
@@ -89,6 +93,17 @@ class _LessonTextState extends State<LessonText> {
     } else {
       Scrollable.ensureVisible(word, alignment: 0.06, duration: go, curve: Curves.easeInOutCubic);
     }
+  }
+
+  /// The marker kept in view, once each time it moves (as the Quran page: a long lesson or review scrolls with the
+  /// reader; one scrolling themselves is left alone, until the next word).
+  void _follow() {
+    final w = widget.marker;
+    if (!mounted || !widget.follow || w == null || w == _kept) return;
+    final stack = _stack.currentContext?.findRenderObject(), ro = _keys[w]?.currentContext?.findRenderObject();
+    if (stack is! RenderBox || ro is! RenderBox || !stack.hasSize || !ro.hasSize || !ro.attached) return;
+    _kept = w;
+    keepInView(context, stack, ro.localToGlobal(Offset.zero, ancestor: stack) & ro.size, 0);
   }
 
   /// Where the marker's word is (after this frame's layout): the box goes there; and where its ayah is.
@@ -251,6 +266,7 @@ class _LessonTextState extends State<LessonText> {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _measure();
       _toFocus();
+      _follow();
     });
     final box = widget.marker == null ? null : _box;
     return Directionality(

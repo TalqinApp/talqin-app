@@ -1614,6 +1614,7 @@ void main() {
       await tester.scrollUntilVisible(save, 300, scrollable: reviewList);
       await tester.pump(const Duration(milliseconds: 300));
       await take('13i5_review_save_$tag');
+      expect(find.text(tOf(lang).revToday), findsNothing, reason: 'the setup open: today\'s review after it is saved');
       await tester.tap(save);
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
