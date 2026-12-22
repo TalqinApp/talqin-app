@@ -1,7 +1,8 @@
 // The Play store's pictures: phone screenshots (1080×1920, 9:16 as the store wants) of the real screens in Arabic and
 // English, with a signed-in reader's progress (made up for the pictures), and the feature graphic (1024×500).
 //
-// Run:  TALQIN_TEST_DATA=assets/riwayat/warsh flutter test tool/store_test.dart     (writes store/screenshots/<lang>/
+// Run:  TALQIN_TEST_DATA=assets/riwayat/warsh TALQIN_SHATHILI_PAGES=<pages 560-566 of the Shathili Mushaf>
+//       flutter test tool/store_test.dart                                           (writes store/screenshots/<lang>/
 //       and store/feature_graphic.png; the 512 px icon: magick assets/brand/icon_1024.png -resize 512x512 store/icon_512.png)
 // ignore_for_file: invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member (a test, under tool/)
 import 'dart:convert';
@@ -18,7 +19,9 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:talqin/app.dart';
 import 'package:talqin/data/activity.dart';
 import 'package:talqin/data/api.dart';
+import 'package:talqin/data/challenges.dart';
 import 'package:talqin/data/library.dart';
+import 'package:talqin/data/mushafs.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/settings.dart';
 import 'package:talqin/data/wird.dart';
@@ -89,6 +92,14 @@ void main() {
       });
     }
 
+    // images read and drawn (the Mushaf's pages)
+    Future<void> settle() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
     // the feature graphic: 1024×500
     tester.view.physicalSize = const Size(1024, 500);
     tester.view.devicePixelRatio = 1;
@@ -98,8 +109,20 @@ void main() {
     // the screens: 360×640 at 3x
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 3;
+    MoreBelow.debugOff = true; // no "more below" arrow over the pictures
     tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
     final dir = Directory.systemTemp.createTempSync('talqin_store');
+    // the Shathili Mushaf's pages of Al-Mulk, where the app keeps them (from its files' copy on Hugging Face:
+    // TALQIN_SHATHILI_PAGES, a folder of pageNNN.webp)
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
+    final shathiliPages = Platform.environment['TALQIN_SHATHILI_PAGES'];
+    if (shathiliPages != null) {
+      final to = Directory('${dir.path}/mushafs/${imageMushafs[MushafKind.shathili]!.dir}')..createSync(recursive: true);
+      for (final f in Directory(shathiliPages).listSync().whereType<File>().where((f) => f.path.endsWith('.webp'))) {
+        f.copySync('${to.path}/${f.uri.pathSegments.last}');
+      }
+    }
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {
       File('$data/$f').copySync('${dir.path}/$f');
     }
@@ -114,6 +137,9 @@ void main() {
     s.ear.debugSet(const EarStatus(EarKind.ready, speed: 3.1));
     final index = s.library.index!;
     s.settings.setupDone = true;
+    s.settings
+      ..setShareOf('guest', true) // the question is asked as the app opens, signed out: answered already
+      ..setShareAskedOf('guest', true);
     s.settings.themeMode = ThemeMode.light;
     s.settings.setLastWord(index.firstWord(67, 1)!);
     Directory('${dir.path}/data/activity').createSync(recursive: true);
@@ -123,7 +149,9 @@ void main() {
     for (final lang in ['ar', 'en']) {
       s.settings.locale = Locale(lang);
       await tester.runAsync(() async {
-        s.settings.setShareOf('debug', true); // asked already: no question over the pictures
+        s.settings
+          ..setShareOf('debug', true) // asked already: no question over the pictures
+          ..setShareAskedOf('debug', true);
         s.account.debugProfile = (lang == 'ar' ? 'عبد الله' : 'Abdullah', 'reader@example.com');
         await s.activity.ready;
         await s.plans.ready;
@@ -137,58 +165,42 @@ void main() {
       });
       s.wird.goal = const WirdGoal(WirdKind.pages, 2);
       final out = 'store/screenshots/$lang';
-      final plan = s.plans.plans.first;
 
-      // 1. following a recitation word by word: Al-Mulk, its first ayahs heard, the marker on the next word
+      // 1. following a recitation word by word on the Shathili Mushaf's page: Al-Mulk, its first ayahs heard, the
+      // marker on the next word
       final mulk = index.firstWord(67, 1)!;
+      if (shathiliPages != null) {
+        s.settings.mushaf = MushafKind.shathili.name;
+        await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.shathili));
+      }
       router.go(quranAddress(word: mulk));
-      await tester.pump(const Duration(seconds: 1));
+      await settle();
       s.recitation.debugState(Status.mic, Tracking.device);
       s.recitation.said.addAll([for (var w = mulk; w < mulk + 17; w++) w]);
       s.recitation.marker.value = Marker(mulk + 17, null);
-      await save('$out/1_follow.png');
+      await settle();
+      await save('$out/01_follow.png');
       s.recitation.debugState(Status.idle);
       s.recitation.clear();
-
-      // 2. the dashboard
+      s.settings.mushaf = MushafKind.font.name;
       router.go('/');
-      await tester.pump(const Duration(seconds: 1));
-      await save('$out/2_home.png');
+      await settle();
 
-      // 3. a lesson: the reciter reading, word by word
-      router.go('/plans/${plan.id}/lesson');
+      // 2. the dashboard, and the rest of it below
       await tester.pump(const Duration(seconds: 1));
-      final lesson = plan.current!;
-      final w0 = index.firstWord(lesson.sura, lesson.from)!;
-      s.player
-        ..playing = true
-        ..reciter = 'mahmoud_khalil_hussary'
-        ..now = (lesson.sura, lesson.from);
-      s.player.word.value = w0 + 2;
-      s.player.notifyListeners();
-      await save('$out/3_lesson.png');
-      s.player
-        ..playing = false
-        ..now = null;
-      s.player.word.value = null;
-      s.player.notifyListeners();
+      await save('$out/02_home.png');
+      final home = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      home.jumpTo(min(home.viewportDimension * 0.8, home.maxScrollExtent)); // the next screenful
+      await save('$out/03_home_more.png');
+      home.jumpTo(0);
 
-      // 4. the plans
-      router.go('/plans');
+      // 4. the memorization challenges: Juz Amma memorized
+      s.challenges.range = const MemoRange([Span.juz(30)]);
+      router.go('/challenges');
       await tester.pump(const Duration(seconds: 1));
-      await save('$out/4_plans.png');
+      await save('$out/04_challenges.png');
 
-      // 5. the statistics
-      router.go('/stats');
-      await tester.pump(const Duration(seconds: 1));
-      await save('$out/5_stats.png');
-
-      // 6. the daily wird
-      router.go('/wird');
-      await tester.pump(const Duration(seconds: 1));
-      await save('$out/6_wird.png');
-
-      // 7. listening on the Quran page: the reciter's marker
+      // 5. listening on the Quran page: the reciter's marker
       router.go(quranAddress(word: mulk));
       await tester.pump(const Duration(seconds: 1));
       s.player
@@ -198,17 +210,28 @@ void main() {
       s.player.word.value = index.firstWord(67, 2)! + 3;
       s.player.notifyListeners();
       await tester.pump(const Duration(seconds: 1));
-      await save('$out/7_listen.png');
+      await save('$out/05_listen.png');
       s.player
         ..playing = false
         ..now = null;
       s.player.word.value = null;
       s.player.notifyListeners();
 
-      // 8. the achievements
-      router.go('/achievements');
+      // 6. the plans
+      router.go('/plans');
       await tester.pump(const Duration(seconds: 1));
-      await save('$out/8_achievements.png');
+      await save('$out/06_plans.png');
+
+      // 7. the statistics
+      router.go('/stats');
+      await tester.pump(const Duration(seconds: 1));
+      await save('$out/07_stats.png');
+
+      // 8. the daily wird
+      router.go('/wird');
+      await tester.pump(const Duration(seconds: 1));
+      await save('$out/08_wird.png');
+
       router.go('/');
       await tester.pump(const Duration(seconds: 1));
     }

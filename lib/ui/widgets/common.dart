@@ -672,6 +672,10 @@ class MoreBelow extends StatefulWidget {
             ListView(controller: scroll, padding: padding, scrollCacheExtent: scrollCacheExtent, children: children)),
         end = padding?.resolve(TextDirection.ltr).bottom ?? 0;
 
+  /// The store's pictures (tool/store_test.dart): no arrow nor fade over them.
+  @visibleForTesting
+  static bool debugOff = false;
+
   @override
   State<MoreBelow> createState() => _MoreBelowState();
 }
@@ -697,7 +701,7 @@ class _MoreBelowState extends State<MoreBelow> {
     if (!mounted || !_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     // only the list's empty end below: nothing more to see
     final end = widget.end ?? 20 + MediaQuery.paddingOf(context).bottom;
-    final more = _scroll.position.extentAfter > end + 24;
+    final more = !MoreBelow.debugOff && _scroll.position.extentAfter > end + 24;
     if (more == _more) return;
     // told during a layout (the list's height changed while scrolled): shown once the frame is done
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
@@ -749,8 +753,7 @@ class _MoreBelowState extends State<MoreBelow> {
             child: Center(
               child: Material(
                 color: c.card,
-                shape: CircleBorder(side: BorderSide(color: c.line)),
-                elevation: 2,
+                shape: CircleBorder(side: BorderSide(color: c.line)), // no shadow: it drew a dark ring
                 // small: no 48 wide touch area round it (it would make the circle that big)
                 child: IconButton(
                   tooltip: AppLocalizations.of(context).moreBelow,
