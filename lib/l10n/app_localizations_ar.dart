@@ -3285,19 +3285,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chFlash => 'اعرض ثم أخفِ';
 
   @override
-  String get chFlashHelp => 'تظهر الآيات لثوانٍ ثم تختفي، فَتْلُها من حفظك';
+  String get chFlashHelp => 'تظهر الآيات لثوانٍ ثم تختفي، فَتْلُها من ذاكرتك';
 
   @override
   String get chPageStarts => 'أوائل الصفحات';
 
   @override
-  String get chPageStartsHelp => 'نذكر رقم الصفحة، وأنت تتلو أولها';
+  String get chPageStartsHelp => 'نذكر رقم الصفحة، واتلُ أولها';
 
   @override
   String get chNextAyah => 'اقرأ الآية التالية';
 
   @override
-  String get chNextAyahHelp => 'نعرض آية، وأنت تتلو التي بعدها';
+  String get chNextAyahHelp => 'نعرض آية، واتلُ التي بعدها';
 
   @override
   String get chFinishAyah => 'أكمل الآية';

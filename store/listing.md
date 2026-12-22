@@ -25,7 +25,7 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 اتلُ شيئًا من الآية أو اكتبه، ويجد تلقين موضعها في المصحف.
 
 ● استمع إلى القرّاء
-اضغط على أي آية لتسمعها بصوت الشيخ محمود خليل الحصري أو عبد الباسط عبد الصمد أو ياسين الجزائري أو إبراهيم الدوسري، والكلمات تضيء كلمةً كلمة.
+اضغط على أي آية لتسمعها بصوت الشيخ محمود خليل الحصري أو عبد الباسط عبد الصمد أو ياسين الجزائري أو إبراهيم الدوسري أو العيون الكوشي أو عمر القزابري أو مصطفى غربي، والكلمات تضيء كلمةً كلمة.
 
 ● خطط الحفظ
 خطة جاهزة (جزء عمّ، سورة الملك، سورة الكهف...) أو خطتك أنت، بطريقة الحفظ التي تختارها. في كل درس: تستمع إلى القارئ، ثم تردّد والنص ظاهر (ويحسب تلقين كل مرة وحده)، ثم تسمّع من حفظك والنص مخفي. ثم تراجع كما يراجع الحفّاظ: الماضي القريب يعود بعد يوم، ثم 3 و7 و14 و30 يومًا، والماضي البعيد بالتناوب، حصة كل يوم بالمقدار الذي تختاره. وأضف ما حفظته من قبل، ولو القرآن كله.
@@ -60,7 +60,7 @@ Press the microphone and recite: the marker moves along the words you recite, an
 Recite or type part of an ayah, and Talqin finds where it is in the Mushaf.
 
 ● Listen to reciters
-Tap any ayah to hear it from Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi or Ibrahim Al-Dossary, its words lit one by one.
+Tap any ayah to hear it from Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi, Ibrahim Al-Dossary, Laayoun Elkouchi, Omar Qazabri or Mustapha Gharbi, its words lit one by one.
 
 ● Memorization plans
 A ready plan (Juz Amma, Al-Mulk, Al-Kahf...) or your own, with the way of memorizing you choose. Each lesson: listen to the reciter, repeat with the text showing (Talqin counts each time by itself), then recite from memory with the text hidden. Then review as the huffaz do: the recent past comes back after a day, then 3, 7, 14 and 30 days, and the distant past in turn, a share every day, as much as you choose. Add what you memorized before too, even the whole Quran.

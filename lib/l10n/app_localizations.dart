@@ -5369,7 +5369,7 @@ abstract class AppLocalizations {
   /// No description provided for @chFlashHelp.
   ///
   /// In ar, this message translates to:
-  /// **'تظهر الآيات لثوانٍ ثم تختفي، فَتْلُها من حفظك'**
+  /// **'تظهر الآيات لثوانٍ ثم تختفي، فَتْلُها من ذاكرتك'**
   String get chFlashHelp;
 
   /// No description provided for @chPageStarts.
@@ -5381,7 +5381,7 @@ abstract class AppLocalizations {
   /// No description provided for @chPageStartsHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نذكر رقم الصفحة، وأنت تتلو أولها'**
+  /// **'نذكر رقم الصفحة، واتلُ أولها'**
   String get chPageStartsHelp;
 
   /// No description provided for @chNextAyah.
@@ -5393,7 +5393,7 @@ abstract class AppLocalizations {
   /// No description provided for @chNextAyahHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نعرض آية، وأنت تتلو التي بعدها'**
+  /// **'نعرض آية، واتلُ التي بعدها'**
   String get chNextAyahHelp;
 
   /// No description provided for @chFinishAyah.

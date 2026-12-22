@@ -38,6 +38,7 @@ class ReciterPlayer extends ChangeNotifier {
   QuranIndex? _index;
   List<int> _words = const []; // the playing ayah's words
   List<double>? _starts; // when each starts (seconds), if known
+  List<(int, double)>? _said; // every word said in the file, in order (a repeat too): (word, start), if known
   List<(int, int)> _ayahs = const []; // what is being played
   int _at = 0; // ...the one playing now
   int? _goTo; // the ayah to play next instead of the one after (the reader went back or on)
@@ -148,10 +149,13 @@ class ReciterPlayer extends ChangeNotifier {
                 ? null
                 : clipped(index, piecesOf(index, after.$1, after.$2), clip).firstOrNull;
         if (next != null && (next.$1, next.$2) != (sura, ayah)) fetched = ((next.$1, next.$2), fetch((next.$1, next.$2)));
-        final starts = await audio.words(riwayah, reciter, sura);
+        final (starts, said) =
+            await (audio.words(riwayah, reciter, sura), audio.sayings(riwayah, reciter, sura)).wait;
         if (run != _run) return;
         _words = wordsOf(index.text, sura, ayah);
         _starts = starts?[ayah];
+        // the whole file played: the marker goes back with the reciter when they say words again
+        _said = from == 0 && to == _words.length - 1 ? saidOf(index.text, sura, said?[ayah]) : null;
         _duration = null;
         _until = null;
         now = a;
@@ -233,6 +237,18 @@ class ReciterPlayer extends ChangeNotifier {
 
   /// Where in the ayahs played it is (their place in the list given): a round left there goes on from it.
   int get at => _at;
+
+  /// [said] (an ayah's file's words said: (ayah, word from 1, start)) as (the word's place in [index], start); the
+  /// ones not in [sura]'s text left out. Null when [said] is.
+  static List<(int, double)>? saidOf(QuranIndex index, int sura, List<(int, int, double)>? said) {
+    if (said == null) return null;
+    final q = index.q;
+    return [
+      for (final (ayah, word, start) in said)
+        if (index.firstWord(sura, ayah) case final first?)
+          if (first + word - 1 case final w when w < index.length && q.sura[w] == sura && q.ayah[w] == ayah) (w, start),
+    ];
+  }
 
   /// The words of an ayah (ayah 0: the surah's basmala), in order.
   static List<int> wordsOf(QuranIndex index, int sura, int ayah) {
@@ -336,6 +352,17 @@ class ReciterPlayer extends ChangeNotifier {
       if (starts == null) return;
     }
     final t = d.inMilliseconds / 1000 + 0.05;
+    final said = _said;
+    if (said != null && said.isNotEmpty) {
+      // the last word said by now (before the first one: the ayah's first word, as when it began)
+      var k = -1;
+      while (k + 1 < said.length && said[k + 1].$2 <= t) {
+        k++;
+      }
+      final w = k < 0 ? words.first : said[k].$1;
+      if (word.value != w) word.value = w;
+      return;
+    }
     var i = 0;
     while (i + 1 < starts.length && starts[i + 1] <= t) {
       i++;
@@ -365,6 +392,7 @@ class ReciterPlayer extends ChangeNotifier {
     playing = paused = loading = false;
     now = null;
     _words = const [];
+    _said = null;
     _ayahs = const [];
     _goTo = null;
     _until = null;

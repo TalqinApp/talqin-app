@@ -239,8 +239,8 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 - The Hafs font (`assets/fonts/uthmanic_hafs.ttf`), for the Hafs ayahs of the word meanings and the Quran quoted in
   the tafsirs: the Complex's Hafs font, version 2.2, unchanged
 - The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)
-- The reciters' audio (Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi and Ibrahim Al-Dossary,
-  in Warsh): from [midad.com](https://midad.com) and [mp3quran.net](https://mp3quran.net), cut into ayahs by Talqin. It
+- The reciters' audio (Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi, Ibrahim Al-Dossary,
+  Laayoun Elkouchi, Omar Qazabri and Mustapha Gharbi, in Warsh): from [midad.com](https://midad.com) and [mp3quran.net](https://mp3quran.net), cut into ayahs by Talqin. It
   is not in this repository, and belongs to its reciters and publishers
 - The model on the device: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime. The books' pages on
   Windows and Linux: [PDFium](https://pdfium.googlesource.com/pdfium/), and in a browser

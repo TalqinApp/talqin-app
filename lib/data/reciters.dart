@@ -1,6 +1,7 @@
 // The reciters to listen to (the Quran page, the memorization plans): one audio file per ayah (and per basmala) on the
-// audio server, cut from their recitations by the training repo's scripts/reciters_audio/cut_ayahs.py, and when each
-// word starts in them (ayah_times.py, one file per surah); kept on the phone once heard, up to [AyahAudio.keepBytes]
+// audio server, cut from their recitations by the training repo's scripts/reciters_audio/cut_ayahs.py (ayah_files.py
+// for the newer ones), and when each word starts in them (ayah_times.py, one file per surah; for the newer ones also
+// every word said, repeats included); kept on the phone once heard, up to [AyahAudio.keepBytes]
 // (the ayahs heard longest ago go first: a reader listening all through the Quran never keeps all of it). Surahs the
 // reader downloads (the listening settings) are kept for good, apart from that limit.
 import 'dart:async';
@@ -16,7 +17,8 @@ import 'storage.dart';
 class Reciter {
   final String id, ar, en;
   final (String, String) short; // as known, in a few letters (where room is short): Arabic, English
-  const Reciter(this.id, this.ar, this.en, this.short);
+  final bool sayings; // its files have every word said, in order, repeats included ([sayingsFolder])
+  const Reciter(this.id, this.ar, this.en, this.short, {this.sayings = false});
 
   String name(String lang) => lang == 'ar' ? ar : en;
   String shortName(String lang) => lang == 'ar' ? short.$1 : short.$2;
@@ -27,12 +29,20 @@ const reciters = [
   Reciter('abdulbasit_abdulsamad', 'عبد الباسط عبد الصمد', 'Abdulbasit Abdulsamad', ('عبد الباسط', 'Abdulbasit')),
   Reciter('yassin_eljzairy', 'ياسين الجزائري', 'Yassin Al-Jazairi', ('ياسين', 'Yassin')),
   Reciter('ibrahim_doussery', 'إبراهيم الدوسري', 'Ibrahim Al-Dossary', ('الدوسري', 'Al-Dossary')),
+  Reciter('laayoun_elkouchi', 'العيون الكوشي', 'Laayoun Elkouchi', ('الكوشي', 'Elkouchi'), sayings: true),
+  Reciter('omar_qazabri', 'عمر القزابري', 'Omar Qazabri', ('القزابري', 'Qazabri'), sayings: true),
+  Reciter('mustapha_gharbi', 'مصطفى غربي', 'Mustapha Gharbi', ('غربي', 'Gharbi'), sayings: true),
 ];
 
 /// The folder of the word times on the audio server: a new name for each new set of times (ayah_times.py's, from the
 /// judging model, replaced word_times.py's `words`), since a surah's times are kept on the phone once downloaded and
 /// the server's files are cached for good.
 const wordsFolder = 'words_v2';
+
+/// The folder of every word said in each ayah's file, in the order said (a word said again, a repeat, each time):
+/// `{"<ayah>": [[ayah, word, start, end], ...]}` (word: its place in that ayah, from 1; a word of the ayah before said
+/// again has that ayah's number); only the [Reciter.sayings] ones have it.
+const sayingsFolder = 'sayings';
 
 Reciter reciterOf(String id) => reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
@@ -70,6 +80,7 @@ class AyahAudio {
   final int keepBytes; // the ayahs' files kept on the phone, at most (an ayah is 20 to 300 KB)
   late final HttpClient _http = HttpClient()..connectionTimeout = const Duration(seconds: 10); // phones only
   final Map<String, Map<int, List<double>>> _words = {}; // riwayah/reciter/sura -> ayah -> word starts
+  final Map<String, Map<int, List<(int, int, double)>>> _sayings = {}; // ... -> ayah -> (ayah, word, start), as said
   int? _total; // bytes of the ayahs' files kept as heard (counted the first time, then kept up to date)
   bool _trimming = false;
   final Map<String, Set<int>> _kept = {}; // riwayah/reciter -> surahs the reader downloaded (never let go)
@@ -127,11 +138,50 @@ class AyahAudio {
     final key = '$riwayah/$reciter/$sura';
     final known = _words[key];
     if (known != null) return known;
-    final name = '$wordsFolder/${sura.toString().padLeft(3, '0')}.json';
+    final j = await _surahJson(riwayah, reciter, wordsFolder, sura);
+    if (j == null) return null;
+    try {
+      return _words[key] = {
+        for (final e in j.entries) int.parse(e.key): [for (final x in e.value as List) (x as num).toDouble()]
+      };
+    } on Object catch (e) {
+      debugPrint('audio: words of $key: $e');
+      return null;
+    }
+  }
+
+  /// Every word said in each ayah's file of [sura] ([sayingsFolder]): ayah -> (ayah, word from 1, start seconds) in the
+  /// order said, repeats included; downloaded the first time. Null for a reciter whose files do not have it, or when
+  /// not to be had (then [words] alone: each word lit once).
+  Future<Map<int, List<(int, int, double)>>?> sayings(String riwayah, String reciter, int sura) async {
+    if (!reciters.any((r) => r.id == reciter && r.sayings)) return null;
+    final key = '$riwayah/$reciter/$sura';
+    final known = _sayings[key];
+    if (known != null) return known;
+    final j = await _surahJson(riwayah, reciter, sayingsFolder, sura);
+    if (j == null) return null;
+    try {
+      return _sayings[key] = {
+        for (final e in j.entries)
+          int.parse(e.key): [
+            for (final x in e.value as List)
+              ((x as List)[0] as int, x[1] as int, (x[2] as num).toDouble()),
+          ]
+      };
+    } on Object catch (e) {
+      debugPrint('audio: sayings of $key: $e');
+      return null;
+    }
+  }
+
+  /// A surah's JSON file of [folder] (`<folder>/<sss>.json`), downloaded the first time (kept on the phone; a browser
+  /// keeps it in its own cache); null when not to be had.
+  Future<Map<String, dynamic>?> _surahJson(String riwayah, String reciter, String folder, int sura) async {
+    final name = '$folder/${sura.toString().padLeft(3, '0')}.json';
     try {
       final String text;
       if (kIsWeb) {
-        // a browser keeps it in its own cache (the bucket needs CORS for this site)
+        // (the bucket needs CORS for this site)
         text = await files.fetch('$riwayah/$reciter/$name', (address) async {
           final res = await http.get(address, headers: storageHeaders(address)).timeout(const Duration(seconds: 20));
           if (res.statusCode != 200 || !_json(res.bodyBytes)) throw StateError('${res.statusCode}');
@@ -142,12 +192,9 @@ class AyahAudio {
         if (!await f.exists()) await _download('$riwayah/$reciter/$name', f, min: 2, kind: _json);
         text = await f.readAsString();
       }
-      final j = jsonDecode(text) as Map<String, dynamic>;
-      return _words[key] = {
-        for (final e in j.entries) int.parse(e.key): [for (final x in e.value as List) (x as num).toDouble()]
-      };
+      return jsonDecode(text) as Map<String, dynamic>;
     } on Object catch (e) {
-      debugPrint('audio: words of $key: $e');
+      debugPrint('audio: $riwayah/$reciter/$name: $e');
       return null;
     }
   }
@@ -331,6 +378,7 @@ class AyahAudio {
         await Future.wait([worker(), worker(), worker()], eagerError: true);
         if (_stopDownload) return false;
         await words(riwayah, reciter, s); // the word times too (not to be had: the words get a share of the time)
+        await sayings(riwayah, reciter, s); // and every word said, for the reciters that have it
         (_kept['$riwayah/$reciter'] ??= {}).add(s);
         await _writeKept();
         surasDone++;
