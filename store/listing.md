@@ -16,92 +16,106 @@ Pictures (made by `flutter test tool/store_test.dart`): `icon_512.png`, `feature
 
 ### ar
 
-تلقين يتابع تلاوتك للقرآن الكريم كلمة بكلمة برواية ورش عن نافع، ويعينك على الحفظ والمراجعة.
+تلقين يتابع تلاوتك للقرآن الكريم كلمة بكلمة برواية ورش عن نافع، ويساعدك على الحفظ والمراجعة.
 
-● تتبّع التلاوة كلمة بكلمة
-اضغط على الميكروفون واتلُ: تتقدّم العلامة على الكلمات التي تتلوها، وتُقلب الصفحات وحدها. يعمل على جهازك نفسه في أغلب الأجهزة، دون إنترنت بعد تنزيل نموذجه مرة واحدة.
+● تابع تلاوتك كلمة بكلمة
+اضغط على الميكروفون وابدأ التلاوة. تتحرك العلامة مع كل كلمة تتلوها، وتتقلّب الصفحات تلقائيًا. تعمل هذه الميزة على جهازك، دون إنترنت.
 
 ● ابحث عن آية بتلاوتها أو كتابتها
-اتلُ شيئًا من الآية أو اكتبه، ويجد تلقين موضعها في المصحف.
+اتلُ بضع كلمات من الآية أو اكتبها، وسيجد تلقين موضعها في المصحف.
 
 ● استمع إلى القرّاء
-اضغط على أي آية لتسمعها بصوت الشيخ محمود خليل الحصري أو عبد الباسط عبد الصمد أو ياسين الجزائري أو إبراهيم الدوسري أو العيون الكوشي أو عمر القزابري أو مصطفى غربي، والكلمات تضيء كلمةً كلمة.
+اضغط على أي آية لتستمع إليها بصوت أمهر القراء. وتضيء الكلمات واحدةً تلو الأخرى مع التلاوة.
 
 ● خطط الحفظ
-خطة جاهزة (جزء عمّ، سورة الملك، سورة الكهف...) أو خطتك أنت، بطريقة الحفظ التي تختارها. في كل درس: تستمع إلى القارئ، ثم تردّد والنص ظاهر (ويحسب تلقين كل مرة وحده)، ثم تسمّع من حفظك والنص مخفي. ثم تراجع كما يراجع الحفّاظ: الماضي القريب يعود بعد يوم، ثم 3 و7 و14 و30 يومًا، والماضي البعيد بالتناوب، حصة كل يوم بالمقدار الذي تختاره. وأضف ما حفظته من قبل، ولو القرآن كله.
+اختر خطة جاهزة (جزء عمّ، سورة الملك، سورة الكهف...) أو أنشئ خطتك بالطريقة التي تناسبك.
+
+في كل درس، تستمع إلى القارئ، ثم تردّد والآيات أمامك، ويحسب تلقين عدد مرات ترديدك، ثم تسمّع من حفظك والآيات مخفية.
+
+وتراجع حفظك كما يراجع الحفّاظ: تراجع ما حفظته حديثًا بعد يوم، ثم بعد 3 و7 و14 و30 يومًا، وتراجع ما حفظته من قبل بالتناوب، كل يوم بالمقدار الذي تختاره. ويمكنك أيضًا إضافة ما حفظته سابقًا.
 
 ● وردك اليومي
-هدفك كل يوم: دقائق أو صفحات أو آيات، مع تذكير في الوقت الذي تختاره، لا يصلك إن أتممت وردك.
+حدّد وردك اليومي بالدقائق أو الصفحات أو الآيات، واختر وقتًا يذكّرك فيه تلقين.
 
 ● إحصاءاتك
-أيام المواظبة، ووقت التلاوة، والصفحات والآيات، وما تلوته من القرآن، مع النقاط والمستويات والأوسمة.
+تابع أيام مواظبتك، ووقت تلاوتك، وعدد الصفحات والآيات التي تلوتها، وما تلوت من القرآن، إلى جانب نقاطك ومستوياتك وأوسمتك.
 
 ● حساب مجاني
-كل شيء يعمل بلا حساب، ويُحفظ تقدّمك على جهازك. وسجّل الدخول، بحساب Google أو ببريدك الإلكتروني وكلمة مرور، لتجده على كل أجهزتك.
+يمكنك استخدام كل ميزات تلقين دون حساب، ويُحفظ تقدّمك على جهازك. وسجّل الدخول بحساب Google أو ببريدك الإلكتروني وكلمة مرور لتجد تقدّمك على كل أجهزتك.
 
 ● تعلّم وافهم
-التفسير (الميسر والسعدي وابن كثير وغيرها)، وأسباب النزول، ومعاني الكلمات، وكتب في أحكام التجويد، ومتون، وأحاديث، وأذكار الصباح والمساء وغيرها.
+تصفّح التفاسير (الميسّر والسعدي وابن كثير وغيرها)، وأسباب النزول، ومعاني الكلمات، وكتب التجويد، والمتون، والأحاديث، وأذكار الصباح والمساء وغيرها.
 
 ● مصحف ورش
-مصحف الشاذلي، أو خط مجمع الملك فهد لطباعة المصحف الشريف بالضبط المغربي أو المشرقي، بالعربية والإنجليزية، في الوضع الفاتح والداكن.
+اختر مصحف الشاذلي أو خط مجمع الملك فهد لطباعة المصحف الشريف بالضبط المغربي أو المشرقي.
 
-قريبًا: كشف الأخطاء في التلاوة.
+● مجاني ومفتوح المصدر
+تلقين مجاني كله، بلا إعلانات ولا اشتراكات، وشيفرته مفتوحة للجميع على GitHub.
 
-تنبيه: تلقين يعتمد على الذكاء الاصطناعي وقد يخطئ، ولا يغني عن التلقّي من شيخ متقن.
+قريبًا: كشف أخطاء التلاوة.
+
+تنبيه: يعتمد تلقين على الذكاء الاصطناعي وقد يخطئ، ولا يغني عن التلقّي من شيخ متقن.
 
 ### en
 
-Talqin follows your Quran recitation word by word, in the riwayah of Warsh from Nafi', and helps you memorize and review.
+Talqin follows your Quran recitation word by word in the riwayah of Warsh ‘an Nafi‘ and helps you memorize and review the Quran.
 
 ● Follow your recitation word by word
-Press the microphone and recite: the marker moves along the words you recite, and the pages turn by themselves. On most phones it runs on the phone itself, without internet once its model is downloaded.
+Tap the microphone and start reciting. The highlight follows each word as you recite, and the pages turn automatically. This feature runs on your device, without an internet connection.
 
-● Find an ayah by reciting or typing it
-Recite or type part of an ayah, and Talqin finds where it is in the Mushaf.
+● Find a verse by reciting or typing
+Recite or type a few words from a verse, and Talqin will find it in the Mushaf.
 
 ● Listen to reciters
-Tap any ayah to hear it from Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi, Ibrahim Al-Dossary, Laayoun Elkouchi, Omar Qazabri or Mustapha Gharbi, its words lit one by one.
+Tap any verse to listen to it in the voices of some of the finest Quran reciters. The words light up one by one as you listen.
 
 ● Memorization plans
-A ready plan (Juz Amma, Al-Mulk, Al-Kahf...) or your own, with the way of memorizing you choose. Each lesson: listen to the reciter, repeat with the text showing (Talqin counts each time by itself), then recite from memory with the text hidden. Then review as the huffaz do: the recent past comes back after a day, then 3, 7, 14 and 30 days, and the distant past in turn, a share every day, as much as you choose. Add what you memorized before too, even the whole Quran.
+Choose a ready-made plan (Juz ‘Amma, Surah Al-Mulk, Surah Al-Kahf...) or create your own using the memorization method that works for you.
+
+In each lesson, you listen to the reciter, then repeat with the verses on screen (Talqin counts each repetition), and finally recite from memory with the verses hidden.
+
+Review your memorization the way Quran memorizers do: revisit newly memorized verses after 1, 3, 7, 14, and 30 days, and rotate through your older memorization each day, at a pace you choose. You can also add anything you've already memorized.
 
 ● Your daily wird
-A goal for each day, in minutes, pages or ayahs, with a reminder at the time you choose, skipped when your wird is done.
+Set your daily goal in minutes, pages, or verses, and choose when you'd like Talqin to remind you.
 
-● Your statistics
-Your streak of days, reciting time, pages and ayahs, how much of the Quran you have recited, with points, levels and badges.
+● Your stats
+Track your streaks, recitation time, pages and verses recited, and how much of the Quran you've recited, along with your points, levels, and badges.
 
-● A free account
-Everything works without an account, your progress kept on your device. Sign in, with Google or with an email and a password, to keep it on all your devices.
+● Free account
+You can use every feature of Talqin without an account, and your progress is saved on your device. Sign in with Google or with your email and password to sync your progress across all your devices.
 
 ● Learn and understand
-Tafsir (Al-Muyassar, al-Sa'di, Ibn Kathir and others), reasons of revelation, word meanings, tajweed books, poems, hadiths, and the adhkar of the morning, the evening and more.
+Explore tafsir (Al-Muyassar, As-Sa‘di, Ibn Kathir, and more), reasons for revelation, word meanings, books on tajwid, classical texts, hadiths, and morning and evening adhkar.
 
-● The Warsh Mushaf
-The Shathili Mushaf, or the King Fahd Complex's script in the Maghribi or Mashriqi dabt, in Arabic and English, light and dark.
+● Warsh Mushaf
+Choose the Al-Shadhili Mushaf or the King Fahd Quran Printing Complex script, with Moroccan or Eastern Arabic diacritics.
 
-Coming soon: mistake detection.
+● Free and open source
+Talqin is completely free, with no ads or subscriptions, and its source code is open to everyone on GitHub.
 
-Note: Talqin relies on AI and can be wrong; it does not replace learning from a qualified teacher.
+Coming soon: Recitation error detection.
+
+Note: Talqin uses AI and can make mistakes. It is no substitute for learning directly from a qualified Quran teacher.
 
 ## Release notes (500 characters at most in each language)
 
-1.6.0:
+1.6.0 (the first version on Google Play: what Talqin is, not what changed):
 
-- ar: ثلاثة قرّاء جدد، ونصوص أوضح.
-  - ثلاثة قرّاء جدد: العيون الكوشي، وعمر القزابري، ومصطفى غربي
-  - معهم تعود الكلمة المضاءة إذا أعاد القارئ كلمات
-  - نصوص التطبيق أبسط وأوضح
-  - في التحديات الصوتية: تلقين يتابع تلاوتك ولا يكشف الأخطاء بعد
-  - تحسينات وإصلاحات
-- en: Three new reciters, clearer texts.
-  - Three new reciters: Laayoun Elkouchi, Omar Qazabri and Mustapha Gharbi
-  - With them, the lit word goes back when the reciter repeats words
-  - Simpler, clearer texts across the app
-  - Voice challenges: Talqin follows your recitation and doesn't detect mistakes yet
-  - Improvements and fixes
+- ar: أول إصدار لتلقين على Google Play.
+  - يتابع تلاوتك كلمة بكلمة على جهازك، برواية ورش
+  - خطط للحفظ ومراجعة كل يوم
+  - تحدّيات الحفظ لتختبر ما تحفظه
+  - استمع إلى سبعة قرّاء، والكلمات تضيء معهم
+  - مجاني ومفتوح المصدر، بلا إعلانات
+- en: Talqin's first version on Google Play.
+  - Follows your recitation word by word, on your device, in Warsh
+  - Memorization plans and a daily review
+  - Memorization challenges to test what you know
+  - Listen to seven reciters, the words lit as they recite
+  - Free and open source, with no ads
 
-1.5.9 (Google Play's users come from 1.5.7: 1.5.8's changes are in it too):
+  1.5.9 (Google Play's users come from 1.5.7: 1.5.8's changes are in it too):
 
 - ar: جولة في كل صفحة، وتسميع أوضح.
   - جولة قصيرة في كل صفحة حين تفتحها أول مرة، تعرّفك بأجزائها
@@ -122,7 +136,7 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
   - The Maghribi or Mashriqi dabt on the plan page
   - Improvements and fixes
 
-1.5.8:
+  1.5.8:
 
 - ar: تسميع أوضح ومراجعة أبسط.
   - درس اليوم ومراجعة اليوم في أعلى صفحتيهما، بزر واحد للبدء
@@ -141,7 +155,7 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
   - The Maghribi or Mashriqi dabt on the plan page
   - Improvements and fixes
 
-1.5.7:
+  1.5.7:
 
 - ar: قسم جديد: المراجعة، كما يراجع الحفّاظ.
   - الماضي القريب: ما حفظته حديثًا يعود بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30
@@ -158,7 +172,7 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
   - Everything works without an account
   - Improvements and fixes
 
-1.5.6:
+  1.5.6:
 
 - ar: ابحث عن آية بالكتابة أيضًا، ولو أخطأت في الإملاء، بلا إنترنت.
   - المصحف بالضبط المغربي (خط المجمع الأصلي) أو المشرقي، كما تختار
@@ -171,7 +185,7 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
   - Reasons of revelation open with a tap on the card
   - Improvements and fixes
 
-1.5.5:
+  1.5.5:
 
 - ar: قسم جديد: تعلّم وافهم.
   - التفسير: الميسر والسعدي وابن كثير وغيرها
@@ -186,7 +200,7 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
   - Adhkar for the morning, the evening, after prayer and more
   - Improvements and fixes
 
-1.5.0:
+  1.5.0:
 
 - ar: تلقين الآن مجاني كله للجميع.
   - يمكنك استعماله بلا حساب
