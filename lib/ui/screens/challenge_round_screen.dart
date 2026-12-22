@@ -234,7 +234,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
         similarRight: _similarRight);
     final right = _answers.where((a) => a == Answered.right || a == Answered.hinted).length;
     final again = await showChallengeResult(context,
-        game: _game, score: score, details: t.chRoundDetails(right, _answers.length), weak: _weak, badges: badges);
+        game: _game, score: score, details: t.chRoundDetailsVoice(right, _answers.length), weak: _weak, badges: badges);
     if (!mounted) return;
     if (again) {
       context.pushReplacement(widget.setup.address);
@@ -509,7 +509,13 @@ class _Verdict extends StatelessWidget {
                 child: Text(t.chCompare),
               )
             : null,
-        child: Text(note.$3),
+        // right: followed to its end, not judged (a wrong word may pass, mistakes not detected yet): said under it
+        child: outcome == Outcome.right
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(note.$3),
+                Text(t.chNoMistakesYet, style: TextStyle(fontSize: 12, color: context.colors.soft, height: 1.5)),
+              ])
+            : Text(note.$3),
       ),
     );
   }

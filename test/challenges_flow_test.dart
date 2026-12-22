@@ -606,7 +606,7 @@ void main() {
       final on = ayahEnd(index, t2.$2 + 1) + 1;
       if (index.q.sura[on] == index.q.sura[t2.$1]) {
         await hear(tester, on, on + 4);
-        expect(find.textContaining(t.chWentPast('').split('(').first.trim()), findsOneWidget);
+        expect(find.textContaining(t.chWentPast('').split('.').first.trim()), findsOneWidget);
         expect(s.recitation.status, Status.idle, reason: 'the microphone stopped');
         await micOn(tester);
       }
@@ -622,7 +622,7 @@ void main() {
       await hear(tester, t3.$1, t3.$2);
       await tester.tap(find.text(t.chSeeResult));
       await settle(tester, 12);
-      expect(find.text(t.chRoundDetails(3, 4)), findsOneWidget);
+      expect(find.text(t.chRoundDetailsVoice(3, 4)), findsOneWidget);
       expect(s.challenges.record(Game.nextAyah).best, roundScore([Answered.hinted, Answered.shown, Answered.right, Answered.right]));
       expect(s.challenges.weakSpots.map((x) => (x.sura, x.ayah)),
           contains((index.q.sura[qs[1].target.$1], index.q.ayah[qs[1].target.$1])));
@@ -847,7 +847,7 @@ void main() {
       await settle(tester, 3);
       await tester.tap(find.text(t.chSeeResult));
       await settle(tester, 12);
-      expect(find.text(t.chRoundDetails(0, 2)), findsOneWidget);
+      expect(find.text(t.chRoundDetailsVoice(0, 2)), findsOneWidget);
       expect(s.challenges.record(Game.nextAyah).plays, 2);
       expect(s.challenges.record(Game.nextAyah).best, 100, reason: 'the best kept');
       await end(tester);

@@ -1246,6 +1246,9 @@ class _Result extends StatelessWidget {
           Text(t.chScore(score), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: c.primaryText, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(details, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
+          // recited: followed, not judged (a wrong word may pass): said under the count
+          if (usesVoice(game))
+            Text(t.chNoMistakesYet, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.faint, height: 1.5)),
           // the points it brought to the reader's level, and any badge (with the lessons', achievements_screen.dart)
           const SizedBox(height: 10),
           Center(
