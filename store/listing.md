@@ -86,6 +86,21 @@ Note: Talqin relies on AI and can be wrong; it does not replace learning from a 
 
 ## Release notes (500 characters at most in each language)
 
+1.6.0:
+
+- ar: ثلاثة قرّاء جدد، ونصوص أوضح.
+  - ثلاثة قرّاء جدد: العيون الكوشي، وعمر القزابري، ومصطفى غربي
+  - معهم تعود الكلمة المضاءة إذا أعاد القارئ كلمات
+  - نصوص التطبيق أبسط وأوضح
+  - في التحديات الصوتية: تلقين يتابع تلاوتك ولا يكشف الأخطاء بعد
+  - تحسينات وإصلاحات
+- en: Three new reciters, clearer texts.
+  - Three new reciters: Laayoun Elkouchi, Omar Qazabri and Mustapha Gharbi
+  - With them, the lit word goes back when the reciter repeats words
+  - Simpler, clearer texts across the app
+  - Voice challenges: Talqin follows your recitation and doesn't detect mistakes yet
+  - Improvements and fixes
+
 1.5.9 (Google Play's users come from 1.5.7: 1.5.8's changes are in it too):
 
 - ar: جولة في كل صفحة، وتسميع أوضح.
