@@ -494,6 +494,18 @@ abstract class AppLocalizations {
   /// **'ابقَ هنا'**
   String get stayHere;
 
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحفظ التغييرات.'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخرج دون حفظ'**
+  String get unsavedLeave;
+
   /// No description provided for @placeGuess.
   ///
   /// In ar, this message translates to:
@@ -5981,7 +5993,7 @@ abstract class AppLocalizations {
   /// No description provided for @chRoundDetails.
   ///
   /// In ar, this message translates to:
-  /// **'{right} إجابة صحيحة من {total}'**
+  /// **'أصبت {right} من {total}'**
   String chRoundDetails(int right, int total);
 
   /// No description provided for @chResultWeak.
@@ -6452,6 +6464,102 @@ abstract class AppLocalizations {
   /// **'اضغط على أي خطوة للانتقال إليها.'**
   String get stepsAllHelp;
 
+  /// No description provided for @stepsPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقطع {n} من {total}'**
+  String stepsPart(int n, int total);
+
+  /// No description provided for @stepsBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل أن تبدأ'**
+  String get stepsBefore;
+
+  /// No description provided for @stepsEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'في النهاية'**
+  String get stepsEnd;
+
+  /// No description provided for @stepsHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت هنا'**
+  String get stepsHere;
+
+  /// No description provided for @introWhat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما ستفعله'**
+  String get introWhat;
+
+  /// No description provided for @introTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{مرة واحدة} =2{مرتين} few{{n} مرات} many{{n} مرة} other{{n} مرة}}'**
+  String introTimes(int n);
+
+  /// No description provided for @introListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع إلى القارئ {times}'**
+  String introListen(String times);
+
+  /// No description provided for @introRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّدها والنص أمامك {times}'**
+  String introRepeat(String times);
+
+  /// No description provided for @introRepeatFade.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّدها {times} مع إخفاء النص تدريجيًا'**
+  String introRepeatFade(String times);
+
+  /// No description provided for @introTest.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعها من حفظك {times}'**
+  String introTest(String times);
+
+  /// No description provided for @introTestHints.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعها من حفظك {times} مع تقليل التلميحات كل مرة'**
+  String introTestHints(String times);
+
+  /// No description provided for @introRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع الآيات كلها من حفظك لتحصل على النجوم'**
+  String get introRecite;
+
+  /// No description provided for @introGoListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الاستماع'**
+  String get introGoListen;
+
+  /// No description provided for @introGoRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الترديد'**
+  String get introGoRepeat;
+
+  /// No description provided for @introGoRecite.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التسميع'**
+  String get introGoRecite;
+
+  /// No description provided for @introText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض النص أولًا'**
+  String get introText;
+
   /// No description provided for @testHint.
   ///
   /// In ar, this message translates to:
@@ -6517,6 +6625,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تستمع إلى كل آية وتردّدها، ثم تربطها بما قبلها.'**
   String get wayAyahsHelp;
+
+  /// No description provided for @wayFade.
+  ///
+  /// In ar, this message translates to:
+  /// **'يختفي النص تدريجيًا'**
+  String get wayFade;
+
+  /// No description provided for @wayFadeParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع مع إخفاء النص'**
+  String get wayFadeParts;
+
+  /// No description provided for @wayFadeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّد الدرس مع إخفاء النص تدريجيًا، ثم سمّعه بتلميحات أقل كل مرة.'**
+  String get wayFadeHelp;
+
+  /// No description provided for @wayFadePartsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاثة مقاطع: ردّد كل مقطع مع إخفاء النص تدريجيًا، ثم سمّعه بالتلميحات واربطه بما قبله.'**
+  String get wayFadePartsHelp;
+
+  /// No description provided for @wayForWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'للدروس القصيرة'**
+  String get wayForWhole;
+
+  /// No description provided for @wayForParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'للدروس الطويلة'**
+  String get wayForParts;
+
+  /// No description provided for @wayForLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كنت تنسى بداية الدرس عند الوصول إلى نهايته'**
+  String get wayForLinked;
+
+  /// No description provided for @wayForAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كنت تفضّل الحفظ على مهل'**
+  String get wayForAyahs;
+
+  /// No description provided for @wayForFade.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كنت تحفظ بالنظر إلى النص'**
+  String get wayForFade;
+
+  /// No description provided for @wayForFadeParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كنت تحفظ بالنظر إلى النص، في الدروس الطويلة'**
+  String get wayForFadeParts;
+
+  /// No description provided for @wayTagLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع الربط'**
+  String get wayTagLink;
+
+  /// No description provided for @wayTagFade.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء النص'**
+  String get wayTagFade;
+
+  /// No description provided for @wayTagHints.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلميحات أقل'**
+  String get wayTagHints;
+
+  /// No description provided for @wayFadeOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخفِ النص تدريجيًا'**
+  String get wayFadeOption;
+
+  /// No description provided for @wayHintsOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلميحات أقل في كل مرة'**
+  String get wayHintsOption;
+
+  /// No description provided for @planSumLessons.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{درس واحد} =2{درسين} few{{n} دروس} many{{n} درسًا} other{{n} درس}}'**
+  String planSumLessons(int n);
+
+  /// No description provided for @planSumDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{يوم واحد} =2{يومين} few{{n} أيام} many{{n} يومًا} other{{n} يوم}}'**
+  String planSumDays(int n);
+
+  /// No description provided for @planSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستحفظ {what} خلال {lessons}، وتُتمّ الخطة في نحو {days}.'**
+  String planSummary(String what, String lessons, String days);
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خريطة حفظك'**
+  String get mapTitle;
+
+  /// No description provided for @mapHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل مربع يمثّل جزءًا، ويمتلئ بحسب ما حفظت منه. اضغط على جزء لترى سوره.'**
+  String get mapHelp;
+
+  /// No description provided for @mapFirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثابت'**
+  String get mapFirm;
+
+  /// No description provided for @mapFresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظته حديثًا'**
+  String get mapFresh;
+
+  /// No description provided for @mapWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج إلى مراجعة'**
+  String get mapWeak;
+
+  /// No description provided for @mapReviewNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجعه الآن'**
+  String get mapReviewNow;
+
+  /// No description provided for @mapNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحفظ منه شيئًا بعد'**
+  String get mapNone;
 
   /// No description provided for @wayMine.
   ///
@@ -7958,6 +8216,12 @@ abstract class AppLocalizations {
   /// **'اضغط «ابدأ المراجعة» وسمّع من حفظك.'**
   String get tourReviewTodayText;
 
+  /// No description provided for @tourReviewTodayLaterText.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنا تجد مراجعة كل يوم. اضغط «ابدأ المراجعة» عندما يحين موعدها.'**
+  String get tourReviewTodayLaterText;
+
   /// No description provided for @tourReviewNearText.
   ///
   /// In ar, this message translates to:
@@ -8081,7 +8345,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourNpWayText.
   ///
   /// In ar, this message translates to:
-  /// **'حدّد كم مرة تستمع وتردّد قبل التسميع. إن لم تعرف، فاتركها كما هي.'**
+  /// **'اختر كيف تحفظ كل درس. إن لم تعرف، فاختر «المقطع كاملًا».'**
   String get tourNpWayText;
 
   /// No description provided for @tourNpGoText.

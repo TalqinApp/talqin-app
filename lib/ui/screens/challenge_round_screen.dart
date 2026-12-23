@@ -582,7 +582,7 @@ class _RoundDock extends StatelessWidget {
     final small = TextButton.styleFrom(
         visualDensity: VisualDensity.compact,
         padding: const EdgeInsets.symmetric(horizontal: 6),
-        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700));
+        textStyle: const TextStyle(fontFamily: uiFont, fontSize: 13.5, fontWeight: FontWeight.w700));
     final hintButton = TextButton.icon(
       style: small,
       onPressed: hint ? null : onHint,

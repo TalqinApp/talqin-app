@@ -375,3 +375,61 @@ class ReviewDay {
   /// Nothing to review today, nor reviewed (a part added today: its first review is tomorrow).
   bool get nothing => near.isEmpty && far.isEmpty;
 }
+
+/// Words memorized of a stretch (a juz, or a surah in it): so many firm (the distant past), fresh (memorized lately:
+/// the recent past) and to review (recited with peeks, or due), of all its words.
+class HifzShare {
+  int firm = 0, fresh = 0, weak = 0, all = 0;
+  int ayahs = 0, ayahsMemorized = 0; // its ayahs, and those memorized
+
+  int get memorized => firm + fresh + weak;
+}
+
+/// What the reader memorized ([memorized]: sura -> its ayahs, as [text] counts them) juz by juz (a share each, the
+/// first juz first), and each juz's surahs (juz -> its surahs in order, a share each): an ayah in [weak] is to review,
+/// else in [fresh] memorized lately, else firm. [count]: the ayahs counted as this Mushaf numbers them (the Shathili
+/// one's, Kufan: an ayah memorized once all its words are), as its plans say them.
+({List<HifzShare> juzs, Map<int, List<(int, HifzShare)>> surahs}) hifzMap(QuranIndex text, Map<int, Set<int>> memorized,
+    {Map<int, Set<int>> fresh = const {}, Map<int, Set<int>> weak = const {}, QuranIndex? count}) {
+  final juzs = [for (var i = 0; i < 30; i++) HifzShare()];
+  final surahs = <int, List<(int, HifzShare)>>{};
+  for (final (s, a, words) in ayahsOf(text)) {
+    final juz = text.pageJuz(s, a).$2.clamp(1, 30);
+    final inJuz = surahs.putIfAbsent(juz, () => []);
+    if (inJuz.isEmpty || inJuz.last.$1 != s) inJuz.add((s, HifzShare()));
+    for (final share in [juzs[juz - 1], inJuz.last.$2]) {
+      share.all += words;
+      share.ayahs++;
+      if (!(memorized[s]?.contains(a) ?? false)) continue;
+      share.ayahsMemorized++;
+      if (weak[s]?.contains(a) ?? false) {
+        share.weak += words;
+      } else if (fresh[s]?.contains(a) ?? false) {
+        share.fresh += words;
+      } else {
+        share.firm += words;
+      }
+    }
+  }
+  if (count != null && count.counted) {
+    for (final share in [...juzs, for (final l in surahs.values) for (final (_, x) in l) x]) {
+      share.ayahs = share.ayahsMemorized = 0;
+    }
+    final q = text.q, cq = count.q;
+    for (final (s, a, _) in ayahsOf(count)) {
+      final juz = count.pageJuz(s, a).$2.clamp(1, 30);
+      final w0 = count.firstWord(s, a);
+      if (w0 == null) continue;
+      var kept = true;
+      for (var w = w0; w < count.length && cq.sura[w] == s && cq.ayah[w] == a && kept; w++) {
+        kept = memorized[q.sura[w]]?.contains(q.ayah[w]) ?? false;
+      }
+      final inJuz = surahs[juz]?.where((x) => x.$1 == s).firstOrNull?.$2;
+      for (final share in [juzs[juz - 1], ?inJuz]) {
+        share.ayahs++;
+        if (kept) share.ayahsMemorized++;
+      }
+    }
+  }
+  return (juzs: juzs, surahs: surahs);
+}

@@ -31,6 +31,8 @@ class Method {
   final Link link;
   final int linkRepeat; // the parts linked, repeated so many times
   final int whole; // the whole lesson repeated at the end so many times (with parts)
+  final bool fade; // repeating with the text: each pass hides more of it ([hiddenIn])
+  final bool hints; // a part from memory: some of it shown as hints, fewer each time ([hiddenIn])
   final int updated; // when the reader last changed it (ms since 1970): of two devices' copies, the later one is kept
 
   const Method({
@@ -46,6 +48,8 @@ class Method {
     this.link = Link.none,
     this.linkRepeat = 5,
     this.whole = 0,
+    this.fade = false,
+    this.hints = false,
     this.updated = 0,
   });
 
@@ -84,6 +88,8 @@ class Method {
     Link? link,
     int? linkRepeat,
     int? whole,
+    bool? fade,
+    bool? hints,
     int? updated,
   }) =>
       Method(
@@ -99,6 +105,8 @@ class Method {
         link: link ?? this.link,
         linkRepeat: linkRepeat ?? this.linkRepeat,
         whole: whole ?? this.whole,
+        fade: fade ?? this.fade,
+        hints: hints ?? this.hints,
         updated: updated ?? this.updated,
       );
 
@@ -114,6 +122,9 @@ class Method {
       (split == CutBy.whole || (link == o.link && (link == Link.none || linkRepeat == o.linkRepeat))) &&
       (split == CutBy.whole || whole == o.whole);
 
+  /// The same steps, the text hidden the same way in them too.
+  bool sameWay(Method o) => sameSteps(o) && fade == o.fade && hints == o.hints;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         if (name.isNotEmpty) 'name': name,
@@ -127,6 +138,8 @@ class Method {
         'link': link.name,
         'linkRepeat': linkRepeat,
         'whole': whole,
+        if (fade) 'fade': true,
+        if (hints) 'hints': true,
         'updated': updated,
       };
 
@@ -147,6 +160,8 @@ class Method {
       link: Link.values.asNameMap()[j['link']] ?? Link.none,
       linkRepeat: n('linkRepeat', 5),
       whole: n('whole', 0),
+      fade: j['fade'] == true,
+      hints: j['hints'] == true,
       updated: n('updated', 0),
     ).fixed();
   }
@@ -156,12 +171,25 @@ class Method {
 const maxParts = 10, maxAyahsAPart = 20, maxListens = 20, maxAyahRepeats = 10, maxRepeats = 50, maxTests = 10;
 
 /// The ready ways: the whole lesson (as plans always were); in three parts, then the whole lesson; in three parts, each
-/// linked to those before; ayah by ayah, each linked to those before.
+/// linked to those before; ayah by ayah, each linked to those before; the whole lesson as its text fades, then hints;
+/// in three parts so, each linked to those before.
 const readyMethods = [
   Method(id: 'whole'),
   Method(id: 'parts', split: CutBy.parts, size: 3, whole: 10),
   Method(id: 'linked', split: CutBy.parts, size: 3, link: Link.all, linkRepeat: 5, whole: 10),
   Method(id: 'ayahs', split: CutBy.ayahs, size: 1, repeat: 5, link: Link.all, linkRepeat: 3),
+  Method(id: 'fade', repeat: 8, fade: true, test: 3, hints: true),
+  Method(
+      id: 'fadeParts',
+      split: CutBy.parts,
+      size: 3,
+      repeat: 6,
+      fade: true,
+      test: 2,
+      hints: true,
+      link: Link.all,
+      linkRepeat: 3,
+      whole: 5),
 ];
 
 /// A step of a lesson: what to do ([kind]), with which words ([first]..[last]: parts [from]..[to] of [parts]), so
@@ -171,7 +199,8 @@ class LessonStep {
   final int first, last;
   final int from, to, parts;
   final int times;
-  const LessonStep(this.kind, this.first, this.last, this.from, this.to, this.parts, this.times);
+  final bool fade; // repeating: the text fades pass by pass; from memory: hints, fewer each time ([hiddenIn])
+  const LessonStep(this.kind, this.first, this.last, this.from, this.to, this.parts, this.times, {this.fade = false});
 
   /// The whole lesson (all its parts).
   bool get whole => from == 1 && to == parts;
@@ -269,7 +298,8 @@ List<LessonStep> stepsFor(Method m, List<(int, int)> parts) {
   final n = parts.length;
   final out = <LessonStep>[];
   void add(StepKind kind, int a, int b, int times) {
-    if (times > 0) out.add(LessonStep(kind, parts[a - 1].$1, parts[b - 1].$2, a, b, n, times));
+    final fade = (kind == StepKind.repeat && m.fade) || (kind == StepKind.test && m.hints);
+    if (times > 0) out.add(LessonStep(kind, parts[a - 1].$1, parts[b - 1].$2, a, b, n, times, fade: fade));
   }
 
   if (n > 1) add(StepKind.listen, 1, n, m.first);
@@ -285,5 +315,32 @@ List<LessonStep> stepsFor(Method m, List<(int, int)> parts) {
   }
   if (n > 1) add(StepKind.repeat, 1, n, m.whole);
   out.add(LessonStep(StepKind.recite, parts.first.$1, parts.last.$2, 1, n, n, 1));
+  return out;
+}
+
+/// The words of step [s] hidden in its pass [pass] (0: the first), when it hides them pass by pass ([LessonStep.fade];
+/// else none). Each ayah's words in the step on their own: repeating, the end of each hidden more and more (a
+/// quarter, a half... as the passes go), its first word always shown; from memory, half of each shown as a hint, then
+/// its first word, then none (once only: its first word).
+Set<int> hiddenIn(QuranIndex index, LessonStep s, int pass) {
+  if (!s.fade || (s.kind != StepKind.repeat && s.kind != StepKind.test)) return const {};
+  final q = index.q, k = pass.clamp(0, max(0, s.times - 1));
+  // how many of an ayah's [n] words stay shown
+  int shown(int n) {
+    if (s.kind == StepKind.repeat) return n - min(n - 1, (n * k / s.times).round());
+    if (s.times == 1) return 1;
+    return switch (k) { 0 => (n / 2).ceil(), 1 => 1, _ => 0 };
+  }
+
+  final out = <int>{};
+  var from = s.first;
+  for (var w = s.first; w <= s.last + 1; w++) {
+    if (w <= s.last && q.sura[w] == q.sura[from] && q.ayah[w] == q.ayah[from]) continue;
+    final n = w - from, keep = shown(n);
+    for (var x = from + keep; x < w; x++) {
+      out.add(x);
+    }
+    from = w;
+  }
   return out;
 }

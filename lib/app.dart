@@ -58,6 +58,7 @@ import 'ui/screens/wird_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets/alert.dart';
 import 'ui/widgets/basmala_loader.dart';
+import 'ui/widgets/common.dart';
 import 'ui/widgets/screen_on.dart';
 
 Mode _mode(String? s) => Mode.values.asNameMap()[s] ?? Mode.follow;
@@ -66,7 +67,7 @@ Mode _mode(String? s) => Mode.values.asNameMap()[s] ?? Mode.follow;
 CustomTransitionPage<void> _page(GoRouterState state, Widget child, {Room room = Room.column}) =>
     CustomTransitionPage<void>(
       key: state.pageKey,
-      child: Frame(room: room, child: child),
+      child: Frame(room: room, child: child is HomeScreen ? child : _Loaded(child: child)),
       transitionDuration: const Duration(milliseconds: 340),
       reverseTransitionDuration: const Duration(milliseconds: 260),
       transitionsBuilder: (context, a, b, child) {
@@ -81,6 +82,30 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child, {Room room =
         );
       },
     );
+
+/// A page opened before the Mushaf text is read (a browser's page loaded again on it, an address opened): nothing until
+/// then (the basmala loader covers it), and the way to try again if it could not be had. The home page does this
+/// itself.
+class _Loaded extends StatelessWidget {
+  final Widget child;
+  const _Loaded({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final library = TalqinScope.of(context).library;
+    return ListenableBuilder(
+      listenable: library,
+      builder: (context, _) => library.index != null
+          ? child
+          : Backdrop(
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                body: SafeArea(child: library.state == LibraryState.failed ? const SetupFailed() : const SizedBox.shrink()),
+              ),
+            ),
+    );
+  }
+}
 
 var _visits = 0;
 var _opened = false; // the app's first page chosen (the Quran page again, if the app was left on it)
@@ -114,6 +139,7 @@ bool needsAccount(Services s) => s.account.available && s.account.known && !s.ac
 
 final router = GoRouter(
   observers: [screenRoutes], // the Quran page and a lesson keep the screen on while shown (ScreenOn)
+  onException: (_, _, router) => router.go('/'), // an address the app does not have (an old link): the home page
   redirect: (context, state) {
     final at = state.matchedLocation;
     if (autoStart.isNotEmpty) return at == '/' ? quranAddress() : null; // phone tests: straight to the Quran page

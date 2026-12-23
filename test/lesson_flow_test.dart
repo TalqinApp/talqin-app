@@ -170,10 +170,12 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
   }
 
-  /// The celebration closed (a lesson or a review done).
-  Future<void> closeCelebration(WidgetTester tester) async {
+  /// The celebration closed (a lesson or a review done); [heard]: a word of it, still shown as recited behind it (the
+  /// lesson's last step kept, not the next lesson's first, the plan already at it).
+  Future<void> closeCelebration(WidgetTester tester, {int? heard}) async {
     await settle(tester, 20);
     expect(find.text(t.continueAction), findsOneWidget, reason: 'the lesson celebrated');
+    if (heard != null) expect(lookOf(tester, heard), WordLook.heard);
     await tapReal(tester, find.text(t.continueAction));
     await settle(tester, 12);
   }
@@ -202,7 +204,7 @@ void main() {
     // from memory: the words hidden, shown as heard
     await micOn(tester);
     await recite(tester, w(78, 1), ayahEnd(78, 5));
-    await closeCelebration(tester);
+    await closeCelebration(tester, heard: w(78, 1));
     expect(stored(p).done[0]?.$2, 3, reason: 'no word peeked: three stars');
     expect(find.byType(LessonScreen), findsNothing, reason: 'no mistakes: the page closed');
     await end(tester);
@@ -372,6 +374,11 @@ void main() {
     final p = await plan(tester, [const Part(78, 1, 11)]);
     await tester.runAsync(() => s.plans.skipSteps(p));
     await go(tester, '/plans/${p.id}/lesson');
+    // the step's card: the text first
+    expect(find.text(t.introRecite), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('introText')));
+    await settle(tester, 4);
+    expect(find.text(t.introRecite), findsNothing);
     // peeks: a word held shows, for a star
     final words = [w(78, 1), w(78, 3), w(78, 4), w(78, 5)];
     for (final x in words.take(3)) {
@@ -749,16 +756,18 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('planStart')));
     await settle(tester, 12);
     expect(find.byType(LessonScreen), findsOneWidget);
-    // the listening step: the play button says what it does; the line's (?) says more
-    expect(find.text(t.listenShort), findsOneWidget);
+    // the listening step: its card says what to do (how many times), its (?) says more; the play button what it does
+    expect(find.text(t.introListen(t.introTimes(stored(p).method.listen))), findsOneWidget);
+    expect(find.text(t.introGoListen), findsOneWidget);
     expect(find.text(t.micListen), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('stepHow')));
     await settle(tester, 6);
     expect(find.textContaining(t.listenHint), findsOneWidget);
     await tester.tap(find.text(t.howPlansOk));
     await settle(tester, 6);
-    // on to repeating: the microphone says so
+    // on to repeating: its card, and the microphone says so
     await tapReal(tester, find.text(t.skipSteps));
+    expect(find.text(t.introGoRepeat), findsOneWidget);
     expect(find.text(t.micRepeat), findsOneWidget);
     // learned (from memory, to the end): the plans page says it is done for today
     await tester.runAsync(() => s.plans.skipSteps(stored(p)));

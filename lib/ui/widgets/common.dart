@@ -597,8 +597,13 @@ class CountBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
         border: Border.all(color: c.line),
       ),
-      child: Text(kind == MushafKind.shathili ? t.countKufi : t.countMadani,
-          maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.4)),
+      // a narrow tile: smaller, never cut
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(kind == MushafKind.shathili ? t.countKufi : t.countMadani,
+            maxLines: 1,
+            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.4)),
+      ),
     );
   }
 }
@@ -641,8 +646,51 @@ class HomeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
         tooltip: AppLocalizations.of(context).homeTitle,
-        onPressed: () => context.go('/'),
+        onPressed: () {
+          // a page that asks before it is left (changes not saved): asked, home after
+          final route = ModalRoute.of(context);
+          if (route != null && route.popDisposition == RoutePopDisposition.doNotPop) {
+            return route.onPopInvokedWithResult(false, home);
+          }
+          context.go('/');
+        },
         icon: const Icon(Icons.home_rounded),
+      );
+
+  /// What Home asks a page that may not be left yet: go home once it may.
+  static const home = '/';
+}
+
+/// A page with changes not saved: leaving it (back, the system's back, Home) asks first.
+class UnsavedGuard extends StatelessWidget {
+  final bool changed;
+  final Widget child;
+  const UnsavedGuard({super.key, required this.changed, required this.child});
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object?>(
+        canPop: !changed,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
+          final t = AppLocalizations.of(context);
+          final leave = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(t.unsavedTitle),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.stayHere)),
+                TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t.unsavedLeave)),
+              ],
+            ),
+          );
+          if (leave != true || !context.mounted) return;
+          if (result == HomeButton.home) {
+            context.go('/');
+          } else {
+            Navigator.of(context).pop();
+          }
+        },
+        child: child,
       );
 }
 

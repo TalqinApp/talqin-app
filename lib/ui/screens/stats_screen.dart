@@ -1,5 +1,5 @@
 // The reader's statistics: the streak of days, today, the last 7 days, the calendar of days recited, how much of the
-// Quran they have recited, and everything since they started. For a signed-in reader only (a guest is asked to sign
+// Quran they have recited, what they memorized (juz by juz), and everything since they started. For a signed-in reader only (a guest is asked to sign
 // in). Worked out from the recitations kept on the phone (data/stats.dart).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +10,7 @@ import '../../services.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/stats_charts.dart';
+import '../hifz_map.dart';
 
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
@@ -45,6 +46,8 @@ class StatsScreen extends StatelessWidget {
                 SoftCard(child: DayGrid(stats: st)),
                 SectionLabel(t.statsQuran),
                 SoftCard(child: Coverage(stats: st)),
+                // what is memorized, juz by juz (nothing yet: none)
+                const HifzMap(),
                 SectionLabel(t.statsTotal),
                 _Numbers([(t.statsTime, duration(t, st.seconds)), (t.statsDays, grouped(st.activeDays))]),
                 const SizedBox(height: 10),
@@ -112,7 +115,7 @@ class SignInFirst extends StatelessWidget {
   }
 }
 
-/// On the dashboard: the streak and today's reciting, to the statistics (or, for a guest, why to sign in).
+/// On the dashboard: the statistics' name and today's reciting, to them (or, for a guest, why to sign in).
 class StatsSummary extends StatelessWidget {
   final bool compact; // a small tile (DashTile.compact)
   const StatsSummary({super.key, this.compact = false});
@@ -133,7 +136,7 @@ class StatsSummary extends StatelessWidget {
           compact: compact,
           onTap: () => context.push('/stats'),
           leading: TileIcon(Icons.local_fire_department_rounded, warm: true, size: compact ? 36 : 46),
-          title: (compact ? t.streakShort : t.streakDays)(st?.streak ?? 0),
+          title: t.statsTitle,
           subtitle: Pending(
             ready: ready,
             child: Text(st == null

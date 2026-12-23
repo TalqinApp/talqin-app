@@ -166,7 +166,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
           return PageTour(
             key: ValueKey(tour),
             id: tour,
-            steps: (context) => _tour(context, r.empty),
+            steps: (context) => _tour(context, r.empty,
+                due: !r.rest && [...r.near.where((i) => !i.done), if (!r.farDone) ...r.far.where((i) => !i.done)].isNotEmpty),
             child: ListView(
             controller: _scroll,
             scrollCacheExtent: keepBuilt, // each part there for the walk
@@ -193,11 +194,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   /// The review page's walk: where to begin; or the setup, today's review, the two pasts, a part's buttons.
-  List<TourStep> _tour(BuildContext context, bool empty) {
+  /// [due]: something to review today (its button on the card; none: where it will be).
+  List<TourStep> _tour(BuildContext context, bool empty, {bool due = true}) {
     final t = AppLocalizations.of(context);
     if (empty) return [TourStep('review.setup', t.tourReviewSetup, t.tourReviewStartText)];
     return [
-      TourStep('review.today', t.revToday, t.tourReviewTodayText),
+      TourStep('review.today', t.revToday, due ? t.tourReviewTodayText : t.tourReviewTodayLaterText),
       TourStep('review.near', t.revNear, t.tourReviewNearText),
       TourStep('review.far', t.revFar, t.tourReviewFarText),
       TourStep('review.item', t.tourReviewItem, t.tourReviewItemText),

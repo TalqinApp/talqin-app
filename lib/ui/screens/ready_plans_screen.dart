@@ -53,7 +53,20 @@ class ReadyPlans extends StatelessWidget {
     return lessons.length - pageJoins(lessons, 1, pageOf, index).fold(0, (n, j) => n + j.$2 - 1);
   }
 
+  /// A plan being started (its Mushaf's pages read first, a while the first time): another tap meanwhile does nothing.
+  static bool _starting = false;
+
   Future<void> _start(BuildContext context, String id, List<Part> parts) async {
+    if (_starting) return;
+    _starting = true;
+    try {
+      await _make(context, id, parts);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _make(BuildContext context, String id, List<Part> parts) async {
     final s = context.talqin;
     final index = s.plans.countOf?.call(mushaf) ?? s.library.index!;
     final kind = MushafKind.named(mushaf) ?? MushafKind.font;

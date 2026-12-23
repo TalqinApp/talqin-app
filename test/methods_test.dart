@@ -7,9 +7,12 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:talqin/data/challenges.dart' show ayahEnd, wholeAyah;
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/methods.dart';
 import 'package:talqin/data/plans.dart';
+import 'package:talqin/data/hifz.dart' show hifzMap;
+import 'package:talqin/ui/way_ui.dart' show stepGroups;
 import 'package:talqin/ui/widgets/lesson_text.dart' show lessonWords;
 import 'package:talqin_tracker/talqin_tracker.dart';
 
@@ -111,7 +114,7 @@ void main() {
     expect(by(3), [(1, 3), (4, 5)]);
     expect(by(4), [(1, 5)]); // one of four: joined
     expect(by(20), [(1, 5)]);
-    expect(shape(stepsOf(readyMethods.last, index, words(67, 1, 3))), [
+    expect(shape(stepsOf(readyMethods.firstWhere((r) => r.id == 'ayahs'), index, words(67, 1, 3))), [
       'listen 1 ×3', 'repeat 1 ×5', //
       'listen 2 ×3', 'repeat 2 ×5', 'repeat 1-2 ×3', //
       'listen 3 ×3', 'repeat 3 ×5', 'repeat 1-3 ×3', //
@@ -129,6 +132,17 @@ void main() {
     for (final (a, b) in parts) {
       expect(kufan.q.ayah[a], kufan.q.ayah[b]);
     }
+  });
+
+  test('a whole ayah left out, as the text counts them: «يس» alone (Kufan) is not one; «والضحى» is', () {
+    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+    final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
+    final yasin = kufan.firstWord(36, 1)!;
+    expect(ayahEnd(kufan, yasin), yasin, reason: 'one word: an ayah of its own in the Kufan count');
+    expect(wholeAyah(kufan, yasin, yasin), isFalse);
+    final duha = index.firstWord(93, 1)!;
+    expect(wholeAyah(kufan, duha, duha), isTrue);
+    expect(wholeAyah(index, duha, duha), isTrue);
   });
 
   test('kept and read back: every number within bounds, anything unknown as by default, no id no way', () {
@@ -149,6 +163,104 @@ void main() {
     expect(Method.fromJson({'id': ''}), isNull);
     expect(readyMethods.map((m) => m.ready), everyElement(isTrue));
     expect(m.ready, isFalse);
+  });
+
+  test('the text fading pass by pass: the end of each ayah hidden more each time, its first word always shown', () {
+    const m = Method(id: 'x', repeat: 4, fade: true, test: 3, hints: true);
+    final w = words(67, 1, 3);
+    final steps = stepsOf(m, index, w);
+    expect([for (final s in steps) (s.kind, s.fade)],
+        [(StepKind.listen, false), (StepKind.repeat, true), (StepKind.test, true), (StepKind.recite, false)]);
+    final repeat = steps[1], test = steps[2];
+    // each ayah's words (al-Mulk 1-3: its basmala before ayah 1 is not in the lesson's words)
+    final starts = [for (var a = 1; a <= 3; a++) index.firstWord(67, a)!];
+    int lengthOf(int a) => (a < 3 ? starts[a] : w.$2 + 1) - starts[a - 1];
+    final hidden = [for (var k = 0; k < 4; k++) hiddenIn(index, repeat, k)];
+    expect(hidden.first, isEmpty, reason: 'the first pass: all shown');
+    for (var k = 1; k < 4; k++) {
+      expect(hidden[k].containsAll(hidden[k - 1]), isTrue, reason: 'more hidden each pass');
+      expect(hidden[k].length, greaterThan(hidden[k - 1].length));
+      for (var a = 1; a <= 3; a++) {
+        final n = lengthOf(a), first = starts[a - 1];
+        expect(hidden[k].contains(first), isFalse, reason: 'ayah $a keeps its first word');
+        // hidden from its end: a word hidden, all after it too
+        final mine = [for (var x = first; x < first + n; x++) hidden[k].contains(x)];
+        expect(mine.skipWhile((h) => !h).every((h) => h), isTrue, reason: 'ayah $a hidden from its end');
+        expect(mine.where((h) => h).length, min(n - 1, (n * k / 4).round()));
+      }
+    }
+    expect(hiddenIn(index, repeat, 9), hidden.last, reason: 'past its times: as the last');
+    // from memory with hints: half of each ayah shown, then its first word, then nothing
+    final hints = [for (var k = 0; k < 3; k++) hiddenIn(index, test, k)];
+    for (var a = 1; a <= 3; a++) {
+      final n = lengthOf(a), first = starts[a - 1];
+      bool shown(int k, int x) => !hints[k].contains(x);
+      expect([for (var x = first; x < first + n; x++) shown(0, x)].where((v) => v).length, (n / 2).ceil());
+      expect([for (var x = first; x < first + n; x++) shown(1, x)], [true, for (var i = 1; i < n; i++) false]);
+      expect([for (var x = first; x < first + n; x++) shown(2, x)].any((v) => v), isFalse);
+    }
+    // once only: its first word; without fading: nothing hidden this way
+    final once = stepsOf(m.copyWith(test: 1), index, w)[2];
+    expect(hiddenIn(index, once, 0).length, w.$2 - w.$1 + 1 - 3);
+    expect(hiddenIn(index, stepsOf(m.copyWith(fade: false, hints: false), index, w)[1], 3), isEmpty);
+  });
+
+  test('fading and hints kept and read back (off when not kept); the same steps either way, not the same way', () {
+    const m = Method(id: 'x', repeat: 4, fade: true, test: 2, hints: true);
+    final back = Method.fromJson(jsonDecode(jsonEncode(m.toJson())))!;
+    expect((back.fade, back.hints), (true, true));
+    final plain = Method.fromJson(jsonDecode(jsonEncode(m.copyWith(fade: false, hints: false).toJson())))!;
+    expect(plain.toJson().containsKey('fade'), isFalse, reason: 'an older app reads it as before');
+    expect((plain.fade, plain.hints), (false, false));
+    expect(m.sameSteps(plain), isTrue, reason: 'the steps done still mean the same');
+    expect(m.sameWay(plain), isFalse);
+    expect(m.sameWay(back), isTrue);
+    // the two ready ways that fade
+    final fade = readyMethods.firstWhere((r) => r.id == 'fade');
+    expect(shape(stepsOf(fade, index, words(67, 1, 5))), ['listen 1 ×3', 'repeat 1 ×8', 'test 1 ×3', 'recite 1 ×1']);
+    final parts = readyMethods.firstWhere((r) => r.id == 'fadeParts');
+    expect(stepsOf(parts, index, words(67, 1, 12)).where((s) => s.fade).length, 3 * 2 + 1 + 1,
+        reason: 'each part repeated and tested, parts 1-2 linked, the whole repeated: all fading');
+  });
+
+  test('the steps by part: before the first, each part (its linking too), after the last; not cut: none', () {
+    String g(Method m, (int, int) w) =>
+        [for (final (a, b, part) in stepGroups(stepsOf(m, index, w))!) '$part:$a-$b'].join(' ');
+    final linked = readyMethods.firstWhere((r) => r.id == 'linked');
+    // listen 1, repeat 1 | listen 2, repeat 2, link 1-2 | listen 3, repeat 3 | whole, recite
+    expect(g(linked, words(67, 1, 12)), '1:0-2 2:2-5 3:5-7 4:7-9');
+    // no whole at the end: all the parts linked at the last is the whole lesson, with the end
+    expect(g(linked.copyWith(first: 2, whole: 0), words(67, 1, 12)), '0:0-1 1:1-3 2:3-6 3:6-8 4:8-10');
+    expect(stepGroups(stepsOf(readyMethods.first, index, words(67, 1, 5))), isNull);
+    expect(stepGroups(const []), isNull);
+  });
+
+  test('the memorization map: each juz\'s words memorized, firm, lately or to review; its surahs in it', () {
+    final n = index.ayahCount(67);
+    final all = {67: {for (var a = 1; a <= n; a++) a}, 2: {255}};
+    final map = hifzMap(index, all, fresh: {67: {1, 2, 3}}, weak: {67: {3, 4}});
+    final juz29 = map.juzs[28];
+    expect(juz29.memorized, greaterThan(0));
+    expect(juz29.ayahsMemorized, n);
+    expect((juz29.weak > 0, juz29.fresh > 0, juz29.firm > juz29.fresh), (true, true, true));
+    expect(map.juzs[2].ayahsMemorized, 1, reason: 'Ayat al-Kursi: juz 3');
+    expect([for (var j = 0; j < 30; j++) if (map.juzs[j].memorized > 0) j + 1], [3, 29]);
+    expect(map.surahs[29]!.first.$1, 67, reason: 'juz 29 starts with al-Mulk');
+    final mulk = map.surahs[29]!.first.$2;
+    expect((mulk.ayahs, mulk.ayahsMemorized, mulk.memorized), (n, n, mulk.all));
+    expect(map.surahs.length, 30);
+  });
+
+  test('the memorization map read on the Shathili Mushaf: its ayahs counted as it numbers them (Kufan)', () {
+    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+    final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
+    final all = {36: {for (var a = 1; a <= 11; a++) a}}; // Madani 1-11: «يس» alone, Kufan 1-12
+    final plain = hifzMap(index, all).surahs.values.expand((l) => l).firstWhere((x) => x.$1 == 36).$2;
+    final counted = hifzMap(index, all, count: kufan).surahs.values.expand((l) => l).firstWhere((x) => x.$1 == 36).$2;
+    expect(plain.ayahsMemorized, 11);
+    expect(counted.ayahsMemorized, 12);
+    expect(counted.ayahs, plain.ayahs + 1, reason: 'one more ayah in the same juz');
+    expect(counted.memorized, plain.memorized, reason: 'the same words');
   });
 
   test('every lesson of the Quran, by every way: its parts whole and in order, its steps within it, reciting last', () {

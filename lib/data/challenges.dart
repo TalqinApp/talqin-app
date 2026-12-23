@@ -137,9 +137,12 @@ int ayahFirst(QuranIndex index, int w) {
   return f;
 }
 
-/// Words [a] to [b] are a whole ayah, its first word to its last (not a basmala).
-bool wholeAyah(QuranIndex index, int a, int b) =>
-    index.q.ayah[a] != 0 && ayahFirst(index, a) == a && ayahEnd(index, a) == b;
+/// Words [a] to [b] are a whole ayah, its first word to its last (not a basmala), as the text counts ayahs whatever the
+/// Mushaf: the Shathili Mushaf's «يس» or «حم» alone (Kufan) is one word of the text's ayah, which the ear may not keep.
+bool wholeAyah(QuranIndex index, int a, int b) {
+  final text = index.text;
+  return text.q.ayah[a] != 0 && ayahFirst(text, a) == a && ayahEnd(text, a) == b;
+}
 
 /// The words of juz [j] (the text's own juz: those of the printed Mushaf).
 (int, int)? juzWords(QuranIndex index, int j) {

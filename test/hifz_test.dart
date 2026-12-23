@@ -94,8 +94,15 @@ void main() {
     expect(r.far.every((i) => i.done), isTrue);
     expect(r.more, hasLength(2)); // more today, if they wish: the next juz
     expect(plans.hifz.at, hizbStarts[2]);
+    // the map: the hizb recited with peeks is to review, but not on today's review (the map's button waits for it)
+    final peeked = r.far[1].parts.first;
+    var f = plans.firmness(index, dayOf(day1));
+    expect(f.weak[peeked.sura], contains(peeked.from));
+    expect(f.today, isEmpty);
     // tomorrow: the next juz, and the hizb recited with peeks to make firm
     final day2 = dayOf(DateTime(2026, 12, 21));
+    f = plans.firmness(index, day2);
+    expect(f.today[peeked.sura], contains(peeked.from));
     r = plans.reviewDay(index, day2);
     expect(first([for (final i in r.far) i.parts]), hizbStarts[2]);
     expect(r.near.single.kind, 'weak');
@@ -104,6 +111,22 @@ void main() {
     expect(plans.reviewDay(index, dayOf(DateTime(2026, 12, 22))).near, hasLength(1));
     await plans.reviewedPart('weak', r.near.single.key, fullStars, index: index, now: DateTime(2026, 12, 22));
     expect(plans.hifz.weak, isEmpty); // no peek: firm
+  });
+
+  test('little memorized, all of it in one day\'s share: done, nothing more offered (not the same surahs again)', () async {
+    final plans = Plans(Account.off(), dir: dir);
+    await plans.ready;
+    await plans.addMemorized(const [Part(112, 1, 4), Part(114, 1, 6)], recent: false);
+    final day = DateTime(2026, 12, 20);
+    var r = plans.reviewDay(index, dayOf(day));
+    expect(r.far, hasLength(2));
+    for (final i in [...r.far]) {
+      await plans.reviewedPart('far', i.key, fullStars, index: index, now: day);
+    }
+    r = plans.reviewDay(index, dayOf(day));
+    expect(r.farDone, isTrue);
+    expect(r.far, hasLength(2));
+    expect(r.more, isEmpty);
   });
 
   test('the recent past: a lesson until its 30 days\' review, a part added as memorized lately; not in the round',

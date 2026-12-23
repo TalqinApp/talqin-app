@@ -241,6 +241,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stayHere => 'ابقَ هنا';
 
   @override
+  String get unsavedTitle => 'لم تحفظ التغييرات.';
+
+  @override
+  String get unsavedLeave => 'اخرج دون حفظ';
+
+  @override
   String placeGuess(int percent) {
     return 'ربما هنا ($percent%)، واصل التلاوة…';
   }
@@ -3669,7 +3675,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chRoundDetails(int right, int total) {
-    return '$right إجابة صحيحة من $total';
+    return 'أصبت $right من $total';
   }
 
   @override
@@ -3997,6 +4003,77 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepsAllHelp => 'اضغط على أي خطوة للانتقال إليها.';
 
   @override
+  String stepsPart(int n, int total) {
+    return 'المقطع $n من $total';
+  }
+
+  @override
+  String get stepsBefore => 'قبل أن تبدأ';
+
+  @override
+  String get stepsEnd => 'في النهاية';
+
+  @override
+  String get stepsHere => 'أنت هنا';
+
+  @override
+  String get introWhat => 'ما ستفعله';
+
+  @override
+  String introTimes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مرة',
+      many: '$n مرة',
+      few: '$n مرات',
+      two: 'مرتين',
+      one: 'مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String introListen(String times) {
+    return 'استمع إلى القارئ $times';
+  }
+
+  @override
+  String introRepeat(String times) {
+    return 'ردّدها والنص أمامك $times';
+  }
+
+  @override
+  String introRepeatFade(String times) {
+    return 'ردّدها $times مع إخفاء النص تدريجيًا';
+  }
+
+  @override
+  String introTest(String times) {
+    return 'سمّعها من حفظك $times';
+  }
+
+  @override
+  String introTestHints(String times) {
+    return 'سمّعها من حفظك $times مع تقليل التلميحات كل مرة';
+  }
+
+  @override
+  String get introRecite => 'سمّع الآيات كلها من حفظك لتحصل على النجوم';
+
+  @override
+  String get introGoListen => 'ابدأ الاستماع';
+
+  @override
+  String get introGoRepeat => 'ابدأ الترديد';
+
+  @override
+  String get introGoRecite => 'ابدأ التسميع';
+
+  @override
+  String get introText => 'اعرض النص أولًا';
+
+  @override
   String get testHint =>
       'النص مخفي. سمّع المقطع من حفظك، وستظهر الكلمات مع تلاوتك. اضغط مطوّلًا على كلمة لتراها.';
 
@@ -4033,6 +4110,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wayAyahsHelp => 'تستمع إلى كل آية وتردّدها، ثم تربطها بما قبلها.';
+
+  @override
+  String get wayFade => 'يختفي النص تدريجيًا';
+
+  @override
+  String get wayFadeParts => 'مقاطع مع إخفاء النص';
+
+  @override
+  String get wayFadeHelp =>
+      'ردّد الدرس مع إخفاء النص تدريجيًا، ثم سمّعه بتلميحات أقل كل مرة.';
+
+  @override
+  String get wayFadePartsHelp =>
+      'ثلاثة مقاطع: ردّد كل مقطع مع إخفاء النص تدريجيًا، ثم سمّعه بالتلميحات واربطه بما قبله.';
+
+  @override
+  String get wayForWhole => 'للدروس القصيرة';
+
+  @override
+  String get wayForParts => 'للدروس الطويلة';
+
+  @override
+  String get wayForLinked => 'إذا كنت تنسى بداية الدرس عند الوصول إلى نهايته';
+
+  @override
+  String get wayForAyahs => 'إذا كنت تفضّل الحفظ على مهل';
+
+  @override
+  String get wayForFade => 'إذا كنت تحفظ بالنظر إلى النص';
+
+  @override
+  String get wayForFadeParts =>
+      'إذا كنت تحفظ بالنظر إلى النص، في الدروس الطويلة';
+
+  @override
+  String get wayTagLink => 'مع الربط';
+
+  @override
+  String get wayTagFade => 'إخفاء النص';
+
+  @override
+  String get wayTagHints => 'تلميحات أقل';
+
+  @override
+  String get wayFadeOption => 'أخفِ النص تدريجيًا';
+
+  @override
+  String get wayHintsOption => 'تلميحات أقل في كل مرة';
+
+  @override
+  String planSumLessons(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n درس',
+      many: '$n درسًا',
+      few: '$n دروس',
+      two: 'درسين',
+      one: 'درس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSumDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يوم',
+      many: '$n يومًا',
+      few: '$n أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSummary(String what, String lessons, String days) {
+    return 'ستحفظ $what خلال $lessons، وتُتمّ الخطة في نحو $days.';
+  }
+
+  @override
+  String get mapTitle => 'خريطة حفظك';
+
+  @override
+  String get mapHelp =>
+      'كل مربع يمثّل جزءًا، ويمتلئ بحسب ما حفظت منه. اضغط على جزء لترى سوره.';
+
+  @override
+  String get mapFirm => 'ثابت';
+
+  @override
+  String get mapFresh => 'حفظته حديثًا';
+
+  @override
+  String get mapWeak => 'يحتاج إلى مراجعة';
+
+  @override
+  String get mapReviewNow => 'راجعه الآن';
+
+  @override
+  String get mapNone => 'لم تحفظ منه شيئًا بعد';
 
   @override
   String get wayMine => 'طرقي';
@@ -4997,6 +5177,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourReviewTodayText => 'اضغط «ابدأ المراجعة» وسمّع من حفظك.';
 
   @override
+  String get tourReviewTodayLaterText =>
+      'هنا تجد مراجعة كل يوم. اضغط «ابدأ المراجعة» عندما يحين موعدها.';
+
+  @override
   String get tourReviewNearText => 'راجع ما حفظته حديثًا حتى يثبت.';
 
   @override
@@ -5064,7 +5248,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourNpWayText =>
-      'حدّد كم مرة تستمع وتردّد قبل التسميع. إن لم تعرف، فاتركها كما هي.';
+      'اختر كيف تحفظ كل درس. إن لم تعرف، فاختر «المقطع كاملًا».';
 
   @override
   String get tourNpGoText => 'اضغط هنا لتبدأ درسك الأول.';

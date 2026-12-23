@@ -30,10 +30,12 @@ import 'package:talqin/recite/listen.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/screens/new_plan_screen.dart' show NewPlanScreen, PlanCount;
+import 'package:talqin/ui/screens/plans_screen.dart' show PlanCard, PlansScreen;
 import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
 import 'package:talqin/ui/screens/way_screen.dart';
-import 'package:talqin/ui/way_ui.dart' show WayExample, waySummary;
-import 'package:talqin/ui/widgets/common.dart' show StepNumber;
+import 'package:talqin/ui/theme.dart';
+import 'package:talqin/ui/way_ui.dart' show WayExample, lessonWhere, waySummary;
+import 'package:talqin/ui/widgets/common.dart' show HomeButton, StepNumber;
 import 'package:talqin/ui/widgets/lesson_text.dart';
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -220,6 +222,9 @@ void main() {
     await io(tester);
   }
 
+  /// A text in the steps' bar on top (the step's card over the page says it too).
+  Finder inBar(String text) => find.descendant(of: find.byKey(const ValueKey('steps')), matching: find.text(text));
+
   Future<void> play(WidgetTester tester) async {
     await tapReal(tester, find.byIcon(Icons.play_arrow_rounded));
   }
@@ -262,7 +267,7 @@ void main() {
     final (p1, p2, p3) = (steps[0], steps[2], steps[5]);
     await go(tester, '/plans/${p.id}/lesson');
     expect(find.textContaining(t.stepOf(1, 9)), findsOneWidget);
-    expect(find.text(t.stepListenPart(1)), findsOneWidget);
+    expect(inBar(t.stepListenPart(1)), findsOneWidget);
     expect((lookOf(tester, p1.first), lookOf(tester, p2.first), lookOf(tester, p3.last)),
         (WordLook.plain, WordLook.faded, WordLook.faded), reason: 'part 1 at hand, the others faded');
 
@@ -290,7 +295,7 @@ void main() {
     await recite(tester, p2.first, p2.last);
     await settle(tester, 5);
     // 5. parts 1-2 together: part 3 faded only
-    expect(find.text(t.stepRepeatParts(1, 2)), findsOneWidget);
+    expect(inBar(t.stepRepeatParts(1, 2)), findsOneWidget);
     expect((lookOf(tester, p1.first), lookOf(tester, p2.last), lookOf(tester, p3.first)),
         (WordLook.plain, WordLook.plain, WordLook.faded));
     await micOn(tester);
@@ -304,7 +309,7 @@ void main() {
     await recite(tester, p3.first, p3.last);
     await settle(tester, 5);
     // 8. the whole lesson repeated (nothing faded)
-    expect(find.text(t.stepRepeatWhole), findsOneWidget);
+    expect(inBar(t.stepRepeatWhole), findsOneWidget);
     expect(lookOf(tester, p3.last), WordLook.plain);
     await micOn(tester);
     await recite(tester, p1.first, p3.last);
@@ -329,7 +334,7 @@ void main() {
     expect([for (final x in steps) x.kind], [StepKind.test, StepKind.test, StepKind.recite]);
     final a = steps[0];
     await go(tester, '/plans/${p.id}/lesson');
-    expect(find.text(t.stepTestPart(1)), findsOneWidget);
+    expect(inBar(t.stepTestPart(1)), findsOneWidget);
     expect((lookOf(tester, a.first), lookOf(tester, steps[1].first)), (WordLook.hidden, WordLook.faded));
     // a word held: shown, free
     tester.widget<LessonText>(find.byType(LessonText)).onPeek!(a.last);
@@ -455,7 +460,10 @@ void main() {
     expect(player.played.last.ayahs.first, (78, 0));
     await round(tester);
     expect((stored(p).stage, stored(p).count), (1, 0), reason: 'that round counted: on to repeating');
-    // a real hold on a word of the page: the sheet
+    // the next step's card over the page; asked for the text, a real hold on a word of the page: the sheet
+    expect(find.text(t.introGoRepeat), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('introText')));
+    await settle(tester, 4);
     await tester.longPress(find.text(index.q.text[w(78, 2)]).first);
     await settle(tester, 6);
     expect(find.text(t.listenAyah), findsOneWidget);
@@ -470,8 +478,9 @@ void main() {
     const m = Method(id: 'x', listen: 0, repeat: 2);
     final p = await plan(tester, [const Part(78, 1, 11)], m, perDay: 5);
     await go(tester, '/plans/${p.id}/lesson');
-    expect(find.text(t.repeatShort), findsOneWidget);
+    expect(find.text(t.introRepeat(t.introTimes(2))), findsOneWidget);
     await micOn(tester);
+    expect(find.text(t.introRepeat(t.introTimes(2))), findsNothing, reason: 'begun: its card gone');
     await recite(tester, w(78, 1), ayahEnd(78, 2));
     final hold = tester.widget<LessonText>(find.byType(LessonText)).onHold!;
     hold(w(78, 2));
@@ -503,7 +512,7 @@ void main() {
     s.recitation.debugState(Status.idle);
     await settle(tester, 4);
     expect(tester.widget<LessonText>(find.byType(LessonText)).onHold, isNull);
-    expect(find.text(t.repeatShort), findsNothing);
+    expect(find.text(t.introRecite), findsOneWidget, reason: 'the last step: its card');
     await end(tester);
   }, skip: data == null);
 
@@ -584,12 +593,52 @@ void main() {
     await tester.tap(f.first);
   }
 
+  /// A new plan's steps chosen (none is at first): the text in Maghribi dabt, Al-Mulk, ayahs a day, the whole lesson,
+  /// every day for memorizing; those left out chosen otherwise by the test.
+  Future<void> choosePlan(WidgetTester tester,
+      {bool mushaf = true, bool what = true, bool pace = true, bool way = true, bool days = true}) async {
+    if (mushaf) {
+      await tapPlan(tester, find.text(t.readingMaghribi));
+      await settle(tester, 2);
+    }
+    if (what) {
+      await tapPlan(tester, find.text(t.planScopeSurah));
+      await settle(tester, 2);
+      await tapPlan(tester, find.byType(DropdownButtonFormField<int>));
+      await settle(tester, 4);
+      final mulk = find.textContaining('67. ');
+      final menu = find.byType(Scrollable).last;
+      for (var i = 0; i < 60 && mulk.evaluate().isEmpty; i++) {
+        await tester.drag(menu, const Offset(0, -300)); // the menu's surahs built as they come
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.ensureVisible(mulk.last);
+      await settle(tester, 2);
+      await tester.tap(mulk.last);
+      await settle(tester, 4);
+    }
+    if (pace) {
+      await tapPlan(tester, find.text(t.planByAyahs));
+      await settle(tester, 2);
+    }
+    if (way) {
+      await tapPlan(tester, find.text(t.wayWhole));
+      await settle(tester, 3);
+    }
+    // the days: chosen with the first plan, kept for the next ones
+    if (days && s.plans.plans.isEmpty) {
+      for (var d = 1; d <= 7; d++) {
+        await tapPlan(tester, find.byKey(ValueKey('memorizeDay$d')));
+        await settle(tester, 1);
+      }
+    }
+  }
+
   testWidgets('the plan page: a ready way chosen; one made (its steps as they change), kept, used, then deleted',
       (tester) async {
     await start(tester);
     await go(tester, '/plans/new');
-    await tapPlan(tester, find.text(t.planWay));
-    await settle(tester, 6);
+    await choosePlan(tester, way: false);
     await tapPlan(tester, find.text(t.wayLinked));
     await settle(tester, 3);
     expect(find.textContaining(t.wayLinked), findsWidgets);
@@ -639,6 +688,14 @@ void main() {
     expect(find.descendant(of: find.byType(WayExample), matching: find.byType(StepNumber)), findsNWidgets(12));
     await tester.tapAt(const Offset(20, 20)); // closed
     await settle(tester, 4);
+    // back, changed and not saved: asked; stayed, as it was
+    await tester.binding.handlePopRoute();
+    await settle(tester, 4);
+    expect(find.text(t.unsavedTitle), findsOneWidget);
+    await tester.tap(find.text(t.stayHere));
+    await settle(tester, 4);
+    expect(find.byType(WayScreen), findsOneWidget);
+    expect(count(12), findsOneWidget);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('wayName')), -300, scrollable: list);
     await tester.enterText(find.byKey(const ValueKey('wayName')), 'أربعة أجزاء');
     await tapReal(tester, find.text(t.waySave));
@@ -655,7 +712,7 @@ void main() {
     await go(tester, '/plans/${made.id}/edit');
     await tapPlan(tester, find.text(t.planWay));
     await settle(tester, 6);
-    await tapPlan(tester, find.byTooltip(t.planDelete));
+    await tapPlan(tester, find.text(t.planDelete));
     await settle(tester, 4);
     await tapReal(tester, find.text(t.planDelete).last);
     await settle(tester, 6);
@@ -669,9 +726,14 @@ void main() {
       (tester) async {
     await start(tester);
     await go(tester, '/plans/new');
-    await tapPlan(tester, find.text(t.planWay));
-    await settle(tester, 6);
+    await choosePlan(tester, way: false);
+    // a way's card: who it suits; chosen, what it does and its pencil
     final help = t.wayLinkedHelp;
+    expect(find.text(t.wayForLinked), findsOneWidget);
+    expect(find.text(help), findsNothing);
+    expect(find.byKey(const ValueKey('way-edit-linked')), findsNothing);
+    await tapPlan(tester, find.text(t.wayLinked));
+    await settle(tester, 3);
     expect(find.text(help), findsOneWidget);
     await tapPlan(tester, find.byKey(const ValueKey('way-edit-linked')));
     await settle(tester, 8);
@@ -699,8 +761,8 @@ void main() {
     expect((s.plans.plans.single.method.id, s.plans.plans.single.method.size), ('linked', 4));
     // back to the original: the tile's words again; the plan made keeps its four parts
     await go(tester, '/plans/new');
-    await tapPlan(tester, find.text(t.planWay));
-    await settle(tester, 6);
+    await tapPlan(tester, find.text(t.wayLinked));
+    await settle(tester, 3);
     await tapPlan(tester, find.byKey(const ValueKey('way-edit-linked')));
     await settle(tester, 8);
     await tester.tap(find.byKey(const ValueKey('wayRestore')));
@@ -720,13 +782,13 @@ void main() {
     final today = DateTime.now().weekday;
     await go(tester, '/plans/new');
     expect(find.text(t.planReviewDays), findsNothing, reason: 'the old review days card is gone');
-    // today taken off the memorizing days, step 5, in sight
-    final chip = find.byKey(ValueKey('memorizeDay$today'));
-    await tester.scrollUntilVisible(chip, 200, scrollable: find.byType(Scrollable).first);
-    await tester.ensureVisible(chip);
-    await settle(tester, 4);
-    await tapReal(tester, find.byKey(ValueKey('memorizeDay$today')));
-    await settle(tester, 4);
+    // every day but today for memorizing (none at first), step 5
+    await choosePlan(tester, days: false);
+    for (var d = 1; d <= 7; d++) {
+      if (d == today) continue;
+      await tapPlan(tester, find.byKey(ValueKey('memorizeDay$d')));
+      await settle(tester, 1);
+    }
     expect(s.plans.hifz.weekdays, isEmpty, reason: 'kept on saving only');
     await tester.ensureVisible(find.text(t.planCreate));
     await tapReal(tester, find.text(t.planCreate));
@@ -797,6 +859,7 @@ void main() {
     await tapReal(tester, find.text(t.readingMaghribi));
     await settle(tester, 4);
     expect(s.settings.quranScript, 'mashriqi', reason: 'kept on saving only');
+    await choosePlan(tester, mushaf: false);
     await tester.ensureVisible(find.text(t.planCreate));
     await tapReal(tester, find.text(t.planCreate));
     await settle(tester, 8);
@@ -806,12 +869,297 @@ void main() {
     await go(tester, '/plans/new');
     await tapReal(tester, find.text(t.mushafShathili));
     await settle(tester, 4);
+    await choosePlan(tester, mushaf: false);
     await tester.ensureVisible(find.text(t.planCreate));
     await tapReal(tester, find.text(t.planCreate));
     await settle(tester, 8);
     expect(s.plans.plans.map((p) => p.mushaf), containsAll([MushafKind.font.name, MushafKind.shathili.name]));
     expect(s.settings.quranScript, 'maghribi');
     s.settings.quranScript = 'mashriqi';
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the text fading as it is repeated, hints from memory fewer each time; each step\'s card says so; a word '
+      'hidden held: shown at no cost', (tester) async {
+    await start(tester);
+    const m = Method(id: 'x', listen: 0, repeat: 3, fade: true, test: 2, hints: true);
+    final p = await plan(tester, [const Part(67, 1, 12)], m, perDay: 3);
+    final steps = stepsNow(p);
+    expect([for (final x in steps) x.kind], [StepKind.repeat, StepKind.test, StepKind.recite]);
+    final r = steps[0], te = steps[1];
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(find.text(t.introRepeatFade(t.introTimes(3))), findsOneWidget);
+    // the first time: all of it shown
+    await micOn(tester);
+    expect({for (var x = r.first; x <= r.last; x++) lookOf(tester, x)}, {WordLook.plain});
+    await recite(tester, r.first, r.last);
+    await settle(tester, 3);
+    expect(stored(p).count, 1);
+    // the second: the ends of the ayahs hidden
+    final one = hiddenIn(index, r, 1);
+    expect(one, isNotEmpty);
+    for (var x = r.first; x <= r.last; x++) {
+      expect(lookOf(tester, x), one.contains(x) ? WordLook.hidden : WordLook.plain, reason: 'word $x');
+    }
+    tester.widget<LessonText>(find.byType(LessonText)).onPeek!(one.last);
+    await settle(tester, 2);
+    expect(lookOf(tester, one.last), WordLook.plain, reason: 'held: shown, free');
+    expect(find.byIcon(Icons.star_outline_rounded), findsNothing, reason: 'no star lost');
+    await recite(tester, r.first, r.last);
+    await settle(tester, 3);
+    // the third: more hidden; heard, shown
+    final two = hiddenIn(index, r, 2);
+    expect(two.length, greaterThan(one.length));
+    expect({for (final x in two) lookOf(tester, x)}, {WordLook.hidden});
+    await recite(tester, r.first, r.last);
+    await settle(tester, 5);
+    expect(stored(p).stage, 1, reason: 'repeated its three times');
+    // from memory: its card; half of each ayah shown as a hint, then its first word
+    expect(find.text(t.introTestHints(t.introTimes(2))), findsOneWidget);
+    for (final (pass, hidden) in [(0, hiddenIn(index, te, 0)), (1, hiddenIn(index, te, 1))]) {
+      if (pass == 0) await micOn(tester);
+      for (var x = te.first; x <= te.last; x++) {
+        expect(lookOf(tester, x), hidden.contains(x) ? WordLook.hidden : WordLook.plain, reason: 'pass $pass, word $x');
+      }
+      await recite(tester, te.first, te.last);
+      await settle(tester, 3);
+    }
+    // the last time from memory turned to reciting it all (the same words): not counted for it, nothing learned yet
+    expect((stored(p).stage, stored(p).count), (2, 0));
+    expect(stored(p).done, isEmpty);
+    expect(find.text(t.introRecite), findsOneWidget, reason: 'the last step\'s card');
+    await micOn(tester);
+    await recite(tester, te.first, te.last);
+    await closeCelebration(tester);
+    expect(stored(p).done[0]?.$2, 3);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the steps by part in their sheet (its ayahs, how far, «you\'re here», a button to go on); the plans page '
+      'says where the lesson is', (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(67, 1, 12)], linked);
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(find.text(t.introGoListen), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('introText')));
+    await settle(tester, 3);
+    expect(find.text(t.introGoListen), findsNothing, reason: 'the text asked for: the card gone');
+    await play(tester);
+    await round(tester);
+    expect(stored(p).stage, 1);
+    await tapReal(tester, find.textContaining(t.stepOf(2, 9)));
+    await settle(tester, 4);
+    for (final g in [1, 2, 3, 4]) {
+      expect(find.byKey(ValueKey('stepGroup$g')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('stepGroup0')), findsNothing, reason: 'nothing listened to before the parts');
+    Finder group(int g, Finder f) => find.descendant(of: find.byKey(ValueKey('stepGroup$g')), matching: f);
+    expect(group(1, find.textContaining(t.stepsPart(1, 3))), findsOneWidget);
+    expect(group(4, find.textContaining(t.stepsEnd)), findsOneWidget);
+    expect(find.text(t.stepsHere), findsOneWidget);
+    // part 1 not done: a bar; none checked yet
+    expect(find.descendant(of: find.byKey(const ValueKey('stepGroup1')), matching: find.byType(LinearProgressIndicator)),
+        findsOneWidget);
+    await tapReal(tester, find.byKey(const ValueKey('stepsGoOn')));
+    await settle(tester, 4);
+    expect(find.text(t.stepsAll), findsNothing);
+    expect(stored(p).stage, 1, reason: 'going on: where it was');
+    // the plans page: today's card and the plan's say where the lesson is
+    await go(tester, '/plans');
+    final where = lessonWhere(t, stepsNow(p), 1)!;
+    expect(where, startsWith(t.stepsPart(1, 3)));
+    expect(find.text(where), findsNWidgets(2));
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a new plan said in a line above its button; a way that fades chosen from its card, its hints turned off, '
+      'used; what was memorized on the statistics page\'s map', (tester) async {
+    await start(tester);
+    await go(tester, '/plans/new');
+    // nothing chosen: no line; the button: each step left in red, the page at the first (the Mushaf)
+    final summary = find.byKey(const ValueKey('planSummary'));
+    expect(summary, findsNothing);
+    expect(find.text(t.chChooseOne), findsOneWidget, reason: 'no way chosen: the way open, to choose one');
+    await tapReal(tester, find.text(t.planCreate));
+    await settle(tester, 6);
+    expect(s.plans.plans, isEmpty);
+    final c = tester.element(find.byType(NewPlanScreen)).colors;
+    Color? titleColour(String title) => tester.widget<Text>(find.text(title, skipOffstage: false).first).style?.color;
+    for (final title in [t.planMushaf, t.planWhat, t.planHowMuch, t.planWay, t.memDays]) {
+      expect(titleColour(title), c.danger, reason: '$title: left to choose');
+    }
+    expect(tester.getTopLeft(find.text(t.planMushaf)).dy, lessThan(200), reason: 'scrolled to the first');
+    await choosePlan(tester, way: false);
+    for (final title in [t.planMushaf, t.planWhat, t.planHowMuch, t.memDays]) {
+      expect(titleColour(title), isNot(c.danger), reason: '$title: chosen');
+    }
+    expect(titleColour(t.planWay), c.danger);
+    expect(summary, findsNothing, reason: 'the way still to choose');
+    await tapReal(tester, find.text(t.planCreate));
+    await settle(tester, 6);
+    expect(s.plans.plans, isEmpty);
+    expect(find.text(t.wayForFade), findsOneWidget);
+    expect(find.text(t.wayFadeHelp), findsNothing, reason: 'not chosen: who it suits only');
+    await tapPlan(tester, find.text(t.wayFade));
+    await settle(tester, 3);
+    expect(find.text(t.wayFadeHelp), findsOneWidget);
+    expect(summary, findsOneWidget, reason: 'all chosen');
+    // the way chosen shown from its top
+    final top = tester.getTopLeft(find.byKey(const ValueKey('way-fade'))).dy;
+    expect(top, inInclusiveRange(0, 160));
+    await tapPlan(tester, find.byKey(const ValueKey('way-edit-fade')));
+    await settle(tester, 8);
+    final list = find.descendant(of: find.byType(WayScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('hints')), 200, scrollable: list);
+    expect(tester.widget<Switch>(find.descendant(of: find.byKey(const ValueKey('fade')), matching: find.byType(Switch))).value,
+        isTrue);
+    await tester.tap(find.byKey(const ValueKey('hints')));
+    await settle(tester, 2);
+    await tapReal(tester, find.text(t.waySave));
+    await settle(tester, 8);
+    final changed = s.plans.readyWays.firstWhere((m) => m.id == 'fade');
+    expect((changed.fade, changed.hints), (true, false));
+    expect(find.text(t.wayFadeHelp), findsNothing, reason: 'changed: its numbers');
+    final said = tester.widget<Text>(summary).data!;
+    await tapReal(tester, find.text(t.planCreate));
+    await settle(tester, 8);
+    final made = s.plans.plans.single;
+    expect((made.method.id, made.method.fade, made.method.hints), ('fade', true, false));
+    expect(said, contains(t.planSumLessons(made.lessons.length)));
+    // the map, on the statistics page: none while nothing is memorized; al-Mulk memorized: juz 29, its surah in it
+    await go(tester, '/stats');
+    final stats = find.byType(Scrollable).first;
+    await tester.drag(stats, const Offset(0, -4000));
+    await settle(tester, 4);
+    expect(find.byKey(const ValueKey('hifzMap')), findsNothing);
+    await tester.runAsync(() => s.plans.addMemorized([Part(67, 1, index.ayahCount(67))], recent: false));
+    await settle(tester, 4);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('juz29')), 300, scrollable: stats);
+    await settle(tester, 2);
+    expect(find.byKey(const ValueKey('hifzMap')), findsOneWidget);
+    await tapReal(tester, find.byKey(const ValueKey('juz29')));
+    await settle(tester, 6);
+    expect(find.text(t.juzN(29)), findsOneWidget);
+    expect(find.text(t.wirdOfAyahs('${index.ayahCount(67)}', index.ayahCount(67))), findsOneWidget);
+    expect(find.byKey(const ValueKey('mapReview')), findsNothing, reason: 'nothing to review');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the map: a juz\'s sheet opens at the first surah memorized in it (juz 30: An-Nas, its last)', (tester) async {
+    await start(tester);
+    await tester.runAsync(() => s.plans.addMemorized(const [Part(114, 1, 6)], recent: false));
+    await go(tester, '/stats');
+    final stats = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('juz30')), 300, scrollable: stats);
+    await settle(tester, 2);
+    await tapReal(tester, find.byKey(const ValueKey('juz30')));
+    await settle(tester, 8);
+    expect(find.text(t.juzN(30)), findsOneWidget);
+    expect(find.text(t.wirdOfAyahs('6', 6)).hitTestable(), findsOneWidget, reason: 'An-Nas in view');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the plan\'s button tapped twice quickly: one plan made; saved twice: the plans page stays', (tester) async {
+    await start(tester);
+    await go(tester, '/plans');
+    router.push('/plans/new');
+    await settle(tester, 12);
+    await choosePlan(tester);
+    final create = find.text(t.planCreate);
+    await tester.ensureVisible(create);
+    await settle(tester, 2);
+    // both before the first is written
+    await tester.tap(create);
+    await tester.tap(create);
+    for (var i = 0; i < 6 && find.byType(PlansScreen).evaluate().isEmpty; i++) {
+      await io(tester);
+    }
+    await settle(tester, 8);
+    expect(s.plans.plans, hasLength(1));
+    expect(find.byType(PlansScreen), findsOneWidget);
+    // its page to change it, saved twice: back on the plans page (not one page further)
+    router.push('/plans/${s.plans.plans.single.id}/edit');
+    await settle(tester, 12);
+    final save = find.text(t.save);
+    await tester.ensureVisible(save);
+    await settle(tester, 2);
+    await tester.tap(save);
+    await tester.tap(save);
+    for (var i = 0; i < 6 && find.byType(NewPlanScreen).evaluate().isNotEmpty; i++) {
+      await io(tester);
+    }
+    await io(tester);
+    await settle(tester, 8);
+    expect(find.byType(PlansScreen), findsOneWidget);
+    expect(find.byType(NewPlanScreen), findsNothing);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('a plan changed, not saved: back asks (stay: still there; leave: out, unchanged); Home asks too; nothing '
+      'changed: no question', (tester) async {
+    await start(tester);
+    await go(tester, '/plans/new');
+    await choosePlan(tester);
+    await tapPlan(tester, find.text(t.planCreate));
+    for (var i = 0; i < 6 && find.byType(PlansScreen).evaluate().isEmpty; i++) {
+      await io(tester);
+    }
+    await settle(tester, 8);
+    final p = s.plans.plans.single;
+    final days = p.reviewWeekdays.toSet();
+    Future<void> open() async {
+      router.push('/plans/${p.id}/edit');
+      await settle(tester, 12);
+      expect(find.byType(NewPlanScreen), findsOneWidget);
+    }
+
+    // nothing changed: out at once
+    await open();
+    await tester.binding.handlePopRoute();
+    await settle(tester, 8);
+    expect(find.byType(NewPlanScreen), findsNothing);
+    expect(find.text(t.unsavedTitle), findsNothing);
+    // a day changed: asked; stay
+    await open();
+    final day = find.byKey(const ValueKey('memorizeDay1'));
+    final page = find.descendant(of: find.byType(NewPlanScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(day, 300, scrollable: page);
+    await settle(tester, 2);
+    await tester.tap(day);
+    await settle(tester, 3);
+    await tester.binding.handlePopRoute();
+    await settle(tester, 4);
+    expect(find.text(t.unsavedTitle), findsOneWidget);
+    await tester.tap(find.text(t.stayHere));
+    await settle(tester, 4);
+    expect(find.byType(NewPlanScreen), findsOneWidget);
+    // Home: asked too; leave: home, the plan as it was
+    await tester.tap(find.byType(HomeButton));
+    await settle(tester, 4);
+    expect(find.text(t.unsavedTitle), findsOneWidget);
+    await tester.tap(find.text(t.unsavedLeave));
+    await settle(tester, 8);
+    expect(find.byType(NewPlanScreen), findsNothing);
+    expect(router.state.matchedLocation, '/');
+    expect(s.plans.plans.single.reviewWeekdays.toSet(), days);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the home page\'s memorizing tile: a plan finished, another\'s lesson done today: that one, not the first',
+      (tester) async {
+    await start(tester);
+    final done = await plan(tester, const [Part(113, 1, 5)], linked, perDay: 5);
+    final going = await plan(tester, [Part(67, 1, index.ayahCount(67))], linked, perDay: 6);
+    await tester.runAsync(() async {
+      await s.plans.learned(stored(done), stored(done).lessons.single, fullStars, index: index);
+      await s.plans.learned(stored(going), stored(going).lessons.first, fullStars, index: index);
+    });
+    await go(tester, '/');
+    final tile = find.byType(PlanCard);
+    await tester.scrollUntilVisible(tile, 300, scrollable: find.byType(Scrollable).first);
+    await settle(tester, 2);
+    expect(find.descendant(of: tile, matching: find.text(t.planTodayDone)), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text(t.planFinished)), findsNothing);
     await end(tester);
   }, skip: data == null);
 }

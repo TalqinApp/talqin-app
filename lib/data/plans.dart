@@ -1054,7 +1054,7 @@ class Plans extends ChangeNotifier {
     await _loading;
     if (ready && m.ready) {
       final original = readyMethods.firstWhere((r) => r.id == m.id);
-      if (original.sameSteps(m)) {
+      if (original.sameWay(m)) {
         await removeMethod(m.id);
         return original;
       }
@@ -1135,6 +1135,26 @@ class Plans extends ChangeNotifier {
     return out;
   }
 
+  /// What the reader memorized, by how firm it is (its map, hifz_map.dart): all of it; what was memorized lately (the
+  /// recent past); what is to review (recited with peeks, or due on [day] and not reviewed yet); of it, what today's
+  /// review has (a part recited with peeks comes back the next day). As [text] counts.
+  ({Map<int, Set<int>> all, Map<int, Set<int>> fresh, Map<int, Set<int>> weak, Map<int, Set<int>> today}) firmness(
+      QuranIndex text, String day) {
+    final d = reviewDay(text, day);
+    final weak = <int, Set<int>>{};
+    final today = <int, Set<int>>{};
+    for (final w in _hifz.weak) {
+      addAyahs(weak, w.parts);
+    }
+    for (final i in d.near) {
+      if (i.done) continue;
+      final parts = i.plan != null && i.lesson != null ? _inText(i.plan!, i.lesson!, text) : i.parts;
+      addAyahs(weak, parts);
+      addAyahs(today, parts);
+    }
+    return (all: d.memorized, fresh: withoutAyahs(d.memorized, d.farAyahs), weak: weak, today: today);
+  }
+
   /// Today's review ([day]): the recent past (the plans' lessons and the parts added as memorized lately, as they come
   /// due; the parts to make firm) and the distant past's share.
   ReviewDay reviewDay(QuranIndex text, String day) {
@@ -1173,6 +1193,8 @@ class Plans extends ChangeNotifier {
     }
     final done = _hifz.farDay == day;
     final share = farItems(text, far);
+    // more today, if they wish: the next share, without what today's had (little memorized: the round comes back to it)
+    final had = {for (final r in done ? _hifz.farLast : const <List<Part>>[]) partsKey(r)};
     return ReviewDay(
       memorized: all,
       farAyahs: far,
@@ -1180,7 +1202,12 @@ class Plans extends ChangeNotifier {
       far: done
           ? [for (final r in _hifz.farLast) ReviewItem('far', partsKey(r), r, done: true)]
           : [for (final r in share) ReviewItem('far', partsKey(r), r, done: _hifz.marks.contains(partsKey(r)))],
-      more: done ? [for (final r in share) ReviewItem('far', partsKey(r), r, done: _hifz.marks.contains(partsKey(r)))] : const [],
+      more: done
+          ? [
+              for (final r in share)
+                if (!had.contains(partsKey(r))) ReviewItem('far', partsKey(r), r, done: _hifz.marks.contains(partsKey(r))),
+            ]
+          : const [],
       farDone: done,
       roundDays: _roundDays(text, far),
       farWords: wordsOf(text, far),

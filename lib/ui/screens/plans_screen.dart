@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../platform/desk.dart';
+import '../../data/methods.dart' show stepsOf;
 import '../../data/mushafs.dart' show MushafKind;
 import '../../data/plans.dart';
 import '../../data/stats.dart';
@@ -13,7 +14,9 @@ import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import '../tour.dart';
+import '../way_ui.dart' show lessonWhere;
 import '../widgets/common.dart';
+import '../widgets/lesson_text.dart' show lessonWords;
 import '../widgets/sheet.dart';
 import '../widgets/how_sheet.dart';
 import '../widgets/stats_charts.dart';
@@ -28,15 +31,20 @@ import 'wird_screen.dart' show RemindCard;
 /// A plan's name: a ready plan's, or its surahs'.
 String planTitle(BuildContext context, Plan p) {
   final t = AppLocalizations.of(context);
-  final index = context.talqin.plans.countOf?.call(p.mushaf) ?? context.talqin.library.index!; // its Mushaf's count
   if (const {'juz_amma', 'mulk_week', 'kahf_month', 'yasin_weeks', 'baqara'}.contains(p.preset)) {
     return presetTitle(t, p.preset);
   }
-  // the reader's own: as it was chosen (a juz or hizb, surahs, juzs, hizbs or pages from one to another), else its surahs
-  // and ayahs
-  final kind = MushafKind.named(p.mushaf) ?? MushafKind.font; // its pages: its Mushaf's (once read)
+  return partsName(context, p.parts, chosen: p.chosen, mushaf: p.mushaf);
+}
+
+/// What a plan memorizes, by name: as it was chosen ([chosen]: a juz or hizb, surahs, juzs, hizbs or pages from one to
+/// another), else its surahs and ayahs (as [mushaf] counts them).
+String partsName(BuildContext context, List<Part> parts, {String? chosen, String mushaf = 'font'}) {
+  final t = AppLocalizations.of(context);
+  final index = context.talqin.plans.countOf?.call(mushaf) ?? context.talqin.library.index!;
+  final kind = MushafKind.named(mushaf) ?? MushafKind.font; // its pages: its Mushaf's (once read)
   final boxes = kind.images ? context.talqin.mushafs.boxesOf(kind) : null;
-  final scope = scopeOf(index, p.parts, chosen: p.chosen, pages: boxes?.pages);
+  final scope = scopeOf(index, parts, chosen: chosen, pages: boxes?.pages);
   return switch (scope?.scope) {
     Scope.juz => t.juzN(scope!.a),
     Scope.juzs => t.planJuzRange(scope!.a, scope.b),
@@ -44,9 +52,9 @@ String planTitle(BuildContext context, Plan p) {
     Scope.hizbs => t.planHizbRange(scope!.a, scope.b),
     Scope.pages => t.planPageRange(scope!.a, scope.b),
     Scope.surahs => t.planSurahRange(context.surahName(scope!.a), context.surahName(scope.b)),
-    _ => p.parts.length == 1 && p.parts.first.from == 1 && p.parts.first.to == index.ayahCount(p.parts.first.sura)
-        ? t.surahName(context.surahName(p.parts.first.sura))
-        : [for (final x in p.parts) lessonTitle(context, Lesson(0, x.sura, x.from, x.to))].join('، '),
+    _ => parts.length == 1 && parts.first.from == 1 && parts.first.to == index.ayahCount(parts.first.sura)
+        ? t.surahName(context.surahName(parts.first.sura))
+        : [for (final x in parts) lessonTitle(context, Lesson(0, x.sura, x.from, x.to))].join('، '),
   };
 }
 
@@ -223,6 +231,18 @@ String? _nextLesson(BuildContext context, String today) {
   return null;
 }
 
+/// Where the plan's current lesson stands: its part and step (lesson_screen.dart's own steps); not begun, null.
+String? _where(BuildContext context, Plan p) {
+  final s = context.talqin;
+  final lesson = p.current;
+  final index = s.plans.countOf?.call(p.mushaf) ?? s.library.index;
+  if (lesson == null || index == null || !p.inProgress) return null;
+  return lessonWhere(AppLocalizations.of(context), stepsOf(p.method, index, lessonWords(index, lesson)), p.stage);
+}
+
+/// Lines under a card's title, one under the other; none: null.
+String? _status(List<String> lines) => lines.isEmpty ? null : lines.join('\n');
+
 /// Today's lesson, on top: the first plan with one to learn today, its button; done (or a day with no new lesson),
 /// what comes next. None: no plans, or all finished.
 Widget? _today(BuildContext context, String today) {
@@ -238,7 +258,8 @@ Widget? _today(BuildContext context, String today) {
       icon: Icons.school_rounded,
       title: t.todayLesson,
       what: '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}',
-      status: plans.length > 1 ? planTitle(context, p) : null,
+      // which plan (more than one), where the lesson stands (begun)
+      status: _status([if (plans.length > 1) planTitle(context, p), ?_where(context, p)]),
       action: p.inProgress ? t.planContinue : t.planBegin,
       actionKey: const ValueKey('planStart'),
       onAction: () => context.push('/plans/${p.id}/lesson'),
@@ -345,7 +366,7 @@ class _PlanCard extends StatelessWidget {
             // where it stands (the card on top has the button)
             subtitle: learnedToday
                 ? t.planTodayDone
-                : (p.inProgress ? t.lessonStarted : t.lessonNotStarted),
+                : (p.inProgress ? _where(context, p) ?? t.lessonStarted : t.lessonNotStarted),
             done: learnedToday,
             onTap: () => context.push('/plans/${p.id}/lesson'),
           ),
@@ -416,8 +437,9 @@ class PlanCard extends StatelessWidget {
       builder: (context, _) {
         final today = dayOf(DateTime.now());
         final plans = s.plans.plans;
-        // a plan with a lesson to learn today (not a review day), else the first
+        // a plan with a lesson to learn today (not a review day), else the first not finished, else the first
         final p = plans.where((p) => !p.finished && !p.learnedOn(today) && !p.restsOn(today)).firstOrNull ??
+            plans.where((p) => !p.finished).firstOrNull ??
             plans.firstOrNull;
         final lesson = p?.current;
         final String subtitle;

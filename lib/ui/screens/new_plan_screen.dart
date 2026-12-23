@@ -7,6 +7,7 @@
 // chosen in the lesson itself. The same page changes a plan ([NewPlanScreen.planId]): its Mushaf, its practice and its
 // pace (from the next lesson), and what the reader's own plan learns while no lesson of it is done. The numbers can be
 // typed too.
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -27,7 +28,7 @@ import '../tour.dart';
 import '../way_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show lessonWords;
-import 'plans_screen.dart' show planTitle, showHowPlansWork;
+import 'plans_screen.dart' show partsName, planTitle, showHowPlansWork;
 import 'lesson_screen.dart' show lessonTitle;
 import 'ready_plans_screen.dart';
 import 'way_screen.dart';
@@ -46,8 +47,11 @@ class NewPlanScreen extends StatefulWidget {
 class _NewPlanScreenState extends State<NewPlanScreen> {
   late final Plan? _plan = widget.planId == null ? null : context.talqin.plans.byId(widget.planId!);
   // the days with no new lesson (the others: the days for memorizing): one choice for all the plans, kept on saving;
-  // the most to review on each: the plan's, else the reader's rule
-  late final Set<int> _reviewDays = context.talqin.plans.hifz.weekdays.toSet();
+  // the most to review on each: the plan's, else the reader's rule. The first plan: none chosen yet (the reader
+  // chooses them); later ones start from the days already chosen
+  late final Set<int> _reviewDays = _plan == null && context.talqin.plans.plans.isEmpty
+      ? {1, 2, 3, 4, 5, 6, 7}
+      : context.talqin.plans.hifz.weekdays.toSet();
   late final ReviewCap _reviewCap = _plan != null && _plan.reviewWeekdays.isNotEmpty
       ? _plan.reviewCap
       : () {
@@ -65,6 +69,15 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   bool _juzBack = false;
   int _hizb = 60, _fromHizb = 1, _toHizb = 4;
   bool _hizbBack = false;
+  // a new plan: nothing chosen at first, each step the reader's own choice (the days: none for memorizing yet); what
+  // is left to choose, in red once the button was pressed, the page scrolled to the first
+  late final Set<String> _unset = _plan != null
+      ? {}
+      : {'mushaf', 'scope', 'sura', 'juz', 'fromSura', 'toSura', 'fromJuz', 'toJuz', 'hizb', 'fromHizb', 'toHizb', 'pace', 'way'};
+  bool _flag = false;
+  final Map<String, GlobalKey> _spots = {for (final k in ['mushaf', 'what', 'pace', 'way', 'days']) k: GlobalKey()};
+  final _wayFold = ExpansibleController();
+  final _chosenWay = GlobalKey(); // the way chosen: shown from its top once chosen
   /// The text as the plan's Mushaf counts its ayahs (the Shathili one: Kufan): what it learns is chosen so.
   QuranIndex get _index => context.talqin.plans.countOf?.call(_mushaf) ?? context.talqin.library.index!;
   late final List<int> _juzFirsts = juzFirstSurahs(context.talqin.library.index!); // each juz's first surah
@@ -129,6 +142,31 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
 
   int _count(int sura) => _index.ayahCount(sura);
 
+  /// What to memorize, not all chosen yet: its kind, or what of it (a surah; a juz, hizb or surah to begin or end with).
+  bool get _whatUnset =>
+      _unset.contains('scope') ||
+      switch (_scope) {
+        Scope.surah => _unset.contains('sura'),
+        Scope.juz => _unset.contains('juz'),
+        Scope.surahs => _unset.contains('fromSura') || _unset.contains('toSura'),
+        Scope.juzs => _unset.contains('fromJuz') || _unset.contains('toJuz'),
+        Scope.hizb => _unset.contains('hizb'),
+        Scope.hizbs => _unset.contains('fromHizb') || _unset.contains('toHizb'),
+        Scope.pages => false,
+      };
+
+  /// The steps of a new plan still to choose, in the page's order (a day for memorizing at least).
+  List<String> get _missing => [
+        if (_unset.contains('mushaf')) 'mushaf',
+        if (_free && _whatUnset) 'what',
+        if (_unset.contains('pace')) 'pace',
+        if (_unset.contains('way')) 'way',
+        if (_plan == null && _reviewDays.length >= 7) 'days',
+      ];
+
+  /// A choice made: [key] no more to choose.
+  void _set(String key) => _unset.remove(key);
+
   /// The pages of the Mushaf the plan is learned in (the text's own until the page images' are read).
   PageMap get _pageMap => _boxes[MushafKind.named(_mushaf)]?.pages ?? _index.fontPages;
   int Function(int sura, int ayah) get _pageOf => pagesOf(_index, _pageMap);
@@ -178,7 +216,20 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     return max(1, pageCountOf(parts, _pageOf));
   }
 
+  /// Saving or making the plan: a second tap meanwhile does nothing (no second plan, no second page closed).
+  bool _busy = false;
+
   Future<void> _save() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await _saving();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _saving() async {
     await context.talqin.plans.edit(
       _plan!,
       parts: _free ? _parts : null,
@@ -207,6 +258,28 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   }
 
   Future<void> _create() async {
+    // something left to choose: it in red, the page scrolled to the first (the way: opened)
+    final missing = _missing;
+    if (missing.isNotEmpty) {
+      setState(() => _flag = true);
+      if (missing.first == 'way') _wayFold.expand();
+      final spot = _spots[missing.first]!.currentContext;
+      if (spot != null) {
+        await Scrollable.ensureVisible(spot,
+            alignment: 0.02, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+      }
+      return;
+    }
+    if (_busy) return;
+    _busy = true;
+    try {
+      await _make();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _make() async {
     final s = context.talqin;
     final p = await s.plans.add(
       preset: 'own',
@@ -243,9 +316,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       });
 
   /// A juz to choose: its number and its first surah.
-  Widget _juzField(String label, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
+  Widget _juzField(String label, String key, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
         key: ValueKey(label),
-        initialValue: value,
+        initialValue: _unset.contains(key) ? null : value,
         isExpanded: true,
         decoration: InputDecoration(labelText: label),
         items: [
@@ -255,14 +328,19 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 child: Text('${AppLocalizations.of(context).juzN(j)} · ${context.surahName(_juzFirsts[j - 1])}')),
         ],
         onChanged: (v) {
-          if (v != null) _choose(() => onChanged(v));
+          if (v != null) {
+            _choose(() {
+              _set(key);
+              onChanged(v);
+            });
+          }
         },
       );
 
   /// A hizb to choose: its number and where it starts.
-  Widget _hizbField(String label, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
+  Widget _hizbField(String label, String key, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
         key: ValueKey(label),
-        initialValue: value,
+        initialValue: _unset.contains(key) ? null : value,
         isExpanded: true,
         decoration: InputDecoration(labelText: label),
         items: [
@@ -270,14 +348,19 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             DropdownMenuItem(value: h, child: Text(hizbChoice(context, _index, h))),
         ],
         onChanged: (v) {
-          if (v != null) _choose(() => onChanged(v));
+          if (v != null) {
+            _choose(() {
+              _set(key);
+              onChanged(v);
+            });
+          }
         },
       );
 
   /// A surah to choose: its number and name.
-  Widget _surahField(String label, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
+  Widget _surahField(String label, String key, int value, ValueChanged<int> onChanged) => DropdownButtonFormField<int>(
         key: ValueKey(label),
-        initialValue: value,
+        initialValue: _unset.contains(key) ? null : value,
         isExpanded: true,
         decoration: InputDecoration(labelText: label),
         items: [
@@ -285,12 +368,30 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
         ],
         onChanged: (v) {
-          if (v != null) _choose(() => onChanged(v));
+          if (v != null) {
+            _choose(() {
+              _set(key);
+              onChanged(v);
+            });
+          }
         },
       );
 
+  /// Everything chosen on the page, in a line: changed since it opened, leaving asks first.
+  String _sig() => [
+        _scope, _sura, _ayahs.start, _ayahs.end, _juz, _juzBack, _fromSura, _toSura, _fromJuz, _toJuz, _fromPage, //
+        _toPage, _hizb, _hizbBack, _fromHizb, _toHizb, _pace, _perDay, _days, _pagesPerDay, jsonEncode(_method.toJson()),
+        _mushaf, _script, (_reviewDays.toList()..sort()).join(','), _reviewCap.toJson().join(','), _unset.length,
+      ].join(' ');
+  late final String _opened = _sig();
+
   @override
   Widget build(BuildContext context) {
+    _opened; // as it opened (its first frame)
+    return UnsavedGuard(changed: !_busy && _sig() != _opened, child: Builder(builder: _page));
+  }
+
+  Widget _page(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final index = context.talqin.library.index!;
@@ -303,6 +404,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     // chosen), how much each day, then the button
     final steps = ['mushaf', if (_free) 'what', 'pace', 'way', 'days', 'go'];
     int step(String s) => steps.indexOf(s) + 1;
+    // a step left to choose, once the button was pressed: in red
+    final missing = _flag ? _missing : const <String>[];
+    bool red(String step) => missing.contains(step);
     // its walk: making a plan (not changing one)
     return PageTour(
       id: 'newPlan',
@@ -329,8 +433,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 children: [
                   // the Mushaf its lessons are learned in (a ready plan's too)
                   // each step a part of the page's walk (lit whole: its title and its choices)
-                  TourSpot('np.mushaf', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf),
+                  TourSpot('np.mushaf', child: Column(key: _spots['mushaf'], crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf, error: red('mushaf')),
                   // the page images, then the King Fahd text in either dabt (the reader's one choice, as in a
                   // lesson's reading sheet): three in a row, two by two when there are four
                   for (final (r, row) in _rows([
@@ -350,9 +454,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                     ),
                   ],
                   ])),
-                  if (_free) TourSpot('np.what', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    PlanHeader(step: step('what'), icon: Icons.edit_note_rounded, title: t.planWhat),
+                  if (_free) TourSpot('np.what', child: Column(key: _spots['what'], crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    PlanHeader(step: step('what'), icon: Icons.edit_note_rounded, title: t.planWhat, error: red('what')),
                     SoftCard(
+                      borderColor: red('what') ? c.danger : null,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         // what to learn: a surah's ayahs, surahs from one to another or pages; a juz or a hizb,
                         // or juzs or hizbs from one to another (two rows, one choice)
@@ -379,17 +484,23 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                                       fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false)),
                                 ),
                             ],
-                            selected: {if (row.any((x) => x.$1 == _scope)) _scope},
+                            selected: {if (!_unset.contains('scope') && row.any((x) => x.$1 == _scope)) _scope},
                             onSelectionChanged: (v) {
-                              if (v.isNotEmpty) _choose(() => _scope = v.first);
+                              if (v.isNotEmpty) {
+                                _choose(() {
+                                  _set('scope');
+                                  _scope = v.first;
+                                });
+                              }
                             },
                           ),
                         ],
-                        const SizedBox(height: 14),
+                        if (!_unset.contains('scope')) const SizedBox(height: 14),
+                        if (!_unset.contains('scope'))
                         ...switch (_scope) {
                           Scope.surah => [
                               DropdownButtonFormField<int>(
-                                initialValue: _sura,
+                                initialValue: _unset.contains('sura') ? null : _sura,
                                 isExpanded: true,
                                 decoration: InputDecoration(labelText: t.planSurah),
                                 items: [
@@ -397,14 +508,17 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                                     DropdownMenuItem(value: su, child: Text('$su. ${context.surahName(su)}')),
                                 ],
                                 onChanged: (v) {
+                                  if (v != null) _set('sura');
                                   _sura = v ?? _sura;
                                   _setAyahs(RangeValues(1, _count(_sura).toDouble()));
                                 },
                               ),
+                              if (!_unset.contains('sura')) ...[
                               const SizedBox(height: 12),
                               Text(t.planAyahsRange(_ayahs.start.round(), _ayahs.end.round()),
                                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-                              if (_count(_sura) > 1)
+                              ],
+                              if (!_unset.contains('sura') && _count(_sura) > 1)
                                 RangeSlider(
                                   values: _ayahs,
                                   min: 1,
@@ -415,7 +529,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                                 ),
                             ],
                           Scope.juz => [
-                              _juzField(t.planJuz, _juz, (v) => _juz = v),
+                              _juzField(t.planJuz, 'juz', _juz, (v) => _juz = v),
                               const SizedBox(height: 4),
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
@@ -427,17 +541,17 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                             ],
                           // from a later one to an earlier: going back (the short surahs first)
                           Scope.surahs => [
-                              _surahField(t.planFromSurah, _fromSura, (v) => _fromSura = v),
+                              _surahField(t.planFromSurah, 'fromSura', _fromSura, (v) => _fromSura = v),
                               const SizedBox(height: 12),
-                              _surahField(t.planToSurah, _toSura, (v) => _toSura = v),
+                              _surahField(t.planToSurah, 'toSura', _toSura, (v) => _toSura = v),
                             ],
                           Scope.juzs => [
-                              _juzField(t.planFromJuz, _fromJuz, (v) => _fromJuz = v),
+                              _juzField(t.planFromJuz, 'fromJuz', _fromJuz, (v) => _fromJuz = v),
                               const SizedBox(height: 12),
-                              _juzField(t.planToJuz, _toJuz, (v) => _toJuz = v),
+                              _juzField(t.planToJuz, 'toJuz', _toJuz, (v) => _toJuz = v),
                             ],
                           Scope.hizb => [
-                              _hizbField(t.planHizb, _hizb, (v) => _hizb = v),
+                              _hizbField(t.planHizb, 'hizb', _hizb, (v) => _hizb = v),
                               const SizedBox(height: 4),
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
@@ -448,9 +562,9 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                               ),
                             ],
                           Scope.hizbs => [
-                              _hizbField(t.planFromHizb, _fromHizb, (v) => _fromHizb = v),
+                              _hizbField(t.planFromHizb, 'fromHizb', _fromHizb, (v) => _fromHizb = v),
                               const SizedBox(height: 12),
-                              _hizbField(t.planToHizb, _toHizb, (v) => _toHizb = v),
+                              _hizbField(t.planToHizb, 'toHizb', _toHizb, (v) => _toHizb = v),
                             ],
                           // from a later page to an earlier: going back, as the juzs
                           Scope.pages => [
@@ -471,7 +585,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                             ],
                         },
                         // how many ayahs that is (a surah's: its range above)
-                        if (_scope != Scope.surah)
+                        if (_scope != Scope.surah && !_whatUnset)
                           Padding(
                             padding: const EdgeInsets.only(top: 10, bottom: 6),
                             child: Text(
@@ -481,14 +595,16 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                       ]),
                     ),
                   ])),
-                  TourSpot('np.pace', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  TourSpot('np.pace', child: Column(key: _spots['pace'], crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   PlanHeader(
+                      error: red('pace'),
                       step: step('pace'),
                       icon: Icons.speed_rounded,
                       title: t.planHowMuch,
                       help: plan != null && plan.through > 0 ? t.planPaceKept : t.planHowMuchHelp,
                       inline: plan != null && plan.through > 0), // lessons done: what stays, said now
                   SoftCard(
+                    borderColor: red('pace') ? c.danger : null,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       if (!_free) ...[
                         // a ready plan, or lessons done: its ayahs stay
@@ -510,10 +626,19 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                               label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false)),
                             ),
                         ],
-                        selected: {_pace},
-                        onSelectionChanged: (v) => setState(() => _pace = v.first),
+                        emptySelectionAllowed: true,
+                        selected: {if (!_unset.contains('pace')) _pace},
+                        onSelectionChanged: (v) {
+                          if (v.isNotEmpty) {
+                            setState(() {
+                              _set('pace');
+                              _pace = v.first;
+                            });
+                          }
+                        },
                       ),
                       const SizedBox(height: 6),
+                      if (!_unset.contains('pace'))
                       ...switch (_pace) {
                         _Pace.days => [
                             PlanCount(
@@ -550,17 +675,29 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                   const SizedBox(height: 16),
                   TourSpot('np.way', child: FoldedCard(
                     key: const ValueKey('way'),
+                    anchor: _spots['way'],
                     step: step('way'),
                     icon: Icons.route_rounded,
                     title: t.planWay,
-                    subtitle: '${wayName(t, _method)} · ${waySummary(t, _method)}',
+                    // none chosen yet: open, to choose one
+                    subtitle: _unset.contains('way') ? t.chChooseOne : '${wayName(t, _method)} · ${waySummary(t, _method)}',
+                    open: _unset.contains('way'),
+                    controller: _wayFold,
+                    error: red('way'),
                     children: [_ways()],
                   )),
                   // the days for memorizing, for all the plans: in sight, a tap changes them
-                  TourSpot('np.days', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  PlanHeader(step: step('days'), icon: Icons.event_available_rounded, title: t.memDays, help: t.memDaysHelp),
+                  TourSpot('np.days', child: Column(key: _spots['days'], crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  PlanHeader(
+                      step: step('days'),
+                      icon: Icons.event_available_rounded,
+                      title: t.memDays,
+                      help: t.memDaysHelp,
+                      error: red('days')),
                   SoftCard(
+                    borderColor: red('days') ? c.danger : null,
                     child: MemorizeDays(
+                      warnNone: plan != null, // a new plan: none yet, to choose
                       on: {for (var d = 1; d <= 7; d++) if (!_reviewDays.contains(d)) d},
                       onChanged: (on) => setState(() => _reviewDays
                         ..clear()
@@ -600,14 +737,22 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(context).bottom),
-            child: SizedBox(
-              width: double.infinity,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              // a new plan: what it will be, in a line (what, in how many lessons, done in about how many days)
+              if (_summary(t) case final sum?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(sum,
+                      key: const ValueKey('planSummary'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.primaryText, height: 1.45)),
+                ),
               // the last step's number on it
-              child: TourSpot('np.go', child: FilledButton.icon(
+              TourSpot('np.go', child: FilledButton.icon(
                   onPressed: plan != null ? _save : _create,
                   icon: StepNumber(step('go'), size: 22, onColor: true),
                   label: Text(plan != null ? t.save : t.planCreate))),
-            ),
+            ]),
           ),
         ]),
       ),
@@ -629,10 +774,30 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     ];
   }
 
+  /// A new plan in a line: what is memorized, in how many lessons, done in about how many days (from today, a lesson
+  /// each memorizing day); a plan changed, or nothing chosen: null.
+  String? _summary(AppLocalizations t) {
+    if (_plan != null || _missing.isNotEmpty) return null;
+    final parts = _parts;
+    if (parts.isEmpty || _reviewDays.length >= 7) return null;
+    final ayahs = parts.fold(0, (n, x) => n + x.ayahs);
+    final lessons = _pace == _Pace.pages
+        ? pageLessons(parts, min(_pagesPerDay, _chosenPages), _pageOf).length
+        : lessonsOf(parts, _pace == _Pace.days ? perDayFor(ayahs, _days) : min(_perDay, _chosen)).length;
+    if (lessons == 0) return null;
+    var day = DateTime.now(), days = 0;
+    for (var n = 0; n < lessons && days < 5000; days++, day = day.add(const Duration(days: 1))) {
+      if (!_reviewDays.contains(day.weekday)) n++;
+    }
+    final what = partsName(context, parts, chosen: _chosenText, mushaf: _mushaf);
+    return t.planSummary(what, t.planSumLessons(lessons), t.planSumDays(days));
+  }
+
   /// The plan's first lesson as chosen now (a plan changed: the lesson it is at): its steps shown as an example.
   Lesson? get _example {
     final p = _plan;
     if (p != null && !_free) return p.current ?? p.lessons.lastOrNull;
+    if (_whatUnset || _unset.contains('pace')) return null; // what, or how much a day, not chosen yet
     final parts = _parts;
     if (parts.isEmpty) return null;
     if (_pace == _Pace.pages) {
@@ -650,10 +815,24 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final c = context.colors;
     final s = context.talqin;
     final example = _example;
-    bool chosen(Method m) => m.id == _method.id && m.sameSteps(_method);
+    bool chosen(Method m) => !_unset.contains('way') && m.id == _method.id && m.sameWay(_method);
+    // chosen: the page shows it from its top (the one open before it folded, it may have gone up)
+    void choose(Method m) {
+      setState(() {
+        _set('way');
+        _method = m;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final card = _chosenWay.currentContext;
+        if (card != null && card.mounted) {
+          Scrollable.ensureVisible(card, alignment: 0.02, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+        }
+      });
+    }
+
     Future<void> make(Method from, {bool ready = false}) async {
       final m = await editWay(context, initial: from, index: _index, ready: ready);
-      if (m != null && mounted) setState(() => _method = m);
+      if (m != null && mounted) choose(m);
     }
 
     Future<void> delete(Method m) async {
@@ -675,24 +854,55 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       builder: (context, _) {
         final mine = s.plans.methods, ready = s.plans.readyWays;
         final listed = [...ready, ...mine];
-        final own = !listed.any(chosen); // the plan's way is none of those listed (changed, or deleted)
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (own) _WayTile(key: const ValueKey('way-plan'), title: t.wayThisPlan, text: waySummary(t, _method), on: true),
-          // the ready ways, each as the reader may have changed it (a pencil: changed)
-          for (final m in ready)
-            _WayTile(
-              key: ValueKey('way-${m.id}'),
-              title: wayName(t, m),
-              text: wayHelp(t, m),
-              on: chosen(m),
-              onTap: () => setState(() => _method = m),
-              actions: [
-                IconButton(
-                    key: ValueKey('way-edit-${m.id}'),
-                    tooltip: t.wayEditOwn,
-                    onPressed: () => make(m, ready: true),
-                    icon: Icon(Icons.edit_rounded, size: 20, color: c.soft)),
+        // the plan's way is none of those listed (changed, or deleted)
+        final own = !_unset.contains('way') && !listed.any(chosen);
+        // the one chosen, opened: what it does, its steps on the plan's first lesson (what they chose to memorize, as
+        // they change it; a word when that lesson is too short to be cut as the way asks), and its buttons
+        Widget opened(Method m, List<Widget> buttons) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(wayHelp(t, m), style: TextStyle(fontSize: 13, color: c.text, height: 1.5)),
+              if (example != null) ...[
+                const SizedBox(height: 8),
+                WayExample(
+                    title: t.wayFirstLesson,
+                    lesson: lessonTitle(context, example),
+                    method: _method,
+                    index: _index,
+                    words: lessonWords(_index, example),
+                    most: 6,
+                    stepsKey: const ValueKey('way-steps')),
               ],
+              Wrap(alignment: WrapAlignment.end, children: buttons),
+            ]);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (own)
+            _WayCard(
+              key: const ValueKey('way-plan'),
+              anchor: _chosenWay,
+              icon: wayIcon(_method),
+              title: t.wayThisPlan,
+              text: waySummary(t, _method),
+              on: true,
+              open: opened(_method, const []),
+            ),
+          // the ready ways, each as the reader may have changed it: who it suits, what sets it apart; the one chosen
+          // opened (a change: from there)
+          for (final m in ready)
+            _WayCard(
+              key: ValueKey('way-${m.id}'),
+              icon: wayIcon(m),
+              title: wayName(t, m),
+              text: wayFor(t, m) ?? waySummary(t, m),
+              tags: wayTags(t, m),
+              on: chosen(m),
+              anchor: chosen(m) ? _chosenWay : null,
+              onTap: () => choose(m),
+              open: opened(m, [
+                TextButton.icon(
+                    key: ValueKey('way-edit-${m.id}'),
+                    onPressed: () => make(m, ready: true),
+                    icon: const Icon(Icons.edit_rounded, size: 18),
+                    label: Text(t.wayEditOwn)),
+              ]),
             ),
           if (mine.isNotEmpty)
             Padding(
@@ -700,34 +910,23 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
               child: Text(t.wayMine, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.soft)),
             ),
           for (final m in mine)
-            _WayTile(
+            _WayCard(
               key: ValueKey('way-${m.id}'),
+              icon: wayIcon(m),
               title: wayName(t, m),
               text: waySummary(t, m),
               on: chosen(m),
-              onTap: () => setState(() => _method = m),
-              actions: [
-                IconButton(
-                    tooltip: t.wayEditOwn, onPressed: () => make(m), icon: Icon(Icons.edit_rounded, size: 20, color: c.soft)),
-                IconButton(
-                    tooltip: t.planDelete,
+              anchor: chosen(m) ? _chosenWay : null,
+              onTap: () => choose(m),
+              open: opened(m, [
+                TextButton.icon(
+                    onPressed: () => make(m), icon: const Icon(Icons.edit_rounded, size: 18), label: Text(t.wayEditOwn)),
+                TextButton.icon(
                     onPressed: () => delete(m),
-                    icon: Icon(Icons.delete_outline_rounded, size: 20, color: c.soft)),
-              ],
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    label: Text(t.planDelete)),
+              ]),
             ),
-          // the one chosen: its steps on the plan's first lesson (what they chose to memorize, as they change it),
-          // right under the ways; a word when that lesson is too short to be cut as the way asks
-          if (example != null) ...[
-            const SizedBox(height: 6),
-            WayExample(
-                title: t.wayFirstLesson,
-                lesson: lessonTitle(context, example),
-                method: _method,
-                index: _index,
-                words: lessonWords(_index, example),
-                most: 6,
-                stepsKey: const ValueKey('way-steps')),
-          ],
           const SizedBox(height: 10),
           // a new way of their own: from the one chosen, its numbers changed
           OutlinedButton.icon(
@@ -750,16 +949,20 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final c = context.colors;
     final own = MushafKind.named(_mushaf) ?? MushafKind.font;
     // a plan's Mushaf not offered now: learned in the text
-    final on = (own.offered ? own : MushafKind.font) == kind && (script == null || script == _script);
+    final on = !_unset.contains('mushaf') &&
+        (own.offered ? own : MushafKind.font) == kind &&
+        (script == null || script == _script);
+    final red = _flag && _unset.contains('mushaf'); // left to choose, the button pressed
     return Material(
       color: on ? c.primarySoft : c.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.6 : 1),
+        side: BorderSide(color: on ? c.primary : (red ? c.danger : c.line), width: on || red ? 1.6 : 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => setState(() {
+          _set('mushaf');
           final from = _index;
           _mushaf = kind.name;
           if (script != null) _script = script;
@@ -789,46 +992,85 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   }
 }
 
-/// A way to choose: its name and what it does in a line, a check and a green border when chosen; [actions] at its end
-/// (the reader's own: change, delete).
-class _WayTile extends StatelessWidget {
+/// A way to choose: its icon, its name, who it suits (or its numbers) and what sets it apart; a check and a green
+/// border when chosen, and then [open] under it (what it does, its steps, its buttons).
+class _WayCard extends StatelessWidget {
+  final IconData icon;
   final String title, text;
+  final List<String> tags;
   final bool on;
   final VoidCallback? onTap;
-  final List<Widget> actions;
-  const _WayTile({super.key, required this.title, required this.text, required this.on, this.onTap, this.actions = const []});
+  final Widget? open;
+  final Key? anchor; // the one chosen: found to be scrolled to
+  const _WayCard(
+      {super.key,
+      this.anchor,
+      required this.icon,
+      required this.title,
+      required this.text,
+      this.tags = const [],
+      required this.on,
+      this.onTap,
+      this.open});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      key: anchor,
+      padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: on ? c.primarySoft : c.card,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.6 : 1),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
-            child: Row(children: [
-              Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                  size: 22, color: on ? c.primary : c.faint),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title,
-                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text)),
-                  Text(text, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.45)),
-                ]),
-              ),
-              ...actions,
-            ]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: on ? c.primary : c.primarySoft, shape: BoxShape.circle),
+                  child: Icon(icon, size: 21, color: on ? c.onPrimary : c.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title,
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text)),
+                    const SizedBox(height: 2),
+                    Text(text, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.45)),
+                    if (tags.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, children: [
+                        for (final tag in tags)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: on ? c.card : c.primarySoft,
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(tag,
+                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.primaryText)),
+                          ),
+                      ]),
+                    ],
+                  ]),
+                ),
+                const SizedBox(width: 6),
+                Icon(on ? Icons.check_circle_rounded : Icons.radio_button_off_rounded,
+                    size: 22, color: on ? c.primary : c.faint),
+              ]),
+            ),
           ),
-        ),
+          if (on && open != null)
+            Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 4), child: open!),
+        ]),
       ),
     );
   }
@@ -843,8 +1085,12 @@ class FoldedCard extends StatelessWidget {
   final bool tinted; // apart from the steps (the ready plans): green-tinted, its icon in a filled circle
   final bool open; // open at first
   final ExpansibleController? controller; // ...folded or opened from outside (a «save» in it)
+  final bool error; // left to choose: in red
+  final Key? anchor; // found from outside (to be scrolled to)
   const FoldedCard(
       {super.key,
+      this.error = false,
+      this.anchor,
       required this.icon,
       this.step,
       required this.title,
@@ -873,8 +1119,9 @@ class FoldedCard extends StatelessWidget {
                   )
                 : Icon(icon, color: c.primary),
         title: Text(title,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: tinted ? c.primaryText : c.text)),
-        subtitle: Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft)),
+            style: TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w700, color: error ? c.danger : (tinted ? c.primaryText : c.text))),
+        subtitle: Text(subtitle, style: TextStyle(fontSize: 12.5, color: error ? c.danger : c.soft)),
         iconColor: tinted ? c.primary : null,
         collapsedIconColor: tinted ? c.primary : null,
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 4, 12),
@@ -884,8 +1131,9 @@ class FoldedCard extends StatelessWidget {
         children: children,
       ),
     );
-    if (!tinted) return SoftCard(padding: EdgeInsets.zero, child: tile);
+    if (!tinted) return SoftCard(key: anchor, padding: EdgeInsets.zero, borderColor: error ? c.danger : null, child: tile);
     return Material(
+      key: anchor,
       color: c.primarySoft,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -901,7 +1149,8 @@ class FoldedCard extends StatelessWidget {
 class MemorizeDays extends StatelessWidget {
   final Set<int> on;
   final ValueChanged<Set<int>> onChanged;
-  const MemorizeDays({super.key, required this.on, required this.onChanged});
+  final bool warnNone; // none: said (a new plan's are to choose: not)
+  const MemorizeDays({super.key, required this.on, required this.onChanged, this.warnNone = true});
 
   @override
   Widget build(BuildContext context) {
@@ -917,7 +1166,7 @@ class MemorizeDays extends StatelessWidget {
             onSelected: (yes) => onChanged(yes ? {...on, d} : ({...on}..remove(d))),
           ),
       ]),
-      if (on.isEmpty) ...[
+      if (on.isEmpty && warnNone) ...[
         const SizedBox(height: 10),
         Note(kind: NoteKind.warn, child: Text(t.memDaysNone)),
       ],
@@ -941,13 +1190,16 @@ class PlanHeader extends StatelessWidget {
   final String title;
   final String? help; // behind a (?) beside the title (the page kept short), or under it when [inline]
   final bool inline; // a short instruction, or something to know now: shown
-  const PlanHeader({super.key, required this.icon, this.step, required this.title, this.help, this.inline = false});
+  final bool error; // left to choose: in red
+  const PlanHeader(
+      {super.key, required this.icon, this.step, required this.title, this.help, this.inline = false, this.error = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = AppLocalizations.of(context);
-    final name = Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text, height: 1.3));
+    final name =
+        Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: error ? c.danger : c.text, height: 1.3));
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

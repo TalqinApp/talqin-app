@@ -7,6 +7,7 @@
 // guide (?). Saved, it is the reader's own, kept for their next plans, and the way the plan page gets back. A ready
 // way changed ([WayScreen.ready]): its name the app's, kept as the reader's version of it (back to the original with a
 // tap).
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -101,8 +102,17 @@ class _WayScreenState extends State<WayScreen> {
     });
   }
 
+  /// Changed since the page opened (its numbers or its name): leaving it asks first.
+  late final String _opened = jsonEncode(widget.initial.fixed().toJson());
+  bool get _changed => jsonEncode(_m.toJson()) != _opened || _name.text != (_own ? widget.initial.name : '');
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: _name, // a name typed: changed too
+        builder: (context, _) => UnsavedGuard(changed: !_saving && _changed, child: Builder(builder: _page)),
+      );
+
+  Widget _page(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;
@@ -142,7 +152,8 @@ class _WayScreenState extends State<WayScreen> {
                 controller: scroll,
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
-                  // a ready way keeps its name; changed from the original, a way back to it
+                  // a ready way keeps its name; changed from the original, a way back to it (its room kept from the
+                  // start: the page below does not move under the finger at the first change)
                   if (!widget.ready)
                     TextField(
                       key: const ValueKey('wayName'),
@@ -152,14 +163,20 @@ class _WayScreenState extends State<WayScreen> {
                       decoration: InputDecoration(labelText: t.wayName, hintText: _defaultName(t), counterText: ''),
                       onTapOutside: (_) => FocusScope.of(context).unfocus(),
                     )
-                  else if (!_original.sameSteps(m))
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        key: const ValueKey('wayRestore'),
-                        onPressed: () => _set(_original),
-                        icon: const Icon(Icons.restart_alt_rounded),
-                        label: Text(t.wayRestore),
+                  else
+                    Visibility(
+                      visible: !_original.sameWay(m),
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: _original.sameWay(m) ? null : const ValueKey('wayRestore'),
+                          onPressed: () => _set(_original),
+                          icon: const Icon(Icons.restart_alt_rounded),
+                          label: Text(t.wayRestore),
+                        ),
                       ),
                     ),
                   // how the lesson is cut
@@ -245,6 +262,13 @@ class _WayScreenState extends State<WayScreen> {
                           min: 0,
                           max: maxRepeats,
                           onChanged: (v) => _set(m.copyWith(repeat: v))),
+                      // repeating: the text hidden more each time (from the second)
+                      if (m.repeat > 1)
+                        _Toggle(
+                            key: const ValueKey('fade'),
+                            label: t.wayFadeOption,
+                            on: m.fade,
+                            onChanged: (v) => _set(m.copyWith(fade: v))),
                       PlanCount(
                           key: const ValueKey('test'),
                           label: t.wayTest,
@@ -252,6 +276,13 @@ class _WayScreenState extends State<WayScreen> {
                           min: 0,
                           max: maxTests,
                           onChanged: (v) => _set(m.copyWith(test: v))),
+                      // from memory: some words shown as hints, fewer each time
+                      if (m.test > 0)
+                        _Toggle(
+                            key: const ValueKey('hints'),
+                            label: t.wayHintsOption,
+                            on: m.hints,
+                            onChanged: (v) => _set(m.copyWith(hints: v))),
                     ]),
                   ),
                   // the parts linked as they come, then the whole lesson at the end
@@ -351,4 +382,28 @@ Lesson _firstPage(QuranIndex index, int sura) {
   final last = index.pages.pageLast[index.pageOf(w) - 1];
   final to = q.sura[last] == sura ? q.ayah[last] : index.ayahCount(sura);
   return Lesson(0, sura, 1, max(1, to));
+}
+
+/// A choice on or off in a line: its words, a switch at the end (a tap on the words too).
+class _Toggle extends StatelessWidget {
+  final String label;
+  final bool on;
+  final ValueChanged<bool> onChanged;
+  const _Toggle({super.key, required this.label, required this.on, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => onChanged(!on),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 0, 2),
+        child: Row(children: [
+          Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: c.text))),
+          Switch(value: on, onChanged: onChanged),
+        ]),
+      ),
+    );
+  }
 }

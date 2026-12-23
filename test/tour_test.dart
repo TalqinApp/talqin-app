@@ -15,6 +15,7 @@ import 'package:talqin/data/challenges.dart';
 import 'package:talqin/data/plans.dart';
 import 'package:talqin/data/library.dart';
 import 'package:talqin/data/settings.dart';
+import 'package:talqin/data/stats.dart' show dayOf;
 import 'package:talqin/data/wird.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/ear.dart';
@@ -240,14 +241,26 @@ void main() {
     expect(await walk(tester), [t.todayLesson, t.tourPlansPlan, t.memDays, t.lessonRemind, t.tourBadges, t.planNew]);
     await go(tester, '/plans/${p!.id}/lesson');
     await settle(tester, 12);
+    // the step's card waits for the walk (it would cover the page the walk points to), then comes
+    final card = find.byKey(const ValueKey('introGo'));
+    expect(card, findsNothing, reason: 'the walk first');
     expect(await walk(tester), [t.tourLessonSteps, t.tourLessonMic, t.tourLessonPage]);
+    await settle(tester, 4);
+    expect(card, findsOneWidget, reason: 'after the walk');
+    // a tap beside it: nothing (its buttons are the choice)
+    await tester.tapAt(Offset(6, tester.getCenter(card).dy));
+    await settle(tester, 4);
+    expect(card, findsOneWidget);
     // its step's (?): the explanation, and the walk again from it
     await tester.tap(find.byKey(const ValueKey('stepHow')));
     await settle(tester, 6);
     await tester.tap(find.byKey(const ValueKey('howTour')));
     await settle(tester, 12);
     expect(title(tester), t.tourLessonSteps);
+    expect(card, findsNothing, reason: 'hidden while the walk is shown');
     await walk(tester);
+    await settle(tester, 4);
+    expect(card, findsOneWidget);
     // the review: how to begin; then, something memorized, the review itself
     await go(tester, '/');
     await go(tester, '/review');
@@ -258,7 +271,20 @@ void main() {
     await go(tester, '/');
     await go(tester, '/review');
     await settle(tester, 12);
+    expect(find.text(t.tourReviewTodayText), findsOneWidget, reason: 'something due: its button');
     expect(await walk(tester), [t.revToday, t.revNear, t.revFar, t.tourReviewItem, t.tourReviewSetup]);
+    // the day's review done: no button to tap, said where it will be
+    final day = s.plans.reviewDay(s.library.index!, dayOf(DateTime.now()));
+    for (final i in [...day.near, ...day.far]) {
+      await tester.runAsync(() => s.plans.reviewedPart(i.kind, i.key, 3, index: s.library.index!));
+    }
+    await go(tester, '/');
+    s.settings.resetTours();
+    await go(tester, '/review');
+    await settle(tester, 12);
+    expect(find.text(t.tourReviewTodayLaterText), findsOneWidget);
+    expect(await walk(tester), [t.revToday, t.revNear, t.revFar, t.tourReviewSetup]);
+    s.settings.setTourSeen('home');
     await go(tester, '/wird');
     await settle(tester, 12);
     expect(await walk(tester), [t.wirdPick]);

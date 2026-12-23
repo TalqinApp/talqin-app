@@ -1469,6 +1469,11 @@ void main() {
         }
         await take('13d2_lesson_${name}_$tag');
       }
+      // the step's card over the page (not begun): the text asked for
+      expect(find.byKey(const ValueKey('introGo')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('introText')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('introGo')), findsNothing);
       // a tap on the page: the text only (the steps, the title and the controls hidden), another tap: all back
       await tester.tapAt(const Offset(180, 300));
       await tester.pump(const Duration(milliseconds: 300));
@@ -1499,7 +1504,7 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text(tOf(lang).stepListenPart(1)), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('steps')), matching: find.text(tOf(lang).stepListenPart(1))), findsOneWidget);
       await take('13d5_lesson_part_listen_$tag');
       final partSteps = stepsOf(parted.method, index, lessonWords(index, parted.current!));
       await tester.runAsync(() => s.plans.goStep(parted, partSteps, 4)); // parts 1-2 together

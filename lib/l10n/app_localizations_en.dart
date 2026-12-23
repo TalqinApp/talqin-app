@@ -242,6 +242,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayHere => 'Stay here';
 
   @override
+  String get unsavedTitle => 'Your changes aren\'t saved.';
+
+  @override
+  String get unsavedLeave => 'Leave without saving';
+
+  @override
   String placeGuess(int percent) {
     return 'Likely place ($percent%), keep reciting…';
   }
@@ -1455,7 +1461,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planByAyahs => 'Ayahs a day';
 
   @override
-  String get planByDays => 'By a day';
+  String get planByDays => 'By a date';
 
   @override
   String get planAyahsLabel => 'Ayahs a day';
@@ -3951,6 +3957,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepsAllHelp => 'Tap any step to go to it.';
 
   @override
+  String stepsPart(int n, int total) {
+    return 'Part $n of $total';
+  }
+
+  @override
+  String get stepsBefore => 'Before you start';
+
+  @override
+  String get stepsEnd => 'To finish';
+
+  @override
+  String get stepsHere => 'You\'re here';
+
+  @override
+  String get introWhat => 'What you\'ll do';
+
+  @override
+  String introTimes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String introListen(String times) {
+    return 'Listen to the reciter $times';
+  }
+
+  @override
+  String introRepeat(String times) {
+    return 'Repeat with the text in front of you $times';
+  }
+
+  @override
+  String introRepeatFade(String times) {
+    return 'Repeat them $times as the text gradually fades';
+  }
+
+  @override
+  String introTest(String times) {
+    return 'Recite them from memory $times';
+  }
+
+  @override
+  String introTestHints(String times) {
+    return 'Recite them from memory $times, with fewer hints each time';
+  }
+
+  @override
+  String get introRecite => 'Recite all the ayahs from memory to earn stars';
+
+  @override
+  String get introGoListen => 'Start listening';
+
+  @override
+  String get introGoRepeat => 'Start repeating';
+
+  @override
+  String get introGoRecite => 'Start reciting';
+
+  @override
+  String get introText => 'Show the text first';
+
+  @override
   String get testHint =>
       'The text is hidden. Recite from memory, and the words will appear as you go. Press and hold a word to see it.';
 
@@ -3988,6 +4063,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wayAyahsHelp =>
       'Listen to each ayah and repeat it, then link it to the ayahs before it.';
+
+  @override
+  String get wayFade => 'The text gradually fades';
+
+  @override
+  String get wayFadeParts => 'Parts with fading text';
+
+  @override
+  String get wayFadeHelp =>
+      'Repeat the lesson as the text gradually fades, then recite it with fewer hints each time.';
+
+  @override
+  String get wayFadePartsHelp =>
+      'Three parts: repeat each as the text gradually fades, then recite it with hints and link it to the previous parts.';
+
+  @override
+  String get wayForWhole => 'For short lessons';
+
+  @override
+  String get wayForParts => 'For longer lessons';
+
+  @override
+  String get wayForLinked =>
+      'If you tend to forget the beginning by the time you reach the end';
+
+  @override
+  String get wayForAyahs => 'If you prefer to take your time memorizing';
+
+  @override
+  String get wayForFade => 'If you memorize by looking at the text';
+
+  @override
+  String get wayForFadeParts =>
+      'If you memorize by looking at the text, for longer lessons';
+
+  @override
+  String get wayTagLink => 'With linking';
+
+  @override
+  String get wayTagFade => 'Fading text';
+
+  @override
+  String get wayTagHints => 'Fewer hints';
+
+  @override
+  String get wayFadeOption => 'Hide the text gradually';
+
+  @override
+  String get wayHintsOption => 'Fewer hints each time';
+
+  @override
+  String planSumLessons(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSumDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSummary(String what, String lessons, String days) {
+    return 'You\'ll memorize $what over $lessons and complete the plan in about $days.';
+  }
+
+  @override
+  String get mapTitle => 'Your memorization map';
+
+  @override
+  String get mapHelp =>
+      'Each square represents a juz and fills up as you memorize it. Tap a juz to see its surahs.';
+
+  @override
+  String get mapFirm => 'Well established';
+
+  @override
+  String get mapFresh => 'Recently memorized';
+
+  @override
+  String get mapWeak => 'Due for review';
+
+  @override
+  String get mapReviewNow => 'Review now';
+
+  @override
+  String get mapNone => 'Nothing memorized here yet';
 
   @override
   String get wayMine => 'My methods';
@@ -4929,6 +5102,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap Start the review and recite from memory.';
 
   @override
+  String get tourReviewTodayLaterText =>
+      'Your daily review appears here. Tap Start review when it\'s due.';
+
+  @override
   String get tourReviewNearText =>
       'Review what you’ve memorized recently until it sticks.';
 
@@ -4998,7 +5175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourNpWayText =>
-      'Choose how many times to listen and repeat before reciting. Not sure? Leave it as it is.';
+      'Choose how you memorize each lesson. Not sure? Choose \"The whole lesson\".';
 
   @override
   String get tourNpGoText => 'Tap here to start your first lesson.';

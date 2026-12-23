@@ -100,6 +100,23 @@ Note: Talqin uses AI and can make mistakes. It is no substitute for learning dir
 
 ## Release notes (500 characters at most in each language)
 
+1.6.1:
+
+- ar: خطوات الدرس أوضح، وخريطة لحفظك.
+  - بطاقة قبل كل خطوة تقول ما تفعله، وزر واحد للبدء
+  - خطوات الدرس مجموعة بالمقاطع، وترى أين وصلت
+  - طرق الحفظ في بطاقات، وطريقتان جديدتان يختفي فيهما النص شيئًا فشيئًا
+  - خريطة حفظك: مربع لكل جزء يمتلئ بما حفظت
+  - التحديات على قدر ما تحفظ، واختر أكثر من سورة أو جزء
+  - تحسينات وإصلاحات
+- en: Clearer lesson steps, and a map of what you memorized.
+  - A card before each step says what to do, with one button to start
+  - A lesson's steps grouped by part, showing where you are
+  - Ways of memorizing as cards, and two new ways where the text fades bit by bit
+  - Your memorization map: a square for each juz, filled by what you memorized
+  - Challenges sized to what you memorized; choose several surahs or juzs
+  - Improvements and fixes
+
 1.6.0 (the first version on Google Play: what Talqin is, not what changed):
 
 - ar: أول إصدار لتلقين على Google Play.

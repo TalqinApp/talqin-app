@@ -78,6 +78,9 @@ class ReciterPlayer extends ChangeNotifier {
       android: const AudioContextAndroid(audioFocus: AndroidAudioFocus.gain),
       iOS: AudioContextIOS(category: AVAudioSessionCategory.playback),
     ));
+    // in a browser a file played to its end lets go of its sound but keeps its address: the same file again (the next
+    // ayah of the Shathili Mushaf's count in it, a long ayah's next part) from a place in it then waited for ever
+    if (kIsWeb) await p.setReleaseMode(ReleaseMode.stop);
     p.onPlayerComplete.listen((_) => _end());
     p.onDurationChanged.listen((d) => _duration = d);
     p.onPositionChanged.listen(_onPosition); // every frame while playing
@@ -184,7 +187,13 @@ class ReciterPlayer extends ChangeNotifier {
         _stopping = null;
         if (stopping != null) await stopping;
         if (run != _run) return;
-        await p.play(f, position: at);
+        try {
+          await p.play(f, position: at);
+        } on Object catch (e) {
+          if (run != _run) return;
+          error = AudioUnavailable(e); // said, not silence that never ends
+          return _stopped();
+        }
         await _ended!.future;
         if (run != _run) return;
         if (_goTo != null) break;

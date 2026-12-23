@@ -85,8 +85,13 @@ abstract final class Tours {
   static bool get _on =>
       debugOn ?? !(kDebugMode && WidgetsBinding.instance.runtimeType.toString().contains('TestWidgetsFlutterBinding'));
 
-  /// One at a time.
-  static bool running = false;
+  /// One at a time; heard (a page may hide what would cover the walk's parts).
+  static final active = ValueNotifier<bool>(false);
+  static bool get running => active.value;
+  static set running(bool on) => active.value = on;
+
+  /// Walks are shown (not in the app's tests).
+  static bool get on => _on;
 }
 
 /// A page with a walk ([id]): shown the first time it opens, when [ready] (its parts there: what it shows loaded).
