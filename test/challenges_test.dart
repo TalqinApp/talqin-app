@@ -154,6 +154,14 @@ void main() {
       expect(await questions(index, muts, const [], Game.nextAyah, 5, 1), isEmpty);
     });
 
+    test('drawn in turn from each answer: one surah never takes every question', () {
+      final mulkAndJuz30 = MemoRange([Span.surah(67), Span.juz(30)]).words(index);
+      final qs = whereQuestions(index, mulkAndJuz30, Level.easy, 10, 3);
+      expect({for (final x in qs) x.answer}.length, 10, reason: 'ten surahs, one question each');
+      expect(whereAnswers(index, MemoRange([Span.surah(67)]).words(index), Level.easy), 1);
+      expect(whereAnswers(index, MemoRange([Span.surah(67)]).words(index), Level.hard), 3);
+    });
+
     test('where is this ayah: four different choices in bounds, the answer among them', () {
       for (final level in Level.values) {
         final qs = whereQuestions(index, juz30, level, 10, 7);

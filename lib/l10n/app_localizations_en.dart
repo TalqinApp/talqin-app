@@ -3464,6 +3464,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chChooseOne => 'Choose one';
 
   @override
+  String get chPickHelp =>
+      'Choose what you\'d like to be quizzed on. You can select more than one.';
+
+  @override
+  String get chLevelOneAnswer =>
+      'Some levels are off because every answer in them would be the same.';
+
+  @override
   String get chSuggested => 'Suggested challenge';
 
   @override
@@ -4088,6 +4096,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String wayExample(String lesson) {
     return 'Example: $lesson';
+  }
+
+  @override
+  String wayExamplePage(String lesson) {
+    return 'Example: a whole page, $lesson';
+  }
+
+  @override
+  String get wayFirstLesson => 'Your first lesson';
+
+  @override
+  String get wayShowSteps => 'See an example';
+
+  @override
+  String wayShort(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'This lesson is short, so it\'s split into just $n parts.',
+      one: 'This lesson is short, so you\'ll memorize it all at once.',
+    );
+    return '$_temp0';
   }
 
   @override

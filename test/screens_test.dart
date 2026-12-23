@@ -56,6 +56,7 @@ import 'package:talqin/ui/screens/mutashabihat_screen.dart';
 import 'package:talqin/ui/screens/home_screen.dart' show HomeScreen;
 import 'package:talqin/ui/screens/quran_screen.dart';
 import 'package:talqin/ui/screens/way_screen.dart' show WayScreen;
+import 'package:talqin/ui/way_ui.dart' show WayExample;
 import 'package:talqin/ui/widgets/lesson_text.dart' show LessonText, lessonWords;
 import 'package:talqin/ui/share_sheet.dart' show ShareAsk;
 import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
@@ -1359,7 +1360,7 @@ void main() {
       await take('13b0_new_plan_way_linked_$tag');
       // a way of the reader's own made from it: its numbered parts, a number typed (more than its most is its most),
       // the steps as they will be
-      await tester.ensureVisible(find.byKey(const ValueKey('way-new')));
+      await reach(find.byKey(const ValueKey('way-new')), 0.4);
       await tester.tap(find.byKey(const ValueKey('way-new')));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100)); // the page built and slid in
@@ -1375,9 +1376,14 @@ void main() {
       await tester.drag(find.byType(ListView).last, const Offset(0, 3000));
       await tester.pump(const Duration(milliseconds: 300));
       await take('13b01_way_new_$tag');
-      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
-      await tester.pump(const Duration(milliseconds: 300));
+      // the steps on its example: a tap on the button above Save
+      await tester.tap(find.byKey(const ValueKey('preview')));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       await take('13b02_way_new_steps_$tag');
+      Navigator.of(tester.element(find.byType(WayExample))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byTooltip(tOf(lang).wayGuideTitle));
       await tester.pump(const Duration(milliseconds: 600));
       await take('13b03_way_guide_$tag');

@@ -537,8 +537,17 @@ ThemeData talqinTheme(Brightness brightness, {TalqinColors? colors}) {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.primary, linearTrackColor: c.line),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primarySoft : null),
-        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primaryText : c.text),
+        // one that cannot be chosen: faded (its words and its box), not like the others
+        backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled)
+            ? c.line.withValues(alpha: 0.35)
+            : s.contains(WidgetState.selected)
+                ? c.primarySoft
+                : null),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled)
+            ? c.faint.withValues(alpha: 0.7)
+            : s.contains(WidgetState.selected)
+                ? c.primaryText
+                : c.text),
         side: WidgetStatePropertyAll(BorderSide(color: c.line)),
         textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: uiFont, fontWeight: FontWeight.w700, fontSize: 13.5)),
       ),

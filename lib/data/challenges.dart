@@ -363,7 +363,7 @@ Future<List<Question>> questions(QuranIndex index, Mutashabihat? muts, List<(int
 /// How many different questions [game] can ask in [ranges]: the most a round of it can have there.
 Future<int> questionCount(QuranIndex index, Mutashabihat? muts, List<(int, int)> ranges, Game game) async =>
     switch (game) {
-      Game.whereIs => whereQuestions(index, ranges, Level.easy, 1 << 30, 0).length,
+      Game.whereIs => _placeable(index, ranges).length,
       Game.finishAyah => _finishable(index, ranges).length,
       _ => (await questions(index, muts, ranges, game, 1 << 30, 0)).length,
     };
@@ -427,28 +427,51 @@ bool _sameWords(QuranIndex index, (int, int) a, (int, int) b) {
   return (w, min(ayahEnd(index, w), last));
 }
 
+/// The ayahs «أين هذه الآية؟» asks in [ranges]: those at least four words long.
+List<int> _placeable(QuranIndex index, List<(int, int)> ranges) =>
+    [for (final a in ayahsIn(index, ranges)) if (ayahEnd(index, a) - a + 1 >= 4) a];
+
+/// Ayah [a]'s answer at [level]: its surah (easy), juz (medium; its hizb with [hizb]) or page (hard).
+int _placeOf(QuranIndex index, int a, Level level, bool hizb) => switch (level) {
+      Level.easy => index.q.sura[a],
+      Level.medium => hizb ? index.hizbOf(a) : index.juzOf(a),
+      Level.hard => index.pageOf(a),
+    };
+
+/// How many different answers «أين هذه الآية؟» has in [ranges] at [level]: one (all in a surah, at the surah's
+/// level) would ask what is known already.
+int whereAnswers(QuranIndex index, List<(int, int)> ranges, Level level, {bool hizb = false}) =>
+    {for (final a in _placeable(index, ranges)) _placeOf(index, a, level, hizb)}.length;
+
 /// Ayahs to place by tapping ([n], drawn with [seed] from [ranges], each at least four words long): their surah
-/// (easy), juz (medium; its hizb with [hizb]) or page (hard), among four choices.
+/// (easy), juz (medium; its hizb with [hizb]) or page (hard), among four choices. Drawn in turn from each answer
+/// (a surah, a juz...), so a long one does not take every question.
 List<WhereQuestion> whereQuestions(QuranIndex index, List<(int, int)> ranges, Level level, int n, int seed,
     {bool hizb = false}) {
   final rnd = Random(seed);
-  final ayahs = [for (final a in ayahsIn(index, ranges)) if (ayahEnd(index, a) - a + 1 >= 4) a]..shuffle(rnd);
+  final byAnswer = <int, List<int>>{};
+  for (final a in _placeable(index, ranges)) {
+    byAnswer.putIfAbsent(_placeOf(index, a, level, hizb), () => []).add(a);
+  }
+  final groups = byAnswer.values.toList()..shuffle(rnd);
+  for (final g in groups) {
+    g.shuffle(rnd);
+  }
+  final ayahs = <int>[];
+  for (var i = 0; ayahs.length < n && groups.any((g) => i < g.length); i++) {
+    for (final g in groups) {
+      if (i < g.length && ayahs.length < n) ayahs.add(g[i]);
+    }
+  }
   final surahsIn = {for (final (w0, w1) in ranges) for (var s = index.q.sura[w0]; s <= index.q.sura[w1]; s++) s};
   final out = <WhereQuestion>[];
-  for (final a in ayahs.take(n)) {
-    final int answer;
-    final int lo, hi;
-    switch (level) {
-      case Level.easy:
-        answer = index.q.sura[a];
-        (lo, hi) = (1, index.surahCount);
-      case Level.medium:
-        answer = hizb ? index.hizbOf(a) : index.juzOf(a);
-        (lo, hi) = (1, hizb ? 60 : 30);
-      case Level.hard:
-        answer = index.pageOf(a);
-        (lo, hi) = (1, index.pageCount);
-    }
+  for (final a in ayahs) {
+    final answer = _placeOf(index, a, level, hizb);
+    final (lo, hi) = switch (level) {
+      Level.easy => (1, index.surahCount),
+      Level.medium => (1, hizb ? 60 : 30),
+      Level.hard => (1, index.pageCount),
+    };
     final choices = <int>{answer};
     // others: near it (and, for surahs, among those memorized first), never the same
     final pool = <int>[

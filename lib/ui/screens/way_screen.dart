@@ -1,11 +1,14 @@
 // A way of memorizing made or changed by the reader (methods.dart): its name, then in numbered parts: how the lesson
 // is cut (whole, so many parts of about the same length, or so many ayahs a part), the whole lesson listened to first,
 // each part's listening (each ayah's repeats), repeating and reciting from memory, the parts linked (with all before,
-// or with the one before), the whole lesson repeated at the end; reciting it all from memory always last. Under them,
-// the lesson's steps as they will be, numbered (a lesson of the plan as the example), changing as the numbers do. A
+// or with the one before), the whole lesson repeated at the end; reciting it all from memory always last. Above Save,
+// a button with how many steps: the lesson's steps as they will be, numbered, on a fixed example (Al-Mulk's first page
+// cut in parts; its first five ayahs otherwise), changing as the numbers do. A
 // guide (?). Saved, it is the reader's own, kept for their next plans, and the way the plan page gets back. A ready
 // way changed ([WayScreen.ready]): its name the app's, kept as the reader's version of it (back to the original with a
 // tap).
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../data/library.dart';
@@ -22,19 +25,17 @@ import 'lesson_screen.dart' show lessonTitle;
 import 'new_plan_screen.dart' show PlanCount, PlanHeader;
 
 /// Makes or changes a way ([initial]: the reader's own is changed; a ready one, or one with no id, makes a new one of
-/// theirs; with [ready], the ready one itself is changed), the steps shown for [example] (in [index]'s count); the way
+/// theirs; with [ready], the ready one itself is changed), its steps shown on an example (in [index]'s count); the way
 /// saved comes back (null: left unsaved).
-Future<Method?> editWay(BuildContext context,
-        {required Method initial, Lesson? example, QuranIndex? index, bool ready = false}) =>
+Future<Method?> editWay(BuildContext context, {required Method initial, QuranIndex? index, bool ready = false}) =>
     Navigator.of(context).push<Method>(MaterialPageRoute(
-        builder: (_) => WayScreen(initial: initial, example: example, index: index, ready: ready && initial.ready)));
+        builder: (_) => WayScreen(initial: initial, index: index, ready: ready && initial.ready)));
 
 class WayScreen extends StatefulWidget {
   final Method initial;
-  final Lesson? example;
   final QuranIndex? index;
   final bool ready; // a ready way changed (its name the app's)
-  const WayScreen({super.key, required this.initial, this.example, this.index, this.ready = false});
+  const WayScreen({super.key, required this.initial, this.index, this.ready = false});
 
   @override
   State<WayScreen> createState() => _WayScreenState();
@@ -107,9 +108,13 @@ class _WayScreenState extends State<WayScreen> {
     final s = context.talqin;
     final m = _m;
     final index = widget.index ?? s.library.index!;
-    // the example: a lesson of the plan, else Al-Mulk's first page
-    final example = widget.example ?? const Lesson(0, 67, 1, 12);
+    // the example, the same whatever the plan: cut in parts, Al-Mulk's first page (in three parts, as the ready ways);
+    // else its first five ayahs
+    final example = m.split == CutBy.parts ? _firstPage(index, 67) : const Lesson(0, 67, 1, 5);
     final steps = stepsOf(m, index, lessonWords(index, example));
+    final exampleName = m.split == CutBy.parts
+        ? t.wayExamplePage(lessonTitle(context, example))
+        : t.wayExample(lessonTitle(context, example));
     final cut = m.cut;
     Widget help(String text) => Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 4),
@@ -295,27 +300,6 @@ class _WayScreenState extends State<WayScreen> {
                   ],
                   // always last: the whole lesson from memory
                   PlanHeader(step: next(), icon: Icons.star_rounded, title: t.stepReciteAll, help: t.wayLast),
-                  // the lesson's steps as they will be
-                  const SizedBox(height: 6),
-                  SoftCard(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Row(children: [
-                        Icon(Icons.format_list_numbered_rounded, color: c.primary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(t.waySteps,
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
-                        ),
-                        Text(t.wayStepsCount(steps.length), style: TextStyle(fontSize: 12.5, color: c.soft)),
-                      ]),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2, bottom: 8),
-                        child: Text(t.wayExample(lessonTitle(context, example)),
-                            style: TextStyle(fontSize: 12.5, color: c.soft)),
-                      ),
-                      WaySteps(key: const ValueKey('preview'), steps: steps, index: index),
-                    ]),
-                  ),
                 ],
               );
               },
@@ -323,16 +307,48 @@ class _WayScreenState extends State<WayScreen> {
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(context).bottom),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              // the steps as they will be, on an example: always in sight, how many said on it (changing with the
+              // numbers), all of them a tap away
+              OutlinedButton(
+                key: const ValueKey('preview'),
+                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
+                onPressed: () => showSheet<void>(
+                  context,
+                  builder: (context) => SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.paddingOf(context).bottom),
+                    child: WayExample(
+                        title: t.waySteps,
+                        lesson: exampleName,
+                        method: m,
+                        index: index,
+                        words: lessonWords(index, example)),
+                  ),
+                ),
+                child: Row(children: [
+                  const Icon(Icons.format_list_numbered_rounded, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(t.wayShowSteps, overflow: TextOverflow.ellipsis)),
+                  Text(t.wayStepsCount(steps.length), style: TextStyle(fontSize: 12.5, color: c.soft)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
                   onPressed: _saving ? null : _save,
                   icon: const Icon(Icons.check_rounded),
                   label: Text(t.waySave)),
-            ),
+            ]),
           ),
         ]),
       ),
     );
   }
+}
+
+/// Surah [sura]'s first page as a lesson: its ayahs on that page (as [index] counts and lays them out).
+Lesson _firstPage(QuranIndex index, int sura) {
+  final q = index.q, w = index.firstWord(sura, 1)!;
+  final last = index.pages.pageLast[index.pageOf(w) - 1];
+  final to = q.sura[last] == sura ? q.ayah[last] : index.ayahCount(sura);
+  return Lesson(0, sura, 1, max(1, to));
 }

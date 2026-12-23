@@ -283,7 +283,7 @@ void main() {
       await end(tester);
     }, skip: data == null);
 
-    testWidgets('how many questions: those more than the stretch has are off; a number of their own, up to it',
+    testWidgets('how many questions: the numbers there are (all of them, a few each); a number of their own, up to it',
         (tester) async {
       await start(tester);
       s.challenges.range = const MemoRange([Span.surah(1)]); // Al-Fatiha: 6 ayahs that have a next one
@@ -294,7 +294,7 @@ void main() {
       await settle(tester, 3);
       expect(find.text(t.chCountUpTo(6)), findsOneWidget);
       final counts = tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>));
-      expect([for (final x in counts.segments) x.enabled], [true, false, false, true]);
+      expect([for (final x in counts.segments) x.value], [5, 6, 0], reason: '5, all six, a number of their own');
       await tester.tap(find.text(t.chCountOther));
       await settle(tester, 3);
       expect(find.text(t.chCountOther), findsOneWidget, reason: 'its button keeps its name: the number is in the field');
@@ -309,6 +309,55 @@ void main() {
       await tester.tap(go2);
       await settle(tester, 12);
       expect(tester.widget<RoundScreen>(find.byType(RoundScreen)).setup.count, 6);
+      // a few (Al-Mulk's three pages): each number, no other
+      s.challenges.range = const MemoRange([Span.surah(67)]);
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chPageStarts));
+      await settle(tester);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await settle(tester, 3);
+      final pages = tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>));
+      expect([for (final x in pages.segments) x.value], [1, 2, 3]);
+      Navigator.of(tester.element(find.text(t.chStart).last)).pop();
+      await settle(tester, 3);
+      // one question there (Al-Fatiha 1 to 2): chosen already
+      s.challenges.range = const MemoRange([Span.ayahs(1, 1, 1, 2)]);
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chNextAyah));
+      await settle(tester);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await settle(tester, 3);
+      expect(tester.widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>)).selected, {1});
+      await end(tester);
+    }, skip: data == null);
+
+    testWidgets('where is this ayah: a level with one answer there is off; none with two, no questions',
+        (tester) async {
+      await start(tester);
+      s.challenges.range = const MemoRange([Span.surah(67)]); // Al-Mulk: one surah, juz, hizb; three pages
+      await go(tester, '/challenges');
+      await tester.ensureVisible(find.text(t.chWhereIs));
+      await settle(tester);
+      await tester.tap(find.text(t.chWhereIs));
+      await settle(tester);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await settle(tester, 3);
+      final levels = tester.widget<SegmentedButton<(Level, bool)>>(find.byType(SegmentedButton<(Level, bool)>));
+      expect([for (final x in levels.segments) x.enabled], [false, false, false, true]);
+      expect(find.text(t.chLevelOneAnswer), findsOneWidget);
+      Navigator.of(tester.element(find.text(t.chStart).last)).pop();
+      await settle(tester, 3);
+      s.challenges.range = const MemoRange([Span.surah(1)]); // Al-Fatiha: one page
+      await go(tester, '/challenges');
+      await tester.ensureVisible(find.text(t.chWhereIs));
+      await settle(tester);
+      await tester.tap(find.text(t.chWhereIs));
+      await settle(tester);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await settle(tester, 3);
+      expect(find.text(t.chCountUpTo(0)), findsOneWidget);
+      final go1 = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton)).last;
+      expect(tester.widget<ButtonStyleButton>(go1).onPressed, isNull);
       await end(tester);
     }, skip: data == null);
 
@@ -371,19 +420,42 @@ void main() {
       await tester.tap(find.text('20'));
       await settle(tester, 3);
       expect(counts().selected, {20});
+      // their own: the sheet opens at once, many ticked there
       await tester.tap(find.text(t.chOneStretch));
       await settle(tester, 3);
-      Finder kind(String label) =>
-          find.descendant(of: find.byType(SegmentedButton<SpanKind>), matching: find.text(label));
-      await tester.tap(kind(t.chSurah)); // Al-Fatiha: 6
-      await counted();
-      expect(counts().selected, {5});
-      await tester.tap(kind(t.chAyahsKind)); // the last ayah not typed: no stretch, nothing held back
+      expect(find.text(t.chPickHelp), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '1');
       await settle(tester, 3);
-      expect([for (final x in counts().segments) x.enabled], [true, true, true, true]);
-      await tester.tap(kind(t.chJuz)); // juz 30 again
+      await tester.tap(find.byType(CheckboxListTile).first); // Al-Fatiha: 6
+      await settle(tester, 3);
+      await tester.tap(find.byKey(const ValueKey('pickDone')));
+      await settle(tester, 3);
+      await counted();
+      expect(counts().selected, {6}, reason: 'all six: fewer than their 20');
+      // more added: juz 30 beside it
+      await tester.tap(find.byKey(const ValueKey('ownSpans')));
+      await settle(tester, 3);
+      await tester.tap(find.descendant(of: find.byType(SegmentedButton<SpanKind>), matching: find.text(t.chJuz)).last);
+      await settle(tester, 3);
+      await tester.tap(find.widgetWithText(FilterChip, '30'));
+      await settle(tester, 3);
+      await tester.ensureVisible(find.byKey(const ValueKey('pickDone')));
+      await tester.tap(find.byKey(const ValueKey('pickDone')));
+      await settle(tester, 3);
       await counted();
       expect(counts().selected, {20}, reason: 'their 20 again');
+      final startButton = find.ancestor(of: find.text(t.chStart), matching: find.byWidgetPredicate((x) => x is ButtonStyleButton)).last;
+      await tester.ensureVisible(startButton);
+      await tester.tap(startButton);
+      await settle(tester, 12);
+      expect(tester.widget<RoundScreen>(find.byType(RoundScreen)).setup.spans, [Span.surah(1), Span.juz(30)]);
+      // again: their own stretches kept
+      await go(tester, '/challenges');
+      await tester.tap(find.text(t.chNextAyah));
+      await settle(tester);
+      await counted();
+      expect(find.text(rangeText(tester.element(find.text(t.chStart).last), const MemoRange([Span.surah(1), Span.juz(30)]))),
+          findsOneWidget);
       await end(tester);
     }, skip: data == null);
 

@@ -29,10 +29,11 @@ import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/listen.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
-import 'package:talqin/ui/screens/new_plan_screen.dart' show NewPlanScreen;
+import 'package:talqin/ui/screens/new_plan_screen.dart' show NewPlanScreen, PlanCount;
 import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
 import 'package:talqin/ui/screens/way_screen.dart';
-import 'package:talqin/ui/way_ui.dart' show waySummary;
+import 'package:talqin/ui/way_ui.dart' show WayExample, waySummary;
+import 'package:talqin/ui/widgets/common.dart' show StepNumber;
 import 'package:talqin/ui/widgets/lesson_text.dart';
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -592,22 +593,52 @@ void main() {
     await tapPlan(tester, find.text(t.wayLinked));
     await settle(tester, 3);
     expect(find.textContaining(t.wayLinked), findsWidgets);
+    // its steps on the plan's first lesson, under the ways
+    expect(find.text(t.wayFirstLesson), findsOneWidget);
+    expect(find.byKey(const ValueKey('way-short')), findsNothing);
+    // one ayah a day (Al-Mulk 1, one short ayah): too short for three parts, said so
+    final page = find.descendant(of: find.byType(NewPlanScreen), matching: find.byType(Scrollable)).first;
+    Finder perDay(IconData icon) =>
+        find.descendant(of: find.widgetWithText(PlanCount, t.planAyahsLabel), matching: find.byIcon(icon)).first;
+    await tester.scrollUntilVisible(find.widgetWithText(PlanCount, t.planAyahsLabel), -200, scrollable: page);
+    await settle(tester, 2);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(perDay(Icons.remove_circle_outline_rounded));
+      await settle(tester, 2);
+    }
+    await tester.scrollUntilVisible(find.byType(WayExample), 200, scrollable: page);
+    await settle(tester, 2);
+    expect(find.text(t.wayShort(1)), findsOneWidget);
+    expect(find.descendant(of: find.byType(WayExample), matching: find.byType(StepNumber)), findsNWidgets(3),
+        reason: 'one part: listened to, repeated, recited');
+    await tester.scrollUntilVisible(find.widgetWithText(PlanCount, t.planAyahsLabel), -200, scrollable: page);
+    await settle(tester, 2);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(perDay(Icons.add_circle_outline_rounded));
+      await settle(tester, 2);
+    }
+    expect(find.byKey(const ValueKey('way-short')), findsNothing);
     // made from the one chosen: four parts
     await tapPlan(tester, find.text(t.wayNew));
     await settle(tester, 8);
     expect(find.byType(WayScreen), findsOneWidget);
     final list = find.descendant(of: find.byType(WayScreen), matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('preview')), 300, scrollable: list);
-    await settle(tester, 2);
-    final count = find.text(t.wayStepsCount(9));
-    expect(count, findsOneWidget, reason: 'the plan\'s first lesson (Al-Mulk 1-5), three linked parts');
+    // how many steps: on the button above Save, always in sight
+    Finder count(int n) => find.descendant(of: find.byKey(const ValueKey('preview')), matching: find.text(t.wayStepsCount(n)));
+    expect(count(9), findsOneWidget, reason: 'Al-Mulk\'s first page, three linked parts');
     await tester.scrollUntilVisible(find.byKey(const ValueKey('size-parts')), -300, scrollable: list);
     final plus = find.descendant(of: find.byKey(const ValueKey('size-parts')), matching: find.byIcon(Icons.add_circle_outline_rounded));
     await tester.tap(plus);
     await settle(tester, 2);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('preview')), 300, scrollable: list);
-    await settle(tester, 2);
-    expect(find.text(t.wayStepsCount(12)), findsOneWidget, reason: 'four parts: three more steps');
+    expect(count(12), findsOneWidget, reason: 'four parts: three more steps');
+    // the steps themselves, in a sheet: the example a whole page
+    await tester.tap(find.byKey(const ValueKey('preview')));
+    await settle(tester, 4);
+    expect(find.byType(WayExample), findsOneWidget);
+    expect(find.textContaining(t.wayExamplePage('')), findsOneWidget);
+    expect(find.descendant(of: find.byType(WayExample), matching: find.byType(StepNumber)), findsNWidgets(12));
+    await tester.tapAt(const Offset(20, 20)); // closed
+    await settle(tester, 4);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('wayName')), -300, scrollable: list);
     await tester.enterText(find.byKey(const ValueKey('wayName')), 'أربعة أجزاء');
     await tapReal(tester, find.text(t.waySave));

@@ -3500,6 +3500,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chChooseOne => 'اختر واحدًا';
 
   @override
+  String get chPickHelp =>
+      'اختر ما تريد أن تختبر حفظك فيه. يمكنك اختيار أكثر من واحد.';
+
+  @override
+  String get chLevelOneAnswer =>
+      'بعض المستويات معطّلة لأن أسئلتها كلها لها الجواب نفسه.';
+
+  @override
   String get chSuggested => 'تحدٍّ مقترح';
 
   @override
@@ -4133,6 +4141,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String wayExample(String lesson) {
     return 'مثال: $lesson';
+  }
+
+  @override
+  String wayExamplePage(String lesson) {
+    return 'مثال: صفحة كاملة، $lesson';
+  }
+
+  @override
+  String get wayFirstLesson => 'كيف يسير الدرس الأول؟';
+
+  @override
+  String get wayShowSteps => 'شاهد مثالًا على الخطوات';
+
+  @override
+  String wayShort(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'الدرس قصير، سيُقسّم إلى $n مقطعًا فقط.',
+      few: 'الدرس قصير، سيُقسّم إلى $n مقاطع فقط.',
+      two: 'الدرس قصير، سيُقسّم إلى مقطعين فقط.',
+      one: 'الدرس قصير، ستحفظه كاملًا دون تقسيم.',
+    );
+    return '$_temp0';
   }
 
   @override

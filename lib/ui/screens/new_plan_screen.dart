@@ -652,7 +652,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final example = _example;
     bool chosen(Method m) => m.id == _method.id && m.sameSteps(_method);
     Future<void> make(Method from, {bool ready = false}) async {
-      final m = await editWay(context, initial: from, example: example, index: _index, ready: ready);
+      final m = await editWay(context, initial: from, index: _index, ready: ready);
       if (m != null && mounted) setState(() => _method = m);
     }
 
@@ -715,7 +715,20 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                     icon: Icon(Icons.delete_outline_rounded, size: 20, color: c.soft)),
               ],
             ),
-          const SizedBox(height: 6),
+          // the one chosen: its steps on the plan's first lesson (what they chose to memorize, as they change it),
+          // right under the ways; a word when that lesson is too short to be cut as the way asks
+          if (example != null) ...[
+            const SizedBox(height: 6),
+            WayExample(
+                title: t.wayFirstLesson,
+                lesson: lessonTitle(context, example),
+                method: _method,
+                index: _index,
+                words: lessonWords(_index, example),
+                most: 6,
+                stepsKey: const ValueKey('way-steps')),
+          ],
+          const SizedBox(height: 10),
           // a new way of their own: from the one chosen, its numbers changed
           OutlinedButton.icon(
             key: const ValueKey('way-new'),
@@ -723,17 +736,6 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
             icon: const Icon(Icons.add_rounded),
             label: Text(t.wayNew),
           ),
-          // the one chosen: its steps on the plan's first lesson
-          if (example != null) ...[
-            const SizedBox(height: 12),
-            Text(t.wayExample(lessonTitle(context, example)), style: TextStyle(fontSize: 12.5, color: c.soft)),
-            const SizedBox(height: 6),
-            WaySteps(
-                key: const ValueKey('way-steps'),
-                steps: stepsOf(_method, _index, lessonWords(_index, example)),
-                index: _index,
-                most: 6),
-          ],
         ]);
       },
     );

@@ -166,3 +166,78 @@ Future<void> showLessonSteps(BuildContext context,
         ),
       );
     });
+
+/// A lesson's steps by [method], in a card: [title] and how many steps; the lesson they are of ([lesson], in a pill);
+/// a word when it is too short to be cut in the parts the way asks (one short ayah in three: kept whole); the steps
+/// numbered (at most [most]).
+class WayExample extends StatelessWidget {
+  final String title, lesson;
+  final Method method;
+  final QuranIndex index;
+  final (int, int) words;
+  final int? most;
+  final Key? stepsKey;
+  const WayExample(
+      {super.key,
+      required this.title,
+      required this.lesson,
+      required this.method,
+      required this.index,
+      required this.words,
+      this.most,
+      this.stepsKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final steps = stepsOf(method, index, words);
+    final parts = cutLesson(index, words, method).length;
+    final short = method.split == CutBy.parts && parts < method.size;
+    return SoftCard(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(Icons.format_list_numbered_rounded, color: c.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text))),
+          Text(t.wayStepsCount(steps.length), style: TextStyle(fontSize: 12.5, color: c.soft)),
+        ]),
+        const SizedBox(height: 10),
+        // the lesson they are of
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(99)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.menu_book_rounded, size: 16, color: c.primaryText),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(lesson,
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.primaryText)),
+              ),
+            ]),
+          ),
+        ),
+        if (short) ...[
+          const SizedBox(height: 10),
+          Container(
+            key: const ValueKey('way-short'),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+                color: Palette.amber500.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              const Icon(Icons.info_outline_rounded, size: 18, color: Palette.amber600),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text(t.wayShort(parts), style: TextStyle(fontSize: 13, color: c.text, height: 1.45))),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 8),
+        WaySteps(key: stepsKey, steps: steps, index: index, most: most),
+      ]),
+    );
+  }
+}

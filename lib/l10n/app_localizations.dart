@@ -5732,6 +5732,18 @@ abstract class AppLocalizations {
   /// **'اختر واحدًا'**
   String get chChooseOne;
 
+  /// No description provided for @chPickHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ما تريد أن تختبر حفظك فيه. يمكنك اختيار أكثر من واحد.'**
+  String get chPickHelp;
+
+  /// No description provided for @chLevelOneAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض المستويات معطّلة لأن أسئلتها كلها لها الجواب نفسه.'**
+  String get chLevelOneAnswer;
+
   /// No description provided for @chSuggested.
   ///
   /// In ar, this message translates to:
@@ -6703,6 +6715,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مثال: {lesson}'**
   String wayExample(String lesson);
+
+  /// No description provided for @wayExamplePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: صفحة كاملة، {lesson}'**
+  String wayExamplePage(String lesson);
+
+  /// No description provided for @wayFirstLesson.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يسير الدرس الأول؟'**
+  String get wayFirstLesson;
+
+  /// No description provided for @wayShowSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد مثالًا على الخطوات'**
+  String get wayShowSteps;
+
+  /// No description provided for @wayShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{الدرس قصير، ستحفظه كاملًا دون تقسيم.} =2{الدرس قصير، سيُقسّم إلى مقطعين فقط.} few{الدرس قصير، سيُقسّم إلى {n} مقاطع فقط.} other{الدرس قصير، سيُقسّم إلى {n} مقطعًا فقط.}}'**
+  String wayShort(int n);
 
   /// No description provided for @wayStepsCount.
   ///

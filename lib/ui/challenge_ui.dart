@@ -353,11 +353,12 @@ Future<bool> alsoSave(BuildContext context, {required bool toReview}) async {
   return yes;
 }
 
-/// The sheet: the challenges' range (all of it, as saved before), or more memorized for the review ([review]: nothing
-/// ticked at first, when it was memorized asked, «add»).
+/// The sheet: the challenges' range (all of it, as saved before), more memorized for the review ([review]: nothing
+/// ticked at first, when it was memorized asked, «add»), or a game's own stretches ([pick]: those chosen before).
 class _RangeSheet extends StatefulWidget {
   final bool review;
-  const _RangeSheet({this.review = false});
+  final List<Span>? pick;
+  const _RangeSheet({this.review = false, this.pick});
 
   @override
   State<_RangeSheet> createState() => _RangeSheetState();
@@ -365,7 +366,7 @@ class _RangeSheet extends StatefulWidget {
 
 class _RangeSheetState extends State<_RangeSheet> {
   late final Services s = context.talqin;
-  late final List<Span> _spans = widget.review ? [] : [...s.challenges.range.spans];
+  late final List<Span> _spans = [...?widget.pick ?? (widget.review ? null : s.challenges.range.spans)];
   bool _recent = false; // the review's: memorized lately (else long ago)
   /// The review's: what is memorized already (the plans' and what was added), as words of the Mushaf read: shown
   /// ticked and faded, never added twice.
@@ -525,205 +526,212 @@ class _RangeSheetState extends State<_RangeSheet> {
         if (q.isEmpty || '$x' == q || _plain(context.surahName(x)).contains(q) || _plain(index.surahName(x)).contains(q)) x,
     ];
     final listHeight = (MediaQuery.sizeOf(context).height * 0.38).clamp(220.0, 420.0);
-    return MoreBelow(
-      inSheet: true,
-      builder: (scroll) => SingleChildScrollView(
-        controller: scroll,
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.review ? t.revAddTitle : t.chRangeTitle,
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
-          const SizedBox(height: 4),
-          Text(widget.review ? t.memoPickHelp : t.chRangeHelp,
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
-          const SizedBox(height: 10),
-          // what is chosen now, in a line (or nothing yet; the review's: nothing while nothing is), and a way to start
-          // again
-          if (!widget.review || _spans.isNotEmpty) Row(children: [
-            Expanded(
-              child: Text(_spans.isEmpty ? t.chRangeNone : rangeText(context, kept),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 13.5, fontWeight: FontWeight.w700, color: _spans.isEmpty ? c.faint : c.primaryText)),
-            ),
-            if (_spans.isNotEmpty)
-              TextButton(onPressed: () => setState(_spans.clear), child: Text(t.chClearAll)),
-          ]),
-          // at once: the whole Quran; those of the plans (the challenges': the review counts the plans already)
-          const SizedBox(height: 6),
-          Wrap(spacing: 8, runSpacing: 6, children: [
-            if (!_whole.every((x) => _spans.contains(x) || _inside(x)))
-              OutlinedButton.icon(
-                key: const ValueKey('memoWhole'),
-                onPressed: () => setState(() => _spans
-                  ..clear()
-                  ..addAll(_whole)),
-                icon: const Icon(Icons.menu_book_rounded, size: 19),
-                label: Text(t.revAddWhole),
-              ),
-            if (!widget.review && learned.spans.isNotEmpty && !learned.spans.every(_spans.contains))
-              OutlinedButton.icon(
-                onPressed: () => setState(() {
-                  for (final x in learned.spans) {
-                    if (!_spans.contains(x)) _spans.add(x);
-                  }
-                }),
-                icon: const Icon(Icons.school_rounded, size: 19),
-                label: Text(t.chFromPlans),
-              ),
-          ]),
-          const SizedBox(height: 12),
-          SegmentedButton<SpanKind>(
-            showSelectedIcon: false,
-            style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
-            segments: [
-              for (final (k, label) in [
-                (SpanKind.surah, t.chSurah),
-                (SpanKind.juz, t.chJuz),
-                (SpanKind.hizb, t.chHizb),
-                (SpanKind.pages, t.chPagesKind),
-                (SpanKind.ayahs, t.chAyahsKind),
-              ])
-                ButtonSegment(
-                    value: k, label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
-            ],
-            selected: {_kind},
-            onSelectionChanged: (v) => setState(() => _kind = v.first),
-          ),
-          // those inside what is chosen: why they are faded
-          if (_insideAny()) ...[
-            const SizedBox(height: 8),
-            Text(widget.review && _had.isNotEmpty ? t.memoHadFaded : t.chInsideChosen, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
-          ],
-          const SizedBox(height: 12),
-          ...switch (_kind) {
-            // the surahs: searched, ticked (as many as they like)
-            SpanKind.surah => [
-                TextField(
-                  controller: _search,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    hintText: t.chSearchSurah,
-                    isDense: true,
-                    suffixIcon: _search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            onPressed: () => setState(_search.clear), icon: const Icon(Icons.close_rounded, size: 18)),
+    // the questions scroll (the arrow says when there is more below); the button stays in sight under them
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Flexible(
+        child: MoreBelow(
+          inSheet: true,
+          builder: (scroll) => SingleChildScrollView(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(widget.review ? t.revAddTitle : widget.pick != null ? t.chOneStretch : t.chRangeTitle,
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
+              const SizedBox(height: 4),
+              Text(widget.review ? t.memoPickHelp : widget.pick != null ? t.chPickHelp : t.chRangeHelp,
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
+              const SizedBox(height: 10),
+              // what is chosen now, in a line (or nothing yet; the review's: nothing while nothing is), and a way to start
+              // again
+              if (!widget.review || _spans.isNotEmpty) Row(children: [
+                Expanded(
+                  child: Text(_spans.isEmpty ? t.chRangeNone : rangeText(context, kept),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 13.5, fontWeight: FontWeight.w700, color: _spans.isEmpty ? c.faint : c.primaryText)),
+                ),
+                if (_spans.isNotEmpty)
+                  TextButton(onPressed: () => setState(_spans.clear), child: Text(t.chClearAll)),
+              ]),
+              // at once: the whole Quran; those of the plans (the challenges': the review counts the plans already)
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 6, children: [
+                if (!_whole.every((x) => _spans.contains(x) || _inside(x)))
+                  OutlinedButton.icon(
+                    key: const ValueKey('memoWhole'),
+                    onPressed: () => setState(() => _spans
+                      ..clear()
+                      ..addAll(_whole)),
+                    icon: const Icon(Icons.menu_book_rounded, size: 19),
+                    label: Text(t.revAddWhole),
                   ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: listHeight,
-                  child: found.isEmpty
-                      ? Center(child: Text(t.chNoSurahFound, style: TextStyle(color: c.faint)))
-                      : ListView.builder(
-                          itemCount: found.length,
-                          itemBuilder: (context, i) {
-                            final x = found[i], sp = Span.surah(found[i]);
-                            return CheckboxListTile(
-                              dense: true,
-                              contentPadding: const EdgeInsetsDirectional.only(start: 4, end: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              value: _spans.contains(sp) || _inside(sp),
-                              onChanged: _inside(sp) ? null : (_) => _toggle(sp),
-                              title: Text('$x · ${context.surahName(x)}', style: const TextStyle(fontSize: 15)),
-                            );
-                          },
-                        ),
-                ),
+                if (!widget.review && learned.spans.isNotEmpty && !learned.spans.every(_spans.contains))
+                  OutlinedButton.icon(
+                    onPressed: () => setState(() {
+                      for (final x in learned.spans) {
+                        if (!_spans.contains(x)) _spans.add(x);
+                      }
+                    }),
+                    icon: const Icon(Icons.school_rounded, size: 19),
+                    label: Text(t.chFromPlans),
+                  ),
+              ]),
+              const SizedBox(height: 12),
+              SegmentedButton<SpanKind>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
+                segments: [
+                  for (final (k, label) in [
+                    (SpanKind.surah, t.chSurah),
+                    (SpanKind.juz, t.chJuz),
+                    (SpanKind.hizb, t.chHizb),
+                    (SpanKind.pages, t.chPagesKind),
+                    (SpanKind.ayahs, t.chAyahsKind),
+                  ])
+                    ButtonSegment(
+                        value: k, label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (v) => setState(() => _kind = v.first),
+              ),
+              // those inside what is chosen: why they are faded
+              if (_insideAny()) ...[
+                const SizedBox(height: 8),
+                Text(widget.review && _had.isNotEmpty ? t.memoHadFaded : t.chInsideChosen, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
               ],
-            // the juz: thirty to tick; the hizbs: sixty
-            SpanKind.juz => [_numbers(30, Span.juz, t.juzN)],
-            SpanKind.hizb => [
-                SizedBox(
-                    height: listHeight, child: SingleChildScrollView(child: _numbers(60, Span.hizb, t.hizbN))),
-              ],
-            // pages and ayahs: typed (added as the sheet is saved)
-            SpanKind.pages => [
-                Row(children: [
-                  Expanded(child: number(_p1, t.chFromPage)),
-                  const SizedBox(width: 12),
-                  Expanded(child: number(_p2, t.chToPage)),
-                ]),
-              ],
-            SpanKind.ayahs => [
-                Row(children: [
-                  Expanded(flex: 3, child: surahField(_s1, (v) => _s1 = v, t.chFrom)),
-                  const SizedBox(width: 10),
-                  Expanded(flex: 2, child: number(_a1, t.chAyah)),
-                ]),
+              const SizedBox(height: 12),
+              ...switch (_kind) {
+                // the surahs: searched, ticked (as many as they like)
+                SpanKind.surah => [
+                    TextField(
+                      controller: _search,
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        hintText: t.chSearchSurah,
+                        isDense: true,
+                        suffixIcon: _search.text.isEmpty
+                            ? null
+                            : IconButton(
+                                onPressed: () => setState(_search.clear), icon: const Icon(Icons.close_rounded, size: 18)),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      height: listHeight,
+                      child: found.isEmpty
+                          ? Center(child: Text(t.chNoSurahFound, style: TextStyle(color: c.faint)))
+                          : ListView.builder(
+                              itemCount: found.length,
+                              itemBuilder: (context, i) {
+                                final x = found[i], sp = Span.surah(found[i]);
+                                return CheckboxListTile(
+                                  dense: true,
+                                  contentPadding: const EdgeInsetsDirectional.only(start: 4, end: 0),
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  value: _spans.contains(sp) || _inside(sp),
+                                  onChanged: _inside(sp) ? null : (_) => _toggle(sp),
+                                  title: Text('$x · ${context.surahName(x)}', style: const TextStyle(fontSize: 15)),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                // the juz: thirty to tick; the hizbs: sixty
+                SpanKind.juz => [_numbers(30, Span.juz, t.juzN)],
+                SpanKind.hizb => [
+                    SizedBox(
+                        height: listHeight, child: SingleChildScrollView(child: _numbers(60, Span.hizb, t.hizbN))),
+                  ],
+                // pages and ayahs: typed (added as the sheet is saved)
+                SpanKind.pages => [
+                    Row(children: [
+                      Expanded(child: number(_p1, t.chFromPage)),
+                      const SizedBox(width: 12),
+                      Expanded(child: number(_p2, t.chToPage)),
+                    ]),
+                  ],
+                SpanKind.ayahs => [
+                    Row(children: [
+                      Expanded(flex: 3, child: surahField(_s1, (v) => _s1 = v, t.chFrom)),
+                      const SizedBox(width: 10),
+                      Expanded(flex: 2, child: number(_a1, t.chAyah)),
+                    ]),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(flex: 3, child: surahField(_s2, (v) => _s2 = v, t.chTo)),
+                      const SizedBox(width: 10),
+                      Expanded(flex: 2, child: number(_a2, t.chAyah)),
+                    ]),
+                  ],
+              },
+              // pages and ayahs chosen before: each can be removed; those typed now: added on saving
+              if (_kind == SpanKind.pages || _kind == SpanKind.ayahs) ...[
                 const SizedBox(height: 10),
-                Row(children: [
-                  Expanded(flex: 3, child: surahField(_s2, (v) => _s2 = v, t.chTo)),
-                  const SizedBox(width: 10),
-                  Expanded(flex: 2, child: number(_a2, t.chAyah)),
-                ]),
+                if (_bad)
+                  Text(t.chNotHere, style: const TextStyle(fontSize: 12.5, color: Palette.red500))
+                else if ((_kind == SpanKind.pages ? pages : ayahs) case final x?)
+                  Text(t.chWillAdd(spanText(context, x)), style: TextStyle(fontSize: 12.5, color: c.primaryText)),
+                if (ranges.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final x in ranges)
+                      InputChip(
+                        label: Text(spanText(context, x)),
+                        onDeleted: () => setState(() => _spans.remove(x)),
+                        deleteButtonTooltipMessage: t.chRemove,
+                      ),
+                  ]),
+                ],
               ],
-          },
-          // pages and ayahs chosen before: each can be removed; those typed now: added on saving
-          if (_kind == SpanKind.pages || _kind == SpanKind.ayahs) ...[
-            const SizedBox(height: 10),
-            if (_bad)
-              Text(t.chNotHere, style: const TextStyle(fontSize: 12.5, color: Palette.red500))
-            else if ((_kind == SpanKind.pages ? pages : ayahs) case final x?)
-              Text(t.chWillAdd(spanText(context, x)), style: TextStyle(fontSize: 12.5, color: c.primaryText)),
-            if (ranges.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final x in ranges)
-                  InputChip(
-                    label: Text(spanText(context, x)),
-                    onDeleted: () => setState(() => _spans.remove(x)),
-                    deleteButtonTooltipMessage: t.chRemove,
-                  ),
-              ]),
-            ],
-          ],
-          // the review's: chosen, all memorized already (nothing to add): said
-          if (widget.review && !_all.isEmpty && !_new) ...[
-            const SizedBox(height: 10),
-            Text(t.memoHadAll, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
-          ],
-          // the review's: when it was memorized (lately: the recent past first)
-          if (widget.review) ...[
-            const SizedBox(height: 18),
-            Text(t.revAddWhen, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-            RadioGroup<bool>(
-              groupValue: _recent,
-              onChanged: (v) => setState(() => _recent = v ?? false),
-              child: Column(children: [
-                RadioListTile<bool>(
-                  key: const ValueKey('addLong'),
-                  value: false,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(t.revMineLong),
-                  subtitle: Text(t.revAddLongHelp),
+              // the review's: chosen, all memorized already (nothing to add): said
+              if (widget.review && !_all.isEmpty && !_new) ...[
+                const SizedBox(height: 10),
+                Text(t.memoHadAll, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
+              ],
+              // the review's: when it was memorized (lately: the recent past first)
+              if (widget.review) ...[
+                const SizedBox(height: 18),
+                Text(t.revAddWhen, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                RadioGroup<bool>(
+                  groupValue: _recent,
+                  onChanged: (v) => setState(() => _recent = v ?? false),
+                  child: Column(children: [
+                    RadioListTile<bool>(
+                      key: const ValueKey('addLong'),
+                      value: false,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(t.revMineLong),
+                      subtitle: Text(t.revAddLongHelp),
+                    ),
+                    RadioListTile<bool>(
+                      key: const ValueKey('addRecent'),
+                      value: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(t.revMineRecent),
+                      subtitle: Text(t.revAddRecentHelp),
+                    ),
+                  ]),
                 ),
-                RadioListTile<bool>(
-                  key: const ValueKey('addRecent'),
-                  value: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(t.revMineRecent),
-                  subtitle: Text(t.revAddRecentHelp),
-                ),
-              ]),
-            ),
-          ],
-          const SizedBox(height: 18),
-          SizedBox(
+              ],
+            ]),
+          ),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.paddingOf(context).bottom),
+        child: SizedBox(
             height: 52,
             child: FilledButton(
-              key: ValueKey(widget.review ? 'addDone' : 'memoSave'),
-              // the review's: something to add
-              onPressed: _bad || _half || (widget.review && !_new) ? null : _save,
-              child: Text(widget.review ? t.revAddButton : t.save),
+              key: ValueKey(widget.review ? 'addDone' : widget.pick != null ? 'pickDone' : 'memoSave'),
+              // the review's: something to add; a game's: something chosen
+              onPressed: _bad || _half || (widget.review && !_new) || (widget.pick != null && _all.isEmpty) ? null : _save,
+              child: Text(widget.review ? t.revAddButton : widget.pick != null ? t.done : t.save),
             ),
           ),
-        ]),
       ),
-    );
+    ]);
   }
 }
 
@@ -786,8 +794,9 @@ class _SetupSheetState extends State<_SetupSheet> {
   int _wanted = 5; // what the reader chose: [_count] again once the stretch has that many
   bool _wantedOwn = false;
   final _typed = TextEditingController();
-  bool _own = false; // a stretch of their own, not all they memorize
-  late Span? _span = s.challenges.range.spans.firstOrNull;
+  bool _own = false; // stretches of their own, not all they memorize
+  late Span? _span = s.challenges.range.spans.firstOrNull; // a passage's
+  List<Span> _ownSpans = []; // the others': as many surahs, juz, hizbs, pages or ayahs as they like
   // nothing chosen the first time (each one red if Start is pressed without it); then as last started
   bool _ownSet = false, _levelSet = false, _countSet = false;
   bool _tried = false; // Start pressed with something not chosen: those shown in red
@@ -801,6 +810,9 @@ class _SetupSheetState extends State<_SetupSheet> {
     if (last['own'] case final bool own) {
       _own = own;
       _ownSet = true;
+    }
+    if (last['spans'] case final List spans) {
+      _ownSpans = [for (final x in spans) ?Span.fromJson(x)];
     }
     if (last['level'] case final int l when l >= 0 && l < Level.values.length) {
       _level = Level.values[l];
@@ -816,6 +828,21 @@ class _SetupSheetState extends State<_SetupSheet> {
   }
   String? _countedFor; // the stretch [_most] was counted for
   int? _most; // the most questions it can ask there (null: being counted)
+  Map<(Level, bool), int>? _answers; // «أين هذه الآية؟»: how many different answers each level has there
+
+  /// The numbers of questions offered when there are [most]: 5, 10, 20 (those fewer), and all of them when fewer
+  /// than 20; five or fewer: each number up to them.
+  static List<int> _choices(int? most) {
+    if (most == null || most > 20) return const [5, 10, 20];
+    if (most <= 5) return [for (var n = 1; n <= most; n++) n];
+    return [for (final n in const [5, 10]) if (n < most) n, most];
+  }
+
+  /// «أين هذه الآية؟»'s levels: surah, juz, hizb, page.
+  static const _whereLevels = [(Level.easy, false), (Level.medium, false), (Level.medium, true), (Level.hard, false)];
+
+  /// A level of «أين هذه الآية؟» that can ask (two answers or more there; not counted yet: yes).
+  bool _canAsk((Level, bool) v) => (_answers?[v] ?? 2) >= 2;
 
   static const _roundMost = 100; // a round is never longer
 
@@ -834,26 +861,41 @@ class _SetupSheetState extends State<_SetupSheet> {
     if (key == _countedFor) return;
     _countedFor = key;
     _most = null;
+    _answers = null;
     final index = s.mushafs.reading;
     if (index == null) return;
     // after this frame: the sheet first
     Future<void>.delayed(Duration.zero, () async {
-      final n = await questionCount(index, s.mutashabihat, MemoRange(spans).words(index), widget.game);
+      final ranges = MemoRange(spans).words(index);
+      var n = await questionCount(index, s.mutashabihat, ranges, widget.game);
+      final answers = widget.game != Game.whereIs
+          ? null
+          : {for (final v in _whereLevels) v: whereAnswers(index, ranges, v.$1, hizb: v.$2)};
+      // no level with two answers: nothing to ask
+      if (answers != null && answers.values.every((a) => a < 2)) n = 0;
       if (!mounted || key != _countedFor) return;
       setState(() {
+        _answers = answers;
+        // the level kept is one that cannot ask there: chosen again
+        if (answers != null && _levelSet && !_canAsk((_level, _hizb && _level == Level.medium))) _levelSet = false;
         final most = _most = min(n, _roundMost);
-        if (most == 0 || _wanted <= most) {
-          // what they chose fits (again)
-          _count = _wanted;
-          _custom = _wantedOwn;
-        } else {
-          // more than there is: the most there is (as a number of their own when no choice fits)
-          _custom = ![5, 10, 20].any((x) => x <= most);
-          _count = _custom ? most : [5, 10, 20].lastWhere((x) => x <= most);
-        }
+        if (most == 0) return;
+        final choices = _choices(most);
+        // what they chose, or all there are when it is more; as one of the numbers offered when it is one
+        _count = min(_wanted, most);
+        _custom = _wantedOwn && !choices.contains(_count);
         if (_custom && _typed.text != '$_count') _typed.text = '$_count';
+        // a single number offered: chosen
+        if (choices.length == 1) _countSet = true;
       });
     });
+  }
+
+  /// Their own stretches chosen, in the sheet of what they memorize (ticked as there, nothing saved but here).
+  Future<void> _pickOwn() async {
+    final r = await showSheet<(MemoRange, bool)>(context, builder: (_) => _RangeSheet(pick: _ownSpans));
+    if (r == null || !mounted) return;
+    setState(() => _ownSpans = r.$1.spans);
   }
 
   @override
@@ -873,7 +915,7 @@ class _SetupSheetState extends State<_SetupSheet> {
       _ => null,
     };
     final memo = s.challenges.range;
-    final spans = _passage || _own ? [?_span] : memo.spans;
+    final spans = _passage ? [?_span] : _own ? _ownSpans : memo.spans;
     if (_counts && spans.isNotEmpty) {
       _countFor(spans);
     } else {
@@ -883,7 +925,13 @@ class _SetupSheetState extends State<_SetupSheet> {
     }
     final most = _counts ? _most : null;
     // Start: off only for a stretch that is not one, or one with no question (a choice not made: pressed, shown in red)
-    final ok = (_passage || _own && _ownSet ? _span != null : !_ownSet || !memo.isEmpty) && most != 0;
+    final ok = (_passage
+            ? _span != null
+            : _ownSet && _own
+                ? _ownSpans.isNotEmpty
+                : !_ownSet || !memo.isEmpty) &&
+        most != 0;
+    final choices = _choices(most);
     final needWhere = !_passage, needLevel = g != Game.pageStarts && g != Game.nextAyah && g != Game.similar;
     final needCount = _counts;
     // a choice not made, after Start: its title and its box in red, a word under it
@@ -906,170 +954,206 @@ class _SetupSheetState extends State<_SetupSheet> {
       ]);
     }
 
-    return MoreBelow(
-      inSheet: true,
-      builder: (scroll) => SingleChildScrollView(
-        controller: scroll,
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: TileIcon(look.icon, background: look.color.withValues(alpha: 0.14), color: gameTint(context, g))),
-          const SizedBox(height: 10),
-          Text(look.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text)),
-          const SizedBox(height: 4),
-          Text(look.help, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
-          const SizedBox(height: 18),
-          // the stretch: a passage always picks one; the others play in what they memorize, or one picked
-          if (_passage) ...[
-            Text(t.chWhichPassage, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
-            const SizedBox(height: 10),
-            SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
-          ] else ...[
-            need(
-              0,
-              _ownSet,
-              t.chPlayIn,
-              RadioGroup<bool>(
-                groupValue: _ownSet ? _own : null,
-                onChanged: (v) => setState(() {
-                  _own = v ?? false;
-                  _ownSet = true;
-                }),
-                child: Column(children: [
-                  RadioListTile<bool>(
-                    contentPadding: const EdgeInsetsDirectional.only(start: 8),
-                    value: false,
-                    title: Text(t.chAllMemorized),
-                    subtitle: Text(rangeText(context, memo), maxLines: 2, overflow: TextOverflow.ellipsis),
-                  ),
-                  RadioListTile<bool>(
-                      contentPadding: const EdgeInsetsDirectional.only(start: 8),
-                      value: true,
-                      title: Text(t.chOneStretch)),
-                ]),
-              ),
-            ),
-            if (_own && _ownSet) SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
-          ],
-          if (needLevel) ...[
-            const SizedBox(height: 18),
-            need(
-              1,
-              _levelSet,
-              t.chLevel,
-              // its surah, juz, hizb or page: the hizb is the medium level, asked by its hizb
-              g == Game.whereIs
-              ? SegmentedButton<(Level, bool)>(
-                showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
-                segments: [
-                  for (final (v, label) in [
-                    ((Level.easy, false), t.chLevelSurah),
-                    ((Level.medium, false), t.chLevelJuz),
-                    ((Level.medium, true), t.chLevelHizb),
-                    ((Level.hard, false), t.chLevelPage),
-                  ])
-                    ButtonSegment(
-                        value: v,
-                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
-                ],
-                emptySelectionAllowed: true,
-                selected: {if (_levelSet) (_level, _hizb && _level == Level.medium)},
-                onSelectionChanged: (v) => setState(() {
-                  if (v.isEmpty) return;
-                  _level = v.first.$1;
-                  _hizb = v.first.$2;
-                  _levelSet = true;
-                }),
-              )
-              : SegmentedButton<Level>(
-                showSelectedIcon: false,
-                segments: [for (final l in Level.values) ButtonSegment(value: l, label: Text(levels[l.index]))],
-                emptySelectionAllowed: true,
-                selected: {if (_levelSet) _level},
-                onSelectionChanged: (v) => setState(() {
-                  if (v.isEmpty) return;
-                  _level = v.first;
-                  _levelSet = true;
-                }),
-              ),
-            ),
-            if (levelHelp != null && _levelSet) ...[
-              const SizedBox(height: 6),
-              Text(levelHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
-            ],
-          ],
-          if (needCount) ...[
-            const SizedBox(height: 18),
-            // 5, 10, 20 (those more than the stretch has: off), or a number of their own up to what it has
-            need(
-              2,
-              _countSet,
-              t.chQuestions,
-              SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: [
-                for (final n in const [5, 10, 20])
-                  ButtonSegment(value: n, label: Text('$n'), enabled: most == null || n <= most),
-                ButtonSegment(
-                    value: 0,
-                    label: Text(t.chCountOther, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    enabled: most != 0),
-              ],
-              emptySelectionAllowed: true,
-              selected: {if (_countSet) _custom ? 0 : _count},
-              onSelectionChanged: (v) => setState(() {
-                if (v.isEmpty) return;
-                _countSet = true;
-                _custom = v.first == 0;
-                if (_custom) {
-                  _typed.text = '$_count';
-                } else {
-                  _count = v.first;
-                }
-                _wanted = _count;
-                _wantedOwn = _custom;
-              }),
-            ),
-            ),
-            if (_custom && _countSet) ...[
+    // the questions scroll (the arrow says when there is more below); the button stays in sight under them
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Flexible(
+        child: MoreBelow(
+          inSheet: true,
+          builder: (scroll) => SingleChildScrollView(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Center(child: TileIcon(look.icon, background: look.color.withValues(alpha: 0.14), color: gameTint(context, g))),
               const SizedBox(height: 10),
-              TextField(
-                controller: _typed,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                textAlign: TextAlign.center,
-                decoration: InputDecoration(
-                  labelText: t.chQuestions,
-                  helperText: most == null ? null : t.chCountRange(most),
-                  border: const OutlineInputBorder(),
+              Text(look.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text)),
+              const SizedBox(height: 4),
+              Text(look.help, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
+              const SizedBox(height: 18),
+              // the stretch: a passage always picks one; the others play in what they memorize, or one picked
+              if (_passage) ...[
+                Text(t.chWhichPassage, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+                const SizedBox(height: 10),
+                SpanPicker(initial: _span, onChanged: (sp) => setState(() => _span = sp)),
+              ] else ...[
+                need(
+                  0,
+                  _ownSet,
+                  t.chPlayIn,
+                  RadioGroup<bool>(
+                    groupValue: _ownSet ? _own : null,
+                    onChanged: (v) {
+                      setState(() {
+                        _own = v ?? false;
+                        _ownSet = true;
+                      });
+                      // their own, none chosen yet: chosen at once
+                      if (_own && _ownSpans.isEmpty) _pickOwn();
+                    },
+                    child: Column(children: [
+                      RadioListTile<bool>(
+                        contentPadding: const EdgeInsetsDirectional.only(start: 8),
+                        value: false,
+                        title: Text(t.chAllMemorized),
+                        subtitle: Text(rangeText(context, memo), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      ),
+                      RadioListTile<bool>(
+                          contentPadding: const EdgeInsetsDirectional.only(start: 8),
+                          value: true,
+                          title: Text(t.chOneStretch)),
+                    ]),
+                  ),
                 ),
-                onChanged: (v) {
-                  final n = int.tryParse(v);
-                  if (n == null) return;
-                  final top = most ?? _roundMost;
-                  setState(() {
-                    _count = _wanted = n.clamp(1, max(1, top));
-                    _wantedOwn = true;
-                  });
-                  // more than there is: put back to the most (the reader sees it)
-                  if (n > top || n < 1) {
-                    _typed.value = TextEditingValue(
-                        text: '$_count', selection: TextSelection.collapsed(offset: '$_count'.length));
-                  }
-                },
-              ),
-            ],
-            // how many there are (a number of their own: said under its field)
-            if (most != null && !_custom) ...[
-              const SizedBox(height: 6),
-              Text(t.chCountUpTo(most),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, color: most == 0 ? c.missingText : c.soft)),
-            ],
-          ],
-          const SizedBox(height: 22),
-          SizedBox(
+                // their own: what is chosen, in a line; a tap changes it (surahs, juz, hizbs ticked, pages or ayahs typed)
+                if (_own && _ownSet)
+                  SoftCard(
+                    key: const ValueKey('ownSpans'),
+                    onTap: _pickOwn,
+                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(rangeText(context, MemoRange(_ownSpans)),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: _ownSpans.isEmpty ? c.primaryText : c.text)),
+                      ),
+                      Icon(_ownSpans.isEmpty ? Icons.add_circle_rounded : Icons.edit_rounded, color: c.primary),
+                    ]),
+                  ),
+              ],
+              if (needLevel) ...[
+                const SizedBox(height: 18),
+                need(
+                  1,
+                  _levelSet,
+                  t.chLevel,
+                  // its surah, juz, hizb or page: the hizb is the medium level, asked by its hizb
+                  g == Game.whereIs
+                  ? SegmentedButton<(Level, bool)>(
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
+                    segments: [
+                      for (final (v, label) in [
+                        ((Level.easy, false), t.chLevelSurah),
+                        ((Level.medium, false), t.chLevelJuz),
+                        ((Level.medium, true), t.chLevelHizb),
+                        ((Level.hard, false), t.chLevelPage),
+                      ])
+                        ButtonSegment(
+                            value: v,
+                            // one answer there (all in one surah, at the surah's level): it would ask what is known
+                            enabled: _canAsk(v),
+                            label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false))),
+                    ],
+                    emptySelectionAllowed: true,
+                    selected: {if (_levelSet) (_level, _hizb && _level == Level.medium)},
+                    onSelectionChanged: (v) => setState(() {
+                      if (v.isEmpty) return;
+                      _level = v.first.$1;
+                      _hizb = v.first.$2;
+                      _levelSet = true;
+                    }),
+                  )
+                  : SegmentedButton<Level>(
+                    showSelectedIcon: false,
+                    segments: [for (final l in Level.values) ButtonSegment(value: l, label: Text(levels[l.index]))],
+                    emptySelectionAllowed: true,
+                    selected: {if (_levelSet) _level},
+                    onSelectionChanged: (v) => setState(() {
+                      if (v.isEmpty) return;
+                      _level = v.first;
+                      _levelSet = true;
+                    }),
+                  ),
+                ),
+                if (levelHelp != null && _levelSet) ...[
+                  const SizedBox(height: 6),
+                  Text(levelHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+                ],
+                if (g == Game.whereIs && most != 0 && !_whereLevels.every(_canAsk)) ...[
+                  const SizedBox(height: 6),
+                  Text(t.chLevelOneAnswer, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+                ],
+              ],
+              if (needCount && most != 0) ...[
+                const SizedBox(height: 18),
+                // the numbers there are (5, 10, 20, all of them; a few: each), or a number of their own up to what it has
+                need(
+                  2,
+                  _countSet,
+                  t.chQuestions,
+                  SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final n in choices) ButtonSegment(value: n, label: Text('$n')),
+                    // a few: each is offered already
+                    if (most == null || most > 5)
+                      ButtonSegment(value: 0, label: Text(t.chCountOther, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  ],
+                  emptySelectionAllowed: true,
+                  selected: {if (_countSet) _custom ? 0 : _count},
+                  onSelectionChanged: (v) => setState(() {
+                    if (v.isEmpty) return;
+                    _countSet = true;
+                    _custom = v.first == 0;
+                    if (_custom) {
+                      _typed.text = '$_count';
+                    } else {
+                      _count = v.first;
+                    }
+                    _wanted = _count;
+                    _wantedOwn = _custom;
+                  }),
+                ),
+                ),
+                if (_custom && _countSet) ...[
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _typed,
+                    autofocus: true,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                    textAlign: TextAlign.center,
+                    decoration: InputDecoration(
+                      labelText: t.chQuestions,
+                      helperText: most == null ? null : t.chCountRange(most),
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (v) {
+                      final n = int.tryParse(v);
+                      if (n == null) return;
+                      final top = most ?? _roundMost;
+                      setState(() {
+                        _count = _wanted = n.clamp(1, max(1, top));
+                        _wantedOwn = true;
+                      });
+                      // more than there is: put back to the most (the reader sees it)
+                      if (n > top || n < 1) {
+                        _typed.value = TextEditingValue(
+                            text: '$_count', selection: TextSelection.collapsed(offset: '$_count'.length));
+                      }
+                    },
+                  ),
+                ],
+              ],
+              if (needCount) ...[
+                // how many there are (a number of their own: said under its field)
+                if (most != null && !_custom) ...[
+                  const SizedBox(height: 6),
+                  Text(t.chCountUpTo(most),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12.5, color: most == 0 ? c.missingText : c.soft)),
+                ],
+              ],
+            ]),
+          ),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.paddingOf(context).bottom),
+        child: SizedBox(
             height: 52,
             child: FilledButton.icon(
               onPressed: !ok
@@ -1087,6 +1171,7 @@ class _SetupSheetState extends State<_SetupSheet> {
                       }
                       s.settings.setChallengeSetup(g.name, {
                         if (needWhere) 'own': _own,
+                        if (needWhere) 'spans': [for (final x in _ownSpans) x.toJson()],
                         if (needLevel) ...{'level': _level.index, 'hizb': _hizb},
                         if (needCount) ...{'count': _wanted, 'custom': _wantedOwn},
                       });
@@ -1100,9 +1185,8 @@ class _SetupSheetState extends State<_SetupSheet> {
               label: Text(t.chStart),
             ),
           ),
-        ]),
       ),
-    );
+    ]);
   }
 }
 
