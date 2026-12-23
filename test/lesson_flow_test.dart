@@ -578,6 +578,12 @@ void main() {
     await tester.tap(find.text(t.howPlansOk));
     await settle(tester, 4);
     Future<void> add() async {
+      // when it was memorized: nothing chosen at first, the button waits for it
+      expect(tester.widget<FilledButton>(find.byKey(const ValueKey('addDone'))).onPressed, isNull);
+      await tester.ensureVisible(find.byKey(const ValueKey('addLong')));
+      await settle(tester, 2);
+      await tester.tap(find.byKey(const ValueKey('addLong')));
+      await settle(tester, 2);
       await tester.ensureVisible(find.byKey(const ValueKey('addDone')));
       await settle(tester, 4);
       await tester.runAsync(() async {

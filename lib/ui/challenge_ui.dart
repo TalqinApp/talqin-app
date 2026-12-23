@@ -367,7 +367,7 @@ class _RangeSheet extends StatefulWidget {
 class _RangeSheetState extends State<_RangeSheet> {
   late final Services s = context.talqin;
   late final List<Span> _spans = [...?widget.pick ?? (widget.review ? null : s.challenges.range.spans)];
-  bool _recent = false; // the review's: memorized lately (else long ago)
+  bool? _recent; // the review's: memorized lately, or long ago (nothing chosen at first: the reader chooses)
   /// The review's: what is memorized already (the plans' and what was added), as words of the Mushaf read: shown
   /// ticked and faded, never added twice.
   late final List<(int, int)> _had = !widget.review
@@ -471,7 +471,7 @@ class _RangeSheetState extends State<_RangeSheet> {
     return MemoRange(all).pruned(s.mushafs.reading!);
   }
 
-  void _save() => Navigator.pop(context, (_all, _recent));
+  void _save() => Navigator.pop(context, (_all, _recent ?? false));
 
   /// The review's: something chosen that is not memorized already.
   bool get _new {
@@ -696,7 +696,7 @@ class _RangeSheetState extends State<_RangeSheet> {
                 Text(t.revAddWhen, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
                 RadioGroup<bool>(
                   groupValue: _recent,
-                  onChanged: (v) => setState(() => _recent = v ?? false),
+                  onChanged: (v) => setState(() => _recent = v),
                   child: Column(children: [
                     RadioListTile<bool>(
                       key: const ValueKey('addLong'),
@@ -725,8 +725,10 @@ class _RangeSheetState extends State<_RangeSheet> {
             height: 52,
             child: FilledButton(
               key: ValueKey(widget.review ? 'addDone' : widget.pick != null ? 'pickDone' : 'memoSave'),
-              // the review's: something to add; a game's: something chosen
-              onPressed: _bad || _half || (widget.review && !_new) || (widget.pick != null && _all.isEmpty) ? null : _save,
+              // the review's: something to add, and when it was memorized; a game's: something chosen
+              onPressed: _bad || _half || (widget.review && (!_new || _recent == null)) || (widget.pick != null && _all.isEmpty)
+                  ? null
+                  : _save,
               child: Text(widget.review ? t.revAddButton : widget.pick != null ? t.done : t.save),
             ),
           ),
