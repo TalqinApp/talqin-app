@@ -514,7 +514,7 @@ class _PartLabel extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(2, top, 2, 12),
       child: Row(children: [
-        Text(text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft)),
+        Text(text, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
         const SizedBox(width: 10),
         Expanded(child: Divider(color: c.line, thickness: 1, height: 1)),
       ]),

@@ -227,7 +227,7 @@ class _ReportFormState extends State<_ReportForm> {
           child: Text(t.reportSend),
         ),
         const SizedBox(height: 6),
-        Text(t.reportWhat, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.faint, height: 1.5)),
+        Text(t.reportWhat, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.soft, height: 1.5)),
       ]),
     );
   }

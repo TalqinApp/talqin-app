@@ -64,7 +64,7 @@ class _PageLook extends StatelessWidget {
             : [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-                  child: Text(t.textLookTitle, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.soft)),
+                  child: Text(t.textLookTitle, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),

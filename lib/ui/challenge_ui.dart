@@ -621,7 +621,7 @@ class _RangeSheetState extends State<_RangeSheet> {
                     SizedBox(
                       height: listHeight,
                       child: found.isEmpty
-                          ? Center(child: Text(t.chNoSurahFound, style: TextStyle(color: c.faint)))
+                          ? Center(child: Text(t.chNoSurahFound, style: TextStyle(color: c.soft)))
                           : ListView.builder(
                               itemCount: found.length,
                               itemBuilder: (context, i) {
@@ -1334,7 +1334,7 @@ class _Result extends StatelessWidget {
           Text(details, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
           // recited: followed, not judged (a wrong word may pass): said under the count
           if (usesVoice(game))
-            Text(t.chNoMistakesYet, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.faint, height: 1.5)),
+            Text(t.chNoMistakesYet, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.soft, height: 1.5)),
           // the points it brought to the reader's level, and any badge (with the lessons', achievements_screen.dart)
           const SizedBox(height: 10),
           Center(

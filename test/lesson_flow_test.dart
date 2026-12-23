@@ -694,12 +694,39 @@ void main() {
     await reach(tester, find.text(t.revLeft(2)));
     expect(find.text(t.revLeft(2)), findsOneWidget);
     await reach(tester, find.byKey(ValueKey('self${r.far.first.key}')));
+    // asked first: not now, nothing recorded; then yes
+    await tester.tap(find.byKey(ValueKey('self${r.far.first.key}')));
+    await settle(tester, 4);
+    expect(find.text(t.revSelfYes), findsOneWidget);
+    await tester.tap(find.text(t.cancel));
+    await settle(tester, 4);
+    expect(s.plans.hifz.marks, isEmpty);
+    await tester.tap(find.byKey(ValueKey('self${r.far.first.key}')));
+    await settle(tester, 4);
     await tester.runAsync(() async {
-      await tester.tap(find.byKey(ValueKey('self${r.far.first.key}')));
+      await tester.tap(find.text(t.revSelfYes));
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await settle(tester, 6);
     expect(find.text(t.revLeft(1)), findsOneWidget);
+    expect(s.plans.hifz.marks, {r.far.first.key});
+    // taken back (a tap by mistake), then marked again
+    final undo = find.byKey(ValueKey('undo${r.far.first.key}'));
+    expect(undo, findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(undo);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 6);
+    expect(s.plans.hifz.marks, isEmpty);
+    expect(find.text(t.revLeft(2)), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('self${r.far.first.key}')));
+    await settle(tester, 4);
+    await tester.runAsync(() async {
+      await tester.tap(find.text(t.revSelfYes));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await settle(tester, 6);
     expect(s.plans.hifz.marks, {r.far.first.key});
     // the setup opened again: today's review hidden while it is changed
     await tester.drag(list, const Offset(0, 4000));

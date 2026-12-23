@@ -252,7 +252,7 @@ class _Who extends StatelessWidget {
           if (joined != null) ...[
             const SizedBox(height: 4),
             Text(t.joinedOn(dayText(context, joined, year: true)),
-                style: TextStyle(fontSize: 12.5, color: c.faint)),
+                style: TextStyle(fontSize: 12.5, color: c.soft)),
           ],
         ]),
       ),

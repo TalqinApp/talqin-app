@@ -428,7 +428,7 @@ class _MushafPageState extends State<MushafPage> {
     final look = widget.look;
     final memorize = look.mode == Mode.memorize;
     final base = TextStyle(
-      fontFamily: quranFont,
+      fontFamily: mushafFont,
       fontSize: widget.fontSize,
       height: 2.05,
       leadingDistribution: TextLeadingDistribution.even,

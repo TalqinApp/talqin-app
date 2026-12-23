@@ -1670,6 +1670,18 @@ abstract class AppLocalizations {
   /// **'لقد أتممت وردي'**
   String get wirdMark;
 
+  /// No description provided for @wirdMarkAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أتممت وردك اليوم؟'**
+  String get wirdMarkAsk;
+
+  /// No description provided for @wirdMarkYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أتممته'**
+  String get wirdMarkYes;
+
   /// No description provided for @wirdMarkedToday.
   ///
   /// In ar, this message translates to:
@@ -1679,7 +1691,7 @@ abstract class AppLocalizations {
   /// No description provided for @wirdUnmark.
   ///
   /// In ar, this message translates to:
-  /// **'تراجع'**
+  /// **'استرجاع'**
   String get wirdUnmark;
 
   /// No description provided for @wirdRemind.
@@ -2789,7 +2801,7 @@ abstract class AppLocalizations {
   /// No description provided for @undo.
   ///
   /// In ar, this message translates to:
-  /// **'تراجع'**
+  /// **'استرجاع'**
   String get undo;
 
   /// No description provided for @more.
@@ -7010,6 +7022,18 @@ abstract class AppLocalizations {
   /// **'و{n} خطوات أخرى'**
   String wayMore(int n);
 
+  /// No description provided for @wayShowRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض باقي الخطوات ({n})'**
+  String wayShowRest(int n);
+
+  /// No description provided for @wayPartIs.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقطع {n}: {ayahs}'**
+  String wayPartIs(int n, String ayahs);
+
   /// No description provided for @waySave.
   ///
   /// In ar, this message translates to:
@@ -7627,6 +7651,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمّ تسجيل المراجعة'**
   String get revSelfDone;
+
+  /// No description provided for @revSelfAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل راجعت {name} بنفسك؟'**
+  String revSelfAsk(String name);
+
+  /// No description provided for @revSelfYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، راجعته'**
+  String get revSelfYes;
+
+  /// No description provided for @revUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع'**
+  String get revUndo;
 
   /// No description provided for @revMine.
   ///

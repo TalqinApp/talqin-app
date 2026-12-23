@@ -446,7 +446,7 @@ class _ConfirmEmailState extends State<ConfirmEmail> with WidgetsBindingObserver
             textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: c.soft, height: 1.7)),
         const SizedBox(height: 4),
         Text(t.emailConfirmSpam,
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.faint, height: 1.6)),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6)),
         if (_note != null) ...[
           const SizedBox(height: 12),
           Note(kind: _noteBad ? NoteKind.warn : NoteKind.success, child: Text(_note!)),

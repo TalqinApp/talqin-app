@@ -131,7 +131,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   bool _mine = false; // this page started the recitation (another page may have one going as this one closes)
   bool _full = false; // a tap on the page hid the bars and the controls: only the text (as on the Quran page)
   final Set<int> _introSeen = {}; // the steps whose card was closed on this page (begun, or the text asked for)
-  WordBoxes? _boxes; // the plan's lessons in the page-image Mushaf: its words' boxes (null: the King Fahd text)
+  // the plan's lessons in the page-image Mushaf: its words' boxes (null: the King Fahd text), from the first frame when
+  // read already (not the whole text laid out first, for nothing: a hizb's took a second on a small phone)
+  late WordBoxes? _boxes = _kind.images ? s.mushafs.boxesOf(_kind) : null;
+  late bool _boxesRead = _boxes != null || !_kind.images; // ...or tried (none: the text after all)
 
   Recitation get _r => s.recitation;
   bool get _reciting => _mine && _r.busy;
@@ -261,11 +264,35 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   void _loadMushaf() {
     final kind = _kind;
     if (kind.images) {
+      final now = s.mushafs.boxesOf(kind); // read already: at once
+      if (now != null) {
+        if (!identical(now, _boxes) || !_boxesRead) {
+          setState(() {
+            _boxes = now;
+            _boxesRead = true;
+          });
+        }
+        return;
+      }
+      // else nothing shown until they are
+      if (_boxes != null || _boxesRead) {
+        setState(() {
+          _boxes = null;
+          _boxesRead = false;
+        });
+      }
       s.mushafs.loadBoxes(kind).then((b) {
-        if (mounted && b != null && _kind == kind) setState(() => _boxes = b);
+        if (!mounted || _kind != kind) return;
+        setState(() {
+          _boxes = b;
+          _boxesRead = true;
+        });
       });
-    } else if (_boxes != null) {
-      setState(() => _boxes = null);
+    } else if (_boxes != null || !_boxesRead) {
+      setState(() {
+        _boxes = null;
+        _boxesRead = true;
+      });
     }
   }
 
@@ -843,6 +870,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 final hold = step == StepKind.listen || step == StepKind.repeat ? _holdAyah : null;
                 // the plan's Mushaf: its page images (the lesson's lines of each page), or the text
                 final boxes = _boxes;
+                // the page images' boxes still read: nothing yet (not the text, laid out for nothing)
+                if (boxes == null && !_boxesRead) return const SizedBox(height: 240, child: Center(child: LoadingDot()));
                 if (boxes != null) {
                   final images = LessonImages(
                       index: index,
@@ -1651,7 +1680,7 @@ class _Dock extends StatelessWidget {
           FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: PassDots(done: count, times: times)),
         // reciting: the stars left beside the microphone (one row, the page keeps the room)
         _ when compact => starsLeft,
-        _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 10.5, color: c.faint, height: 1.35)),
+        _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 10.5, color: c.soft, height: 1.35)),
       };
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [

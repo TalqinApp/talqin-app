@@ -34,7 +34,7 @@ class MutunScreen extends StatelessWidget {
               ArabicText(p.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text, height: 1.5)),
               ArabicText(p.by, style: TextStyle(fontSize: 13, color: c.soft, height: 1.6)),
               const SizedBox(height: 4),
-              Text(t.mutunVerses(p.count), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.faint)),
+              Text(t.mutunVerses(p.count), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.soft)),
             ]),
           ),
           const SizedBox(height: 10),

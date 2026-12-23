@@ -1037,10 +1037,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wirdMark => 'لقد أتممت وردي';
 
   @override
+  String get wirdMarkAsk => 'هل أتممت وردك اليوم؟';
+
+  @override
+  String get wirdMarkYes => 'نعم، أتممته';
+
+  @override
   String get wirdMarkedToday => 'أتممت ورد اليوم';
 
   @override
-  String get wirdUnmark => 'تراجع';
+  String get wirdUnmark => 'استرجاع';
 
   @override
   String get wirdRemind => 'ذكّرني بوردي';
@@ -1727,7 +1733,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookmarksEmptyAyahs => 'لا توجد آيات محفوظة بعد.';
 
   @override
-  String get undo => 'تراجع';
+  String get undo => 'استرجاع';
 
   @override
   String get more => 'المزيد';
@@ -4358,6 +4364,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String wayShowRest(int n) {
+    return 'اعرض باقي الخطوات ($n)';
+  }
+
+  @override
+  String wayPartIs(int n, String ayahs) {
+    return 'المقطع $n: $ayahs';
+  }
+
+  @override
   String get waySave => 'احفظها واستعملها';
 
   @override
@@ -4837,6 +4853,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revSelfDone => 'تمّ تسجيل المراجعة';
+
+  @override
+  String revSelfAsk(String name) {
+    return 'هل راجعت $name بنفسك؟';
+  }
+
+  @override
+  String get revSelfYes => 'نعم، راجعته';
+
+  @override
+  String get revUndo => 'استرجاع';
 
   @override
   String get revMine => 'محفوظك';

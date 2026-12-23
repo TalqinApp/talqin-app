@@ -38,7 +38,7 @@ import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/tour.dart';
-import 'package:talqin/ui/theme.dart' show quranFont, maghribiFont, mashriqiFont;
+import 'package:talqin/ui/theme.dart' show mushafFont, quranFont, maghribiFont, mashriqiFont;
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mistakes_soon.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
@@ -1168,19 +1168,23 @@ void main() {
       router.go('/settings/mushaf');
       await tester.pump(const Duration(seconds: 1));
       await take('10g_settings_mushaf_$tag');
-      // the Complex's own font (the Maghribi dabt), chosen there: the whole Warsh text drawn in it; then as it was
+      // the Complex's own font (the Maghribi dabt), chosen there: the Mushaf drawn in it (the rest of the app stays
+      // Mashriqi); then as it was
       final maghribi = find.text(tOf(lang).mushafMaghribi);
       await tester.scrollUntilVisible(maghribi, 300, scrollable: find.byType(Scrollable).first);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300)); // (second: not under the bottom's edge)
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(maghribi);
       await tester.pump(const Duration(seconds: 1));
-      expect((s.settings.quranScript, s.settings.mushaf, quranFont), ('maghribi', MushafKind.font.name, maghribiFont));
+      expect((s.settings.quranScript, s.settings.mushaf, mushafFont, quranFont),
+          ('maghribi', MushafKind.font.name, maghribiFont, mashriqiFont));
       await take('10g2_settings_mushaf_maghribi_$tag');
       router.go('/quran');
       await tester.pump(const Duration(seconds: 2));
       await take('10g3_quran_maghribi_$tag');
       s.settings.quranScript = 'mashriqi';
       await tester.pump(const Duration(seconds: 1));
-      expect(quranFont, mashriqiFont);
+      expect(mushafFont, mashriqiFont);
       // the listening settings, with the reciters' audio on the phone (Al-Hussary's, written at the start)
       // (read from the files: real reading, a step at a time, outside the test's own clock)
       Future<void> until(Finder f) async {
@@ -1227,7 +1231,10 @@ void main() {
       if (lang == 'en') {
         // read without the app listening: marked done, then taken back
         await tester.tap(find.text(enT.wirdMark));
-        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(s.wird.doneToday, isFalse, reason: 'asked first');
+        await tester.tap(find.text(enT.wirdMarkYes));
+        await tester.pump(const Duration(seconds: 1));
         expect(find.text(enT.wirdMarkedToday), findsOneWidget);
         expect(s.wird.doneToday, isTrue);
         await take('12a_wird_marked_$tag');

@@ -92,7 +92,7 @@ class _BookScreenState extends State<BookScreen> {
                         align: TextAlign.center,
                         style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: c.text, height: 1.6)),
                     ArabicText(_book.by, align: TextAlign.center, style: TextStyle(fontSize: 14, color: c.soft, height: 1.6)),
-                    Text(t.bookPages(_book.pages), style: TextStyle(fontSize: 13, color: c.faint, height: 1.8)),
+                    Text(t.bookPages(_book.pages), style: TextStyle(fontSize: 13, color: c.soft, height: 1.8)),
                     const SizedBox(height: 24),
                     if (done != null) ...[
                       LinearProgressIndicator(value: done, minHeight: 6, borderRadius: BorderRadius.circular(9), backgroundColor: c.line),
@@ -110,7 +110,7 @@ class _BookScreenState extends State<BookScreen> {
                       ),
                       if (!kIsWeb) ...[ // a browser keeps it for the visit only
                         const SizedBox(height: 10),
-                        Text(t.bookOnce, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.faint, height: 1.6)),
+                        Text(t.bookOnce, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.6)),
                       ],
                     ],
                   ]),
@@ -208,7 +208,7 @@ class _BookPagesState extends State<BookPages> {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.auto_stories_outlined, size: 40, color: c.line),
         const SizedBox(height: 10),
-        Text(t.pageLoading, style: TextStyle(fontSize: 13.5, color: c.faint)),
+        Text(t.pageLoading, style: TextStyle(fontSize: 13.5, color: c.soft)),
       ]),
     );
     final side = _side ?? false;

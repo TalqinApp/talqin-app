@@ -168,7 +168,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                     const SizedBox(height: 12),
                   ],
                   const SizedBox(height: 8),
-                  Text(t.mutCredit, style: TextStyle(fontSize: 12, color: c.faint, height: 1.6)),
+                  Text(t.mutCredit, style: TextStyle(fontSize: 12, color: c.soft, height: 1.6)),
                 ],
               ),
       ),

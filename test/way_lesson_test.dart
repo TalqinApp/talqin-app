@@ -645,8 +645,23 @@ void main() {
     // its steps on the plan's first lesson, under the ways
     expect(find.text(t.wayFirstLesson), findsOneWidget);
     expect(find.byKey(const ValueKey('way-short')), findsNothing);
-    // one ayah a day (Al-Mulk 1, one short ayah): too short for three parts, said so
+    // six steps shown, the rest behind a button: tapped, all of them
+    final numbers = find.descendant(of: find.byType(WayExample), matching: find.byType(StepNumber));
+    expect(numbers, findsNWidgets(6));
+    final more = find.byKey(const ValueKey('way-more'));
+    await tester.scrollUntilVisible(more, 200,
+        scrollable: find.descendant(of: find.byType(NewPlanScreen), matching: find.byType(Scrollable)).first);
+    await settle(tester, 2);
+    await tester.tap(more);
+    await settle(tester, 3);
+    expect(more, findsNothing);
+    expect(numbers.evaluate().length, greaterThan(6));
+    expect(find.byKey(const ValueKey('way-all')), findsOneWidget, reason: 'scrolled in its own box, not the page longer');
+    // one ayah a day (Al-Mulk 1, one short ayah): too short for three parts, said so (the page's own scroll, not the
+    // steps' box)
     final page = find.descendant(of: find.byType(NewPlanScreen), matching: find.byType(Scrollable)).first;
+    tester.state<ScrollableState>(page).position.jumpTo(0); // (a drag in its middle would scroll the steps' box)
+    await settle(tester, 2);
     Finder perDay(IconData icon) =>
         find.descendant(of: find.widgetWithText(PlanCount, t.planAyahsLabel), matching: find.byIcon(icon)).first;
     await tester.scrollUntilVisible(find.widgetWithText(PlanCount, t.planAyahsLabel), -200, scrollable: page);
@@ -686,8 +701,14 @@ void main() {
     expect(find.byType(WayExample), findsOneWidget);
     expect(find.textContaining(t.wayExamplePage('')), findsOneWidget);
     expect(find.descendant(of: find.byType(WayExample), matching: find.byType(StepNumber)), findsNWidgets(12));
-    await tester.tapAt(const Offset(20, 20)); // closed
+    // what each part is, above the steps that name them
+    final parts = find.descendant(of: find.byKey(const ValueKey('way-parts')), matching: find.byType(Text));
+    expect(parts, findsNWidgets(4));
+    expect(tester.widget<Text>(parts.first).data, startsWith(t.wayPartIs(1, '')));
+    await tester.binding.handlePopRoute(); // closed (back: the sheet first, not the page)
     await settle(tester, 4);
+    expect(find.byType(WayExample), findsNothing);
+    expect(find.text(t.unsavedTitle), findsNothing);
     // back, changed and not saved: asked; stayed, as it was
     await tester.binding.handlePopRoute();
     await settle(tester, 4);

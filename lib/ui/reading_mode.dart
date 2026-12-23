@@ -53,7 +53,7 @@ class _ReadingMode extends StatelessWidget {
     // them), or (the phone on its side, the parts themselves side by side) one under the other
     Widget part(String title, List<_Tile> tiles) =>
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.soft)),
+          Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
           const SizedBox(height: 10),
           if (landscape)
             for (final (i, tile) in tiles.indexed) ...[if (i > 0) const SizedBox(height: 10), tile],
@@ -90,10 +90,10 @@ class _ReadingMode extends StatelessWidget {
             help: t.mushafShathiliShort,
             count: MushafKind.shathili,
             onTap: () => then(() => onMushaf(MushafKind.shathili))),
-        // the King Fahd text in either dabt: the Complex's own font, or the one changed to the Mashriqi
+        // the King Fahd text in either dabt: the one changed to the Mashriqi (first), or the Complex's own font
         for (final (script, title, help) in [
-          ('maghribi', t.readingMaghribi, t.readingOriginal),
           ('mashriqi', t.readingMashriqi, t.readingModified),
+          ('maghribi', t.readingMaghribi, t.readingOriginal),
         ])
           _Tile(
               on: !images && settings.quranScript == script,

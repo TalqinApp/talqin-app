@@ -300,7 +300,7 @@ class TafsirText extends StatelessWidget {
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 14),
           Divider(color: c.line),
-          Text(t.tafsirNotes, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.soft)),
+          Text(t.tafsirNotes, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
           const SizedBox(height: 4),
           for (final (i, n) in notes.indexed)
             Directionality(

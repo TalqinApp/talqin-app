@@ -83,7 +83,7 @@ class _QuranLinesState extends State<QuranLines> {
     final c = context.colors;
     final q = widget.index.q;
     final base = TextStyle(
-      fontFamily: widget.font ?? quranFont,
+      fontFamily: widget.font ?? mushafFont,
       fontSize: widget.size,
       height: 2.05,
       leadingDistribution: TextLeadingDistribution.even,

@@ -87,9 +87,9 @@ class MushafLook extends StatelessWidget {
             child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
           ),
           const SizedBox(height: 16),
-          font('maghribi', t.mushafMaghribi, t.mushafMaghribiHelp),
-          const SizedBox(height: 16),
           font('mashriqi', t.mushafMashriqi, t.mushafMashriqiHelp),
+          const SizedBox(height: 16),
+          font('maghribi', t.mushafMaghribi, t.mushafMaghribiHelp),
           const SizedBox(height: 18),
           if (!images) ...[
             Text(t.quranTextSize, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),

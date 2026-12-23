@@ -1313,6 +1313,59 @@ class Plans extends ChangeNotifier {
     return (earned, next);
   }
 
+  /// The distant past's parts reviewed today that can be taken back ([unreviewFar]): those marked of a share not done
+  /// yet, and those of the last share done (an earlier one only once it is taken back: the round goes back in order).
+  Set<String> undoableFar(QuranIndex text, String day) {
+    final h = _hifz;
+    final out = {...h.marks};
+    final k = h.farDay == day ? _lastShare(text, day) : null;
+    if (k != null) out.addAll([for (final r in h.farLast.sublist(k)) partsKey(r)]);
+    return out;
+  }
+
+  /// Where the last share done on [day] begins in farLast: the share from its first part is the parts after it (null:
+  /// none such, the memorized changed since).
+  int? _lastShare(QuranIndex text, String day) {
+    final h = _hifz, last = h.farLast, at = h.at;
+    if (last.isEmpty) return null;
+    final far = reviewDay(text, day).farAyahs;
+    try {
+      for (var k = last.length - 1; k >= 0; k--) {
+        h.at = (last[k].first.sura, last[k].first.from);
+        final share = [for (final r in farItems(text, far)) partsKey(r)];
+        final done = [for (final r in last.sublist(k)) partsKey(r)];
+        if (share.length == done.length && share.indexed.every((e) => e.$2 == done[e.$1])) return k;
+      }
+      return null;
+    } finally {
+      h.at = at;
+    }
+  }
+
+  /// A part of the distant past reviewed today ([key]) taken back: as it was before (its share not done again, the
+  /// round back at it; with peeks, not back tomorrow). False: it cannot be ([undoableFar]).
+  Future<bool> unreviewFar(String key, {required QuranIndex index, DateTime? now}) async {
+    final today = dayOf(now ?? DateTime.now());
+    final h = _hifz;
+    if (!h.marks.remove(key)) {
+      final k = h.farDay == today ? _lastShare(index.text, today) : null;
+      if (k == null) return false;
+      final share = h.farLast.sublist(k);
+      if (!share.any((r) => partsKey(r) == key)) return false;
+      h
+        ..at = (share.first.first.sura, share.first.first.from)
+        ..marks = {...h.marks, for (final r in share) if (partsKey(r) != key) partsKey(r)}
+        ..farLast = h.farLast.sublist(0, k);
+      if (k == 0) h.farDay = null;
+    }
+    h.weak.removeWhere((w) => w.key == key && w.day == addDays(today, 1));
+    h.updated = _now();
+    _reviews = max(0, _reviews - 1);
+    _points = max(0, _points - 10);
+    await _save();
+    return true;
+  }
+
   /// Ayahs memorized added ([recent]: lately, reviewed in the recent past first, a hizb at a time).
   Future<void> addMemorized(List<Part> parts, {required bool recent, DateTime? now}) async {
     if (parts.isEmpty) return;

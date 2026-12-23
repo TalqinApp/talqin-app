@@ -39,6 +39,7 @@ abstract final class Palette {
   static const gray300 = Color(0xFFD1D5DB);
   static const gray400 = Color(0xFF9CA3AF);
   static const gray500 = Color(0xFF6B7280);
+  static const gray600 = Color(0xFF4B5563);
   static const gray800 = Color(0xFF1F2937);
   static const gray900 = Color(0xFF111827);
   static const orange50 = Color(0xFFFFF7ED);
@@ -61,8 +62,13 @@ abstract final class Palette {
 /// the text is laid out the same in both.
 const mashriqiFont = 'UthmanicWarsh', maghribiFont = 'UthmanicWarshMaghribi';
 
-/// The font the Warsh text is drawn in: the reader's choice (Settings.quranScript, [useQuranScript]).
-String quranFont = mashriqiFont;
+/// The font the Mushaf's text is drawn in (its pages, a lesson's or a review's text): the reader's choice
+/// (Settings.quranScript, [useQuranScript]).
+String mushafFont = mashriqiFont;
+
+/// The font of the Warsh text everywhere else (the mutashabihat, challenges, tafsir, a word's or an ayah's sheet):
+/// Mashriqi, whatever the Mushaf is read in.
+const quranFont = mashriqiFont;
 
 /// The font of [script] ('maghribi' or 'mashriqi').
 String quranFontOf(String script) => script == 'maghribi' ? maghribiFont : mashriqiFont;
@@ -70,8 +76,8 @@ String quranFontOf(String script) => script == 'maghribi' ? maghribiFont : mashr
 /// The Warsh text in [script]'s font from now on; [redraw]: every page built and drawn again (a change, not the start).
 void useQuranScript(String script, {bool redraw = true}) {
   final font = quranFontOf(script);
-  if (font == quranFont) return;
-  quranFont = font;
+  if (font == mushafFont) return;
+  mushafFont = font;
   if (!redraw) return;
   // what the font drew is everywhere: every widget built again (each text and page then laid out in the new font)
   void again(Element e) {
@@ -176,7 +182,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     cardHigh: Palette.gray100,
     line: Palette.line,
     text: Palette.gray800,
-    soft: Palette.gray500,
+    soft: Palette.gray600, // helper text: readable, under the titles' dark
     faint: Palette.gray400,
     primary: Palette.emerald700,
     primarySoft: Palette.emerald50,
@@ -228,7 +234,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     cardHigh: Palette.darkCardHigh,
     line: Palette.darkLine,
     text: Color(0xFFE6EEEA),
-    soft: Color(0xFF9DB0A8),
+    soft: Color(0xFFB4C4BD),
     faint: Color(0xFF6B7F77),
     primary: Palette.emerald600,
     primarySoft: Color(0xFF0F201A),
@@ -282,7 +288,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     cardHigh: Color(0xFFEEE1C4),
     line: Color(0xFFE2D1AE),
     text: Color(0xFF3B2F22),
-    soft: Color(0xFF7A6A54),
+    soft: Color(0xFF66573F),
     faint: Color(0xFFA8977C),
     primary: Palette.emerald700,
     primarySoft: Color(0xFFE6EBCF),

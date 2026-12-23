@@ -332,7 +332,23 @@ class Note extends StatelessWidget {
   }
 }
 
-/// A section's small heading in a list.
+/// [question] asked before something is recorded for the reader (a tap by mistake): true once they choose [yes].
+Future<bool> askYes(BuildContext context, String question, String yes) async {
+  final t = AppLocalizations.of(context);
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(question),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t.cancel)),
+        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(yes)),
+      ],
+    ),
+  );
+  return r ?? false;
+}
+
+/// A section's heading in a list: dark, apart from the grey text under it.
 class SectionLabel extends StatelessWidget {
   final String text;
   const SectionLabel(this.text, {super.key});
@@ -341,7 +357,7 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsetsDirectional.only(start: 6, top: 18, bottom: 8),
         child: Text(text,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.soft, letterSpacing: 0.2)),
+            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: context.colors.text)),
       );
 }
 

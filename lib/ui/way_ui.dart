@@ -109,8 +109,41 @@ String stepAyahs(AppLocalizations t, QuranIndex index, LessonStep s, String Func
 
 /// A lesson's steps, numbered: each one's title, its ayahs, its times; those done checked, the one it is at
 /// ([stage]: null, none) marked («you're here» on it when a tap goes to a step); a tap on one ([onTap]). At most
-/// [most] (the rest said in a line); or only those from [from] to [to] (not included), numbered as among them all.
-class WaySteps extends StatelessWidget {
+/// [most] (the rest behind a button that shows them); or only those from [from] to [to] (not included), numbered as
+/// among them all.
+/// What each part is (part 1: ayahs 1–4, ...), above the steps that name them: badges in a row (none: one part).
+class WayParts extends StatelessWidget {
+  final List<LessonStep> steps;
+  final QuranIndex index;
+  const WayParts({super.key, required this.steps, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final parts = <int, LessonStep>{
+      for (final s in steps)
+        if (s.parts > 1 && s.from == s.to) s.from: s,
+    };
+    if (parts.length < 2) return const SizedBox.shrink();
+    final keys = parts.keys.toList()..sort();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(key: const ValueKey('way-parts'), spacing: 6, runSpacing: 6, children: [
+        for (final n in keys)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+                color: c.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: c.primary.withValues(alpha: 0.35))),
+            child: Text(t.wayPartIs(n, stepAyahs(t, index, parts[n]!, context.surahName)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.35)),
+          ),
+      ]),
+    );
+  }
+}
+
+class WaySteps extends StatefulWidget {
   final List<LessonStep> steps;
   final QuranIndex index;
   final int? stage;
@@ -122,16 +155,31 @@ class WaySteps extends StatelessWidget {
       {super.key, required this.steps, required this.index, this.stage, this.onTap, this.most, this.from = 0, this.to});
 
   @override
+  State<WaySteps> createState() => _WayStepsState();
+}
+
+class _WayStepsState extends State<WaySteps> {
+  bool _all = false; // the rest shown (its button tapped)
+  final _scroll = ScrollController(); // ...then scrolled in their box (its bar on it, not on the page)
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
+    final WaySteps(:steps, :index, :stage, :onTap, :most, :from, :to) = widget;
     final end = to ?? steps.length;
-    final shown = most == null ? end : (from + most!).clamp(from, end);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    final shown = most == null || _all ? end : (from + most).clamp(from, end);
+    final rows = <Widget>[
       for (var i = from; i < shown; i++)
         Builder(builder: (context) {
           final s = steps[i];
-          final now = i == stage, done = stage != null && i < stage!;
+          final now = i == stage, done = stage != null && i < stage;
           final row = Padding(
             padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
             child: Row(children: [
@@ -148,8 +196,17 @@ class WaySteps extends StatelessWidget {
                           fontWeight: now ? FontWeight.w700 : FontWeight.w600,
                           color: now ? c.primaryText : (done ? c.soft : c.text),
                           height: 1.35)),
-                  Text(stepAyahs(t, index, s, context.surahName),
-                      style: TextStyle(fontSize: 12, color: c.soft, height: 1.35)),
+                  // its ayahs in a badge (part 1: ayahs 1–4), as the way's own badges
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                          color: now ? c.card : c.primarySoft, borderRadius: BorderRadius.circular(99)),
+                      child: Text(stepAyahs(t, index, s, context.surahName),
+                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.primaryText, height: 1.35)),
+                    ),
+                  ),
                 ]),
               ),
               if (now && onTap != null)
@@ -178,12 +235,36 @@ class WaySteps extends StatelessWidget {
           );
           return onTap == null
               ? box
-              : InkWell(borderRadius: BorderRadius.circular(12), onTap: () => onTap!(i), child: box);
+              : InkWell(borderRadius: BorderRadius.circular(12), onTap: () => onTap(i), child: box);
         }),
+    ];
+    // all of them shown after the button: in their own box, as tall as those shown before, scrolled inside it (a long
+    // way has 30 more)
+    if (most != null && _all && end - from > most) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: most * 62.0),
+        child: Scrollbar(
+          controller: _scroll,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            key: const ValueKey('way-all'),
+            controller: _scroll,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+          ),
+        ),
+      );
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ...rows,
       if (shown < end)
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 40, top: 2),
-          child: Text(t.wayMore(end - shown), style: TextStyle(fontSize: 12.5, color: c.soft)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('way-more'),
+            onPressed: () => setState(() => _all = true),
+            icon: const Icon(Icons.expand_more_rounded, size: 20),
+            label: Text(t.wayShowRest(end - shown)),
+          ),
         ),
     ]);
   }
@@ -256,6 +337,7 @@ Future<void> showLessonSteps(BuildContext context,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
                 Text(t.stepsAllHelp, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: c.soft)),
+                Center(child: WayParts(steps: steps, index: index)),
                 const SizedBox(height: 12),
                 if (groups == null)
                   WaySteps(steps: steps, index: index, stage: stage, onTap: go)
@@ -449,6 +531,7 @@ class WayExample extends StatelessWidget {
             ]),
           ),
         ],
+        WayParts(steps: steps, index: index),
         const SizedBox(height: 8),
         WaySteps(key: stepsKey, steps: steps, index: index, most: most),
       ]),

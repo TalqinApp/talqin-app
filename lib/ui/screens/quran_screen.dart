@@ -1632,7 +1632,7 @@ class _Dock extends StatelessWidget {
       );
     } else {
       end = Text(peek ? t.peekHint : (mistakes ? t.memorizeTapHint : t.followTapHint),
-          textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.faint, height: 1.4));
+          textAlign: TextAlign.end, style: TextStyle(fontSize: 11.5, color: c.soft, height: 1.4));
     }
     return Container(
       decoration: BoxDecoration(

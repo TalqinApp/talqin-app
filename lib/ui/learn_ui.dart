@@ -109,7 +109,7 @@ class LearnCredit extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 12),
-        child: Text(text, style: TextStyle(fontSize: 12, color: context.colors.faint, height: 1.6)),
+        child: Text(text, style: TextStyle(fontSize: 12, color: context.colors.soft, height: 1.6)),
       );
 }
 

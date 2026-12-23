@@ -122,7 +122,7 @@ class ReadyPlans extends StatelessWidget {
             const SizedBox(height: 2),
             Text(presetAbout(t, id),
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
-            Text([t.ayahCount(ayahs), t.planPageDays(days)].join(' · '), style: TextStyle(fontSize: 12, color: c.faint)),
+            Text([t.ayahCount(ayahs), t.planPageDays(days)].join(' · '), style: TextStyle(fontSize: 12, color: c.soft)),
           ]),
         ),
         if (going != null)

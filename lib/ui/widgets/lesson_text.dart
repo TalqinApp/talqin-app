@@ -78,6 +78,36 @@ class _LessonTextState extends State<LessonText> {
   List<Rect> _ayah = const []; // the marker's ayah, line by line
   Object? _focused; // the step last brought near the top
   int? _kept; // the marker's word last kept in view
+  // laid out so far (a hizb's 1,500 words at once froze a small phone two seconds): a screenful first, then [_piece]
+  // more words a frame, each piece to its ayah's end; a word asked for (the marker, a step's first) at once
+  int? _built;
+  (int, int)? _builtFor;
+  static const _piece = 150;
+
+  /// The last word laid out this frame, at an ayah's end; more next frame, until the last.
+  int _upTo() {
+    final q = widget.index.q;
+    final (first, last) = widget.words;
+    if (_builtFor != widget.words) {
+      _builtFor = widget.words;
+      _built = null;
+    }
+    var end = _built ?? first + _piece - 1;
+    for (final w in [widget.marker, widget.focus?.$1]) {
+      if (w != null && w > end) end = w;
+    }
+    if (end >= last) return _built = last;
+    while (end < last && q.sura[end + 1] == q.sura[end] && q.ayah[end + 1] == q.ayah[end]) {
+      end++;
+    }
+    _built = end;
+    if (end < last) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _builtFor == widget.words && _built == end) setState(() => _built = end + _piece);
+      });
+    }
+    return end;
+  }
 
   /// A step begun ([LessonText.focus]): its first word near the top of the list it is in (the lesson's first: the top).
   void _toFocus() {
@@ -152,7 +182,8 @@ class _LessonTextState extends State<LessonText> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final q = widget.index.q;
-    final (first, last) = widget.words;
+    final (first, _) = widget.words;
+    final last = _upTo();
     const size = 25.0;
     final t = AppLocalizations.of(context);
     // the blocks one under the other: a surah's title, its basmala (centred, alone), its ayahs flowing
@@ -191,7 +222,7 @@ class _LessonTextState extends State<LessonText> {
         children.add(Padding(
           padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
           child: Text(q.text[w],
-              style: TextStyle(fontFamily: quranFont, fontSize: size, height: 1.9, color: c.quranText)),
+              style: TextStyle(fontFamily: mushafFont, fontSize: size, height: 1.9, color: c.quranText)),
         ));
         continue;
       }
@@ -199,7 +230,7 @@ class _LessonTextState extends State<LessonText> {
       final here = w == widget.marker;
       final shown = Text(q.text[w],
           style: TextStyle(
-            fontFamily: quranFont,
+            fontFamily: mushafFont,
             fontSize: size,
             height: 1.9,
             color: switch (l) {

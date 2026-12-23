@@ -159,7 +159,7 @@ class _DhikrCardState extends State<_DhikrCard> {
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              ArabicText([for (final h in d.hadiths) h.$1].join('، '), style: TextStyle(fontSize: 12, color: c.faint, height: 1.6)),
+              ArabicText([for (final h in d.hadiths) h.$1].join('، '), style: TextStyle(fontSize: 12, color: c.soft, height: 1.6)),
               TextButton.icon(
                 onPressed: () => setState(() => _open = !_open),
                 style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), visualDensity: VisualDensity.compact),

@@ -200,7 +200,9 @@ class _Today extends StatelessWidget {
           Text(t.wirdMarkHint, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.soft)),
           const SizedBox(height: 6),
           OutlinedButton.icon(
-            onPressed: () => s.wird.mark(today, true),
+            onPressed: () async {
+              if (await askYes(context, t.wirdMarkAsk, t.wirdMarkYes)) s.wird.mark(today, true);
+            },
             icon: const Icon(Icons.task_alt_rounded),
             label: Text(t.wirdMark),
           ),

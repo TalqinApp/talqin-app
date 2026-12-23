@@ -113,6 +113,55 @@ void main() {
     expect(plans.hifz.weak, isEmpty); // no peek: firm
   });
 
+  test('reviewed today, taken back (a tap by mistake): the last share done first, then the one before; a part marked; '
+      'with peeks, not back tomorrow', () async {
+    final plans = Plans(Account.off(), dir: dir);
+    await plans.ready;
+    await plans.addMemorized([for (var s = 1; s <= index.surahCount; s++) Part(s, 1, index.ayahCount(s))], recent: false);
+    await plans.setReviewAmount(const ReviewAmount(1, 'hizb'));
+    final now = DateTime(2026, 12, 20), day = dayOf(now);
+    var r = plans.reviewDay(index, day);
+    final hizb1 = r.far.single.key;
+    await plans.reviewedPart('far', hizb1, fullStars, index: index, now: now);
+    r = plans.reviewDay(index, day);
+    final hizb2 = r.more.first.key;
+    await plans.reviewedPart('far', hizb2, 1, index: index, now: now); // the next share too, with peeks
+    expect(plans.hifz.weak, hasLength(1));
+    expect(plans.undoableFar(index, day), {hizb2}, reason: 'hizb 1 waits: the round goes back in order');
+    expect(await plans.unreviewFar(hizb1, index: index, now: now), isFalse);
+    expect(await plans.unreviewFar(hizb2, index: index, now: now), isTrue);
+    r = plans.reviewDay(index, day);
+    expect(r.farDone, true);
+    expect([for (final i in r.far) (i.key, i.done)], [(hizb1, true)]);
+    expect((r.more.first.key, r.more.first.done), (hizb2, false));
+    expect(plans.hifz.at, hizbStarts[1]);
+    expect(plans.hifz.weak, isEmpty, reason: 'not back tomorrow');
+    expect(plans.undoableFar(index, day), {hizb1});
+    expect(await plans.unreviewFar(hizb1, index: index, now: now), isTrue);
+    r = plans.reviewDay(index, day);
+    expect(r.farDone, false);
+    expect([for (final i in r.far) (i.key, i.done)], [(hizb1, false)]);
+    expect(plans.hifz.at, (1, 1));
+    expect(plans.undoableFar(index, day), isEmpty);
+    // a juz a day: one hizb of it marked, taken back; the other one still marked when the first is taken back after
+    await plans.setReviewAmount(const ReviewAmount(1, 'juz'));
+    r = plans.reviewDay(index, day);
+    final (a, b) = (r.far[0].key, r.far[1].key);
+    await plans.reviewedPart('far', a, fullStars, index: index, now: now);
+    expect(plans.undoableFar(index, day), {a});
+    await plans.unreviewFar(a, index: index, now: now);
+    expect(plans.reviewDay(index, day).far.any((i) => i.done), isFalse);
+    await plans.reviewedPart('far', a, fullStars, index: index, now: now);
+    await plans.reviewedPart('far', b, fullStars, index: index, now: now);
+    expect(plans.undoableFar(index, day), {a, b});
+    await plans.unreviewFar(a, index: index, now: now);
+    r = plans.reviewDay(index, day);
+    expect(r.farDone, false);
+    expect([for (final i in r.far) (i.key, i.done)], [(a, false), (b, true)]);
+    // another day: nothing to take back
+    expect(plans.undoableFar(index, dayOf(DateTime(2026, 12, 21))), {b}, reason: 'marked, its share not done yet');
+  });
+
   test('little memorized, all of it in one day\'s share: done, nothing more offered (not the same surahs again)', () async {
     final plans = Plans(Account.off(), dir: dir);
     await plans.ready;

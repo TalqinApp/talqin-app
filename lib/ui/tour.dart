@@ -334,7 +334,7 @@ class _TourViewState extends State<_TourView> {
             const SizedBox(width: 8),
             Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text(t.tourCount(_i + 1, widget.steps.length), style: TextStyle(fontSize: 12.5, color: c.faint)),
+              child: Text(t.tourCount(_i + 1, widget.steps.length), style: TextStyle(fontSize: 12.5, color: c.soft)),
             ),
           ]),
           const SizedBox(height: 4),

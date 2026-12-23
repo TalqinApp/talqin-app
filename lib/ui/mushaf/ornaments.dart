@@ -31,8 +31,8 @@ void paintAyahMark(Canvas canvas, Offset c, double signSize, int n, Color color,
   final inside = signSize * _inside;
   if (fill != null) canvas.drawCircle(c, inside / 2, Paint()..color = fill);
   final size = signSize.toStringAsFixed(1), argb = color.toARGB32();
-  final sign = _cached('sign|$quranFont|$size|$argb',
-      () => TextSpan(text: _sign, style: TextStyle(fontFamily: quranFont, fontSize: signSize, color: color)), TextDirection.rtl);
+  final sign = _cached('sign|$mushafFont|$size|$argb',
+      () => TextSpan(text: _sign, style: TextStyle(fontFamily: mushafFont, fontSize: signSize, color: color)), TextDirection.rtl);
   sign.paint(canvas, c - _centre * signSize);
   final digits = '$n'.length;
   final number = _cached(
@@ -62,7 +62,7 @@ class SurahTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final bracket = TextStyle(fontFamily: quranFont, fontSize: 24, color: c.ayahMark, height: 1);
+    final bracket = TextStyle(fontFamily: mushafFont, fontSize: 24, color: c.ayahMark, height: 1);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: CustomPaint(

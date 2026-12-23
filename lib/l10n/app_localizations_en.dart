@@ -1009,6 +1009,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wirdMark => 'I\'ve completed my wird';
 
   @override
+  String get wirdMarkAsk => 'Did you finish today\'s wird?';
+
+  @override
+  String get wirdMarkYes => 'Yes, I did';
+
+  @override
   String get wirdMarkedToday => 'You\'ve completed today\'s wird';
 
   @override
@@ -4304,6 +4310,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String wayShowRest(int n) {
+    return 'Show the other steps ($n)';
+  }
+
+  @override
+  String wayPartIs(int n, String ayahs) {
+    return 'Part $n: $ayahs';
+  }
+
+  @override
   String get waySave => 'Save and use';
 
   @override
@@ -4756,6 +4772,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revSelfDone => 'Marked as reviewed';
+
+  @override
+  String revSelfAsk(String name) {
+    return 'Did you review $name yourself?';
+  }
+
+  @override
+  String get revSelfYes => 'Yes, I did';
+
+  @override
+  String get revUndo => 'Undo';
 
   @override
   String get revMine => 'Your memorization';

@@ -138,7 +138,7 @@ class _Item extends StatelessWidget {
             const SizedBox(height: 2),
             Text(text, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),
             const SizedBox(height: 4),
-            Text(_when(context, notice.at), style: TextStyle(fontSize: 11.5, color: c.faint)),
+            Text(_when(context, notice.at), style: TextStyle(fontSize: 11.5, color: c.soft)),
           ]),
         ),
         IconButton(

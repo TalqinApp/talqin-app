@@ -440,8 +440,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                   for (final (r, row) in _rows([
                     if (maarifahOn) _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages),
                     _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili),
-                    _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMaghribi, script: 'maghribi'),
                     _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMashriqi, script: 'mashriqi'),
+                    _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMaghribi, script: 'maghribi'),
                   ]).indexed) ...[
                     if (r > 0) const SizedBox(height: 8),
                     IntrinsicHeight(
@@ -907,7 +907,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
           if (mine.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-              child: Text(t.wayMine, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.soft)),
+              child: Text(t.wayMine, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
             ),
           for (final m in mine)
             _WayCard(

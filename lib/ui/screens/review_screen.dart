@@ -219,7 +219,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           child: Row(children: [
             Flexible(
               child: Text(text,
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.soft, letterSpacing: 0.2)),
+                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
             ),
             IconButton(
               tooltip: t.revHowTitle,
@@ -265,8 +265,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
     }
     // the first part to review (its buttons, in the walk)
     final first = [...r.near, ...r.far].where((i) => !i.done).firstOrNull;
-    Widget row(ReviewItem i) =>
-        i == first ? TourSpot('review.item', child: _ItemRow(item: i, today: today)) : _ItemRow(item: i, today: today);
+    // the distant past's parts reviewed today that can be taken back (a tap by mistake)
+    final undo = context.talqin.plans.undoableFar(index.text, today);
+    Widget row(ReviewItem i) {
+      final x = _ItemRow(item: i, today: today, undo: i.done && i.kind == 'far' && undo.contains(i.key));
+      return i == first ? TourSpot('review.item', child: x) : x;
+    }
     return [
       const SizedBox(height: 16),
       TourSpot('review.today', child: card),
@@ -287,7 +291,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           for (final i in r.far) row(i),
           if (r.more.isNotEmpty) ...[
             help(t.revFarMore),
-            for (final i in r.more) _ItemRow(item: i, today: today),
+            for (final i in r.more) row(i),
           ],
         ],
       ],
@@ -523,7 +527,7 @@ class _Quiet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
-        child: Text(text, style: TextStyle(fontSize: 13, color: context.colors.faint)),
+        child: Text(text, style: TextStyle(fontSize: 13, color: context.colors.soft)),
       );
 }
 
@@ -578,7 +582,8 @@ void openReviewItem(BuildContext context, ReviewItem i) {
 class _ItemRow extends StatelessWidget {
   final ReviewItem item;
   final String today;
-  const _ItemRow({required this.item, required this.today});
+  final bool undo; // reviewed today: can be taken back
+  const _ItemRow({required this.item, required this.today, this.undo = false});
 
   @override
   Widget build(BuildContext context) {
@@ -624,6 +629,14 @@ class _ItemRow extends StatelessWidget {
                             fontSize: 12, color: i.done ? c.soft : (late > 0 || i.weak ? c.warnText : c.primaryText))),
                 ]),
               ),
+              if (undo)
+                TextButton.icon(
+                  key: ValueKey('undo${i.key}'),
+                  style: _small,
+                  onPressed: () => _undo(context),
+                  icon: const Icon(Icons.undo_rounded, size: 18),
+                  label: Text(t.revUndo),
+                ),
             ]),
             if (!i.done)
               Padding(
@@ -657,7 +670,14 @@ class _ItemRow extends StatelessWidget {
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
   );
 
-  /// Reviewed alone (with a teacher, in prayer): as recited with no peek, without the stars' points.
+  /// Reviewed today taken back (a tap by mistake): to review again.
+  Future<void> _undo(BuildContext context) async {
+    final s = context.talqin;
+    final index = s.library.index;
+    if (index != null) await s.plans.unreviewFar(item.key, index: index);
+  }
+
+  /// Reviewed alone (with a teacher, in prayer), once they say so: as recited with no peek, without the stars' points.
   Future<void> _self(BuildContext context) async {
     final s = context.talqin;
     final t = AppLocalizations.of(context);
@@ -665,6 +685,7 @@ class _ItemRow extends StatelessWidget {
     final index = s.library.index;
     if (index == null) return;
     final i = item;
+    if (!await askYes(context, t.revSelfAsk(_itemTitle(context, index, i)), t.revSelfYes)) return;
     if (i.plan != null && i.lesson != null) {
       final own = s.plans.countOf?.call(i.plan!.mushaf) ?? index;
       await s.plans.reviewed(i.plan!, i.lesson!, fullStars, index: own, manual: true);
