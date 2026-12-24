@@ -25,6 +25,7 @@ import '../errors.dart';
 import '../mushaf/image_page.dart' show warmPage;
 import '../mushaf/paper.dart' show PaperLook;
 import '../mushaf/mushaf_page.dart' show markerWord;
+import '../mushaf/strip.dart' show wordsFont;
 import '../page_look.dart';
 import '../rotation.dart' show TurnsHere, isLandscape;
 import '../theme.dart';
@@ -424,8 +425,8 @@ class _Dots extends StatelessWidget {
   }
 }
 
-/// The question's words: the ayah before shown, the answer hidden (its first word with a hint) until heard; once
-/// answered, all of it.
+/// The question's words: the ayah before shown, the answer hidden (its first word with a hint) until heard, in the
+/// ayah's box until the marker has its own (where to recite); once answered, all of it.
 class _QuestionWords extends StatelessWidget {
   final Question q;
   final bool hint, reveal, marker;
@@ -462,6 +463,7 @@ class _QuestionWords extends StatelessWidget {
           marker: at != null && at >= words.$1 && at <= words.$2 ? at : null,
           guess: m.next != null,
           onTapPage: onTapPage,
+          boxed: q.target,
         );
       },
     );
@@ -966,7 +968,13 @@ class _FinishScreenState extends State<FinishScreen> {
                             label: (i) => Text(words(q.choices[i]),
                                 textDirection: TextDirection.rtl,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontFamily: quranFont, fontSize: 21, height: 1.7, color: c.quranText)),
+                                // in a font, never cut from a page: where its words sit on their line would tell the
+                                // blank's
+                                style: TextStyle(
+                                    fontFamily: wordsFont(context, words(q.choices[i])),
+                                    fontSize: 21,
+                                    height: 1.7,
+                                    color: c.quranText)),
                             onPick: _pick,
                             last: _i + 1 >= qs.length,
                             onNext: _next,

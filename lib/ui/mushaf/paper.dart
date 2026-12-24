@@ -36,16 +36,31 @@ class PaperLook {
   int get hashCode => Object.hash(colors, frame, warmth);
 }
 
-/// What of the page image is shown: [frame] false, the text alone ([WordBoxes.textOf]).
-Rect pageShown(WordBoxes b, int page, {required bool frame}) =>
-    frame ? Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble()) : b.textOf(page);
+/// What of the page image is shown: [frame] false, the text alone ([WordBoxes.textOf]); else the whole image, and
+/// round it the frame the app draws (a Mushaf whose pages are the text alone, ImageMushaf.frame: the rectangle then
+/// reaches past the image).
+Rect pageShown(WordBoxes b, int page, {required bool frame}) {
+  if (!frame) return b.textOf(page);
+  final m = b.mushaf;
+  if (!m.framed(page)) return Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble());
+  final t = m.frameText;
+  return Rect.fromLTWH(-t.left, -t.top, m.frameSize.width, m.frameSize.height);
+}
+
+/// [shown] is the whole of [page], as printed with its own frame (no page and juz under it): never the text alone of
+/// a page cut to its text (ImageMushaf.framed), whose ink can reach its picture's edges.
+bool pageWhole(WordBoxes b, int page, Rect shown) =>
+    !b.mushaf.framed(page) && shown.topLeft == Offset.zero && shown.width == b.width;
+
+/// [page] is shown with the frame the app draws round it (open at the bottom: its page and juz under it).
+bool pageFramed(WordBoxes b, int page, {required bool frame}) => frame && b.mushaf.framed(page);
 
 /// The text alone in a computer's window, as high as it: drawn a little wider than printed at most, larger so.
 const textWider = 1.06;
 
 /// The paper around the text alone, and its page and juz under it.
-const textMargin = EdgeInsets.symmetric(horizontal: 5, vertical: 6);
-const textLabel = 34.0;
+const textMargin = EdgeInsets.fromLTRB(5, 5, 5, 3);
+const textLabel = 25.0;
 
 /// The paper made warmer (yellower) by [warmth] (0: white, as printed; 1: the warmest): blue taken most, green a
 /// little. The page image is multiplied by it (paperTint): the ink stays as dark.

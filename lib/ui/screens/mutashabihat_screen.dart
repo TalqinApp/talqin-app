@@ -18,6 +18,7 @@ import '../../services.dart';
 import '../theme.dart';
 import '../tour.dart';
 import '../widgets/common.dart';
+import '../mushaf/strip.dart';
 
 class MutashabihatScreen extends StatefulWidget {
   final int? sura, ayah; // one ayah's (held on the Quran page); else a surah's, chosen here
@@ -247,7 +248,7 @@ String ayahsOf(AppLocalizations t, QuranIndex index, int first, int last) {
   return part ? t.mutAyahRangePart(from, b) : t.mutAyahRange(from, b);
 }
 
-/// Ayahs: where they are (the surah, the ayahs, the page) and their text in the Mushaf's script; the words not in
+/// Ayahs: where they are (the surah, the ayahs, the page) and their text as the Shathili Mushaf prints it; the words not in
 /// [against] marked (what tells them apart), [ctx]: the next ayah's first words, faded. A tap opens them on the Quran
 /// page.
 class _Ayahs extends StatelessWidget {
@@ -262,7 +263,6 @@ class _Ayahs extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final q = index.q;
     if (words.isEmpty) return const SizedBox.shrink();
     final first = refs.first, last = refs.last;
     final ayahs = ayahsOf(t, index, words.first, words.last);
@@ -281,22 +281,17 @@ class _Ayahs extends StatelessWidget {
           ),
           Text(t.pageN(index.pageOf(words.first)), style: TextStyle(fontSize: 12, color: c.soft)),
         ]),
-        const SizedBox(height: 2),
-        Directionality(
-          textDirection: TextDirection.rtl,
-          child: Text.rich(
-            TextSpan(children: [
-              for (final w in words)
-                TextSpan(
-                  text: '${q.text[w]} ',
-                  style: differ.contains(w)
-                      ? TextStyle(color: c.warnText, backgroundColor: c.warnBg)
-                      : null,
-                ),
-              if (after.isNotEmpty)
-                TextSpan(text: '${[for (final w in after) q.text[w]].join(' ')} …', style: TextStyle(color: c.faint)),
-            ]),
-            style: TextStyle(fontFamily: quranFont, fontSize: 22, height: 1.95, color: c.quranText),
+        const SizedBox(height: 4),
+        // as the Shathili Mushaf prints them: what tells them apart on an amber band, what follows fainter
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: QuranStrip(
+            from: words.first,
+            to: after.isNotEmpty ? after.last : words.last,
+            tints: {for (final w in differ) w: stripAmber},
+            faded: after.toSet(),
+            lines: 4,
+            focus: differ.isEmpty ? null : differ.reduce((a, b) => a < b ? a : b),
           ),
         ),
       ]),

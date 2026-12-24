@@ -3602,18 +3602,6 @@ abstract class AppLocalizations {
   /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشر، بالضبط المغربي.'**
   String get mushafMaghribiHelp;
 
-  /// No description provided for @mushafMashriqi.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورش · الضبط المشرقي (معدَّل)'**
-  String get mushafMashriqi;
-
-  /// No description provided for @mushafMashriqiHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي.'**
-  String get mushafMashriqiHelp;
-
   /// No description provided for @mushafPages.
   ///
   /// In ar, this message translates to:
@@ -4061,7 +4049,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafShathiliHelp.
   ///
   /// In ar, this message translates to:
-  /// **'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.'**
+  /// **'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. صفحاته في التطبيق، تعمل بلا إنترنت.'**
   String get mushafShathiliHelp;
 
   /// No description provided for @mushafShathiliSource.
@@ -4310,23 +4298,11 @@ abstract class AppLocalizations {
   /// **'النص بالضبط المغربي'**
   String get readingMaghribi;
 
-  /// No description provided for @readingMashriqi.
-  ///
-  /// In ar, this message translates to:
-  /// **'النص بالضبط المشرقي'**
-  String get readingMashriqi;
-
   /// No description provided for @readingOriginal.
   ///
   /// In ar, this message translates to:
   /// **'خط المجمع الأصلي بالضبط المغربي'**
   String get readingOriginal;
-
-  /// No description provided for @readingModified.
-  ///
-  /// In ar, this message translates to:
-  /// **'خط المجمع معدَّل بالظبط المشرقي'**
-  String get readingModified;
 
   /// No description provided for @optionAyahBox.
   ///
@@ -4345,6 +4321,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جارٍ تحميل الصفحة…'**
   String get pageLoading;
+
+  /// No description provided for @stripScroll.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرِّر لترى البقية'**
+  String get stripScroll;
 
   /// No description provided for @pageOffline.
   ///

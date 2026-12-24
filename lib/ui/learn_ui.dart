@@ -2,7 +2,6 @@
 // its file is read, the surah and the ayah chosen, ayahs in the Mushaf's script with words that can be tapped, verses of
 // a poem, and the sources at the end.
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:go_router/go_router.dart';
 
 import '../app.dart' show quranAddress;
@@ -13,6 +12,7 @@ import '../recite/listen.dart' show ReciterPlayer;
 import '../services.dart';
 import 'screens/mutashabihat_screen.dart' show ayahsOf;
 import 'links.dart';
+import 'mushaf/strip.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 
@@ -187,9 +187,10 @@ class AyahsHead extends StatelessWidget {
 List<int> ayahWords(QuranIndex index, int sura, int from, int to) =>
     [for (var a = from; a <= to; a++) ...ReciterPlayer.wordsOf(index.text, sura, a)];
 
-/// Words of the Quran in the Mushaf's script, each ayah's number after its last word; a word tapped ([onWord]), the
-/// one [chosen] coloured.
-class QuranWords extends StatefulWidget {
+/// Words of the Quran as the Shathili Mushaf prints them (their lines, the lines' other words greyed: QuranStrip); a
+/// word tapped ([onWord]), the one [chosen] on a green band. [words] one after another (an ayah, ayahs, or part of
+/// them). [size], [align], [numbers]: the font's, from before (the lines are the Mushaf's own).
+class QuranWords extends StatelessWidget {
   final QuranIndex index;
   final List<int> words;
   final void Function(int word)? onWord;
@@ -197,6 +198,7 @@ class QuranWords extends StatefulWidget {
   final double size;
   final TextAlign align;
   final bool numbers;
+  final int? lines; // at most this many lines high, the rest scrolled inside
   const QuranWords(
       {super.key,
       required this.index,
@@ -205,65 +207,27 @@ class QuranWords extends StatefulWidget {
       this.chosen,
       this.size = 22,
       this.align = TextAlign.start,
-      this.numbers = true});
-
-  @override
-  State<QuranWords> createState() => _QuranWordsState();
-}
-
-class _QuranWordsState extends State<QuranWords> {
-  final _text = GlobalKey();
-
-  void _tapped(TapUpDetails d) {
-    final p = _text.currentContext?.findRenderObject();
-    if (p is! RenderParagraph) return;
-    final at = p.getPositionForOffset(p.globalToLocal(d.globalPosition)).offset;
-    var end = 0;
-    for (final w in widget.words) {
-      end += _shown(w).length;
-      if (at < end) return widget.onWord!(w);
-    }
-  }
-
-  /// A word as shown: its ayah's number after the last one, a space.
-  String _shown(int w) => '${widget.index.q.text[w]}${_end(w)} ';
-
-  String _end(int w) {
-    final q = widget.index.q;
-    final s = q.sura[w], a = q.ayah[w];
-    if (!widget.numbers || a == 0 || (w + 1 < q.length && q.sura[w + 1] == s && q.ayah[w + 1] == a)) return '';
-    final mark = q.markers['$s:$a'];
-    return mark == null ? '' : ' $mark';
-  }
+      this.numbers = true,
+      this.lines});
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final q = widget.index.q;
-    final text = SizedBox(
-      width: double.infinity,
-      child: Text.rich(
-        key: _text,
-        TextSpan(children: [
-          for (final w in widget.words) ...[
-            TextSpan(
-              text: q.text[w],
-              style: w == widget.chosen ? TextStyle(color: c.primaryText, backgroundColor: c.markerSoft) : null,
-            ),
-            TextSpan(text: '${_end(w)} ', style: TextStyle(color: c.ayahMark)),
-          ],
-        ]),
-        textDirection: TextDirection.rtl,
-        textAlign: widget.align,
-        style: TextStyle(fontFamily: quranFont, fontSize: widget.size, height: 1.95, color: c.quranText),
+    if (words.isEmpty) return const SizedBox.shrink();
+    final w = chosen;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: QuranStrip(
+          from: words.first,
+          to: words.last,
+          tints: w == null ? const {} : {w: stripGreen},
+          onWord: onWord,
+          lines: lines,
+          focus: w,
+        ),
       ),
     );
-    return widget.onWord == null
-        ? text
-        : MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(behavior: HitTestBehavior.opaque, onTapUp: _tapped, child: text),
-          );
   }
 }
 

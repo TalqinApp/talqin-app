@@ -9,6 +9,7 @@ import '../../services.dart';
 import '../plan_ui.dart' show dayText;
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../mushaf/strip.dart';
 import 'stats_screen.dart' show SignInFirst;
 
 class MistakesScreen extends StatefulWidget {
@@ -176,7 +177,6 @@ class _MistakesScreenState extends State<MistakesScreen> {
   List<Widget> _statsPart(BuildContext context, Map<String, dynamic> st) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final index = s.library.index!;
     final weeks = (st['weeks'] as List).cast<Map<String, dynamic>>().where((w) => w['per_100_words'] != null).toList();
     final words = (st['words'] as List).cast<Map<String, dynamic>>();
     final letters = (st['letters'] as List).cast<Map<String, dynamic>>();
@@ -220,18 +220,20 @@ class _MistakesScreenState extends State<MistakesScreen> {
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.mistakesWords, style: TextStyle(fontWeight: FontWeight.w700, color: c.text)),
-            for (final w in words.take(8))
-              Row(children: [
-                Expanded(
-                  child: Text(index.q.text[w['word'] as int],
-                      textDirection: TextDirection.rtl,
-                      style: TextStyle(fontFamily: quranFont, fontSize: 24, height: 1.9, color: c.quranText)),
-                ),
-                Text(
-                    '${_where(context, w['word'] as int)} · '
-                    '${t.mistakesTimes(w['count'] as int)}',
-                    style: TextStyle(fontSize: 12.5, color: c.soft)),
-              ]),
+            // each word on its line as the Shathili Mushaf prints it, on a red band
+            for (final w in words.take(8)) ...[
+              const SizedBox(height: 8),
+              Text(
+                  '${_where(context, w['word'] as int)} · '
+                  '${t.mistakesTimes(w['count'] as int)}',
+                  style: TextStyle(fontSize: 12.5, color: c.soft)),
+              const SizedBox(height: 3),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: QuranStrip(
+                    from: w['word'] as int, to: w['word'] as int, tints: {w['word'] as int: stripRed}),
+              ),
+            ],
           ]),
         ),
       ],
@@ -290,18 +292,23 @@ class _Mistake extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // the word on its line as the Shathili Mushaf prints it, on a red band
+              if (w < index.length)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: QuranStrip(from: w, to: w, tints: {w: unsure ? stripAmber : stripRed}),
+                  ),
+                ),
               Row(children: [
-                Text(w < index.length ? index.q.text[w] : '',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.8, color: c.quranText)),
-                const SizedBox(width: 10),
                 Pill(
                     background: unsure ? c.unsureBg : c.dangerBg,
                     foreground: unsure ? c.unsureText : c.dangerText,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     child: Text(kind, style: const TextStyle(fontSize: 12))),
               ]),
-              Text.rich( // the words in the Mushaf's font (its marks drawn), and an arrow between
+              Text.rich( // the sounds expected and heard, as the checker writes them (plain letters: the app's font)
                   TextSpan(children: [
                     TextSpan(text: '${m['expected'] ?? ''}'),
                     WidgetSpan(
@@ -314,7 +321,7 @@ class _Mistake extends StatelessWidget {
                     TextSpan(text: '${m['heard'] ?? ''}'),
                   ]),
                   textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: quranFont, fontSize: 20, height: 1.7, color: c.text)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.7, color: c.text)),
               Text(
                   '${w < index.length ? '${_where(context, w)} · ' : ''}$when',
                   style: TextStyle(fontSize: 12, color: c.soft)),

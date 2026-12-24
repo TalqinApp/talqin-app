@@ -585,23 +585,46 @@ class PageEnd extends StatelessWidget {
       // a narrow screen: cut rather than over the edge (a line left each side, the same: in the middle)
       child: LayoutBuilder(builder: (context, box) => Row(children: [
         Expanded(child: Divider(color: c.line, thickness: 1)),
-        ConstrainedBox(constraints: BoxConstraints(maxWidth: (box.maxWidth - 32).clamp(0, double.infinity)), child: Container(
-          margin: EdgeInsets.symmetric(horizontal: small ? 6 : 10),
-          padding: small
-              ? const EdgeInsets.symmetric(horizontal: 8, vertical: 1)
-              : const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-          decoration: BoxDecoration(
-            color: paper ?? c.card,
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: c.line),
-          ),
-          child: Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: small ? 10 : 11.5, color: c.soft, fontWeight: FontWeight.w700)),
-        )),
+        ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: (box.maxWidth - 32).clamp(0, double.infinity)),
+            child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: small ? 6 : 10),
+                child: PagePill(label, paper: paper, small: small))),
         Expanded(child: Divider(color: c.line, thickness: 1)),
       ])),
+    );
+  }
+}
+
+/// A page's number and juz in a pill ([PageEnd]'s; on the frame drawn round a page image, its bottom line:
+/// image_page.dart). On a page image's [paper]: the light theme's colours, in the dark theme too.
+class PagePill extends StatelessWidget {
+  final String label;
+  final Color? paper;
+  final bool small;
+  const PagePill(this.label, {super.key, this.paper, this.small = false});
+
+  /// Its height (the frame's bottom line goes through its middle).
+  static double heightOf({bool small = false}) => small ? 17 : 21;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = paper == null ? context.colors : TalqinColors.light;
+    return Container(
+      height: heightOf(small: small),
+      padding: EdgeInsets.symmetric(horizontal: small ? 8 : 10),
+      decoration: BoxDecoration(
+        color: paper ?? c.card,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: c.line),
+      ),
+      child: Center(
+        widthFactor: 1, // as wide as its text
+        child: Text(label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: small ? 10 : 11.5, height: 1.2, color: c.soft, fontWeight: FontWeight.w700)),
+      ),
     );
   }
 }

@@ -3,3 +3,7 @@ Complex print): its scanned pages come from https://github.com/neon-x-hub/mushaf
 first offered by the King Fahd Complex. That repository states no licence: if you hold rights to these pages, please
 write to us at https://talqin.app/contact
 or https://github.com/TalqinApp/talqin-app/issues.
+
+Inside the app, each page is the scan's text alone (inside the lines round it), scaled to 1000 pixels wide; pages 1 and 2
+are whole. The frame drawn round the pages is the scans' own, taken from page 193, without its bottom side. Nothing of the text is changed: every page was compared with its scan by program
+(tool/make_shathili_pages.sh).

@@ -76,6 +76,11 @@ class Services {
       : player = ReciterPlayer.make(audio, settings) {
     // a plan's ayahs, as its Mushaf counts them (the Shathili one's own count: Kufan)
     plans.countOf = (mushaf) => mushafs.indexOf(MushafKind.named(mushaf) ?? MushafKind.font);
+    // the Mashriqi font is gone: who read the text in it reads the Shathili Mushaf (the same dabt), their plans too
+    for (final l in <Listenable>[plans, library, settings]) {
+      l.addListener(_noMashriqi);
+    }
+    _noMashriqi();
     // checking mistakes: who recites (their sign-in, this app), and what it used
     recitation.whoAmI = () async {
       final token = await account.token();
@@ -271,10 +276,33 @@ class Services {
     final kind = mushafs.chosen.images ? mushafs.chosen : MushafKind.maarifah;
     if (kind == _filled) return;
     if (_filled != null) mushafs.imagesOf(_filled!).stopQuiet();
-    _filled = kind.offered ? kind : null;
+    _filled = kind.offered && !kind.pages!.bundled ? kind : null; // the Shathili one's are inside the app
     if (_filled == null) return;
     final images = mushafs.imagesOf(kind);
     images.fillQuietly(images.mushaf.pages, free: () => !recitation.busy && settings.mushafQuietly);
+  }
+
+  bool _moving = false; // plans being moved to the Shathili Mushaf ([_noMashriqi])
+
+  /// The text Mushaf was read in the Mashriqi font (the app's first, removed: two of its words were drawn wrong, and
+  /// it was a changed copy of the Complex's font): the reader's Mushaf, and every plan learned in it, is the Shathili
+  /// one now, its lessons counted again the Kufan way (Plans.setMushaf). Once, as soon as the plans are read (and the
+  /// Kufan count, to count them again), before anything is chosen; who chose the Maghribi text keeps it.
+  Future<void> _noMashriqi() async {
+    if (_moving || settings.mashriqiGone || !plans.loaded) return;
+    final mashriqi = settings.quranScript != 'maghribi';
+    final old = [if (mashriqi) for (final p in plans.plans) if (p.mushaf == MushafKind.font.name) p];
+    if (old.isNotEmpty && library.kufan == null) return; // counted again only once the Kufan count is known
+    _moving = true;
+    try {
+      if (mashriqi && settings.mushaf == MushafKind.font.name) settings.mushaf = MushafKind.shathili.name;
+      for (final p in old) {
+        await plans.setMushaf(p, MushafKind.shathili.name);
+      }
+      settings.mashriqiGone = true;
+    } finally {
+      _moving = false;
+    }
   }
 
   void _prepareEar() {

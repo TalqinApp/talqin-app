@@ -7,11 +7,11 @@ import 'package:flutter/material.dart';
 import '../data/library.dart';
 import '../data/tafsir.dart';
 import '../l10n/app_localizations.dart';
-import '../recite/listen.dart';
 import '../services.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/sheet.dart';
+import 'mushaf/strip.dart';
 
 Future<void> showTafsir(BuildContext context, {required QuranIndex index, required int sura, required int ayah}) =>
     showSheet<void>(context, builder: (_) => TafsirSheet(index: index, sura: sura, ayah: ayah));
@@ -90,9 +90,7 @@ class _TafsirSheetState extends State<TafsirSheet> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final q = index.q;
     final book = tafsirOf(s.settings.tafsir);
-    final quran = TextStyle(fontFamily: quranFont, fontSize: 23, height: 1.9, color: c.quranText);
     return SizedBox(
       height: double.infinity, // the whole screen
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -145,26 +143,15 @@ class _TafsirSheetState extends State<TafsirSheet> {
               controller: scroll,
               padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + MediaQuery.paddingOf(context).bottom),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                // the ayahs themselves, each with its number
-                Container(
-                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                  decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(16)),
-                  child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Text.rich(
-                      TextSpan(children: [
-                        for (var a = _lo; a <= _hi; a++) ...[
-                          if (a > _lo) const TextSpan(text: ' '),
-                          TextSpan(text: [for (final w in ReciterPlayer.wordsOf(index, _sura, a)) q.text[w]].join(' ')),
-                          if (a > 0 && q.markers['$_sura:$a'] != null)
-                            TextSpan(text: ' ${q.markers['$_sura:$a']}', style: TextStyle(color: c.ayahMark)),
-                        ],
-                      ]),
-                      textAlign: TextAlign.center,
-                      style: quran,
-                    ),
+                // the ayahs themselves, as the Shathili Mushaf prints them (a long one scrolled inside its box)
+                if (QuranStrip.ayahs(index, _sura, _lo, _hi) case (final from, final to))
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(16)),
+                    child: ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: QuranStrip(key: ValueKey((from, to)), from: from, to: to, lines: 5)),
                   ),
-                ),
                 const SizedBox(height: 14),
                 FutureBuilder<_Shown>(
                   future: _shown,

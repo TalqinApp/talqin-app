@@ -19,6 +19,9 @@ app («وَأَن لَّوِ») and two here: both rows go to that word, their b
 spaced their own way) the table's tap boxes sit low against the words: there each line's tap boxes are made again from
 the words' ink, a line reaching halfway to the next. Texts are compared without ۞ and spaces. It stops at the first
 difference: every app ayah word must have a box, and every row a word with the same text.
+
+The boxes come in the scans' pixels; the app's pages are cut and smaller (tool/make_shathili_pages.sh): then
+tool/shathili_boxes_1000.py moves them to those.
 """
 import json
 import re

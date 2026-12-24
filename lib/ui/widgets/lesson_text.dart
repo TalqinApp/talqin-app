@@ -51,6 +51,7 @@ class LessonText extends StatefulWidget {
   // lesson's first: its top)
   final (int, Object)? focus;
   final bool follow; // the marker kept in view as it moves (a lesson; a challenge's sheet fits the screen)
+  final (int, int)? boxed; // no marker: these words in the ayah's box (a challenge: the ayah to recite)
 
   const LessonText(
       {super.key,
@@ -64,7 +65,8 @@ class LessonText extends StatefulWidget {
       this.onHold,
       this.titles = true,
       this.focus,
-      this.follow = false});
+      this.follow = false,
+      this.boxed});
 
   @override
   State<LessonText> createState() => _LessonTextState();
@@ -148,11 +150,12 @@ class _LessonTextState extends State<LessonText> {
     }
     final r = w == null ? null : at(_keys[w]);
     final lines = <Rect>[];
-    if (w != null) {
+    final boxed = w == null ? widget.boxed : null;
+    if (w != null || boxed != null) {
       final q = widget.index.q;
       final (first, last) = widget.words;
       for (var x = first; x <= last; x++) {
-        if (q.sura[x] != q.sura[w] || q.ayah[x] != q.ayah[w]) continue;
+        if (boxed != null ? x < boxed.$1 || x > boxed.$2 : q.sura[x] != q.sura[w!] || q.ayah[x] != q.ayah[w]) continue;
         for (final b in [at(_keys[x]), at(_ends[x])]) {
           if (b == null) continue;
           final i = lines.indexWhere((l) => (l.center.dy - b.center.dy).abs() < 14);
@@ -303,7 +306,7 @@ class _LessonTextState extends State<LessonText> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Stack(key: _stack, children: [
-        if (widget.marker != null && _ayah.isNotEmpty)
+        if ((widget.marker != null || widget.boxed != null) && _ayah.isNotEmpty)
           Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Lines(_ayah, c.ayahBox)))),
         if (box != null)
           Positioned.fromRect(

@@ -10,6 +10,7 @@ import '../data/reciters.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/listen.dart';
 import '../services.dart';
+import 'mushaf/strip.dart';
 import 'tafsir_sheet.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -88,16 +89,12 @@ class _AyahSheetState extends State<_AyahSheet> {
           Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
           const SizedBox(height: 6),
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: Text(
-              [for (final w in words) q.text[w]].join(' '),
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.9, color: c.quranText),
+          // the ayah as the Shathili Mushaf prints it (a long one scrolled inside its box, at the word held)
+          if (words.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: QuranStrip(from: words.first, to: words.last, lines: 4, focus: widget.word),
             ),
-          ),
           const SizedBox(height: 14),
           // the reciter, from a list (kept for the next time)
           DropdownButtonFormField<String>(
@@ -220,16 +217,12 @@ class _LessonAyahSheetState extends State<_LessonAyahSheet> {
           Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
           const SizedBox(height: 6),
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: Text(
-              [for (final w in words) q.text[w]].join(' '),
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 1.9, color: c.quranText),
+          // the ayah as the Shathili Mushaf prints it (a long one scrolled inside its box, at the word held)
+          if (words.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: QuranStrip(from: words.first, to: words.last, lines: 4, focus: widget.word),
             ),
-          ),
           const SizedBox(height: 14),
           // the reciter, from a list (kept for the next time, the lesson's listening too)
           DropdownButtonFormField<String>(

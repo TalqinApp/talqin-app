@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/sheet.dart';
 import '../word_sheet.dart';
+import '../mushaf/strip.dart';
 
 Future<void> showSummary(BuildContext context, Recitation r, {required VoidCallback onAgain}) => showSheet<void>(
       context,
@@ -150,18 +151,25 @@ class _MistakeRow extends StatelessWidget {
       child: SoftCard(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onTap: () => showWordSheet(context, r, WordOf(v, text)),
-        child: Row(children: [
-          Text(text, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: quranFont, fontSize: 26, height: 2, color: fg)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Pill(background: bg, foreground: fg, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), child: Text(label)),
-              const SizedBox(height: 4),
-              Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Pill(background: bg, foreground: fg, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), child: Text(label)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
                   style: TextStyle(fontSize: 12, color: c.soft)),
-            ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: c.faint),
+          ]),
+          // the word on its line as the Shathili Mushaf prints it, on a band of its verdict's colour
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 4),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: QuranStrip(
+                  from: v.w, to: v.w, tints: {v.w: kind == Verdict.unsure || kind == Verdict.tashkeel ? stripAmber : stripRed}),
+            ),
           ),
-          Icon(Icons.chevron_right_rounded, color: c.faint),
         ]),
       ),
     );

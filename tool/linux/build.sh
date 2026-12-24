@@ -53,8 +53,9 @@ for s in 48 64 128 256 512; do
 done
 out=$app/build/linux; rm -rf "$out"; mkdir -p "$out"
 cp "$here/app.talqin.Talqin.desktop" "$here/app.talqin.Talqin.metainfo.xml" "$root/"
+mkdir -p "$work/tmp" # nfpm writes the whole payload there first: not a small /tmp
 for kind in deb rpm archlinux; do
-  (cd "$root" && VERSION=$version "$work/tools/nfpm" package -f "$here/nfpm.yaml" -p $kind -t "$work/")
+  (cd "$root" && TMPDIR="$work/tmp" VERSION=$version "$work/tools/nfpm" package -f "$here/nfpm.yaml" -p $kind -t "$work/")
 done
 mv "$work"/talqin_"$version"*.deb "$out/Talqin-$version-linux-x64.deb"
 mv "$work"/talqin-"$version"*.rpm "$out/Talqin-$version-linux-x64.rpm"

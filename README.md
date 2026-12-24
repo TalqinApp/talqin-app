@@ -49,7 +49,7 @@ The first time, the app downloads its listening model (26 MB). How to install ea
   place.
 - **Helps you memorize.** Plans with a small lesson a day (listen, repeat, recite with the text hidden), a review of all
   you know by heart (the recent past on spaced days, the distant past a share a day), and challenges.
-- **Reads and listens.** The Shathili Mushaf's pages, or the text in the Maghribi or Mashriqi dabt; reciters with each
+- **Reads and listens.** The Shathili Mushaf's pages (in the app), or the text in the Maghribi dabt; reciters with each
   word marked as it is read, look-alike ayahs, bookmarks.
 - **Explains.** Tafsirs, reasons of revelation, word meanings, tajweed books, poems, hadiths, and the daily adhkar.
 - **Keeps you going.** A daily wird and your statistics.
@@ -82,8 +82,8 @@ is kept on your device. With one, it is kept on all your devices. Only mistake d
 ## If Talqin's servers stop
 
 The app does not depend on them to keep working. Following, finding an ayah, the Mushafs, the learn part, plans, the wird,
-statistics and challenges all run on the device. The files it downloads (the model, the reciters' audio, the Shathili
-Mushaf's pages, the books and the tafsirs) are also on Hugging Face
+statistics and challenges all run on the device. The Shathili Mushaf's pages come inside the app. The files it downloads
+(the model, the reciters' audio, the books and the tafsirs) are also on Hugging Face
 ([talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh),
 [talqin-files](https://huggingface.co/datasets/TalqinApp/talqin-files)), and the app takes them from there when Talqin's
 own storage does not answer. The update check falls back to this repository's releases, and the contact form to its
@@ -107,8 +107,8 @@ flutter pub get
 flutter run --profile          # on a connected phone (a debug build is much slower)
 ```
 
-Your own build has everything but signing in: it downloads the reciters' audio, the Shathili Mushaf's pages, the books
-and the tafsirs from their copy on Hugging Face, and keeps the reader's progress on the device. To have accounts, add your
+Your own build has everything but signing in: it downloads the reciters' audio, the books and the tafsirs from their
+copy on Hugging Face, and keeps the reader's progress on the device. To have accounts, add your
 own Firebase project: [docs/release.md](docs/release.md), with the release builds and Google Play.
 
 If you publish a changed version, please give it its own name, application id and server: ours is one small server.
@@ -221,14 +221,17 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 - The Quran's text: the Warsh text of the [King Fahd Glorious Quran Printing Complex](https://qurancomplex.gov.sa/fonts),
   version 2.1, unchanged (in talqin-api, `data/warsh/warsh-quran.json`). Keep to 2.1: version 3.0 writes some letters
   with other characters, and the model, the trackers and the word timings are all built on 2.1
-- The Quran's fonts, the reader chooses: the Complex's own Warsh font, version 2.1, unchanged, in the Maghribi dabt
-  (`assets/fonts/uthmanic_warsh_maghribi.ttf`), or (`assets/fonts/uthmanic_warsh.ttf`, the default) the same font
-  changed by Duhaim al-Buraidi to the Mashriqi (Eastern) dabt (written in the font itself, 2023). That copy is not
-  approved by the Complex, whose licence forbids changes, and it draws two words wrongly (68:1, and 55:38, 55:55,
-  55:73): what changed, its licence and its mistakes are in [docs/font-mashriqi.md](docs/font-mashriqi.md)
+- The Quran's font: the Complex's own Warsh font, version 2.1, unchanged, in the Maghribi dabt
+  (`assets/fonts/uthmanic_warsh_maghribi.ttf`), for the text Mushaf. Everywhere else (the sheets, the tafsir, the
+  mutashabihat, a search, the challenges) the Warsh text is the Shathili Mushaf's own lines, cut from its pages. A
+  copy of that font changed to the Mashriqi dabt by someone else (`assets/fonts/uthmanic_warsh.ttf`) draws only the
+  Warsh words that cannot be cut from a page: a challenge's choices, and the Mushaf's words quoted in the mistake
+  checker's notes. It is not approved by the Complex, whose licence forbids changes, and it draws two words wrongly,
+  which are shown in the Maghribi font instead ([docs/font-mashriqi.md](docs/font-mashriqi.md))
 - The Hafs font (`assets/fonts/uthmanic_hafs.ttf`), for the Hafs ayahs of the word meanings and the Quran quoted in
   the tafsirs: the Complex's Hafs font, version 2.2, unchanged
-- The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)
+- The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili). In the app,
+  each page is its text alone, 1000 px wide, and the scans' frame is drawn round it (`tool/make_shathili_pages.sh`, which checks every page against its scan)
 - The reciters' audio (Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi, Ibrahim Al-Dossary,
   Laayoun Elkouchi, Omar Qazabri and Mustapha Gharbi, in Warsh): from [midad.com](https://midad.com) and [mp3quran.net](https://mp3quran.net), cut into ayahs by Talqin. It
   is not in this repository, and belongs to its reciters and publishers
