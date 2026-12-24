@@ -49,3 +49,19 @@ cannot fix them without changing the font.
 There may be more: this check was made by a program and by an AI, Claude, looking at the pictures; it was not made on
 a phone, and no Warsh specialist has reviewed it. A mark placed a little wrong without touching anything would not be
 caught.
+
+## Every changed shape, for a reviewer
+
+The 81 changed shapes the Quran's text uses, each in its first word (sura:ayah, and how many words use it), in the
+Complex's font, in the Mashriqi copy, and both on top of each other (red: only in the Complex's font; blue: only in
+the Mashriqi copy):
+
+<img src="images/font-mashriqi-shapes-1.png" alt="Changed shapes 1 to 41" width="900">
+
+<img src="images/font-mashriqi-shapes-2.png" alt="Changed shapes 42 to 81" width="900">
+
+The rarest of them, larger, with the two words that pick another shape of tha (2:217 and 49:12):
+
+<img src="images/font-mashriqi-rare-1.png" alt="The rarest changed shapes, larger" width="500">
+
+<img src="images/font-mashriqi-rare-2.png" alt="The rarest changed shapes, larger (2)" width="500">
