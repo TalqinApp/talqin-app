@@ -870,23 +870,21 @@ void main() {
     expect(find.text(t.planBegin), findsOneWidget);
     await end(tester);
   }, skip: data == null);
-  testWidgets('the plan page offers the text in either dabt: the one chosen is the reader\'s on saving', (tester) async {
+  testWidgets('the plan page offers the Shathili Mushaf and the text in its Maghribi dabt, set on saving', (tester) async {
     await start(tester);
-    s.settings.quranScript = 'mashriqi';
-    s.settings.mushaf = MushafKind.font.name;
+    s.settings.mushaf = MushafKind.shathili.name;
     await go(tester, '/plans/new');
     expect(find.text(t.mushafShathili), findsOneWidget);
-    expect(find.text(t.readingMashriqi), findsOneWidget);
+    expect(find.text(t.readingMaghribi), findsOneWidget);
     await tapReal(tester, find.text(t.readingMaghribi));
     await settle(tester, 4);
-    expect(s.settings.quranScript, 'mashriqi', reason: 'kept on saving only');
     await choosePlan(tester, mushaf: false);
     await tester.ensureVisible(find.text(t.planCreate));
     await tapReal(tester, find.text(t.planCreate));
     await settle(tester, 8);
     expect(s.plans.plans.single.mushaf, MushafKind.font.name);
     expect(s.settings.quranScript, 'maghribi');
-    // the Shathili Mushaf chosen for a plan leaves the text's dabt as it is
+    // the Shathili Mushaf chosen for a plan
     await go(tester, '/plans/new');
     await tapReal(tester, find.text(t.mushafShathili));
     await settle(tester, 4);
@@ -895,8 +893,6 @@ void main() {
     await tapReal(tester, find.text(t.planCreate));
     await settle(tester, 8);
     expect(s.plans.plans.map((p) => p.mushaf), containsAll([MushafKind.font.name, MushafKind.shathili.name]));
-    expect(s.settings.quranScript, 'maghribi');
-    s.settings.quranScript = 'mashriqi';
     await end(tester);
   }, skip: data == null);
 

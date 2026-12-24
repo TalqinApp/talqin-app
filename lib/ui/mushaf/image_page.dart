@@ -77,6 +77,26 @@ Widget _fromNetwork(ImageMushaf m, int page, PlainText? plain, {Color? tint, Wid
       });
 }
 
+/// The page's picture inside the app (ImageMushaf.bundled); [tint] multiplied with it (a warmer paper).
+Widget _fromAsset(ImageMushaf m, int page, {bool gapless = true, Color? tint}) => Image.asset(m.asset(page),
+    fit: BoxFit.fill, gaplessPlayback: gapless, color: tint, colorBlendMode: tint == null ? null : BlendMode.multiply);
+
+/// The frame the app draws round a page that is its text alone (ImageMushaf.frame): its ink, over the paper.
+Widget pageFrame(ImageMushaf m) => Image.asset(m.frame!, fit: BoxFit.fill, color: const Color(0xFF1C1C1C));
+
+/// [page] (in its frame, or whole), [label] (its page and juz) under it, between two lines.
+Widget _withPill(Widget page, String? label, Color paper, {bool small = false}) {
+  if (label == null) return page;
+  return Stack(children: [
+    Padding(padding: EdgeInsets.only(bottom: pillRoom(small: small)), child: page),
+    Positioned(
+        left: 0, right: 0, bottom: 2, child: PageEnd(label, paper: paper, small: small, padding: EdgeInsets.zero)),
+  ]);
+}
+
+/// The room [_withPill] keeps under the page for its label.
+double pillRoom({bool small = false}) => PagePill.heightOf(small: small) + 2;
+
 /// [child] (the whole page, [width] by [height] image pixels) showing [shown] of it alone, stretched to the space.
 class _ShownPart extends StatelessWidget {
   final Rect shown;
@@ -279,13 +299,17 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
         ),
       );
     });
-    // the text alone: that part of the page, with paper around it
-    final shown = _shown, whole = shown.topLeft == Offset.zero && shown.width == b.width;
-    final part = whole ? marks : _ShownPart(shown: shown, width: b.width, height: b.height, child: marks);
+    // the text alone: that part of the page, with paper around it; framed: the page in the frame the app draws
+    final shown = _shown, framed = pageFramed(b, widget.page, frame: paper.frame);
+    final whole = !framed && pageWhole(b, widget.page, shown);
+    final shownPart = whole ? marks : _ShownPart(shown: shown, width: b.width, height: b.height, child: marks);
+    final part = framed
+        ? Stack(fit: StackFit.expand, children: [pageFrame(b.mushaf), shownPart])
+        : shownPart;
     final aspect = shown.width / shown.height;
     // filling the space: stretched down to a taller one, as a printed page on a phone, never sideways (a computer's
     // window is wider than the page): there the page as it is, in the middle (the text alone: [textWider] at most)
-    final widest = whole ? aspect : aspect * textWider;
+    final widest = whole || framed ? aspect : aspect * textWider;
     Widget fitted(Widget child) => LayoutBuilder(
         builder: (context, box) => box.maxHeight.isFinite && box.maxWidth / box.maxHeight > widest
             ? GestureDetector(
@@ -294,13 +318,18 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
                 child: Center(child: AspectRatio(aspectRatio: widest, child: child)))
             : child);
     final sized = widget.fill
-        ? (whole ? SizedBox.expand(key: _pageKey, child: part) : fitted(SizedBox.expand(key: _pageKey, child: part)))
+        ? (whole || framed
+            ? SizedBox.expand(key: _pageKey, child: part)
+            : fitted(SizedBox.expand(key: _pageKey, child: part)))
         : AspectRatio(key: _pageKey, aspectRatio: aspect, child: part);
     final page = RepaintBoundary(
       child: DecoratedBox(
         decoration: BoxDecoration(color: paperColor(paper.warmth)), // the page's paper (white, or warmer), dark theme too
         child: whole
-            ? sized
+            // a whole page: in its own frame; the bundled Mushaf's (pages 1 and 2) its page and juz under it too
+            ? (b.mushaf.bundled ? _withPill(sized, widget.pageLabel, paperColor(paper.warmth)) : sized)
+            : framed
+            ? _withPill(sized, widget.pageLabel, paperColor(paper.warmth))
             : GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap, // on the paper around the text: as beside the words
@@ -313,14 +342,14 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
                       if (widget.fill) Expanded(child: sized) else sized,
                       if (widget.pageLabel != null)
                         PageEnd(widget.pageLabel!,
-                            paper: paperColor(paper.warmth), padding: const EdgeInsets.fromLTRB(4, 5, 4, 0)),
+                            paper: paperColor(paper.warmth), padding: const EdgeInsets.fromLTRB(4, 2, 4, 0)),
                     ],
                   ),
                 ),
               ),
       ),
     );
-    if (widget.fill) return whole ? fitted(page) : page; // the text alone: in the middle of its paper
+    if (widget.fill) return whole || framed ? fitted(page) : page; // the text alone: in the middle of its paper
     return Padding(padding: _pad, child: page);
   }
 }
@@ -467,7 +496,7 @@ class _DownloadedPageState extends State<_DownloadedPage> {
   @override
   void initState() {
     super.initState();
-    if (kIsWeb) return;
+    if (kIsWeb || widget.mushaf.bundled) return;
     final pages = context.talqin.library.index!.pageCount;
     _load();
     images.warm(widget.page + 1, pages);
@@ -484,7 +513,7 @@ class _DownloadedPageState extends State<_DownloadedPage> {
     super.didChangeDependencies();
     // in black, the pages before and after made ready too (each takes a moment)
     final plain = widget.plain;
-    if (plain == null) return;
+    if (plain == null || widget.mushaf.bundled) return;
     final pages = context.talqin.library.index!.pageCount;
     for (final p in [widget.page + 1, widget.page - 1]) {
       if (kIsWeb) {
@@ -500,6 +529,7 @@ class _DownloadedPageState extends State<_DownloadedPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.mushaf.bundled) return _fromAsset(widget.mushaf, widget.page, tint: widget.tint); // inside the app
     if (kIsWeb) {
       return _fromNetwork(widget.mushaf, widget.page, widget.plain,
           tint: widget.tint, waiting: const _Waiting(), failed: const _Waiting(failed: true));
@@ -524,6 +554,7 @@ class _DownloadedPageState extends State<_DownloadedPage> {
 Future<void> warmPage(BuildContext context, int page, PaperLook paper, WordBoxes boxes, QuranIndex index) async {
   if (page < 1 || page > index.pageCount) return;
   final m = boxes.mushaf, black = !paper.colors && m.colors; // black ink made (from a Mushaf in colours)
+  if (m.bundled) return precacheImage(AssetImage(m.asset(page)), context, onError: (e, _) {}); // inside the app
   if (kIsWeb) {
     // a browser: from the page's address
     final ImageProvider<Object> provider = black
@@ -772,7 +803,10 @@ class LessonImages extends StatelessWidget {
       // one page alone: as tall as the room there is, if it is shorter (its page and juz under the text alone too)
       final p = pages.first, crop = pageShown(boxes, p, frame: paper.frame);
       return LayoutBuilder(builder: (context, box) {
-        final natural = box.maxWidth * crop.height / crop.width + (crop.topLeft == Offset.zero ? 0 : 64);
+        final natural = box.maxWidth * crop.height / crop.width +
+            (pageWhole(boxes, p, crop) && !boxes.mushaf.bundled
+                ? 0
+                : (pageFramed(boxes, p, frame: paper.frame) || pageWhole(boxes, p, crop) ? 26 : 40));
         final strip = _LessonStrip(key: ValueKey((boxes.mushaf.kind, p)), lesson: this, page: p, fill: room > natural);
         return room > natural ? SizedBox(height: room, child: strip) : strip;
       });
@@ -943,11 +977,12 @@ class _LessonStripState extends State<_LessonStrip> {
   double? _width; // ...at this width (wider, as the bars hide on its side: kept in view again)
 
   bool get _own => widget.lesson.image != null; // the tests' own image: nothing downloaded
+  bool get _bundled => widget.lesson.boxes.mushaf.bundled; // the pages inside the app: nothing downloaded
 
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb && !_own) _load();
+    if (!kIsWeb && !_own && !_bundled) _load();
   }
 
   @override
@@ -967,6 +1002,7 @@ class _LessonStripState extends State<_LessonStrip> {
   Widget _image() {
     if (_own) return widget.lesson.image!(context, widget.page);
     final l = widget.lesson;
+    if (_bundled) return _fromAsset(l.boxes.mushaf, widget.page, tint: paperTint(l.paper.warmth));
     final plain = l.paper.colors || !l.boxes.mushaf.colors ? null : (int p) => pageText(l.boxes, l.index, p);
     final tint = paperTint(l.paper.warmth);
     if (kIsWeb) return _fromNetwork(l.boxes.mushaf, widget.page, plain, tint: tint);
@@ -991,7 +1027,7 @@ class _LessonStripState extends State<_LessonStrip> {
     if (mine.isEmpty) return const SizedBox.shrink();
     final crop = pageShown(b, page, frame: l.paper.frame); // the whole page, its frame too, or the text alone
     // not on the phone yet: a dot while it comes, or (no internet) a way to try again
-    if (!kIsWeb && !_own && images.kept(page) == null) {
+    if (!kIsWeb && !_own && !_bundled && images.kept(page) == null) {
       return FutureBuilder<File>(
         future: _file,
         builder: (context, got) => got.hasError
@@ -1008,9 +1044,19 @@ class _LessonStripState extends State<_LessonStrip> {
   /// it (the frame had them).
   Widget _paper(Widget strip, Rect crop) {
     final l = widget.lesson, page = widget.page;
-    if (crop.topLeft == Offset.zero) return strip;
+    if (pageWhole(l.boxes, page, crop) && !l.boxes.mushaf.bundled) return strip;
     final paper = paperColor(l.paper.warmth);
     final label = pageEndLabel(AppLocalizations.of(context), l.index, page, l.boxes.pages.pageFirst[page - 1]);
+    if (pageFramed(l.boxes, page, frame: l.paper.frame) || pageWhole(l.boxes, page, crop)) {
+      // in the frame the app draws, or whole (pages 1 and 2): its page and juz under it
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: l.onTapPage,
+        child: ColoredBox(
+            color: paper,
+            child: _withPill(strip, label, paper, small: widget.half)),
+      );
+    }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: l.onTapPage,
@@ -1023,7 +1069,7 @@ class _LessonStripState extends State<_LessonStrip> {
             PageEnd(label,
                 paper: paper,
                 small: widget.half,
-                padding: widget.half ? const EdgeInsets.fromLTRB(4, 4, 4, 0) : const EdgeInsets.fromLTRB(4, 8, 4, 0)),
+                padding: widget.half ? const EdgeInsets.fromLTRB(4, 2, 4, 0) : const EdgeInsets.fromLTRB(4, 3, 4, 0)),
           ]),
         ),
       ),
@@ -1099,6 +1145,7 @@ class _LessonStripState extends State<_LessonStrip> {
                 child: ColoredBox(color: paperColor(l.paper.warmth), child: _image()),
               ),
             ),
+            if (pageFramed(b, page, frame: l.paper.frame)) Positioned.fill(child: pageFrame(b.mushaf)),
           ]),
         ),
       );

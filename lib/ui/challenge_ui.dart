@@ -16,7 +16,9 @@ import '../data/plans.dart' show Part;
 import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'badges.dart';
+import '../data/mushafs.dart' show MushafKind;
 import 'mushaf/image_page.dart' show LessonImages;
+import 'mushaf/strip.dart';
 import 'mushaf/paper.dart' show PaperLook;
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -1197,7 +1199,8 @@ class _SetupSheetState extends State<_SetupSheet> {
 
 /// Words [words] of the Mushaf being read: its page images (the lines of these words, with the reader's page look), or
 /// the text. [look] tells each word's (hidden, shown, heard...), [marker] where the reader is; [onPeek] a hidden word
-/// held; [text] the text whatever Mushaf is read (a page's look would tell the answer: its number, its surah).
+/// held; [text] the text whatever Mushaf is read (a page's look would tell the answer: its number, its surah): the
+/// Shathili Mushaf's lines alone (QuranStrip), or the text Mushaf's when it is the one read.
 class ChallengeWords extends StatelessWidget {
   final (int, int) words;
   final WordLook Function(int w) look;
@@ -1237,6 +1240,41 @@ class ChallengeWords extends StatelessWidget {
         onTapPage: onTapPage,
         two: two,
         paper: PaperLook.of(s.settings),
+      );
+    }
+    if (s.mushafs.current != MushafKind.font) {
+      // the text alone (no page, no surah told), as the Shathili Mushaf prints it: its lines, their other words not
+      // seen (they are not asked); each word as [look] says, the marker's on a green band
+      final hidden = <int>{}, tints = <int, Color>{};
+      for (var w = words.$1; w <= words.$2; w++) {
+        switch (look(w)) {
+          case WordLook.hidden || WordLook.blank:
+            hidden.add(w);
+          case WordLook.skipped || WordLook.letter:
+            tints[w] = stripRed;
+          case WordLook.tashkeel || WordLook.unsure:
+            tints[w] = stripAmber;
+          default:
+        }
+      }
+      if (marker != null) tints[marker!] = stripGreen;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTapPage,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: QuranStrip(
+              from: words.$1,
+              to: words.$2,
+              hidden: hidden,
+              tints: tints,
+              others: 1,
+              onHold: onPeek == null ? null : (w) => hidden.contains(w) ? onPeek!(w) : null,
+            ),
+          ),
+        ),
       );
     }
     return GestureDetector(

@@ -39,7 +39,7 @@ import '../errors.dart';
 import '../mistakes_soon.dart';
 import '../mushaf/image_page.dart';
 import '../mushaf/mushaf_page.dart';
-import '../mushaf/paper.dart' show PaperLook, pageShown, textLabel, textMargin, textWider;
+import '../mushaf/paper.dart' show PaperLook, pageFramed, pageShown, textLabel, textMargin, textWider;
 import '../page_look.dart';
 import '../checking_ui.dart';
 import '../reading_mode.dart';
@@ -1095,9 +1095,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               final room = (box.maxWidth - (line ? PagePair.lineGap : 3) * (slot - 1)) / slot;
               final double w, h;
               if (s.settings.pageFrame) {
-                final aspect = boxes.width / boxes.height;
-                w = min(room, box.maxHeight * aspect);
-                h = min(box.maxHeight, w / aspect * 1.06); // a little taller than printed at most
+                // the whole page (in the frame the app draws: its page and juz under it)
+                final whole = pageShown(boxes, pages.first, frame: true), aspect = whole.width / whole.height;
+                final labelled = pageFramed(boxes, pages.first, frame: true) || boxes.mushaf.bundled;
+                final pill = _labels && labelled ? pillRoom() : 0.0;
+                w = min(room, (box.maxHeight - pill) * aspect);
+                h = min(box.maxHeight, w / aspect * 1.06 + pill); // a little taller than printed at most
               } else {
                 // the text alone: as large as the room lets it be, the paper around it close
                 final aspect = [

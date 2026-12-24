@@ -2183,13 +2183,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The King Fahd Complex\'s Warsh Mushaf font as it published it, in the Maghribi dabt.';
 
   @override
-  String get mushafMashriqi => 'Warsh · Mashriqi dabt (modified)';
-
-  @override
-  String get mushafMashriqiHelp =>
-      'The King Fahd Complex\'s Warsh Mushaf font, changed to the Mashriqi dabt by Duhaim al-Buraidi.';
-
-  @override
   String mushafPages(int pages) {
     return '$pages pages';
   }
@@ -2445,7 +2438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafShathiliHelp =>
-      'The Algerian Warsh Mushaf (King Fahd Complex print) as its scanned pages, its ayat numbered the Kufan way. Each page is downloaded as you read it.';
+      'The Algerian Warsh Mushaf (King Fahd Complex print) as its scanned pages, its ayat numbered the Kufan way. Its pages are in the app, no internet needed.';
 
   @override
   String get mushafShathiliSource => 'Where the scanned pages come from';
@@ -2580,13 +2573,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingMaghribi => 'Text, Maghribi dabt';
 
   @override
-  String get readingMashriqi => 'Text, Mashriqi dabt';
-
-  @override
   String get readingOriginal => 'The Complex\'s original font, Maghribi dabt';
-
-  @override
-  String get readingModified => 'The Complex\'s font, modified, Mashriqi dabt';
 
   @override
   String get optionAyahBox => 'Ayah box';
@@ -2596,6 +2583,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageLoading => 'Loading page…';
+
+  @override
+  String get stripScroll => 'Scroll to see the rest';
 
   @override
   String get pageOffline =>

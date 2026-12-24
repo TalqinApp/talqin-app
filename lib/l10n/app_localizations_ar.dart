@@ -2222,13 +2222,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشر، بالضبط المغربي.';
 
   @override
-  String get mushafMashriqi => 'ورش · الضبط المشرقي (معدَّل)';
-
-  @override
-  String get mushafMashriqiHelp =>
-      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف، عدّله دحيم البريدي إلى الضبط المشرقي.';
-
-  @override
   String mushafPages(int pages) {
     return '$pages صفحة';
   }
@@ -2482,7 +2475,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafShathiliHelp =>
-      'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. تُنزَّل كل صفحة حين تقرؤها.';
+      'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. صفحاته في التطبيق، تعمل بلا إنترنت.';
 
   @override
   String get mushafShathiliSource => 'مصدر الصفحات المصوّرة';
@@ -2616,13 +2609,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingMaghribi => 'النص بالضبط المغربي';
 
   @override
-  String get readingMashriqi => 'النص بالضبط المشرقي';
-
-  @override
   String get readingOriginal => 'خط المجمع الأصلي بالضبط المغربي';
-
-  @override
-  String get readingModified => 'خط المجمع معدَّل بالظبط المشرقي';
 
   @override
   String get optionAyahBox => 'إطار الآية';
@@ -2632,6 +2619,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pageLoading => 'جارٍ تحميل الصفحة…';
+
+  @override
+  String get stripScroll => 'مرِّر لترى البقية';
 
   @override
   String get pageOffline => 'تعذّر تحميل الصفحة. تحقّق من اتصالك بالإنترنت.';

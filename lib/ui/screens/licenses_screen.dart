@@ -15,7 +15,7 @@ import '../widgets/common.dart';
 void addAppLicenses() => LicenseRegistry.addLicense(() async* {
       for (final (names, file) in [
         (['Almarai (font)'], 'almarai'),
-        (['KFGQPC Uthmanic Script Warsh (the Mushaf fonts, Maghribi and Mashriqi)'], 'kfgqpc_warsh'),
+        (['KFGQPC Uthmanic Script Warsh (the text Mushaf\'s font, Maghribi dabt)'], 'kfgqpc_warsh'),
         (['KFGQPC HAFS Uthmanic Script (the Hafs ayahs, and the Quran quoted in the tafsirs)'], 'kfgqpc_hafs'),
         (['The Shathili Mushaf (scanned pages)'], 'shathili'),
         (['Bismillah.svg (drawing)'], 'basmala'),

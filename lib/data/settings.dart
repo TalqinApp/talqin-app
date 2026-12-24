@@ -11,7 +11,7 @@ import '../platform/desk.dart';
 import 'reciters.dart';
 import 'salah.dart';
 
-const appVersion = '1.6.1'; // as pubspec.yaml
+const appVersion = '1.6.2'; // as pubspec.yaml
 
 /// The API's address: the production server, or `--dart-define=TALQIN_API=http://localhost:8000` when building (a
 /// phone on USB reaches this computer's API after `adb reverse tcp:8000 tcp:8000`). The reader cannot change it.
@@ -49,10 +49,15 @@ class Settings extends ChangeNotifier {
   String? get mushaf => _p.getString('mushaf');
   set mushaf(String v) => _set('mushaf', v);
 
-  /// The font Mushaf's dabt: 'mashriqi' (the Complex's Warsh font changed to the Mashriqi dabt, as the app first had
-  /// it) or 'maghribi' (the Complex's own font, as it published it). The whole Warsh text is drawn in it.
+  /// The font Mushaf's dabt: 'maghribi' (the Complex's own font, chosen with the font Mushaf), else 'mashriqi' (the
+  /// Complex's font changed to the Mashriqi dabt, the app's first: removed; who read in it is moved to the Shathili
+  /// Mushaf, services.dart).
   String get quranScript => _p.getString('quranScript') == 'maghribi' ? 'maghribi' : 'mashriqi';
   set quranScript(String v) => _set('quranScript', v);
+
+  /// Who read the text in the Mashriqi font was moved to the Shathili Mushaf, once (services.dart).
+  bool get mashriqiGone => _p.getBool('mashriqiGone') ?? false;
+  set mashriqiGone(bool v) => _set('mashriqiGone', v);
 
   /// The pages turned by a swipe to the side, one at a time as a book's (else one list, scrolled down).
   bool get swipePages => _p.getBool('swipePages') ?? true;

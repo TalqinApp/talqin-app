@@ -1,6 +1,7 @@
 // Which Mushafs a build offers (mushafs.dart): the font one and the Shathili one always, Dar Al-Maarifah's only with
-// TALQIN_MAARIFAH (its publisher's permission first). A reader who had chosen it reads the font one meanwhile, their
-// choice kept.
+// TALQIN_MAARIFAH (its publisher's permission first). Never chosen: the Shathili one; a reader who had chosen Dar
+// Al-Maarifah's reads the Shathili one meanwhile, their choice kept. The Shathili pages an earlier version downloaded
+// are let go (they come inside the app now).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -20,12 +21,15 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('talqin');
     final pages = Directory('${dir.path}/pages')..createSync();
     File('${pages.path}/page003.webp').writeAsStringSync('x'); // kept by an earlier version
-    final mushafs = Mushafs(settings, Library(Api('http://localhost:9'), 'warsh', dir: dir),
-        imagesOf: {maarifah: MushafImages(mushaf: imageMushafs[maarifah], dir: pages)});
-    final instead = maarifahOn ? maarifah : MushafKind.font;
-    expect(mushafs.chosen, instead, reason: 'never chosen');
+    final shathili = Directory('${dir.path}/shathili')..createSync();
+    File('${shathili.path}/page003.webp').writeAsStringSync('x'); // downloaded by an earlier version
+    final mushafs = Mushafs(settings, Library(Api('http://localhost:9'), 'warsh', dir: dir), imagesOf: {
+      maarifah: MushafImages(mushaf: imageMushafs[maarifah], dir: pages),
+      MushafKind.shathili: MushafImages(mushaf: imageMushafs[MushafKind.shathili], dir: shathili),
+    });
+    expect(mushafs.chosen, MushafKind.shathili, reason: 'never chosen');
     settings.mushaf = maarifah.name;
-    expect(mushafs.chosen, instead);
+    expect(mushafs.chosen, maarifahOn ? maarifah : MushafKind.shathili);
     expect(settings.mushaf, maarifah.name, reason: 'kept for when it is offered');
     settings.mushaf = MushafKind.shathili.name;
     expect(mushafs.chosen, MushafKind.shathili);
@@ -33,6 +37,7 @@ void main() {
     expect(mushafs.chosen, MushafKind.font);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(pages.existsSync(), maarifahOn, reason: 'pages of a Mushaf not offered are let go');
+    expect(shathili.existsSync(), isFalse, reason: 'the Shathili pages are inside the app');
     mushafs.dispose();
     dir.deleteSync(recursive: true);
   });

@@ -70,7 +70,6 @@ void main() {
     final flutter = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
     await tester.runAsync(() async {
       await _font('Almarai', ['assets/fonts/Almarai-Regular.ttf', 'assets/fonts/Almarai-Bold.ttf']);
-      await _font('UthmanicWarsh', ['assets/fonts/uthmanic_warsh.ttf']);
       await _font('UthmanicWarshMaghribi', ['assets/fonts/uthmanic_warsh_maghribi.ttf']);
       await _font('UthmanicHafs', ['assets/fonts/uthmanic_hafs.ttf']);
       await _font('MaterialIcons', ['$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);

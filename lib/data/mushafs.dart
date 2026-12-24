@@ -5,13 +5,14 @@
 // word's box on its page is inside the app (boxes.bin, made by tool/make_maarifah_boxes.py and
 // tool/make_shathili_boxes.py), keyed by the app's own words: the Shathili Mushaf's Kufan count only shows in the
 // numbers printed on its pages (following, the reciters, the tafsir go by the words, the Madani count of the Warsh
-// texts). The pages are downloaded one by one from Talqin's files, kept on the phone, the pages around the one read
-// made ready too, or all at once from the settings. The Mushaf being read decides the pages everywhere
+// texts). The Shathili Mushaf's pages come inside the app (the text alone, 1000 px wide: its frame is drawn by the
+// app); Dar Al-Maarifah's are downloaded one by one from Talqin's files, kept on the phone, the pages around the one
+// read made ready too, or all at once from the settings. The Mushaf being read decides the pages everywhere
 // (QuranIndex.usePages).
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
+import 'dart:ui' show Rect, Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -47,7 +48,9 @@ enum MushafKind {
 /// boxes, the page that comes inside the app (the first-run steps and the settings show it; no download), whether
 /// it is printed in tajweed colours (black ink is made from them; the other is black already), and its text inside
 /// the frame (the text alone: the frame and the colours' key left out; pages 1 and 2, all ornament, [opening]: inside
-/// their outer border, from the surah's title on).
+/// their outer border, from the surah's title on). [bundled]: every page inside the app ([asset]), the text alone,
+/// and the scans' frame drawn round it by the app ([frame], [frameText]: where the text goes in it), open at the
+/// bottom (its page and juz there, on white), but on pages 1 and 2 (whole, their own ornament).
 class ImageMushaf {
   final MushafKind kind;
   final String folder, dir; // on Talqin's files (under imagesOrigin), on the phone
@@ -55,6 +58,10 @@ class ImageMushaf {
   final String boxes, sample;
   final bool colors;
   final Rect textArea, opening;
+  final bool bundled;
+  final String? frame; // the frame's picture (its ink in the alpha), as big as the page with it
+  final Rect frameText; // ...the page's place in it (its pixels)
+  final Size frameSize; // ...its size
   const ImageMushaf(this.kind,
       {required this.folder,
       required this.dir,
@@ -64,7 +71,17 @@ class ImageMushaf {
       required this.sample,
       required this.colors,
       required this.textArea,
-      required this.opening});
+      required this.opening,
+      this.bundled = false,
+      this.frame,
+      this.frameText = Rect.zero,
+      this.frameSize = Size.zero});
+
+  /// [page]'s picture inside the app ([bundled]).
+  String asset(int page) => 'assets/mushafs/$dir/pages/page${page.toString().padLeft(3, '0')}.webp';
+
+  /// The frame is drawn round [page] (pages 1 and 2 have their own).
+  bool framed(int page) => frame != null && page > 2;
 
   /// Where [page] is: on Talqin's own host (written scrambled), or its copy on Hugging Face when that one does not
   /// answer (storage.dart).
@@ -86,18 +103,24 @@ const imageMushafs = {
       // under the surah and hizb labels, above the colours' key, inside the thin line beside the text
       textArea: Rect.fromLTRB(36, 57, 1222, 1830),
       opening: Rect.fromLTRB(233, 300, 1028, 1482)),
+  // its pages inside the app: the scans' text alone (inside their lines round the page, x 48-1441 y 49-2161 of the
+  // 1488 x 2207 scans), 1000 px wide; pages 1 and 2 whole, white above and below to the same 1000 x 1516
+  // (tool/make_shathili_pages.sh); the frame, a scan's own (page 193, its bottom side left out), drawn round the
+  // others
   MushafKind.shathili: ImageMushaf(MushafKind.shathili,
       folder: 'al-shazly/v1',
       dir: 'shathili',
       pages: 606,
       inside: 606,
       boxes: 'assets/mushafs/shathili/boxes.bin',
-      sample: 'assets/mushafs/shathili/page606.webp',
+      sample: 'assets/mushafs/shathili/pages/page606.webp',
       colors: false,
-      // the text alone: inside the scans' lines round the page (the innermost at x 46 and 1443, y 47 and 2163), every
-      // word's ink in it (x 53-1436, y 50-2158)
-      textArea: Rect.fromLTRB(48, 49, 1441, 2161),
-      opening: Rect.fromLTRB(100, 94, 1393, 2112)),
+      textArea: Rect.fromLTRB(0, 0, 1000, 1516),
+      opening: Rect.fromLTRB(67, 79, 936, 1436),
+      bundled: true,
+      frame: 'assets/mushafs/shathili/frame.webp',
+      frameText: Rect.fromLTRB(34.45, 35.17, 1034.45, 1551.17),
+      frameSize: Size(1068, 1551.17)),
 };
 
 const maarifah = MushafKind.maarifah;
@@ -139,6 +162,7 @@ class WordBoxes {
   Rect textOf(int page) => _text[page] ??= () {
         if (page <= 2) return mushaf.opening;
         final a = mushaf.textArea;
+        if (mushaf.bundled) return a; // its pictures are the text alone already, cut close: all of it (an ayah's sign too)
         var l = a.right, r = a.left;
         for (final w in pageWords[page - 1]) {
           final i = ink(w);
@@ -484,7 +508,7 @@ class Mushafs extends ChangeNotifier {
   final Map<MushafKind, MushafImages> _images;
   final Map<MushafKind, WordBoxes?> _boxes = {};
   final Map<MushafKind, QuranIndex> _boxesOf = {}; // the text each was read for (tried: null when they did not fit)
-  final Set<MushafKind> _loading = {};
+  final Map<MushafKind, Future<void>> _loading = {}; // boxes being read: one reading, whoever asks
 
   Mushafs(this.settings, this.library, {MushafImages? images, Map<MushafKind, MushafImages>? imagesOf})
       : _images = {
@@ -492,18 +516,23 @@ class Mushafs extends ChangeNotifier {
           ...?imagesOf,
         } {
     if (images != null) _images[images.mushaf.kind] = images; // the tests' own
-    // pages kept by an earlier version for a Mushaf not offered now: they only take the phone's room
-    if (!maarifahOn && !kIsWeb) _images[maarifah]!.clear().catchError((Object _) {});
+    // pages kept by an earlier version for a Mushaf not offered now, or one whose pages are inside the app now: they
+    // only take the phone's room
+    if (!kIsWeb) {
+      for (final m in imageMushafs.values) {
+        if (m.bundled || !m.kind.offered) _images[m.kind]!.clear().catchError((Object _) {});
+      }
+    }
     settings.addListener(_apply);
     library.addListener(_apply);
     _apply();
   }
 
-  /// The reader's choice (never chosen: Dar Al-Maarifah's pages when they are offered); one not offered in this build:
-  /// the font Mushaf, their choice kept for when it is.
+  /// The reader's choice (never chosen: the Shathili Mushaf); one not offered in this build: the Shathili one, their
+  /// choice kept for when it is.
   MushafKind get chosen {
-    final kind = MushafKind.named(settings.mushaf) ?? maarifah;
-    return kind.offered ? kind : MushafKind.font;
+    final kind = MushafKind.named(settings.mushaf) ?? MushafKind.shathili;
+    return kind.offered ? kind : MushafKind.shathili;
   }
 
   /// The Mushaf being read now: a page-image one once its boxes are read.
@@ -555,14 +584,15 @@ class Mushafs extends ChangeNotifier {
   }
 
   Future<void> _read(MushafKind kind, QuranIndex index) async {
-    while (_loading.contains(kind)) {
-      await Future<void>.delayed(const Duration(milliseconds: 50)); // read once, by whoever asked first
+    for (var reading = _loading[kind]; reading != null; reading = _loading[kind]) {
+      await reading; // read once, by whoever asked first
     }
     if (_boxesOf[kind] == index) return;
-    _loading.add(kind);
+    final done = Completer<void>();
+    _loading[kind] = done.future;
     final m = kind.pages!;
     try {
-      if (!kIsWeb) await imagesOf(kind).ready();
+      if (!kIsWeb && !m.bundled) await imagesOf(kind).ready();
       final b = WordBoxes.parse(await rootBundle.load(m.boxes), index, m);
       if (b == null) debugPrint('mushaf: ${kind.name}\'s boxes do not fit this text');
       _boxes[kind] = b;
@@ -572,6 +602,7 @@ class Mushafs extends ChangeNotifier {
     } finally {
       _boxesOf[kind] = index; // tried for this text (not again at every change of a setting)
       _loading.remove(kind);
+      done.complete();
     }
   }
 

@@ -20,6 +20,7 @@ import '../tour.dart';
 import '../errors.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
+import '../mushaf/strip.dart';
 
 /// A phrase ended (the reader paused): the microphone stops this long after, unless they go on; longer when what was
 /// heard does not fit well yet (letters said one by one, ألف... لام... ميم, a word cut short).
@@ -434,7 +435,8 @@ class _ScanningState extends State<_Scanning> with SingleTickerProviderStateMixi
   }
 }
 
-/// A place: its surah and ayah, and its words among those around them in the ayah, the words heard in green.
+/// A place: its surah and ayah, and its ayah (or ayahs) as the Shathili Mushaf prints them, the words heard on a green
+/// band (a long ayah scrolled inside its box, opened at them).
 class _PlaceCard extends StatelessWidget {
   final int w0, w1;
   final VoidCallback onTap;
@@ -448,10 +450,10 @@ class _PlaceCard extends StatelessWidget {
     final sura = q.sura[w0], ayah = q.ayah[w0], ayahEnd = q.ayah[w1];
     bool inAyah(int w, int a) => w >= 0 && w < q.length && q.sura[w] == sura && q.ayah[w] == a;
     var from = w0, to = w1;
-    while (from > w0 - 4 && inAyah(from - 1, ayah)) {
+    while (inAyah(from - 1, ayah)) {
       from--;
     }
-    while (to < w1 + 10 && inAyah(to + 1, ayahEnd)) {
+    while (inAyah(to + 1, ayahEnd)) {
       to++;
     }
     final where = ayahEnd != ayah ? t.ayahRange(ayah, ayahEnd) : t.ayahN(ayah);
@@ -460,20 +462,16 @@ class _PlaceCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('${t.surahName(context.surahName(sura))} · $where',
             style: TextStyle(fontWeight: FontWeight.w700, color: c.primaryText)),
-        const SizedBox(height: 4),
-        Text.rich(
-          TextSpan(children: [
-            if (inAyah(from - 1, ayah)) const TextSpan(text: '… '),
-            for (var w = from; w <= to; w++)
-              TextSpan(
-                  text: w < to ? '${q.text[w]} ' : q.text[w],
-                  style: w >= w0 && w <= w1 ? TextStyle(color: c.primary) : null),
-            if (inAyah(to + 1, ayahEnd)) const TextSpan(text: ' …'),
-          ]),
-          textDirection: TextDirection.rtl,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontFamily: quranFont, fontSize: 25, height: 2, color: c.quranText),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: QuranStrip(
+            from: from,
+            to: to,
+            tints: {for (var w = w0; w <= w1; w++) w: stripGreen},
+            lines: 4,
+            focus: w0,
+          ),
         ),
       ]),
     );

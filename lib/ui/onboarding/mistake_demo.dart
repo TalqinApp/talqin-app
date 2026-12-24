@@ -13,6 +13,8 @@ import '../quran_lines.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../word_sheet.dart' show SaidBox;
+import '../../data/mushafs.dart' show MushafKind;
+import '../mushaf/strip.dart';
 
 class MistakeDemo extends StatefulWidget {
   const MistakeDemo({super.key});
@@ -62,17 +64,27 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
         final at = from + ((to - from + 1) * v / _recited).floor(); // the word being said
         final sheet = Curves.easeOutCubic.transform(((v - _checked - 0.04) / 0.08).clamp(0.0, 1.0));
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          QuranLines(
-            index: index,
-            from: from,
-            to: to,
-            size: 27,
-            marker: reciting ? math.min(at, to) : null,
-            soft: true, // mistake detection: the marker's lighter colour
-            look: (w, text) => !reciting && !checking && w == wrong
-                ? Run(text, TextStyle(color: c.tashkeelText), word: w, fill: c.tashkeelBg, ring: c.tashkeelRing)
-                : Run(text, TextStyle(color: c.quranText), word: w),
-          ),
+          // the Mushaf the reader chose: the Shathili one's lines, or the text Mushaf's
+          if (context.talqin.mushafs.chosen != MushafKind.font)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: QuranStrip(from: from, to: to, tints: {
+                if (reciting) math.min(at, to): TalqinColors.light.markerSoft,
+                if (!reciting && !checking) wrong: TalqinColors.light.tashkeelBg,
+              }),
+            )
+          else
+            QuranLines(
+              index: index,
+              from: from,
+              to: to,
+              size: 27,
+              marker: reciting ? math.min(at, to) : null,
+              soft: true, // mistake detection: the marker's lighter colour
+              look: (w, text) => !reciting && !checking && w == wrong
+                  ? Run(text, TextStyle(color: c.tashkeelText), word: w, fill: c.tashkeelBg, ring: c.tashkeelRing)
+                  : Run(text, TextStyle(color: c.quranText), word: w),
+            ),
           const SizedBox(height: 8),
           // the room the sheet takes, kept the same all through (nothing below jumps)
           SizedBox(
@@ -87,7 +99,7 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
                           opacity: sheet,
                           child: Transform.translate(
                             offset: Offset(0, 40 * (1 - sheet)),
-                            child: _Sheet(word: q.text[wrong], said: _saidWrong(q.text[wrong])),
+                            child: _Sheet(at: wrong, word: q.text[wrong], said: _saidWrong(q.text[wrong])),
                           ),
                         ),
                       ),
@@ -146,8 +158,9 @@ class _CheckingState extends State<_Checking> with SingleTickerProviderStateMixi
 /// The word's sheet, as a tap on a mistake opens it (word_sheet.dart), drawn in place: the word, the kind of mistake,
 /// what it means, then what is correct and what was heard.
 class _Sheet extends StatelessWidget {
+  final int at; // the word
   final String word, said;
-  const _Sheet({required this.word, required this.said});
+  const _Sheet({required this.at, required this.word, required this.said});
 
   @override
   Widget build(BuildContext context) {
@@ -169,10 +182,19 @@ class _Sheet extends StatelessWidget {
             decoration: BoxDecoration(color: c.line, borderRadius: BorderRadius.circular(99)),
           ),
         ),
-        Text(word,
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: quranFont, fontSize: 36, height: 1.8, color: c.quranText)),
+        // the word on its line, as the Mushaf read prints it (the text Mushaf: in its font)
+        if (context.talqin.mushafs.chosen != MushafKind.font)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: QuranStrip(from: at, to: at, tints: {at: TalqinColors.light.tashkeelBg})),
+          )
+        else
+          Text(word,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: mushafFont, fontSize: 36, height: 1.8, color: c.quranText)),
         Center(
           child: Pill(
             background: c.dangerBg,

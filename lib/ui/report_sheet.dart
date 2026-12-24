@@ -15,6 +15,7 @@ import '../services.dart';
 import 'theme.dart';
 import 'widgets/sheet.dart';
 import 'widgets/alert.dart';
+import 'mushaf/strip.dart';
 
 const _reasons = ['heard_wrong', 'waqf', 'another_way', 'wrong_word', 'noise', 'other'];
 const _reasonsCorrect = ['missed', 'wrong_word', 'other']; // a word judged correct
@@ -150,7 +151,8 @@ class ReportButton extends StatelessWidget {
     final s = context.talqin;
     if (reportsSending.value.contains(reportKey)) return;
     final picked = await showSheet<(String, String)>(context,
-        builder: (_) => _ReportForm(text: text, reasons: correct ? _reasonsCorrect : _reasons));
+        builder: (_) => _ReportForm(
+            text: text, word: data['word'] is int ? data['word'] as int : null, reasons: correct ? _reasonsCorrect : _reasons));
     // sent meanwhile (the form opened twice): not again
     if (picked == null || reportsSending.value.contains(reportKey) || s.settings.reported.contains(reportKey)) return;
     final details = {...(data['details'] as Map? ?? const {}), 'app': appVersion};
@@ -171,8 +173,9 @@ class ReportButton extends StatelessWidget {
 /// Why, from the list, and a note: (reason, note), or null.
 class _ReportForm extends StatefulWidget {
   final String text;
+  final int? word; // the word itself (its line from the Shathili Mushaf), else its text
   final List<String> reasons;
-  const _ReportForm({required this.text, required this.reasons});
+  const _ReportForm({required this.text, this.word, required this.reasons});
 
   @override
   State<_ReportForm> createState() => _ReportFormState();
@@ -196,10 +199,18 @@ class _ReportFormState extends State<_ReportForm> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t.reportThis, textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
-        Text(widget.text,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(fontFamily: quranFont, fontSize: 34, height: 1.9, color: c.quranText)),
+        // the word on its line as the Shathili Mushaf prints it (else its text, in the text Mushaf's font)
+        if (widget.word case final w?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: ClipRRect(
+                borderRadius: BorderRadius.circular(10), child: QuranStrip(from: w, to: w, tints: {w: stripAmber})),
+          )
+        else
+          Text(widget.text,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(fontFamily: mushafFont, fontSize: 34, height: 1.9, color: c.quranText)),
         Text(t.reportWhy, style: TextStyle(fontSize: 13.5, color: c.soft)),
         RadioGroup<String>(
           groupValue: _reason,

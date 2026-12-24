@@ -12,7 +12,7 @@ flutter build appbundle --release --dart-define=TALQIN_PLAY=true
 ```
 
 - Talqin's own builds add `--dart-define-from-file=storage.json` (never in git, made by `tool/hide_storage.py`): the
-  address of Talqin's own storage (the reciters' audio, the Shathili Mushaf's pages, the books, the tafsirs). Without it,
+  address of Talqin's own storage (the reciters' audio, the books, the tafsirs). Without it,
   the app takes them from their copy on Hugging Face (`tool/mirror_files.sh` puts them there: run it after adding files).
 - The version is in `pubspec.yaml` and in `appVersion` (`lib/data/settings.dart`): raise both.
 - An iPhone build needs a Mac with Xcode, or a cloud build service.

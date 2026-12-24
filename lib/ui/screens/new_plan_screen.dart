@@ -86,7 +86,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   final Map<MushafKind, WordBoxes> _boxes = {}; // the page-image Mushafs', once read: their pages
   // its lessons' Mushaf: at first the one the reader reads (Dar Al-Maarifah's pages when offered and never chosen)
   late String _mushaf = _plan?.mushaf ?? context.talqin.mushafs.chosen.name;
-  // the text's dabt (Maghribi or Mashriqi): the reader's own for all the text, set as the plan is saved
+  // the text's dabt (Maghribi, the font Mushaf's only one now): set as the plan is saved
   late String _script = context.talqin.settings.quranScript;
 
   @override
@@ -247,7 +247,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     _keepScript(context.talqin);
     await context.talqin.plans.setReviewWeekdays(_reviewDays); // for every plan
     if (!mounted) return;
-    _keepReviewRule();
+    _keepReviewRule(context.talqin);
     if (mounted) context.pop();
   }
 
@@ -299,12 +299,12 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
       _keepScript(s);
       await s.plans.setReviewWeekdays(_reviewDays); // for every plan
     }
-    if (p != null) _keepReviewRule();
+    if (p != null) _keepReviewRule(s);
     if (p != null && mounted) context.go('/plans');
   }
 
   /// The most to review on a review day: the reader's rule for their next plans.
-  void _keepReviewRule() => context.talqin.settings.reviewMost = '${_reviewCap.count} ${_reviewCap.unit}';
+  void _keepReviewRule(Services s) => s.settings.reviewMost = '${_reviewCap.count} ${_reviewCap.unit}';
 
   void _setAyahs(RangeValues v) => _choose(() => _ayahs = v);
 
@@ -435,12 +435,11 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                   // each step a part of the page's walk (lit whole: its title and its choices)
                   TourSpot('np.mushaf', child: Column(key: _spots['mushaf'], crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   PlanHeader(step: step('mushaf'), icon: Icons.menu_book_rounded, title: t.planMushaf, error: red('mushaf')),
-                  // the page images, then the King Fahd text in either dabt (the reader's one choice, as in a
-                  // lesson's reading sheet): three in a row, two by two when there are four
+                  // the page images, then the King Fahd text in its Maghribi dabt (as in a lesson's reading sheet):
+                  // side by side
                   for (final (r, row) in _rows([
                     if (maarifahOn) _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages),
                     _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili),
-                    _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMashriqi, script: 'mashriqi'),
                     _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMaghribi, script: 'maghribi'),
                   ]).indexed) ...[
                     if (r > 0) const SizedBox(height: 8),
@@ -950,7 +949,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final own = MushafKind.named(_mushaf) ?? MushafKind.font;
     // a plan's Mushaf not offered now: learned in the text
     final on = !_unset.contains('mushaf') &&
-        (own.offered ? own : MushafKind.font) == kind &&
+        (own.offered ? own : MushafKind.shathili) == kind &&
         (script == null || script == _script);
     final red = _flag && _unset.contains('mushaf'); // left to choose, the button pressed
     return Material(

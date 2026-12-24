@@ -38,11 +38,12 @@ import 'package:talqin/services.dart';
 import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/ai_note.dart';
 import 'package:talqin/ui/tour.dart';
-import 'package:talqin/ui/theme.dart' show mushafFont, quranFont, maghribiFont, mashriqiFont;
+import 'package:talqin/ui/theme.dart' show mushafFont;
 import 'package:talqin/ui/badges.dart';
 import 'package:talqin/ui/mistakes_soon.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/salah_remind.dart' show showMethodSheet, showPlaceSheet;
+import 'package:talqin/ui/mushaf/strip.dart';
 import 'package:talqin/ui/tafsir_sheet.dart';
 import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
@@ -179,7 +180,6 @@ void main() {
     final flutter = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
     await tester.runAsync(() async {
       await _font('Almarai', ['assets/fonts/Almarai-Regular.ttf', 'assets/fonts/Almarai-Bold.ttf']);
-      await _font('UthmanicWarsh', ['assets/fonts/uthmanic_warsh.ttf']);
       await _font('UthmanicWarshMaghribi', ['assets/fonts/uthmanic_warsh_maghribi.ttf']);
       await _font('UthmanicHafs', ['assets/fonts/uthmanic_hafs.ttf']);
       await _font('MaterialIcons', ['$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
@@ -434,9 +434,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await take('01n_tafsir_two_ayahs_$tag');
-      for (final a in [253, 254]) {
-        expect(find.textContaining(index.q.markers['2:$a']!, findRichText: true), findsOneWidget);
-      }
+      // both, as the Shathili Mushaf prints them
+      expect(
+          find.byWidgetPredicate(
+              (w) => w is QuranStrip && w.from == index.firstWord(2, 253) && w.to == index.firstWord(2, 255)! - 1),
+          findsOneWidget);
       if (tag == 'ar_light') {
         // another tafsir chosen: the spinner at once, not the tafsir before it
         final before = (await tester.runAsync(() => s.tafsirs.surah('muyassar', 2)))![254].substring(0, 30);
@@ -998,6 +1000,10 @@ void main() {
       await take('09b1_support_end_$tag');
       router.go('/settings/about');
       await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 60 && find.textContaining('﴿').evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // the Hafs text, read
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       await take('09_about_$tag');
       // the ayah from the app's own text (its meaning under it in English), then the parts, down to the licenses
       expect(find.textContaining('﴿'), findsOneWidget);
@@ -1018,7 +1024,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('09b_licenses_$tag');
       expect(find.text('Almarai (font)'), findsOneWidget);
-      const warsh = 'KFGQPC Uthmanic Script Warsh (the Mushaf fonts, Maghribi and Mashriqi)';
+      const warsh = 'KFGQPC Uthmanic Script Warsh (the text Mushaf\'s font, Maghribi dabt)';
       router.go('/settings/about/licenses/${Uri.encodeComponent(warsh)}');
       await tester.pump(const Duration(seconds: 1));
       await take('09c_license_$tag');
@@ -1168,23 +1174,20 @@ void main() {
       router.go('/settings/mushaf');
       await tester.pump(const Duration(seconds: 1));
       await take('10g_settings_mushaf_$tag');
-      // the Complex's own font (the Maghribi dabt), chosen there: the Mushaf drawn in it (the rest of the app stays
-      // Mashriqi); then as it was
+      // the Complex's own font (the Maghribi dabt), chosen there: the text Mushaf drawn in it (the rest of the app: the
+      // Shathili Mushaf's lines)
       final maghribi = find.text(tOf(lang).mushafMaghribi);
       await tester.scrollUntilVisible(maghribi, 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -300)); // (second: not under the bottom's edge)
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(maghribi);
       await tester.pump(const Duration(seconds: 1));
-      expect((s.settings.quranScript, s.settings.mushaf, mushafFont, quranFont),
-          ('maghribi', MushafKind.font.name, maghribiFont, mashriqiFont));
+      expect((s.settings.quranScript, s.settings.mushaf, mushafFont),
+          ('maghribi', MushafKind.font.name, 'UthmanicWarshMaghribi'));
       await take('10g2_settings_mushaf_maghribi_$tag');
       router.go('/quran');
       await tester.pump(const Duration(seconds: 2));
       await take('10g3_quran_maghribi_$tag');
-      s.settings.quranScript = 'mashriqi';
-      await tester.pump(const Duration(seconds: 1));
-      expect(mushafFont, mashriqiFont);
       // the listening settings, with the reciters' audio on the phone (Al-Hussary's, written at the start)
       // (read from the files: real reading, a step at a time, outside the test's own clock)
       Future<void> until(Finder f) async {
@@ -1808,7 +1811,9 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('16n_mutashabihat_ayah_$tag');
       expect(find.byType(MutashabihatScreen), findsOneWidget);
-      expect(find.textContaining(index.q.text[index.firstWord(27, 3)! + 2], findRichText: true), findsWidgets);
+      // 27:3 among them, as the Shathili Mushaf prints it
+      final w27 = index.firstWord(27, 3)! + 2;
+      expect(find.byWidgetPredicate((w) => w is QuranStrip && w.from <= w27 && w.to >= w27), findsWidgets);
       router.go('/mutashabihat');
       await tester.pump(const Duration(seconds: 1));
       await take('16o_mutashabihat_$tag');

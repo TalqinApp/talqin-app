@@ -42,6 +42,7 @@ void main() {
   Future<void> start(WidgetTester tester, {bool signedIn = true}) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
       'setupDone': true, 'aiNoticeHidden': true, 'locale': 'ar',
+      'mushaf': 'font', 'quranScript': 'maghribi', // the text Mushaf (new readers start on the Shathili one)
       // the question about sharing recitations: answered (nothing over the dashboard)
       'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
     });

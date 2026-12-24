@@ -1,8 +1,8 @@
-// The Mushaf's look: the Mushaf to read in (the King Fahd text in the Maghribi or the Mashriqi dabt), each with a sight of it, and the text's size for the font Mushaf (its
-// ayahs keep their room, scrolled inside it when the text grows: the size's slider stays where it is). The
-// Shathili Mushaf is chosen for a new reader (welcome_screen.dart); the page-image Mushafs (the Shathili one, and Dar Al-Maarifah's when it is offered:
-// mushafs.dart) come with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in
-// the settings.
+// The Mushaf's look: the Mushaf to read in (the Shathili Mushaf's pages, or the King Fahd text in its Maghribi dabt),
+// each with a sight of it, and the text's size for the font Mushaf (its ayahs keep their room, scrolled inside it when
+// the text grows: the size's slider stays where it is). The Shathili Mushaf is chosen for a new reader
+// (welcome_screen.dart); its pages are inside the app. Dar Al-Maarifah's, when it is offered (mushafs.dart), comes
+// with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in the settings.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -39,12 +39,12 @@ class MushafLook extends StatelessWidget {
       listenable: Listenable.merge([s.settings, s.mushafs]),
       builder: (context, _) {
         final chosen = s.mushafs.chosen, images = chosen.images;
-        // the King Fahd Complex's text in either dabt: its own font (Maghribi), or the one changed to the Mashriqi
-        Widget font(String script, String title, String help) => _Choice(
+        // the King Fahd Complex's text in its own font (the Maghribi dabt)
+        Widget font(String title, String help) => _Choice(
               kind: MushafKind.font,
-              chosen: !images && s.settings.quranScript == script,
+              chosen: !images,
               onTap: () => s.settings
-                ..quranScript = script
+                ..quranScript = 'maghribi'
                 ..mushaf = MushafKind.font.name,
               title: title,
               subtitle: help,
@@ -56,8 +56,7 @@ class MushafLook extends StatelessWidget {
                       index: index,
                       from: index.startWord(1, 1)!,
                       to: index.firstWord(1, 5)! - 1,
-                      size: s.settings.quranSize,
-                      font: quranFontOf(script)),
+                      size: s.settings.quranSize),
                 ),
               ),
             );
@@ -87,9 +86,7 @@ class MushafLook extends StatelessWidget {
             child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
           ),
           const SizedBox(height: 16),
-          font('mashriqi', t.mushafMashriqi, t.mushafMashriqiHelp),
-          const SizedBox(height: 16),
-          font('maghribi', t.mushafMaghribi, t.mushafMaghribiHelp),
+          font(t.mushafMaghribi, t.mushafMaghribiHelp),
           const SizedBox(height: 18),
           if (!images) ...[
             Text(t.quranTextSize, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
@@ -106,7 +103,7 @@ class MushafLook extends StatelessWidget {
               ),
               Icon(Icons.text_increase_rounded, size: 26, color: c.soft),
             ]),
-          ] else if (downloads && !kIsWeb)
+          ] else if (downloads && !kIsWeb && !chosen.pages!.bundled)
             _WholeMushaf(key: downloadKey, kind: chosen),
         ]);
       },

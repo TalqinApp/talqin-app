@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../data/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/ear.dart';
-import '../../recite/listen.dart';
 import '../../services.dart';
 import '../ai_note.dart' show aiNoteTexts;
 import '../theme.dart';
@@ -121,23 +120,22 @@ class _Ayah extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
-    final library = context.talqin.library;
-    return ListenableBuilder(
-      listenable: library,
-      builder: (context, _) {
-        final index = library.index;
-        final words = index == null ? const <int>[] : ReciterPlayer.wordsOf(index, 54, 17);
-        if (words.isEmpty) return const SizedBox.shrink(); // the text not read yet
+    // in Hafs (the Hafs text, the Complex's Hafs font): the app's only Warsh fonts are the Mushaf's own
+    return FutureBuilder(
+      future: context.talqin.learn.words,
+      builder: (context, got) {
+        final words = got.data;
+        if (words == null) return const SizedBox.shrink(); // the text not read yet
         return SoftCard(
           color: c.primarySoft,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(children: [
             FittedBox(
               fit: BoxFit.scaleDown, // on one line, smaller on a narrow phone
-              child: Text('﴿${[for (final w in words) index!.q.text[w]].join(' ')}﴾',
+              child: Text('﴿${forHafsFont(words.text(54, 17))}﴾',
                   softWrap: false,
                   textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: quranFont, fontSize: 25, height: 1.9, color: c.quranText)),
+                  style: TextStyle(fontFamily: hafsFont, fontSize: 25, height: 1.9, color: c.quranText)),
             ),
             if (t.aboutAyahMeaning.isNotEmpty)
               Text(t.aboutAyahMeaning,

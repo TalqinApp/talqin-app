@@ -16,6 +16,8 @@ import '../mushaf/mushaf_page.dart' show markerWord;
 import '../quran_lines.dart';
 import '../theme.dart';
 import '../widgets/mic_button.dart';
+import '../../data/mushafs.dart' show MushafKind;
+import '../mushaf/strip.dart';
 
 class FollowDemo extends StatefulWidget {
   final ValueChanged<bool> onHeard; // some words were heard: the step may go on
@@ -101,14 +103,20 @@ class FollowDemoState extends State<FollowDemo> {
           const SizedBox(height: 14),
           ValueListenableBuilder<Marker>(
             valueListenable: r.marker,
-            builder: (context, m, _) => QuranLines(
-              index: s.library.index!,
-              from: from,
-              to: to,
-              size: 25,
-              marker: r.busy && !(m.before && m.next == null) ? markerWord(m, Mode.follow) : null,
-              guess: m.next != null,
-            ),
+            builder: (context, m, _) {
+              final at = r.busy && !(m.before && m.next == null) ? markerWord(m, Mode.follow) : null;
+              // the Mushaf the reader chose: the Shathili one's lines, or the text Mushaf's
+              if (s.mushafs.chosen != MushafKind.font) {
+                final light = TalqinColors.light;
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: QuranStrip(
+                      from: from, to: to, tints: at == null ? const {} : {at: m.next != null ? light.markerSoft : light.marker}),
+                );
+              }
+              return QuranLines(
+                  index: s.library.index!, from: from, to: to, size: 25, marker: at, guess: m.next != null);
+            },
           ),
           const SizedBox(height: 16),
           Center(

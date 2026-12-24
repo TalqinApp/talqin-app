@@ -966,7 +966,9 @@ class _FinishScreenState extends State<FinishScreen> {
                             label: (i) => Text(words(q.choices[i]),
                                 textDirection: TextDirection.rtl,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontFamily: quranFont, fontSize: 21, height: 1.7, color: c.quranText)),
+                                // in the text Mushaf's font, never cut from a page: where its words sit on their line
+                                // would tell the blank's
+                                style: TextStyle(fontFamily: mushafFont, fontSize: 21, height: 1.7, color: c.quranText)),
                             onPick: _pick,
                             last: _i + 1 >= qs.length,
                             onNext: _next,

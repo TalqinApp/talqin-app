@@ -9,6 +9,8 @@ import '../mushaf/words_block.dart';
 import '../quran_lines.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../../data/mushafs.dart' show MushafKind;
+import '../mushaf/strip.dart';
 
 class HideDemo extends StatefulWidget {
   const HideDemo({super.key});
@@ -51,16 +53,28 @@ class _HideDemoState extends State<HideDemo> with SingleTickerProviderStateMixin
             ),
           ),
           const SizedBox(height: 10),
-          QuranLines(
-            index: index,
-            from: from,
-            to: to,
-            size: 25,
-            marker: done ? null : shown,
-            look: (w, text) => w < shown
-                ? Run(text, TextStyle(color: c.quranText), word: w)
-                : Run(text, const TextStyle(color: Colors.transparent), word: w, line: w == shown ? null : c.hiddenLine),
-          ),
+          // the Mushaf the reader chose: the Shathili one's lines, or the text Mushaf's
+          if (context.talqin.mushafs.chosen != MushafKind.font)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: QuranStrip(
+                from: from,
+                to: to,
+                hidden: {for (var w = shown; w <= to; w++) w},
+                tints: done ? const {} : {shown: TalqinColors.light.marker},
+              ),
+            )
+          else
+            QuranLines(
+              index: index,
+              from: from,
+              to: to,
+              size: 25,
+              marker: done ? null : shown,
+              look: (w, text) => w < shown
+                  ? Run(text, TextStyle(color: c.quranText), word: w)
+                  : Run(text, const TextStyle(color: Colors.transparent), word: w, line: w == shown ? null : c.hiddenLine),
+            ),
         ]);
       },
     );
