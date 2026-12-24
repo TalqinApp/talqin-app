@@ -17,12 +17,33 @@ import 'dart:typed_data';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/challenges.dart' show ayahEnd;
 import '../../data/library.dart';
 import '../../data/mushafs.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
 import '../theme.dart';
 import 'paper.dart';
+
+Expando<List<String>>? _wrong;
+
+/// The font of Warsh words that cannot be cut from a page: a challenge's choice (where it sits on its line would tell
+/// the blank's), the Mushaf's words quoted in the checker's notes. In the Mashriqi dabt, as the Shathili Mushaf prints them
+/// ([mashriqiFont]); the text Mushaf's reader: its Maghribi font. A [text] with a word the Mashriqi font draws wrong
+/// (68:1's first, the last of 55:38, 55:55 and 55:73: docs/font-mashriqi.md): in the Maghribi one.
+String wordsFont(BuildContext context, String text) {
+  final s = context.talqin;
+  if (s.mushafs.chosen == MushafKind.font) return mushafFont;
+  final index = s.library.index;
+  if (index != null && mashriqiDrawnWrong(index).any(text.contains)) return mushafFont;
+  return mashriqiFont;
+}
+
+/// The words the Mashriqi font draws wrong, taken from [index]'s text.
+List<String> mashriqiDrawnWrong(QuranIndex index) => (_wrong ??= Expando())[index] ??= [
+      for (final (sura, ayah, last) in const [(68, 1, false), (55, 38, true)])
+        if (index.firstWord(sura, ayah) case final w?) index.q.text[last ? ayahEnd(index, w) : w],
+    ];
 
 /// The bands' colours: words heard or found (green), a mistake's (red), the ones that differ (amber). Multiplied with
 /// the page: the ink stays black.
@@ -428,8 +449,6 @@ class _Marks extends CustomPainter {
   final Color paper;
   _Marks(this.strip, this.b, this.piece, this.scale, this.paper);
 
-  static const c = TalqinColors.light;
-
   @override
   void paint(Canvas canvas, Size size) {
     Rect px(Rect r) => Rect.fromLTRB(r.left * scale, r.top * scale, r.right * scale, r.bottom * scale);
@@ -470,9 +489,10 @@ class _Marks extends CustomPainter {
     end();
     // the hidden words: the paper over them, a line where each is
     final cover = Paint()..color = paper;
-    final mark = Paint()
-      ..color = c.hiddenLine
-      ..strokeWidth = (2 * scale * 2.5).clamp(1.2, 2.5);
+    final mark = Paint() // clear, on white: a word is missing there
+      ..color = Palette.gray500
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = (2 * scale * 2.5).clamp(2.0, 3.0);
     for (final w in piece.words) {
       if (!shown(w) || !strip.hidden.contains(w)) continue;
       canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), cover);

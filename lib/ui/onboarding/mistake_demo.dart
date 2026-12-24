@@ -2,9 +2,12 @@
 // one: Al-Ahzab 56 recited (the marker going word by word, the light box behind its ayah), a moment for
 // the check after the pause, then the word said wrong coloured as on the Quran page, and its sheet as a tap on it
 // opens it (the word, the kind of mistake, what is correct and what was heard). Mistakes come after each pause.
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
+import 'package:talqin_tracker/talqin_tracker.dart' show Sounds;
 
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
@@ -28,6 +31,31 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
   late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 8000))
     ..repeat();
   static const _recited = 0.34, _checked = 0.46;
+  static const _wrong = 2; // the word said wrong: Al-Ahzab 56's third
+
+  // the word as the checker writes what it expects (its sounds in plain letters: sounds.json, read off the screen's
+  // thread), null until then (or without them: the word as written)
+  String? _expected;
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
+    final s = context.talqin;
+    final json = s.library.sounds, index = s.library.index;
+    if (json == null || index == null) return;
+    compute(_written, (json, index.firstWord(33, 56)! + _wrong)).then((w) {
+      if (mounted) setState(() => _expected = w);
+    }, onError: (Object _) {});
+  }
+
+  /// Word [w]'s sounds as the checker writes them (talqin/checker.py to_arabic, the tracker's Sounds.toArabic).
+  static String _written((String, int) job) {
+    final s = Sounds(jsonDecode(job.$1) as Map<String, dynamic>), w = job.$2;
+    return s.toArabic(s.stream.sublist(s.wordStart[w], s.after(w)));
+  }
 
   @override
   void dispose() {
@@ -35,8 +63,8 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
     super.dispose();
   }
 
-  /// The word as if said with a vowel changed: وَمَلَٰٓئِكَتَهُۥ with a damma on its taa (a common mistake), else its
-  /// last vowel (a damma said as a fatha, or the other way).
+  /// The word as if said with a vowel changed: a damma on its taa (a common mistake), else its last vowel (a damma
+  /// said as a fatha, or the other way).
   static String _saidWrong(String word) {
     final taa = word.indexOf('تَ');
     if (taa >= 0) return word.replaceRange(taa + 1, taa + 2, 'ُ');
@@ -53,8 +81,9 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
     final c = context.colors;
     final index = context.talqin.library.index!;
     final from = index.firstWord(33, 56)!, to = index.firstWord(33, 57)! - 1;
-    final wrong = from + 2; // وَمَلَٰٓئِكَتَهُۥ
+    final wrong = from + _wrong;
     final q = index.q;
+    final expected = _expected ?? q.text[wrong];
     return AnimatedBuilder(
       animation: _a,
       builder: (context, _) {
@@ -99,7 +128,7 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
                           opacity: sheet,
                           child: Transform.translate(
                             offset: Offset(0, 40 * (1 - sheet)),
-                            child: _Sheet(at: wrong, word: q.text[wrong], said: _saidWrong(q.text[wrong])),
+                            child: _Sheet(at: wrong, word: q.text[wrong], expected: expected, said: _saidWrong(expected)),
                           ),
                         ),
                       ),
@@ -156,11 +185,11 @@ class _CheckingState extends State<_Checking> with SingleTickerProviderStateMixi
 }
 
 /// The word's sheet, as a tap on a mistake opens it (word_sheet.dart), drawn in place: the word, the kind of mistake,
-/// what it means, then what is correct and what was heard.
+/// what it means, then what is correct and what was heard (as the checker writes them: plain letters, the app's font).
 class _Sheet extends StatelessWidget {
   final int at; // the word
-  final String word, said;
-  const _Sheet({required this.at, required this.word, required this.said});
+  final String word, expected, said;
+  const _Sheet({required this.at, required this.word, required this.expected, required this.said});
 
   @override
   Widget build(BuildContext context) {
@@ -208,9 +237,9 @@ class _Sheet extends StatelessWidget {
             textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: c.soft, fontSize: 12.5, height: 1.5)),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: SaidBox(label: t.expected, text: word, good: true, against: said)),
+          Expanded(child: SaidBox(label: t.expected, text: expected, good: true, against: said)),
           const SizedBox(width: 10),
-          Expanded(child: SaidBox(label: t.heardFromYou, text: said, good: false, against: word)),
+          Expanded(child: SaidBox(label: t.heardFromYou, text: said, good: false, against: expected)),
         ]),
       ]),
     );

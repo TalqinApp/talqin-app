@@ -1243,8 +1243,9 @@ class ChallengeWords extends StatelessWidget {
       );
     }
     if (s.mushafs.current != MushafKind.font) {
-      // the text alone (no page, no surah told), as the Shathili Mushaf prints it: its lines, their other words not
-      // seen (they are not asked); each word as [look] says, the marker's on a green band
+      // the text alone (no page, no surah told), as the Shathili Mushaf prints it: its lines; their other words dimmed
+      // ([text]: a question on these words alone, so the reader does not look for them), or not seen at all (a
+      // recitation: not asked); each word as [look] says, the marker's on a green band
       final hidden = <int>{}, tints = <int, Color>{};
       for (var w = words.$1; w <= words.$2; w++) {
         switch (look(w)) {
@@ -1270,7 +1271,7 @@ class ChallengeWords extends StatelessWidget {
               to: words.$2,
               hidden: hidden,
               tints: tints,
-              others: 1,
+              others: text ? 0.72 : 1,
               onHold: onPeek == null ? null : (w) => hidden.contains(w) ? onPeek!(w) : null,
             ),
           ),

@@ -199,7 +199,7 @@ class _ReportFormState extends State<_ReportForm> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t.reportThis, textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
-        // the word on its line as the Shathili Mushaf prints it (else its text, in the text Mushaf's font)
+        // the word on its line as the Shathili Mushaf prints it (else its text, in [wordsFont])
         if (widget.word case final w?)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -210,7 +210,7 @@ class _ReportFormState extends State<_ReportForm> {
           Text(widget.text,
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: TextStyle(fontFamily: mushafFont, fontSize: 34, height: 1.9, color: c.quranText)),
+              style: TextStyle(fontFamily: wordsFont(context, widget.text), fontSize: 34, height: 1.9, color: c.quranText)),
         Text(t.reportWhy, style: TextStyle(fontSize: 13.5, color: c.soft)),
         RadioGroup<String>(
           groupValue: _reason,

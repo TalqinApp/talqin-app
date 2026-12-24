@@ -15,6 +15,7 @@ import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/ui/mushaf/image_page.dart';
 import 'package:talqin/ui/mushaf/mushaf_page.dart';
 import 'package:talqin/ui/mushaf/paper.dart' show PaperLook, pageShown;
+import 'package:talqin/ui/mushaf/strip.dart' show mashriqiDrawnWrong;
 import 'package:talqin/ui/theme.dart';
 import 'package:talqin/ui/widgets/lesson_text.dart' show WordLook;
 import 'package:talqin_tracker/talqin_tracker.dart';
@@ -61,6 +62,14 @@ void main() {
     }
     expect(cut, isEmpty);
   }, timeout: const Timeout(Duration(minutes: 20)));
+
+  test('the words the Mashriqi font draws wrong: 68:1\'s first, 55:38\'s last (the same as 55:55\'s and 55:73\'s)', () {
+    final wrong = mashriqiDrawnWrong(index);
+    final q = index.q;
+    expect(wrong, [q.text[index.firstWord(68, 1)!], q.text[index.firstWord(55, 39)! - 1]]);
+    expect(q.text[index.firstWord(55, 56)! - 1], wrong[1]);
+    expect(q.text[index.firstWord(55, 74)! - 1], wrong[1]);
+  });
 
   const look = PageLook(mode: Mode.follow, verdicts: {}, said: {}, extras: [], hidden: false, basmalaHeard: false);
   final marker = ValueNotifier(const Marker(null, null));

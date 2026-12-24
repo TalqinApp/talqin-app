@@ -180,6 +180,7 @@ void main() {
     final flutter = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
     await tester.runAsync(() async {
       await _font('Almarai', ['assets/fonts/Almarai-Regular.ttf', 'assets/fonts/Almarai-Bold.ttf']);
+      await _font('UthmanicWarsh', ['assets/fonts/uthmanic_warsh.ttf']);
       await _font('UthmanicWarshMaghribi', ['assets/fonts/uthmanic_warsh_maghribi.ttf']);
       await _font('UthmanicHafs', ['assets/fonts/uthmanic_hafs.ttf']);
       await _font('MaterialIcons', ['$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
@@ -1024,7 +1025,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('09b_licenses_$tag');
       expect(find.text('Almarai (font)'), findsOneWidget);
-      const warsh = 'KFGQPC Uthmanic Script Warsh (the text Mushaf\'s font, Maghribi dabt)';
+      const warsh = 'KFGQPC Uthmanic Script Warsh (the Mushaf fonts, Maghribi and Mashriqi)';
       router.go('/settings/about/licenses/${Uri.encodeComponent(warsh)}');
       await tester.pump(const Duration(seconds: 1));
       await take('09c_license_$tag');

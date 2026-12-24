@@ -308,7 +308,7 @@ class _Mistake extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     child: Text(kind, style: const TextStyle(fontSize: 12))),
               ]),
-              Text.rich( // the words in the text Mushaf's font (its marks drawn; as the checker writes them), and an arrow between
+              Text.rich( // the sounds expected and heard, as the checker writes them (plain letters: the app's font)
                   TextSpan(children: [
                     TextSpan(text: '${m['expected'] ?? ''}'),
                     WidgetSpan(
@@ -321,7 +321,7 @@ class _Mistake extends StatelessWidget {
                     TextSpan(text: '${m['heard'] ?? ''}'),
                   ]),
                   textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: mushafFont, fontSize: 20, height: 1.7, color: c.text)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.7, color: c.text)),
               Text(
                   '${w < index.length ? '${_where(context, w)} · ' : ''}$when',
                   style: TextStyle(fontSize: 12, color: c.soft)),

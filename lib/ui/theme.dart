@@ -61,6 +61,10 @@ abstract final class Palette {
 /// version 2.1, in the Maghribi dabt. Everywhere else the Warsh text is the Shathili Mushaf's own lines (QuranStrip).
 const mushafFont = 'UthmanicWarshMaghribi';
 
+/// The Complex's Warsh font changed to the Mashriqi dabt (docs/font-mashriqi.md): only for Warsh words that cannot be
+/// cut from the Shathili Mushaf's page (strip.dart's wordsFont).
+const mashriqiFont = 'UthmanicWarsh';
+
 const hafsFont = 'UthmanicHafs'; // the Hafs ayahs (word meanings): the King Fahd Complex's Hafs font, version 2.2
 
 /// Hafs text as [hafsFont] draws it: the font has no «آ» (U+0622) of its own, so it is written as its canonical

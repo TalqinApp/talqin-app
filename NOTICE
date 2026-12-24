@@ -22,8 +22,8 @@ Not ours, each under its own terms: the texts are in assets/licenses, shown in t
   2.1. The text of the Quran is not to be changed.
 - The Uthmanic Warsh font: King Fahd Glorious Quran Printing Complex's font, version 2.1, unchanged
   (assets/fonts/uthmanic_warsh_maghribi.ttf, the Maghribi dabt). The Complex's licence:
-  assets/licenses/kfgqpc_warsh.txt. (The copy changed to the Mashriqi dabt that the app first had is removed:
-  docs/font-mashriqi.md.)
+  assets/licenses/kfgqpc_warsh.txt. A copy of it changed to the Mashriqi dabt by Duhaim al-Buraidi
+  (assets/fonts/uthmanic_warsh.ttf) draws only the Warsh words that cannot be cut from a page: docs/font-mashriqi.md.
 - The Uthmanic Hafs font (assets/fonts/uthmanic_hafs.ttf), for the Hafs ayahs of the word meanings and the Quran quoted
   in the tafsirs and the reasons of revelation: King Fahd Glorious Quran Printing Complex, version 2.2, unchanged,
   https://qurancomplex.gov.sa/fonts. The font may be copied and distributed, not changed or sold:

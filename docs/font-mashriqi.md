@@ -1,11 +1,26 @@
-# The Mashriqi Warsh font (removed)
+# The Mashriqi Warsh font
 
-The app no longer has this font. Since December 2026 the Warsh text in the Mashriqi dabt is the Shathili Mushaf's
-own pages and lines, cut from them (never a font); the text Mushaf is drawn in the Complex's own font, unchanged, in the
-Maghribi dabt. Readers who read the text in this font were moved to the Shathili Mushaf, their plans with them. This
-page stays as the record of why.
+Since December 2026 the Warsh text in the Mashriqi dabt is the Shathili Mushaf's own pages and lines, cut from them;
+the text Mushaf is drawn in the Complex's own font, unchanged, in the Maghribi dabt. Readers who read the text in this
+font were moved to the Shathili Mushaf, their plans with them.
 
-`assets/fonts/uthmanic_warsh.ttf` ("KFGQPC Warsh Uthmanic ScriptEst", version 2.00, 2023) was the King Fahd Glorious
+## Where it is still used
+
+Only for Warsh words that cannot be cut from a page, for the Shathili Mushaf's reader (the text Mushaf's reader sees
+them in the Maghribi font): `wordsFont` in `lib/ui/mushaf/strip.dart`.
+
+- A challenge's choices (أكمل الآية and the like): cut from the page, where a word sits on its line would tell
+  where the blank is (`lib/ui/screens/challenge_round_screen.dart`).
+- The Mushaf's words quoted in the mistake checker's notes, between «» (`QuranWords` in `lib/ui/word_sheet.dart`):
+  copied from the text with only the waqf signs and small letters taken out, so still in the Warsh text's own
+  characters. (What the checker heard, and what it expected, are sounds in plain letters and vowels: the app's own
+  font.)
+- A reported text with no word of its own (`lib/ui/report_sheet.dart`).
+
+A text with one of the two words it draws wrongly (below) is shown in the Maghribi font instead. Nothing else uses it:
+the Mushaf, the sheets, the tafsir, the mutashabihat, a search and the lessons show the page's own lines.
+
+`assets/fonts/uthmanic_warsh.ttf` ("KFGQPC Warsh Uthmanic ScriptEst", version 2.00, 2023) is the King Fahd Glorious
 Quran Printing Complex's Warsh font, version 2.1, changed by Duhaim al-Buraidi to the Mashriqi (Eastern) dabt, the
 eastern way of writing the dots and vowels. The font says so itself (its description, dated 1/10/1444 AH). The app
 used it as the default Warsh script; the Complex's own font, unchanged, is `assets/fonts/uthmanic_warsh_maghribi.ttf`.

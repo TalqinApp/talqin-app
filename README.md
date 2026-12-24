@@ -223,10 +223,11 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
   with other characters, and the model, the trackers and the word timings are all built on 2.1
 - The Quran's font: the Complex's own Warsh font, version 2.1, unchanged, in the Maghribi dabt
   (`assets/fonts/uthmanic_warsh_maghribi.ttf`), for the text Mushaf. Everywhere else (the sheets, the tafsir, the
-  mutashabihat, a search, the challenges) the Warsh text is the Shathili Mushaf's own lines, cut from its pages. The
-  app first had a copy of that font changed to the Mashriqi dabt by someone else; it was removed: it was not approved
-  by the Complex, whose licence forbids changes, and it drew two words wrongly
-  ([docs/font-mashriqi.md](docs/font-mashriqi.md))
+  mutashabihat, a search, the challenges) the Warsh text is the Shathili Mushaf's own lines, cut from its pages. A
+  copy of that font changed to the Mashriqi dabt by someone else (`assets/fonts/uthmanic_warsh.ttf`) draws only the
+  Warsh words that cannot be cut from a page: a challenge's choices, and the Mushaf's words quoted in the mistake
+  checker's notes. It is not approved by the Complex, whose licence forbids changes, and it draws two words wrongly,
+  which are shown in the Maghribi font instead ([docs/font-mashriqi.md](docs/font-mashriqi.md))
 - The Hafs font (`assets/fonts/uthmanic_hafs.ttf`), for the Hafs ayahs of the word meanings and the Quran quoted in
   the tafsirs: the Complex's Hafs font, version 2.2, unchanged
 - The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili). In the app,

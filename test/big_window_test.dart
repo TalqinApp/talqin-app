@@ -38,6 +38,7 @@ void main() {
     await tester.runAsync(() async {
       for (final (family, file) in [
         ('Almarai', 'assets/fonts/Almarai-Regular.ttf'),
+        ('UthmanicWarsh', 'assets/fonts/uthmanic_warsh.ttf'),
         ('UthmanicWarshMaghribi', 'assets/fonts/uthmanic_warsh_maghribi.ttf'),
         ('UthmanicHafs', 'assets/fonts/uthmanic_hafs.ttf'),
         ('MaterialIcons', '$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'),

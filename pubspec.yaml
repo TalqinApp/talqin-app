@@ -71,6 +71,10 @@ flutter:
         - asset: assets/fonts/Almarai-Regular.ttf
         - asset: assets/fonts/Almarai-Bold.ttf
           weight: 700
+    - family: UthmanicWarsh # Warsh words that cannot be cut from a page (a choice, a word quoted), Mashriqi dabt as the
+      # Shathili Mushaf: the Complex's font changed by al-Buraidi (docs/font-mashriqi.md)
+      fonts:
+        - asset: assets/fonts/uthmanic_warsh.ttf
     - family: UthmanicWarshMaghribi # the text Mushaf: King Fahd Complex's Warsh font, version 2.1, Maghribi dabt
       fonts:
         - asset: assets/fonts/uthmanic_warsh_maghribi.ttf

@@ -153,7 +153,8 @@ class _WordSheet extends StatelessWidget {
                     child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Text(w.got,
                           textDirection: TextDirection.rtl,
-                          style: TextStyle(fontFamily: mushafFont, fontSize: 26, height: 1.7, color: c.primaryText)),
+                          // sounds, as the checker writes them: plain letters and vowels, the app's font
+                          style: TextStyle(fontSize: 22, height: 1.7, color: c.primaryText)),
                       const SizedBox(width: 12),
                       Expanded(child: QuranWords(w.when, style: TextStyle(fontSize: 12.5, color: c.soft))),
                     ]),
@@ -359,12 +360,11 @@ class SaidBox extends StatelessWidget {
       child: Column(children: [
         Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
         const SizedBox(height: 4),
-        // in the text Mushaf's font (not the Mushaf's own words: what was heard, as the checker writes it): its marks
-        // (and a waqf sign) are drawn, not left as boxes; where the two differ (a vowel said wrong) strong, the rest
-        // faint, so the eye goes to it
+        // sounds, as the checker writes them (plain letters and vowels: the app's font); where the two differ (a vowel
+        // said wrong) strong, the rest faint, so the eye goes to it
         Builder(builder: (context) {
           final at = against == null ? null : differsAt(text, against!);
-          final style = TextStyle(fontFamily: mushafFont, fontSize: 28, color: fg, height: 1.8);
+          final style = TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: fg, height: 1.8);
           if (at == null) return Text(text, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: style);
           final faint = style.copyWith(color: fg.withValues(alpha: 0.45));
           return Text.rich(
@@ -435,7 +435,7 @@ class _PlayButton extends StatelessWidget {
 }
 
 /// A line of the checker's (why a word may be right, after what a way of reading it is right): the Quran's words in
-/// it, between «», in the text Mushaf's font (a little larger, as the Mushaf's letters are smaller than the app's).
+/// it, between «», in [wordsFont] (a little larger, as the Mushaf's letters are smaller than the app's).
 class QuranWords extends StatelessWidget {
   final String text;
   final TextStyle? style;
@@ -444,7 +444,7 @@ class QuranWords extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = style?.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? 14;
-    final quran = TextStyle(fontFamily: mushafFont, fontSize: size * 1.35);
+    final quran = TextStyle(fontFamily: wordsFont(context, text), fontSize: size * 1.35);
     final spans = <InlineSpan>[];
     var at = 0;
     for (final m in RegExp('«([^»]+)»').allMatches(text)) {

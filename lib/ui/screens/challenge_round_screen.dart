@@ -25,6 +25,7 @@ import '../errors.dart';
 import '../mushaf/image_page.dart' show warmPage;
 import '../mushaf/paper.dart' show PaperLook;
 import '../mushaf/mushaf_page.dart' show markerWord;
+import '../mushaf/strip.dart' show wordsFont;
 import '../page_look.dart';
 import '../rotation.dart' show TurnsHere, isLandscape;
 import '../theme.dart';
@@ -966,9 +967,13 @@ class _FinishScreenState extends State<FinishScreen> {
                             label: (i) => Text(words(q.choices[i]),
                                 textDirection: TextDirection.rtl,
                                 textAlign: TextAlign.center,
-                                // in the text Mushaf's font, never cut from a page: where its words sit on their line
-                                // would tell the blank's
-                                style: TextStyle(fontFamily: mushafFont, fontSize: 21, height: 1.7, color: c.quranText)),
+                                // in a font, never cut from a page: where its words sit on their line would tell the
+                                // blank's
+                                style: TextStyle(
+                                    fontFamily: wordsFont(context, words(q.choices[i])),
+                                    fontSize: 21,
+                                    height: 1.7,
+                                    color: c.quranText)),
                             onPick: _pick,
                             last: _i + 1 >= qs.length,
                             onNext: _next,
