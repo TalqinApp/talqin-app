@@ -425,8 +425,8 @@ class _Dots extends StatelessWidget {
   }
 }
 
-/// The question's words: the ayah before shown, the answer hidden (its first word with a hint) until heard; once
-/// answered, all of it.
+/// The question's words: the ayah before shown, the answer hidden (its first word with a hint) until heard, in the
+/// ayah's box until the marker has its own (where to recite); once answered, all of it.
 class _QuestionWords extends StatelessWidget {
   final Question q;
   final bool hint, reveal, marker;
@@ -463,6 +463,7 @@ class _QuestionWords extends StatelessWidget {
           marker: at != null && at >= words.$1 && at <= words.$2 ? at : null,
           guess: m.next != null,
           onTapPage: onTapPage,
+          boxed: q.target,
         );
       },
     );

@@ -1210,6 +1210,7 @@ class ChallengeWords extends StatelessWidget {
   final VoidCallback? onTapPage; // a tap on the page (not a word held): the bars hidden or shown
   final bool two; // on its side: two pages side by side (the page images)
   final bool titles; // the text: a surah's title and basmala where it starts (false: the surah not told)
+  final (int, int)? boxed; // no marker: these words in the ayah's box (the ayah to recite: where to look)
   const ChallengeWords(
       {super.key,
       required this.words,
@@ -1220,7 +1221,8 @@ class ChallengeWords extends StatelessWidget {
       this.onPeek,
       this.onTapPage,
       this.two = false,
-      this.titles = true});
+      this.titles = true,
+      this.boxed});
 
   @override
   Widget build(BuildContext context) {
@@ -1240,6 +1242,7 @@ class ChallengeWords extends StatelessWidget {
         onTapPage: onTapPage,
         two: two,
         paper: PaperLook.of(s.settings),
+        boxed: boxed,
       );
     }
     if (s.mushafs.current != MushafKind.font) {
@@ -1284,7 +1287,14 @@ class ChallengeWords extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: LessonText(
-            index: index, words: words, look: look, marker: marker, guess: guess, onPeek: onPeek, titles: titles),
+            index: index,
+        words: words,
+        look: look,
+        marker: marker,
+        guess: guess,
+        onPeek: onPeek,
+        titles: titles,
+        boxed: boxed),
       ),
     );
   }

@@ -716,6 +716,7 @@ class LessonImages extends StatelessWidget {
   // the lesson's first words at first
   final (int, Object)? focus;
   final List<int>? only; // these of its pages alone (one turned to by a swipe: [LessonPages])
+  final (int, int)? boxed; // no marker: these words in the ayah's box (a challenge: the ayah to recite)
 
   const LessonImages(
       {super.key,
@@ -735,7 +736,8 @@ class LessonImages extends StatelessWidget {
       this.paper = const PaperLook(),
       this.fill,
       this.focus,
-      this.only});
+      this.only,
+      this.boxed});
 
   /// The pages the lesson's words are on, in order.
   List<int> get pages => <int>{
@@ -762,7 +764,8 @@ class LessonImages extends StatelessWidget {
       paper: paper,
       fill: fill,
       focus: focus,
-      only: these);
+      only: these,
+      boxed: boxed);
 
   @override
   Widget build(BuildContext context) {
@@ -1179,25 +1182,7 @@ class _LessonMarks extends CustomPainter {
     for (final w in q) {
       if (w < l.first || w > l.last) canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), veil);
     }
-    // the marker's ayah: one box per line, from its first word's edge to its last's
     final at = l.marker;
-    if (at != null && b.has(at)) {
-      final lines = <int, Rect>{};
-      for (final w in mine) {
-        if (!b.has(w) || !b.sameAyah(w, at, l.index)) continue; // as this Mushaf counts its ayat
-        final r = px(b.tap(w));
-        lines[b.line[w]] = lines[b.line[w]]?.expandToInclude(r) ?? r;
-      }
-      final outline = Paint()
-        ..color = c.ayahLine
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4;
-      for (final r in lines.values) {
-        final rr = RRect.fromRectAndRadius(r, Radius.circular(8 * scale));
-        canvas.drawRRect(rr, multiply..color = c.ayahBox);
-        canvas.drawRRect(rr.deflate(0.7), outline);
-      }
-    }
     for (final w in mine) {
       final ink = px(b.ink(w));
       switch (l.look(w)) {
@@ -1229,6 +1214,27 @@ class _LessonMarks extends CustomPainter {
           canvas.drawRect(px(b.tap(w).expandToInclude(b.ink(w)).inflate(2)), Paint()..color = paper.withValues(alpha: 0.5));
         case WordLook.plain || WordLook.heard || WordLook.peeked: // peeked: as printed, no border
           break;
+      }
+    }
+    // the marker's ayah (no marker: [LessonImages.boxed]): one box per line, from its first word's edge to its last's;
+    // over the hidden words' paper, so it is seen round them
+    final boxed = at == null ? l.boxed : null;
+    if (at != null && b.has(at) || boxed != null) {
+      final lines = <int, Rect>{};
+      for (final w in mine) {
+        if (!b.has(w)) continue;
+        if (boxed != null ? w < boxed.$1 || w > boxed.$2 : !b.sameAyah(w, at!, l.index)) continue; // as it counts
+        final r = px(b.tap(w));
+        lines[b.line[w]] = lines[b.line[w]]?.expandToInclude(r) ?? r;
+      }
+      final outline = Paint()
+        ..color = c.ayahLine
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4;
+      for (final r in lines.values) {
+        final rr = RRect.fromRectAndRadius(r, Radius.circular(8 * scale));
+        canvas.drawRRect(rr, multiply..color = c.ayahBox);
+        canvas.drawRRect(rr.deflate(0.7), outline);
       }
     }
     // the marker, on its word's box (a dashed outline for a guess)
