@@ -223,19 +223,9 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
   with other characters, and the model, the trackers and the word timings are all built on 2.1
 - The Quran's fonts, the reader chooses: the Complex's own Warsh font, version 2.1, unchanged, in the Maghribi dabt
   (`assets/fonts/uthmanic_warsh_maghribi.ttf`), or (`assets/fonts/uthmanic_warsh.ttf`, the default) the same font
-  changed by Duhaim al-Buraidi to the Mashriqi (Eastern) dabt, the eastern way of writing the dots and vowels
-  (written in the font itself, 2023). Only 13 of its 559 characters are drawn differently from the Complex's version
-  2.1; the letters' widths are the same (this comparison and the picture were made by an AI, Claude, comparing the two
-  font files; not checked by a person):
-
-  | | The Complex's font (Maghribi) | In the app (Mashriqi) |
-  |---|---|---|
-  | fa | one dot below | one dot above |
-  | qaf | one dot above | two dots above |
-  | noon at a word's end | no dot | its dot |
-  | damma, dammatan, fatha with two dots | Maghribi shape | Eastern shape |
-
-  <img src="docs/images/font-mashriqi.png" alt="The same ayahs in the Complex's font and in the app's font" width="700">
+  changed by Duhaim al-Buraidi to the Mashriqi (Eastern) dabt (written in the font itself, 2023). That copy is not
+  approved by the Complex, whose licence forbids changes, and it draws two words wrongly (68:1, and 55:38, 55:55,
+  55:73): what changed, its licence and its mistakes are in [docs/font-mashriqi.md](docs/font-mashriqi.md)
 - The Hafs font (`assets/fonts/uthmanic_hafs.ttf`), for the Hafs ayahs of the word meanings and the Quran quoted in
   the tafsirs: the Complex's Hafs font, version 2.2, unchanged
 - The pages of the Shathili Mushaf: [mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)
