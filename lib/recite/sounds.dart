@@ -15,6 +15,9 @@ Future<AudioPlayer> _get() => _player ??= _make().catchError((Object e) {
 
 Future<AudioPlayer> _make() async {
   final p = AudioPlayer();
+  // no position asked at each frame: in low latency the end is never told, so it would draw the app 60 times a second
+  // from the first sound on (a slow phone hung)
+  p.positionUpdater = null;
   await p.setAudioContext(AudioContext(
     iOS: AudioContextIOS(category: AVAudioSessionCategory.playAndRecord, options: const {
       AVAudioSessionOptions.defaultToSpeaker,

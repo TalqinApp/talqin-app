@@ -198,6 +198,7 @@ class Playback extends ChangeNotifier {
   Future<AudioPlayer> _get() async {
     if (_player != null) return _player!;
     final p = AudioPlayer();
+    p.positionUpdater = null; // its position is not shown: no frame drawn for it while it plays
     // on iPhones playing must not stop the microphone of a recitation going on
     await p.setAudioContext(AudioContext(
       iOS: AudioContextIOS(category: AVAudioSessionCategory.playAndRecord, options: const {
