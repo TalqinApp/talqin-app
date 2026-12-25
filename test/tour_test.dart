@@ -223,7 +223,7 @@ void main() {
     expect(next, findsNothing);
     s.recitation.debugState(Status.idle);
     await settle(tester, 15);
-    expect(await walk(tester), [t.tourFindMic, t.tourFindType]);
+    expect(await walk(tester), [t.tourSearchType, t.tourFindMic]);
     await end(tester);
   }, skip: data == null);
 
@@ -301,7 +301,7 @@ void main() {
     expect(await walk(tester), [t.mutSurah, t.tourMutCard, t.mutReview]);
     await go(tester, '/search');
     await settle(tester, 12);
-    expect(await walk(tester), [t.tourIndex]);
+    expect(await walk(tester), [t.tourSearchType, t.tourFindMic]);
     await go(tester, '/quran');
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
     await settle(tester, 15);

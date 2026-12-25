@@ -99,6 +99,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأحاديث المعروضة: ما في الصحيحين، وما حُكم عليه بالصحة أو الحسن';
 
   @override
+  String quranBack(int n) {
+    return 'العودة إلى صفحة $n';
+  }
+
+  @override
   String get wordsTitle => 'معاني الكلمات';
 
   @override
@@ -210,18 +215,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startAuto => 'ابدأ من أي موضع';
 
   @override
-  String get searchSurah => 'ابحث عن سورة';
+  String get searchTitle => 'ابحث';
 
   @override
-  String get searchHint => 'اسم سورة أو رقم صفحة';
+  String get searchAllHint => 'سورة أو صفحة أو كلمات من آية';
 
   @override
   String goToPage(int page) {
     return 'انتقل إلى الصفحة $page';
   }
-
-  @override
-  String get noSurahFound => 'لا توجد سورة بهذا الاسم';
 
   @override
   String ayahCount(int count) {
@@ -5382,10 +5384,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط على الميكروفون واتلُ ما تتذكّره من الآية.';
 
   @override
-  String get tourFindType => 'أو اكتب';
+  String get tourSearchType => 'اكتب ما تبحث عنه';
 
   @override
-  String get tourFindTypeText => 'اكتب بعض كلمات الآية.';
+  String get tourSearchTypeText => 'اسم سورة أو رقم صفحة أو كلمات من آية.';
 
   @override
   String get tourMutSurahText => 'اختر سورة لتتعرّف على متشابهاتها.';
@@ -5405,12 +5407,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourAdhkarText => 'اضغط على الذكر كلما قلته ليُحسب لك.';
-
-  @override
-  String get tourIndex => 'ابحث عن سورة';
-
-  @override
-  String get tourIndexText => 'اكتب اسم السورة أو رقم الصفحة.';
 
   @override
   String get tourChFlash => 'احفظها قبل أن تختفي';

@@ -1,7 +1,8 @@
-// Find an ayah by reciting it: the likely places come up as you recite, and the microphone stops by itself at a pause
-// (a word or two may be all the reader is looking for). Every place written with the words heard is shown, in the
-// Quran's order, and the reader opens the one they want. It listens only once the microphone is pressed.
-// Or by typing its words (TypedSearch): spelled as people type, slips allowed; the places come up as they type.
+// The search: the surahs, to open one; typed, a surah's name, a page's number or an ayah's words (TypedSearch: spelled
+// as people type, slips allowed), all coming up as they type. Or an ayah found by reciting it: the likely places come up
+// as you recite, and the microphone stops by itself at a pause (a word or two may be all the reader is looking for).
+// Every place written with the words heard is shown, in the Quran's order, and the reader opens the one they want. It
+// listens only once the microphone is pressed: the recitation is the Quran page's until then (it may be under this one).
 import 'dart:async';
 import 'dart:math';
 
@@ -12,6 +13,7 @@ import 'package:talqin_tracker/talqin_tracker.dart';
 import '../../app.dart' show quranAddress;
 import '../../data/typed_search.dart';
 import '../../data/settings.dart';
+import '../../data/surah_names.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/recitation.dart';
 import '../../services.dart';
@@ -21,6 +23,16 @@ import '../errors.dart';
 import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
 import '../mushaf/strip.dart';
+import '../mushaf/mushaf_page.dart' show juzHizb;
+
+/// Arabic as people type it: no harakat, any alif the same, ta marbuta as ha, alif maqsura as ya.
+String _plain(String s) => s
+    .replaceAll(RegExp('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]'), '') // harakat, Quranic marks, tatweel
+    .replaceAll(RegExp('[أإآٱ]'), 'ا')
+    .replaceAll('ة', 'ه')
+    .replaceAll('ى', 'ي')
+    .replaceAll(RegExp(r"[\s'\-]"), '')
+    .toLowerCase();
 
 /// A phrase ended (the reader paused): the microphone stops this long after, unless they go on; longer when what was
 /// heard does not fit well yet (letters said one by one, ألف... لام... ميم, a word cut short).
@@ -35,8 +47,9 @@ const _minScore = 0.5, _belowBest = 0.1;
 const _sureScore = 0.85;
 
 class FindScreen extends StatefulWidget {
-  final bool pick; // the place picked given back (context.pop) to the page that opened this one, not opened
-  const FindScreen({super.key, this.pick = false});
+  final bool pick; // an ayah picked given back (context.pop) to the page that opened this one, not opened: no surahs
+  final Mode? mode; // from a dashboard card: check mistakes or only follow; null: checking as the reader left it
+  const FindScreen({super.key, this.pick = false, this.mode});
 
   @override
   State<FindScreen> createState() => _FindScreenState();
@@ -53,6 +66,13 @@ class _FindScreenState extends State<FindScreen> {
   (List<(int, int)>, bool)? _kept;
   bool _spoke = false; // the reader spoke since the places were kept
   bool _cleared = false; // what the last recitation left (on another page) is gone: nothing of it is shown here
+  // The recitation as the page under this one had it, before the microphone here was pressed: given back if the reader
+  // leaves without opening a place
+  (Mode, Marker)? _before;
+  bool _opening = false; // a place opened: the Quran page there starts afresh
+
+  /// The recitation is this page's: its microphone pressed (or a search's already).
+  bool get _ours => _cleared || r.mode == Mode.find;
   final _typing = TextEditingController();
   Timer? _typed; // a letter typed: the search runs once the reader stops a moment
   List<TypedPlace>? _found; // the places of what is typed (null: nothing typed to look for)
@@ -60,17 +80,17 @@ class _FindScreenState extends State<FindScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      r.addListener(_onChange);
-      r.clear();
-      r.mode = Mode.find;
-      _cleared = true;
-      if (mounted) setState(() {});
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => r.addListener(_onChange));
   }
 
   /// A new search: nothing heard, nothing kept, nothing typed.
   void _start() {
+    if (!_cleared) {
+      if (r.mode != Mode.find) _before = (r.mode, r.marker.value);
+      r.clear();
+      r.mode = Mode.find;
+      _cleared = true;
+    }
     _typed?.cancel();
     _typing.clear();
     _found = null;
@@ -90,6 +110,7 @@ class _FindScreenState extends State<FindScreen> {
       setState(() => _found = null);
       return;
     }
+    setState(() {}); // the surahs and the page at once
     _typed = Timer(const Duration(milliseconds: 150), () {
       if (!mounted) return;
       final index = context.talqin.mushafs.reading ?? context.talqin.library.index!;
@@ -103,7 +124,34 @@ class _FindScreenState extends State<FindScreen> {
     _typing.dispose();
     _pause?.cancel();
     r.removeListener(_onChange);
+    final before = _before;
+    if (before != null && !_opening) _giveBack(r, before);
     super.dispose();
+  }
+
+  /// Left without opening a place: the page under this one gets its recitation back as it was (once this one's stopped).
+  static Future<void> _giveBack(Recitation r, (Mode, Marker) before) async {
+    for (var i = 0; i < 30 && r.busy; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (r.busy || r.mode != Mode.find) return; // another page took it
+    r.clear();
+    r.mode = before.$1;
+    r.marker.value = before.$2;
+  }
+
+  /// No longer typing nor looking at what was heard: the surahs again.
+  void _reset() {
+    _typing.clear();
+    _type('');
+    if (r.status == Status.idle && _ours) {
+      r.clear();
+      _pieces = _said = 0;
+      _cands = const [];
+      _kept = null;
+      _shown = null;
+    }
+    setState(() {});
   }
 
   void _onChange() {
@@ -196,15 +244,42 @@ class _FindScreenState extends State<FindScreen> {
 
   /// A place picked: the search ended first (the Quran page starts afresh there), then the page opens there, its ayah
   /// boxed and in view (mistakes checked as the reader left it, if the plan has it).
-  Future<void> _open(int w) async {
+  /// [mark]: an ayah found (boxed); else a surah from its first ayah, or a page.
+  Future<void> _open(int w, {bool mark = true}) async {
     if (r.started) await r.stop();
     for (var i = 0; i < 20 && r.busy; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     if (!mounted) return;
     if (widget.pick) return context.pop(w);
-    context.talqin.checkAsTimeAllows();
-    context.go(quranAddress(word: w, mark: true));
+    final mode = widget.mode;
+    if (mode != null) {
+      context.talqin.settings.checkMistakes = mode == Mode.memorize; // the card chosen
+    } else {
+      context.talqin.checkAsTimeAllows();
+    }
+    _opening = true;
+    context.go(quranAddress(word: w, mark: mark));
+  }
+
+  /// What is typed, as a page's number and as surahs' names or numbers (none when an ayah is picked).
+  (int?, List<int>) _surahs(String typed) {
+    final index = context.talqin.library.index!;
+    if (widget.pick) return (null, const []);
+    final q = _plain(typed.replaceAllMapped(RegExp('[٠-٩]'), (m) => '${m[0]!.codeUnitAt(0) - 0x660}'));
+    final n = int.tryParse(q);
+    final page = n != null && n >= 1 && n <= index.pageCount ? n : null; // a number: that page too
+    return (
+      page,
+      [
+        for (var s = 1; s <= index.surahCount; s++)
+          if (q.isEmpty ||
+              '$s' == q ||
+              _plain(index.surahName(s)).contains(q) ||
+              _plain(surahNameIn('en', s) ?? '').contains(q))
+            s
+      ]
+    );
   }
 
   @override
@@ -219,55 +294,101 @@ class _FindScreenState extends State<FindScreen> {
       Status.finishing => MicState.finishing,
     };
     final e = r.error;
-    final found = _found;
-    // what is typed; else after a pause, the places kept then (until the reader speaks again); while they speak, as
-    // heard so far
-    final (places, unsure) = found != null
-        ? ([for (final p in found) (p.w0, p.w1)], false)
-        : !_cleared
-            ? (const <(int, int)>[], false)
-            : _kept != null && !_spoke
-                ? _kept!
-                : _places();
+    final typed = _typing.text.trim();
+    final found = typed.isEmpty ? null : _found ?? const <TypedPlace>[];
+    final index = context.talqin.library.index!;
+    final (page, surahs) = _surahs(typed);
+    // after a pause, the places kept then (until the reader speaks again); while they speak, as heard so far
+    final (heard, unsure) = typed.isNotEmpty || !_ours
+        ? (const <(int, int)>[], false)
+        : _kept != null && !_spoke
+            ? _kept!
+            : _places();
+    final busy = _ours && r.status != Status.idle; // (the page under this one does not recite while it is shown)
     // stopped with nothing clear: the reader is told so
-    final none = found == null && _cleared && r.status == Status.idle && places.isEmpty && r.pieces.isNotEmpty && e == null;
+    final none = typed.isEmpty && _ours && !busy && heard.isEmpty && r.pieces.isNotEmpty && e == null;
+    final typedNone = typed.isNotEmpty && page == null && surahs.isEmpty && found != null && found.isEmpty &&
+        typedLetters(typed).length >= typedLeast;
+    Widget placeCard(int w0, int w1) => Padding(
+          key: ValueKey(w0),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _PlaceCard(w0: w0, w1: w1, onTap: () => _open(w0)),
+        );
+    Widget surahRow(int sura) => _SurahRow(
+          sura: sura,
+          onTap: () => _open(index.startWord(sura, 1) ?? index.firstWord(sura, 1)!, mark: false), // from its first ayah
+        );
+    Widget placesHead(int n) => Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 10, left: 4, right: 4),
+          child: Text(t.findPlaces(n), style: TextStyle(color: c.soft, fontSize: 13.5)),
+        );
+    // typed: the page, the surahs, then the ayahs; heard: the places; reciting, nothing heard yet: what to do; else the
+    // surahs (an ayah to pick: what to do)
+    final List<Widget Function()>? items = typed.isNotEmpty
+        ? [
+            if (page != null)
+              () => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: _PageRow(page: page, onTap: () => _open(index.pageFirst[page - 1], mark: false)),
+                  ),
+            for (final sura in surahs) () => surahRow(sura),
+            if (found != null && found.isNotEmpty) () => placesHead(found.length),
+            for (final p in found ?? const <TypedPlace>[]) () => placeCard(p.w0, p.w1),
+          ]
+        : heard.isNotEmpty
+            ? [() => placesHead(heard.length), for (final (w0, w1) in heard) () => placeCard(w0, w1)]
+            : busy || widget.pick
+                ? null
+                : [for (final sura in surahs) () => surahRow(sura)];
+    final prompt = items == null;
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && r.busy) r.stop();
       },
       // its walk: reciting to find, or typing
       child: PageTour(
-        id: 'find',
+        id: 'search',
         steps: _tour,
         child: Backdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(title: Text(t.modeFindTitle), actions: const [HomeButton()]),
+          appBar: AppBar(
+            title: widget.mode != null
+                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t.startTitle),
+                    Text(widget.mode == Mode.memorize ? t.modeMemorizeTitle : t.modeFollowTitle,
+                        style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                  ])
+                : Text(widget.pick ? t.modeFindTitle : t.searchTitle),
+            actions: const [HomeButton()],
+          ),
           body: Column(children: [
-            // or typed
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: TourSpot('find.type', child: TextField(
+              child: TourSpot('search.type', child: TextField(
                 controller: _typing,
                 onChanged: _type,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: t.findTypeHint,
+                  hintText: widget.pick ? t.findTypeHint : t.searchAllHint,
                   prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _typing.text.isEmpty
+                  // what is typed, or what was heard: gone (the surahs again)
+                  suffixIcon: typed.isEmpty && (heard.isEmpty || busy)
                       ? null
                       : IconButton(
                           tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
                           icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _typing.clear();
-                            _type('');
-                          },
+                          onPressed: typed.isNotEmpty
+                              ? () {
+                                  _typing.clear();
+                                  _type('');
+                                }
+                              : _reset,
                         ),
                 ),
               )),
             ),
-            if (e != null && found == null)
+            if (e != null && typed.isEmpty && _ours)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(
@@ -277,7 +398,7 @@ class _FindScreenState extends State<FindScreen> {
                   child: Text(errorText(context, e, Mode.find)),
                 ),
               ),
-            if (found != null && found.isEmpty)
+            if (typedNone)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(kind: NoteKind.info, icon: Icons.search_off_rounded, child: Text(t.findTypedNone)),
@@ -287,50 +408,49 @@ class _FindScreenState extends State<FindScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(kind: NoteKind.info, icon: Icons.search_off_rounded, child: Text(t.findNone)),
               ),
-            if (unsure && r.status == Status.idle && found == null)
+            if (unsure && !busy && typed.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Note(kind: NoteKind.warn, icon: Icons.hearing_rounded, child: Text(t.findUnsure)),
               ),
             Expanded(
-              child: places.isEmpty
+              child: prompt
                   ? _Prompt(
-                      key: ValueKey(listening),
-                      listening: listening && found == null,
+                      key: ValueKey(r.status == Status.mic),
+                      listening: r.status == Status.mic,
                       heard: r.said.isNotEmpty || r.candidates.isNotEmpty || r.pieces.isNotEmpty)
-                  // the places found: an arrow while more are below
+                  : typed.isEmpty && heard.isEmpty
+                  // the surahs: plainly scrolled (rows all the same)
+                  ? ListView.builder(
+                      key: const ValueKey('surahs'),
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      itemCount: items.length,
+                      itemBuilder: (context, i) => items[i](),
+                    )
+                  // an arrow while more are below
                   : MoreBelow(
-                      key: ValueKey(found == null ? 'places' : 'typed'),
+                      key: ValueKey(typed.isNotEmpty ? 'typed' : 'places'),
                       end: 16,
                       builder: (scroll) => ListView.builder(
                         controller: scroll,
                         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        itemCount: places.length + 1,
-                        itemBuilder: (context, i) => i == 0
-                            ? Padding(
-                                padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
-                                child: Text(t.findPlaces(places.length), style: TextStyle(color: c.soft, fontSize: 13.5)),
-                              )
-                            : Padding(
-                                key: ValueKey(places[i - 1].$1),
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: _PlaceCard(
-                                    w0: places[i - 1].$1, w1: places[i - 1].$2, onTap: () => _open(places[i - 1].$1)),
-                              ),
-                        ),
+                        padding: EdgeInsets.fromLTRB(typed.isEmpty ? 16 : 12, 4, typed.isEmpty ? 16 : 12, 16),
+                        itemCount: items.length,
+                        itemBuilder: (context, i) => items[i](),
+                      ),
                     ),
             ),
             // the microphone: smaller once places are shown (they get the room)
             Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 8, top: 2),
-              child: TourSpot('find.mic', child: VoiceRings(
+              child: TourSpot('search.mic', child: VoiceRings(
                 voice: r.voice,
                 on: listening,
-                size: places.isEmpty ? 72 : 58,
+                size: prompt ? 72 : 58,
                 child: MicButton(
                   state: mic,
-                  size: places.isEmpty ? 72 : 58,
+                  size: prompt ? 72 : 58,
                   tooltip: listening ? t.stop : t.startReciting,
                   onPressed: r.status == Status.idle
                       ? _start
@@ -351,8 +471,8 @@ class _FindScreenState extends State<FindScreen> {
   List<TourStep> _tour(BuildContext context) {
     final t = AppLocalizations.of(context);
     return [
-      TourStep('find.mic', t.tourFindMic, t.tourFindMicText),
-      TourStep('find.type', t.tourFindType, t.tourFindTypeText),
+      TourStep('search.type', t.tourSearchType, t.tourSearchTypeText),
+      TourStep('search.mic', t.tourFindMic, t.tourFindMicText),
     ];
   }
 }
@@ -476,6 +596,81 @@ class _PlaceCard extends StatelessWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+/// A page by its number: the surahs on it and its juz and hizb.
+class _PageRow extends StatelessWidget {
+  final int page;
+  final VoidCallback onTap;
+  const _PageRow({required this.page, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final index = context.talqin.library.index!;
+    final first = index.pageFirst[page - 1], last = index.pageLast[page - 1];
+    final suras = {for (var w = first; w <= last; w++) index.q.sura[w]};
+    return SoftCard(
+      onTap: onTap,
+      borderColor: c.primary.withValues(alpha: 0.35),
+      child: Row(children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(14)),
+          child: Icon(Icons.auto_stories_rounded, color: c.primary, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.goToPage(page), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text)),
+            const SizedBox(height: 2),
+            Text('${suras.map(context.surahName).join(' · ')} · ${juzHizb(t, index, first)}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.soft)),
+          ]),
+        ),
+        Icon(Icons.chevron_right_rounded, color: c.faint),
+      ]),
+    );
+  }
+}
+
+class _SurahRow extends StatelessWidget {
+  final int sura;
+  final VoidCallback onTap;
+  const _SurahRow({required this.sura, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final index = context.talqin.library.index!;
+    final arabic = index.surahName(sura);
+    final name = context.surahName(sura);
+    final page = index.pageOf(index.firstWord(sura, 1)!); // the Mushaf being read's page
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        child: Row(children: [
+          NumberBadge(sura, size: 42),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text, height: 1.35)),
+              // its ayat as the Mushaf being read counts them (the Shathili's Kufan count)
+              Text('${t.ayahCount((context.talqin.mushafs.reading ?? index).ayahCount(sura))} · ${t.pageN(page)}',
+                  style: TextStyle(fontSize: 12.5, color: c.soft)),
+            ]),
+          ),
+          if (name != arabic)
+            Text(arabic, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 15, color: c.primaryText, fontWeight: FontWeight.w700)),
+        ]),
+      ),
     );
   }
 }

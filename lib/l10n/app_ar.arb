@@ -33,6 +33,8 @@
   "surahInfoMore": "أحاديث أخرى ({count})",
   "@surahInfoMore": {"placeholders": {"count": {"type": "int"}}},
   "surahInfoHadiths": "الأحاديث المعروضة: ما في الصحيحين، وما حُكم عليه بالصحة أو الحسن",
+  "quranBack": "العودة إلى صفحة {n}",
+  "@quranBack": {"placeholders": {"n": {"type": "int"}}},
   "wordsTitle": "معاني الكلمات",
   "wordsHelp": "شرح لمعاني كلمات القرآن الكريم.",
   "tajweedTitle": "أحكام التجويد",
@@ -75,8 +77,8 @@
   "deviceError": "تعذّر التجهيز",
   "startTitle": "ابحث عن سورة",
   "startAuto": "ابدأ من أي موضع",
-  "searchSurah": "ابحث عن سورة",
-  "searchHint": "اسم سورة أو رقم صفحة",
+  "searchTitle": "ابحث",
+  "searchAllHint": "سورة أو صفحة أو كلمات من آية",
   "goToPage": "انتقل إلى الصفحة {page}",
   "@goToPage": {
     "placeholders": {
@@ -85,7 +87,6 @@
       }
     }
   },
-  "noSurahFound": "لا توجد سورة بهذا الاسم",
   "ayahCount": "{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} other{{count} آية}}",
   "@ayahCount": {
     "placeholders": {
@@ -2236,16 +2237,14 @@
   "tourWirdRemindText": "في الوقت الذي تختاره.",
   "tourFindMic": "ابحث بتلاوتك",
   "tourFindMicText": "اضغط على الميكروفون واتلُ ما تتذكّره من الآية.",
-  "tourFindType": "أو اكتب",
-  "tourFindTypeText": "اكتب بعض كلمات الآية.",
+  "tourSearchType": "اكتب ما تبحث عنه",
+  "tourSearchTypeText": "اسم سورة أو رقم صفحة أو كلمات من آية.",
   "tourMutSurahText": "اختر سورة لتتعرّف على متشابهاتها.",
   "tourMutCard": "الآية ومتشابهاتها",
   "tourMutCardText": "الكلمات المختلفة مميّزة. اضغط على أي آية لفتحها.",
   "tourMutReviewText": "يخفي المتشابهات لتتذكّرها بنفسك.",
   "tourAdhkar": "عدّ الأذكار",
   "tourAdhkarText": "اضغط على الذكر كلما قلته ليُحسب لك.",
-  "tourIndex": "ابحث عن سورة",
-  "tourIndexText": "اكتب اسم السورة أو رقم الصفحة.",
   "tourChFlash": "احفظها قبل أن تختفي",
   "tourChFlashText": "احفظها، ثم سمّعها بعد أن تختفي. لن يبدأ العدّ حتى تغلق هذه النافذة.",
   "tourChPageStartsText": "اتلُ بداية الصفحة المطلوبة من حفظك.",

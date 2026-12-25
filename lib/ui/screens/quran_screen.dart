@@ -134,6 +134,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   DateTime _downAt = DateTime(0), _turnedAt = DateTime(0); // the page last scrolled by the wheel or the keys; turned
   (bool, bool, bool, bool, bool)? _layout; // on its side, two pages, swiped, a big window, full screen: as the pages were last laid out
   final _closed = <String>{}; // notes the reader closed in this recitation
+  // The Quran page on the screen. A jump from it (a bookmark, a search, a link to an ayah) opens another one, which
+  // keeps where the reader was ([_back], an ayah's first word) to go back to: the one it kept itself, if not used yet.
+  static _QuranScreenState? _onScreen;
+  int? _back;
   Object? _playError; // the last one told
 
   @override
@@ -141,6 +145,9 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     windowFull.addListener(_onWindowFull);
+    final was = _onScreen;
+    if (was != null && was.mounted && was._ready && !widget.live && !widget.auto) _back = was._back ?? was._here();
+    _onScreen = this;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       s.settings.addListener(_onSettings);
       s.library.addListener(_setUp);
@@ -178,6 +185,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     windowFull.removeListener(_onWindowFull);
+    if (_onScreen == this) _onScreen = null;
     s.settings.removeListener(_onSettings);
     s.library.removeListener(_setUp);
     s.mushafs.removeListener(_onMushaf);
@@ -443,6 +451,34 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       }
       _savePlace();
     }
+    if (_back != null && _slotOf(index.pageOf(_back!)) == _slotOf(p)) setState(() => _back = null);
+  }
+
+  /// Where the reader is, not reciting (for [_back]): the ayah they were at on the page in view, else its first.
+  int? _here() {
+    final p = _shownPage;
+    if (p == null) return null;
+    final w = _lastPlace;
+    return w != null && index.pageOf(w) == p ? w : index.pageAyah(p);
+  }
+
+  /// Back to where the reader was before the jump that opened this page: as turned to by hand.
+  Future<void> _goBack() async {
+    final w = _back;
+    if (w == null) return;
+    setState(() => _back = null);
+    final p = index.pageOf(w);
+    _manualAt = DateTime.now();
+    if (_swipe && _turn.hasClients) {
+      _turn.jumpToPage(_slotOf(p) - 1);
+    } else {
+      setState(() => _reanchor(p));
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    _movedByHand();
+    if (index.pageOf(w) == _shownPage && !r.busy && !s.player.active) _placeAt(w);
+    _savePlace();
   }
 
   /// The place, not reciting: the ayah of word [w] boxed, no word lit (what the hidden text shows stays: [_shownTo]).
@@ -461,6 +497,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   }
 
   void _onMarker() {
+    if (r.mode == Mode.find) return; // the search over this page reciting: not this page's place
     final heard = _heard;
     if (heard != _wasHeard) {
       _wasHeard = heard; // the reader just heard (or a new recitation): the hidden text and the box as they now are
@@ -608,7 +645,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   }
 
   void _onChange() {
-    if (!mounted) return;
+    if (!mounted || r.mode == Mode.find) return; // the search over this page reciting: not this page's
     // mistake detection ended: the result
     if (_lastStatus != Status.idle && r.status == Status.idle && r.mode == Mode.memorize && r.verdicts.isNotEmpty && !_summaryShown) {
       _summaryShown = true;
@@ -691,6 +728,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (!mounted || (_wanted == Mode.memorize && !await mayCheck(context))) return; // signed in, some time left
     _start = here;
     _opened = null;
+    _back = null; // reciting here: this is the place now
     _boxPlace = false;
     _revealed.clear(); // peeked words hide again for a new recitation
     final p = _shownPage ?? (here != null ? index.pageOf(here) : null);
@@ -832,6 +870,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           )
         : null;
     final (title, subtitle) = _pageTitle(t);
+    final shown = _shownPage, backTo = _back == null ? null : index.pageOf(_back!);
+    final backPage = backTo != null && shown != null && !r.busy && _slotOf(backTo) != _slotOf(shown) ? backTo : null;
     Widget action(String tip, IconData icon, VoidCallback onPressed) => IconButton(
           tooltip: tip,
           onPressed: onPressed,
@@ -930,7 +970,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                             if (s.mushafs.current == MushafKind.font)
                               action(t.quranTextSize, Icons.format_size_rounded, _textSize),
                             action(t.bookmarks, Icons.bookmarks_outlined, _bookmarks),
-                            action(t.searchSurah, Icons.search_rounded, () => context.push('/search')),
+                            action(t.searchTitle, Icons.search_rounded, () => context.push('/search')),
                             action(t.settingsTitle, Icons.settings_outlined, () => context.push('/settings')),
                           ])),
                         ),
@@ -966,6 +1006,14 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                       ],
                       // the page images keep the whole room: the notes go over them
                       if (banners != null && _fills) Positioned(top: 0, left: 0, right: 0, child: banners),
+                      // back to where the reader was before a jump: just over the page's label, not while reciting
+                      if (showPages && backPage != null)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 10 + (_fills ? pillRoom() : 0) + (_full ? MediaQuery.paddingOf(context).bottom : 0),
+                          child: Center(child: _BackPill(page: backPage, onBack: _goBack, onClose: () => setState(() => _back = null))),
+                        ),
                     ]),
                   ),
                 ),
@@ -1845,4 +1893,45 @@ class _ActionsState extends State<_Actions> {
 bool _firstTimes(BuildContext context) {
   final st = context.talqin.settings;
   return st.followedOnDevice + st.followedOnServer < 3;
+}
+
+/// Back to the page the reader was on before a jump (a bookmark, a search, a link to an ayah); x: no longer offered.
+class _BackPill extends StatelessWidget {
+  final int page;
+  final VoidCallback onBack, onClose;
+  const _BackPill({required this.page, required this.onBack, required this.onClose});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    return Material(
+      color: c.card,
+      shape: StadiumBorder(side: BorderSide(color: c.primary.withValues(alpha: 0.4), width: 1.2)),
+      clipBehavior: Clip.antiAlias,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        InkWell(
+          key: const ValueKey('quranBack'),
+          onTap: onBack,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 14, end: 4, top: 7, bottom: 7),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.undo_rounded, size: 18, color: c.primary),
+              const SizedBox(width: 6),
+              Text(t.quranBack(page), style: TextStyle(fontSize: 14, color: c.primary, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        ),
+        IconButton(
+          key: const ValueKey('quranBackHide'),
+          tooltip: t.noticeHide,
+          onPressed: onClose,
+          icon: Icon(Icons.close_rounded, size: 18, color: c.soft),
+          style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+          padding: EdgeInsets.zero,
+        ),
+      ]),
+    );
+  }
 }

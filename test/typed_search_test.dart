@@ -25,6 +25,15 @@ void main() {
     expect(where('فباي الاء ربكما تكذبان').length, 31);
   });
 
+  test('a ya carrying a small alef inside a word is typed as an alef; places inside words only when nothing else', () {
+    // اَت۪يٰكَ; «الله لا تكلف» and «قلبها لتكون» have its letters too, from inside a word
+    expect(where('هل أتاك'), ['51:24', '79:15', '85:17', '88:1', '20:8', '38:20']);
+    expect(where('هل اتاك حديث'), ['51:24', '79:15', '85:17', '88:1', '20:8']);
+    expect(where('اشتراه'), ['2:101', '12:21']); // اِ۪شْتَر۪يٰهُ
+    expect(where('هل اتى'), ['76:1']); // at a word's end: ى (هَلَ اَت۪ىٰ)
+    expect(where('موسى').length, greaterThan(100));
+  });
+
   test('slips and spaces are allowed', () {
     expect(where('اللة لا الاه الا هوا الحى القيوم'), ['2:253', '3:1']);
     expect(where('الحمدلله رب العلمين'), contains('1:1'));

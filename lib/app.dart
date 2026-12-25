@@ -51,7 +51,6 @@ import 'ui/screens/plans_screen.dart';
 import 'ui/screens/quran_screen.dart';
 import 'ui/screens/review_screen.dart';
 import 'ui/screens/settings_screen.dart';
-import 'ui/screens/start_screen.dart';
 import 'ui/screens/stats_screen.dart';
 import 'ui/screens/support_screen.dart';
 import 'ui/screens/welcome_screen.dart';
@@ -188,7 +187,7 @@ final router = GoRouter(
         GoRoute(
             path: 'start/:mode',
             pageBuilder: (_, s) =>
-                _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
+                _page(s, FindScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
         GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, FindScreen(pick: s.uri.queryParameters['pick'] == '1'))),
         GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
         GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
@@ -312,7 +311,7 @@ final router = GoRouter(
                   ),
                   room: Room.lesson)),
         ]),
-        GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const StartScreen())),
+        GoRoute(path: 'search', pageBuilder: (_, s) => _page(s, const FindScreen())),
         GoRoute(path: 'settings', pageBuilder: (_, s) => _page(s, const SettingsScreen()), routes: [
           GoRoute(
               path: 'mushaf',

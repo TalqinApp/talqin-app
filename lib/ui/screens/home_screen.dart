@@ -238,7 +238,7 @@ class _QuickState extends State<_Quick> {
     final s = context.talqin;
     final tiles = [
       _SmallTile(icon: Icons.menu_book_rounded, title: t.tileSurahTitle, onTap: () => context.push('/search')),
-      _SmallTile(icon: Icons.manage_search_rounded, title: t.modeFindTitle, onTap: () => context.push('/find')),
+      _SmallTile(icon: Icons.manage_search_rounded, title: t.searchTitle, onTap: () => context.push('/search')),
       _SmallTile(
         icon: Icons.bookmarks_rounded,
         title: t.bookmarks,

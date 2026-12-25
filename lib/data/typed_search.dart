@@ -1,8 +1,10 @@
 // Finding an ayah by typing its words. What people type is spelled as Arabic is usually written (الصلاة, الرحمن,
 // يا أيها), not as the Mushaf writes it (الصلوٰة, الرحمٰن, يٰأيها), often without hamzas and with slips. So both are
 // reduced to their letters alone (letters): no vowels or marks, no alef or hamza on its own line, ؤ ئ ى ے ة as و ي ي ي ه,
-// no spaces. Then the typed letters are looked for anywhere in the text's, a few wrong, missing or extra ones allowed
-// (Myers' bit-parallel edit distance: the whole Quran, about 272,000 letters, in a few milliseconds).
+// no spaces; the Mushaf's ya that only carries a small alef inside a word (اَت۪يٰكَ, هَد۪يٰكُمْ) as an alef (typed أتاك,
+// هداكم), at a word's end as ى (عَلَىٰ: على). Then the typed letters are looked for anywhere in the text's, a few wrong,
+// missing or extra ones allowed (Myers' bit-parallel edit distance: the whole Quran, about 272,000 letters, in a few
+// milliseconds). A place starting inside a word (not after و ف ب ك س or ال) only when none starts at a word's start.
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -14,12 +16,35 @@ typedef TypedPlace = ({int w0, int w1, int wrong});
 /// The letters of a text, as compared ([TypedSearch]): each a code from 1, in order.
 List<int> typedLetters(String text) {
   final out = <int>[];
-  for (final r in text.runes) {
-    final c = _letter(r);
-    if (c != 0) out.add(c);
+  final rs = text.runes.toList();
+  for (var i = 0; i < rs.length; i++) {
+    final c = _letter(rs[i]);
+    if (c == 0) continue;
+    if ((rs[i] == 0x064A || rs[i] == 0x0649) && i + 1 < rs.length && rs[i + 1] == 0x0670 && _moreLetters(rs, i + 2)) {
+      continue; // a ya with a small alef and no vowel of its own, inside the word: an alef (اَت۪يٰكَ: أتاك)
+    }
+    out.add(c);
   }
   return out;
 }
+
+/// A letter compared after [from] in the same word.
+bool _moreLetters(List<int> rs, int from) {
+  for (var i = from; i < rs.length && rs[i] != 0x20; i++) {
+    if (_letter(rs[i]) != 0) return true;
+  }
+  return false;
+}
+
+/// What may come before a word's letters (و ف ب ك ل س, وال بال...): a place starting after them starts a word.
+bool _prefix(List<int> p) => switch (p) {
+      [] => true,
+      [final a] => const [0x0648, 0x0641, 0x0628, 0x0643, 0x0644, 0x0633].contains(a), // و ف ب ك ل س
+      [final a, 0x0644] => const [0x0648, 0x0641, 0x0628, 0x0643].contains(a), // ال after و ف ب ك
+      [0x0648 || 0x0641, final b] => const [0x0628, 0x0643, 0x0633].contains(b), // وب فك وس...
+      [0x0648 || 0x0641, 0x0628 || 0x0643, 0x0644] => true, // وبال فكال
+      _ => false,
+    };
 
 /// The letter [r] is compared as (0: not compared: a vowel, a mark, a space, an alef or a hamza alone, not Arabic).
 int _letter(int r) {
@@ -52,6 +77,7 @@ class TypedSearch {
   final Int32List _word; // each letter's word
   final Map<int, int> _code; // a letter -> its small code
   final Int32List _first, _last; // each word's first and last letter (-1: it has none)
+  late final Map<int, int> _letterOf = {for (final MapEntry(:key, :value) in _code.entries) value: key};
 
   TypedSearch._(this._text, this._word, this._code, this._first, this._last);
 
@@ -86,12 +112,20 @@ class TypedSearch {
     // first the places of its first letters (all of them when few), then each measured with all of them
     final m1 = min(m, _bits), k1 = typedSlips(m1);
     // each place as one number, to sort by: (wrong, cut words, first word, last word); multiplied, not shifted, so it
-    // stays exact where integers are 53 bits (the web). A short word has thousands of places: numbers sort fast.
+    // stays exact where integers are 53 bits (the web). A short word has thousands of places: numbers sort fast. Cut:
+    // its start after a word's prefix (و، ال...) 1, inside a word 2 (×2); its end inside a word 1.
     const word = 1 << 17; // more than the words of the Quran
+    var whole = false; // a place starts at a word's start (or after its prefix)
     int key(int d, int s, int e) {
       final w0 = _word[s], w1 = _word[e];
-      final cut = (_first[w0] == s ? 0 : 1) + (_last[w1] == e ? 0 : 1);
-      return ((d * 4 + cut) * word + w0) * word + w1;
+      final start = _first[w0] == s
+          ? 0
+          : _prefix([for (var i = _first[w0]; i < s; i++) _letterOf[_text[i]]!])
+          ? 1
+          : 2;
+      if (start < 2) whole = true;
+      final cut = start * 2 + (_last[w1] == e ? 0 : 1);
+      return ((d * 8 + cut) * word + w0) * word + w1;
     }
 
     final keys = <int>[];
@@ -106,13 +140,15 @@ class TypedSearch {
       final (d, s, e) = _align(q, lo, hi, work);
       if (d <= k && seen.add(e)) keys.add(key(d, s, e));
     }
+    // places starting inside a word, when others start at a word's start: «هل أتاك» is not in «الله لا تكلف»
+    if (whole) keys.removeWhere((x) => x ~/ (word * word) % 8 >= 4);
     if (keys.isEmpty) return const [];
     keys.sort();
-    final best = keys.first ~/ (4 * word * word);
+    final best = keys.first ~/ (8 * word * word);
     final out = <TypedPlace>[];
     final taken = <int>{};
     for (final x in keys) {
-      final d = x ~/ (4 * word * word);
+      final d = x ~/ (8 * word * word);
       if (d > best + (m >= 6 ? 1 : 0) || out.length >= most) break;
       final words = x % (word * word); // w0 * word + w1
       if (!taken.add(words)) continue; // the same words, found twice

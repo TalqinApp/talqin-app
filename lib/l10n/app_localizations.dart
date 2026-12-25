@@ -260,6 +260,12 @@ abstract class AppLocalizations {
   /// **'الأحاديث المعروضة: ما في الصحيحين، وما حُكم عليه بالصحة أو الحسن'**
   String get surahInfoHadiths;
 
+  /// No description provided for @quranBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى صفحة {n}'**
+  String quranBack(int n);
+
   /// No description provided for @wordsTitle.
   ///
   /// In ar, this message translates to:
@@ -470,29 +476,23 @@ abstract class AppLocalizations {
   /// **'ابدأ من أي موضع'**
   String get startAuto;
 
-  /// No description provided for @searchSurah.
+  /// No description provided for @searchTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث عن سورة'**
-  String get searchSurah;
+  /// **'ابحث'**
+  String get searchTitle;
 
-  /// No description provided for @searchHint.
+  /// No description provided for @searchAllHint.
   ///
   /// In ar, this message translates to:
-  /// **'اسم سورة أو رقم صفحة'**
-  String get searchHint;
+  /// **'سورة أو صفحة أو كلمات من آية'**
+  String get searchAllHint;
 
   /// No description provided for @goToPage.
   ///
   /// In ar, this message translates to:
   /// **'انتقل إلى الصفحة {page}'**
   String goToPage(int page);
-
-  /// No description provided for @noSurahFound.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد سورة بهذا الاسم'**
-  String get noSurahFound;
 
   /// No description provided for @ayahCount.
   ///
@@ -8576,17 +8576,17 @@ abstract class AppLocalizations {
   /// **'اضغط على الميكروفون واتلُ ما تتذكّره من الآية.'**
   String get tourFindMicText;
 
-  /// No description provided for @tourFindType.
+  /// No description provided for @tourSearchType.
   ///
   /// In ar, this message translates to:
-  /// **'أو اكتب'**
-  String get tourFindType;
+  /// **'اكتب ما تبحث عنه'**
+  String get tourSearchType;
 
-  /// No description provided for @tourFindTypeText.
+  /// No description provided for @tourSearchTypeText.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب بعض كلمات الآية.'**
-  String get tourFindTypeText;
+  /// **'اسم سورة أو رقم صفحة أو كلمات من آية.'**
+  String get tourSearchTypeText;
 
   /// No description provided for @tourMutSurahText.
   ///
@@ -8623,18 +8623,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط على الذكر كلما قلته ليُحسب لك.'**
   String get tourAdhkarText;
-
-  /// No description provided for @tourIndex.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث عن سورة'**
-  String get tourIndex;
-
-  /// No description provided for @tourIndexText.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب اسم السورة أو رقم الصفحة.'**
-  String get tourIndexText;
 
   /// No description provided for @tourChFlash.
   ///

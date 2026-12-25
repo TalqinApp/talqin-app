@@ -100,6 +100,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hadiths shown: those in al-Bukhari or Muslim, and those graded sahih or hasan';
 
   @override
+  String quranBack(int n) {
+    return 'Back to page $n';
+  }
+
+  @override
   String get wordsTitle => 'Word meanings';
 
   @override
@@ -215,18 +220,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startAuto => 'Found from your recitation';
 
   @override
-  String get searchSurah => 'Search for a surah';
+  String get searchTitle => 'Search';
 
   @override
-  String get searchHint => 'A surah\'s name or a page number';
+  String get searchAllHint => 'A surah, a page or words of an ayah';
 
   @override
   String goToPage(int page) {
     return 'Go to page $page';
   }
-
-  @override
-  String get noSurahFound => 'No surah with that name';
 
   @override
   String ayahCount(int count) {
@@ -5312,10 +5314,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the microphone and recite what you remember of the ayah.';
 
   @override
-  String get tourFindType => 'Or type';
+  String get tourSearchType => 'Type what you look for';
 
   @override
-  String get tourFindTypeText => 'Type a few words from the ayah.';
+  String get tourSearchTypeText =>
+      'A surah\'s name, a page number or words of an ayah.';
 
   @override
   String get tourMutSurahText =>
@@ -5338,12 +5341,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourAdhkarText =>
       'Tap the dhikr each time you say it to keep count.';
-
-  @override
-  String get tourIndex => 'Find a surah';
-
-  @override
-  String get tourIndexText => 'Type a surah name or page number.';
 
   @override
   String get tourChFlash => 'Memorize them before they disappear';

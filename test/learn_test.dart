@@ -386,6 +386,103 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
+  testWidgets('a jump from the Quran page: back to the page the reader was on, chained jumps too; from home, none',
+      (tester) async {
+    await start(tester);
+    final index = s.library.index!;
+    final mulk = index.firstWord(67, 1)!, kursi = index.firstWord(2, 255)!, page = index.pageOf(mulk);
+    Finder back(int p) => find.text(t.quranBack(p));
+    for (final swipe in [true, false]) {
+      s.settings.swipePages = swipe;
+      await go(tester, '/');
+      await go(tester, quranAddress(word: mulk));
+      expect(find.byKey(const ValueKey('quranBack')), findsNothing, reason: 'opened from home');
+      // a jump on the same page: nothing to go back to
+      await go(tester, quranAddress(word: index.firstWord(67, 2), mark: true));
+      expect(find.byKey(const ValueKey('quranBack')), findsNothing, reason: 'the same page');
+      // from the search, opened over the page
+      router.push('/search');
+      await settle(tester, 12);
+      await go(tester, quranAddress(word: kursi, mark: true));
+      expect(back(page), findsOneWidget, reason: 'swipe $swipe');
+      await take(tester, 'quran_back_${swipe ? 'swiped' : 'list'}');
+      // another jump before going back: still the first page
+      await go(tester, quranAddress(word: index.firstWord(3, 1), mark: true));
+      expect(back(page), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('quranBack')));
+      await settle(tester, 12);
+      expect(find.byKey(const ValueKey('quranBack')), findsNothing);
+      expect(find.textContaining(t.surahName(index.surahName(67))), findsWidgets);
+      expect(index.pageOf(s.settings.lastWord!), page);
+      // closed: not offered again
+      await go(tester, quranAddress(word: kursi, mark: true));
+      await tester.tap(find.byKey(const ValueKey('quranBackHide')));
+      await settle(tester, 6);
+      expect(find.byKey(const ValueKey('quranBack')), findsNothing);
+      // home, then a place opened from there: no way back offered
+      await go(tester, '/');
+      await go(tester, quranAddress(word: mulk));
+      expect(find.byKey(const ValueKey('quranBack')), findsNothing);
+    }
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('one search: the surahs, then typed a surah, a page or an ayah; the microphone at the bottom', (tester) async {
+    await start(tester);
+    final index = s.library.index!;
+    final mulk = index.firstWord(67, 1)!;
+    await go(tester, quranAddress(word: mulk));
+    final marker = s.recitation.marker.value;
+    await tester.tap(find.byTooltip(t.searchTitle));
+    await settle(tester, 12);
+    expect(find.text(t.searchTitle), findsWidgets);
+    expect(find.text(index.surahName(1)), findsOneWidget, reason: 'the surahs, nothing typed');
+    expect(find.byTooltip(t.startReciting), findsOneWidget);
+    await take(tester, 'search_surahs');
+    // a surah's name
+    await tester.enterText(find.byType(TextField), 'الملك');
+    await settle(tester, 4);
+    await take(tester, 'search_name');
+    expect(find.text(index.surahName(67)), findsOneWidget);
+    // a number: its page, its surah
+    await tester.enterText(find.byType(TextField), '٢٠');
+    await settle(tester, 4);
+    expect(find.text(t.goToPage(20)), findsOneWidget);
+    expect(find.text(index.surahName(20)), findsOneWidget);
+    // an ayah's words
+    await tester.enterText(find.byType(TextField), 'هل أتاك حديث');
+    await settle(tester, 4);
+    expect(find.text(t.findPlaces(5)), findsOneWidget);
+    await take(tester, 'search_ayah');
+    // cleared: the surahs again; left: the Quran page as it was (the recitation was not this page's)
+    await tester.tap(find.byTooltip(MaterialLocalizations.of(tester.element(find.byType(TextField))).clearButtonTooltip));
+    await settle(tester, 4);
+    expect(find.text(index.surahName(1)), findsOneWidget);
+    router.pop();
+    await settle(tester, 12);
+    expect(s.recitation.marker.value.current, marker.current);
+    expect(s.recitation.mode, isNot(Mode.find));
+    // a surah tapped: there
+    router.push('/search');
+    await settle(tester, 12);
+    await tester.tap(find.text(index.surahName(2)));
+    await settle(tester, 12);
+    expect(find.textContaining(t.surahName(index.surahName(2))), findsWidgets);
+    expect(find.text(t.quranBack(index.pageOf(mulk))), findsOneWidget);
+    // an ayah to pick (the mutashabihat page): no surahs, the ayah tapped given back
+    final picked = router.push<int>('/find?pick=1');
+    await settle(tester, 12);
+    expect(find.text(t.modeFindTitle), findsOneWidget);
+    expect(find.text(index.surahName(1)), findsNothing);
+    await tester.enterText(find.byType(TextField), 'تبارك الذي بيده الملك');
+    await settle(tester, 4);
+    expect(find.text(index.surahName(67)), findsNothing, reason: 'no surahs to pick');
+    await tester.tap(find.textContaining(t.surahName(index.surahName(67))).first);
+    await settle(tester, 12);
+    expect(index.q.sura[(await picked)!], 67);
+    await end(tester);
+  }, skip: data == null);
+
   testWidgets('a book: its pages to choose from, the one read in view, one typed', (tester) async {
     await start(tester);
     Future<int?> choose(int page, int all, Future<void> Function() act) async {

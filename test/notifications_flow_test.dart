@@ -96,9 +96,9 @@ void main() {
     final marks = at(t.bookmarks);
     expect(marks.left, lessThan(0), reason: 'cut by the screen edge');
     expect(marks.right, inInclusiveRange(40, 80), reason: 'its start shows');
-    expect(at(t.tileSurahTitle).right, greaterThan(at(t.modeFindTitle).right), reason: 'the index first, at the right');
+    expect(at(t.tileSurahTitle).right, greaterThan(at(t.searchTitle).right), reason: 'the index first, at the right');
     // swiped: it stops at the end, the bookmarks whole; a tap opens them
-    await tester.drag(find.text(t.modeFindTitle), const Offset(120, 0));
+    await tester.drag(find.text(t.searchTitle), const Offset(120, 0));
     await settle(tester);
     expect(at(t.bookmarks).left, greaterThanOrEqualTo(0));
     expect(at(t.bookmarks).right, lessThanOrEqualTo(width));
@@ -108,7 +108,7 @@ void main() {
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await settle(tester);
     // a small swipe back: it goes back to its start, not in between
-    await tester.drag(find.text(t.modeFindTitle), const Offset(-80, 0));
+    await tester.drag(find.text(t.searchTitle), const Offset(-80, 0));
     await settle(tester);
     expect(at(t.tileSurahTitle).right, closeTo(width - 20, 1));
     // the parts in their order: today (the wird, the days in a row, the adhkar), memorizing (the lesson; the challenges and

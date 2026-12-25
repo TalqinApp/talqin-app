@@ -682,7 +682,7 @@ void main() {
         expect(find.byType(UpdateWall), findsNothing);
       }
       // the bookmarks from the dashboard's row, swiped to them: to open one (no page on the screen to mark here)
-      await tester.drag(find.text(tOf(lang).modeFindTitle), Offset(lang == 'ar' ? 160 : -160, 0));
+      await tester.drag(find.text(tOf(lang).searchTitle), Offset(lang == 'ar' ? 160 : -160, 0));
       await take('01k_home_swiped_$tag');
       await tester.tap(find.text(tOf(lang).bookmarks));
       await take('01l_home_bookmarks_$tag');
@@ -900,6 +900,7 @@ void main() {
 
       router.go('/find');
       await tester.pump(const Duration(seconds: 1));
+      s.recitation.mode = Mode.find; // as the microphone pressed sets it (it cannot start here)
       final q = index.q;
       int first(int sura) => index.firstWord(sura, 1)!;
       s.recitation.debugState(Status.mic, Tracking.device);
