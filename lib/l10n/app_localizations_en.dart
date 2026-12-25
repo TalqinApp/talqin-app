@@ -101,6 +101,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soonBadge => 'Coming soon';
 
   @override
+  String get followOnlyTitle => 'Mistake detection is off for now';
+
+  @override
+  String get followOnlyBody =>
+      'The app only follows your recitation; it does not tell you when you make a mistake.';
+
+  @override
   String get mistakesSoonTitle =>
       'Mistake detection is not available right now';
 
@@ -497,6 +504,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show the margin around the text, or hide it to make the words bigger';
 
   @override
+  String get pageAlike => 'Highlight similar ayahs';
+
+  @override
+  String get pageAlikeHelp =>
+      'A light shade behind ayahs that look alike; hold one to see them';
+
+  @override
   String get pageWarmth => 'Warmth';
 
   @override
@@ -669,6 +683,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String mutShow(int count) {
     return 'Show the similar ayahs ($count)';
   }
+
+  @override
+  String mutLikeIt(int count) {
+    return 'Ayahs like it ($count)';
+  }
+
+  @override
+  String get mutDiffer => 'The words in color differ from it';
+
+  @override
+  String get mutSearch => 'Find an ayah by typing or reciting it';
 
   @override
   String mutAyahRange(int from, int to) {
@@ -1633,6 +1658,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get updateRequired => 'This update is needed to keep using the app';
 
   @override
   String get countryLabel => 'Country';
@@ -4022,6 +4050,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get introText => 'Show the text first';
 
   @override
+  String get introHide => 'Don\'t show this card in the following steps';
+
+  @override
   String get testHint =>
       'The text is hidden. Recite from memory, and the words will appear as you go. Press and hold a word to see it.';
 
@@ -4929,6 +4960,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revSetup => 'Set up review';
+
+  @override
+  String get revMushaf => 'Review from';
 
   @override
   String get revSetupSave => 'Save';

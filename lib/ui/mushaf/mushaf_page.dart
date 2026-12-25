@@ -39,6 +39,7 @@ class PageLook {
   // nothing lit: words [boxWords.$1]..[boxWords.$2] boxed exactly, not the boxed word's ayah (similar ayahs, counted
   // another way than the Mushaf's: may be part of one of its ayahs, or more than one)
   final (int, int)? boxWords;
+  final Set<int>? alike; // the mutashabihat lit (alikeWord; null: not lit)
 
   const PageLook(
       {required this.mode,
@@ -55,7 +56,8 @@ class PageLook {
       this.ayahBoxes = true,
       this.boxBefore = true,
       this.openAt,
-      this.boxWords});
+      this.boxWords,
+      this.alike});
 
   /// Whether word [w] (of ayah [ayah]) is hidden now, the words before [before] showing (shownBefore): all the words
   /// from the marker on, even those said or judged before (the reader went back to say them again); before reciting
@@ -526,14 +528,15 @@ class _MushafPageState extends State<MushafPage> {
   /// A word's own look (classOf on the web page); [hide]: PageLook.hides.
   Run _wordRun(int w, String text, WordVerdict? v, bool here, PageLook look, bool hide, TalqinColors c) {
     if (hide) return _hiddenRun(w, text, here, look, c);
+    final alike = alikeWord(look.alike, widget.index, w) ? c.alikeBg : null; // a mistake's box instead, if any
     if (look.mode != Mode.memorize) {
       // following: the words keep the text's colour (the marker shows where the reciter is)
-      return Run(text, TextStyle(color: c.quranText), word: w);
+      return Run(text, TextStyle(color: c.quranText), word: w, band: alike);
     }
     if (v != null) {
       final ring = here ? c.markerLine : null; // said again: the marker on a word already judged
       return switch (v.v) {
-        Verdict.ok => Run(text, TextStyle(color: c.quranText), word: w, ring: ring), // only the mistakes are coloured
+        Verdict.ok => Run(text, TextStyle(color: c.quranText), word: w, ring: ring, band: alike), // only the mistakes are coloured
         Verdict.tashkeel => Run(text, TextStyle(color: c.tashkeelText), word: w, fill: c.tashkeelBg, ring: ring ?? c.tashkeelRing),
         Verdict.letter => Run(text, TextStyle(color: c.letterText), word: w, fill: c.letterBg, ring: ring ?? c.letterRing),
         Verdict.missing => Run(
@@ -555,8 +558,16 @@ class _MushafPageState extends State<MushafPage> {
             ring: ring),
       };
     }
-    return Run(text, TextStyle(color: c.quranText), word: w); // said: its verdict comes at the pause
+    return Run(text, TextStyle(color: c.quranText), word: w, band: alike); // said: its verdict comes at the pause
   }
+}
+
+/// Whether word [w] is in one of the mutashabihat: [alike], their ayahs (Mutashabihat.ayahs, the text's count; null:
+/// none lit).
+bool alikeWord(Set<int>? alike, QuranIndex index, int w) {
+  if (alike == null) return false;
+  final q = index.text.q;
+  return q.ayah[w] != 0 && alike.contains(q.sura[w] * 1000 + q.ayah[w]);
 }
 
 /// "Page n · Juz m · Hizb k" for [page], whose first word is [first].

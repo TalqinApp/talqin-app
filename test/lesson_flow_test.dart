@@ -25,10 +25,15 @@ import 'package:talqin/l10n/app_localizations.dart';
 import 'package:talqin/recite/ear.dart';
 import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
+import 'package:talqin/ui/mushaf/image_page.dart' show LessonImages;
 import 'package:talqin/ui/screens/lesson_screen.dart';
-import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
+import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen, openReviewItem;
 import 'package:talqin/ui/widgets/lesson_text.dart';
 import 'package:talqin/ui/widgets/mic_button.dart';
+import 'package:talqin/ui/widgets/common.dart' show CountBadge, SoftCard;
+import 'package:talqin/ui/screens/find_screen.dart' show FindScreen;
+import 'package:talqin/ui/screens/mutashabihat_screen.dart' show MutashabihatScreen;
+import 'package:talqin/ui/mushaf/strip.dart' show QuranStrip;
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 final data = Platform.environment['TALQIN_TEST_DATA'];
@@ -553,6 +558,97 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
+  testWidgets('a plan\'s lesson reviewed in the Mushaf chosen for reviews (the Shathili, Kufan; its plan Madani): asked '
+      'first, its ayahs counted there, still its plan\'s review', (tester) async {
+    await start(tester);
+    final kind = imageMushafs[MushafKind.shathili]!;
+    final boxes = await tester.runAsync(() async =>
+        WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
+    s.mushafs.debugUse(boxes!, index);
+    final p = await plan(tester, [const Part(78, 1, 11)]);
+    await tester.runAsync(() => s.plans.skipSteps(p));
+    await tester.runAsync(() => s.plans.learned(p, p.lessons.first, 3, index: index));
+    final before = stored(p).reviews[0]!;
+    await go(tester, '/review');
+    final l = stored(p).lessons.first;
+    final item = ReviewItem('lesson', '${p.id}/0', l.pieces, plan: stored(p), lesson: l);
+    expect(s.settings.reviewMushaf, isNull);
+    openReviewItem(tester.element(find.byType(ReviewScreen)), item);
+    await settle(tester, 8);
+    expect(find.byType(LessonScreen), findsNothing, reason: 'asked first');
+    await tester.tap(find.byKey(const ValueKey('revMushaf-shathili')));
+    await settle(tester, 12);
+    expect(s.settings.reviewMushaf, 'shathili');
+    final screen = tester.widget<LessonScreen>(find.byType(LessonScreen));
+    expect((screen.part, screen.partKey), ('lesson', '${p.id}/0'), reason: 'another Mushaf than its plan\'s');
+    expect(find.text(t.reviewTitle), findsOneWidget);
+    expect(find.byType(LessonImages), findsOneWidget, reason: 'the Shathili pages');
+    await micOn(tester);
+    await recite(tester, w(78, 1), ayahEnd(78, 11));
+    await closeCelebration(tester);
+    expect(stored(p).reviews[0]!.$1, greaterThan(before.$1), reason: 'its plan\'s review a stage on');
+    expect(stored(p).mushaf, 'font', reason: 'the plan itself unchanged');
+    // in its own Mushaf: the plan's own review page, as before
+    s.settings.reviewMushaf = 'font';
+    await go(tester, '/review');
+    openReviewItem(tester.element(find.byType(ReviewScreen)), item);
+    await settle(tester, 12);
+    expect(tester.widget<LessonScreen>(find.byType(LessonScreen)).part, isNull);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the mutashabihat page: an ayah found by typing its words (the search page), the ones like it shown',
+      (tester) async {
+    await start(tester);
+    await go(tester, '/mutashabihat');
+    for (var i = 0; i < 50 && find.byKey(const ValueKey('mutSearch')).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // its data read
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.byKey(const ValueKey('mutSearch')));
+    await settle(tester, 6);
+    expect(find.byType(FindScreen), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'الذين يقيمون الصلاة ويؤتون الزكاة وهم بالاخرة هم يوقنون');
+    await tester.pump(const Duration(milliseconds: 300));
+    await settle(tester, 4);
+    final index = s.library.index!;
+    Finder strip(int w) => find.byWidgetPredicate((x) => x is QuranStrip && x.from <= w && x.to >= w);
+    final w27 = index.firstWord(27, 3)! + 4, w31 = index.firstWord(31, 3)! + 4; // the text's count (Kufan 31:4)
+    final card = find.ancestor(of: strip(w27), matching: find.byType(SoftCard));
+    expect(card, findsOneWidget, reason: 'An-Naml 3 among the places');
+    await tester.ensureVisible(card);
+    await settle(tester, 2);
+    await tester.tap(card);
+    for (var i = 0; i < 50 && strip(w31).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // its groups read
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await settle(tester, 6);
+    expect(find.byType(FindScreen), findsNothing, reason: 'back on the mutashabihat page');
+    expect(find.byType(MutashabihatScreen), findsOneWidget);
+    expect(strip(w27), findsWidgets);
+    expect(strip(w31), findsWidgets, reason: 'Luqman 4, like it');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the review\'s setup: the Mushaf to review in, chosen there, shown chosen at once', (tester) async {
+    await start(tester);
+    await go(tester, '/review'); // nothing memorized yet: the setup open
+    bool on(String k) => tester
+        .widget<CountBadge>(find.descendant(of: find.byKey(ValueKey('revMushaf-$k')), matching: find.byType(CountBadge)))
+        .on;
+    expect((on('shathili'), on('font')), (false, false), reason: 'none chosen yet');
+    for (final k in ['shathili', 'font']) {
+      await tester.ensureVisible(find.byKey(ValueKey('revMushaf-$k')));
+      await settle(tester, 2);
+      await tester.tap(find.byKey(ValueKey('revMushaf-$k')));
+      await settle(tester, 3);
+      expect(s.settings.reviewMushaf, k);
+      expect((on('shathili'), on('font')), (k == 'shathili', k == 'font'));
+    }
+    await end(tester);
+  }, skip: data == null);
+
   /// [f] brought into view on the review page (built further down when not yet).
   Future<void> reach(WidgetTester tester, Finder f) async {
     final list = find.descendant(of: find.byType(ReviewScreen), matching: find.byType(Scrollable)).first;
@@ -762,7 +858,12 @@ void main() {
     expect(find.text(t.todayStartReview), findsOneWidget);
     expect(find.byKey(ValueKey('recite${item.key}')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('revStart')));
+    await settle(tester, 8);
+    // the Mushaf to review in, asked the first time
+    expect(find.byType(LessonScreen), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('revMushaf-font')));
     await settle(tester, 12);
+    expect(s.settings.reviewMushaf, 'font');
     expect(find.byType(LessonScreen), findsOneWidget);
     expect(find.text(t.reviewTitle), findsOneWidget);
     await micOn(tester);

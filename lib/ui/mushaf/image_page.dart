@@ -356,6 +356,25 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
 
 /// What the font page colours, over the image: the hidden words covered, the ayah's box, the mistakes, the marker,
 /// the extra words. Painted again as the marker moves (nothing is built for it).
+/// The mutashabihat ([alike], alikeWord) among [words] of a page image, lit lightly: one box per line of each ayah's
+/// words there (not the words [skip] says are covered).
+void paintAlike(Canvas canvas, WordBoxes b, QuranIndex index, Iterable<int> words, Set<int> alike, Rect Function(Rect) px,
+    double scale, {required bool Function(int w) skip}) {
+  final q = index.text.q;
+  final boxes = <(int, int, int), Rect>{}; // (surah, ayah, line): the box
+  for (final x in words) {
+    if (!b.has(x) || !alikeWord(alike, index, x) || skip(x)) continue;
+    final k = (q.sura[x], q.ayah[x], b.line[x]), r = px(b.tap(x));
+    boxes[k] = boxes[k]?.expandToInclude(r) ?? r;
+  }
+  final fill = Paint()
+    ..blendMode = BlendMode.multiply
+    ..color = TalqinColors.light.alikeBg; // the page is white in both themes
+  for (final r in boxes.values) {
+    canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(8 * scale)), fill);
+  }
+}
+
 class _Marks extends CustomPainter {
   final _ImageMushafPageState s;
   final double sx, sy; // image pixels to the screen's, across and down (filling the screen: not the same)
@@ -392,6 +411,11 @@ class _Marks extends CustomPainter {
         final box = px(b.tap(x)), y = box.top + box.height * 0.8;
         canvas.drawLine(Offset(ink.left + 2, y), Offset(ink.right - 2, y), line);
       }
+    }
+    // the mutashabihat, lit lightly (not the words hidden)
+    if (look.alike != null) {
+      paintAlike(canvas, b, w.index, words, look.alike!, px, scale,
+          skip: (x) => look.hidden && look.hides(x, q.ayah[x], before) && !look.revealed.contains(x));
     }
     // the marker's ayah (nothing lit yet: the place's): one box per line it is on in this page, from its first word's
     // edge to its last's
@@ -717,6 +741,7 @@ class LessonImages extends StatelessWidget {
   final (int, Object)? focus;
   final List<int>? only; // these of its pages alone (one turned to by a swipe: [LessonPages])
   final (int, int)? boxed; // no marker: these words in the ayah's box (a challenge: the ayah to recite)
+  final Set<int>? alike; // the mutashabihat lit (alikeWord; null: not lit)
 
   const LessonImages(
       {super.key,
@@ -737,7 +762,8 @@ class LessonImages extends StatelessWidget {
       this.fill,
       this.focus,
       this.only,
-      this.boxed});
+      this.boxed,
+      this.alike});
 
   /// The pages the lesson's words are on, in order.
   List<int> get pages => <int>{
@@ -765,7 +791,8 @@ class LessonImages extends StatelessWidget {
       fill: fill,
       focus: focus,
       only: these,
-      boxed: boxed);
+      boxed: boxed,
+      alike: alike);
 
   @override
   Widget build(BuildContext context) {
@@ -1215,6 +1242,11 @@ class _LessonMarks extends CustomPainter {
         case WordLook.plain || WordLook.heard || WordLook.peeked: // peeked: as printed, no border
           break;
       }
+    }
+    // the mutashabihat, lit lightly (not the words hidden, nor those of another step)
+    if (l.alike != null) {
+      paintAlike(canvas, b, l.index, mine, l.alike!, px, scale,
+          skip: (w) => switch (l.look(w)) { WordLook.hidden || WordLook.blank || WordLook.faded => true, _ => false });
     }
     // the marker's ayah (no marker: [LessonImages.boxed]): one box per line, from its first word's edge to its last's;
     // over the hidden words' paper, so it is seen round them

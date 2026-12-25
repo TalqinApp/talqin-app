@@ -40,6 +40,17 @@ class _PageLook extends StatelessWidget {
               ),
             ]);
         final m = mushaf;
+        // the mutashabihat lit (read first, so the pages light them at once)
+        final alike = SwitchRow(
+          icon: Icons.compare_arrows_rounded,
+          title: t.pageAlike,
+          subtitle: t.pageAlikeHelp,
+          value: s.pageAlike,
+          onChanged: (v) async {
+            if (v) await context.talqin.mutashabihat.readAyahs();
+            s.pageAlike = v;
+          },
+        );
         final rows = m != null
             ? [
                 // the tajweed colours, or black: a Mushaf printed in colours (the other is black already)
@@ -59,6 +70,7 @@ class _PageLook extends StatelessWidget {
                   value: s.pageFrame,
                   onChanged: (v) => s.pageFrame = v,
                 ),
+                alike,
                 warmth(s.pageWarmth, 0, (v) => s.pageWarmth = v),
               ]
             : [
@@ -85,6 +97,7 @@ class _PageLook extends StatelessWidget {
                   warmth(s.textWarmth, 0.2, (v) => s.textWarmth = v),
                 ] else
                   const SizedBox(height: 12),
+                alike,
               ];
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
@@ -98,6 +111,15 @@ class _PageLook extends StatelessWidget {
       },
     );
   }
+}
+
+/// The mutashabihat to light on the pages (the page look's switch; null: not lit, or not read yet: [onRead] once they
+/// are).
+Set<int>? alikeLit(Services s, {required VoidCallback onRead}) {
+  if (!s.settings.pageAlike) return null;
+  final a = s.mutashabihat.ayahs;
+  if (a == null) s.mutashabihat.readAyahs().then((_) => onRead());
+  return a;
 }
 
 /// [child], the King Fahd text's page area ([text]: that text is read), in the colours the reader chose for it (light,
@@ -128,3 +150,47 @@ ThemeData? textPageTheme(Settings s) => switch (s.textLook) {
     };
 
 final _themes = <String, ThemeData>{}; // made once each (a slider's few dozen warm ones at most)
+
+/// The King Fahd text's size (the Quran page's, a lesson's): it grows or shrinks as the slider moves, the page in sight.
+void showTextSize(BuildContext context) {
+  final s = context.talqin;
+  final t = AppLocalizations.of(context);
+  showSheet<void>(
+    context,
+    scrollControlled: false,
+    barrierColor: Colors.black12, // the page stays in sight
+    builder: (context) => ListenableBuilder(
+      listenable: s.settings,
+      builder: (context, _) {
+        final c = context.colors;
+        final size = s.settings.quranSize;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(t.quranTextSize, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 6),
+            Row(children: [
+              IconButton(
+                onPressed: size > Settings.minQuranSize ? () => s.settings.quranSize = size - 2 : null,
+                icon: const Icon(Icons.text_decrease_rounded),
+              ),
+              Expanded(
+                child: Slider(
+                  value: size,
+                  min: Settings.minQuranSize,
+                  max: Settings.maxQuranSize,
+                  divisions: 13,
+                  onChanged: (v) => s.settings.quranSize = v,
+                ),
+              ),
+              IconButton(
+                onPressed: size < Settings.maxQuranSize ? () => s.settings.quranSize = size + 2 : null,
+                icon: const Icon(Icons.text_increase_rounded),
+              ),
+            ]),
+          ]),
+        );
+      },
+    ),
+  );
+}

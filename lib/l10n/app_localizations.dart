@@ -272,6 +272,18 @@ abstract class AppLocalizations {
   /// **'قريبًا إن شاء الله'**
   String get soonBadge;
 
+  /// No description provided for @followOnlyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الأخطاء متوقّف حاليًا'**
+  String get followOnlyTitle;
+
+  /// No description provided for @followOnlyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق يتابع تلاوتك فقط، ولا ينبّهك إن أخطأت.'**
+  String get followOnlyBody;
+
   /// No description provided for @mistakesSoonTitle.
   ///
   /// In ar, this message translates to:
@@ -938,6 +950,18 @@ abstract class AppLocalizations {
   /// **'إظهار الهامش حول النص، أو إخفاؤه لتكبير الكلمات'**
   String get pageMarginsHelp;
 
+  /// No description provided for @pageAlike.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبراز المتشابهات'**
+  String get pageAlike;
+
+  /// No description provided for @pageAlikeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظليل خفيف للآيات المتشابهة، اضغط مطولًا على الآية لتراها'**
+  String get pageAlikeHelp;
+
   /// No description provided for @pageWarmth.
   ///
   /// In ar, this message translates to:
@@ -1249,6 +1273,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اعرض المتشابهات ({count})'**
   String mutShow(int count);
+
+  /// No description provided for @mutLikeIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات التي تشبهها ({count})'**
+  String mutLikeIt(int count);
+
+  /// No description provided for @mutDiffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات الملوّنة تختلف عنها'**
+  String get mutDiffer;
+
+  /// No description provided for @mutSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن آية بكتابتها أو بتلاوتها'**
+  String get mutSearch;
 
   /// No description provided for @mutAyahRange.
   ///
@@ -2701,6 +2743,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لاحقًا'**
   String get updateLater;
+
+  /// No description provided for @updateRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التحديث ضروري لمواصلة استعمال التطبيق'**
+  String get updateRequired;
 
   /// No description provided for @countryLabel.
   ///
@@ -6554,6 +6602,12 @@ abstract class AppLocalizations {
   /// **'اعرض النص أولًا'**
   String get introText;
 
+  /// No description provided for @introHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تعرض هذه البطاقة في الخطوات التالية'**
+  String get introHide;
+
   /// No description provided for @testHint.
   ///
   /// In ar, this message translates to:
@@ -7909,6 +7963,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعداد المراجعة'**
   String get revSetup;
+
+  /// No description provided for @revMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع من'**
+  String get revMushaf;
 
   /// No description provided for @revSetupSave.
   ///

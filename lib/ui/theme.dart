@@ -99,6 +99,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
   final Color quranText, quranHeard, quranUpcoming, ayahMark, surahBg, surahText;
   final Color tashkeelBg, tashkeelText, tashkeelRing, letterBg, letterText, letterRing;
   final Color missingBg, missingText, missingLine, unsureBg, unsureText, unsureLine, hiddenLine, ayahBox, ayahLine, extra;
+  final Color alikeBg; // behind the mutashabihat, when the reader has them lit (the page look's switch)
   final Color warnBg, warnLine, warnText, warnIcon, dangerBg, dangerText, danger, infoBg, infoText;
 
   const TalqinColors({
@@ -140,6 +141,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     required this.ayahBox,
     required this.ayahLine,
     required this.extra,
+    required this.alikeBg,
     required this.warnBg,
     required this.warnLine,
     required this.warnText,
@@ -192,6 +194,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     ayahBox: Color(0x0A111827),
     ayahLine: Color(0xB34B5563),
     extra: Palette.orange500,
+    alikeBg: Color(0x2638BDF8), // a light sky blue: no mistake's colour, nor the marker's green
     warnBg: Palette.amber50,
     warnLine: Palette.amber200,
     warnText: Palette.amber900,
@@ -242,6 +245,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     ayahBox: Color(0x0FFFFFFF),
     ayahLine: Color(0x99D1D5DB),
     extra: Palette.orange500,
+    alikeBg: Color(0x3338BDF8),
     warnBg: Color(0xFF241D0B),
     warnLine: Color(0xFF4A3A12),
     warnText: Palette.amber200,
@@ -296,6 +300,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
     ayahBox: Color(0x0F3B2F22),
     ayahLine: Color(0xB35C4A36),
     extra: Palette.orange500,
+    alikeBg: Color(0x2E0EA5E9),
     warnBg: Palette.amber50,
     warnLine: Palette.amber200,
     warnText: Palette.amber900,
@@ -353,6 +358,7 @@ class TalqinColors extends ThemeExtension<TalqinColors> {
       ayahBox: l(ayahBox, other.ayahBox),
       ayahLine: l(ayahLine, other.ayahLine),
       extra: l(extra, other.extra),
+      alikeBg: l(alikeBg, other.alikeBg),
       warnBg: l(warnBg, other.warnBg),
       warnLine: l(warnLine, other.warnLine),
       warnText: l(warnText, other.warnText),

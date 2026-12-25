@@ -99,6 +99,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get soonBadge => 'قريبًا إن شاء الله';
 
   @override
+  String get followOnlyTitle => 'كشف الأخطاء متوقّف حاليًا';
+
+  @override
+  String get followOnlyBody => 'التطبيق يتابع تلاوتك فقط، ولا ينبّهك إن أخطأت.';
+
+  @override
   String get mistakesSoonTitle => 'كشف الأخطاء غير متاح الآن';
 
   @override
@@ -498,6 +504,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'إظهار الهامش حول النص، أو إخفاؤه لتكبير الكلمات';
 
   @override
+  String get pageAlike => 'إبراز المتشابهات';
+
+  @override
+  String get pageAlikeHelp =>
+      'تظليل خفيف للآيات المتشابهة، اضغط مطولًا على الآية لتراها';
+
+  @override
   String get pageWarmth => 'درجة الاصفرار';
 
   @override
@@ -668,6 +681,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String mutShow(int count) {
     return 'اعرض المتشابهات ($count)';
   }
+
+  @override
+  String mutLikeIt(int count) {
+    return 'الآيات التي تشبهها ($count)';
+  }
+
+  @override
+  String get mutDiffer => 'الكلمات الملوّنة تختلف عنها';
+
+  @override
+  String get mutSearch => 'ابحث عن آية بكتابتها أو بتلاوتها';
 
   @override
   String mutAyahRange(int from, int to) {
@@ -1678,6 +1702,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateLater => 'لاحقًا';
+
+  @override
+  String get updateRequired => 'هذا التحديث ضروري لمواصلة استعمال التطبيق';
 
   @override
   String get countryLabel => 'البلد';
@@ -4070,6 +4097,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get introText => 'اعرض النص أولًا';
 
   @override
+  String get introHide => 'لا تعرض هذه البطاقة في الخطوات التالية';
+
+  @override
   String get testHint =>
       'النص مخفي. سمّع المقطع من حفظك، وستظهر الكلمات مع تلاوتك. اضغط مطوّلًا على كلمة لتراها.';
 
@@ -5011,6 +5041,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revSetup => 'إعداد المراجعة';
+
+  @override
+  String get revMushaf => 'تراجع من';
 
   @override
   String get revSetupSave => 'حفظ';

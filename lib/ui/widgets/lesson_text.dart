@@ -15,7 +15,7 @@ import '../../data/library.dart';
 import '../../data/plans.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services.dart';
-import '../mushaf/mushaf_page.dart' show keepInView;
+import '../mushaf/mushaf_page.dart' show alikeWord, keepInView;
 import '../mushaf/ornaments.dart' show SurahTitle;
 import '../theme.dart';
 import 'common.dart';
@@ -52,6 +52,7 @@ class LessonText extends StatefulWidget {
   final (int, Object)? focus;
   final bool follow; // the marker kept in view as it moves (a lesson; a challenge's sheet fits the screen)
   final (int, int)? boxed; // no marker: these words in the ayah's box (a challenge: the ayah to recite)
+  final Set<int>? alike; // the mutashabihat lit (alikeWord; null: not lit)
 
   const LessonText(
       {super.key,
@@ -66,7 +67,8 @@ class LessonText extends StatefulWidget {
       this.titles = true,
       this.focus,
       this.follow = false,
-      this.boxed});
+      this.boxed,
+      this.alike});
 
   @override
   State<LessonText> createState() => _LessonTextState();
@@ -85,6 +87,26 @@ class _LessonTextState extends State<LessonText> {
   int? _built;
   (int, int)? _builtFor;
   static const _piece = 150;
+  // the text's size: the reader's, as on the Quran page (its 27 is 25 here), changed with its Tt button
+  late final _settings = context.talqin.settings;
+  late double _size = _sizeNow;
+  double get _sizeNow => 25.0 * _settings.quranSize / 27;
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.addListener(_onSettings);
+  }
+
+  void _onSettings() {
+    if (mounted && _sizeNow != _size) setState(() => _size = _sizeNow);
+  }
+
+  @override
+  void dispose() {
+    _settings.removeListener(_onSettings);
+    super.dispose();
+  }
 
   /// The last word laid out this frame, at an ayah's end; more next frame, until the last.
   int _upTo() {
@@ -187,7 +209,7 @@ class _LessonTextState extends State<LessonText> {
     final q = widget.index.q;
     final (first, _) = widget.words;
     final last = _upTo();
-    const size = 25.0;
+    final size = _size;
     final t = AppLocalizations.of(context);
     // the blocks one under the other: a surah's title, its basmala (centred, alone), its ayahs flowing
     final blocks = <Widget>[];
@@ -255,7 +277,7 @@ class _LessonTextState extends State<LessonText> {
         WordLook.blank => SizedBox(
             width: 64,
             height: size * 1.9,
-            child: Padding(padding: const EdgeInsets.only(top: size * 1.9 - 11.5, bottom: 9), child: line)),
+            child: Padding(padding: EdgeInsets.only(top: size * 1.9 - 11.5, bottom: 9), child: line)),
         WordLook.hidden when !here => Stack(children: [shown, Positioned(left: 0, right: 0, bottom: 9, child: line)]),
         _ => shown,
       };
@@ -280,6 +302,9 @@ class _LessonTextState extends State<LessonText> {
                       WordLook.tashkeel => c.tashkeelBg,
                       WordLook.letter => c.letterBg,
                       WordLook.unsure => c.unsureBg,
+                      // one of the mutashabihat, lit (not hidden, nor of another step)
+                      WordLook.plain || WordLook.heard || WordLook.peeked when alikeWord(widget.alike, widget.index, w) =>
+                        c.alikeBg,
                       _ => null,
                     },
               borderRadius: BorderRadius.circular(8),

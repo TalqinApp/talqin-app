@@ -3,10 +3,14 @@
 // says nothing.
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:talqin/data/updates.dart';
+import 'package:talqin/l10n/app_localizations.dart';
+import 'package:talqin/ui/theme.dart';
+import 'package:talqin/ui/update_sheet.dart';
 
 void main() {
   test('versions, number by number', () {
@@ -51,6 +55,38 @@ void main() {
     expect(await findUpdate(client: server(latest, status: 502), current: '1.1.0', platform: 'android'), isNull);
     final away = MockClient((req) async => throw http.ClientException('no network'));
     expect(await findUpdate(client: away, current: '1.1.0', platform: 'android'), isNull);
+  });
+
+  test('required: no "later" while this app is older than the newest release marked so', () async {
+    Future<Release?> of(String current, Object? required) =>
+        findUpdate(client: server({...latest, 'required': required}), current: current, platform: 'android');
+    expect((await of('1.1.0', '1.1.5'))!.forced, isTrue);
+    expect((await of('1.1.0', '1.2.0'))!.forced, isTrue);
+    expect((await of('1.1.5', '1.1.5'))!.forced, isFalse, reason: 'this version or newer: may put it off');
+    expect((await of('1.1.0', null))!.forced, isFalse);
+    expect((await findUpdate(client: server(latest), current: '1.1.0', platform: 'android'))!.forced, isFalse,
+        reason: 'a dashboard that does not say');
+  });
+
+  testWidgets('a required update: no "later", only the button to update', (tester) async {
+    Future<void> show(Release r) async {
+      await tester.pumpWidget(MaterialApp(
+          theme: talqinTheme(Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ar'),
+          home: UpdateWall(release: r, onLater: () {})));
+      await tester.pump();
+    }
+
+    final t = await AppLocalizations.delegate.load(const Locale('ar'));
+    await show(const Release('9.0.0', {}, {}, 'https://play.google.com/store/apps/details?id=app.talqin.mobile'));
+    expect(find.text(t.updateLater), findsOneWidget);
+    await show(const Release('9.0.0', {}, {}, 'https://play.google.com/store/apps/details?id=app.talqin.mobile',
+        forced: true));
+    expect(find.text(t.updateLater), findsNothing);
+    expect(find.text(t.updateRequired), findsOneWidget);
+    expect(find.text(t.updateNow), findsOneWidget);
   });
 
   test('the dashboard away: the newest release on GitHub, its page', () async {

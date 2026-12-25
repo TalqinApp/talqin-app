@@ -91,7 +91,8 @@ class ReciterPlayer extends ChangeNotifier {
   /// [ayahs] (sura, ayah; ayah 0 the basmala) by [reciter], [times] times over; [onRound] after each time. [free]:
   /// the ayah before the first and after the last can be gone to (the Quran page; a lesson stays in its ayahs).
   /// [clip]: only these words of them (a lesson's part cut inside an ayah, at a pause). [start]: from the ayah at this
-  /// place in [ayahs] (a round left there: on from it; the round counted at its end).
+  /// place in [ayahs] (a round left there: on from it; the round counted at its end). [lead]: the first of [ayahs]
+  /// played in the first round only (a lesson's basmala: heard once).
   Future<void> play({
     required QuranIndex index,
     required String riwayah,
@@ -102,6 +103,7 @@ class ReciterPlayer extends ChangeNotifier {
     VoidCallback? onRound,
     (int, int)? clip,
     int start = 0,
+    int lead = 0,
   }) async {
     final run = ++_run;
     await _player?.stop();
@@ -111,6 +113,7 @@ class ReciterPlayer extends ChangeNotifier {
     _at = start.clamp(0, ayahs.length - 1);
     _goTo = null;
     _free = free;
+    final again = lead.clamp(0, ayahs.length - 1); // where each round after the first starts
     this.reciter = reciter;
     error = null;
     loading = playing = true;
@@ -145,7 +148,7 @@ class ReciterPlayer extends ChangeNotifier {
           error = failed is AudioUnavailable ? failed : AudioUnavailable(failed ?? 'no file');
           return _stopped();
         }
-        final after = _at + 1 < _ayahs.length ? _ayahs[_at + 1] : (r + 1 < times ? _ayahs.first : null);
+        final after = _at + 1 < _ayahs.length ? _ayahs[_at + 1] : (r + 1 < times ? _ayahs[again] : null);
         final next = k + 1 < pieces.length
             ? pieces[k + 1]
             : after == null
@@ -205,7 +208,7 @@ class ReciterPlayer extends ChangeNotifier {
         continue;
       }
       if (++_at < _ayahs.length) continue;
-      _at = 0;
+      _at = again;
       round = ++r;
       onRound?.call();
       notifyListeners();

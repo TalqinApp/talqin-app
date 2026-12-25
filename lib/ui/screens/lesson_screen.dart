@@ -87,6 +87,9 @@ class LessonScreen extends StatefulWidget {
   State<LessonScreen> createState() => _LessonScreenState();
 }
 
+/// The step cards after a lesson's first one hidden by the reader: until the app is opened again (not kept).
+bool stepCardsHidden = false;
+
 class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver {
   final _turner = PageTurner(); // the keyboard's arrows
   late final Services s = context.talqin;
@@ -106,8 +109,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       : s.plans.reviewPlan(widget.part!, widget.partKey ?? '',
           text: s.library.index!.text, mushaf: mushaf, reciter: s.settings.reciter);
 
-  /// The Mushaf the reader reads in (a part of what they memorized is reviewed in it).
-  String get _mushafName => s.mushafs.chosen.name;
+  /// The Mushaf a part of what they memorized is reviewed in: the one chosen for reviews (the Review page asks), else
+  /// the one the reader reads in.
+  String get _mushafName {
+    final k = MushafKind.named(s.settings.reviewMushaf);
+    return k != null && k.offered ? k.name : s.mushafs.chosen.name;
+  }
   late (int, int) _words = lessonWords(_index, _lesson!);
 
   /// The text as the plan's Mushaf counts its ayahs (the Shathili one's own count: Kufan), its lessons so numbered.
@@ -131,6 +138,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   bool _mine = false; // this page started the recitation (another page may have one going as this one closes)
   bool _full = false; // a tap on the page hid the bars and the controls: only the text (as on the Quran page)
   final Set<int> _introSeen = {}; // the steps whose card was closed on this page (begun, or the text asked for)
+  int? _hiddenAt; // the step whose card had the box ticked (stepCardsHidden): that card still shown
   // the plan's lessons in the page-image Mushaf: its words' boxes (null: the King Fahd text), from the first frame when
   // read already (not the whole text laid out first, for nothing: a hizb's took a second on a small phone)
   late WordBoxes? _boxes = _kind.images ? s.mushafs.boxesOf(_kind) : null;
@@ -181,6 +189,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       !_full &&
       _count == 0 &&
       !_introSeen.contains(_stage) &&
+      (_stage == 0 || !stepCardsHidden || _hiddenAt == _stage) &&
       !_tourWaits &&
       !Tours.running;
 
@@ -306,7 +315,8 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         onFullscreen: () => _full ? null : _toggleBars(), // a browser: the lesson's page alone, full screen
         onMushaf: (kind) async {
       if (widget.part != null) {
-        // a part of what was memorized: the same ayahs in that Mushaf (as it counts them)
+        // a part of what was memorized: the same ayahs in that Mushaf (as it counts them), the reviews' Mushaf now
+        s.settings.reviewMushaf = kind.name;
         final now = _partPlan(kind.name);
         if (now != null && mounted) {
           setState(() {
@@ -665,14 +675,19 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       for (var w = st.first; w <= st.last; w++)
         if (w == st.first || q.ayah[w] != q.ayah[w - 1] || q.sura[w] != q.sura[w - 1]) (q.sura[w], q.ayah[w]),
     ];
-    // the lesson from ayah 1: the basmala first, once
-    final basmala = st.first == _words.$1 && l.from == 1 ? index.firstWord(l.sura, 0) : null;
+    // the lesson from ayah 1: the basmala first, in the first step it is heard in (its first round), not after
+    final firstHeard = steps.indexWhere((x) => x.kind == StepKind.listen && x.first == _words.$1);
+    final basmala = st.first == _words.$1 && l.from == 1 && (firstHeard < 0 || stage <= firstHeard)
+        ? index.firstWord(l.sura, 0)
+        : null;
     // a part cut inside an ayah (at a pause): only its words
     final s0 = q.sura[st.first], s1 = q.sura[st.last];
     final inside = st.first != index.firstWord(s0, q.ayah[st.first]) ||
         (st.last + 1 < index.length && q.sura[st.last + 1] == s1 && q.ayah[st.last + 1] == q.ayah[st.last]);
-    final start = _resume?.$1 == stage ? _resume!.$2 : 0;
+    var start = _resume?.$1 == stage ? _resume!.$2 : 0;
     _resume = null;
+    // a round of it heard already (the step left and opened again): not the basmala again
+    if (basmala != null && start == 0 && p.stage == stage && p.count > 0) start = 1;
     _side = false;
     await _player.play(
       index: index,
@@ -686,6 +701,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       ],
       clip: inside ? (basmala ?? st.first, st.last) : null,
       start: start,
+      lead: basmala != null ? 1 : 0,
       times: max(1, st.times - (p.stage == stage ? p.count : 0)),
       // the plan as it is now (it may be read again); a round of a step left meanwhile counts nothing
       onRound: () => s.plans.stepDone(_plan ?? p, steps, stage).then((_) => _redraw()),
@@ -755,7 +771,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     final before = s.plans.points(stats);
     final List<String> badges;
     String? next; // when it comes back: later as it was recited well, sooner with peeks, tomorrow when forgotten
-    if (widget.part != null) {
+    final own = widget.part == 'lesson' ? s.plans.planLesson(widget.partKey ?? '') : null;
+    if (own != null) {
+      // a plan's lesson reviewed in another Mushaf than its plan's: its plan's review
+      badges = await s.plans.reviewed(own.$1, own.$2, _stars, index: index, stats: stats);
+      next = own.$1.reviews[own.$2.index]?.$2;
+    } else if (widget.part != null) {
       (badges, next) = await s.plans.reviewedPart(widget.part!, widget.partKey ?? '', _stars, index: index, stats: stats);
     } else {
       badges = _isReview
@@ -865,6 +886,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     },
                   _ => null,
                 };
+                final alike = alikeLit(s, onRead: _redraw); // the mutashabihat lit (held, as any ayah: its sheet)
                 final onWord = step == StepKind.recite ? _onWord : null;
                 // listening or repeating: an ayah held, its sheet
                 final hold = step == StepKind.listen || step == StepKind.repeat ? _holdAyah : null;
@@ -890,6 +912,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                       // a page alone: the screen's height, if it is shorter (the bars hidden), as the Quran page
                       fill: fill,
                       focus: focus,
+                      alike: alike,
                       onTapPage: _toggleBars); // beside the words: the bars hide (or show again)
                   return pages
                       ? LessonPages(lesson: images, bottom: below, turner: _turner, live: _busy)
@@ -906,6 +929,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                   onHold: hold,
                   focus: focus,
                   follow: true,
+                  alike: alike,
                 );
               },
             );
@@ -995,6 +1019,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                 index: index,
                 onGo: _begin,
                 onText: () => setState(() => _introSeen.add(_stage)),
+                onHide: _stage == 0
+                    ? null
+                    : (v) => setState(() {
+                          stepCardsHidden = v;
+                          _hiddenAt = _stage; // this one stays until it is begun
+                        }),
               ),
             ),
           ]);
@@ -1068,13 +1098,26 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                             '${lessonTitle(context, l)}', style: const TextStyle(fontSize: 17))
                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(_isReview ? t.reviewTitle : t.planLesson(l.index + 1)),
-                            Text(lessonTitle(context, l),
-                                style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
+                            // its ayahs in full, smaller if the buttons leave little room (never cut)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(lessonTitle(context, l),
+                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
+                            ),
                           ]),
                     actions: [
                       IconButton(tooltip: t.pageLook, onPressed: _pageLook, icon: const Icon(Icons.palette_outlined)),
                       IconButton(
                           tooltip: t.readingMode, onPressed: _readingMode, icon: const Icon(Icons.menu_book_rounded)),
+                      // the King Fahd text: its size, as on the Quran page (not while reciting)
+                      if (!_images)
+                        IconButton(
+                            key: const ValueKey('textSize'),
+                            tooltip: t.quranTextSize,
+                            onPressed: _reciting ? null : () => showTextSize(context),
+                            icon: const Icon(Icons.format_size_rounded)),
                       const HomeButton(),
                     ],
                   )
@@ -1317,8 +1360,16 @@ class _StepIntro extends StatelessWidget {
   final String where;
   final QuranIndex index;
   final VoidCallback onGo, onText;
+  // ticked: the cards of the steps after this one not shown, until the app is opened again (never on a lesson's first)
+  final ValueChanged<bool>? onHide;
   const _StepIntro(
-      {super.key, required this.step, required this.where, required this.index, required this.onGo, required this.onText});
+      {super.key,
+      required this.step,
+      required this.where,
+      required this.index,
+      required this.onGo,
+      required this.onText,
+      this.onHide});
 
   @override
   Widget build(BuildContext context) {
@@ -1430,6 +1481,22 @@ class _StepIntro extends StatelessWidget {
                   onPressed: onText,
                   child: Text(t.introText, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
             ),
+            if (onHide != null)
+              InkWell(
+                key: const ValueKey('introHide'),
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => onHide!(!stepCardsHidden),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Checkbox(
+                        value: stepCardsHidden,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: (v) => onHide!(v ?? false)),
+                    Flexible(child: Text(t.introHide, style: TextStyle(fontSize: 13.5, color: c.soft))),
+                  ]),
+                ),
+              ),
             SizedBox(height: small ? 4 : 6),
           ]),
         );

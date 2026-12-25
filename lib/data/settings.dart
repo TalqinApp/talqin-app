@@ -49,6 +49,14 @@ class Settings extends ChangeNotifier {
   String? get mushaf => _p.getString('mushaf');
   set mushaf(String v) => _set('mushaf', v);
 
+  /// The mutashabihat lit on the pages (the Quran page, lessons, reviews): a light tint behind each.
+  bool get pageAlike => _p.getBool('pageAlike') ?? false;
+  set pageAlike(bool v) => _set('pageAlike', v);
+
+  /// The Mushaf the review is recited in (the Review page asks; null: not chosen yet).
+  String? get reviewMushaf => _p.getString('reviewMushaf');
+  set reviewMushaf(String? v) => _set('reviewMushaf', v);
+
   /// The font Mushaf's dabt: 'maghribi' (the Complex's own font, chosen with the font Mushaf), else 'mashriqi' (the
   /// Complex's font changed to the Mashriqi dabt, the app's first: removed; who read in it is moved to the Shathili
   /// Mushaf, services.dart).

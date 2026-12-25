@@ -543,48 +543,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     showPageLook(context, mushaf: s.mushafs.boxes?.mushaf);
   }
 
-  /// The Mushaf's text size, from the top bar: the page grows or shrinks as the slider moves. Not while reciting.
+  /// The Mushaf's text size, from the top bar (mushaf_look.dart). Not while reciting.
   void _textSize() {
     if (r.busy) return;
-    final t = AppLocalizations.of(context);
-    showSheet<void>(
-      context,
-      scrollControlled: false,
-      barrierColor: Colors.black12, // the page stays in sight
-      builder: (context) => ListenableBuilder(
-        listenable: s.settings,
-        builder: (context, _) {
-          final c = context.colors;
-          final size = s.settings.quranSize;
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(t.quranTextSize, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
-              const SizedBox(height: 6),
-              Row(children: [
-                IconButton(
-                  onPressed: size > Settings.minQuranSize ? () => s.settings.quranSize = size - 2 : null,
-                  icon: const Icon(Icons.text_decrease_rounded),
-                ),
-                Expanded(
-                  child: Slider(
-                    value: size,
-                    min: Settings.minQuranSize,
-                    max: Settings.maxQuranSize,
-                    divisions: 13,
-                    onChanged: (v) => s.settings.quranSize = v,
-                  ),
-                ),
-                IconButton(
-                  onPressed: size < Settings.maxQuranSize ? () => s.settings.quranSize = size + 2 : null,
-                  icon: const Icon(Icons.text_increase_rounded),
-                ),
-              ]),
-            ]),
-          );
-        },
-      ),
-    );
+    showTextSize(context);
   }
 
   void _onPlayer() {
@@ -1148,6 +1110,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       boxWords: _boxPlace && !r.busy && !s.player.active && widget.start != null && widget.markTo != null
           ? (widget.start!, widget.markTo!)
           : null,
+      alike: alikeLit(s, onRead: () => mounted ? setState(() {}) : null), // the mutashabihat lit
     );
     final follows = s.player.active ? _playPage : _followPage;
     final boxes = s.mushafs.boxes; // the page images (null: the King Fahd text)

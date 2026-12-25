@@ -1,5 +1,5 @@
 // A newer version of the app (updates.dart, announced from the dashboard): over every screen, its message and what it
-// brings, a button to the store, and "later", which lets the reader go on. Told again each time the app is opened, until
+// brings, a button to the store, and "later", which lets the reader go on (not when an update is required). Told again each time the app is opened, until
 // it is updated (services.dart).
 import 'package:flutter/material.dart';
 
@@ -92,14 +92,23 @@ class UpdateWall extends StatelessWidget {
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: TextButton(onPressed: onLater, child: Text(t.updateLater, style: const TextStyle(fontSize: 15))),
+              if (r.forced)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+                  child: Text(t.updateRequired,
+                      key: const ValueKey('updateRequired'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.5)),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: TextButton(onPressed: onLater, child: Text(t.updateLater, style: const TextStyle(fontSize: 15))),
+                  ),
                 ),
-              ),
             ]),
           ),
         ),

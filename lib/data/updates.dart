@@ -1,7 +1,8 @@
 // A newer version of the app, as the team announces it from the dashboard (backend.talqin.app, the Django app
 // "appupdates": the newest release marked active): told each time the app is opened to readers of an older
 // version, with its message, what it brings, and a button to the store or, on a computer, to the download
-// (update_sheet.dart); they may put it off. Each system has its own newest release. Not in
+// (update_sheet.dart); they may put it off, unless a release newer than theirs is marked required (then only updating
+// goes on). Each system has its own newest release. Not in
 // the browser: the web app is always the newest one. The dashboard away (Talqin's servers stopped): the newest release
 // on GitHub, with no message.
 import 'dart:convert';
@@ -24,8 +25,9 @@ class Release {
   final Map<String, String> message; // by language (ar, en)
   final Map<String, List<String>> changes; // what it brings, by language
   final String url; // this system's store page, or its download
+  final bool forced; // a release newer than this app was marked required: no "later"
 
-  const Release(this.version, this.message, this.changes, this.url);
+  const Release(this.version, this.message, this.changes, this.url, {this.forced = false});
 
   /// In [lang], else in the other language.
   String messageIn(String lang) {
@@ -70,14 +72,19 @@ Future<Release?> findUpdate({http.Client? client, String current = appVersion, S
     if (j is! Map || j['version'] is! String) return null;
     final version = j['version'] as String;
     if (!isNewer(version, current)) return null;
-    final url = (j['urls'] as Map?)?[platform];
+    var url = (j['urls'] as Map?)?[platform];
     if (url is! String || !url.startsWith('https://')) return null;
+    // the Google Play build is updated by Google Play alone (its rules): its page there, whatever the dashboard says
+    if (platform == 'android' && playBuild) url = storePage;
+    // required: the newest release marked so is newer than this app
+    final required = j['required'];
+    final forced = required is String && isNewer(required, current);
     final message = {for (final e in (j['message'] as Map? ?? const {}).entries) '${e.key}': '${e.value}'};
     final changes = {
       for (final e in (j['changes'] as Map? ?? const {}).entries)
         '${e.key}': [for (final x in e.value as List? ?? const []) '$x'],
     };
-    return Release(version, message, changes, url);
+    return Release(version, message, changes, url, forced: forced);
   } on Object catch (e) {
     debugPrint('updates: not checked now ($e)');
     return null;

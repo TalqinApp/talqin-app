@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/hifz.dart';
+import '../../data/mushafs.dart' show MushafKind, maarifahOn;
 import '../../data/library.dart' show QuranIndex;
 import '../../data/plans.dart';
 import '../../data/stats.dart' show dateOf, dayOf;
@@ -18,6 +19,7 @@ import '../theme.dart';
 import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/how_sheet.dart';
+import '../widgets/sheet.dart';
 import '../widgets/today_card.dart';
 import 'lesson_screen.dart' show lessonTitle, partsTitle;
 import 'new_plan_screen.dart' show FoldedCard, PlanCount, PlanHeader;
@@ -121,7 +123,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         const HomeButton(),
       ]),
       body: ListenableBuilder(
-        listenable: Listenable.merge([s.account, s.plans, s.library]),
+        listenable: Listenable.merge([s.account, s.plans, s.library, s.settings]),
         builder: (context, _) {
           final index = s.library.index;
           // the plans read first: the setup opens at first only when nothing is memorized (not while they load)
@@ -147,9 +149,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 open: r.empty,
                 controller: _setup,
                 children: [
-                  ..._mine(context, index, r, 1),
-                  ..._amount(context, r, 2),
-                  ..._days(context, 3),
+                  PlanHeader(icon: Icons.menu_book_rounded, step: 1, title: t.revMushaf),
+                  const ReviewMushafChoice(),
+                  ..._mine(context, index, r, 2),
+                  ..._amount(context, r, 3),
+                  ..._days(context, 4),
                   // something to review: done here, folded (today's review under it)
                   if (!r.empty) ...[
                     const SizedBox(height: 18),
@@ -570,12 +574,113 @@ String _itemTitle(BuildContext context, QuranIndex? index, ReviewItem i) => i.le
     ? lessonTitle(context, i.lesson!)
     : (index == null ? partsTitle(context, i.parts) : reviewTitle(context, index, i.parts));
 
-/// A part opened to be recited from memory: a plan's lesson, or a part of what the reader memorized.
-void openReviewItem(BuildContext context, ReviewItem i) {
-  if (i.plan != null && i.lesson != null) {
+/// A part opened to be recited from memory, in the Mushaf chosen for reviews (asked first, the first time): a plan's
+/// lesson (in another Mushaf than its plan's: its ayahs there, still its plan's review), or a part of what the reader
+/// memorized.
+Future<void> openReviewItem(BuildContext context, ReviewItem i) async {
+  final s = context.talqin;
+  if (reviewMushaf(s) == null) {
+    await askReviewMushaf(context);
+    if (!context.mounted || reviewMushaf(s) == null) return;
+  }
+  final mushaf = reviewMushaf(s)!.name;
+  if (i.plan != null && i.lesson != null && i.plan!.mushaf == mushaf) {
     context.push('/plans/${i.plan!.id}/review/${i.lesson!.index}');
   } else {
     context.push(Uri(path: '/review/recite', queryParameters: {'kind': i.kind, 'key': i.key}).toString());
+  }
+}
+
+/// The Mushaf chosen for reviews (null: not chosen yet, or not offered in this build).
+MushafKind? reviewMushaf(Services s) {
+  final k = MushafKind.named(s.settings.reviewMushaf);
+  return k != null && k.offered ? k : null;
+}
+
+/// The Mushaf to review in, asked before the first review (and changed in the review's setup).
+Future<void> askReviewMushaf(BuildContext context) => showSheet<void>(
+      context,
+      builder: (context) {
+        final t = AppLocalizations.of(context);
+        final c = context.colors;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(t.revMushaf,
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
+            const SizedBox(height: 12),
+            ReviewMushafChoice(onChosen: () => Navigator.of(context).pop()),
+          ]),
+        );
+      },
+    );
+
+/// The Mushafs to review in, side by side (as a plan's «تحفظ من»): each with how it counts its ayahs.
+class ReviewMushafChoice extends StatelessWidget {
+  final VoidCallback? onChosen;
+  const ReviewMushafChoice({super.key, this.onChosen});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: context.talqin.settings, // chosen: shown at once
+      builder: (context, _) => _MushafTiles(onChosen: onChosen));
+}
+
+class _MushafTiles extends StatelessWidget {
+  final VoidCallback? onChosen;
+  const _MushafTiles({this.onChosen});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    final c = context.colors;
+    final chosen = reviewMushaf(s);
+    Widget tile(MushafKind kind, IconData icon, String title) {
+      final on = chosen == kind;
+      return Expanded(
+        child: Material(
+          color: on ? c.primarySoft : c.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: on ? c.primary : c.line, width: on ? 1.6 : 1),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: ValueKey('revMushaf-${kind.name}'),
+            onTap: () {
+              s.settings.reviewMushaf = kind.name;
+              // the text in the Maghribi dabt, as a plan chosen so sets it
+              if (kind == MushafKind.font && s.settings.quranScript != 'maghribi') s.settings.quranScript = 'maghribi';
+              onChosen?.call();
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, size: 26, color: on ? c.primary : c.soft),
+                const SizedBox(height: 6),
+                Text(title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 13.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text, height: 1.35)),
+                const SizedBox(height: 5),
+                CountBadge(kind, on: on),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(children: [
+        if (maarifahOn) ...[tile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages), const SizedBox(width: 8)],
+        tile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili),
+        const SizedBox(width: 8),
+        tile(MushafKind.font, Icons.article_rounded, t.readingMaghribi),
+      ]),
+    );
   }
 }
 

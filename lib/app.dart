@@ -188,7 +188,7 @@ final router = GoRouter(
             path: 'start/:mode',
             pageBuilder: (_, s) =>
                 _page(s, StartScreen(key: ValueKey(s.uri.toString()), mode: _mode(s.pathParameters['mode'])))),
-        GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, const FindScreen())),
+        GoRoute(path: 'find', pageBuilder: (_, s) => _page(s, FindScreen(pick: s.uri.queryParameters['pick'] == '1'))),
         GoRoute(path: 'account', pageBuilder: (_, s) => _page(s, const AccountScreen())),
         GoRoute(path: 'stats', pageBuilder: (_, s) => _page(s, const StatsScreen())),
         GoRoute(

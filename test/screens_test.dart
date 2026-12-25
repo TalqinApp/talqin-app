@@ -1811,10 +1811,18 @@ void main() {
       await tester.tap(mutButton);
       await tester.pump(const Duration(seconds: 1));
       await take('16n_mutashabihat_ayah_$tag');
-      expect(find.byType(MutashabihatScreen), findsOneWidget);
+      expect(find.byType(MutashabihatScreen), findsNothing, reason: 'in a sheet, as the tafsir');
       // 27:3 among them, as the Shathili Mushaf prints it
       final w27 = index.firstWord(27, 3)! + 2;
       expect(find.byWidgetPredicate((w) => w is QuranStrip && w.from <= w27 && w.to >= w27), findsWidgets);
+      // the whole surah's: their page
+      await tester.ensureVisible(find.byKey(const ValueKey('mutWholeSurah')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('mutWholeSurah')), warnIfMissed: true);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.byType(MutashabihatScreen), findsOneWidget);
       router.go('/mutashabihat');
       await tester.pump(const Duration(seconds: 1));
       await take('16o_mutashabihat_$tag');

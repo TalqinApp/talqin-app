@@ -1239,9 +1239,19 @@ class Plans extends ChangeNotifier {
     return out.isEmpty ? null : out;
   }
 
+  /// A plan's lesson ([key]: the plan's id and the lesson's), recited for review in another Mushaf than its plan's.
+  (Plan, Lesson)? planLesson(String key) {
+    final i = key.lastIndexOf('/');
+    final p = i < 0 ? null : byId(key.substring(0, i));
+    final n = int.tryParse(key.substring(i + 1));
+    if (p == null || n == null || n < 0 || n >= p.lessons.length) return null;
+    return (p, p.lessons[n]);
+  }
+
   /// A part to review as a plan of one lesson, for the lesson page (not kept): its ayahs as [mushaf] counts them.
   Plan? reviewPlan(String kind, String key, {required QuranIndex text, required String mushaf, required String reciter}) {
-    final parts = reviewParts(kind, key);
+    final lesson = kind == 'lesson' ? planLesson(key) : null;
+    final parts = lesson != null ? _inText(lesson.$1, lesson.$2, text) : reviewParts(kind, key);
     if (parts == null) return null;
     final own = countOf?.call(mushaf);
     final pieces = own == null || own == text ? parts : recount(parts, text, own);

@@ -35,7 +35,8 @@ const _minScore = 0.5, _belowBest = 0.1;
 const _sureScore = 0.85;
 
 class FindScreen extends StatefulWidget {
-  const FindScreen({super.key});
+  final bool pick; // the place picked given back (context.pop) to the page that opened this one, not opened
+  const FindScreen({super.key, this.pick = false});
 
   @override
   State<FindScreen> createState() => _FindScreenState();
@@ -201,6 +202,7 @@ class _FindScreenState extends State<FindScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     if (!mounted) return;
+    if (widget.pick) return context.pop(w);
     context.talqin.checkAsTimeAllows();
     context.go(quranAddress(word: w, mark: true));
   }

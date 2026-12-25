@@ -18,6 +18,7 @@ import '../../services.dart';
 import '../theme.dart';
 import '../tour.dart';
 import '../widgets/common.dart';
+import '../widgets/sheet.dart';
 import '../mushaf/strip.dart';
 
 class MutashabihatScreen extends StatefulWidget {
@@ -34,6 +35,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
   Map<int, int>? _counts; // groups starting in each surah
   late int _sura = widget.sura ?? 2;
   late int? _ayah = widget.ayah; // one ayah's only
+  late int? _to = widget.to; // ...to this one
   List<MutGroup>? _groups;
   int _cards = 0; // the cards shown: at first one more each frame (the first time, a card's text is slow to lay out)
   bool _review = false; // the similar ones hidden until asked for
@@ -59,7 +61,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
       // each ayah's groups, once (a group may hold two of them), in order
       final seen = <MutGroup>{};
       g = [
-        for (var x = a; x <= max(a, widget.to ?? a); x++)
+        for (var x = a; x <= max(a, _to ?? a); x++)
           for (final group in await _data.of(_sura, x))
             if (seen.add(group)) group,
       ];
@@ -80,10 +82,28 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
         _oneMore();
       });
 
+  /// An ayah found (typed or recited, find_screen.dart): its mutashabihat.
+  Future<void> _search() async {
+    final w = await context.push<int>('/find?pick=1');
+    if (w == null || !mounted) return;
+    final s = context.talqin, index = s.mushafs.reading ?? s.library.index;
+    if (index == null) return;
+    final (sura, from, to) = textAyahsOf(index, w);
+    setState(() {
+      _sura = sura;
+      _ayah = from;
+      _to = to;
+      _groups = null;
+      _shown.clear();
+    });
+    _load();
+  }
+
   void _choose(int sura) {
     setState(() {
       _sura = sura;
       _ayah = null;
+      _to = null;
       _groups = null;
       _shown.clear();
     });
@@ -114,6 +134,26 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                 children: [
                   Text(t.mutHelp, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
                   const SizedBox(height: 12),
+                  // an ayah found by its words, typed or recited: its own
+                  Material(
+                    color: c.cardHigh,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      key: const ValueKey('mutSearch'),
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: _search,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                        child: Row(children: [
+                          Icon(Icons.search_rounded, color: c.primary),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(t.mutSearch, style: TextStyle(fontSize: 14.5, color: c.soft))),
+                          Icon(Icons.mic_rounded, color: c.primary, size: 21),
+                        ]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   // the surah, among those that have some (how many in each)
                   TourSpot('mut.surah', child: DropdownButtonFormField<int>(
                     key: ValueKey(_sura),
@@ -157,7 +197,8 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                   if (groups.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 30),
-                      child: Text(t.mutNone, textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14.5)),
+                      child: Text(_ayah != null ? t.mutNoneAyah : t.mutNone,
+                          textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14.5)),
                     ),
                   for (final g in groups.take(_cards)) ...[
                     TourSpot(g == groups.first ? 'mut.card' : 'mut.other', child: _GroupCard(
@@ -165,6 +206,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                       group: g,
                       hidden: _review && !_shown.contains(g),
                       onShow: () => setState(() => _shown.add(g)),
+                      onOpen: context.go,
                     )),
                     const SizedBox(height: 12),
                   ],
@@ -188,13 +230,126 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
   }
 }
 
+/// The ayahs like the text's ayahs [from]..[to] of [sura] (one ayah of the Mushaf read), in a sheet, as the page shows
+/// them. [leave]: a tap on an ayah opens it on the Quran page, and the whole surah's are a tap away; not in a lesson.
+Future<void> showMutashabihat(BuildContext context,
+        {required QuranIndex index, required int sura, required int from, int? to, bool leave = true}) =>
+    showSheet<void>(context,
+        builder: (_) => _MutSheet(index: index, sura: sura, from: from, to: to ?? from, leave: leave));
+
+class _MutSheet extends StatefulWidget {
+  final QuranIndex index;
+  final int sura, from, to;
+  final bool leave;
+  const _MutSheet({required this.index, required this.sura, required this.from, required this.to, required this.leave});
+
+  @override
+  State<_MutSheet> createState() => _MutSheetState();
+}
+
+class _MutSheetState extends State<_MutSheet> {
+  // each ayah's groups, once (a group may hold two of them), in order
+  late final Future<List<MutGroup>> _groups = () async {
+    final m = context.talqin.mutashabihat, seen = <MutGroup>{};
+    return [
+      for (var a = widget.from; a <= widget.to; a++)
+        for (final g in await m.of(widget.sura, a))
+          if (seen.add(g)) g,
+    ];
+  }();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final go = GoRouter.of(context);
+    void open(String address) {
+      Navigator.pop(context);
+      go.go(address);
+    }
+
+    return SizedBox(
+      height: double.infinity, // the whole screen, as the tafsir's
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // the name in the middle; close at the line's end
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(children: [
+            const SizedBox(width: 48),
+            Expanded(
+              child: Text(t.mutTitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
+            ),
+            IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close_rounded)),
+          ]),
+        ),
+        Expanded(
+          child: FutureBuilder<List<MutGroup>>(
+            future: _groups,
+            builder: (context, got) {
+              final groups = got.data;
+              if (groups == null) return const Center(child: LoadingDot(size: 12));
+              return MoreBelow(
+                inSheet: true,
+                builder: (scroll) => SingleChildScrollView(
+                  controller: scroll,
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 20 + MediaQuery.paddingOf(context).bottom),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    if (groups.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 30),
+                        child: Text(t.mutNone,
+                            textAlign: TextAlign.center, style: TextStyle(color: c.soft, fontSize: 14.5)),
+                      ),
+                    for (final g in groups) ...[
+                      _GroupCard(
+                          index: widget.index,
+                          group: g,
+                          hidden: false,
+                          onShow: () {},
+                          onOpen: widget.leave ? open : null),
+                      const SizedBox(height: 12),
+                    ],
+                    // the whole surah's, on their page
+                    if (widget.leave)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('mutWholeSurah'),
+                          onPressed: () {
+                            Navigator.pop(context);
+                            go.push('/mutashabihat?sura=${widget.sura}');
+                          },
+                          icon: const Icon(Icons.list_rounded, size: 19),
+                          label: Text(t.mutWholeSurah(context.surahName(widget.sura))),
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    Text(t.mutCredit, style: TextStyle(fontSize: 12, color: c.soft, height: 1.6)),
+                  ]),
+                ),
+              );
+            },
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
 /// An ayah (or a run of ayahs) and the ones like it, the words that differ from it marked in each.
 class _GroupCard extends StatelessWidget {
   final QuranIndex index;
   final MutGroup group;
   final bool hidden; // review: the similar ones asked for first
   final VoidCallback onShow;
-  const _GroupCard({required this.index, required this.group, required this.hidden, required this.onShow});
+  final void Function(String address)? onOpen;
+  const _GroupCard(
+      {required this.index, required this.group, required this.hidden, required this.onShow, this.onOpen});
 
   @override
   Widget build(BuildContext context) {
@@ -202,10 +357,36 @@ class _GroupCard extends StatelessWidget {
     final c = context.colors;
     final src = _words(index, group.src);
     return SoftCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _Ayahs(index: index, refs: group.src, words: src, ctx: group.ctx),
-        const SizedBox(height: 8),
+        // the ayah itself, on its own tint (as the tafsir's)
+        Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+          decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(16)),
+          child: _Ayahs(index: index, refs: group.src, words: src, ctx: group.ctx, onOpen: onOpen, main: true),
+        ),
+        const SizedBox(height: 12),
+        // then the ones like it, and what the colour on them says
+        Row(children: [
+          Icon(Icons.compare_arrows_rounded, size: 18, color: c.primaryText),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(t.mutLikeIt(group.muts.length),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+          ),
+        ]),
+        if (!hidden) ...[
+          const SizedBox(height: 4),
+          Row(children: [
+            Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(color: stripAmber, borderRadius: BorderRadius.circular(4))),
+            const SizedBox(width: 8),
+            Expanded(child: Text(t.mutDiffer, style: TextStyle(fontSize: 12.5, color: c.soft))),
+          ]),
+        ],
+        const SizedBox(height: 4),
         if (hidden)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -222,13 +403,25 @@ class _GroupCard extends StatelessWidget {
               decoration: BoxDecoration(color: c.cardHigh, borderRadius: BorderRadius.circular(14)),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: _Ayahs(index: index, refs: m, words: _words(index, m), against: src, ctx: group.ctx),
+                child: _Ayahs(
+                    index: index, refs: m, words: _words(index, m), against: src, ctx: group.ctx, onOpen: onOpen),
               ),
             ),
           ],
       ]),
     );
   }
+}
+
+/// The ayah [word] is in (as [index] counts them) in the text's count, the mutashabihat's: the surah, the first and last
+/// of the text's ayahs it holds (one ayah of the Kufan count may be two of the text's, or part of one).
+(int, int, int) textAyahsOf(QuranIndex index, int word) {
+  final q = index.q, text = index.text.q;
+  final words = ReciterPlayer.wordsOf(index, q.sura[word], q.ayah[word]);
+  if (words.isEmpty) return (text.sura[word], text.ayah[word], text.ayah[word]);
+  final ayahs = [for (final w in words) if (text.ayah[w] != 0) text.ayah[w]];
+  final first = ayahs.isEmpty ? text.ayah[words.first] : ayahs.first;
+  return (text.sura[words.first], first, ayahs.isEmpty ? first : ayahs.last);
 }
 
 /// The words of [refs] (the text's count), in order.
@@ -257,7 +450,16 @@ class _Ayahs extends StatelessWidget {
   final List<int> words;
   final List<int>? against;
   final int ctx;
-  const _Ayahs({required this.index, required this.refs, required this.words, this.against, this.ctx = 0});
+  final void Function(String address)? onOpen; // a tap: to the Quran page (null: nothing)
+  final bool main; // the ayah the others are like: its name with a book before it
+  const _Ayahs(
+      {required this.index,
+      required this.refs,
+      required this.words,
+      this.against,
+      this.ctx = 0,
+      this.onOpen,
+      this.main = false});
 
   @override
   Widget build(BuildContext context) {
@@ -272,12 +474,14 @@ class _Ayahs extends StatelessWidget {
         ctx > 0 ? ReciterPlayer.wordsOf(index.text, last.sura, last.ayah + 1).take(4).toList() : const <int>[];
     return InkWell(
       borderRadius: BorderRadius.circular(10),
-      onTap: () => context.go(quranAddress(word: words.first, mark: true, to: words.last)),
+      onTap: onOpen == null ? null : () => onOpen!(quranAddress(word: words.first, mark: true, to: words.last)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
+          if (main) ...[Icon(Icons.menu_book_rounded, size: 17, color: c.primaryText), const SizedBox(width: 6)],
           Expanded(
             child: Text('${t.surahName(context.surahName(first.sura))} · $ayahs',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.primaryText)),
+                style: TextStyle(
+                    fontSize: main ? 14.5 : 13, fontWeight: FontWeight.w700, color: main ? c.text : c.primaryText)),
           ),
           Text(t.pageN(index.pageOf(words.first)), style: TextStyle(fontSize: 12, color: c.soft)),
         ]),

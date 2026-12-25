@@ -15,6 +15,7 @@ import '../bookmarks_sheet.dart';
 import '../mushaf/mushaf_page.dart' show juzHizb;
 import '../checking_ui.dart' show MistakesCard;
 import '../share_sheet.dart';
+import '../mistakes_soon.dart';
 import '../theme.dart';
 import '../tour.dart';
 import '../challenge_ui.dart' show ChallengesCard;
@@ -110,6 +111,8 @@ class _Home extends StatelessWidget {
                   _ContinueCard(word: last != null && last < index.length ? last : index.startWord(1, 1)!, first: last == null),
             ))),
           ),
+          // mistake detection closed for now: said plainly, under where the reader recites (a tap: more)
+          FadeIn(delay: d(), child: pad(const _FollowOnly())),
           const SizedBox(height: 12),
           // the index, finding an ayah and the bookmarks: small, two at a time and the third peeking, swiped sideways
           FadeIn(delay: d(), child: const TourSpot('home.quick', child: _Quick())),
@@ -311,6 +314,43 @@ class _EndsSnap extends ScrollPhysics {
 }
 
 /// The ayahs that look alike (mutashabihat_screen.dart): for everyone.
+/// Mistake detection closed on the server for now (Library.mistakesSoon): the app follows the reader, it does not
+/// correct them; said here so that a mistake followed is not taken for a fault. Gone once it opens again.
+class _FollowOnly extends StatelessWidget {
+  const _FollowOnly();
+
+  @override
+  Widget build(BuildContext context) {
+    final library = context.talqin.library;
+    return ListenableBuilder(
+      listenable: library,
+      builder: (context, _) {
+        if (!library.mistakesSoon) return const SizedBox.shrink();
+        final t = AppLocalizations.of(context);
+        return Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const ValueKey('followOnly'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => showMistakesSoon(context),
+              child: Note(
+                kind: NoteKind.info,
+                icon: Icons.hearing_rounded,
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(text: '${t.followOnlyTitle}\n', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: t.followOnlyBody, style: const TextStyle(fontSize: 13.5)),
+                ])),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _MutashabihatCard extends StatelessWidget {
   const _MutashabihatCard();
 

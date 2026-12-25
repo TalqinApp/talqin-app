@@ -3,13 +3,13 @@
 // word, or to bookmark. For everyone, signed in or not. The ayah is as the Mushaf read counts it ([index]: in the
 // Shathili one, Kufan); the ayahs like it are the text's (its first word's ayah there).
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../data/library.dart';
 import '../data/reciters.dart';
 import '../l10n/app_localizations.dart';
 import '../recite/listen.dart';
 import '../services.dart';
+import 'screens/mutashabihat_screen.dart' show showMutashabihat, textAyahsOf;
 import 'mushaf/strip.dart';
 import 'tafsir_sheet.dart';
 import 'theme.dart';
@@ -45,27 +45,6 @@ class _AyahSheet extends StatefulWidget {
 }
 
 class _AyahSheetState extends State<_AyahSheet> {
-  // the ayah in the text's count (the mutashabihat's): the surah, the first and last of the text's ayahs it holds (one
-  // ayah of the Kufan count may be two of the text's, or part of one)
-  late final (int, int, int) _textAyahs = () {
-    final index = widget.index, q = index.q, text = index.text.q;
-    final words = ReciterPlayer.wordsOf(index, q.sura[widget.word], q.ayah[widget.word]);
-    if (words.isEmpty) return (text.sura[widget.word], text.ayah[widget.word], text.ayah[widget.word]);
-    final ayahs = [for (final w in words) if (text.ayah[w] != 0) text.ayah[w]];
-    final first = ayahs.isEmpty ? text.ayah[words.first] : ayahs.first;
-    return (text.sura[words.first], first, ayahs.isEmpty ? first : ayahs.last);
-  }();
-
-  // how many ayahs look like this one
-  late final Future<int> _similar = () async {
-    final (sura, from, to) = _textAyahs;
-    final m = context.talqin.mutashabihat;
-    return {
-      for (var a = from; a <= to; a++)
-        for (final g in await m.of(sura, a)) ...g.muts,
-    }.length;
-  }();
-
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -134,25 +113,7 @@ class _AyahSheetState extends State<_AyahSheet> {
             label: Text(t.tafsirAction),
           ),
           const SizedBox(height: 8),
-          // the ayahs like it, how many (none: said, nothing to open)
-          FutureBuilder<int>(
-            future: _similar,
-            builder: (context, n) {
-              final count = n.data;
-              return OutlinedButton.icon(
-                onPressed: count == null || count == 0
-                    ? null
-                    : () {
-                        final go = GoRouter.of(context);
-                        Navigator.pop(context);
-                        final (sura, from, to) = _textAyahs;
-                        go.push('/mutashabihat?sura=$sura&ayah=$from${to > from ? '&to=$to' : ''}');
-                      },
-                icon: const Icon(Icons.compare_arrows_rounded),
-                label: Text(switch (count) { null => t.mutTitle, 0 => t.mutNoneAyah, _ => t.mutAction(count) }),
-              );
-            },
-          ),
+          _AlikeButton(index: widget.index, word: widget.word),
           const SizedBox(height: 8),
           ListenableBuilder(
             listenable: s.bookmarks,
@@ -183,7 +144,8 @@ class _AyahSheetState extends State<_AyahSheet> {
 }
 
 /// In a lesson, listening or repeating, an ayah held ([word] a word of it): the ayah, the reciter to hear it from, to
-/// hear it alone ([onListen]: the sheet closes first), and its tafsir. Nothing that leaves the lesson.
+/// hear it alone ([onListen]: the sheet closes first), its tafsir and the ayahs like it (their sheets over this one).
+/// Nothing that leaves the lesson.
 Future<void> showLessonAyahSheet(BuildContext context,
         {required QuranIndex index, required int word, required void Function(int sura, int ayah) onListen}) =>
     showSheet<void>(context, builder: (_) => _LessonAyahSheet(index: index, word: word, onListen: onListen));
@@ -255,8 +217,60 @@ class _LessonAyahSheetState extends State<_LessonAyahSheet> {
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(t.tafsirAction),
           ),
+          const SizedBox(height: 8),
+          _AlikeButton(index: widget.index, word: widget.word, lesson: true),
         ]),
       ),
+    );
+  }
+}
+
+/// The ayahs like the one [word] is in, how many (none: said, nothing to open); tapped, their sheet (in a lesson,
+/// [lesson]: over this one, nothing in it leaving the lesson; else in place of this one). They are the text's: the
+/// surah, the first and last of the text's ayahs it holds (one ayah of the Kufan count may be two of the text's, or
+/// part of one).
+class _AlikeButton extends StatefulWidget {
+  final QuranIndex index;
+  final int word;
+  final bool lesson;
+  const _AlikeButton({required this.index, required this.word, this.lesson = false});
+
+  @override
+  State<_AlikeButton> createState() => _AlikeButtonState();
+}
+
+class _AlikeButtonState extends State<_AlikeButton> {
+  late final (int, int, int) _textAyahs = textAyahsOf(widget.index, widget.word);
+
+  late final Future<int> _similar = () async {
+    final (sura, from, to) = _textAyahs;
+    final m = context.talqin.mutashabihat;
+    return {
+      for (var a = from; a <= to; a++)
+        for (final g in await m.of(sura, a)) ...g.muts,
+    }.length;
+  }();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return FutureBuilder<int>(
+      future: _similar,
+      builder: (context, n) {
+        final count = n.data;
+        return OutlinedButton.icon(
+          key: const ValueKey('ayahAlike'),
+          onPressed: count == null || count == 0
+              ? null
+              : () {
+                  if (!widget.lesson) Navigator.pop(context);
+                  final (sura, from, to) = _textAyahs;
+                  showMutashabihat(context, index: widget.index, sura: sura, from: from, to: to, leave: !widget.lesson);
+                },
+          icon: const Icon(Icons.compare_arrows_rounded),
+          label: Text(switch (count) { null => t.mutTitle, 0 => t.mutNoneAyah, _ => t.mutAction(count) }),
+        );
+      },
     );
   }
 }

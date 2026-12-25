@@ -31,6 +31,9 @@ import 'package:talqin/recite/recitation.dart';
 import 'package:talqin/services.dart';
 import 'package:talqin/ui/screens/new_plan_screen.dart' show NewPlanScreen, PlanCount;
 import 'package:talqin/ui/screens/plans_screen.dart' show PlanCard, PlansScreen;
+import 'package:talqin/ui/screens/lesson_screen.dart' show LessonScreen, stepCardsHidden;
+import 'package:talqin/ui/screens/mutashabihat_screen.dart' show MutashabihatScreen;
+import 'package:talqin/ui/mushaf/strip.dart' show QuranStrip;
 import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
 import 'package:talqin/ui/screens/way_screen.dart';
 import 'package:talqin/ui/theme.dart';
@@ -45,7 +48,7 @@ final data = Platform.environment['TALQIN_TEST_DATA'];
 /// A reciter that plays nothing: what it was asked, kept; a round heard to its end when the test says ([round]).
 class FakePlayer extends ReciterPlayer {
   FakePlayer(super.audio, [super.settings]);
-  final played = <({List<(int, int)> ayahs, int times, (int, int)? clip, int start})>[];
+  final played = <({List<(int, int)> ayahs, int times, (int, int)? clip, int start, int lead})>[];
   VoidCallback? _round;
   Completer<void>? _done;
   int _left = 0;
@@ -65,11 +68,12 @@ class FakePlayer extends ReciterPlayer {
     VoidCallback? onRound,
     (int, int)? clip,
     int start = 0,
+    int lead = 0,
   }) {
     final before = _done;
     _done = null;
     before?.complete(); // the one before ends (a new play ends it)
-    played.add((ayahs: ayahs, times: times, clip: clip, start: start));
+    played.add((ayahs: ayahs, times: times, clip: clip, start: start, lead: lead));
     _round = onRound;
     _left = times;
     fakeAt = start;
@@ -277,7 +281,7 @@ void main() {
     expect(first.ayahs.first, (67, 0));
     expect(first.ayahs.skip(1).first, (67, 1));
     expect(first.ayahs.last, (67, index.q.ayah[p1.last]));
-    expect((first.clip, first.times, first.start), (null, 1, 0), reason: 'whole ayahs: nothing cut');
+    expect((first.clip, first.times, first.start, first.lead), (null, 1, 0, 1), reason: 'whole ayahs: nothing cut');
     await round(tester);
     expect((stored(p).stage, stored(p).count), (1, 0), reason: 'listened to its times: on to repeating it');
     // 2. repeated
@@ -289,7 +293,7 @@ void main() {
     expect(s.recitation.busy, isFalse, reason: 'the step done: the microphone off');
     // 3. part 2 listened to (no basmala), 4. repeated
     await play(tester);
-    expect(player.played.last.ayahs.first, (67, index.q.ayah[p2.first]));
+    expect((player.played.last.ayahs.first, player.played.last.lead), ((67, index.q.ayah[p2.first]), 0));
     await round(tester);
     await micOn(tester);
     await recite(tester, p2.first, p2.last);
@@ -355,6 +359,140 @@ void main() {
     await settle(tester, 5);
     expect((stored(p).stage, stored(p).count), (1, 0));
     expect(s.recitation.busy, isFalse);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the whole lesson listened to first: its basmala then, not in part 1\'s listening after', (tester) async {
+    await start(tester);
+    const m = Method(id: 'x', split: CutBy.parts, size: 2, first: 1, listen: 2, repeat: 1);
+    final p = await plan(tester, [const Part(67, 1, 12)], m);
+    final steps = stepsNow(p);
+    expect((steps[0].kind, steps[0].whole, steps[1].kind, steps[1].from), (StepKind.listen, true, StepKind.listen, 1));
+    await go(tester, '/plans/${p.id}/lesson');
+    await play(tester);
+    expect((player.played.last.ayahs.first, player.played.last.lead), ((67, 0), 1), reason: 'the first step: the basmala');
+    await round(tester);
+    expect(stored(p).stage, 1);
+    await play(tester);
+    expect((player.played.last.ayahs.first, player.played.last.lead), ((67, 1), 0),
+        reason: 'part 1 from its first ayah, the basmala heard already');
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the step cards after the first hidden by the reader (a box ticked): not shown again until the app is opened again',
+      (tester) async {
+    await start(tester);
+    stepCardsHidden = false;
+    addTearDown(() => stepCardsHidden = false);
+    final p = await plan(tester, [const Part(67, 1, 12)], linked);
+    final p1 = stepsNow(p)[0];
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(find.text(t.introGoListen), findsOneWidget);
+    expect(find.byKey(const ValueKey('introHide')), findsNothing, reason: 'the first step\'s card: never hidden');
+    await tester.tap(find.byKey(const ValueKey('introText')));
+    await settle(tester, 3);
+    await play(tester);
+    await round(tester);
+    expect(stored(p).stage, 1);
+    expect(find.text(t.introGoRepeat), findsOneWidget);
+    // ticked, unticked, ticked: this card stays until it is begun or its text shown
+    Checkbox box() => tester.widget<Checkbox>(find.descendant(of: find.byKey(const ValueKey('introHide')), matching: find.byType(Checkbox)));
+    expect(box().value, isFalse);
+    for (final v in [true, false, true]) {
+      await tester.tap(find.byKey(const ValueKey('introHide')));
+      await settle(tester, 3);
+      expect((stepCardsHidden, box().value), (v, v));
+      expect(find.text(t.introGoRepeat), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey('introText')));
+    await settle(tester, 3);
+    expect(find.text(t.introGoRepeat), findsNothing);
+    await micOn(tester);
+    await recite(tester, p1.first, p1.last);
+    await settle(tester, 5);
+    expect(stored(p).stage, 2);
+    expect(find.text(t.introGoListen), findsNothing, reason: 'hidden: the next step\'s card too');
+    // the app opened again (nothing kept): the cards back
+    stepCardsHidden = false;
+    await go(tester, '/');
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(find.text(t.introGoListen), findsOneWidget);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets('the King Fahd text in a lesson: its size from the Tt button (as the Quran page\'s); the mutashabihat lit (held: its sheet) '
+      'when chosen, a tap on one opening nothing', (tester) async {
+    await start(tester);
+    final p = await plan(tester, [const Part(2, 1, 5)], const Method(id: 'x', listen: 1, repeat: 1));
+    await go(tester, '/plans/${p.id}/lesson');
+    await tester.tap(find.byKey(const ValueKey('introText')));
+    await settle(tester, 3);
+    double sizeOf(int w) => tester
+        .widget<Text>(find.descendant(of: find.byType(LessonText), matching: find.text(index.q.text[w])).first)
+        .style!
+        .fontSize!;
+    expect(sizeOf(w(2, 3)), closeTo(25 * s.settings.quranSize / 27, 0.01));
+    await tester.tap(find.byKey(const ValueKey('textSize')));
+    await settle(tester, 6);
+    expect(find.byType(Slider), findsOneWidget);
+    s.settings.quranSize = 36;
+    await settle(tester, 3);
+    expect(sizeOf(w(2, 3)), closeTo(25 * 36 / 27, 0.01), reason: 'the page behind it grows as the slider moves');
+    await tester.tapAt(const Offset(20, 40)); // beside the sheet
+    await settle(tester, 6);
+    // the mutashabihat: none lit at first; lit, the ayahs like others (2:2, not 2:3)
+    final c = TalqinColors.light;
+    Color? behind(int word) {
+      final box = find
+          .ancestor(of: find.descendant(of: find.byType(LessonText), matching: find.text(index.q.text[word])).first,
+              matching: find.byType(Container))
+          .first;
+      return (tester.widget<Container>(box).decoration as BoxDecoration?)?.color;
+    }
+
+    expect(behind(w(2, 2)), isNull);
+    await tester.runAsync(() => s.mutashabihat.readAyahs());
+    s.settings.pageAlike = true;
+    await settle(tester, 3);
+    expect(behind(w(2, 2)), c.alikeBg);
+    expect(behind(w(2, 3)), isNull);
+    // a tap on one opens nothing (lit only to be seen); held, as any ayah: its sheet
+    Future<void> tapWord(int word, {bool hold = false}) async {
+      final f = find.descendant(of: find.byType(LessonText), matching: find.text(index.q.text[word])).first;
+      await tester.ensureVisible(f);
+      await settle(tester, 3);
+      hold ? await tester.longPress(f) : await tester.tap(f);
+      await settle(tester, 8);
+    }
+
+    await tapWord(w(2, 2));
+    expect(find.text(t.listenAyah), findsNothing);
+    await tapWord(w(2, 2), hold: true);
+    expect(find.text(t.listenAyah), findsOneWidget);
+    // there, the ayahs like it: how many; their sheet over this one, nothing in it leaving the lesson
+    final groups = (await tester.runAsync(() => s.mutashabihat.of(2, 2)))!;
+    final n = <Object>{for (final g in groups) ...g.muts}.length;
+    expect(n, greaterThan(0));
+    await settle(tester, 4);
+    expect(find.text(t.mutAction(n)), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('ayahAlike')));
+    await settle(tester, 3);
+    await tester.tap(find.byKey(const ValueKey('ayahAlike')));
+    await settle(tester, 6);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200))); // its groups read
+    await settle(tester, 6);
+    expect(find.byType(MutashabihatScreen), findsNothing);
+    expect(find.text(t.mutCredit), findsOneWidget);
+    expect(find.byKey(const ValueKey('mutWholeSurah')), findsNothing, reason: 'nothing that leaves the lesson');
+    final w83 = s.library.index!.firstWord(8, 3)! + 2; // 8:3 among them
+    expect(find.byWidgetPredicate((x) => x is QuranStrip && x.from <= w83 && x.to >= w83), findsWidgets);
+    await tester.tap(find.byWidgetPredicate((x) => x is QuranStrip && x.from <= w83 && x.to >= w83).first);
+    await settle(tester, 6);
+    expect(find.byType(LessonScreen), findsOneWidget, reason: 'a tap there: still in the lesson');
+    await tester.tap(find.byTooltip(MaterialLocalizations.of(tester.element(find.byType(LessonScreen))).closeButtonTooltip).last);
+    await settle(tester, 6);
+    expect(find.text(t.mutCredit), findsNothing);
+    expect(find.text(t.listenAyah), findsOneWidget, reason: 'back to the ayah\'s sheet');
     await end(tester);
   }, skip: data == null);
 
@@ -431,6 +569,7 @@ void main() {
     await play(tester);
     expect(player.played.last.ayahs.take(5).toList(), [(78, 0), (78, 1), (78, 1), (78, 2), (78, 2)],
         reason: 'each ayah twice running, the basmala once');
+    expect(player.played.last.lead, 1, reason: 'the basmala in the first round only');
     await round(tester);
     expect((stored(p).stage, stored(p).count), (0, 1));
     player.fakeAt = 4; // the second round at ayah 2

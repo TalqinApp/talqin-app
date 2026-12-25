@@ -35,6 +35,13 @@ class Mutashabihat {
 
   /// Every group, in the Mushaf's order (the challenges pick from those in the reader's range).
   Future<List<MutGroup>> all() async => [for (final g in (await _all).bySurah.values) ...g];
+
+  /// The ayahs in any group (sura * 1000 + ayah), once read ([readAyahs]; to be lit on the pages).
+  Set<int>? get ayahs => _ayahs;
+  Set<int>? _ayahs;
+
+  /// Reads [ayahs], once.
+  Future<Set<int>> readAyahs() async => _ayahs ??= {for (final k in (await _all).byAyah.keys) k.$1 * 1000 + k.$2};
 }
 
 class _Data {

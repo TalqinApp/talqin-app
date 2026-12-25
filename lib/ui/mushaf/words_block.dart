@@ -16,11 +16,12 @@ class Run {
   final Color? fill; // a rounded box behind it
   final Color? ring; // a rounded outline around it
   final Color? line; // a line where it is (a hidden word: its place, to recite)
+  final Color? band; // a light tint behind it, joined with the next words' on its line (up to its ayah's end)
   final int? ayah; // an ayah's end: its number, drawn in its ornament (ornaments.dart)...
   final Color? ornament; // ...in this colour
   final int? endOf; // ...and the ayah's last word (a tap on the ornament is a tap on the ayah)
 
-  const Run(this.text, this.style, {this.word, this.extra, this.fill, this.ring, this.line})
+  const Run(this.text, this.style, {this.word, this.extra, this.fill, this.ring, this.line, this.band})
       : ayah = null,
         ornament = null,
         endOf = null;
@@ -37,7 +38,8 @@ class Run {
         extra = null,
         fill = null,
         ring = null,
-        line = null;
+        line = null,
+        band = null;
 
   bool get boxed => word != null || extra != null;
 }
@@ -110,7 +112,9 @@ class RenderWordsBlock extends RenderBox {
   static bool _sameBoxes(List<Run> a, List<Run> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      if (a[i].fill != b[i].fill || a[i].ring != b[i].ring || a[i].line != b[i].line) return false;
+      if (a[i].fill != b[i].fill || a[i].ring != b[i].ring || a[i].line != b[i].line || a[i].band != b[i].band) {
+        return false;
+      }
       if (a[i].ayah != b[i].ayah || a[i].ornament != b[i].ornament) return false;
     }
     return true;
@@ -237,6 +241,26 @@ class RenderWordsBlock extends RenderBox {
     final canvas = context.canvas;
     final rs = rects;
     final radius = Radius.circular(_fontSize * 0.22);
+    // the bands first: the words' rectangles joined on each line, until a word without one or an ayah's end
+    Rect? band;
+    Color? bandColor;
+    void endBand() {
+      if (band != null) canvas.drawRRect(RRect.fromRectAndRadius(band!.shift(offset), radius), Paint()..color = bandColor!);
+      band = null;
+    }
+
+    for (var i = 0; i < _runs.length; i++) {
+      final run = _runs[i], r = rs[i];
+      if (run.ayah != null || (run.boxed && run.band == null)) {
+        endBand();
+        continue;
+      }
+      if (r == null || run.band == null) continue; // a space: the band goes on over it
+      if (band != null && (bandColor != run.band || (band!.center.dy - r.center.dy).abs() >= _fontSize * 0.5)) endBand();
+      band = band?.expandToInclude(r) ?? r;
+      bandColor = run.band;
+    }
+    endBand();
     for (var i = 0; i < _runs.length; i++) {
       final run = _runs[i];
       final r = rs[i];
