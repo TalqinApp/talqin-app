@@ -55,7 +55,7 @@ void main() {
     // the app's folder; the Mushaf's pages there already (the one inside the app, under every number)
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
-    final mushaf = imageMushafs[MushafKind.shathili]!;
+    final mushaf = imageMushafs[MushafKind.warsh6236]!;
     final folder = Directory('${dir.path}/mushafs/${mushaf.dir}')..createSync(recursive: true);
     for (var p = 1; p <= 12; p++) {
       File(mushaf.sample).copySync('${folder.path}/page${'$p'.padLeft(3, '0')}.webp');
@@ -67,7 +67,7 @@ void main() {
       }
       final settings = await Settings.load();
       settings.setupDone = settings.guestOk = true;
-      settings.mushaf = MushafKind.shathili.name;
+      settings.mushaf = MushafKind.warsh6236.name;
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
       s = Services(settings, library, ear, Recitation(settings, library, ear),
@@ -92,7 +92,7 @@ void main() {
     await settle('big_home');
     expect(tester.getSize(find.byType(HomeScreen)).width, maxAppWidth);
     final index = s.library.index!;
-    await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.shathili)); // where the words are on the images
+    await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.warsh6236)); // where the words are on the images
     await settle();
     expect(s.mushafs.boxes, isNotNull);
     router.go(quranAddress(word: index.startWord(2, 6)));
@@ -160,7 +160,7 @@ void main() {
     expect(words(), greaterThan(framed * 1.05));
     router.go(quranAddress(word: 0));
     await settle('big_text_alone_opening');
-    expect(words(), greaterThan(framed * 1.1)); // pages 1 and 2 inside their ornament
+    expect(words(), greaterThan(framed)); // pages 1 and 2 whole, their ornament too (no frame's room round them)
     s.settings.pageFrame = true;
     router.go(quranAddress(word: index.startWord(2, 6)));
     await settle();
@@ -239,7 +239,7 @@ void main() {
     s.settings.swipePages = true;
     s.settings.mushaf = MushafKind.font.name;
     await settle('full_text');
-    s.settings.mushaf = MushafKind.shathili.name;
+    s.settings.mushaf = MushafKind.warsh6236.name;
     await settle();
     // a tap shows the bars, the pages still as wide; Esc: the window as it was, the pages whole
     await tester.tapAt(Offset(768, shown()[0].$2.top + 4));
@@ -265,7 +265,7 @@ void main() {
     s.settings.mushaf = MushafKind.font.name;
     await settle('big_text');
     expect(tester.getSize(find.byType(QuranScreen)).width, maxAppWidth);
-    s.settings.mushaf = MushafKind.shathili.name;
+    s.settings.mushaf = MushafKind.warsh6236.name;
     // choosing the Mushaf: the page image's sight as tall as its width asks, ayahs in it, and scrolled to the rest
     router.push('/settings/mushaf');
     await settle('big_mushaf');

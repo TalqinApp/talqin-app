@@ -78,7 +78,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
   final Map<String, GlobalKey> _spots = {for (final k in ['mushaf', 'what', 'pace', 'way', 'days']) k: GlobalKey()};
   final _wayFold = ExpansibleController();
   final _chosenWay = GlobalKey(); // the way chosen: shown from its top once chosen
-  /// The text as the plan's Mushaf counts its ayahs (the Shathili one: Kufan): what it learns is chosen so.
+  /// The text as the plan's Mushaf counts its ayahs (the Warsh 6236 one: Kufan): what it learns is chosen so.
   QuranIndex get _index => context.talqin.plans.countOf?.call(_mushaf) ?? context.talqin.library.index!;
   late final List<int> _juzFirsts = juzFirstSurahs(context.talqin.library.index!); // each juz's first surah
   _Pace _pace = _Pace.ayahs;
@@ -439,7 +439,8 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                   // side by side
                   for (final (r, row) in _rows([
                     if (maarifahOn) _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages),
-                    _mushafTile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili),
+                    _mushafTile(MushafKind.warsh6236, Icons.chrome_reader_mode_rounded, t.mushafWarsh6236),
+                    if (shathiliOn) _mushafTile(MushafKind.shathili, Icons.auto_stories_rounded, t.mushafShathili),
                     _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMaghribi, script: 'maghribi'),
                   ]).indexed) ...[
                     if (r > 0) const SizedBox(height: 8),
@@ -949,7 +950,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
     final own = MushafKind.named(_mushaf) ?? MushafKind.font;
     // a plan's Mushaf not offered now: learned in the text
     final on = !_unset.contains('mushaf') &&
-        (own.offered ? own : MushafKind.shathili) == kind &&
+        (own.offered ? own : MushafKind.warsh6236) == kind &&
         (script == null || script == _script);
     final red = _flag && _unset.contains('mushaf'); // left to choose, the button pressed
     return Material(
@@ -965,7 +966,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
           final from = _index;
           _mushaf = kind.name;
           if (script != null) _script = script;
-          // counted otherwise there (the Shathili Mushaf: Kufan): the same words, as its ayahs are numbered
+          // counted otherwise there (the Warsh 6236 Mushaf: Kufan): the same words, as its ayahs are numbered
           final to = _index;
           if (from != to) {
             final r = recount([Part(_sura, _ayahs.start.round(), _ayahs.end.round())], from, to).firstOrNull;

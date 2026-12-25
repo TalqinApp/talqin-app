@@ -6,6 +6,8 @@ param([string[]]$Defines = @(), [string]$Iscc = "${env:ProgramFiles(x86)}\Inno S
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..\..')
 $from = @($Defines -split ',' | Where-Object { $_ } | ForEach-Object { "--dart-define-from-file=$_" })
+# assets dropped since the last build stay in Flutter's folders, and the installer takes them: a fresh start
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue build\flutter_assets, .dart_tool\flutter_build, build\windows\x64\runner\Release
 flutter pub get
 if ($LASTEXITCODE) { exit 1 }
 flutter build windows --release @from

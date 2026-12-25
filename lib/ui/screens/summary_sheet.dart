@@ -161,7 +161,7 @@ class _MistakeRow extends StatelessWidget {
             ),
             Icon(Icons.chevron_right_rounded, color: c.faint),
           ]),
-          // the word on its line as the Shathili Mushaf prints it, on a band of its verdict's colour
+          // the word on its line as the Warsh 6236 Mushaf prints it, on a band of its verdict's colour
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 4),
             child: ClipRRect(

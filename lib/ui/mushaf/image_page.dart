@@ -81,8 +81,65 @@ Widget _fromNetwork(ImageMushaf m, int page, PlainText? plain, {Color? tint, Wid
 Widget _fromAsset(ImageMushaf m, int page, {bool gapless = true, Color? tint}) => Image.asset(m.asset(page),
     fit: BoxFit.fill, gaplessPlayback: gapless, color: tint, colorBlendMode: tint == null ? null : BlendMode.multiply);
 
-/// The frame the app draws round a page that is its text alone (ImageMushaf.frame): its ink, over the paper.
-Widget pageFrame(ImageMushaf m) => Image.asset(m.frame!, fit: BoxFit.fill, color: const Color(0xFF1C1C1C));
+/// The frame the app draws round [page], its text alone (ImageMushaf.frame): its ink over the paper; or, a frame with
+/// cartouches, in its colours on the [paper] (multiplied: a warmer one warms it too), [page]'s hizb, juz and number
+/// written in them (the words in the Complex's Hafs font, the numbers in the app's). [index]: the text as the Mushaf
+/// counts it.
+Widget pageFrame(ImageMushaf m, {required int page, required QuranIndex index, required WordBoxes boxes, Color? paper}) {
+  final c = m.cartouches;
+  if (c == null) return Image.asset(m.frame!, fit: BoxFit.fill, color: const Color(0xFF1C1C1C));
+  final tint = paper == null || paper == const Color(0xFFFFFFFF) ? null : paper;
+  final frame = Image.asset(m.frame!,
+      fit: BoxFit.fill, gaplessPlayback: true, color: tint, colorBlendMode: tint == null ? null : BlendMode.multiply);
+  return Builder(builder: (context) {
+    final t = AppLocalizations.of(context);
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final first = boxes.pages.pageFirst[page - 1];
+    final texts = [
+      (c.hizb, t.hizbN(index.hizbOf(first))),
+      (c.juz, t.juzN(index.juzOf(first))),
+      (c.page, '$page'),
+    ];
+    return LayoutBuilder(builder: (context, box) {
+      final sx = box.maxWidth / m.frameSize.width, sy = box.maxHeight / m.frameSize.height;
+      double size(Rect r) => r.height * sy * 0.86;
+      return Stack(fit: StackFit.expand, children: [
+        frame,
+        for (final (r, text) in texts)
+          Positioned(
+            left: r.left * sx,
+            top: r.top * sy,
+            width: r.width * sx,
+            height: r.height * sy,
+            // inside the cartouche's rounded ends, never past them
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: r.height * sx * 0.45, vertical: r.height * sy * 0.08),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                    TextSpan(children: [
+                      // the words in the Complex's Hafs font (its digits are ayah signs): the numbers in the app's
+                      for (final part in RegExp(r'[0-9]+|[^0-9]+').allMatches(text).map((m) => m[0]!))
+                        RegExp('[0-9]').hasMatch(part)
+                            ? TextSpan(text: part, style: TextStyle(fontFamily: uiFont, fontSize: size(r) * 0.8))
+                            : TextSpan(text: part),
+                    ]),
+                    textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                    maxLines: 1,
+                    textScaler: TextScaler.noScaling, // printed on the page: as large as its cartouche
+                    style: TextStyle(
+                        fontFamily: arabic ? hafsFont : uiFont,
+                        fontSize: size(r) * (arabic ? 1 : 0.8),
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
+                        color: const Color(0xFF3A1A10))),
+              ),
+            ),
+          ),
+      ]);
+    });
+  });
+}
 
 /// [page] (in its frame, or whole), [label] (its page and juz) under it, between two lines.
 Widget _withPill(Widget page, String? label, Color paper, {bool small = false}) {
@@ -304,19 +361,26 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
     final whole = !framed && pageWhole(b, widget.page, shown);
     final shownPart = whole ? marks : _ShownPart(shown: shown, width: b.width, height: b.height, child: marks);
     final part = framed
-        ? Stack(fit: StackFit.expand, children: [pageFrame(b.mushaf), shownPart])
+        ? Stack(fit: StackFit.expand, children: [
+            pageFrame(b.mushaf, page: widget.page, index: widget.index, boxes: b, paper: paperColor(paper.warmth)),
+            shownPart,
+          ])
         : shownPart;
     final aspect = shown.width / shown.height;
     // filling the space: stretched down to a taller one, as a printed page on a phone, never sideways (a computer's
     // window is wider than the page): there the page as it is, in the middle (the text alone: [textWider] at most)
     final widest = whole || framed ? aspect : aspect * textWider;
-    Widget fitted(Widget child) => LayoutBuilder(
-        builder: (context, box) => box.maxHeight.isFinite && box.maxWidth / box.maxHeight > widest
-            ? GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onTap, // beside the page: as beside the words
-                child: Center(child: AspectRatio(aspectRatio: widest, child: child)))
-            : child);
+    // pages 1 and 2 cut to their surah's title and text (a wide block): never stretched much taller, in the middle
+    final tallest = widget.page <= 2 && b.mushaf.shown != null ? aspect / textWider : 0.0;
+    Widget fitted(Widget child) => LayoutBuilder(builder: (context, box) {
+          if (!box.maxHeight.isFinite) return child;
+          final ratio = box.maxWidth / box.maxHeight;
+          if (ratio <= widest && ratio >= tallest) return child;
+          return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap, // beside the page: as beside the words
+              child: Center(child: AspectRatio(aspectRatio: ratio > widest ? widest : tallest, child: child)));
+        });
     final sized = widget.fill
         ? (whole || framed
             ? SizedBox.expand(key: _pageKey, child: part)
@@ -326,10 +390,11 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
       child: DecoratedBox(
         decoration: BoxDecoration(color: paperColor(paper.warmth)), // the page's paper (white, or warmer), dark theme too
         child: whole
-            // a whole page: in its own frame; the bundled Mushaf's (pages 1 and 2) its page and juz under it too
-            ? (b.mushaf.bundled ? _withPill(sized, widget.pageLabel, paperColor(paper.warmth)) : sized)
+            // a whole page: in its own frame; a cut Mushaf's (pages 1 and 2) its page and juz under it too
+            ? (b.mushaf.cut ? _withPill(sized, widget.pageLabel, paperColor(paper.warmth)) : sized)
             : framed
-            ? _withPill(sized, widget.pageLabel, paperColor(paper.warmth))
+            // in the frame the app draws: its page and juz under it, or in its cartouches
+            ? (b.mushaf.labelled(widget.page) ? sized : _withPill(sized, widget.pageLabel, paperColor(paper.warmth)))
             : GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap, // on the paper around the text: as beside the words
@@ -834,7 +899,7 @@ class LessonImages extends StatelessWidget {
       final p = pages.first, crop = pageShown(boxes, p, frame: paper.frame);
       return LayoutBuilder(builder: (context, box) {
         final natural = box.maxWidth * crop.height / crop.width +
-            (pageWhole(boxes, p, crop) && !boxes.mushaf.bundled
+            ((pageWhole(boxes, p, crop) && !boxes.mushaf.cut) || (paper.frame && boxes.mushaf.labelled(p))
                 ? 0
                 : (pageFramed(boxes, p, frame: paper.frame) || pageWhole(boxes, p, crop) ? 26 : 40));
         final strip = _LessonStrip(key: ValueKey((boxes.mushaf.kind, p)), lesson: this, page: p, fill: room > natural);
@@ -1074,9 +1139,13 @@ class _LessonStripState extends State<_LessonStrip> {
   /// it (the frame had them).
   Widget _paper(Widget strip, Rect crop) {
     final l = widget.lesson, page = widget.page;
-    if (pageWhole(l.boxes, page, crop) && !l.boxes.mushaf.bundled) return strip;
+    if (pageWhole(l.boxes, page, crop) && !l.boxes.mushaf.cut) return strip;
     final paper = paperColor(l.paper.warmth);
     final label = pageEndLabel(AppLocalizations.of(context), l.index, page, l.boxes.pages.pageFirst[page - 1]);
+    if (pageFramed(l.boxes, page, frame: l.paper.frame) && l.boxes.mushaf.labelled(page)) {
+      // in the frame the app draws, its page and juz in its cartouches
+      return GestureDetector(behavior: HitTestBehavior.opaque, onTap: l.onTapPage, child: ColoredBox(color: paper, child: strip));
+    }
     if (pageFramed(l.boxes, page, frame: l.paper.frame) || pageWhole(l.boxes, page, crop)) {
       // in the frame the app draws, or whole (pages 1 and 2): its page and juz under it
       return GestureDetector(
@@ -1175,17 +1244,22 @@ class _LessonStripState extends State<_LessonStrip> {
                 child: ColoredBox(color: paperColor(l.paper.warmth), child: _image()),
               ),
             ),
-            if (pageFramed(b, page, frame: l.paper.frame)) Positioned.fill(child: pageFrame(b.mushaf)),
+            if (pageFramed(b, page, frame: l.paper.frame))
+              Positioned.fill(
+                  child: pageFrame(b.mushaf, page: page, index: l.index, boxes: b, paper: paperColor(l.paper.warmth))),
           ]),
         ),
       );
       // filling a taller room: stretched down to it, as a printed page on a phone (taps and marks stretched with it)
       final h = crop.height * scale;
       if (!widget.fill || !box.maxHeight.isFinite || box.maxHeight <= h) return strip;
-      return SizedBox(
-        height: box.maxHeight,
+      // pages 1 and 2 cut to their surah's title and text (a wide block): never stretched much taller, in the middle
+      final most = page <= 2 && b.mushaf.shown != null ? h * textWider : box.maxHeight;
+      final stretched = SizedBox(
+        height: most < box.maxHeight ? most : box.maxHeight,
         child: FittedBox(fit: BoxFit.fill, child: SizedBox(width: box.maxWidth, height: h, child: strip)),
       );
+      return most < box.maxHeight ? SizedBox(height: box.maxHeight, child: Center(child: stretched)) : stretched;
     });
   }
 }

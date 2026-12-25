@@ -1,7 +1,7 @@
-"""The Shathili Mushaf's word boxes (assets/mushafs/shathili/boxes.bin, made by tool/make_shathili_boxes.py in the
+"""The Shathili Mushaf's word boxes (assets/mushafs/shathili/boxes.bin, made by tool/make_kufan_boxes.py in the
 scans' pixels, 1488 x 2207) moved to the pages inside the app (tool/make_shathili_pages.sh): pages 3-606 cut to the
 text (x 48-1441, y 49-2161) then 1000 wide; pages 1 and 2 whole, 1000 wide, 16 px of white above. The same file, its
-size 1000 x 1516. Run once after make_shathili_boxes.py (boxes already moved are refused).
+size 1000 x 1516. Run once after make_kufan_boxes.py (boxes already moved are refused).
 
   python tool/shathili_boxes_1000.py [boxes.bin]
 """

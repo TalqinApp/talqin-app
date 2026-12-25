@@ -1,7 +1,7 @@
 """Checks lib/data/hizbs.dart against the app's text: run from the repo, `python3 tool/check_hizbs.py`.
 
 Every hizb start must be a whole ayah that starts at a ۞ sign (the text marks each eighth of a hizb) or at a surah, the
-odd hizbs must start where the text's juz do, and each start must begin a Kufan ayah too (the Shathili Mushaf's count).
+odd hizbs must start where the text's juz do, and each start must begin a Kufan ayah too (the scanned Mushaf's count).
 """
 import json
 import re
@@ -10,7 +10,7 @@ import sys
 starts = [tuple(map(int, m)) for m in re.findall(r"\((\d+), (\d+)\)", open("lib/data/hizbs.dart").read())]
 q = json.load(open("assets/riwayat/warsh/quran.json"))
 words, pages = q["words"], q["pages"]
-kufan = set(json.load(open("assets/mushafs/shathili/ayat.json"))["starts"])
+kufan = set(json.load(open("assets/mushafs/warsh6236/ayat.json"))["starts"])
 
 first, signs, juz = {}, set(), {}
 for i, (text, sura, ayah) in enumerate(words):

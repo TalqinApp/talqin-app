@@ -1127,10 +1127,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               final room = (box.maxWidth - (line ? PagePair.lineGap : 3) * (slot - 1)) / slot;
               final double w, h;
               if (s.settings.pageFrame) {
-                // the whole page (in the frame the app draws: its page and juz under it)
-                final whole = pageShown(boxes, pages.first, frame: true), aspect = whole.width / whole.height;
-                final labelled = pageFramed(boxes, pages.first, frame: true) || boxes.mushaf.bundled;
-                final pill = _labels && labelled ? pillRoom() : 0.0;
+                // the whole page (in the frame the app draws: its page and juz under it, or in its cartouches)
+                final p = pages.first, m = boxes.mushaf;
+                final whole = pageShown(boxes, p, frame: true), aspect = whole.width / whole.height;
+                final under = pageFramed(boxes, p, frame: true) ? !m.labelled(p) : m.cut;
+                final pill = _labels && under ? pillRoom() : 0.0;
                 w = min(room, (box.maxHeight - pill) * aspect);
                 h = min(box.maxHeight, w / aspect * 1.06 + pill); // a little taller than printed at most
               } else {

@@ -1,10 +1,10 @@
-// The website's pictures and films (talqin-site, public/screens): the app on the Shathili Mushaf's real pages, in
+// The website's pictures and films (talqin-site, public/screens): the app on the Warsh 6236 Mushaf's real pages, in
 // Arabic and English, light and dark, on a phone and in a computer's window. A film is kept as its frames (15 a
 // second, <name>/0001.png ...), made into a video by talqin-site's tool/site_media.sh. Not a check: it fails only
 // when a screen cannot be drawn. The recitation is played by the test (the marker set word by word, the verdicts as
 // a server would send them), as in screens_test.dart.
 //
-//   TALQIN_TEST_DATA=assets/riwayat/warsh TALQIN_PAGES=<folder of the Shathili page images, page001.webp ...>
+//   TALQIN_TEST_DATA=assets/riwayat/warsh
 //   TALQIN_SHOTS=<folder> flutter test test/site_shots_test.dart
 //   (TALQIN_SITE_ONLY=<a name>: that picture or film only, in every language and theme)
 import 'dart:io';
@@ -30,7 +30,6 @@ import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin_tracker/talqin_tracker.dart';
 
 final data = Platform.environment['TALQIN_TEST_DATA'];
-final pages = Platform.environment['TALQIN_PAGES'];
 final shots = Platform.environment['TALQIN_SHOTS'] ?? 'build/site_shots';
 final only = Platform.environment['TALQIN_SITE_ONLY'];
 
@@ -39,7 +38,7 @@ const desk = (Size(1440, 900), 1.0, FakeViewPadding.zero); // a computer's windo
 const frame = Duration(microseconds: 1000000 ~/ 15);
 
 void main() {
-  testWidgets('the website\'s pictures', skip: data == null || pages == null, (tester) async {
+  testWidgets('the website\'s pictures', skip: data == null, (tester) async {
     final flutter = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
     await tester.runAsync(() async {
       for (final (family, files) in [
@@ -61,15 +60,9 @@ void main() {
     addTearDown(tester.view.reset);
     final dir = Directory.systemTemp.createTempSync('talqin_site');
     addTearDown(() => dir.existsSync() ? dir.deleteSync(recursive: true) : null);
-    // the app's folder, with the Shathili Mushaf's first pages in it (as downloaded)
+    // the app's folder (the Warsh 6236 Mushaf's pages are inside the app)
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
-    final shathili = imageMushafs[MushafKind.shathili]!;
-    final folder = Directory('${dir.path}/mushafs/${shathili.dir}')..createSync(recursive: true);
-    for (var p = 1; p <= 8; p++) {
-      final name = 'page${'$p'.padLeft(3, '0')}.webp';
-      File('$pages/$name').copySync('${folder.path}/$name');
-    }
     late Services s;
     await tester.runAsync(() async {
       for (final f in ['info.json', 'quran.json', 'sounds.json']) {
@@ -78,7 +71,7 @@ void main() {
       final settings = await Settings.load();
       settings.setupDone = settings.guestOk = true;
       settings.aiNoteHidden = true;
-      settings.mushaf = MushafKind.shathili.name;
+      settings.mushaf = MushafKind.warsh6236.name;
       settings.swipePages = true; // turned as a book's pages
       final library = Library(Api('http://localhost:9'), 'warsh', dir: dir);
       final ear = Ear();
@@ -91,7 +84,7 @@ void main() {
     s.ear.debugSet(const EarStatus(EarKind.ready, speed: 2.3));
     final shot = GlobalKey();
     await tester.pumpWidget(RepaintBoundary(key: shot, child: TalqinApp(services: s, loader: false)));
-    await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.shathili)); // where the words are on the pages
+    await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.warsh6236)); // where the words are on the pages
     final index = s.library.index!;
 
     void size((Size, double, FakeViewPadding) v) {
@@ -154,7 +147,7 @@ void main() {
       s.settings.themeMode = theme;
       final tag = '${lang}_${theme.name}';
       size(phone);
-      s.settings.mushaf = MushafKind.shathili.name;
+      s.settings.mushaf = MushafKind.warsh6236.name;
       s.settings.checkMistakes = false;
 
       // following: Al-Baqara from ayah 4, word by word, the page turning by itself at ayah 6
@@ -239,8 +232,8 @@ void main() {
         await settle(4);
       }
 
-      // the pictures: the Shathili page, and the Complex's font in the Mashriqi dabt (where the site speaks of the
-      // Mushafs)
+      // the pictures: the page Mushaf (the Warsh 6236 one, under the file name the site has used), and the Complex's
+      // font in the Mashriqi dabt (where the site speaks of the Mushafs)
       if (wanted('shathili')) {
         router.go(quranAddress(word: index.firstWord(2, 1)!));
         await settle();
@@ -252,7 +245,7 @@ void main() {
         router.go(quranAddress(word: index.firstWord(2, 1)!));
         await settle();
         await save('$shots/kfqc_$tag.png');
-        s.settings.mushaf = MushafKind.shathili.name;
+        s.settings.mushaf = MushafKind.warsh6236.name;
         await settle(4);
       }
 

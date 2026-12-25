@@ -7,7 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/hifz.dart';
-import '../../data/mushafs.dart' show MushafKind, maarifahOn;
+import '../../data/mushafs.dart' show MushafKind, maarifahOn, shathiliOn;
 import '../../data/library.dart' show QuranIndex;
 import '../../data/plans.dart';
 import '../../data/stats.dart' show dateOf, dayOf;
@@ -678,8 +678,9 @@ class _MushafTiles extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(children: [
         if (maarifahOn) ...[tile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages), const SizedBox(width: 8)],
-        tile(MushafKind.shathili, Icons.chrome_reader_mode_rounded, t.mushafShathili),
+        tile(MushafKind.warsh6236, Icons.chrome_reader_mode_rounded, t.mushafWarsh6236),
         const SizedBox(width: 8),
+        if (shathiliOn) ...[tile(MushafKind.shathili, Icons.auto_stories_rounded, t.mushafShathili), const SizedBox(width: 8)],
         tile(MushafKind.font, Icons.article_rounded, t.readingMaghribi),
       ]),
     );

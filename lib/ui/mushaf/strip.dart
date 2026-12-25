@@ -1,5 +1,5 @@
 // The Warsh text everywhere but the Mushaf itself (an ayah's or a word's sheet, the tafsir, the mutashabihat, a search,
-// the mistakes, the challenges, the first-run steps): the Shathili Mushaf's own lines, never a font. The lines the
+// the mistakes, the challenges, the first-run steps): the Warsh 6236 Mushaf's own lines, never a font. The lines the
 // words are on are cut from its pages (inside the app), whole and in order: the words asked for as printed, the
 // line's other words greyed (never cut out and moved: a box a little off could drop a mark). A line next to another
 // comes with it in one piece; each line's marks that reach past its box come too, its neighbours' do not. A page
@@ -28,7 +28,7 @@ import 'paper.dart';
 Expando<List<String>>? _wrong;
 
 /// The font of Warsh words that cannot be cut from a page: a challenge's choice (where it sits on its line would tell
-/// the blank's), the Mushaf's words quoted in the checker's notes. In the Mashriqi dabt, as the Shathili Mushaf prints them
+/// the blank's), the Mushaf's words quoted in the checker's notes. In the Mashriqi dabt, as the Warsh 6236 Mushaf prints them
 /// ([mashriqiFont]); the text Mushaf's reader: its Maghribi font. A [text] with a word the Mashriqi font draws wrong
 /// (68:1's first, the last of 55:38, 55:55 and 55:73: docs/font-mashriqi.md): in the Maghribi one.
 String wordsFont(BuildContext context, String text) {
@@ -130,8 +130,8 @@ class _QuranStripState extends State<QuranStrip> {
   @override
   void initState() {
     super.initState();
-    if (_mushafs.boxesOf(MushafKind.shathili) == null) {
-      _mushafs.loadBoxes(MushafKind.shathili).then((_) {
+    if (_mushafs.boxesOf(MushafKind.warsh6236) == null) {
+      _mushafs.loadBoxes(MushafKind.warsh6236).then((_) {
         if (mounted) setState(() {});
       });
     }
@@ -155,7 +155,7 @@ class _QuranStripState extends State<QuranStrip> {
   Widget build(BuildContext context) {
     final s = context.talqin;
     final index = s.library.index!;
-    final b = _mushafs.boxesOf(MushafKind.shathili);
+    final b = _mushafs.boxesOf(MushafKind.warsh6236);
     final text = [
       for (var w = widget.from; w <= widget.to && w < index.length; w++) index.q.text[w],
     ].join(' ');
@@ -165,8 +165,8 @@ class _QuranStripState extends State<QuranStrip> {
       child: ExcludeSemantics(
         child: LayoutBuilder(builder: (context, box) {
           final width = box.maxWidth.isFinite ? box.maxWidth.clamp(0.0, widget.maxWidth) : widget.maxWidth;
-          final scale = b == null ? width / 1000 : width / b.width;
-          if (b == null) return SizedBox(height: 101 * scale); // the boxes in a moment (read once)
+          if (b == null) return SizedBox(height: width * 0.11); // the boxes in a moment (read once): a line's room
+          final scale = width / b.width;
           final pieces = _layout(b, index);
           if (pieces.isEmpty) return const SizedBox.shrink();
           final paper = paperColor(s.settings.pageWarmth);
@@ -290,11 +290,14 @@ _Lines _piece(WordBoxes b, int page, List<(int, int, bool)> lines) {
   // across: the whole page; the first two (whole, in their own frame): as far as their words go, not the frame
   var left = 0.0, right = width;
   final across = mine.isNotEmpty ? mine : [for (final w in words) if (b.line[w] == first + 1) w];
-  if (page <= 2 && across.isNotEmpty) {
+  final sides = b.mushaf.openingSides;
+  if (page <= sides.length && across.isNotEmpty) {
     // (on the left, room for an ayah's end sign, which no word's box has)
-    // and never past the frame's inner line (x 90 and 920 on these two pages)
-    left = max(96, across.map((w) => b.tap(w).left).reduce((a, x) => a < x ? a : x) - 45);
-    right = min(914, across.map((w) => b.tap(w).right).reduce((a, x) => a > x ? a : x) + 12);
+    // and never past the frame's inner line
+    final (inLeft, inRight) = sides[page - 1];
+    final k = width / 1000;
+    left = max(inLeft, across.map((w) => b.tap(w).left).reduce((a, x) => a < x ? a : x) - 45 * k);
+    right = min(inRight, across.map((w) => b.tap(w).right).reduce((a, x) => a > x ? a : x) + 12 * k);
   }
   // drawn: the band and its words' marks, but the marks of the lines above and below that reach into it
   final bandPath = Path()..addRect(Rect.fromLTRB(left, rows.first.$1, right, rows.last.$2));

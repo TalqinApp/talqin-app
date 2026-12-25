@@ -183,7 +183,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
     final index = s.mushafs.reading;
     if (p == null || index == null || !mounted) return;
     if (p.index != index) {
-      // another Mushaf counting the ayahs otherwise (the Shathili one: Kufan): the same words, its ayahs so counted
+      // another Mushaf counting the ayahs otherwise (the Warsh 6236 one: Kufan): the same words, its ayahs so counted
       p = _p = Passage(index, p.words, p.level)
         ..heard.addAll(p.heard)
         ..peeked.addAll(p.peeked)

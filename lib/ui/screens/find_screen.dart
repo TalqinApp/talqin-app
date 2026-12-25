@@ -557,7 +557,7 @@ class _ScanningState extends State<_Scanning> with SingleTickerProviderStateMixi
   }
 }
 
-/// A place: its surah and ayah, and its ayah (or ayahs) as the Shathili Mushaf prints them, the words heard on a green
+/// A place: its surah and ayah, and its ayah (or ayahs) as the Warsh 6236 Mushaf prints them, the words heard on a green
 /// band (a long ayah scrolled inside its box, opened at them).
 class _PlaceCard extends StatelessWidget {
   final int w0, w1;
@@ -662,7 +662,7 @@ class _SurahRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text, height: 1.35)),
-              // its ayat as the Mushaf being read counts them (the Shathili's Kufan count)
+              // its ayat as the Mushaf being read counts them (the Warsh 6236 Mushaf's Kufan count)
               Text('${t.ayahCount((context.talqin.mushafs.reading ?? index).ayahCount(sura))} · ${t.pageN(page)}',
                   style: TextStyle(fontSize: 12.5, color: c.soft)),
             ]),

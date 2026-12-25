@@ -215,7 +215,7 @@ class AyahsHead extends StatelessWidget {
 List<int> ayahWords(QuranIndex index, int sura, int from, int to) =>
     [for (var a = from; a <= to; a++) ...ReciterPlayer.wordsOf(index.text, sura, a)];
 
-/// Words of the Quran as the Shathili Mushaf prints them (their lines, the lines' other words greyed: QuranStrip); a
+/// Words of the Quran as the Warsh 6236 Mushaf prints them (their lines, the lines' other words greyed: QuranStrip); a
 /// word tapped ([onWord]), the one [chosen] on a green band. [words] one after another (an ayah, ayahs, or part of
 /// them). [size], [align], [numbers]: the font's, from before (the lines are the Mushaf's own).
 class QuranWords extends StatelessWidget {

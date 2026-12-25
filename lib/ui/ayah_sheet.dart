@@ -1,7 +1,7 @@
 // Hold a word (not reciting) or an ayah's number: the ayah, to hear from a reciter (it alone, or on to the surah's end,
 // the words lit as they are read), its tafsir, the ayahs like it (mutashabihat_screen.dart), to recite from its first
 // word, or to bookmark. For everyone, signed in or not. The ayah is as the Mushaf read counts it ([index]: in the
-// Shathili one, Kufan); the ayahs like it are the text's (its first word's ayah there).
+// Warsh 6236 one, Kufan); the ayahs like it are the text's (its first word's ayah there).
 import 'package:flutter/material.dart';
 
 import '../data/library.dart';
@@ -68,7 +68,7 @@ class _AyahSheetState extends State<_AyahSheet> {
           Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
           const SizedBox(height: 6),
-          // the ayah as the Shathili Mushaf prints it (a long one scrolled inside its box, at the word held)
+          // the ayah as the Warsh 6236 Mushaf prints it (a long one scrolled inside its box, at the word held)
           if (words.isNotEmpty)
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -179,7 +179,7 @@ class _LessonAyahSheetState extends State<_LessonAyahSheet> {
           Text('${t.surahName(context.surahName(sura))} · ${ayah == 0 ? t.basmala : t.ayahN(ayah)}',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.soft)),
           const SizedBox(height: 6),
-          // the ayah as the Shathili Mushaf prints it (a long one scrolled inside its box, at the word held)
+          // the ayah as the Warsh 6236 Mushaf prints it (a long one scrolled inside its box, at the word held)
           if (words.isNotEmpty)
             ClipRRect(
               borderRadius: BorderRadius.circular(12),

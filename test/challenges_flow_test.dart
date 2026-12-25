@@ -42,7 +42,7 @@ void main() {
   Future<void> start(WidgetTester tester, {bool signedIn = true}) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
       'setupDone': true, 'aiNoticeHidden': true, 'locale': 'ar',
-      'mushaf': 'font', 'quranScript': 'maghribi', // the text Mushaf (new readers start on the Shathili one)
+      'mushaf': 'font', 'quranScript': 'maghribi', // the text Mushaf (new readers start on the Warsh 6236 one)
       // the question about sharing recitations: answered (nothing over the dashboard)
       'share:guest': false, 'shareOff:guest': true, 'share:debug': false, 'shareOff:debug': true,
     });
@@ -926,19 +926,19 @@ void main() {
       await end(tester);
     }, skip: data == null);
 
-    testWidgets('what I memorize with the Shathili Mushaf (Kufan): the review keeps the text\'s ayahs, both pages '
+    testWidgets('what I memorize with the Warsh 6236 Mushaf (Kufan): the review keeps the text\'s ayahs, both pages '
         'made the same', (tester) async {
       await start(tester);
-      final kind = imageMushafs[MushafKind.shathili]!;
+      final kind = imageMushafs[MushafKind.warsh6236]!;
       final boxes = await tester.runAsync(() async =>
           WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
       s.mushafs.debugUse(boxes!, index);
-      s.settings.mushaf = MushafKind.shathili.name;
+      s.settings.mushaf = MushafKind.warsh6236.name;
       s.settings.memoSync = true; // made the same without asking
       await go(tester, '/challenges');
       final reading = s.mushafs.reading!;
       expect(reading.counted, isTrue);
-      // al-Fatihah and al-Baqarah 1-5 as the Shathili Mushaf numbers them: the text's ayahs their words are in
+      // al-Fatihah and al-Baqarah 1-5 as the Warsh 6236 Mushaf numbers them: the text's ayahs their words are in
       final parts = memoParts(s, MemoRange([const Span.surah(1), const Span.ayahs(2, 1, 2, 5).typedIn(reading)]));
       expect([for (final p in parts) p.toJson()], [
         [1, 1, 7],
@@ -968,7 +968,7 @@ void main() {
       await end(tester);
     }, skip: data == null);
 
-    testWidgets('the Mushaf changed half way (Madani to the Shathili, Kufan): the words heard kept; the Fatiha\'s '
+    testWidgets('the Mushaf changed half way (Madani to the Warsh 6236 one, Kufan): the words heard kept; the Fatiha\'s '
         'basmala, an ayah there, recited too', (tester) async {
       await start(tester);
       s.settings.mushaf = MushafKind.font.name;
@@ -978,12 +978,12 @@ void main() {
       await hear(tester, w(1, 1), ayahEnd(index, w(1, 3)));
       await tester.tap(find.byType(MicButton)); // a pause
       await settle(tester, 3);
-      // the Shathili Mushaf, as if chosen in the reading mode's sheet
-      final kind = imageMushafs[MushafKind.shathili]!;
+      // the Warsh 6236 Mushaf, as if chosen in the reading mode's sheet
+      final kind = imageMushafs[MushafKind.warsh6236]!;
       final boxes = await tester.runAsync(() async =>
           WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
       s.mushafs.debugUse(boxes!, index);
-      s.settings.mushaf = MushafKind.shathili.name;
+      s.settings.mushaf = MushafKind.warsh6236.name;
       await settle(tester, 8);
       expect(s.mushafs.reading!.fatihaBasmala, isTrue);
       expect(tester.takeException(), isNull);

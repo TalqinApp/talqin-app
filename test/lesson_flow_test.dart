@@ -251,12 +251,12 @@ void main() {
   testWidgets('the page images one at a time (swiped): another page looked at while reciting, the recited one comes '
       'back a moment after; started over: the first page at once', (tester) async {
     await start(tester);
-    final kind = imageMushafs[MushafKind.shathili]!;
+    final kind = imageMushafs[MushafKind.warsh6236]!;
     final boxes = await tester.runAsync(() async =>
         WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
     s.mushafs.debugUse(boxes!, index);
     s.settings.swipePages = true;
-    final p = await plan(tester, [const Part(2, 1, 25)], perDay: 25, mushaf: 'shathili');
+    final p = await plan(tester, [const Part(2, 1, 25)], perDay: 25, mushaf: 'warsh6236');
     await tester.runAsync(() => s.plans.skipSteps(p));
     await go(tester, '/plans/${p.id}/lesson');
     PageController turn() => tester.widget<PageView>(find.byType(PageView)).controller!;
@@ -491,10 +491,10 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('the plan\'s Mushaf changed on another device mid-lesson (the Shathili: Kufan): the microphone off, '
+  testWidgets('the plan\'s Mushaf changed on another device mid-lesson (the Warsh 6236 one: Kufan): the microphone off, '
       'its words afresh as counted there; the steps kept', (tester) async {
     await start(tester);
-    final kind = imageMushafs[MushafKind.shathili]!;
+    final kind = imageMushafs[MushafKind.warsh6236]!;
     final boxes = await tester.runAsync(() async =>
         WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
     s.mushafs.debugUse(boxes!, index);
@@ -505,20 +505,20 @@ void main() {
     await micOn(tester);
     await recite(tester, w(1, 1), ayahEnd(1, 5));
     expect(stored(p).repeated, 0);
-    // another device chose the Shathili Mushaf for it: the plan comes back counted the Kufan way
-    final k = recountPlan(stored(p), 'shathili', index, s.library.kufan!);
+    // another device chose the Warsh 6236 Mushaf for it: the plan comes back counted the Kufan way
+    final k = recountPlan(stored(p), 'warsh6236', index, s.library.kufan!);
     final doc = s.plans.toDoc();
     doc['plans'] = [for (final j in doc['plans'] as List) (j as Map)['id'] == p.id ? k.toJson() : j];
     await tester.runAsync(() => s.plans.applyDoc(doc));
     await settle(tester, 5);
-    expect(stored(p).mushaf, 'shathili');
+    expect(stored(p).mushaf, 'warsh6236');
     expect(s.recitation.status, Status.idle, reason: 'it listened for the words as counted before');
     expect(tester.takeException(), isNull);
     // a pass now: from the basmala (an ayah there) to the end, counted
     await micOn(tester);
     await recite(tester, 0, ayahEnd(1, 7));
     expect(stored(p).repeated, 1);
-    expect(stored(p).mushaf, 'shathili');
+    expect(stored(p).mushaf, 'warsh6236');
     await end(tester);
   }, skip: data == null);
 
@@ -570,10 +570,10 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('a plan\'s lesson reviewed in the Mushaf chosen for reviews (the Shathili, Kufan; its plan Madani): asked '
+  testWidgets('a plan\'s lesson reviewed in the Mushaf chosen for reviews (the Warsh 6236 one, Kufan; its plan Madani): asked '
       'first, its ayahs counted there, still its plan\'s review', (tester) async {
     await start(tester);
-    final kind = imageMushafs[MushafKind.shathili]!;
+    final kind = imageMushafs[MushafKind.warsh6236]!;
     final boxes = await tester.runAsync(() async =>
         WordBoxes.parse(ByteData.sublistView(await File(kind.boxes).readAsBytes()), index, kind)!);
     s.mushafs.debugUse(boxes!, index);
@@ -588,13 +588,13 @@ void main() {
     openReviewItem(tester.element(find.byType(ReviewScreen)), item);
     await settle(tester, 8);
     expect(find.byType(LessonScreen), findsNothing, reason: 'asked first');
-    await tester.tap(find.byKey(const ValueKey('revMushaf-shathili')));
+    await tester.tap(find.byKey(const ValueKey('revMushaf-warsh6236')));
     await settle(tester, 12);
-    expect(s.settings.reviewMushaf, 'shathili');
+    expect(s.settings.reviewMushaf, 'warsh6236');
     final screen = tester.widget<LessonScreen>(find.byType(LessonScreen));
     expect((screen.part, screen.partKey), ('lesson', '${p.id}/0'), reason: 'another Mushaf than its plan\'s');
     expect(find.text(t.reviewTitle), findsOneWidget);
-    expect(find.byType(LessonImages), findsOneWidget, reason: 'the Shathili pages');
+    expect(find.byType(LessonImages), findsOneWidget, reason: 'the Warsh 6236 pages');
     await micOn(tester);
     await recite(tester, w(78, 1), ayahEnd(78, 11));
     await closeCelebration(tester);
@@ -649,14 +649,14 @@ void main() {
     bool on(String k) => tester
         .widget<CountBadge>(find.descendant(of: find.byKey(ValueKey('revMushaf-$k')), matching: find.byType(CountBadge)))
         .on;
-    expect((on('shathili'), on('font')), (false, false), reason: 'none chosen yet');
-    for (final k in ['shathili', 'font']) {
+    expect((on('warsh6236'), on('font')), (false, false), reason: 'none chosen yet');
+    for (final k in ['warsh6236', 'font']) {
       await tester.ensureVisible(find.byKey(ValueKey('revMushaf-$k')));
       await settle(tester, 2);
       await tester.tap(find.byKey(ValueKey('revMushaf-$k')));
       await settle(tester, 3);
       expect(s.settings.reviewMushaf, k);
-      expect((on('shathili'), on('font')), (k == 'shathili', k == 'font'));
+      expect((on('warsh6236'), on('font')), (k == 'warsh6236', k == 'font'));
     }
     await end(tester);
   }, skip: data == null);

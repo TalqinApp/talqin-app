@@ -36,7 +36,7 @@ bool usesVoice(Game g) => g != Game.whereIs && g != Game.finishAyah;
 enum SpanKind { surah, juz, pages, ayahs, hizb } // kept by index: new ones at the end
 
 /// A stretch of the Quran: a surah ([a]), a juz ([a]), a hizb ([a]), pages [a]..[b] (of the Mushaf being read), or from
-/// ayah [a]:[b] to ayah [c]:[d], always as the text counts them (kept so: a Mushaf counting otherwise, the Shathili
+/// ayah [a]:[b] to ayah [c]:[d], always as the text counts them (kept so: a Mushaf counting otherwise, the Warsh 6236
 /// one's Kufan count, shows and takes them its way: [shownIn], [typedIn]).
 class Span {
   final SpanKind kind;
@@ -138,7 +138,7 @@ int ayahFirst(QuranIndex index, int w) {
 }
 
 /// Words [a] to [b] are a whole ayah, its first word to its last (not a basmala), as the text counts ayahs whatever the
-/// Mushaf: the Shathili Mushaf's «يس» or «حم» alone (Kufan) is one word of the text's ayah, which the ear may not keep.
+/// Mushaf: the Warsh 6236 Mushaf's «يس» or «حم» alone (Kufan) is one word of the text's ayah, which the ear may not keep.
 bool wholeAyah(QuranIndex index, int a, int b) {
   final text = index.text;
   return text.q.ayah[a] != 0 && ayahFirst(text, a) == a && ayahEnd(text, a) == b;

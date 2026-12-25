@@ -1,7 +1,7 @@
 // The Play store's pictures: phone screenshots (1080×1920, 9:16 as the store wants) of the real screens in Arabic and
 // English, with a signed-in reader's progress (made up for the pictures), and the feature graphic (1024×500).
 //
-// Run:  TALQIN_TEST_DATA=assets/riwayat/warsh TALQIN_SHATHILI_PAGES=<pages 560-566 of the Shathili Mushaf>
+// Run:  TALQIN_TEST_DATA=assets/riwayat/warsh
 //       flutter test tool/store_test.dart                                           (writes store/screenshots/<lang>/
 //       and store/feature_graphic.png; the 512 px icon: magick assets/brand/icon_1024.png -resize 512x512 store/icon_512.png)
 // ignore_for_file: invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member (a test, under tool/)
@@ -112,17 +112,8 @@ void main() {
     MoreBelow.debugOff = true; // no "more below" arrow over the pictures
     tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
     final dir = Directory.systemTemp.createTempSync('talqin_store');
-    // the Shathili Mushaf's pages of Al-Mulk, where the app keeps them (from its files' copy on Hugging Face:
-    // TALQIN_SHATHILI_PAGES, a folder of pageNNN.webp)
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
-    final shathiliPages = Platform.environment['TALQIN_SHATHILI_PAGES'];
-    if (shathiliPages != null) {
-      final to = Directory('${dir.path}/mushafs/${imageMushafs[MushafKind.shathili]!.dir}')..createSync(recursive: true);
-      for (final f in Directory(shathiliPages).listSync().whereType<File>().where((f) => f.path.endsWith('.webp'))) {
-        f.copySync('${to.path}/${f.uri.pathSegments.last}');
-      }
-    }
     for (final f in ['info.json', 'quran.json', 'sounds.json']) {
       File('$data/$f').copySync('${dir.path}/$f');
     }
@@ -166,13 +157,11 @@ void main() {
       s.wird.goal = const WirdGoal(WirdKind.pages, 2);
       final out = 'store/screenshots/$lang';
 
-      // 1. following a recitation word by word on the Shathili Mushaf's page: Al-Mulk, its first ayahs heard, the
+      // 1. following a recitation word by word on the Warsh 6236 Mushaf's page: Al-Mulk, its first ayahs heard, the
       // marker on the next word
       final mulk = index.firstWord(67, 1)!;
-      if (shathiliPages != null) {
-        s.settings.mushaf = MushafKind.shathili.name;
-        await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.shathili));
-      }
+      s.settings.mushaf = MushafKind.warsh6236.name; // its pages inside the app
+      await tester.runAsync(() => s.mushafs.loadBoxes(MushafKind.warsh6236));
       router.go(quranAddress(word: mulk));
       await settle();
       s.recitation.debugState(Status.mic, Tracking.device);

@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @followOnlyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'كشف الأخطاء متوقّف حاليًا'**
+  /// **'لم نفعّل ميزة كشف الأخطاء بعد.'**
   String get followOnlyTitle;
 
   /// No description provided for @followOnlyBody.
@@ -2051,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @peekLimit.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكنك إظهار أكثر من {count} كلمات. راجع هذه الآيات ثم سمّعها من جديد.'**
+  /// **'لا يمكنك إظهار أكثر من {count} كلمات. أعد حفظ هذه الآيات ثم سمّعها من جديد.'**
   String peekLimit(int count);
 
   /// No description provided for @wellDone.
@@ -4184,6 +4184,18 @@ abstract class AppLocalizations {
   /// **'اقتنِ نسخته الورقية'**
   String get mushafMaarifahShop;
 
+  /// No description provided for @mushafWarsh6236.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف ورش مصوّر'**
+  String get mushafWarsh6236;
+
+  /// No description provided for @mushafWarsh6236Help.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام آياته على العدّ الكوفي.'**
+  String get mushafWarsh6236Help;
+
   /// No description provided for @mushafShathili.
   ///
   /// In ar, this message translates to:
@@ -4196,17 +4208,17 @@ abstract class AppLocalizations {
   /// **'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. صفحاته في التطبيق، تعمل بلا إنترنت.'**
   String get mushafShathiliHelp;
 
-  /// No description provided for @mushafShathiliSource.
+  /// No description provided for @mushafPagesSource.
   ///
   /// In ar, this message translates to:
   /// **'مصدر الصفحات المصوّرة'**
-  String get mushafShathiliSource;
+  String get mushafPagesSource;
 
-  /// No description provided for @mushafShathiliShort.
+  /// No description provided for @mushafPagesShort.
   ///
   /// In ar, this message translates to:
   /// **'صفحات مصوّرة'**
-  String get mushafShathiliShort;
+  String get mushafPagesShort;
 
   /// No description provided for @countMadani.
   ///

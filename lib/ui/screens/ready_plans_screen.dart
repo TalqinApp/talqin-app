@@ -91,7 +91,7 @@ class ReadyPlans extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([s.plans, s.mushafs]),
       builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // as the plan's Mushaf counts the ayahs (the Shathili one: Kufan, «الم» an ayah of its own)
+        // as the plan's Mushaf counts the ayahs (the Warsh 6236 one: Kufan, «الم» an ayah of its own)
         for (final (i, (id, parts)) in presets(index).indexed) ...[
           if (i > 0) const SizedBox(height: 8),
           _row(context, id, parts, days(parts, pageOf(s, mushaf, index), index)),

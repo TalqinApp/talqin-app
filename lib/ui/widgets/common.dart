@@ -596,7 +596,7 @@ class DashTile extends StatelessWidget {
 }
 
 /// How a Mushaf counts its ayahs, small under its name where one is chosen: Madani (the Warsh texts), or Kufan (the
-/// Shathili one, its ayahs so numbered everywhere while it is read).
+/// Warsh 6236 one, its ayahs so numbered everywhere while it is read).
 class CountBadge extends StatelessWidget {
   final MushafKind kind;
   final bool on; // the Mushaf chosen: on its tinted tile
@@ -616,7 +616,7 @@ class CountBadge extends StatelessWidget {
       // a narrow tile: smaller, never cut
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(kind == MushafKind.shathili ? t.countKufi : t.countMadani,
+        child: Text(kind.kufan ? t.countKufi : t.countMadani,
             maxLines: 1,
             style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.4)),
       ),

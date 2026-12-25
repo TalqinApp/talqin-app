@@ -54,8 +54,9 @@ flutter:
   assets:
     - assets/riwayat/warsh/ # the Mushaf text, the Quran as sounds, the model's source: the app works with no server
     - assets/mushafs/maarifah/ # the page-image Mushaf: every word's box on its page (tool/make_maarifah_boxes.py)
-    - assets/mushafs/shathili/ # the Shathili Mushaf: the same (tool/make_shathili_boxes.py), and the frame drawn round its pages
-    - assets/mushafs/shathili/pages/ # ...its 606 pages, the text alone, 1000 px wide (tool/make_shathili_pages.sh)
+    - assets/mushafs/warsh6236/ # the Warsh 6236 Mushaf: the same, and the frame drawn round its pages (tool/make_warsh6236_mushaf.py)
+    - assets/mushafs/warsh6236/pages/ # ...its 604 pages, the text alone (pages 1 and 2 their title and text), 552 px wide
+    - assets/mushafs/shathili/ # the Shathili Mushaf (not offered): the same (tool/make_kufan_boxes.py), its frame, its last page
     - assets/tafsir/ # al-Muyassar and the Warsh to Hafs ayah map (tool/make_tafsir.py); the other tafsirs from core
     - assets/places/ # the cities for the prayers' times, from GeoNames (tool/make_cities.py)
     - assets/mutashabihat.json # the ayahs that look alike, in Warsh numbering (tool/make_mutashabihat.py)

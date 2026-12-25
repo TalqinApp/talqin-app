@@ -3,7 +3,7 @@
 // it goes ([word]), from the word times made with the files (the training repo's word_times.py); without them, each
 // word gets its share of the ayah's time by its letters. The reader can pause, go to the ayah before or after, and
 // choose the speed (kept for the next time). The ayahs are counted as the Mushaf being read counts them: in the
-// Shathili one's (Kufan) count, an ayah is read from the reciter's files of the text's ayahs its words are in, each from
+// Warsh 6236 one's (Kufan) count, an ayah is read from the reciter's files of the text's ayahs its words are in, each from
 // its first word's time to the next word's (where it starts or ends inside one).
 import 'dart:async';
 import 'dart:math' show max, min;
@@ -79,7 +79,7 @@ class ReciterPlayer extends ChangeNotifier {
       iOS: AudioContextIOS(category: AVAudioSessionCategory.playback),
     ));
     // in a browser a file played to its end lets go of its sound but keeps its address: the same file again (the next
-    // ayah of the Shathili Mushaf's count in it, a long ayah's next part) from a place in it then waited for ever
+    // ayah of the Warsh 6236 Mushaf's count in it, a long ayah's next part) from a place in it then waited for ever
     if (kIsWeb) await p.setReleaseMode(ReleaseMode.stop);
     p.onPlayerComplete.listen((_) => _end());
     p.onDurationChanged.listen((d) => _duration = d);

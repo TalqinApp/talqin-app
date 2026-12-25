@@ -1,8 +1,8 @@
-// The Mushaf's look: the Mushaf to read in (the Shathili Mushaf's pages, or the King Fahd text in its Maghribi dabt),
+// The Mushaf's look: the Mushaf to read in (the Warsh 6236 Mushaf's pages, or the King Fahd text in its Maghribi dabt),
 // each with a sight of it, and the text's size for the font Mushaf (its ayahs keep their room, scrolled inside it when
-// the text grows: the size's slider stays where it is). The Shathili Mushaf is chosen for a new reader
-// (welcome_screen.dart); its pages are inside the app. Dar Al-Maarifah's, when it is offered (mushafs.dart), comes
-// with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in the settings.
+// the text grows: the size's slider stays where it is). The Warsh 6236 Mushaf is chosen for a new reader
+// (welcome_screen.dart); its pages are inside the app. Dar Al-Maarifah's and the Shathili one, when they are offered
+// (mushafs.dart), come with the whole Mushaf to download from the settings ([downloads]). In the first-run steps and in the settings.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -19,7 +19,7 @@ import 'widgets/alert.dart';
 
 /// The page images' sights loaded ahead, so that they are there when [MushafLook] is (the browser downloads them).
 void loadMushafSights(BuildContext context) {
-  for (final kind in [if (maarifahOn) MushafKind.maarifah, MushafKind.shathili]) {
+  for (final kind in [for (final k in MushafKind.values) if (k.images && k.offered) k]) {
     precacheImage(AssetImage(imageMushafs[kind]!.sample), context, onError: (_, _) {}); // shown later, or not at all
   }
 }
@@ -74,18 +74,32 @@ class MushafLook extends StatelessWidget {
             ),
             const SizedBox(height: 16),
           ],
-          // the Algerian Warsh print, black ink, its ayat counted the Kufan way; where its scans come from
+          // a Mashriqi Warsh Mushaf, its ayat counted the Kufan way; where its pages come from
           _Choice(
-            kind: MushafKind.shathili,
-            chosen: chosen == MushafKind.shathili,
-            onTap: () => s.settings.mushaf = MushafKind.shathili.name,
-            title: t.mushafShathili,
-            subtitle: t.mushafShathiliHelp,
-            footer: t.mushafPages(606),
-            link: (t.mushafShathiliSource, shathiliSource, Icons.open_in_new_rounded),
-            child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
+            kind: MushafKind.warsh6236,
+            chosen: chosen == MushafKind.warsh6236,
+            onTap: () => s.settings.mushaf = MushafKind.warsh6236.name,
+            title: t.mushafWarsh6236,
+            subtitle: t.mushafWarsh6236Help,
+            footer: t.mushafPages(604),
+            link: (t.mushafPagesSource, warsh6236Source, Icons.open_in_new_rounded),
+            child: _PageSight(imageMushafs[MushafKind.warsh6236]!.sample),
           ),
           const SizedBox(height: 16),
+          if (shathiliOn) ...[
+            // the Algerian Warsh scans, black ink, its ayat counted the Kufan way; where its scans come from
+            _Choice(
+              kind: MushafKind.shathili,
+              chosen: chosen == MushafKind.shathili,
+              onTap: () => s.settings.mushaf = MushafKind.shathili.name,
+              title: t.mushafShathili,
+              subtitle: t.mushafShathiliHelp,
+              footer: t.mushafPages(606),
+              link: (t.mushafPagesSource, shathiliSource, Icons.open_in_new_rounded),
+              child: _PageSight(imageMushafs[MushafKind.shathili]!.sample),
+            ),
+            const SizedBox(height: 16),
+          ],
           font(t.mushafMaghribi, t.mushafMaghribiHelp),
           const SizedBox(height: 18),
           if (!images) ...[

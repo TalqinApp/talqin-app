@@ -118,7 +118,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   }
   late (int, int) _words = lessonWords(_index, _lesson!);
 
-  /// The text as the plan's Mushaf counts its ayahs (the Shathili one's own count: Kufan), its lessons so numbered.
+  /// The text as the plan's Mushaf counts its ayahs (the Warsh 6236 one's own count: Kufan), its lessons so numbered.
   QuranIndex get _index => s.plans.countOf?.call(_plan?.mushaf ?? 'font') ?? s.library.index!;
   bool _passCounted = false; // repeating: this pass reached the end (until following starts again from the top)
   final Set<int> _passSeen = {}; // repeating: the words the marker went through in this pass
@@ -334,7 +334,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       final now = await s.plans.setMushaf(was, kind.name);
       if (!mounted) return;
       if (!identical(now, was)) {
-        // counted otherwise there (the Shathili Mushaf's Kufan count): the same lesson, its ayahs as numbered now
+        // counted otherwise there (the Warsh 6236 Mushaf's Kufan count): the same lesson, its ayahs as numbered now
         setState(() {
           _plan = now;
           _lesson = now.lessons[_lesson!.index];

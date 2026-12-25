@@ -103,7 +103,7 @@ class _WordSheet extends StatelessWidget {
         controller: scroll,
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.paddingOf(context).bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // the word on its line, as the Shathili Mushaf prints it (the line's other words greyed)
+          // the word on its line, as the Warsh 6236 Mushaf prints it (the line's other words greyed)
           if (popup is WordOf)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

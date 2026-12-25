@@ -5,8 +5,9 @@
 # size. The frame the app draws round the others is page 193's own, its bottom side left out (frame.webp: its ink in
 # the alpha; the page and juz go there). Then every page is checked against its scan: no pixel that is ink there (darker than half) may be paper here
 # (lighter than 80%).
-# The word boxes are moved to these pages by tool/shathili_boxes_1000.py (after tool/make_shathili_boxes.py); then
-# tool/shathili_clear_edges.py takes away the bits of the frame's lines left at the pages' edges.
+# The word boxes are moved to these pages by tool/shathili_boxes_1000.py (after tool/make_kufan_boxes.py with
+# --size 1488x2207 --pages 606 --ink-taps); then tool/shathili_clear_edges.py takes away the bits of the frame's lines
+# left at the pages' edges. The app no longer has them inside (2026-12-25): they go to Talqin's files, al-shazly/v2.
 #
 #   tool/make_shathili_pages.sh <folder of the scans>
 set -euo pipefail

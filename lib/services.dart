@@ -74,13 +74,16 @@ class Services {
       this.plans, this.audio, this.wird, this.sync, this.recordings, this.devices, this.bookmarks, this.checking,
       this.mushafs, this.tafsirs, this.challenges)
       : player = ReciterPlayer.make(audio, settings) {
-    // a plan's ayahs, as its Mushaf counts them (the Shathili one's own count: Kufan)
+    // a plan's ayahs, as its Mushaf counts them (a Kufan one's own count)
     plans.countOf = (mushaf) => mushafs.indexOf(MushafKind.named(mushaf) ?? MushafKind.font);
-    // the Mashriqi font is gone: who read the text in it reads the Shathili Mushaf (the same dabt), their plans too
+    // the Mashriqi font is gone: who read the text in it reads the Warsh 6236 Mushaf (the same dabt), their plans too;
+    // the Shathili Mushaf is not offered: who read it reads the Warsh 6236 one
     for (final l in <Listenable>[plans, library, settings]) {
       l.addListener(_noMashriqi);
+      l.addListener(_noShathili);
     }
     _noMashriqi();
+    _noShathili();
     // checking mistakes: who recites (their sign-in, this app), and what it used
     recitation.whoAmI = () async {
       final token = await account.token();
@@ -276,16 +279,16 @@ class Services {
     final kind = mushafs.chosen.images ? mushafs.chosen : MushafKind.maarifah;
     if (kind == _filled) return;
     if (_filled != null) mushafs.imagesOf(_filled!).stopQuiet();
-    _filled = kind.offered && !kind.pages!.bundled ? kind : null; // the Shathili one's are inside the app
+    _filled = kind.offered && !kind.pages!.bundled ? kind : null; // the Warsh 6236 one's are inside the app
     if (_filled == null) return;
     final images = mushafs.imagesOf(kind);
     images.fillQuietly(images.mushaf.pages, free: () => !recitation.busy && settings.mushafQuietly);
   }
 
-  bool _moving = false; // plans being moved to the Shathili Mushaf ([_noMashriqi])
+  bool _moving = false; // plans being moved to the Warsh 6236 Mushaf ([_noMashriqi], [_noShathili])
 
   /// The text Mushaf was read in the Mashriqi font (the app's first, removed: two of its words were drawn wrong, and
-  /// it was a changed copy of the Complex's font): the reader's Mushaf, and every plan learned in it, is the Shathili
+  /// it was a changed copy of the Complex's font): the reader's Mushaf, and every plan learned in it, is the Warsh 6236
   /// one now, its lessons counted again the Kufan way (Plans.setMushaf). Once, as soon as the plans are read (and the
   /// Kufan count, to count them again), before anything is chosen; who chose the Maghribi text keeps it.
   Future<void> _noMashriqi() async {
@@ -295,11 +298,31 @@ class Services {
     if (old.isNotEmpty && library.kufan == null) return; // counted again only once the Kufan count is known
     _moving = true;
     try {
-      if (mashriqi && settings.mushaf == MushafKind.font.name) settings.mushaf = MushafKind.shathili.name;
+      if (mashriqi && settings.mushaf == MushafKind.font.name) settings.mushaf = MushafKind.warsh6236.name;
       for (final p in old) {
-        await plans.setMushaf(p, MushafKind.shathili.name);
+        await plans.setMushaf(p, MushafKind.warsh6236.name);
       }
       settings.mashriqiGone = true;
+    } finally {
+      _moving = false;
+    }
+  }
+
+  /// The Shathili Mushaf is not offered in this build (1.6.2 and 1.6.3 had it inside, the reader's first): who read
+  /// it, the plans learned in it (one from another phone too) and the review, are the Warsh 6236 one's, which counts
+  /// the ayat the same way (nothing counted again). And 'quranhub', the Warsh 6236 one's name in test builds only.
+  Future<void> _noShathili() async {
+    if (_moving || !plans.loaded) return;
+    final gone = {if (!shathiliOn) MushafKind.shathili.name, 'quranhub'}, warsh6236 = MushafKind.warsh6236.name;
+    final old = [for (final p in plans.plans) if (gone.contains(p.mushaf)) p];
+    if (old.isEmpty && !gone.contains(settings.mushaf) && !gone.contains(settings.reviewMushaf)) return;
+    _moving = true;
+    try {
+      if (gone.contains(settings.mushaf)) settings.mushaf = warsh6236;
+      if (gone.contains(settings.reviewMushaf)) settings.reviewMushaf = warsh6236;
+      for (final p in old) {
+        await plans.setMushaf(p, warsh6236);
+      }
     } finally {
       _moving = false;
     }

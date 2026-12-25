@@ -290,7 +290,7 @@ void main() {
     await tapText(arT.signUpWithout);
     await take('00b5_mushaf');
     s.settings.aiNoteHidden = true; // the AI warning: once, below
-    expect(s.settings.mushaf, MushafKind.shathili.name); // the one first offered
+    expect(s.settings.mushaf, MushafKind.warsh6236.name); // the one first offered
     s.settings.mushaf = MushafKind.font.name; // the text from here (the page images, offered in this build or not: at the end)
     await tapText(arT.mushafStart);
     await tester.pump(const Duration(seconds: 1));
@@ -435,7 +435,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await take('01n_tafsir_two_ayahs_$tag');
-      // both, as the Shathili Mushaf prints them
+      // both, as the Warsh 6236 Mushaf prints them
       expect(
           find.byWidgetPredicate(
               (w) => w is QuranStrip && w.from == index.firstWord(2, 253) && w.to == index.firstWord(2, 255)! - 1),
@@ -1178,7 +1178,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('10g_settings_mushaf_$tag');
       // the Complex's own font (the Maghribi dabt), chosen there: the text Mushaf drawn in it (the rest of the app: the
-      // Shathili Mushaf's lines)
+      // Warsh 6236 Mushaf's lines)
       final maghribi = find.text(tOf(lang).mushafMaghribi);
       await tester.scrollUntilVisible(maghribi, 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -300)); // (second: not under the bottom's edge)
@@ -1814,7 +1814,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await take('16n_mutashabihat_ayah_$tag');
       expect(find.byType(MutashabihatScreen), findsNothing, reason: 'in a sheet, as the tafsir');
-      // 27:3 among them, as the Shathili Mushaf prints it
+      // 27:3 among them, as the Warsh 6236 Mushaf prints it
       final w27 = index.firstWord(27, 3)! + 2;
       expect(find.byWidgetPredicate((w) => w is QuranStrip && w.from <= w27 && w.to >= w27), findsWidgets);
       // the whole surah's: their page

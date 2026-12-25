@@ -122,8 +122,8 @@ void main() {
     ]);
   });
 
-  test('the Kufan count (the Shathili Mushaf): cut at its own ayahs\' ends', () {
-    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+  test('the Kufan count (the Warsh 6236 Mushaf): cut at its own ayahs\' ends', () {
+    final starts = (jsonDecode(File('assets/mushafs/warsh6236/ayat.json').readAsStringSync()) as Map)['starts'] as List;
     final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
     final w = lessonWords(kufan, const Lesson(0, 2, 1, 10));
     final parts = cutLesson(kufan, w, const Method(id: 'x', split: CutBy.ayahs, size: 1));
@@ -135,7 +135,7 @@ void main() {
   });
 
   test('a whole ayah left out, as the text counts them: «يس» alone (Kufan) is not one; «والضحى» is', () {
-    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+    final starts = (jsonDecode(File('assets/mushafs/warsh6236/ayat.json').readAsStringSync()) as Map)['starts'] as List;
     final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
     final yasin = kufan.firstWord(36, 1)!;
     expect(ayahEnd(kufan, yasin), yasin, reason: 'one word: an ayah of its own in the Kufan count');
@@ -251,8 +251,8 @@ void main() {
     expect(map.surahs.length, 30);
   });
 
-  test('the memorization map read on the Shathili Mushaf: its ayahs counted as it numbers them (Kufan)', () {
-    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+  test('the memorization map read on the Warsh 6236 Mushaf: its ayahs counted as it numbers them (Kufan)', () {
+    final starts = (jsonDecode(File('assets/mushafs/warsh6236/ayat.json').readAsStringSync()) as Map)['starts'] as List;
     final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
     final all = {36: {for (var a = 1; a <= 11; a++) a}}; // Madani 1-11: «يس» alone, Kufan 1-12
     final plain = hifzMap(index, all).surahs.values.expand((l) => l).firstWhere((x) => x.$1 == 36).$2;

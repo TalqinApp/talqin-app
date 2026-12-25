@@ -74,7 +74,7 @@ void main() {
 
   test('hizbs: two to a juz, in both counts; a hizb or hizbs from one to another, and what they were chosen as', () {
     List<List<int>> json(List<Part> parts) => [for (final p in parts) p.toJson()];
-    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+    final starts = (jsonDecode(File('assets/mushafs/warsh6236/ayat.json').readAsStringSync()) as Map)['starts'] as List;
     final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
     for (final x in [index, kufan]) {
       expect(x.hizbFirsts, hasLength(60));
@@ -251,10 +251,10 @@ void main() {
     expect(q.lessons.first.sameAyahs(first), isTrue);
     expect(q.lessons[1].pieces.length, greaterThan(1));
     expect(q.lessons.fold(0, (n, l) => n + l.ayahs), juzAmma.fold(0, (n, x) => n + x.ayahs));
-    // counted again as the Shathili Mushaf counts them (Kufan): the same lessons, joined still
-    final starts = (jsonDecode(File('assets/mushafs/shathili/ayat.json').readAsStringSync()) as Map)['starts'] as List;
+    // counted again as the Warsh 6236 Mushaf counts them (Kufan): the same lessons, joined still
+    final starts = (jsonDecode(File('assets/mushafs/warsh6236/ayat.json').readAsStringSync()) as Map)['starts'] as List;
     final kufan = QuranIndex.countedBy(index, [for (final w in starts) w as int]);
-    final k = recountPlan(q, 'shathili', index, kufan);
+    final k = recountPlan(q, 'warsh6236', index, kufan);
     expect(k.lessons.length, q.lessons.length);
     expect([for (final x in k.lessons.first.pieces) x.sura], [112, 113, 114]);
     // an ayah plan never joins

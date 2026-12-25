@@ -1200,7 +1200,7 @@ class _SetupSheetState extends State<_SetupSheet> {
 /// Words [words] of the Mushaf being read: its page images (the lines of these words, with the reader's page look), or
 /// the text. [look] tells each word's (hidden, shown, heard...), [marker] where the reader is; [onPeek] a hidden word
 /// held; [text] the text whatever Mushaf is read (a page's look would tell the answer: its number, its surah): the
-/// Shathili Mushaf's lines alone (QuranStrip), or the text Mushaf's when it is the one read.
+/// Warsh 6236 Mushaf's lines alone (QuranStrip), or the text Mushaf's when it is the one read.
 class ChallengeWords extends StatelessWidget {
   final (int, int) words;
   final WordLook Function(int w) look;
@@ -1246,7 +1246,7 @@ class ChallengeWords extends StatelessWidget {
       );
     }
     if (s.mushafs.current != MushafKind.font) {
-      // the text alone (no page, no surah told), as the Shathili Mushaf prints it: its lines; their other words dimmed
+      // the text alone (no page, no surah told), as the Warsh 6236 Mushaf prints it: its lines; their other words dimmed
       // ([text]: a question on these words alone, so the reader does not look for them), or not seen at all (a
       // recitation: not asked); each word as [look] says, the marker's on a green band
       final hidden = <int>{}, tints = <int, Color>{};

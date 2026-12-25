@@ -1,7 +1,7 @@
 // The mutashabihat (mutashabihat.dart): a surah's ayahs that look like others, each with the ones like it, the words
 // that differ marked; or one ayah's (held on the Quran page: [sura], [ayah]). A review mode hides the similar ones until
 // asked for. A tap on an ayah opens it on the Quran page, its words boxed. The data is in the text's (Madani) count;
-// the ayahs are numbered as the Mushaf read counts them (the Shathili's Kufan count). Where the data comes from, at the
+// the ayahs are numbered as the Mushaf read counts them (the Warsh 6236 Mushaf's Kufan count). Where the data comes from, at the
 // end.
 import 'dart:math';
 
@@ -440,7 +440,7 @@ String ayahsOf(AppLocalizations t, QuranIndex index, int first, int last) {
   return part ? t.mutAyahRangePart(from, b) : t.mutAyahRange(from, b);
 }
 
-/// Ayahs: where they are (the surah, the ayahs, the page) and their text as the Shathili Mushaf prints it; the words not in
+/// Ayahs: where they are (the surah, the ayahs, the page) and their text as the Warsh 6236 Mushaf prints it; the words not in
 /// [against] marked (what tells them apart), [ctx]: the next ayah's first words, faded. A tap opens them on the Quran
 /// page.
 class _Ayahs extends StatelessWidget {
@@ -485,7 +485,7 @@ class _Ayahs extends StatelessWidget {
           Text(t.pageN(index.pageOf(words.first)), style: TextStyle(fontSize: 12, color: c.soft)),
         ]),
         const SizedBox(height: 4),
-        // as the Shathili Mushaf prints them: what tells them apart on an amber band, what follows fainter
+        // as the Warsh 6236 Mushaf prints them: what tells them apart on an amber band, what follows fainter
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: QuranStrip(

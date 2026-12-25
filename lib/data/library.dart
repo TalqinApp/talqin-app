@@ -64,7 +64,7 @@ class QuranIndex {
   PageMap get pages => _pages;
 
   /// The text as it comes, counted as the riwayah's files are (the reciters' audio, the mutashabihat, word times):
-  /// itself, unless this is a Mushaf's own count of it (the Shathili Mushaf's, Kufan, as Hafs counts: the tafsir's).
+  /// itself, unless this is a Mushaf's own count of it (the Warsh 6236 Mushaf's, Kufan, as Hafs counts: the tafsir's).
   QuranIndex get text => _text ?? this;
 
   /// [text]'s words counted another way: each ayah begins at one of [starts] (their first words, in order); a basmala
@@ -330,9 +330,9 @@ class Library extends ChangeNotifier {
   static bool _soon(String infoJson) => (jsonDecode(infoJson) as Map<String, dynamic>)['mistakes_soon'] == true;
   QuranIndex? index;
 
-  /// The text counted the Kufan way, as the Shathili Mushaf numbers its ayat (Hafs counts so too: the tafsir's ayahs):
+  /// The text counted the Kufan way, as the Warsh 6236 Mushaf numbers its ayat (Hafs counts so too: the tafsir's ayahs):
   /// the same words, each with its ayah in that count; null when not known for this text (made with the Mushaf's
-  /// boxes: tool/make_shathili_boxes.py, assets/mushafs/shathili/ayat.json).
+  /// boxes: tool/make_kufan_boxes.py, assets/mushafs/warsh6236/ayat.json).
   QuranIndex? get kufan {
     final text = index, starts = _kufanStarts;
     if (text == null || starts == null || starts.$1 != text.length) return null;
@@ -351,7 +351,7 @@ class Library extends ChangeNotifier {
     if (_countsRead) return;
     _countsRead = true;
     try {
-      final j = jsonDecode(await rootBundle.loadString('assets/mushafs/shathili/ayat.json')) as Map<String, dynamic>;
+      final j = jsonDecode(await rootBundle.loadString('assets/mushafs/warsh6236/ayat.json')) as Map<String, dynamic>;
       _kufanStarts = (j['words'] as int, [for (final w in j['starts'] as List) w as int]);
     } on Object catch (e) {
       debugPrint('library: the Kufan count could not be read ($e)');

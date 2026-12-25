@@ -1009,11 +1009,11 @@ void main() {
     expect(find.text(t.planBegin), findsOneWidget);
     await end(tester);
   }, skip: data == null);
-  testWidgets('the plan page offers the Shathili Mushaf and the text in its Maghribi dabt, set on saving', (tester) async {
+  testWidgets('the plan page offers the Warsh 6236 Mushaf and the text in its Maghribi dabt, set on saving', (tester) async {
     await start(tester);
-    s.settings.mushaf = MushafKind.shathili.name;
+    s.settings.mushaf = MushafKind.warsh6236.name;
     await go(tester, '/plans/new');
-    expect(find.text(t.mushafShathili), findsOneWidget);
+    expect(find.text(t.mushafWarsh6236), findsOneWidget);
     expect(find.text(t.readingMaghribi), findsOneWidget);
     await tapReal(tester, find.text(t.readingMaghribi));
     await settle(tester, 4);
@@ -1023,15 +1023,15 @@ void main() {
     await settle(tester, 8);
     expect(s.plans.plans.single.mushaf, MushafKind.font.name);
     expect(s.settings.quranScript, 'maghribi');
-    // the Shathili Mushaf chosen for a plan
+    // the Warsh 6236 Mushaf chosen for a plan
     await go(tester, '/plans/new');
-    await tapReal(tester, find.text(t.mushafShathili));
+    await tapReal(tester, find.text(t.mushafWarsh6236));
     await settle(tester, 4);
     await choosePlan(tester, mushaf: false);
     await tester.ensureVisible(find.text(t.planCreate));
     await tapReal(tester, find.text(t.planCreate));
     await settle(tester, 8);
-    expect(s.plans.plans.map((p) => p.mushaf), containsAll([MushafKind.font.name, MushafKind.shathili.name]));
+    expect(s.plans.plans.map((p) => p.mushaf), containsAll([MushafKind.font.name, MushafKind.warsh6236.name]));
     await end(tester);
   }, skip: data == null);
 
@@ -1196,7 +1196,7 @@ void main() {
     await tapReal(tester, find.byKey(const ValueKey('juz29')));
     await settle(tester, 6);
     expect(find.text(t.juzN(29)), findsOneWidget);
-    // counted as the Mushaf read counts them (the Shathili one: Kufan, al-Mulk 30 ayahs; the Madani count: 31)
+    // counted as the Mushaf read counts them (the Warsh 6236 one: Kufan, al-Mulk 30 ayahs; the Madani count: 31)
     final mulk = s.mushafs.reading!.ayahCount(67);
     expect(find.text(t.wirdOfAyahs('$mulk', mulk)), findsOneWidget);
     expect(find.byKey(const ValueKey('mapReview')), findsNothing, reason: 'nothing to review');

@@ -4,7 +4,7 @@
 // in assets/licenses/hizbs.txt), read from the Moroccan Muhammadi Mushaf's pages; and
 // radouane-saddiki/Quran (MIT), from the King Fahd Warsh text's ۞ signs. Checked against the app's own text by
 // tool/check_hizbs.py: every start is a whole ayah starting at a ۞ sign or a surah, the odd ones are the text's juz
-// starts, and each is a Kufan ayah's start too (the Shathili Mushaf's count), so one table serves every Mushaf.
+// starts, and each is a Kufan ayah's start too (the Warsh 6236 Mushaf's count), so one table serves every Mushaf.
 // (quran-meta's Warsh quarters are Hafs's, put on Warsh numbers: not used.)
 
 /// Each hizb's first ayah, as the riwayah's text (Warsh, Madani count) numbers it; a surah's first ayah: from its

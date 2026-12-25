@@ -1,12 +1,12 @@
 # The Mashriqi Warsh font
 
-Since December 2026 the Warsh text in the Mashriqi dabt is the Shathili Mushaf's own pages and lines, cut from them;
-the text Mushaf is drawn in the Complex's own font, unchanged, in the Maghribi dabt. Readers who read the text in this
-font were moved to the Shathili Mushaf, their plans with them.
+Since December 2026 the Warsh text in the Mashriqi dabt is a scanned Mushaf's own pages and lines, cut from them (the
+Shathili Mushaf's, then the Warsh 6236 one's); the text Mushaf is drawn in the Complex's own font, unchanged, in the
+Maghribi dabt. Readers who read the text in this font were moved to the scanned Mushaf, their plans with them.
 
 ## Where it is still used
 
-Only for Warsh words that cannot be cut from a page, for the Shathili Mushaf's reader (the text Mushaf's reader sees
+Only for Warsh words that cannot be cut from a page, for the scanned Mushaf's reader (the text Mushaf's reader sees
 them in the Maghribi font): `wordsFont` in `lib/ui/mushaf/strip.dart`.
 
 - A challenge's choices (أكمل الآية and the like): cut from the page, where a word sits on its line would tell

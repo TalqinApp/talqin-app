@@ -84,12 +84,20 @@ class _ReadingMode extends StatelessWidget {
               count: MushafKind.maarifah,
               onTap: () => then(() => onMushaf(MushafKind.maarifah))),
         _Tile(
-            on: chosen == MushafKind.shathili,
+            on: chosen == MushafKind.warsh6236,
             icon: Icons.chrome_reader_mode_rounded,
-            title: t.mushafShathili,
-            help: t.mushafShathiliShort,
-            count: MushafKind.shathili,
-            onTap: () => then(() => onMushaf(MushafKind.shathili))),
+            title: t.mushafWarsh6236,
+            help: t.mushafPagesShort,
+            count: MushafKind.warsh6236,
+            onTap: () => then(() => onMushaf(MushafKind.warsh6236))),
+        if (shathiliOn)
+          _Tile(
+              on: chosen == MushafKind.shathili,
+              icon: Icons.auto_stories_rounded,
+              title: t.mushafShathili,
+              help: t.mushafPagesShort,
+              count: MushafKind.shathili,
+              onTap: () => then(() => onMushaf(MushafKind.shathili))),
         // the King Fahd text in the Complex's own font (the Maghribi dabt)
         _Tile(
             on: !images,

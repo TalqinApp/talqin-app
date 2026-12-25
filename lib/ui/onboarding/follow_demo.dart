@@ -105,7 +105,7 @@ class FollowDemoState extends State<FollowDemo> {
             valueListenable: r.marker,
             builder: (context, m, _) {
               final at = r.busy && !(m.before && m.next == null) ? markerWord(m, Mode.follow) : null;
-              // the Mushaf the reader chose: the Shathili one's lines, or the text Mushaf's
+              // the Mushaf the reader chose: the Warsh 6236 one's lines, or the text Mushaf's
               if (s.mushafs.chosen != MushafKind.font) {
                 final light = TalqinColors.light;
                 return ClipRRect(

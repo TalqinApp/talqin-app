@@ -93,7 +93,7 @@ class _MistakeDemoState extends State<MistakeDemo> with SingleTickerProviderStat
         final at = from + ((to - from + 1) * v / _recited).floor(); // the word being said
         final sheet = Curves.easeOutCubic.transform(((v - _checked - 0.04) / 0.08).clamp(0.0, 1.0));
         return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // the Mushaf the reader chose: the Shathili one's lines, or the text Mushaf's
+          // the Mushaf the reader chose: the Warsh 6236 one's lines, or the text Mushaf's
           if (context.talqin.mushafs.chosen != MushafKind.font)
             ClipRRect(
               borderRadius: BorderRadius.circular(12),

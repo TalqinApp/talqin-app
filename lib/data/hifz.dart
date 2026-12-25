@@ -387,7 +387,7 @@ class HifzShare {
 
 /// What the reader memorized ([memorized]: sura -> its ayahs, as [text] counts them) juz by juz (a share each, the
 /// first juz first), and each juz's surahs (juz -> its surahs in order, a share each): an ayah in [weak] is to review,
-/// else in [fresh] memorized lately, else firm. [count]: the ayahs counted as this Mushaf numbers them (the Shathili
+/// else in [fresh] memorized lately, else firm. [count]: the ayahs counted as this Mushaf numbers them (the Warsh 6236
 /// one's, Kufan: an ayah memorized once all its words are), as its plans say them.
 ({List<HifzShare> juzs, Map<int, List<(int, HifzShare)>> surahs}) hifzMap(QuranIndex text, Map<int, Set<int>> memorized,
     {Map<int, Set<int>> fresh = const {}, Map<int, Set<int>> weak = const {}, QuranIndex? count}) {

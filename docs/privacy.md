@@ -136,7 +136,7 @@ _Last updated: 19 December 2026_
 
 ### Whose content
 
-- The Mushaf text and script are the King Fahd Glorious Quran Printing Complex's; the Shathili Mushaf's page scans belong to their publisher; the reciters' recitations belong to them (from midad.com and mp3quran.net); the tafsirs, word meanings and reasons of revelation come from the Tafsir Center for Quranic Studies (tafsir.net), under the CC BY 4.0 licence; the hadiths and adhkar are from the hadith books named with each, through the Encyclopedia of Translated Hadiths (hadeethenc.com); the poems are from Ketab Online (ketabonline.com).
+- The Mushaf text and script are the King Fahd Glorious Quran Printing Complex's; the scanned Mushaf's pages come from QuranHub (released into the public domain there); the reciters' recitations belong to them (from midad.com and mp3quran.net); the tafsirs, word meanings and reasons of revelation come from the Tafsir Center for Quranic Studies (tafsir.net), under the CC BY 4.0 licence; the hadiths and adhkar are from the hadith books named with each, through the Encyclopedia of Translated Hadiths (hadeethenc.com); the poems are from Ketab Online (ketabonline.com).
 - Talqin's code is published under the AGPL-3.0 licence, and what we publish of its models and data under the licence given with it: yours to use as that licence allows. The rest, and Talqin's name and logo, are ours.
 - Your recitations remain yours: sharing them allows us to use them to improve Talqin, and to publish them anonymously only if you agree.
 

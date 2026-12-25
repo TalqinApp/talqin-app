@@ -159,7 +159,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get soonBadge => 'قريبًا إن شاء الله';
 
   @override
-  String get followOnlyTitle => 'كشف الأخطاء متوقّف حاليًا';
+  String get followOnlyTitle => 'لم نفعّل ميزة كشف الأخطاء بعد.';
 
   @override
   String get followOnlyBody => 'التطبيق يتابع تلاوتك فقط، ولا ينبّهك إن أخطأت.';
@@ -1270,7 +1270,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String peekLimit(int count) {
-    return 'لا يمكنك إظهار أكثر من $count كلمات. راجع هذه الآيات ثم سمّعها من جديد.';
+    return 'لا يمكنك إظهار أكثر من $count كلمات. أعد حفظ هذه الآيات ثم سمّعها من جديد.';
   }
 
   @override
@@ -2555,6 +2555,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafMaarifahShop => 'اقتنِ نسخته الورقية';
 
   @override
+  String get mushafWarsh6236 => 'مصحف ورش مصوّر';
+
+  @override
+  String get mushafWarsh6236Help => 'أرقام آياته على العدّ الكوفي.';
+
+  @override
   String get mushafShathili => 'مصحف الشاذلي';
 
   @override
@@ -2562,10 +2568,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'مصحف ورش الجزائري (طبعة مجمع الملك فهد) مصوّر، وأرقام آياته على العدّ الكوفي. صفحاته في التطبيق، تعمل بلا إنترنت.';
 
   @override
-  String get mushafShathiliSource => 'مصدر الصفحات المصوّرة';
+  String get mushafPagesSource => 'مصدر الصفحات المصوّرة';
 
   @override
-  String get mushafShathiliShort => 'صفحات مصوّرة';
+  String get mushafPagesShort => 'صفحات مصوّرة';
 
   @override
   String get countMadani => 'عدّ مدني';

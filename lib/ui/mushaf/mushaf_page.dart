@@ -6,6 +6,8 @@
 // painted on the word: it is one box behind the text, in a layer of its own, that goes to the word at once (no glide:
 // a slow phone keeps its time for the model, and the marker is on the word as soon as it is heard); under it, a light
 // box behind the ayah it is in, line by line (where the reader is, at a glance).
+import 'dart:math' show pi;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -578,8 +580,9 @@ String pageEndLabel(AppLocalizations t, QuranIndex index, int page, int first) =
 String juzHizb(AppLocalizations t, QuranIndex index, int w) =>
     '${t.juzN(index.juzOf(w))} · ${t.hizbN(index.hizbOf(w))}';
 
-/// A page's end: its number and juz between two lines, the next page under it. On a page image's [paper] (its text
-/// alone, without the frame that had them): the light theme's colours, in the dark theme too.
+/// A page's end: its number, juz and hizb between two eight-pointed stars, thin gold lines fading out to the sides.
+/// On a page image's [paper] (its text alone, without the frame that had them): the light theme's colours, in the
+/// dark theme too.
 class PageEnd extends StatelessWidget {
   final String label;
   final Color? paper;
@@ -590,25 +593,39 @@ class PageEnd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = paper == null ? context.colors : TalqinColors.light;
+    Widget line(bool start) => Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                  begin: start ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+                  end: start ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                  colors: [pageGold.withValues(alpha: 0), pageGold.withValues(alpha: 0.55)]),
+            ),
+          ),
+        );
     return Padding(
       padding: padding,
       // a narrow screen: cut rather than over the edge (a line left each side, the same: in the middle)
       child: LayoutBuilder(builder: (context, box) => Row(children: [
-        Expanded(child: Divider(color: c.line, thickness: 1)),
+        line(true),
         ConstrainedBox(
             constraints: BoxConstraints(maxWidth: (box.maxWidth - 32).clamp(0, double.infinity)),
             child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: small ? 6 : 10),
+                padding: EdgeInsets.symmetric(horizontal: small ? 3 : 5),
                 child: PagePill(label, paper: paper, small: small))),
-        Expanded(child: Divider(color: c.line, thickness: 1)),
+        line(false),
       ])),
     );
   }
 }
 
-/// A page's number and juz in a pill ([PageEnd]'s; on the frame drawn round a page image, its bottom line:
-/// image_page.dart). On a page image's [paper]: the light theme's colours, in the dark theme too.
+/// The gold of a page's end ([PageEnd]).
+const pageGold = Color(0xFFB0904F);
+
+/// A page's number, juz and hizb between two small eight-pointed stars ([PageEnd]'s; on the frame drawn round a page
+/// image, its bottom line: image_page.dart). On a page image's [paper]: the light theme's colours, in the dark theme
+/// too.
 class PagePill extends StatelessWidget {
   final String label;
   final Color? paper;
@@ -621,21 +638,42 @@ class PagePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = paper == null ? context.colors : TalqinColors.light;
-    return Container(
+    final star = SizedBox.square(
+        dimension: small ? 7 : 9, child: CustomPaint(painter: _Star(pageGold, paper ?? c.page)));
+    return SizedBox(
       height: heightOf(small: small),
-      padding: EdgeInsets.symmetric(horizontal: small ? 8 : 10),
-      decoration: BoxDecoration(
-        color: paper ?? c.card,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: c.line),
-      ),
-      child: Center(
-        widthFactor: 1, // as wide as its text
-        child: Text(label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: small ? 10 : 11.5, height: 1.2, color: c.soft, fontWeight: FontWeight.w700)),
-      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        star,
+        SizedBox(width: small ? 5 : 7),
+        Flexible(
+          child: Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: small ? 10 : 11, height: 1.2, color: c.soft, fontWeight: FontWeight.w700)),
+        ),
+        SizedBox(width: small ? 5 : 7),
+        star,
+      ]),
     );
   }
+}
+
+/// An eight-pointed star (two squares, one turned an eighth), a dot of the paper in its middle.
+class _Star extends CustomPainter {
+  final Color color, paper;
+  const _Star(this.color, this.paper);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final o = size.center(Offset.zero), r = size.shortestSide / 2;
+    final star = Path();
+    for (final turn in [0.0, pi / 4]) {
+      star.addPolygon([for (var i = 0; i < 4; i++) o + Offset.fromDirection(turn + i * pi / 2, r)], true);
+    }
+    canvas.drawPath(star, Paint()..color = color.withValues(alpha: 0.85));
+    canvas.drawCircle(o, r * 0.3, Paint()..color = paper);
+  }
+
+  @override
+  bool shouldRepaint(_Star old) => old.color != color || old.paper != paper;
 }

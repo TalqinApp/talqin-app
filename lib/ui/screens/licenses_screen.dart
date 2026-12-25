@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:go_router/go_router.dart';
 
+import '../../data/mushafs.dart' show shathiliOn;
 import '../../data/settings.dart' show appVersion;
 import '../../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -17,7 +18,8 @@ void addAppLicenses() => LicenseRegistry.addLicense(() async* {
         (['Almarai (font)'], 'almarai'),
         (['KFGQPC Uthmanic Script Warsh (the Mushaf fonts, Maghribi and Mashriqi)'], 'kfgqpc_warsh'),
         (['KFGQPC HAFS Uthmanic Script (the Hafs ayahs, and the Quran quoted in the tafsirs)'], 'kfgqpc_hafs'),
-        (['The Shathili Mushaf (scanned pages)'], 'shathili'),
+        (['The Warsh 6236 Mushaf (scanned pages)'], 'warsh6236'),
+        if (shathiliOn) (['The Shathili Mushaf (scanned pages)'], 'shathili'),
         (['Bismillah.svg (drawing)'], 'basmala'),
         (['Tafsir Center for Quranic Studies (tafsirs)'], 'tafsir_center'),
         (['Quran Mutashabihat Data (similar ayahs)'], 'mutashabihat'),

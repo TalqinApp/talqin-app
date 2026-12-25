@@ -220,7 +220,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.mistakesWords, style: TextStyle(fontWeight: FontWeight.w700, color: c.text)),
-            // each word on its line as the Shathili Mushaf prints it, on a red band
+            // each word on its line as the Warsh 6236 Mushaf prints it, on a red band
             for (final w in words.take(8)) ...[
               const SizedBox(height: 8),
               Text(
@@ -292,7 +292,7 @@ class _Mistake extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              // the word on its line as the Shathili Mushaf prints it, on a red band
+              // the word on its line as the Warsh 6236 Mushaf prints it, on a red band
               if (w < index.length)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),

@@ -205,6 +205,7 @@ class _QuranLook extends StatelessWidget {
         subtitle: switch (s.mushafs.chosen) {
           MushafKind.maarifah => t.mushafMaarifah,
           MushafKind.shathili => t.mushafShathili,
+          MushafKind.warsh6236 => t.mushafWarsh6236,
           MushafKind.font => t.mushafMaghribi,
         },
         onTap: () => context.push('/settings/mushaf'),

@@ -7,7 +7,7 @@
 // with them. A plan can be changed (edit): the lessons done stay as they were, the new pace counts from the next. Kept
 // on the device: an account's in plans/<uid>.json, a guest's in plans/guest.json (joined to the account's when they
 // sign in). A plan's ayahs are numbered as its Mushaf
-// counts them ([Plans.countOf]: the Shathili one's own count is Kufan, the others the text's): its lessons are so many
+// counts them ([Plans.countOf]: the Warsh 6236 one's own count is Kufan, the others the text's): its lessons are so many
 // of that Mushaf's ayahs; another Mushaf chosen for it with another count, they are counted again ([recount]).
 import 'dart:convert';
 import 'dart:io' show Directory;
@@ -321,7 +321,8 @@ class Plan {
   final List<(int, int)> joins; // ...lessons of [kept] that are one (place, how many): short surahs on a page; an older
   // app shows them one by one
   final int pages; // pages a lesson (0: [perDay] ayahs)
-  String mushaf; // the Mushaf its lessons are learned in: 'font' (the King Fahd text), 'maarifah' or 'shathili' (pages)
+  // the Mushaf its lessons are learned in: 'font' (the King Fahd text), 'maarifah', 'shathili' or 'warsh6236' (pages)
+  String mushaf;
   final String? chosen; // the reader's own: what they chose (scopeText), else found from its parts (scopeOf)
   int stage = 0, count = 0; // the current lesson: its step (stepsOf), and the times it was done so far
   int updated = 0; // when it last changed (ms since 1970): of two phones' copies, the later one is kept
@@ -699,8 +700,8 @@ class Plans extends ChangeNotifier {
   String? _loaded; // whose plans have been read (their badges and points are known)
   Future<void> _writing = Future.value(); // one write after another
 
-  /// How the ayahs are counted in a Mushaf ('font', 'maarifah', 'shathili'): the text as that Mushaf counts it (the
-  /// app's services set it; null, or none known: all count as the text does).
+  /// How the ayahs are counted in a Mushaf ('font', 'maarifah', 'shathili', 'warsh6236'): the text as that Mushaf counts
+  /// it (the app's services set it; null, or none known: all count as the text does).
   QuranIndex? Function(String mushaf)? countOf;
 
   Plans(this.account, {this.dir}) {
@@ -1476,7 +1477,7 @@ class Plans extends ChangeNotifier {
   }
 
   /// The ayahs learned in all the plans: sura -> its ayahs, as [text] counts them (a plan counting its ayahs otherwise,
-  /// the Shathili Mushaf's: the ayahs of [text] its lessons' words are in).
+  /// the Warsh 6236 Mushaf's: the ayahs of [text] its lessons' words are in).
   Map<int, Set<int>> learnedAyahs([QuranIndex? text]) {
     final out = <int, Set<int>>{};
     for (final p in _plans) {

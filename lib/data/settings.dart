@@ -58,12 +58,12 @@ class Settings extends ChangeNotifier {
   set reviewMushaf(String? v) => _set('reviewMushaf', v);
 
   /// The font Mushaf's dabt: 'maghribi' (the Complex's own font, chosen with the font Mushaf), else 'mashriqi' (the
-  /// Complex's font changed to the Mashriqi dabt, the app's first: removed; who read in it is moved to the Shathili
+  /// Complex's font changed to the Mashriqi dabt, the app's first: removed; who read in it is moved to the Warsh 6236
   /// Mushaf, services.dart).
   String get quranScript => _p.getString('quranScript') == 'maghribi' ? 'maghribi' : 'mashriqi';
   set quranScript(String v) => _set('quranScript', v);
 
-  /// Who read the text in the Mashriqi font was moved to the Shathili Mushaf, once (services.dart).
+  /// Who read the text in the Mashriqi font was moved to the Warsh 6236 Mushaf, once (services.dart).
   bool get mashriqiGone => _p.getBool('mashriqiGone') ?? false;
   set mashriqiGone(bool v) => _set('mashriqiGone', v);
 

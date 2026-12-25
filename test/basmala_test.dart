@@ -88,7 +88,7 @@ void main() {
     }
   });
 
-  // The Shathili Mushaf (Kufan): the Fatiha's basmala is its first ayah. Its page in view and no place given, the
+  // The Warsh 6236 Mushaf (Kufan): the Fatiha's basmala is its first ayah. Its page in view and no place given, the
   // tracker starts on it, so it is lit as it is said; recited before another surah, it is taken back and the reader is
   // taken there at once.
   group('the Fatiha\'s page in view, its basmala an ayah', () {

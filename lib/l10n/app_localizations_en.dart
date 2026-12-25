@@ -162,7 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soonBadge => 'Coming soon';
 
   @override
-  String get followOnlyTitle => 'Mistake detection is off for now';
+  String get followOnlyTitle => 'We haven\'t turned on mistake detection yet.';
 
   @override
   String get followOnlyBody =>
@@ -1242,7 +1242,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String peekLimit(int count) {
-    return 'You can see $count words at most. Go over these ayahs again, then recite them from memory.';
+    return 'You can see $count words at most. Memorize these ayahs again, then recite them from memory.';
   }
 
   @override
@@ -2520,6 +2520,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafMaarifahShop => 'Get the printed copy';
 
   @override
+  String get mushafWarsh6236 => 'Warsh Mushaf (scanned)';
+
+  @override
+  String get mushafWarsh6236Help => 'Its ayat numbered the Kufan way.';
+
+  @override
   String get mushafShathili => 'The Shathili Mushaf';
 
   @override
@@ -2527,10 +2533,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Algerian Warsh Mushaf (King Fahd Complex print) as its scanned pages, its ayat numbered the Kufan way. Its pages are in the app, no internet needed.';
 
   @override
-  String get mushafShathiliSource => 'Where the scanned pages come from';
+  String get mushafPagesSource => 'Where the scanned pages come from';
 
   @override
-  String get mushafShathiliShort => 'Scanned pages';
+  String get mushafPagesShort => 'Scanned pages';
 
   @override
   String get countMadani => 'Madani count';

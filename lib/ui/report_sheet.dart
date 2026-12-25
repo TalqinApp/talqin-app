@@ -173,7 +173,7 @@ class ReportButton extends StatelessWidget {
 /// Why, from the list, and a note: (reason, note), or null.
 class _ReportForm extends StatefulWidget {
   final String text;
-  final int? word; // the word itself (its line from the Shathili Mushaf), else its text
+  final int? word; // the word itself (its line from the Warsh 6236 Mushaf), else its text
   final List<String> reasons;
   const _ReportForm({required this.text, this.word, required this.reasons});
 
@@ -199,7 +199,7 @@ class _ReportFormState extends State<_ReportForm> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t.reportThis, textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.text)),
-        // the word on its line as the Shathili Mushaf prints it (else its text, in [wordsFont])
+        // the word on its line as the Warsh 6236 Mushaf prints it (else its text, in [wordsFont])
         if (widget.word case final w?)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),

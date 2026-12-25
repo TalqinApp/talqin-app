@@ -31,6 +31,9 @@ rsync -a --delete --exclude=.git --exclude=/build --exclude=.dart_tool --exclude
   --exclude=/windows "$app/" "$work/src/talqin-app/"
 rsync -a --delete --exclude=.dart_tool "$app/../talqin-api/packages/tracker_dart/" "$work/src/talqin-api/packages/tracker_dart/"
 rsync -a --delete --exclude=/flutter/ephemeral --exclude='/flutter/generated_*' "$here/project/" "$work/src/talqin-app/linux/"
+# assets dropped since the last build stay in Flutter's folders, and the packages take them: a fresh start
+rm -rf "$work/src/talqin-app/build/flutter_assets" "$work/src/talqin-app/.dart_tool/flutter_build" \
+  "$work/src/talqin-app/build/linux/x64/release/bundle"
 mkdir -p "$work/src/talqin-app/linux/pdfium"
 cp "$work/pdfium/lib/libpdfium.so" "$work/src/talqin-app/linux/pdfium/"
 

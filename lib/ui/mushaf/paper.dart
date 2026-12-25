@@ -42,7 +42,10 @@ class PaperLook {
 Rect pageShown(WordBoxes b, int page, {required bool frame}) {
   if (!frame) return b.textOf(page);
   final m = b.mushaf;
-  if (!m.framed(page)) return Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble());
+  if (!m.framed(page)) {
+    // pages 1 and 2 (their own ornament): whole; or, a Mushaf that says what of them is shown, that part, as without it
+    return m.shown != null ? b.textOf(page) : Rect.fromLTWH(0, 0, b.width.toDouble(), b.height.toDouble());
+  }
   final t = m.frameText;
   return Rect.fromLTWH(-t.left, -t.top, m.frameSize.width, m.frameSize.height);
 }
@@ -59,7 +62,7 @@ bool pageFramed(WordBoxes b, int page, {required bool frame}) => frame && b.mush
 const textWider = 1.06;
 
 /// The paper around the text alone, and its page and juz under it.
-const textMargin = EdgeInsets.fromLTRB(5, 5, 5, 3);
+const textMargin = EdgeInsets.fromLTRB(2, 3, 2, 2);
 const textLabel = 25.0;
 
 /// The paper made warmer (yellower) by [warmth] (0: white, as printed; 1: the warmest): blue taken most, green a

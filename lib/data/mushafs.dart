@@ -1,14 +1,16 @@
 // The Mushafs to read in: the font Mushaf (the text in the King Fahd Complex's Warsh font, laid out by the app), and
-// two as their scanned pages: the Shathili Mushaf (the Algerian Warsh print of the King Fahd Complex, black ink, its
-// ayat counted the Kufan way; its scans from github.com/neon-x-hub/mushaf-shathili), and the Dar Al-Maarifah Warsh
-// tajweed Mushaf, only with --dart-define=TALQIN_MAARIFAH=true: off until the publisher's written permission. Every
-// word's box on its page is inside the app (boxes.bin, made by tool/make_maarifah_boxes.py and
-// tool/make_shathili_boxes.py), keyed by the app's own words: the Shathili Mushaf's Kufan count only shows in the
-// numbers printed on its pages (following, the reciters, the tafsir go by the words, the Madani count of the Warsh
-// texts). The Shathili Mushaf's pages come inside the app (the text alone, 1000 px wide: its frame is drawn by the
-// app); Dar Al-Maarifah's are downloaded one by one from Talqin's files, kept on the phone, the pages around the one
-// read made ready too, or all at once from the settings. The Mushaf being read decides the pages everywhere
-// (QuranIndex.usePages).
+// some as their scanned pages. The Warsh 6236 one (github.com/QuranHub/quran-pages-images, ayat/warsh: a Mashriqi
+// Warsh Mushaf, its ayat counted the Kufan way, its publisher unknown) comes inside the app, the text alone: the app
+// draws its frame round it, the hizb, the juz and the page in its cartouches. Two more are ready but not offered: the
+// Shathili Mushaf (the Algerian Warsh scans of github.com/neon-x-hub/mushaf-shathili, Kufan too), only with
+// --dart-define=TALQIN_SHATHILI=true, until a sound copy of it is found (its pages are not on Talqin's files yet:
+// tool/make_shathili_pages.sh, then upload to [ImageMushaf.folder]); and the Dar Al-Maarifah Warsh tajweed Mushaf,
+// only with --dart-define=TALQIN_MAARIFAH=true, until the publisher's written permission. Every word's box on its page
+// is inside the app (boxes.bin, made by tool/make_maarifah_boxes.py and tool/make_kufan_boxes.py), keyed by the app's
+// own words: a Kufan Mushaf's count only shows in the numbers printed on its pages (following, the reciters, the tafsir
+// go by the words, the Madani count of the Warsh texts). The pages of those not inside the app are downloaded one by
+// one from Talqin's files, kept on the phone, the pages around the one read made ready too, or all at once from the
+// settings. The Mushaf being read decides the pages everywhere (QuranIndex.usePages).
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -20,22 +22,30 @@ import 'package:path_provider/path_provider.dart';
 
 import '../platform/online.dart';
 import 'library.dart';
+import 'warsh6236_ink.dart';
 import 'settings.dart';
 import 'storage.dart';
 
 /// The Dar Al-Maarifah Mushaf is offered (the publisher's written permission first).
 const maarifahOn = bool.fromEnvironment('TALQIN_MAARIFAH');
 
+/// The Shathili Mushaf is offered (a sound copy of it first; its pages uploaded).
+const shathiliOn = bool.fromEnvironment('TALQIN_SHATHILI');
+
 enum MushafKind {
   font,
   maarifah,
-  shathili;
+  shathili,
+  warsh6236;
 
   /// Read as its scanned pages (not the font).
   bool get images => this != font;
 
   /// The reader can choose it in this build.
-  bool get offered => this != maarifah || maarifahOn;
+  bool get offered => switch (this) { maarifah => maarifahOn, shathili => shathiliOn, _ => true };
+
+  /// Its ayat counted the Kufan way ([Library.kufan]: 6,236), as printed on its pages.
+  bool get kufan => this == shathili || this == warsh6236;
 
   /// Its pages' Mushaf (null: the font one).
   ImageMushaf? get pages => imageMushafs[this];
@@ -48,9 +58,10 @@ enum MushafKind {
 /// boxes, the page that comes inside the app (the first-run steps and the settings show it; no download), whether
 /// it is printed in tajweed colours (black ink is made from them; the other is black already), and its text inside
 /// the frame (the text alone: the frame and the colours' key left out; pages 1 and 2, all ornament, [opening]: inside
-/// their outer border, from the surah's title on). [bundled]: every page inside the app ([asset]), the text alone,
-/// and the scans' frame drawn round it by the app ([frame], [frameText]: where the text goes in it), open at the
-/// bottom (its page and juz there, on white), but on pages 1 and 2 (whole, their own ornament).
+/// their outer border, from the surah's title on). [cut]: its pages are the text alone, and the scans' frame is drawn
+/// round them by the app ([frame], [frameText]: where the text goes in it), but on pages 1 and 2 (whole, their own
+/// ornament): a frame with [cartouches] (the hizb, the juz, the page written in them), in its colours; else its ink
+/// alone, open at the bottom (its page and juz there, on white). [bundled]: every page inside the app ([asset]).
 class ImageMushaf {
   final MushafKind kind;
   final String folder, dir; // on Talqin's files (under imagesOrigin), on the phone
@@ -58,10 +69,13 @@ class ImageMushaf {
   final String boxes, sample;
   final bool colors;
   final Rect textArea, opening;
-  final bool bundled;
-  final String? frame; // the frame's picture (its ink in the alpha), as big as the page with it
+  final bool cut, bundled;
+  final String? frame; // the frame's picture, as big as the page with it (no [cartouches]: its ink in the alpha)
   final Rect frameText; // ...the page's place in it (its pixels)
   final Size frameSize; // ...its size
+  final Cartouches? cartouches; // ...where the hizb, the juz and the page are written (its pixels)
+  final List<(double, double)> openingSides; // pages 1 and 2 (whole): inside their frame's inner lines, across
+  final List<(int, int, int, int)>? shown; // each page's part shown without the frame (pages 1 and 2: with it too)
   const ImageMushaf(this.kind,
       {required this.folder,
       required this.dir,
@@ -72,10 +86,14 @@ class ImageMushaf {
       required this.colors,
       required this.textArea,
       required this.opening,
+      this.cut = false,
       this.bundled = false,
       this.frame,
       this.frameText = Rect.zero,
-      this.frameSize = Size.zero});
+      this.frameSize = Size.zero,
+      this.cartouches,
+      this.openingSides = const [],
+      this.shown});
 
   /// [page]'s picture inside the app ([bundled]).
   String asset(int page) => 'assets/mushafs/$dir/pages/page${page.toString().padLeft(3, '0')}.webp';
@@ -83,12 +101,21 @@ class ImageMushaf {
   /// The frame is drawn round [page] (pages 1 and 2 have their own).
   bool framed(int page) => frame != null && page > 2;
 
+  /// [page]'s frame has its page, hizb and juz in it (none under it).
+  bool labelled(int page) => framed(page) && cartouches != null;
+
   /// Where [page] is: on Talqin's own host (written scrambled), or its copy on Hugging Face when that one does not
   /// answer (storage.dart).
   String page(int page) => imageFiles.at(pagePath(page));
 
   /// [page]'s file under the hosts.
   String pagePath(int page) => '$folder/page${page.toString().padLeft(3, '0')}.webp';
+}
+
+/// Where a frame's hizb, juz and page are written.
+class Cartouches {
+  final Rect hizb, juz, page;
+  const Cartouches({required this.hizb, required this.juz, required this.page});
 }
 
 const imageMushafs = {
@@ -103,24 +130,48 @@ const imageMushafs = {
       // under the surah and hizb labels, above the colours' key, inside the thin line beside the text
       textArea: Rect.fromLTRB(36, 57, 1222, 1830),
       opening: Rect.fromLTRB(233, 300, 1028, 1482)),
-  // its pages inside the app: the scans' text alone (inside their lines round the page, x 48-1441 y 49-2161 of the
-  // 1488 x 2207 scans), 1000 px wide; pages 1 and 2 whole, white above and below to the same 1000 x 1516
-  // (tool/make_shathili_pages.sh); the frame, a scan's own (page 193, its bottom side left out), drawn round the
-  // others
+  // its pages: the scans' text alone (inside their lines round the page, x 48-1441 y 49-2161 of the 1488 x 2207
+  // scans), 1000 px wide; pages 1 and 2 whole, white above and below to the same 1000 x 1516
+  // (tool/make_shathili_pages.sh, to be uploaded to al-shazly/v2: al-shazly/v1 has the scans themselves); the frame,
+  // a scan's own (page 193, its bottom side left out), drawn round the others
   MushafKind.shathili: ImageMushaf(MushafKind.shathili,
-      folder: 'al-shazly/v1',
+      folder: 'al-shazly/v2',
       dir: 'shathili',
       pages: 606,
       inside: 606,
       boxes: 'assets/mushafs/shathili/boxes.bin',
-      sample: 'assets/mushafs/shathili/pages/page606.webp',
+      sample: 'assets/mushafs/shathili/page606.webp',
       colors: false,
       textArea: Rect.fromLTRB(0, 0, 1000, 1516),
       opening: Rect.fromLTRB(67, 79, 936, 1436),
-      bundled: true,
+      cut: true,
       frame: 'assets/mushafs/shathili/frame.webp',
       frameText: Rect.fromLTRB(34.45, 35.17, 1034.45, 1551.17),
-      frameSize: Size(1068, 1551.17)),
+      frameSize: Size(1068, 1551.17),
+      openingSides: [(96, 914), (96, 914)]),
+  // its pages inside the app (tool/make_warsh6236_mushaf.py): pages 3-604 the text alone (inside the frame's lines),
+  // 552 x 934 as on the 620 x 1005 scans, shown to their ink (warsh6236_ink.dart); pages 1 and 2 their surah's title
+  // and text inside their red lines (the ornament left out), 552 wide, shown so with the frame too; the frame, the
+  // scans' own (their median, the cartouches emptied), drawn round the others
+  MushafKind.warsh6236: ImageMushaf(MushafKind.warsh6236,
+      folder: 'warsh6236/v1',
+      dir: 'warsh6236',
+      pages: 604,
+      inside: 604,
+      boxes: 'assets/mushafs/warsh6236/boxes.bin',
+      sample: 'assets/mushafs/warsh6236/pages/page604.webp',
+      colors: false,
+      textArea: Rect.fromLTRB(0, 0, 552, 934),
+      opening: Rect.fromLTRB(0, 148, 552, 786),
+      cut: true,
+      bundled: true,
+      frame: 'assets/mushafs/warsh6236/frame.webp',
+      frameText: Rect.fromLTRB(34, 36, 586, 970),
+      frameSize: Size(620, 1005),
+      cartouches: Cartouches(
+          hizb: Rect.fromLTRB(416, 5, 558, 33), juz: Rect.fromLTRB(63, 5, 205, 33), page: Rect.fromLTRB(278, 972, 345, 1000)),
+      openingSides: [(10, 542), (10, 542)],
+      shown: warsh6236Ink),
 };
 
 const maarifah = MushafKind.maarifah;
@@ -130,9 +181,9 @@ final maarifahSample = imageMushafs[maarifah]!.sample;
 
 /// Every word's boxes on its page, in the page image's pixels: where a tap finds it and the marker is drawn (boxes on
 /// a line meet edge to edge, the line's full height), and its ink (a mistake's tint). The basmala's words have none
-/// (drawn in the image), but in a Mushaf counting the Fatiha's basmala as its first ayah (the Kufan count: the
-/// Shathili one); 72:16's «وَأَن لَّوِ», one word here, has the two words' boxes joined. A Mushaf with its own count
-/// marks the words its ayat begin with: an ayah is boxed as printed on its pages ([sameAyah]).
+/// (drawn in the image), but in a Mushaf counting the Fatiha's basmala as its first ayah (the Kufan count); 72:16's
+/// «وَأَن لَّوِ», one word here, has the two words' boxes joined. A Mushaf with its own count marks the words its ayat
+/// begin with: an ayah is boxed as printed on its pages ([sameAyah]).
 class WordBoxes {
   final ImageMushaf mushaf;
   final int width, height;
@@ -160,9 +211,14 @@ class WordBoxes {
   /// The text alone on [page]: its words with a little white beside them (each page's are at their own place on its
   /// scan), never less than the surahs' titles take.
   Rect textOf(int page) => _text[page] ??= () {
+        final shown = mushaf.shown;
+        if (shown != null) {
+          final (l, t, r, b) = shown[page - 1];
+          return Rect.fromLTRB(l.toDouble(), t.toDouble(), r.toDouble(), b.toDouble());
+        }
         if (page <= 2) return mushaf.opening;
         final a = mushaf.textArea;
-        if (mushaf.bundled) return a; // its pictures are the text alone already, cut close: all of it (an ayah's sign too)
+        if (mushaf.cut) return a; // its pictures are the text alone already, cut close: all of it (an ayah's sign too)
         var l = a.right, r = a.left;
         for (final w in pageWords[page - 1]) {
           final i = ink(w);
@@ -528,11 +584,11 @@ class Mushafs extends ChangeNotifier {
     _apply();
   }
 
-  /// The reader's choice (never chosen: the Shathili Mushaf); one not offered in this build: the Shathili one, their
+  /// The reader's choice (never chosen: the Warsh 6236 Mushaf); one not offered in this build: the Warsh 6236 one, their
   /// choice kept for when it is.
   MushafKind get chosen {
-    final kind = MushafKind.named(settings.mushaf) ?? MushafKind.shathili;
-    return kind.offered ? kind : MushafKind.shathili;
+    final kind = MushafKind.named(settings.mushaf) ?? MushafKind.warsh6236;
+    return kind.offered ? kind : MushafKind.warsh6236;
   }
 
   /// The Mushaf being read now: a page-image one once its boxes are read.
@@ -545,12 +601,11 @@ class Mushafs extends ChangeNotifier {
   /// [kind]'s boxes, once read for the text being read.
   WordBoxes? boxesOf(MushafKind kind) => _boxesOf[kind] == library.index ? _boxes[kind] : null;
 
-  /// The text as [kind] counts its ayat (the Shathili Mushaf: the Kufan way, [Library.kufan], its pages that Mushaf's
-  /// once its boxes are read); else the text itself (the Madani count of the Warsh text: the King Fahd text and Dar
-  /// Al-Maarifah's).
+  /// The text as [kind] counts its ayat (a Kufan Mushaf: [Library.kufan], its pages that Mushaf's once its boxes are
+  /// read); else the text itself (the Madani count of the Warsh text: the King Fahd text and Dar Al-Maarifah's).
   QuranIndex? indexOf(MushafKind kind) {
     final index = library.index;
-    if (kind != MushafKind.shathili) return index;
+    if (!kind.kufan) return index;
     final kufan = library.kufan;
     if (kufan == null) return index;
     final b = boxesOf(kind);
