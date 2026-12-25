@@ -15,6 +15,7 @@ import '../../data/mutashabihat.dart';
 import '../../l10n/app_localizations.dart';
 import '../../recite/listen.dart';
 import '../../services.dart';
+import '../learn_ui.dart' show AboutButton;
 import '../theme.dart';
 import '../tour.dart';
 import '../widgets/common.dart';
@@ -126,14 +127,12 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
       child: Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(t.mutTitle), actions: const [HomeButton()]),
+        appBar: AppBar(title: Text(t.mutTitle), actions: [AboutButton(t.mutHelp), const HomeButton()]),
         body: index == null || counts == null || groups == null
             ? const Center(child: LoadingDot(size: 12))
             : MoreBelow.list(
                 padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
                 children: [
-                  Text(t.mutHelp, style: TextStyle(fontSize: 13.5, color: c.soft, height: 1.6)),
-                  const SizedBox(height: 12),
                   // an ayah found by its words, typed or recited: its own
                   Material(
                     color: c.cardHigh,

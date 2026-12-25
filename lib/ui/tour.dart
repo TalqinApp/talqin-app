@@ -17,11 +17,13 @@ import '../l10n/app_localizations.dart';
 import '../services.dart';
 import 'theme.dart';
 
-/// A part of a page a walk can light: [id] names it ('home.wird').
+/// A part of a page a walk can light: [id] names it ('home.wird'). [onShow]: what makes it shown first (its tab
+/// opened), as its step comes.
 class TourSpot extends StatefulWidget {
   final String id;
   final Widget child;
-  const TourSpot(this.id, {super.key, required this.child});
+  final VoidCallback? onShow;
+  const TourSpot(this.id, {super.key, required this.child, this.onShow});
 
   static final _spots = <String, Set<_TourSpotState>>{};
 
@@ -240,8 +242,8 @@ class _TourViewState extends State<_TourView> {
   Future<void> _go(int i, {bool back = false}) async {
     if (i >= widget.steps.length) return _close();
     if (i < 0) return _go(0);
-    final spot = TourSpot.find(widget.steps[i].spot, widget.page);
-    if (spot == null) {
+    final first = TourSpot.find(widget.steps[i].spot, widget.page);
+    if (first == null) {
       // gone meanwhile: the one after it (or before it); none before: from here on
       if (back && i == 0) return _go(_i);
       return _go(back ? i - 1 : i + 1, back: back);
@@ -250,10 +252,22 @@ class _TourViewState extends State<_TourView> {
       _i = i;
       _moving = true;
     });
-    final scrolls = Scrollable.maybeOf(spot) != null;
-    if (scrolls) {
+    // shown first (its tab opened): drawn so, then looked for again
+    final show = (first.widget as TourSpot).onShow;
+    if (show != null) {
+      show();
+      WidgetsBinding.instance.scheduleFrame();
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || _i != i) return;
+    }
+    final spot = show == null ? first : TourSpot.find(widget.steps[i].spot, widget.page);
+    if (spot == null || !spot.mounted) return _go(back ? i - 1 : i + 1, back: back);
+    final scroll = Scrollable.maybeOf(spot);
+    if (scroll != null) {
+      // a tall part: from its top, as much of it lit as there is room for
+      final tall = (spot.size?.height ?? 0) > scroll.position.viewportDimension * 0.5;
       await Scrollable.ensureVisible(spot,
-          alignment: 0.35, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+          alignment: tall ? 0 : 0.35, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
     }
     if (!mounted || _i != i) return;
     // the next frame: where it is now

@@ -45,7 +45,8 @@ Future<void> showHowReviewWorks(BuildContext context) {
 
 /// On the dashboard, beside memorizing: the parts to review today (or that it is done; or how to begin).
 class ReviewCard extends StatelessWidget {
-  const ReviewCard({super.key});
+  final bool wide; // a whole row (DashTile.wide)
+  const ReviewCard({super.key, this.wide = false});
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +59,7 @@ class ReviewCard extends StatelessWidget {
         final r = index == null ? null : s.plans.reviewDay(index, dayOf(DateTime.now()));
         final left = r?.left ?? 0;
         return DashTile(
+          wide: wide,
           leading: TileIcon(left == 0 && r != null && !r.empty ? Icons.task_alt_rounded : Icons.replay_rounded),
           title: t.homeReviewTile,
           subtitle: Text(r == null || r.empty

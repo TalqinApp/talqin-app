@@ -84,52 +84,77 @@ void main() {
 
   Finder bellCount(String n) => find.descendant(of: find.byType(Badge), matching: find.text(n));
 
-  testWidgets('the dashboard: the row swiped to the bookmarks, the parts in their order, the bell in the bar',
+  testWidgets('the dashboard: the two tools side by side, the parts in tabs (kept, swiped), the bell in the bar',
       (tester) async {
     await start(tester);
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
     // the bar: the notifications where the bookmarks were
     expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
     expect(find.byIcon(Icons.bookmarks_outlined), findsNothing);
-    // two tiles whole, the third (the bookmarks) peeking at the left edge (right to left)
+    // the index and finding an ayah (one page), the bookmarks: both whole, side by side, the first at the right
     Rect at(String text) => tester.getRect(find.ancestor(of: find.text(text), matching: find.byType(SoftCard)).first);
-    final marks = at(t.bookmarks);
-    expect(marks.left, lessThan(0), reason: 'cut by the screen edge');
-    expect(marks.right, inInclusiveRange(40, 80), reason: 'its start shows');
-    expect(at(t.tileSurahTitle).right, greaterThan(at(t.searchTitle).right), reason: 'the index first, at the right');
-    // swiped: it stops at the end, the bookmarks whole; a tap opens them
-    await tester.drag(find.text(t.searchTitle), const Offset(120, 0));
+    for (final x in [t.homeIndexSearch, t.bookmarks]) {
+      expect([at(x).left >= 0, at(x).right <= width], [true, true], reason: x);
+    }
+    expect(at(t.homeIndexSearch).right, greaterThan(at(t.bookmarks).right));
+    expect(at(t.homeIndexSearch).top, at(t.bookmarks).top, reason: 'one row');
+    await tester.tap(find.text(t.homeIndexSearch));
     await settle(tester);
-    expect(at(t.bookmarks).left, greaterThanOrEqualTo(0));
-    expect(at(t.bookmarks).right, lessThanOrEqualTo(width));
+    expect(router.state.matchedLocation, '/search');
+    router.pop();
+    await settle(tester);
     await tester.tap(find.text(t.bookmarks));
     await settle(tester);
     expect(find.byType(BottomSheet), findsOneWidget);
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await settle(tester);
-    // a small swipe back: it goes back to its start, not in between
-    await tester.drag(find.text(t.searchTitle), const Offset(-80, 0));
-    await settle(tester);
-    expect(at(t.tileSurahTitle).right, closeTo(width - 20, 1));
-    // the parts in their order: today (the wird, the days in a row, the adhkar), memorizing (the lesson; the challenges and
-    // the look-alikes; the mistakes), learning
+    // the parts: memorizing and reviewing open the first time (the lesson, the review, the challenges and the look-alikes,
+    // the mistakes, one under another); today's and learning's not shown
     Offset c(Finder f) => tester.getCenter(f);
+    bool shown(Finder f) => f.hitTestable().evaluate().isNotEmpty;
+    expect(s.settings.homeTab, 1);
+    final lesson = c(find.byType(PlanCard)), games = c(find.byType(ChallengesCard)), alike = c(find.text(t.mutTitle));
+    expect([games.dx > alike.dx, (games.dy - alike.dy).abs() < 40], [true, true], reason: 'first at the right');
+    expect([lesson.dy < c(find.text(t.homeReviewTile)).dy, c(find.text(t.homeReviewTile)).dy < games.dy,
+        games.dy < c(find.byType(MistakesCard)).dy], [true, true, true]);
+    expect([shown(find.byType(WirdCard)), shown(find.text(t.asbabTitle))], [false, false]);
+    // the tabs in their order (right to left): today, memorizing and reviewing, learning
+    final tabs = [for (var i = 0; i < 3; i++) c(find.byKey(ValueKey('homePart$i')))];
+    expect([tabs[0].dx > tabs[1].dx, tabs[1].dx > tabs[2].dx], [true, true]);
+    // today: the wird beside the days in a row, the adhkar under them; kept; the page scrolled up to the tabs
+    final before = tester.getRect(find.byKey(const ValueKey('homePart0'))).top;
+    await tester.tap(find.byKey(const ValueKey('homePart0')));
+    await settle(tester);
+    expect(s.settings.homeTab, 0);
+    expect(tester.getRect(find.byKey(const ValueKey('homePart0'))).top, lessThan(before - 100), reason: 'scrolled to the tabs');
+    expect([shown(find.byType(WirdCard)), shown(find.byType(PlanCard))], [true, false]);
     final wird = c(find.byType(WirdCard)), days = c(find.byType(StatsSummary));
-    final games = c(find.byType(ChallengesCard)), alike = c(find.text(t.mutTitle));
-    expect([wird.dx > days.dx, games.dx > alike.dx], [true, true], reason: 'first at the right');
-    expect([wird.dy == days.dy, (games.dy - alike.dy).abs() < 40], [true, true]);
-    final down = [
-      find.text(t.homeToday), find.byType(WirdCard), find.text(t.adhkarTitle), //
-      find.text(t.homeMemorize), find.byType(PlanCard), find.byType(ChallengesCard), find.byType(MistakesCard),
-      find.text(t.homeLearn), find.text(t.asbabTitle), find.text(t.wordsTitle), find.text(t.tajweedTitle),
-      find.text(t.mutunTitle), find.text(t.hadithTitle), //
-    ].map((f) => c(f).dy).toList();
-    expect(down, [...down]..sort());
-    // the adhkar and the learn part: each opens its page
+    expect([wird.dx > days.dx, wird.dy == days.dy, c(find.text(t.adhkarTitle)).dy > wird.dy], [true, true, true]);
+    // swiped (the finger to the right, right to left): the next part; swiped back: today again
+    await tester.fling(find.byType(WirdCard), const Offset(250, 0), 1200);
+    await settle(tester);
+    expect([s.settings.homeTab, shown(find.byType(PlanCard))], [1, true]);
+    await tester.fling(find.byType(PlanCard), const Offset(-250, 0), 1200);
+    await settle(tester);
+    expect(s.settings.homeTab, 0);
+    // learning: its names two by two; kept when the dashboard is opened again
+    await tester.tap(find.byKey(const ValueKey('homePart2')));
+    await settle(tester);
+    expect([shown(find.text(t.asbabTitle)), shown(find.byType(WirdCard))], [true, false]);
+    expect(c(find.text(t.surahInfoTitle)).dy, c(find.text(t.tafsirTitle)).dy);
+    await go(tester, '/support');
+    await go(tester, '/');
+    await settle(tester, 8);
+    expect([s.settings.homeTab, shown(find.text(t.asbabTitle))], [2, true]);
+    // the learn part, then today's adhkar: each opens its page
     for (final (title, page) in [
-      (t.adhkarTitle, '/adhkar'), (t.asbabTitle, '/asbab'), (t.wordsTitle, '/words'), //
-      (t.tajweedTitle, '/tajweed'), (t.mutunTitle, '/mutun'), (t.hadithTitle, '/hadith'),
+      (t.asbabTitle, '/asbab'), (t.wordsTitle, '/words'), (t.tajweedTitle, '/tajweed'), (t.mutunTitle, '/mutun'), //
+      (t.hadithTitle, '/hadith'), (t.adhkarTitle, '/adhkar'),
     ]) {
+      if (title == t.adhkarTitle) {
+        await tester.tap(find.byKey(const ValueKey('homePart0')));
+        await settle(tester);
+      }
       await tester.ensureVisible(find.text(title));
       await settle(tester);
       await tester.tap(find.text(title));

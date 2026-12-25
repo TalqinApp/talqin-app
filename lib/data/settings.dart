@@ -239,6 +239,10 @@ class Settings extends ChangeNotifier {
   String get tafsir => _p.getString('tafsir') ?? 'muyassar';
   set tafsir(String v) => _p.setString('tafsir', v);
 
+  /// The home page's part open (0: today, 1: memorizing and reviewing, 2: learning), as it was left.
+  int get homeTab => (_p.getInt('homeTab') ?? 1).clamp(0, 2);
+  set homeTab(int v) => _p.setInt('homeTab', v);
+
   /// The page a book was left at (ui/screens/book_screen.dart).
   int? bookPage(String id) => _p.getInt('book:$id');
   void setBookPage(String id, int page) => _p.setInt('book:$id', page);

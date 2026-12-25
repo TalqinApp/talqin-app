@@ -425,7 +425,8 @@ class _LessonRow extends StatelessWidget {
 /// On the dashboard, beside the review (review_screen.dart): memorizing, today's lesson of the reader's plans (or a
 /// way to start one).
 class PlanCard extends StatelessWidget {
-  const PlanCard({super.key});
+  final bool wide; // a whole row (DashTile.wide)
+  const PlanCard({super.key, this.wide = false});
 
   @override
   Widget build(BuildContext context) {
@@ -453,6 +454,7 @@ class PlanCard extends StatelessWidget {
           subtitle = '${t.planLesson(lesson.index + 1)} · ${lessonTitle(context, lesson)}';
         }
         return DashTile(
+          wide: wide,
           onTap: () => context.push(p == null ? '/plans/new' : '/plans'),
           leading: p == null
               ? const TileIcon(Icons.school_rounded)

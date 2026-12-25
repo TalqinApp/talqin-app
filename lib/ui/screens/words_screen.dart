@@ -16,6 +16,7 @@ class WordsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LearnPage<HafsWords>(
         title: (_) => AppLocalizations.of(context).wordsTitle,
+        actions: [AboutButton(AppLocalizations.of(context).wordsNote, icon: Icons.lightbulb_outline_rounded)],
         data: (context) => context.talqin.learn.words,
         body: (context, all) => _Words(all),
       );
@@ -61,8 +62,6 @@ class _WordsState extends State<_Words> {
         itemBuilder: (context, i) {
           if (i == 0) {
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Note(kind: NoteKind.info, child: Text(t.wordsNote)),
-              const SizedBox(height: 14),
               Row(children: [
                 Expanded(
                   flex: 3,

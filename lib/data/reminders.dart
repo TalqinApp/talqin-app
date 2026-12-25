@@ -67,15 +67,15 @@ class Reminders {
         ),
         onDidReceiveNotificationResponse: (r) {
           deskToFront();
-          if (onOpen != null) return onOpen!(r.payload);
+          if (onOpen != null) return onOpen!(_kindOf(r.payload));
           openedByReminder = true; // Windows started the app for it: not ready yet, read when it is
-          openedBy = r.payload;
+          openedBy = _kindOf(r.payload);
         },
       );
       await deskNoticesKnown();
       final launch = await p.getNotificationAppLaunchDetails();
       openedByReminder = launch?.didNotificationLaunchApp ?? false;
-      openedBy = launch?.notificationResponse?.payload;
+      openedBy = _kindOf(launch?.notificationResponse?.payload);
       _ready = true;
       if (openedByReminder) onOpen?.call(openedBy);
     } on Object catch (e) {
@@ -114,27 +114,56 @@ class Reminders {
   static int _base(String kind) => kind == 'lessons' ? 101 : 1;
   static const _most = 100;
 
+  /// A reminder's payload: its kind, and its time (what the phone has planned is read back from it).
+  static String _payload(String kind, DateTime t) => '$kind@${t.toUtc().toIso8601String()}';
+  static String? _kindOf(String? payload) => payload?.split('@').first;
+
   /// From now on, a reminder of [kind] at each of [times] and no other of it ([channel]: their name in the phone's
-  /// settings).
+  /// settings). Only what changed: those already planned (the same time and words, read from the phone) stay, those
+  /// no longer wanted go, the new ones are added; opened again, usually none (each is a call to the phone's main thread,
+  /// where the screen is drawn too: all of them at every opening made the opening drawing jerk for 3 s).
   Future<void> plan(List<DateTime> times,
       {required String title, required String body, required String channel, String kind = 'wird'}) async {
     final p = _plugin;
     if (p == null || !_ready) return;
     try {
-      final n = times.length < _most ? times.length : _most;
-      // the first n: planned again just below (the same number replaces it; on Windows it would be a second one)
-      await _cancel(p, kind, keep: onDesk ? 0 : n);
+      final base = _base(kind);
+      final want = {for (final t in times.take(_most)) _payload(kind, t): t};
+      final keep = <int>{}, have = <String>{};
+      final drop = <int>{};
+      for (final r in await p.pendingNotificationRequests()) {
+        if (r.id < base || r.id >= base + _most) continue;
+        final same = r.title == title && r.body == body && want.containsKey(r.payload) && have.add(r.payload!);
+        (same ? keep : drop).add(r.id);
+      }
+      // one showing goes too (as the app opens, it has been seen)
+      try {
+        drop.addAll([
+          for (final a in await p.getActiveNotifications())
+            if (a.id != null && a.id! >= base && a.id! < base + _most && !keep.contains(a.id)) a.id!
+        ]);
+      } on Object catch (e) {
+        debugPrint('reminders: showing: $e'); // a phone that cannot say (Android before 6)
+      }
+      for (final id in drop) {
+        await p.cancel(id: id);
+      }
       final details = Reminders.details(_channel(kind), channel, category: AndroidNotificationCategory.reminder);
-      for (var i = 0; i < n; i++) {
+      var id = base;
+      for (final MapEntry(key: payload, value: t) in want.entries) {
+        if (have.contains(payload)) continue;
+        while (keep.contains(id)) {
+          id++;
+        }
         await p.zonedSchedule(
-          id: _base(kind) + i,
-          scheduledDate: tz.TZDateTime.from(times[i], tz.UTC),
+          id: id++,
+          scheduledDate: tz.TZDateTime.from(t, tz.UTC),
           notificationDetails: details,
           // a few minutes late at most, and no special permission for exact alarms
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           title: title,
           body: body,
-          payload: kind,
+          payload: payload,
         );
       }
     } on Object catch (e) {
@@ -152,15 +181,14 @@ class Reminders {
     }
   }
 
-  /// [kind]'s reminders taken away, but for its first [keep] planned (planned again at once): those planned past them,
-  /// and any showing now. Only the ones there are: each is a call to the phone, one at a time on its main thread (all
-  /// hundred numbers each time froze the screen for seconds).
-  static Future<void> _cancel(FlutterLocalNotificationsPlugin p, String kind, {int keep = 0}) async {
+  /// [kind]'s reminders taken away: those planned, and any showing now. Only the ones there are: each is a call to the
+  /// phone, one at a time on its main thread (all hundred numbers each time froze the screen for seconds).
+  static Future<void> _cancel(FlutterLocalNotificationsPlugin p, String kind) async {
     final base = _base(kind);
     bool mine(int? id) => id != null && id >= base && id < base + _most;
     final ids = <int>{
       for (final r in await p.pendingNotificationRequests())
-        if (mine(r.id) && r.id >= base + keep) r.id,
+        if (mine(r.id)) r.id,
     };
     try {
       ids.addAll([for (final a in await p.getActiveNotifications()) if (mine(a.id)) a.id!]);

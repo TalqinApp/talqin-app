@@ -1,13 +1,15 @@
-// The dashboard, where the app opens: where the reader stopped, the index, finding an ayah and the bookmarks (a row
-// swiped sideways), then the app's tools in three parts: today (the wird, the days in a row, the adhkar), memorizing and
-// reviewing (the lesson, the challenges, the ayahs that look alike, the saved mistakes), learning (the Quran's sciences
-// and the hadiths); the notifications at the top (with how many are new); a bar at the bottom for the account, helping
-// Talqin, contacting us and the settings. Its walk (tour.dart) the first time.
+// The dashboard, where the app opens: where the reader stopped, the index, finding an ayah and the bookmarks, then the
+// app's tools in three parts, one open at a time (tabs, each in its colour): today (the wird, the days in a row, the
+// adhkar), memorizing and reviewing (the lesson, the review, the challenges, the ayahs that look alike, the saved
+// mistakes), learning (the Quran's sciences and the hadiths); the notifications at the top (with how many are new); a bar
+// at the bottom for the account, helping Talqin, contacting us and the settings. Its walk (tour.dart) the first time.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/library.dart';
+import '../../data/stats.dart' show dayOf;
 import '../../l10n/app_localizations.dart';
 import '../../app.dart' show quranAddress;
 import '../../services.dart';
@@ -114,32 +116,18 @@ class _Home extends StatelessWidget {
           // mistake detection closed for now: said plainly, under where the reader recites (a tap: more)
           FadeIn(delay: d(), child: pad(const _FollowOnly())),
           const SizedBox(height: 12),
-          // the index, finding an ayah and the bookmarks: small, two at a time and the third peeking, swiped sideways
-          FadeIn(delay: d(), child: const TourSpot('home.quick', child: _Quick())),
-          // today
-          FadeIn(delay: d(), child: pad(_PartLabel(t.homeToday, top: 10))), // the row's dots above it make room too
-          FadeIn(delay: d(), child: pad(const _Pair(TourSpot('home.wird', child: WirdCard()), StatsSummary()))),
-          const SizedBox(height: 12),
-          FadeIn(delay: d(), child: pad(const _AdhkarCard())),
-          // memorizing and reviewing
-          FadeIn(delay: d(), child: pad(_PartLabel(t.homeMemorize))),
-          FadeIn(delay: d(), child: pad(const TourSpot('home.memorize', child: _Pair(PlanCard(), ReviewCard())))),
-          const SizedBox(height: 12),
-          FadeIn(
-              delay: d(),
-              child: pad(const _Pair(TourSpot('home.challenges', child: ChallengesCard()), _MutashabihatCard()))),
-          const SizedBox(height: 12),
-          FadeIn(delay: d(), child: pad(const MistakesCard())),
-          // learning
-          FadeIn(delay: d(), child: pad(_PartLabel(t.homeLearn))),
-          FadeIn(delay: d(), child: pad(const TourSpot('home.learn', child: _LearnCard()))),
+          // the index and finding an ayah (one page), the bookmarks: side by side
+          FadeIn(delay: d(), child: pad(const TourSpot('home.quick', child: _Quick()))),
+          const SizedBox(height: 18),
+          // today, memorizing and reviewing, learning: one open at a time, each in its colour
+          FadeIn(delay: d(), child: pad(const _Parts())),
         ]),
       ),
     );
   }
 }
 
-/// The dashboard's walk: where to recite, the tools, the wird, memorizing, the challenges, learning, the notifications.
+/// The dashboard's walk: where to recite, the tools, the three parts' tabs (today's: the wird), the bar, the notifications.
 List<TourStep> _tour(BuildContext context) {
   final t = AppLocalizations.of(context);
   return [
@@ -147,7 +135,6 @@ List<TourStep> _tour(BuildContext context) {
     TourStep('home.quick', t.tourHomeQuick, t.tourHomeQuickText),
     TourStep('home.wird', t.tourHomeWird, t.tourHomeWirdText),
     TourStep('home.memorize', t.tourHomeMemorize, t.tourHomeMemorizeText),
-    TourStep('home.challenges', t.tourHomeChallenges, t.tourHomeChallengesText),
     TourStep('home.learn', t.tourHomeLearn, t.tourHomeLearnText),
     TourStep('home.bar', t.tourHomeBar, t.tourHomeBarText),
     TourStep('home.bell', t.tourHomeBell, t.tourHomeBellText),
@@ -205,30 +192,124 @@ class _Pair extends StatelessWidget {
       );
 }
 
-/// The index, finding an ayah and the bookmarks: two side by side and the third peeking at the edge, so the row shows
-/// it goes on; swiped (it stops at either end), with a dot for each end under it (a tap goes there).
-class _Quick extends StatefulWidget {
+/// The index and finding an ayah (one page), the bookmarks: side by side.
+class _Quick extends StatelessWidget {
   const _Quick();
 
   @override
-  State<_Quick> createState() => _QuickState();
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = context.talqin;
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: _SmallTile(icon: Icons.manage_search_rounded, title: t.homeIndexSearch, onTap: () => context.push('/search'))),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _SmallTile(
+            icon: Icons.bookmarks_rounded,
+            title: t.bookmarks,
+            onTap: () => showBookmarks(context,
+                index: (s.mushafs.reading ?? s.library.index!),
+                onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah))),
+          ),
+        ),
+      ]),
+    );
+  }
 }
 
-class _QuickState extends State<_Quick> {
-  final _scroll = ScrollController();
-  static const _gap = 10.0, _peek = 60.0; // between the tiles; the third's part showing (from the screen's edge)
+/// A part's colours: amber for today, the app's green for memorizing and reviewing, blue for learning.
+class _Hue {
+  final Color accent, text, bg, line;
+  const _Hue(this.accent, this.text, this.bg, this.line);
+
+  static List<_Hue> of(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+      ? const [
+          _Hue(Palette.amber400, Palette.amber300, Color(0xFF15120A), Color(0x73FBBF24)),
+          _Hue(Palette.emerald500, Palette.emerald400, Color(0xFF0A1712), Color(0x8010B981)),
+          _Hue(Color(0xFF38BDF8), Color(0xFF7DD3FC), Color(0xFF09131A), Color(0x7338BDF8)),
+        ]
+      : const [
+          _Hue(Palette.amber500, Color(0xFFB45309), Palette.amber50, Palette.amber300),
+          _Hue(Palette.emerald600, Palette.emerald700, Palette.emerald50, Palette.emerald300),
+          _Hue(Color(0xFF0284C7), Color(0xFF0369A1), Palette.sky50, Color(0xFF7DD3FC)),
+        ];
+}
+
+/// The dashboard's three parts, one open at a time: their tabs on a strip, the open one taller, a line of its colour
+/// on top, open onto its panel. Memorizing's tab, not open, shows today's reviews left. The panel as tall as the tallest
+/// part (no jump from one to another); swiped sideways, the next part. Another part shown: a short fade and slide, the
+/// panel's colour blending, the tab rising, all on one clock started once the new part is on the screen (a fifth of a
+/// second, then nothing moves: no frame drawn while it is still; at once when the phone asks for less motion), and the
+/// page scrolled to the tabs. The part open is kept for the next time.
+class _Parts extends StatefulWidget {
+  const _Parts();
+
+  @override
+  State<_Parts> createState() => _PartsState();
+}
+
+class _PartsState extends State<_Parts> with SingleTickerProviderStateMixin {
+  late int _open = context.talqin.settings.homeTab;
+  late int _from = _open; // the part open before (its tab going down, its colour leaving)
+  var _later = true; // the part shown is after the one before it (it comes from that side)
+  static const _tall = 70.0, _low = 56.0; // the open tab, the others
+  static const _time = Duration(milliseconds: 220);
+  late final _move = AnimationController(vsync: this, duration: _time, value: 1);
+  late final _ease = CurvedAnimation(parent: _move, curve: Curves.easeOutCubic);
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _ease.dispose();
+    _move.dispose();
     super.dispose();
   }
 
-  void _go(bool end) {
-    if (!_scroll.hasClients) return;
-    final p = _scroll.position;
-    _scroll.animateTo(end ? p.maxScrollExtent : p.minScrollExtent,
-        duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  void _show(int i) {
+    if (i == _open || i < 0 || i > 2) return;
+    setState(() {
+      _later = i > _open;
+      _from = _open;
+      _open = i;
+    });
+    context.talqin.settings.homeTab = i;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _move.value = 1;
+      _bringUp(Duration.zero);
+      return;
+    }
+    // the new part's first frame is slow to draw (a fifth of a second on a slow phone): it is shown still, and the move
+    // starts three frames later (once it is on the screen), not to jump halfway
+    _move.value = 0;
+    final mine = ++_moves;
+    () async {
+      for (var k = 0; k < 3; k++) {
+        SchedulerBinding.instance.scheduleFrame();
+        await SchedulerBinding.instance.endOfFrame;
+      }
+      if (!mounted || mine != _moves) return;
+      _move.forward(from: 0);
+      _bringUp(const Duration(milliseconds: 350));
+    }();
+  }
+
+  // the page scrolled to the tabs, their part under them (as far as it goes)
+  void _bringUp(Duration time) {
+    if (Scrollable.maybeOf(context) == null) return;
+    Scrollable.ensureVisible(context, duration: time, curve: Curves.easeOutCubic);
+  }
+
+  var _moves = 0; // the last move asked for (another tab tapped meanwhile: only its own starts)
+
+  // opened at once, nothing moving (the page's walk shows it, and scrolls to it itself)
+  void _showNow(int i) {
+    if (i == _open) return;
+    _moves++;
+    setState(() {
+      _from = _open = i;
+    });
+    _move.value = 1;
+    context.talqin.settings.homeTab = i;
   }
 
   @override
@@ -236,81 +317,189 @@ class _QuickState extends State<_Quick> {
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;
-    final tiles = [
-      _SmallTile(icon: Icons.menu_book_rounded, title: t.tileSurahTitle, onTap: () => context.push('/search')),
-      _SmallTile(icon: Icons.manage_search_rounded, title: t.searchTitle, onTap: () => context.push('/search')),
-      _SmallTile(
-        icon: Icons.bookmarks_rounded,
-        title: t.bookmarks,
-        onTap: () => showBookmarks(context,
-            index: (s.mushafs.reading ?? s.library.index!), onOpen: (w, ayah) => context.go(quranAddress(word: w, mark: ayah))),
-      ),
-    ];
-    return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth;
-      // two whole and the third's start; no wider than 200 (on a wide screen all three fit: no swiping, no dots)
-      final w = ((width - 2 * _side - 2 * _gap - _peek + _side) / 2).clamp(96.0, 200.0);
-      final swiped = tiles.length * w + (tiles.length - 1) * _gap + 2 * _side > width;
-      return Column(children: [
-        SizedBox(
-          height: 58,
-          child: ListView.separated(
-            controller: _scroll,
-            scrollDirection: Axis.horizontal,
-            physics: const _EndsSnap(),
-            padding: const EdgeInsets.symmetric(horizontal: _side),
-            itemCount: tiles.length,
-            separatorBuilder: (_, _) => const SizedBox(width: _gap),
-            itemBuilder: (_, i) => SizedBox(width: w, child: tiles[i]),
-          ),
-        ),
-        if (swiped)
-          AnimatedBuilder(
-            animation: _scroll,
-            builder: (context, _) {
-              final p = _scroll.hasClients && _scroll.position.hasContentDimensions ? _scroll.position : null;
-              final atEnd = p != null && p.maxScrollExtent > 0 && p.pixels > p.maxScrollExtent / 2;
-              Widget dot(bool on, bool end) => GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _go(end),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        width: on ? 18 : 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                            color: on ? c.primary : c.faint.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(3)),
-                      ),
-                    ),
-                  );
-              return ExcludeSemantics(
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [dot(!atEnd, false), dot(atEnd, true)]),
+    final hues = _Hue.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.account, s.plans, s.library]),
+      builder: (context, _) {
+        final index = s.library.index;
+        final review = index == null ? null : s.plans.reviewDay(index, dayOf(DateTime.now()));
+        final reviews = review == null || review.empty || review.rest ? 0 : review.left;
+        final tabs = [
+          (Icons.wb_sunny_outlined, t.homeToday, null, 'home.wird'),
+          (Icons.school_rounded, t.homeMemorize, reviews > 0 ? '$reviews' : null, 'home.memorize'),
+          (Icons.lightbulb_outline_rounded, t.homeLearn, null, 'home.learn'),
+        ];
+        Widget tab(int i) {
+          final (icon, label, badge, _) = tabs[i];
+          final on = i == _open, h = hues[i];
+          final face = Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            if (badge == null || on)
+              Icon(icon, size: 21, color: on ? h.text : h.text.withValues(alpha: 0.75))
+            else
+              Badge(
+                label: Text(badge),
+                backgroundColor: h.accent,
+                textColor: dark ? Palette.darkPage : Colors.white,
+                child: Icon(icon, size: 21, color: h.text.withValues(alpha: 0.75)),
+              ),
+            const SizedBox(height: 5),
+            // on one line, smaller where there is no room (large text)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label,
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.2, color: on ? h.text : c.soft)),
+            ),
+          ]);
+          return Semantics(
+              selected: on,
+              button: true,
+              // rising as it opens, the one before going down
+              child: AnimatedBuilder(
+                animation: _ease,
+                builder: (context, child) {
+                  final up = i == _open ? _ease.value : (i == _from ? 1 - _ease.value : 0.0);
+                  return SizedBox(height: _low + (_tall - _low) * up, child: child);
+                },
+                child: CustomPaint(
+                  painter: on ? _TabShape(fill: h.bg, line: h.line, top: h.accent, radius: 18) : null,
+                  child: InkWell(
+                    key: ValueKey('homePart$i'),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+                    onTap: () => _show(i),
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: face),
+                  ),
+                ),
+              ),
+          );
+        }
+
+        final panel = GestureDetector(
+          // swiped: the part on the side the finger comes from
+          onHorizontalDragEnd: (e) {
+            final v = e.primaryVelocity ?? 0;
+            if (v.abs() < 300) return;
+            _show(_open + ((v > 0) == rtl ? 1 : -1));
+          },
+          // its colour from the part before to this one's
+          child: AnimatedBuilder(
+            animation: _ease,
+            builder: (context, child) {
+              final a = hues[_from], b = hues[_open], k = _ease.value;
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                    color: Color.lerp(a.bg, b.bg, k),
+                    border: Border.all(color: Color.lerp(a.line, b.line, k)!),
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22))),
+                child: child,
               );
             },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+              // in from the side of the part it comes after (a little: within the panel's margin), from faint
+              child: FadeTransition(
+                opacity: Tween(begin: 0.4, end: 1.0).animate(_ease),
+                child: SlideTransition(
+                  position: Tween(begin: Offset(_later == rtl ? -0.03 : 0.03, 0), end: Offset.zero).animate(_ease),
+                  child: IndexedStack(index: _open, children: const [_Today(), _Memorize(), _Learn()]),
+                ),
+              ),
+            ),
           ),
-      ]);
-    });
+        );
+        // the tabs over the panel's top edge: the open one covers it, open onto its panel; in the page's walk, each part
+        // lit whole (its tab and panel), opened first
+        Widget lit(int i, Widget child) => TourSpot(tabs[i].$4, onShow: () => _showNow(i), child: child);
+        return lit(0, lit(1, lit(2, Stack(children: [
+          Padding(padding: const EdgeInsets.only(top: _tall - 1), child: panel),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: _tall,
+            child: Stack(children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 1,
+                height: _low - 1,
+                child: CustomPaint(painter: _TabShape(fill: c.card, line: c.line, radius: 16)),
+              ),
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [for (var i = 0; i < 3; i++) Expanded(child: tab(i))]),
+            ]),
+          ),
+        ]))));
+      },
+    );
   }
 }
 
-/// A short row that stops at either end: where it starts, or the rest shown (no stop in between).
-class _EndsSnap extends ScrollPhysics {
-  const _EndsSnap({super.parent});
+/// A tab's shape: its top corners round, its sides and top drawn, open at the bottom; [top]: a line across its top.
+class _TabShape extends CustomPainter {
+  final Color fill, line;
+  final Color? top;
+  final double radius;
+  const _TabShape({required this.fill, required this.line, this.top, required this.radius});
 
   @override
-  _EndsSnap applyTo(ScrollPhysics? ancestor) => _EndsSnap(parent: buildParent(ancestor));
-
-  @override
-  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
-    if (position.outOfRange) return super.createBallisticSimulation(position, velocity);
-    final tolerance = toleranceFor(position);
-    final lo = position.minScrollExtent, hi = position.maxScrollExtent;
-    // a flick goes its way; else the nearer end
-    final to = velocity.abs() > 300 ? (velocity > 0 ? hi : lo) : (position.pixels - lo < hi - position.pixels ? lo : hi);
-    if ((to - position.pixels).abs() < tolerance.distance) return null;
-    return ScrollSpringSimulation(spring, position.pixels, to, velocity, tolerance: tolerance);
+  void paint(Canvas canvas, Size size) {
+    final r = Radius.circular(radius);
+    final shape = RRect.fromRectAndCorners(Offset.zero & size, topLeft: r, topRight: r);
+    canvas.drawRRect(shape, Paint()..color = fill);
+    const k = 0.5; // the 1-pixel line inside the shape
+    final w = size.width, h = size.height;
+    final edge = Path()
+      ..moveTo(k, h)
+      ..lineTo(k, radius)
+      ..arcToPoint(Offset(radius, k), radius: Radius.circular(radius - k))
+      ..lineTo(w - radius, k)
+      ..arcToPoint(Offset(w - k, radius), radius: Radius.circular(radius - k))
+      ..lineTo(w - k, h);
+    canvas.drawPath(edge, Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1);
+    if (top != null) {
+      canvas.save();
+      canvas.clipRRect(shape);
+      canvas.drawRect(Rect.fromLTWH(0, 0, w, 3), Paint()..color = top!);
+      canvas.restore();
+    }
   }
+
+  @override
+  bool shouldRepaint(_TabShape old) => old.fill != fill || old.line != line || old.top != top || old.radius != radius;
+}
+
+/// Today: the wird and the days in a row, the adhkar.
+class _Today extends StatelessWidget {
+  const _Today();
+
+  @override
+  Widget build(BuildContext context) => const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _Pair(WirdCard(), StatsSummary()),
+        SizedBox(height: 10),
+        _AdhkarCard(),
+      ]);
+}
+
+/// Memorizing and reviewing: today's lesson and review, each a whole row; the challenges, the ayahs that look alike, the
+/// saved mistakes.
+class _Memorize extends StatelessWidget {
+  const _Memorize();
+
+  @override
+  Widget build(BuildContext context) => const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PlanCard(wide: true),
+        SizedBox(height: 10),
+        ReviewCard(wide: true),
+        SizedBox(height: 10),
+        _Pair(ChallengesCard(), _MutashabihatCard()),
+        SizedBox(height: 10),
+        MistakesCard(),
+      ]);
 }
 
 /// The ayahs that look alike (mutashabihat_screen.dart): for everyone.
@@ -327,21 +516,35 @@ class _FollowOnly extends StatelessWidget {
       builder: (context, _) {
         if (!library.mistakesSoon) return const SizedBox.shrink();
         final t = AppLocalizations.of(context);
+        // small, a soft red: seen, not alarming
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final ink = dark ? Palette.red300 : Palette.red700;
         return Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Material(
-            color: Colors.transparent,
+            color: dark ? Palette.red900.withValues(alpha: 0.22) : Palette.red50,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: dark ? Palette.red400.withValues(alpha: 0.28) : Palette.red200)),
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
               key: const ValueKey('followOnly'),
-              borderRadius: BorderRadius.circular(16),
               onTap: () => showMistakesSoon(context),
-              child: Note(
-                kind: NoteKind.info,
-                icon: Icons.hearing_rounded,
-                child: Text.rich(TextSpan(children: [
-                  TextSpan(text: '${t.followOnlyTitle}\n', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  TextSpan(text: t.followOnlyBody, style: const TextStyle(fontSize: 13.5)),
-                ])),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
+                child: Row(children: [
+                  Icon(Icons.hearing_rounded, size: 17, color: ink),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: '${t.followOnlyTitle} ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        TextSpan(text: t.followOnlyBody),
+                      ]),
+                      style: TextStyle(fontSize: 12.5, height: 1.5, color: ink),
+                    ),
+                  ),
+                ]),
               ),
             ),
           ),
@@ -373,11 +576,9 @@ class _AdhkarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final c = context.colors;
+    // as the cards beside it (its icon keeps the warm colour)
     return SoftCard(
       onTap: () => context.push('/adhkar'),
-      color: c.warnBg,
-      borderColor: c.warnLine,
       padding: const EdgeInsets.all(12),
       child: DashRow(
           leading: TileIcon.drawn((size, color) => Misbaha(size: size, color: color), warm: true),
@@ -387,38 +588,45 @@ class _AdhkarCard extends StatelessWidget {
   }
 }
 
-/// What helps to understand the Quran, and the hadiths: a list in one card.
-class _LearnCard extends StatelessWidget {
-  const _LearnCard();
+/// What helps to understand the Quran, and the hadiths: their names, two by two.
+class _Learn extends StatelessWidget {
+  const _Learn();
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = context.colors;
+    final hue = _Hue.of(context)[2];
     final rows = [
-      (Icons.info_outline_rounded, t.surahInfoTitle, t.surahInfoHelp, '/surahs'),
-      (Icons.import_contacts_rounded, t.tafsirTitle, t.tafsirHelp, '/tafsir'),
-      (Icons.receipt_long_outlined, t.asbabTitle, t.asbabHelp, '/asbab'),
-      (Icons.lightbulb_outline_rounded, t.wordsTitle, t.wordsHelp, '/words'),
-      (Icons.graphic_eq_rounded, t.tajweedTitle, t.tajweedHelp, '/tajweed'),
-      (Icons.library_books_outlined, t.mutunTitle, t.mutunHelp, '/mutun'),
-      (Icons.format_quote_rounded, t.hadithTitle, t.hadithHelp, '/hadith'),
+      (Icons.info_outline_rounded, t.surahInfoTitle, '/surahs'),
+      (Icons.import_contacts_rounded, t.tafsirTitle, '/tafsir'),
+      (Icons.receipt_long_outlined, t.asbabTitle, '/asbab'),
+      (Icons.lightbulb_outline_rounded, t.wordsTitle, '/words'),
+      (Icons.graphic_eq_rounded, t.tajweedTitle, '/tajweed'),
+      (Icons.library_books_outlined, t.mutunTitle, '/mutun'),
+      (Icons.format_quote_rounded, t.hadithTitle, '/hadith'),
     ];
-    return SoftCard(
-      padding: EdgeInsets.zero,
-      child: Column(children: [
-        for (final (i, (icon, title, help, page)) in rows.indexed) ...[
-          if (i > 0) Divider(color: c.line, thickness: 1, height: 1),
-          InkWell(
-            onTap: () => context.push(page),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: DashRow(leading: TileIcon(icon), title: title, subtitle: Text(help)),
+    Widget tile((IconData, String, String) r) => SoftCard(
+          onTap: () => context.push(r.$3),
+          radius: 16,
+          padding: const EdgeInsets.all(10),
+          child: Row(children: [
+            TileIcon(r.$1, size: 34, color: hue.text, background: hue.line.withValues(alpha: 0.22)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(r.$2,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.25)),
             ),
-          ),
-        ],
-      ]),
-    );
+          ]),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var i = 0; i < rows.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: 10),
+        i + 1 < rows.length ? _Pair(tile(rows[i]), tile(rows[i + 1])) : tile(rows[i]),
+      ],
+    ]);
   }
 }
 
@@ -447,6 +655,7 @@ class _ContinueCard extends StatelessWidget {
     final deep = Color.lerp(c.primary, Colors.black, 0.38)!;
     // one line each, smaller when there is no room (a long name, large text)
     Widget line(Widget child) => FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child);
+    // no shadow: a green glow showed around its corners
     return Material(
       color: Colors.transparent,
       child: Ink(
@@ -457,7 +666,6 @@ class _ContinueCard extends StatelessWidget {
             end: AlignmentDirectional.bottomEnd,
             colors: [c.primary, deep],
           ),
-          // no shadow: a green glow showed around its corners
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -518,7 +726,7 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-/// A small card: an icon and a name.
+/// A small card: an icon and a name, on one line (smaller where there is no room).
 class _SmallTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -526,39 +734,24 @@ class _SmallTile extends StatelessWidget {
   const _SmallTile({required this.icon, required this.title, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => SoftCard(
-        onTap: onTap,
-        radius: 18,
-        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 10, 10),
-        child: Row(children: [
-          TileIcon(icon, size: 34),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: context.colors.text, height: 1.25)),
-          ),
-        ]),
-      );
-}
-
-/// A part's title with a thin line after it.
-class _PartLabel extends StatelessWidget {
-  final String text;
-  final double top;
-  const _PartLabel(this.text, {this.top = 22});
-
-  @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(2, top, 2, 12),
-      child: Row(children: [
-        Text(text, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
-        const SizedBox(width: 10),
-        Expanded(child: Divider(color: c.line, thickness: 1, height: 1)),
-      ]),
+    // its edge a touch green
+    return SoftCard(
+        onTap: onTap,
+        radius: 16,
+        borderColor: c.primary.withValues(alpha: 0.28),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 20, color: c.primary),
+              const SizedBox(width: 6),
+              Text(title, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.text)),
+            ]),
+          ),
+        ),
     );
   }
 }

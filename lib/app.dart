@@ -353,6 +353,9 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
   final _light = talqinTheme(Brightness.light);
   final _dark = talqinTheme(Brightness.dark);
   late bool _loaderGone = !widget.loader;
+  // the app behind the loader: built only once its drawing is still (its first build, the home's, is heavy: half a
+  // second on a slow phone, unseen on a picture that does not move); nothing behind the drawing until then
+  late bool _behind = !widget.loader;
   late final AppLifecycleListener _life;
 
   @override
@@ -445,7 +448,7 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
       child: Stack(children: [
         // one Scaffold around every screen: the outermost one shows a snack bar (an address to copy: links.dart) at
         // the very bottom, over the screens' own bars
-        Scaffold(backgroundColor: Colors.transparent, resizeToAvoidBottomInset: false, body: child),
+        Scaffold(backgroundColor: Colors.transparent, resizeToAvoidBottomInset: false, body: _behind ? child : null),
         // a short alert (widgets/alert.dart): at the bottom, over everything, taps going through it
         const AlertHost(),
         // a newer version announced: over everything, each time the app is opened, until it is updated or put off
@@ -459,6 +462,7 @@ class _TalqinAppState extends State<TalqinApp> with WidgetsBindingObserver {
             listenable: s.library,
             builder: (context, _) => BasmalaLoader(
               done: s.library.state != LibraryState.loading,
+              onStill: () => setState(() => _behind = true),
               onGone: () => setState(() => _loaderGone = true),
             ),
           ),

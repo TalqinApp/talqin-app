@@ -146,7 +146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAction => 'Continue';
 
   @override
-  String get tileSurahTitle => 'Index';
+  String get homeIndexSearch => 'Index and search';
 
   @override
   String get mistakesComingTitle => 'Mistake detection is coming soon';
@@ -4602,6 +4602,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarHadith => 'Hadith text';
 
   @override
+  String get pageAbout => 'About this page';
+
+  @override
   String get learnArabic => 'The texts in this section are in Arabic.';
 
   @override
@@ -5096,41 +5099,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomeQuickText =>
-      'Open a surah or a page, or search for an ayah. Swipe for more.';
+      'Browse the surahs, search for ayahs, and keep bookmarks to go back to your places easily.';
 
   @override
-  String get tourHomeWird => 'Your daily wird';
+  String get tourHomeWird => 'Your day';
 
   @override
   String get tourHomeWirdText =>
-      'Choose how much to recite each day. Talqin tracks your progress as you go.';
+      'Set your daily wird, follow your progress in your statistics, and fortify yourself with adhkar.';
 
   @override
   String get tourHomeMemorize => 'Memorization and review';
 
   @override
   String get tourHomeMemorizeText =>
-      'Memorizing: daily lessons. Review: what you memorized comes back until it stays.';
-
-  @override
-  String get tourHomeChallenges => 'Memorization challenges';
-
-  @override
-  String get tourHomeChallengesText =>
-      'Test your memorization with a variety of questions.';
+      'Memorize and review every day, test your memorization, discover similar ayahs, and follow your mistakes and progress.';
 
   @override
   String get tourHomeLearn => 'Learn and understand';
 
   @override
   String get tourHomeLearnText =>
-      'Tools to help you understand what you recite and memorize.';
+      'Discover tools and sources that help you understand the Quran and go deeper into its meanings.';
 
   @override
   String get tourHomeBell => 'Notifications';
 
   @override
-  String get tourHomeBellText => 'The latest news from Talqin.';
+  String get tourHomeBellText => 'Here you get the app\'s notifications.';
 
   @override
   String get tourQuranMic => 'Tap and recite';
@@ -5159,6 +5155,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourQuranToolsText =>
       'Change the page\'s look, add bookmarks, or search.';
+
+  @override
+  String get tourQuranSurah => 'About the surah';
+
+  @override
+  String get tourQuranSurahText =>
+      'Tap the surah\'s name to learn its names, its theme and its virtues.';
 
   @override
   String get tourLessonSteps => 'Lesson steps';

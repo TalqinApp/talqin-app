@@ -15,6 +15,7 @@ import 'links.dart';
 import 'mushaf/strip.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/sheet.dart';
 
 /// A page that shows [data] once it is read (and the page has slid in).
 class LearnPage<T> extends StatefulWidget {
@@ -99,6 +100,33 @@ class LearnIntro extends StatelessWidget {
                 .join(' '),
             style: TextStyle(fontSize: 13.5, color: context.colors.soft, height: 1.6)),
       );
+}
+
+/// What the page is (and where its texts come from), behind a (?) in its top bar ([icon]: another, a bulb for a note
+/// to keep in mind): in a small sheet. [arabicOnly]: in English, that the texts are in Arabic too.
+class AboutButton extends StatelessWidget {
+  final String text;
+  final bool arabicOnly;
+  final IconData icon;
+  const AboutButton(this.text, {super.key, this.arabicOnly = false, this.icon = Icons.help_outline_rounded});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final all = [text, if (arabicOnly && inEnglish(context)) t.learnArabic].join(' ');
+    return IconButton(
+      key: const ValueKey('aboutPage'),
+      tooltip: t.pageAbout,
+      icon: Icon(icon),
+      onPressed: () => showSheet<void>(
+        context,
+        builder: (context) => Padding(
+          padding: EdgeInsets.fromLTRB(22, 4, 22, 24 + MediaQuery.paddingOf(context).bottom),
+          child: Text(all, style: TextStyle(fontSize: 15, height: 1.75, color: context.colors.text)),
+        ),
+      ),
+    );
+  }
 }
 
 /// Where the texts come from, small at the end.

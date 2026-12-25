@@ -493,7 +493,7 @@ class DashRow extends StatelessWidget {
       ),
       if (badge == null) ...[
         const SizedBox(width: 10),
-        trailing ?? Icon(Icons.chevron_right_rounded, size: 22, color: c.faint),
+        trailing ?? Icon(Icons.chevron_right_rounded, size: 22, color: c.primary),
       ],
     ]);
   }

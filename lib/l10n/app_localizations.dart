@@ -344,11 +344,11 @@ abstract class AppLocalizations {
   /// **'تابع'**
   String get continueAction;
 
-  /// No description provided for @tileSurahTitle.
+  /// No description provided for @homeIndexSearch.
   ///
   /// In ar, this message translates to:
-  /// **'الفهرس'**
-  String get tileSurahTitle;
+  /// **'الفهرس والبحث'**
+  String get homeIndexSearch;
 
   /// No description provided for @mistakesComingTitle.
   ///
@@ -7412,6 +7412,12 @@ abstract class AppLocalizations {
   /// **'نصّ الحديث'**
   String get adhkarHadith;
 
+  /// No description provided for @pageAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن هذه الصفحة'**
+  String get pageAbout;
+
   /// No description provided for @learnArabic.
   ///
   /// In ar, this message translates to:
@@ -8201,19 +8207,19 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeQuickText.
   ///
   /// In ar, this message translates to:
-  /// **'افتح سورة أو صفحة، أو ابحث عن آية. اسحب لترى المزيد.'**
+  /// **'تصفّح السور وابحث عن الآيات، واحفظ علاماتك المرجعية للعودة إلى مواضعك بسهولة.'**
   String get tourHomeQuickText;
 
   /// No description provided for @tourHomeWird.
   ///
   /// In ar, this message translates to:
-  /// **'وردك اليومي'**
+  /// **'يومك'**
   String get tourHomeWird;
 
   /// No description provided for @tourHomeWirdText.
   ///
   /// In ar, this message translates to:
-  /// **'اختر مقدار وردك، ويتابع تلقين تقدّمك فيه وأنت تتلو.'**
+  /// **'حدّد مقدار وردك اليومي، وتابع تقدّمك في إحصائياتك، وحصّن نفسك بالأذكار.'**
   String get tourHomeWirdText;
 
   /// No description provided for @tourHomeMemorize.
@@ -8225,20 +8231,8 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeMemorizeText.
   ///
   /// In ar, this message translates to:
-  /// **'في «الحفظ» دروس يومية، وفي «المراجعة» تراجع ما حفظته حتى يثبت.'**
+  /// **'احفظ وراجع يوميًا، واختبر حفظك، واكتشف الآيات المتشابهة، وتابع أخطاءك وتقدّمك.'**
   String get tourHomeMemorizeText;
-
-  /// No description provided for @tourHomeChallenges.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحدّيات الحفظ'**
-  String get tourHomeChallenges;
-
-  /// No description provided for @tourHomeChallengesText.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختبر حفظك بأسئلة متنوعة.'**
-  String get tourHomeChallengesText;
 
   /// No description provided for @tourHomeLearn.
   ///
@@ -8249,7 +8243,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeLearnText.
   ///
   /// In ar, this message translates to:
-  /// **'أدوات تساعدك على فهم ما تتلو وتحفظ.'**
+  /// **'اكتشف أدوات ومصادر تساعدك على فهم القرآن الكريم والتعمّق في معانيه.'**
   String get tourHomeLearnText;
 
   /// No description provided for @tourHomeBell.
@@ -8261,7 +8255,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeBellText.
   ///
   /// In ar, this message translates to:
-  /// **'آخر أخبار تلقين.'**
+  /// **'هنا تصلك إشعارات التطبيق.'**
   String get tourHomeBellText;
 
   /// No description provided for @tourQuranMic.
@@ -8311,6 +8305,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'غيّر مظهر الصفحة، وأضف علامات مرجعية، وابحث.'**
   String get tourQuranToolsText;
+
+  /// No description provided for @tourQuranSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعريف بالسورة'**
+  String get tourQuranSurah;
+
+  /// No description provided for @tourQuranSurahText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على اسم السورة لتعرف أسماءها ومقصدها وفضائلها.'**
+  String get tourQuranSurahText;
 
   /// No description provided for @tourLessonSteps.
   ///

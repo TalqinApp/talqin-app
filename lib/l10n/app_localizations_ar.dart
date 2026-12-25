@@ -143,7 +143,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueAction => 'تابع';
 
   @override
-  String get tileSurahTitle => 'الفهرس';
+  String get homeIndexSearch => 'الفهرس والبحث';
 
   @override
   String get mistakesComingTitle => 'كشف الأخطاء قريبًا';
@@ -4670,6 +4670,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarHadith => 'نصّ الحديث';
 
   @override
+  String get pageAbout => 'عن هذه الصفحة';
+
+  @override
   String get learnArabic => 'النصوص في هذا القسم بالعربية.';
 
   @override
@@ -5175,39 +5178,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourHomeQuickText =>
-      'افتح سورة أو صفحة، أو ابحث عن آية. اسحب لترى المزيد.';
+      'تصفّح السور وابحث عن الآيات، واحفظ علاماتك المرجعية للعودة إلى مواضعك بسهولة.';
 
   @override
-  String get tourHomeWird => 'وردك اليومي';
+  String get tourHomeWird => 'يومك';
 
   @override
   String get tourHomeWirdText =>
-      'اختر مقدار وردك، ويتابع تلقين تقدّمك فيه وأنت تتلو.';
+      'حدّد مقدار وردك اليومي، وتابع تقدّمك في إحصائياتك، وحصّن نفسك بالأذكار.';
 
   @override
   String get tourHomeMemorize => 'الحفظ والمراجعة';
 
   @override
   String get tourHomeMemorizeText =>
-      'في «الحفظ» دروس يومية، وفي «المراجعة» تراجع ما حفظته حتى يثبت.';
-
-  @override
-  String get tourHomeChallenges => 'تحدّيات الحفظ';
-
-  @override
-  String get tourHomeChallengesText => 'اختبر حفظك بأسئلة متنوعة.';
+      'احفظ وراجع يوميًا، واختبر حفظك، واكتشف الآيات المتشابهة، وتابع أخطاءك وتقدّمك.';
 
   @override
   String get tourHomeLearn => 'تعلّم وافهم';
 
   @override
-  String get tourHomeLearnText => 'أدوات تساعدك على فهم ما تتلو وتحفظ.';
+  String get tourHomeLearnText =>
+      'اكتشف أدوات ومصادر تساعدك على فهم القرآن الكريم والتعمّق في معانيه.';
 
   @override
   String get tourHomeBell => 'الإشعارات';
 
   @override
-  String get tourHomeBellText => 'آخر أخبار تلقين.';
+  String get tourHomeBellText => 'هنا تصلك إشعارات التطبيق.';
 
   @override
   String get tourQuranMic => 'اضغط واتلُ';
@@ -5236,6 +5234,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tourQuranToolsText =>
       'غيّر مظهر الصفحة، وأضف علامات مرجعية، وابحث.';
+
+  @override
+  String get tourQuranSurah => 'التعريف بالسورة';
+
+  @override
+  String get tourQuranSurahText =>
+      'اضغط على اسم السورة لتعرف أسماءها ومقصدها وفضائلها.';
 
   @override
   String get tourLessonSteps => 'خطوات الدرس';

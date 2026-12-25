@@ -258,7 +258,13 @@ void main() {
   testWidgets('the word meanings: said to be Hafs, another surah, all the words of an ayah', (tester) async {
     await start(tester);
     await go(tester, '/words');
+    // that it follows Hafs: behind the bulb in the top bar
+    expect(find.text(t.wordsNote), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('aboutPage')));
+    await settle(tester, 6);
     expect(find.text(t.wordsNote), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await settle(tester, 6);
     await take(tester, 'words');
     await tester.tap(find.byType(DropdownButtonFormField<int>).first);
     await settle(tester);
@@ -350,12 +356,20 @@ void main() {
     await tester.ensureVisible(find.textContaining(t.surahInfoHadiths));
     await settle(tester, 3);
     await take(tester, 'surah_info_end');
-    // the home's learn list leads there
+    // the home's learning part leads there
     await go(tester, '/');
+    await tester.tap(find.byKey(const ValueKey('homePart2')));
+    await settle(tester, 3);
     await tester.scrollUntilVisible(find.text(t.surahInfoTitle), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text(t.surahInfoTitle));
     await settle(tester, 12);
+    // what the page is: behind the (?) in its top bar
+    expect(find.textContaining(t.surahInfoNote), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('aboutPage')));
+    await settle(tester, 6);
     expect(find.textContaining(t.surahInfoNote), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await settle(tester, 6);
     expect(find.text(t.surahInfoOrder(5)), findsOneWidget); // Al-Fatihah, the fifth to come down
     await end(tester);
   }, skip: data == null);

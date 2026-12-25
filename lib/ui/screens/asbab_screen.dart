@@ -17,6 +17,7 @@ class AsbabScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LearnPage<List<List<Revelation>>>(
         title: (_) => AppLocalizations.of(context).asbabTitle,
+        actions: [AboutButton(AppLocalizations.of(context).asbabNote)],
         data: (context) => context.talqin.learn.asbab,
         body: (context, all) => _Asbab(all),
       );
@@ -49,7 +50,7 @@ class _AsbabState extends State<_Asbab> {
         itemBuilder: (context, i) {
           if (i == 0) {
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              LearnIntro(t.asbabNote),
+              if (inEnglish(context)) const LearnIntro(''),
               ChooseField<int>(
                 name: t.mutSurah,
                 icon: Icons.menu_book_rounded,

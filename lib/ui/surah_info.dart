@@ -95,6 +95,7 @@ class SurahInfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LearnPage<List<SurahIntro>>(
         title: (_) => AppLocalizations.of(context).surahInfoTitle,
+        actions: [AboutButton(AppLocalizations.of(context).surahInfoNote)],
         data: (context) => context.talqin.learn.surahs,
         body: (context, all) => _InfoPage(all, sura),
       );
@@ -122,7 +123,7 @@ class _InfoPageState extends State<_InfoPage> {
         controller: scroll,
         padding: learnPadding(context),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          LearnIntro(t.surahInfoNote),
+          if (inEnglish(context)) const LearnIntro(''),
           ChooseField<int>(
             name: t.mutSurah,
             icon: Icons.menu_book_rounded,

@@ -15,9 +15,10 @@ class TajweedScreen extends StatelessWidget {
     final t = AppLocalizations.of(context);
     return LearnPage<bool>(
       title: (_) => t.tajweedTitle,
+      actions: [AboutButton(t.tajweedNote)],
       data: (_) async => true,
       body: (context, _) => MoreBelow.list(padding: learnPadding(context), children: [
-        LearnIntro(t.tajweedNote),
+        if (inEnglish(context)) const LearnIntro(''),
         SectionLabel(t.learnAzraq),
         for (final b in [taii, rawd, nujum]) BookCard(b),
       ]),

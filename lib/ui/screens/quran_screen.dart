@@ -926,7 +926,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                       icon: const Icon(Icons.home_rounded),
                     ),
                     // a tap: the surah's introduction (the bar is hidden while reciting)
-                    title: InkWell(
+                    title: TourSpot('quran.surah', child: InkWell(
                       key: const ValueKey('surahInfo'),
                       borderRadius: BorderRadius.circular(12),
                       onTap: _shownPage == null ? null : () => showSurahInfo(context, _pageSuras()),
@@ -951,7 +951,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                                 maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
                           ),
                       ]),
-                    ),
+                    )),
                     actions: [
                       // together on one background, joined to the screen's edge: they read as buttons
                       Center(
@@ -1059,6 +1059,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       TourStep('quran.page', t.tourQuranPage, t.tourQuranPageText),
       TourStep('quran.options', t.tourQuranOptions, t.tourQuranOptionsText),
       TourStep('quran.tools', t.tourQuranTools, t.tourQuranToolsText),
+      TourStep('quran.surah', t.tourQuranSurah, t.tourQuranSurahText),
     ];
   }
 

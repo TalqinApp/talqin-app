@@ -655,11 +655,14 @@ void main() {
       // the dashboard's walk (shown the first time): its first step, then its last (the bell, at the top)
       PageTour.replay(tester.element(find.byType(HomeScreen)));
       await take('01b2_tour_home_$tag');
-      for (var i = 0; i < 7; i++) {
+      for (var i = 0; i < 6; i++) {
         await tester.tap(find.byKey(const ValueKey('tourNext')));
         for (var k = 0; k < 6; k++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
+        // a part's step: its tab opened, the part lit whole
+        if (i == 1) await take('01b2b_tour_today_$tag');
+        if (i == 3) await take('01b2c_tour_learn_$tag');
       }
       await take('01b3_tour_bell_$tag');
       await tester.tap(find.byKey(const ValueKey('tourNext')));
@@ -681,9 +684,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.byType(UpdateWall), findsNothing);
       }
-      // the bookmarks from the dashboard's row, swiped to them: to open one (no page on the screen to mark here)
-      await tester.drag(find.text(tOf(lang).searchTitle), Offset(lang == 'ar' ? 160 : -160, 0));
-      await take('01k_home_swiped_$tag');
+      // the bookmarks from the dashboard's row: to open one (no page on the screen to mark here)
       await tester.tap(find.text(tOf(lang).bookmarks));
       await take('01l_home_bookmarks_$tag');
       expect(find.byIcon(Icons.bookmark_add_outlined), findsNothing);
@@ -2052,6 +2053,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20))); // the file read (real I/O)
       await tester.pump();
     }
+    await tester.tap(find.byKey(const ValueKey('homePart0'))); // today's part: the wird and the statistics
     await tester.pump(const Duration(milliseconds: 500));
     expect(s.activity.statsReady, isFalse);
     expect(find.byType(LoadingDot), findsWidgets);
