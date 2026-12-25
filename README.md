@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/following.gif" width="330" alt="Surah Al-Fatihah recited: the words are marked as they are said">
+  <img src="docs/images/check_mistakes.gif" width="330" alt="Following & Mistake detection">
 </p>
 
 Talqin is a free and open source app for reciting, memorizing and understanding the Quran, in the riwayah of Warsh from
@@ -30,13 +30,13 @@ Flutter.
 
 ## Where it works
 
-| System | | Get it |
-| --- | :---: | --- |
-| Android 7 or newer | ✅ | [`.apk`](https://github.com/TalqinApp/talqin-app/releases/latest) |
-| Windows 10 and 11 | ✅ | [installer](https://github.com/TalqinApp/talqin-app/releases/latest) |
-| Linux (Debian, Ubuntu, Fedora, openSUSE, Arch and others) | ✅ | [`.deb`, `.rpm`, `.pkg.tar.zst`, `.tar.gz`](https://github.com/TalqinApp/talqin-app/releases/latest) |
-| Web browser, on a computer or a phone | ✅ | [web.talqin.app](https://web.talqin.app) (or [webtalqin.pages.dev](https://webtalqin.pages.dev)): nothing to install |
-| iPhone and iPad | ✅ / 🛠️ | [web.talqin.app](https://web.talqin.app) in Safari. The app itself can be built from this code; we do not publish it: Apple's developer account is paid, every year |
+| System                                                    |         | Get it                                                                                                                                                              |
+| --------------------------------------------------------- | :-----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android 7 or newer                                        |   ✅    | [`.apk`](https://github.com/TalqinApp/talqin-app/releases/latest)                                                                                                   |
+| Windows 10 and 11                                         |   ✅    | [installer](https://github.com/TalqinApp/talqin-app/releases/latest)                                                                                                |
+| Linux (Debian, Ubuntu, Fedora, openSUSE, Arch and others) |   ✅    | [`.deb`, `.rpm`, `.pkg.tar.zst`, `.tar.gz`](https://github.com/TalqinApp/talqin-app/releases/latest)                                                                |
+| Web browser, on a computer or a phone                     |   ✅    | [web.talqin.app](https://web.talqin.app) (or [webtalqin.pages.dev](https://webtalqin.pages.dev)): nothing to install                                                |
+| iPhone and iPad                                           | ✅ / 🛠️ | [web.talqin.app](https://web.talqin.app) in Safari. The app itself can be built from this code; we do not publish it: Apple's developer account is paid, every year |
 
 The first time, the app downloads its listening model (26 MB). How to install each file is in the
 [release notes](https://github.com/TalqinApp/talqin-app/releases/latest).
@@ -117,40 +117,40 @@ If you publish a changed version, please give it its own name, application id an
 
 Given when building, with `--dart-define=NAME=value`:
 
-| Setting | What it does |
-| --- | --- |
-| `TALQIN_API` | The API's address (default `https://core.talqin.app`). One on this computer: `http://localhost:8000`, after `adb reverse tcp:8000 tcp:8000` |
-| `TALQIN_AUDIO` | Where the reciters' audio is |
-| `TALQIN_UPDATES` | Where the app asks for its newest version |
-| `TALQIN_DESK_API_KEY`, `TALQIN_DESK_CLIENT_ID`, `TALQIN_DESK_CLIENT_SECRET` | Signing in on a computer ([docs/release.md](docs/release.md)) |
-| `TALQIN_CONTACT` | Where the "contact us" messages are sent |
-| `TALQIN_STORAGE` | Talqin's own storage for the downloaded files, scrambled: ours, from `--dart-define-from-file=storage.json` (never in git). Without it, the copy on Hugging Face |
-| `TALQIN_FIREBASE_API_KEY`, `TALQIN_FIREBASE_APP_ID`, `TALQIN_FIREBASE_SENDER_ID` | Signing in, in the browser version ([docs/release.md](docs/release.md)) |
-| `TALQIN_RIWAYAH` | The riwayah (default `warsh`, the only one for now) |
-| `TALQIN_MAARIFAH=true` | Offers the Dar Al-Maarifah Mushaf (off: waiting for its publisher's permission) |
-| `TALQIN_PLAY=true` | The Google Play build: no link to the page that takes donations |
-| `TALQIN_FAKE_MIC=name.f32` | Testing: the app hears this file (16 kHz float32, in the app's files folder on the phone) instead of the microphone |
-| `TALQIN_AUTOSTART=follow` | Testing: starts reciting at once (`follow`, or `memorize` for mistake detection) |
-| `TALQIN_AUTOSTOP=200` | Testing: stops after that many seconds |
-| `TALQIN_DEBUG=true` | Testing: writes every message and marker move to the log |
-| `TALQIN_LAG=6` | Testing: how many seconds the model may fall behind the microphone before the recitation stops |
-| `TALQIN_EAR_WAIT=15` | Testing: the model says it is ready that many seconds late |
+| Setting                                                                          | What it does                                                                                                                                                     |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TALQIN_API`                                                                     | The API's address (default `https://core.talqin.app`). One on this computer: `http://localhost:8000`, after `adb reverse tcp:8000 tcp:8000`                      |
+| `TALQIN_AUDIO`                                                                   | Where the reciters' audio is                                                                                                                                     |
+| `TALQIN_UPDATES`                                                                 | Where the app asks for its newest version                                                                                                                        |
+| `TALQIN_DESK_API_KEY`, `TALQIN_DESK_CLIENT_ID`, `TALQIN_DESK_CLIENT_SECRET`      | Signing in on a computer ([docs/release.md](docs/release.md))                                                                                                    |
+| `TALQIN_CONTACT`                                                                 | Where the "contact us" messages are sent                                                                                                                         |
+| `TALQIN_STORAGE`                                                                 | Talqin's own storage for the downloaded files, scrambled: ours, from `--dart-define-from-file=storage.json` (never in git). Without it, the copy on Hugging Face |
+| `TALQIN_FIREBASE_API_KEY`, `TALQIN_FIREBASE_APP_ID`, `TALQIN_FIREBASE_SENDER_ID` | Signing in, in the browser version ([docs/release.md](docs/release.md))                                                                                          |
+| `TALQIN_RIWAYAH`                                                                 | The riwayah (default `warsh`, the only one for now)                                                                                                              |
+| `TALQIN_MAARIFAH=true`                                                           | Offers the Dar Al-Maarifah Mushaf (off: waiting for its publisher's permission)                                                                                  |
+| `TALQIN_PLAY=true`                                                               | The Google Play build: no link to the page that takes donations                                                                                                  |
+| `TALQIN_FAKE_MIC=name.f32`                                                       | Testing: the app hears this file (16 kHz float32, in the app's files folder on the phone) instead of the microphone                                              |
+| `TALQIN_AUTOSTART=follow`                                                        | Testing: starts reciting at once (`follow`, or `memorize` for mistake detection)                                                                                 |
+| `TALQIN_AUTOSTOP=200`                                                            | Testing: stops after that many seconds                                                                                                                           |
+| `TALQIN_DEBUG=true`                                                              | Testing: writes every message and marker move to the log                                                                                                         |
+| `TALQIN_LAG=6`                                                                   | Testing: how many seconds the model may fall behind the microphone before the recitation stops                                                                   |
+| `TALQIN_EAR_WAIT=15`                                                             | Testing: the model says it is ready that many seconds late                                                                                                       |
 
 ## Where things are
 
-| Folder | What is in it |
-| --- | --- |
-| `lib/app.dart` | The pages and their addresses |
-| `lib/ui/screens/` | The screens, one file each |
-| `lib/ui/mushaf/` | The Mushaf pages, the marker, the mistakes' colours |
-| `lib/recite/` | The microphone, the model and the tracker on the device, the reciters' playback |
-| `lib/data/` | The settings, the account and its sync, the plans, the wird, the Mushafs, the downloads |
-| `lib/l10n/` | Every text: `app_ar.arb` (the template) and `app_en.arb`. A new language is one more file |
-| `assets/` | The Quran's text, the fonts, the tafsir, and their licences |
-| `windows/` | The Windows app's window |
-| `tool/linux/` | The Linux app's window, its build and its packages |
-| `web_ear/`, `web/` | The browser's version of the model and the tracker |
-| `tool/` | Scripts that make the data, the icons and the web build |
+| Folder             | What is in it                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| `lib/app.dart`     | The pages and their addresses                                                             |
+| `lib/ui/screens/`  | The screens, one file each                                                                |
+| `lib/ui/mushaf/`   | The Mushaf pages, the marker, the mistakes' colours                                       |
+| `lib/recite/`      | The microphone, the model and the tracker on the device, the reciters' playback           |
+| `lib/data/`        | The settings, the account and its sync, the plans, the wird, the Mushafs, the downloads   |
+| `lib/l10n/`        | Every text: `app_ar.arb` (the template) and `app_en.arb`. A new language is one more file |
+| `assets/`          | The Quran's text, the fonts, the tafsir, and their licences                               |
+| `windows/`         | The Windows app's window                                                                  |
+| `tool/linux/`      | The Linux app's window, its build and its packages                                        |
+| `web_ear/`, `web/` | The browser's version of the model and the tracker                                        |
+| `tool/`            | Scripts that make the data, the icons and the web build                                   |
 
 Each file says at its top what it does.
 
@@ -207,12 +207,12 @@ oral transmission (mushafahah).
 
 ## The rest of Talqin
 
-| | |
-| --- | --- |
-| [talqin.app](https://talqin.app) (or [talqin.pages.dev](https://talqin.pages.dev)) | The website |
-| [talqin-api](https://github.com/TalqinApp/talqin-api) | The engine, the servers and the tracker |
-| [talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | The model on the device |
-| [warsh-recitations](https://huggingface.co/datasets/TalqinApp/warsh-recitations) | 1,932 hours of recitations in Warsh, to train such models |
+|                                                                                    |                                                           |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [talqin.app](https://talqin.app) (or [talqin.pages.dev](https://talqin.pages.dev)) | The website                                               |
+| [talqin-api](https://github.com/TalqinApp/talqin-api)                              | The engine, the servers and the tracker                   |
+| [talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh)  | The model on the device                                   |
+| [warsh-recitations](https://huggingface.co/datasets/TalqinApp/warsh-recitations)   | 1,932 hours of recitations in Warsh, to train such models |
 
 Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 

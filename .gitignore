@@ -48,7 +48,7 @@ app.*.map.json
 .widget_preview/
 AGENTS.md
 CLAUDE.md
-TODO.md
+TODO/
 android/app/google-services.json
 _fixes/
 
