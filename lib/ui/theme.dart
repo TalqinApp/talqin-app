@@ -93,6 +93,9 @@ const uiFont = 'Almarai';
 /// The colours the app's own parts use (the Mushaf text, the marker, the verdicts, the cards), light or dark.
 @immutable
 class TalqinColors extends ThemeExtension<TalqinColors> {
+  /// The marker's guess at the word being started (a dashed box): faint, not to be read as said.
+  Color get guessFill => markerSoft.withValues(alpha: markerSoft.a * 0.45);
+  Color get guessLine => markerLine.withValues(alpha: 0.5);
   final Color page, glow1, glow2, card, cardHigh, line, text, soft, faint;
   final Color primary, primarySoft, primaryText, onPrimary;
   final Color marker, markerSoft, markerLine;

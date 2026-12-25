@@ -109,7 +109,7 @@ class _QuranLinesState extends State<QuranLines> {
     while (_keys.length < blocks.length) {
       _keys.add(GlobalKey());
     }
-    _box.look(widget.soft || widget.guess ? c.markerSoft : c.marker, widget.guess ? c.markerLine : null, c.ayahBox,
+    _box.look(widget.guess ? c.guessFill : (widget.soft ? c.markerSoft : c.marker), widget.guess ? c.guessLine : null, c.ayahBox,
         c.ayahLine, widget.size * 0.22);
     SchedulerBinding.instance.addPostFrameCallback((_) => _place()); // after the words are laid out
     return Directionality(

@@ -35,6 +35,7 @@ import 'ui/screens/mutashabihat_screen.dart';
 import 'ui/screens/adhkar_group_screen.dart';
 import 'ui/screens/adhkar_screen.dart';
 import 'ui/screens/asbab_screen.dart';
+import 'ui/surah_info.dart' show SurahInfoScreen;
 import 'ui/screens/tafsir_screen.dart';
 import 'ui/screens/book_screen.dart';
 import 'ui/screens/hadith_page_screen.dart';
@@ -234,6 +235,10 @@ final router = GoRouter(
         GoRoute(path: 'words', pageBuilder: (_, s) => _page(s, const WordsScreen())),
         GoRoute(path: 'tafsir', pageBuilder: (_, s) => _page(s, const TafsirScreen())),
         GoRoute(path: 'asbab', pageBuilder: (_, s) => _page(s, const AsbabScreen())),
+        GoRoute(
+            path: 'surahs',
+            pageBuilder: (_, s) =>
+                _page(s, SurahInfoScreen(sura: int.tryParse(s.uri.queryParameters['sura'] ?? '') ?? 1))),
         GoRoute(
             path: 'book/:id',
             pageBuilder: (_, s) => _page(

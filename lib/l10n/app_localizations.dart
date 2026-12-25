@@ -164,6 +164,102 @@ abstract class AppLocalizations {
   /// **'لماذا نزلت الآية وفي أي سياق'**
   String get asbabHelp;
 
+  /// No description provided for @surahInfoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعريف بالسور'**
+  String get surahInfoTitle;
+
+  /// No description provided for @surahInfoHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسماء كل سورة ومقاصدها وفضائلها'**
+  String get surahInfoHelp;
+
+  /// No description provided for @surahInfoNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سورة لتعرف أسماءها ومقصدها وفضائلها'**
+  String get surahInfoNote;
+
+  /// No description provided for @surahInfoOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعريف بالسورة'**
+  String get surahInfoOpen;
+
+  /// No description provided for @surahInfoMakki.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكية'**
+  String get surahInfoMakki;
+
+  /// No description provided for @surahInfoMadani.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدنية'**
+  String get surahInfoMadani;
+
+  /// No description provided for @surahInfoOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيبها في النزول: {n}'**
+  String surahInfoOrder(int n);
+
+  /// No description provided for @surahInfoGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقصدها'**
+  String get surahInfoGoal;
+
+  /// No description provided for @surahInfoNames.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسماؤها'**
+  String get surahInfoNames;
+
+  /// No description provided for @surahInfoVirtues.
+  ///
+  /// In ar, this message translates to:
+  /// **'فضائلها'**
+  String get surahInfoVirtues;
+
+  /// No description provided for @surahInfoBukhari.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرجه البخاري'**
+  String get surahInfoBukhari;
+
+  /// No description provided for @surahInfoMuslim.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرجه مسلم'**
+  String get surahInfoMuslim;
+
+  /// No description provided for @surahInfoBoth.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرجه البخاري ومسلم'**
+  String get surahInfoBoth;
+
+  /// No description provided for @surahInfoGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحكم على الحديث: {grade}'**
+  String surahInfoGrade(String grade);
+
+  /// No description provided for @surahInfoMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحاديث أخرى ({count})'**
+  String surahInfoMore(int count);
+
+  /// No description provided for @surahInfoHadiths.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحاديث المعروضة: ما في الصحيحين، وما حُكم عليه بالصحة أو الحسن'**
+  String get surahInfoHadiths;
+
   /// No description provided for @wordsTitle.
   ///
   /// In ar, this message translates to:

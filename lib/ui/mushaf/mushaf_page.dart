@@ -109,7 +109,7 @@ int? boxedWord(Marker m, PageLook look, QuranIndex index, int? lit) {
 /// The marker box's look on word [w] of ayah [ayah] (lookOf on the web page): its colour, and a dashed outline for a
 /// guess; [before]: the text hidden, the words before it show (shownBefore).
 (Color, Color?) markerColors(Marker m, PageLook look, int w, int ayah, int? before, TalqinColors c) {
-  if (look.mode != Mode.memorize) return m.next != null ? (c.markerSoft, c.markerLine) : (c.marker, null);
+  if (look.mode != Mode.memorize) return m.next != null ? (c.guessFill, c.guessLine) : (c.marker, null);
   return (look.hides(w, ayah, before) ? c.marker : c.markerSoft, null); // waiting on a hidden word: the stronger
 }
 

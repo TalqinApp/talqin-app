@@ -337,7 +337,7 @@ class _LessonTextState extends State<LessonText> {
           Positioned.fromRect(
             rect: box,
             child: IgnorePointer(
-              child: CustomPaint(painter: _Box(widget.guess ? c.markerSoft : c.marker, widget.guess ? c.markerLine : null)),
+              child: CustomPaint(painter: _Box(widget.guess ? c.guessFill : c.marker, widget.guess ? c.guessLine : null)),
             ),
           ),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: blocks),

@@ -551,7 +551,19 @@ void main() {
     await go(tester, '/plans/${p.id}/review/0');
     expect(find.text(t.reviewTitle), findsOneWidget);
     expect(find.text(t.skipSteps), findsNothing);
+    // its surah's introduction from the title; not while reciting (no title then)
+    await tester.tap(find.byKey(const ValueKey('surahInfo')));
+    for (var i = 0; i < 20 && find.byKey(const ValueKey('infoGoal')).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await settle(tester, 3);
+    }
+    expect(find.text(t.surahName(index.surahName(78))), findsWidgets);
+    expect(find.byKey(const ValueKey('infoGoal')), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded).last);
+    await settle(tester, 6);
+    expect(find.byKey(const ValueKey('infoGoal')), findsNothing);
     await micOn(tester);
+    expect(find.byKey(const ValueKey('surahInfo')), findsNothing);
     await recite(tester, w(78, 1), ayahEnd(78, 5));
     await closeCelebration(tester);
     expect(stored(p).reviews[0]!.$1, greaterThan(before!.$1), reason: 'a stage on');

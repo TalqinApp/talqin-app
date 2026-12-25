@@ -44,6 +44,7 @@ import '../page_look.dart';
 import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
+import '../surah_info.dart' show showSurahInfo;
 import '../theme.dart';
 import '../tour.dart';
 import '../widgets/common.dart';
@@ -884,22 +885,33 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                       onPressed: () => context.canPop() ? context.pop() : context.go('/'),
                       icon: const Icon(Icons.home_rounded),
                     ),
-                    title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      // every surah of the page: smaller when there are several, shrunk to fit if still too long
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(title,
-                            maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
-                      ),
-                      if (subtitle.isNotEmpty)
+                    // a tap: the surah's introduction (the bar is hidden while reciting)
+                    title: InkWell(
+                      key: const ValueKey('surahInfo'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: _shownPage == null ? null : () => showSurahInfo(context, _pageSuras()),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        // every surah of the page: smaller when there are several, shrunk to fit if still too long
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
-                          child: Text(subtitle,
-                              maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Text(title, maxLines: 1, style: title.contains(' · ') ? const TextStyle(fontSize: 16) : null),
+                            if (_shownPage != null) ...[
+                              const SizedBox(width: 4),
+                              Icon(Icons.info_outline_rounded, size: 16, color: c.soft, semanticLabel: t.surahInfoOpen),
+                            ],
+                          ]),
                         ),
-                    ]),
+                        if (subtitle.isNotEmpty)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(subtitle,
+                                maxLines: 1, style: TextStyle(fontSize: 12.5, color: c.soft, fontWeight: FontWeight.w400)),
+                          ),
+                      ]),
+                    ),
                     actions: [
                       // together on one background, joined to the screen's edge: they read as buttons
                       Center(
@@ -1016,15 +1028,24 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     return first != null && index.pageOf(first) == index.pageOf(w) ? first : null;
   }
 
-  /// The page on the screen: its surah (or every surah on it) and its page, juz and hizb.
-  (String, String) _pageTitle(AppLocalizations t) {
+  /// Every surah on the page on the screen, in order.
+  List<int> _pageSuras() {
     final page = _shownPage;
-    if (page == null) return (t.startAuto, '');
+    if (page == null) return const [];
     final q = index.q, first = index.pageFirst[page - 1], last = index.pageLast[page - 1];
     final suras = <int>[];
     for (var w = first; w <= last; w++) {
       if (suras.isEmpty || suras.last != q.sura[w]) suras.add(q.sura[w]);
     }
+    return suras;
+  }
+
+  /// The page on the screen: its surah (or every surah on it) and its page, juz and hizb.
+  (String, String) _pageTitle(AppLocalizations t) {
+    final page = _shownPage;
+    if (page == null) return (t.startAuto, '');
+    final first = index.pageFirst[page - 1];
+    final suras = _pageSuras();
     final names = [for (final sura in suras) context.surahName(sura)];
     final title = suras.length == 1 ? t.surahName(names.first) : names.join(' · ');
     return (title, pageEndLabel(t, index, page, first));

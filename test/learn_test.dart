@@ -91,7 +91,7 @@ void main() {
       await Future.wait([s.plans.ready, s.activity.ready]);
       // read before the pages ask (out of the test's clock)
       final learn = s.learn;
-      await Future.wait([learn.words, learn.asbab, s.tafsirs.surah('muyassar', 1), s.tafsirs.hafsOf('warsh', 1, 1, count: 7)]);
+      await Future.wait([learn.words, learn.asbab, learn.surahs, s.tafsirs.surah('muyassar', 1), s.tafsirs.hafsOf('warsh', 1, 1, count: 7)]);
       (adhkar, poems, hadiths) = (await learn.adhkar, await learn.poems, await learn.hadiths);
     });
     tester.view.physicalSize = env['TALQIN_SMALL'] != null ? const Size(960, 1600) : const Size(1080, 2340);
@@ -159,6 +159,18 @@ void main() {
         for (final x in r.stories) {
           expect(parseTafsir(x).$1, isNotEmpty);
         }
+      }
+    }
+    final surahs = await learn.surahs;
+    expect(surahs.length, 114);
+    expect(surahs.where((x) => x.makki).length, 86); // Tafsir Center's count (86 Makki, 28 Madani)
+    expect({for (final x in surahs) x.order}.length, 114);
+    for (final (i, x) in surahs.indexed) {
+      expect(x.goal, isNotEmpty, reason: '${i + 1}');
+      for (final g in x.virtues) {
+        expect(g.title, isNotEmpty);
+        // every hadith: from al-Bukhari or Muslim, or its grade shown
+        expect(g.hadiths.every((h) => h.text.isNotEmpty && (h.by != null || (h.grade ?? '').isNotEmpty)), isTrue);
       }
     }
     for (final p in await learn.poems) {
@@ -316,6 +328,61 @@ void main() {
     await tester.tap(line);
     await settle(tester, 3);
     expect(find.text(t.learnLess), findsOneWidget);
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets("the surahs' introduction: Al-Mulk's goal, names and virtues, one heading's other hadiths", (tester) async {
+    await start(tester);
+    await go(tester, '/surahs?sura=67');
+    expect(find.text('إظهار كمال ملك الله وقدرته؛ بعثًا على خشيته، وتحذيرًا من عقابه.', findRichText: true), findsOneWidget);
+    expect(find.text(t.surahInfoMakki), findsOneWidget);
+    expect(find.text(t.surahInfoOrder(77)), findsOneWidget);
+    expect(find.textContaining('سورة المنجية', findRichText: true), findsOneWidget);
+    await take(tester, 'surah_info');
+    final more = find.text(t.surahInfoMore(1));
+    await tester.ensureVisible(more.first);
+    await settle(tester, 3);
+    expect(find.textContaining('خاصمت عن صاحبها', findRichText: true), findsNothing);
+    await tester.tap(more.first);
+    await settle(tester, 3);
+    expect(find.textContaining('خاصمت عن صاحبها', findRichText: true), findsOneWidget); // hadith 312, hasan
+    expect(find.textContaining(t.surahInfoGrade('إسناده حسن')), findsWidgets);
+    await tester.ensureVisible(find.textContaining(t.surahInfoHadiths));
+    await settle(tester, 3);
+    await take(tester, 'surah_info_end');
+    // the home's learn list leads there
+    await go(tester, '/');
+    await tester.scrollUntilVisible(find.text(t.surahInfoTitle), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text(t.surahInfoTitle));
+    await settle(tester, 12);
+    expect(find.textContaining(t.surahInfoNote), findsOneWidget);
+    expect(find.text(t.surahInfoOrder(5)), findsOneWidget); // Al-Fatihah, the fifth to come down
+    await end(tester);
+  }, skip: data == null);
+
+  testWidgets("a surah's name tapped on the Quran page: its introduction in a sheet, the page's other surahs a tap away",
+      (tester) async {
+    await start(tester);
+    final index = s.library.index!;
+    await go(tester, quranAddress(word: index.firstWord(67, 1)));
+    await tester.tap(find.byKey(const ValueKey('surahInfo')));
+    await settle(tester, 12);
+    expect(find.text('إظهار كمال ملك الله وقدرته؛ بعثًا على خشيته، وتحذيرًا من عقابه.', findRichText: true), findsOneWidget);
+    await take(tester, 'surah_info_sheet');
+    await tester.tap(find.byIcon(Icons.close_rounded).last);
+    await settle(tester, 6);
+    expect(find.byKey(const ValueKey('infoGoal')), findsNothing);
+    // the last page: Al-Falaq and An-Nas (with Al-Ikhlas in some Mushafs)
+    await go(tester, quranAddress(word: index.firstWord(114, 1)));
+    await tester.tap(find.byKey(const ValueKey('surahInfo')));
+    await settle(tester, 12);
+    await take(tester, 'surah_info_sheet_last');
+    expect(find.byKey(const ValueKey('infoSura113')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('infoSura114')));
+    await settle(tester, 6);
+    expect(find.text(t.surahName(index.surahName(114))), findsWidgets);
+    expect(find.byKey(const ValueKey('infoGoal')), findsOneWidget);
+    await take(tester, 'surah_info_sheet_nas');
     await end(tester);
   }, skip: data == null);
 

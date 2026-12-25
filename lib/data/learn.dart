@@ -120,6 +120,31 @@ class HadithChapter {
   const HadithChapter(this.id, this.title, this.english, this.items);
 }
 
+/// A surah's introduction (tool/make_surah_intro.py): its names under the study's own labels, Makki or Madani, its
+/// place in the order of revelation, its goal, and its virtues (the hadiths kept, under their headings).
+class SurahIntro {
+  final List<(String label, String names)> names;
+  final bool makki;
+  final int order;
+  final String goal;
+  final List<VirtueGroup> virtues;
+  const SurahIntro(this.names, this.makki, this.order, this.goal, this.virtues);
+}
+
+class VirtueGroup {
+  final String title;
+  final List<Virtue> hadiths;
+  const VirtueGroup(this.title, this.hadiths);
+}
+
+/// A hadith (its number in the study), and who reported it ('bukhari', 'muslim', 'both') or else its grade.
+class Virtue {
+  final int n;
+  final String text;
+  final String? by, grade;
+  const Virtue(this.n, this.text, this.by, this.grade);
+}
+
 class Learn {
   final Future<String> Function(String name) _read;
   final counts = AdhkarCounts();
@@ -154,6 +179,28 @@ class Learn {
         for (final s in (j as List).cast<List>())
           [for (final r in s.cast<List>()) Revelation(r[0] as int, r[1] as int, (r[2] as List).cast<String>())],
       ]);
+
+  /// Every surah's introduction (index surah - 1).
+  late final Future<List<SurahIntro>> surahs = _load('surahs', (j) {
+    final all = (j as _Json)['surahs'] as _Json;
+    return [
+      for (var n = 1; n <= 114; n++)
+        if (all['$n'] case final _Json s)
+          SurahIntro(
+            [for (final x in (s['names'] as List? ?? const []).cast<_Json>()) (x['label'] as String, x['names'] as String)],
+            s['type'] == 'makki',
+            s['order'] as int,
+            s['goal'] as String,
+            [
+              for (final g in (s['virtues'] as List? ?? const []).cast<_Json>())
+                VirtueGroup(g['title'] as String, [
+                  for (final h in (g['hadiths'] as List).cast<_Json>())
+                    Virtue(h['n'] as int, h['text'] as String, h['by'] as String?, h['grade'] as String?),
+                ]),
+            ],
+          ),
+    ];
+  });
 
   late final Future<List<Poem>> poems = _load('mutun', (j) => [
         for (final p in (j as List).cast<_Json>())

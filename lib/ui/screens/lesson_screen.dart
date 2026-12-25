@@ -44,6 +44,7 @@ import '../page_look.dart';
 import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
+import '../surah_info.dart' show showSurahInfo;
 import '../theme.dart';
 import '../tour.dart';
 import '../way_ui.dart';
@@ -1093,20 +1094,31 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
             appBar: top
                 ? AppBar(
                     toolbarHeight: landscape ? 48 : null, // on its side: lower, on one line
-                    title: landscape
-                        ? Text('${_isReview ? t.reviewTitle : t.planLesson(l.index + 1)} · '
-                            '${lessonTitle(context, l)}', style: const TextStyle(fontSize: 17))
-                        : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(_isReview ? t.reviewTitle : t.planLesson(l.index + 1)),
-                            // its ayahs in full, smaller if the buttons leave little room (never cut)
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(lessonTitle(context, l),
-                                  maxLines: 1,
-                                  style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
-                            ),
-                          ]),
+                    // a tap: its surahs' introduction (the bar is hidden while reciting)
+                    title: InkWell(
+                      key: const ValueKey('surahInfo'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: _reciting ? null : () => showSurahInfo(context, [for (final p in l.pieces) p.sura]),
+                      child: landscape
+                          ? Text('${_isReview ? t.reviewTitle : t.planLesson(l.index + 1)} · '
+                              '${lessonTitle(context, l)}', style: const TextStyle(fontSize: 17))
+                          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(_isReview ? t.reviewTitle : t.planLesson(l.index + 1)),
+                              // its ayahs in full, smaller if the buttons leave little room (never cut)
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Text(lessonTitle(context, l),
+                                      maxLines: 1,
+                                      style: TextStyle(fontSize: 13, color: c.soft, fontWeight: FontWeight.w400)),
+                                  const SizedBox(width: 4),
+                                  Icon(Icons.info_outline_rounded,
+                                      size: 14, color: c.soft, semanticLabel: t.surahInfoOpen),
+                                ]),
+                              ),
+                            ]),
+                    ),
                     actions: [
                       IconButton(tooltip: t.pageLook, onPressed: _pageLook, icon: const Icon(Icons.palette_outlined)),
                       IconButton(

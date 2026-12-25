@@ -44,6 +44,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asbabHelp => 'Why an ayah was revealed, and in what context';
 
   @override
+  String get surahInfoTitle => 'About the surahs';
+
+  @override
+  String get surahInfoHelp => 'Each surah\'s names, theme and virtues';
+
+  @override
+  String get surahInfoNote =>
+      'Choose a surah to see its names, theme and virtues';
+
+  @override
+  String get surahInfoOpen => 'About the surah';
+
+  @override
+  String get surahInfoMakki => 'Makki';
+
+  @override
+  String get surahInfoMadani => 'Madani';
+
+  @override
+  String surahInfoOrder(int n) {
+    return 'Order of revelation: $n';
+  }
+
+  @override
+  String get surahInfoGoal => 'Its theme';
+
+  @override
+  String get surahInfoNames => 'Its names';
+
+  @override
+  String get surahInfoVirtues => 'Its virtues';
+
+  @override
+  String get surahInfoBukhari => 'Reported by al-Bukhari';
+
+  @override
+  String get surahInfoMuslim => 'Reported by Muslim';
+
+  @override
+  String get surahInfoBoth => 'Reported by al-Bukhari and Muslim';
+
+  @override
+  String surahInfoGrade(String grade) {
+    return 'Its grade: $grade';
+  }
+
+  @override
+  String surahInfoMore(int count) {
+    return 'More hadiths ($count)';
+  }
+
+  @override
+  String get surahInfoHadiths =>
+      'Hadiths shown: those in al-Bukhari or Muslim, and those graded sahih or hasan';
+
+  @override
   String get wordsTitle => 'Word meanings';
 
   @override

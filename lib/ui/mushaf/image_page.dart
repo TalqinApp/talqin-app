@@ -1272,12 +1272,12 @@ class _LessonMarks extends CustomPainter {
     // the marker, on its word's box (a dashed outline for a guess)
     if (at != null && at >= l.first && at <= l.last && b.has(at) && b.pages.wordPage[at] == page) {
       final r = RRect.fromRectAndRadius(px(b.tap(at)).deflate(1), Radius.circular(6 * scale + 2));
-      canvas.drawRRect(r, multiply..color = l.guess ? c.markerSoft : c.marker);
+      canvas.drawRRect(r, multiply..color = l.guess ? c.guessFill : c.marker);
       if (l.guess) {
         canvas.drawPath(
             dashPath(Path()..addRRect(r.deflate(0.5)), dashArray: CircularIntervalList([4.0, 3.0])),
             Paint()
-              ..color = c.markerLine
+              ..color = c.guessLine
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.2);
       }

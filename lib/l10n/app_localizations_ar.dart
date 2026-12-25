@@ -44,6 +44,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get asbabHelp => 'لماذا نزلت الآية وفي أي سياق';
 
   @override
+  String get surahInfoTitle => 'التعريف بالسور';
+
+  @override
+  String get surahInfoHelp => 'أسماء كل سورة ومقاصدها وفضائلها';
+
+  @override
+  String get surahInfoNote => 'اختر سورة لتعرف أسماءها ومقصدها وفضائلها';
+
+  @override
+  String get surahInfoOpen => 'التعريف بالسورة';
+
+  @override
+  String get surahInfoMakki => 'مكية';
+
+  @override
+  String get surahInfoMadani => 'مدنية';
+
+  @override
+  String surahInfoOrder(int n) {
+    return 'ترتيبها في النزول: $n';
+  }
+
+  @override
+  String get surahInfoGoal => 'مقصدها';
+
+  @override
+  String get surahInfoNames => 'أسماؤها';
+
+  @override
+  String get surahInfoVirtues => 'فضائلها';
+
+  @override
+  String get surahInfoBukhari => 'أخرجه البخاري';
+
+  @override
+  String get surahInfoMuslim => 'أخرجه مسلم';
+
+  @override
+  String get surahInfoBoth => 'أخرجه البخاري ومسلم';
+
+  @override
+  String surahInfoGrade(String grade) {
+    return 'الحكم على الحديث: $grade';
+  }
+
+  @override
+  String surahInfoMore(int count) {
+    return 'أحاديث أخرى ($count)';
+  }
+
+  @override
+  String get surahInfoHadiths =>
+      'الأحاديث المعروضة: ما في الصحيحين، وما حُكم عليه بالصحة أو الحسن';
+
+  @override
   String get wordsTitle => 'معاني الكلمات';
 
   @override
