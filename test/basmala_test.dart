@@ -72,6 +72,22 @@ void main() {
     expect(r.said, containsAll([for (var w = b0; w <= b1; w++) w]));
   });
 
+  test('the next surah\'s basmala, on the next page, said after the surah before it: taken', () {
+    // the first surah after the Fatiha that starts at the top of a page
+    final sura = [for (var s = 3; s <= 114; s++) s].firstWhere((s) {
+      final b0 = basmalaOf(s).$1;
+      return index.pageOf(b0 - 1) != index.pageOf(b0);
+    });
+    final (b0, b1) = basmalaOf(sura);
+    for (final at in [b0 - 1, b0 - 2]) {
+      // the marker on the surah before's last word, or a word behind
+      r.clear();
+      r.marker.value = Marker(at, null);
+      r.debugTake(Interim(word: b1, hasSaid: true, said: (b0, b1)), fromServer: false);
+      expect(r.said, containsAll([for (var w = b0; w <= b1; w++) w]), reason: 'sura $sura, marker at $at');
+    }
+  });
+
   // The Shathili Mushaf (Kufan): the Fatiha's basmala is its first ayah. Its page in view and no place given, the
   // tracker starts on it, so it is lit as it is said; recited before another surah, it is taken back and the reader is
   // taken there at once.

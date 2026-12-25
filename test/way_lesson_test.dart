@@ -1057,7 +1057,9 @@ void main() {
     await tapReal(tester, find.byKey(const ValueKey('juz29')));
     await settle(tester, 6);
     expect(find.text(t.juzN(29)), findsOneWidget);
-    expect(find.text(t.wirdOfAyahs('${index.ayahCount(67)}', index.ayahCount(67))), findsOneWidget);
+    // counted as the Mushaf read counts them (the Shathili one: Kufan, al-Mulk 30 ayahs; the Madani count: 31)
+    final mulk = s.mushafs.reading!.ayahCount(67);
+    expect(find.text(t.wirdOfAyahs('$mulk', mulk)), findsOneWidget);
     expect(find.byKey(const ValueKey('mapReview')), findsNothing, reason: 'nothing to review');
     await end(tester);
   }, skip: data == null);

@@ -192,7 +192,7 @@ class Recitation extends ChangeNotifier {
 
   /// Words [w0]..[w1] are only a basmala, of a surah that does not start on the page the reader is on: a basmala
   /// said in a surah (or before another one, elsewhere) is not a place to go to. On the same page it is: the reader
-  /// starts the surah there.
+  /// starts the surah there; so too right after the reader's place (the surah after theirs, on the next page).
   bool _basmalaAway(int w0, int w1) {
     final index = library.index;
     if (index == null || w0 < 0 || w1 >= index.length) return false;
@@ -200,6 +200,7 @@ class Recitation extends ChangeNotifier {
       if (index.q.ayah[w] != 0) return false;
     }
     final at = marker.value.current ?? startedAt ?? _fatihaGuess;
+    if (at != null && w0 > at && w0 - at <= 3) return false; // the marker a word or two behind, at most
     return at == null || index.pageOf(at.clamp(0, index.length - 1)) != index.pageOf(w0);
   }
 
