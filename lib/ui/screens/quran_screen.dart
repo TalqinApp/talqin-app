@@ -1077,11 +1077,13 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     return first != null && index.pageOf(first) == index.pageOf(w) ? first : null;
   }
 
-  /// Every surah on the page on the screen, in order.
+  /// Every surah on the page on the screen (two side by side: on both), in order.
   List<int> _pageSuras() {
     final page = _shownPage;
     if (page == null) return const [];
-    final q = index.q, first = index.pageFirst[page - 1], last = index.pageLast[page - 1];
+    // two pages side by side: both pages' surahs
+    final from = _firstOf(_slotOf(page)), to = _two ? (from + 1).clamp(1, index.pageCount) : from;
+    final q = index.q, first = index.pageFirst[from - 1], last = index.pageLast[to - 1];
     final suras = <int>[];
     for (var w = first; w <= last; w++) {
       if (suras.isEmpty || suras.last != q.sura[w]) suras.add(q.sura[w]);
