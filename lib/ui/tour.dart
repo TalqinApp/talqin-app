@@ -72,13 +72,19 @@ class _TourSpotState extends State<TourSpot> {
 /// scrolled to, the ones below the screen and those scrolled past (Back).
 const keepBuilt = ScrollCacheExtent.pixels(100000);
 
-/// A step of a walk: the part lit ([spot]), its name and what to do with it.
+/// A step of a walk: the part lit ([spot]), its name and what to do with it; [demo]: a hand that shows how, over it
+/// ([sheet]: what a hold opens, its buttons).
 class TourStep {
   final String spot;
   final String title;
   final String text;
-  const TourStep(this.spot, this.title, this.text);
+  final TourDemo? demo;
+  final List<(IconData, String)> sheet;
+  const TourStep(this.spot, this.title, this.text, {this.demo, this.sheet = const []});
 }
+
+/// What a step's hand shows: a swipe (sideways), a scroll (up and down), a tap and another, a hold.
+enum TourDemo { swipe, scroll, tap, hold }
 
 /// The walks shown, and whether to show them (Settings).
 abstract final class Tours {
@@ -429,6 +435,14 @@ class _TourViewState extends State<_TourView> {
                     ),
             ),
           ),
+          // the hand that shows how (its own layer: nothing else drawn again)
+          if (hole != null && step.demo != null)
+            Positioned.fromRect(
+              rect: hole,
+              child: IgnorePointer(
+                child: RepaintBoundary(child: _Demo(key: ValueKey(_i), kind: step.demo!, sheet: step.sheet)),
+              ),
+            ),
           if (hole != null)
             Positioned.fill(
               child: SafeArea(
@@ -524,3 +538,253 @@ class _CardPlace extends SingleChildLayoutDelegate {
   @override
   bool shouldRelayout(_CardPlace old) => old.hole != hole || old.pad != pad;
 }
+
+/// A hand over the part lit, showing how: it swipes, taps twice (full screen, and back), or holds (then what it opens).
+/// Light: one small layer, a few rounds, then it rests (the screen is not drawn again for ever: on a computer each frame
+/// costs the whole window).
+class _Demo extends StatefulWidget {
+  final TourDemo kind;
+  final List<(IconData, String)> sheet;
+  const _Demo({super.key, required this.kind, this.sheet = const []});
+
+  @override
+  State<_Demo> createState() => _DemoState();
+}
+
+class _DemoState extends State<_Demo> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: switch (widget.kind) {
+        TourDemo.swipe || TourDemo.scroll => 2200,
+        TourDemo.tap => 2600,
+        TourDemo.hold => 3200,
+      }));
+
+  // where it rests after its rounds: the hand seen, a hold's sheet open
+  double get _rest => widget.kind == TourDemo.hold ? 0.7 : 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _run();
+  }
+
+  Future<void> _run() async {
+    await Future<void>.delayed(const Duration(milliseconds: 250)); // the card shown first
+    if (!mounted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = _rest;
+      return;
+    }
+    try {
+      for (var i = 0; i < 3 && mounted; i++) {
+        await _c.forward(from: 0).orCancel;
+      }
+    } on TickerCanceled {
+      return;
+    }
+    if (mounted) _c.value = _rest;
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  // 0 to 1 within [a, b] of the round
+  static double _in(double v, double a, double b) => Curves.easeInOut.transform(((v - a) / (b - a)).clamp(0.0, 1.0));
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth, h = box.maxHeight;
+      // above the card (over the part's bottom when it is most of the screen)
+      final home = Offset(w / 2, h * 0.32);
+      return AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final v = _c.value;
+          var at = home;
+          var press = 0.0; // the finger down: 1
+          double? ring; // a hold: how far its time went round
+          var opened = 0.0; // a hold's sheet: how far it is open
+          var full = false; // a tap: full screen
+          var ripple = 0.0, rippleAt = 0.0; // a tap's ring: how far it spread
+          final fade = _in(v, 0, 0.08) * (1 - _in(v, 0.92, 1));
+          switch (widget.kind) {
+            case TourDemo.swipe:
+            case TourDemo.scroll:
+              // from one side to the other, and back
+              final d = (widget.kind == TourDemo.swipe ? w : h) * 0.22;
+              final x = d - 2 * d * _in(v, 0.1, 0.45) + 2 * d * _in(v, 0.55, 0.9);
+              at = home + (widget.kind == TourDemo.swipe ? Offset(x, 0) : Offset(0, x));
+              press = v > 0.08 && v < 0.92 ? 1 : 0;
+            case TourDemo.tap:
+              // tapped once (full screen), then again (back)
+              for (final t in const [0.2, 0.62]) {
+                if (v >= t - 0.05 && v < t + 0.05) press = 1;
+                if (v >= t && v < t + 0.25) {
+                  ripple = (v - t) / 0.25;
+                  rippleAt = t;
+                }
+              }
+              full = v >= 0.2 && v < 0.62;
+            case TourDemo.hold:
+              press = v > 0.12 && v < 0.55 ? 1 : 0;
+              if (v > 0.12 && v < 0.55) ring = _in(v, 0.12, 0.5);
+              opened = _in(v, 0.5, 0.62) * (1 - _in(v, 0.9, 0.98));
+          }
+          const hand = 62.0;
+          return Opacity(
+            opacity: fade,
+            child: Stack(clipBehavior: Clip.none, children: [
+              if (ripple > 0 && rippleAt > 0)
+                Positioned(
+                  left: at.dx - 34,
+                  top: at.dy - 34,
+                  child: CustomPaint(size: const Size(68, 68), painter: _Ring(1, Colors.white.withValues(alpha: 0.8 * (1 - ripple)), 8 + 26 * ripple)),
+                ),
+              if (ring != null)
+                Positioned(
+                  left: at.dx - 30,
+                  top: at.dy - 30,
+                  child: CustomPaint(size: const Size(60, 60), painter: _Ring(ring, c.primary, 26)),
+                ),
+              // a tap's result: the full screen, and back
+              if (full)
+                Positioned(
+                  left: at.dx - 24,
+                  top: at.dy - 96,
+                  child: const _Badge(icon: Icons.fullscreen_rounded),
+                ),
+              // a hold's result: the sheet it opens
+              if (opened > 0 && widget.sheet.isNotEmpty)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: at.dy + 40,
+                  child: Center(
+                    child: Opacity(
+                      opacity: opened,
+                      child: Transform.translate(offset: Offset(0, 24 * (1 - opened)), child: _MiniSheet(widget.sheet)),
+                    ),
+                  ),
+                ),
+              // where the finger touches, while it does
+              if (press > 0)
+                Positioned(
+                  left: at.dx - 18,
+                  top: at.dy - 18,
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(color: c.primary.withValues(alpha: 0.45), shape: BoxShape.circle),
+                  ),
+                ),
+              // the hand: its fingertip on the point
+              Positioned(
+                left: at.dx - hand * 0.45,
+                top: at.dy - hand * 0.06,
+                child: Transform.scale(
+                  scale: 1 - 0.12 * press,
+                  alignment: Alignment.topCenter,
+                  child: const Icon(Icons.pan_tool_alt_rounded, size: hand, color: Colors.white, shadows: _outline),
+                ),
+              ),
+            ]),
+          );
+        },
+      );
+    });
+  }
+}
+
+/// A ring: [part] of it drawn round (from the top), [radius] wide.
+class _Ring extends CustomPainter {
+  final double part;
+  final Color color;
+  final double radius;
+  _Ring(this.part, this.color, this.radius);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Rect.fromCircle(center: size.center(Offset.zero), radius: radius);
+    canvas.drawArc(r, -1.5708, 6.2832 * part, false, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round
+      ..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_Ring old) => old.part != part || old.color != color || old.radius != radius;
+}
+
+class _Badge extends StatelessWidget {
+  final IconData icon;
+  const _Badge({required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(color: c.card, shape: BoxShape.circle, border: Border.all(color: c.primary, width: 1.5)),
+      child: Icon(icon, color: c.primary, size: 30),
+    );
+  }
+}
+
+/// What a hold opens, small: its buttons.
+class _MiniSheet extends StatelessWidget {
+  final List<(IconData, String)> rows;
+  const _MiniSheet(this.rows);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: 230,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.primary, width: 1.5),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 32, height: 4, decoration: BoxDecoration(color: c.line, borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 8),
+        for (final (icon, label) in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Container(
+              height: 34,
+              decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(17)),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: 17, color: c.primary),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.primaryText)),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// The hand's dark edge (seen on a light page and a dark one), and its shadow.
+const _outline = [
+  Shadow(color: Color(0xCC000000), offset: Offset(1.5, 0)),
+  Shadow(color: Color(0xCC000000), offset: Offset(-1.5, 0)),
+  Shadow(color: Color(0xCC000000), offset: Offset(0, 1.5)),
+  Shadow(color: Color(0xCC000000), offset: Offset(0, -1.5)),
+  Shadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3)),
+];

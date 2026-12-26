@@ -1071,7 +1071,17 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final t = AppLocalizations.of(context);
     return [
       TourStep('quran.mic', t.tourQuranMic, t.tourQuranMicText),
-      TourStep('quran.page', t.tourQuranPage, t.tourQuranPageText),
+      // the page: a hand shows how to turn it, to see it in full screen, and an ayah's options
+      if (s.settings.swipePages)
+        TourStep('quran.page', t.tourQuranSwipe, t.tourQuranSwipeText, demo: TourDemo.swipe)
+      else
+        TourStep('quran.page', t.tourQuranSwipe, t.tourQuranScrollText, demo: TourDemo.scroll),
+      TourStep('quran.page', t.tourQuranFull, t.tourQuranFullText, demo: TourDemo.tap),
+      TourStep('quran.page', t.tourQuranHold, t.tourQuranHoldText, demo: TourDemo.hold, sheet: [
+        (Icons.play_arrow_rounded, t.listenAyah),
+        (Icons.menu_book_rounded, t.tafsirAction),
+        (Icons.info_outline_rounded, t.surahInfoOpen),
+      ]),
       TourStep('quran.options', t.tourQuranOptions, t.tourQuranOptionsText),
       TourStep('quran.tools', t.tourQuranTools, t.tourQuranToolsText),
       TourStep('quran.surah', t.tourQuranSurah, t.tourQuranSurahText),

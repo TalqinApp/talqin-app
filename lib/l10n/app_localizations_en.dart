@@ -5221,6 +5221,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Swipe to turn pages, press and hold an ayah for its options, or tap once for full screen.';
 
   @override
+  String get tourQuranSwipe => 'Turning pages';
+
+  @override
+  String get tourQuranSwipeText => 'Swipe to turn pages.';
+
+  @override
+  String get tourQuranScrollText => 'Scroll to turn pages.';
+
+  @override
+  String get tourQuranFull => 'Full screen';
+
+  @override
+  String get tourQuranFullText =>
+      'Tap the page once for full screen, and again to come back.';
+
+  @override
+  String get tourQuranHold => 'An ayah\'s options';
+
+  @override
+  String get tourQuranHoldText => 'Press and hold an ayah for its options.';
+
+  @override
   String get tourQuranOptions => 'Recitation options';
 
   @override

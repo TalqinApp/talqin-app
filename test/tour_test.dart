@@ -318,7 +318,10 @@ void main() {
     await go(tester, '/quran');
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
     await settle(tester, 15);
-    expect(await walk(tester), [t.tourQuranMic, t.tourQuranPage, t.tourQuranOptions, t.tourQuranTools, t.tourQuranSurah]);
+    expect(await walk(tester), [
+      t.tourQuranMic, t.tourQuranSwipe, t.tourQuranFull, t.tourQuranHold, // the page: a hand shows each
+      t.tourQuranOptions, t.tourQuranTools, t.tourQuranSurah,
+    ]);
     await end(tester);
   }, skip: data == null);
 

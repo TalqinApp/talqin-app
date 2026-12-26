@@ -5299,6 +5299,28 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسحب لتقلّب الصفحات، واضغط مطوّلًا على آية لعرض خياراتها، أو المس الصفحة مرة لعرضها بملء الشاشة.';
 
   @override
+  String get tourQuranSwipe => 'تقليب الصفحات';
+
+  @override
+  String get tourQuranSwipeText => 'اسحب لتقلّب الصفحات.';
+
+  @override
+  String get tourQuranScrollText => 'مرّر لتقلّب الصفحات.';
+
+  @override
+  String get tourQuranFull => 'ملء الشاشة';
+
+  @override
+  String get tourQuranFullText =>
+      'المس الصفحة مرة لعرضها بملء الشاشة، ومرة أخرى لتعود.';
+
+  @override
+  String get tourQuranHold => 'خيارات الآية';
+
+  @override
+  String get tourQuranHoldText => 'اضغط مطوّلًا على آية لعرض خياراتها.';
+
+  @override
   String get tourQuranOptions => 'خيارات التلاوة';
 
   @override

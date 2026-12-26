@@ -8432,6 +8432,48 @@ abstract class AppLocalizations {
   /// **'اسحب لتقلّب الصفحات، واضغط مطوّلًا على آية لعرض خياراتها، أو المس الصفحة مرة لعرضها بملء الشاشة.'**
   String get tourQuranPageText;
 
+  /// No description provided for @tourQuranSwipe.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليب الصفحات'**
+  String get tourQuranSwipe;
+
+  /// No description provided for @tourQuranSwipeText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب لتقلّب الصفحات.'**
+  String get tourQuranSwipeText;
+
+  /// No description provided for @tourQuranScrollText.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّر لتقلّب الصفحات.'**
+  String get tourQuranScrollText;
+
+  /// No description provided for @tourQuranFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملء الشاشة'**
+  String get tourQuranFull;
+
+  /// No description provided for @tourQuranFullText.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس الصفحة مرة لعرضها بملء الشاشة، ومرة أخرى لتعود.'**
+  String get tourQuranFullText;
+
+  /// No description provided for @tourQuranHold.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الآية'**
+  String get tourQuranHold;
+
+  /// No description provided for @tourQuranHoldText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلًا على آية لعرض خياراتها.'**
+  String get tourQuranHoldText;
+
   /// No description provided for @tourQuranOptions.
   ///
   /// In ar, this message translates to:
