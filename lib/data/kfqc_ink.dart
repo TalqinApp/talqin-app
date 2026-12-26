@@ -1,8 +1,8 @@
 // What of each page of the King Fahd Complex's Warsh Mushaf is shown (left, top, right, bottom, in its pixels):
 // its ink and 4 px round it; pages 1 and 2, their surah's title and text. Made by tool/make_kfqc_mushaf.py.
 const kfqcInk = [
-  (47, 92, 962, 1509),
-  (23, 98, 979, 1511),
+  (47, 251, 962, 1349),
+  (23, 257, 979, 1351),
   (48, 32, 996, 1568),
   (24, 22, 977, 1560),
   (45, 29, 997, 1571),

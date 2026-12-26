@@ -180,7 +180,7 @@ const imageMushafs = {
   // 1594, the ink alone (no frame); pages 1 and 2 their surah's title and text, larger; shown to their ink
   // (kfqc_ink.dart), the page and juz under it
   MushafKind.kfqc: ImageMushaf(MushafKind.kfqc,
-      folder: 'kfqc-warsh/v1',
+      folder: 'kfqc-warsh/v2', // v1: pages 1 and 2 with their title far above
       dir: 'kfqc',
       pages: 604,
       inside: 604,
