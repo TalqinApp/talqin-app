@@ -1,6 +1,8 @@
-// آية اليوم: on the Today tab, one ayah a day (the same for everyone that day, as the Mushaf read counts them), not a
-// long one, as the Warsh 6236 Mushaf prints it (its lines' other words dimmed) under a gold line; its tafsir a tap away
+// آية اليوم: on the Today tab, one ayah a day (the same for everyone that day: chosen in the text's count, shown and
+// numbered as the Mushaf read counts it), not a long one, as the Warsh 6236 Mushaf prints it (its lines' other words dimmed) under a gold line; its tafsir a tap away
 // (tafsir_screen.dart, at that ayah).
+import 'dart:math' show max;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -47,10 +49,13 @@ class DayAyah extends StatelessWidget {
       builder: (context, _) {
         final t = AppLocalizations.of(context);
         final c = context.colors;
-        final index = indexOf(context);
-        final all = _ayahsOf(index);
+        final text = s.library.index, index = indexOf(context);
+        final all = text == null ? const <(int, int)>[] : _ayahsOf(text);
         if (all.isEmpty) return const SizedBox.shrink();
-        final (sura, ayah) = _today(all);
+        final (sura, inText) = _today(all);
+        final first = text!.firstWord(sura, inText);
+        if (first == null) return const SizedBox.shrink();
+        final ayah = max(1, index.q.ayah[first]); // its ayah in the Mushaf read (the same words)
         final words = QuranStrip.ayahs(index, sura, ayah);
         if (words == null) return const SizedBox.shrink();
         return SoftCard(

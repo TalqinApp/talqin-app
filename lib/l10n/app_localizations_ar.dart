@@ -1287,6 +1287,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get peekWord => 'أظهر الكلمة';
+
+  @override
+  String get peekAyah => 'أظهر الآية';
+
+  @override
+  String get reviewPeekCost =>
+      'اضغط مطوّلًا على كلمة لتُظهرها أو تُظهر آيتها، وتنقص نجومك.';
+
+  @override
   String get wellDone => 'أحسنت!';
 
   @override
@@ -2619,7 +2629,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafDownloadHelp =>
-      'نزّل صفحاته كلها (نحو 150 ميغابايت) لتقرأه بلا إنترنت.';
+      'نزّل صفحاته كلها (نحو 60 ميغابايت) لتقرأه بلا إنترنت.';
 
   @override
   String mushafDownloading(int done, int total) {
@@ -2724,7 +2734,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingMaghribi => 'نص المجمع';
 
   @override
-  String get readingOriginal => 'نص قابل لتغيير الحجم';
+  String get readingOriginal => 'نص ورش لمجمع الملك فهد قابل لتغيير الحجم';
 
   @override
   String get dabtMaghribi => 'بالضبط المغربي';
@@ -2755,7 +2765,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafDownloadAskBody =>
-      'حجم التنزيل نحو 150 ميغابايت. أبقِ التطبيق مفتوحًا حتى يكتمل التنزيل، وستبقى الشاشة مضاءة تلقائيًا. إن خرجت من التطبيق، سيُستأنف التنزيل عند عودتك.';
+      'حجم التنزيل نحو 60 ميغابايت. أبقِ التطبيق مفتوحًا حتى يكتمل التنزيل، وستبقى الشاشة مضاءة تلقائيًا. إن خرجت من التطبيق، سيُستأنف التنزيل عند عودتك.';
 
   @override
   String get mushafDownloadAskGo => 'نزّل الآن';

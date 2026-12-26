@@ -202,10 +202,16 @@ class _Choice extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Flexible(child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text))),
-                const SizedBox(width: 8),
-                CountBadge(kind),
+              // the title, its badges beside it (under it when there is no room)
+              Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text)),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  CountBadge(kind),
+                  if (kind == MushafKind.kfqc || kind == MushafKind.font) ...[
+                    const SizedBox(width: 5),
+                    CountBadge(kind, label: AppLocalizations.of(context).dabtMaghribi),
+                  ],
+                ]),
               ]),
               const SizedBox(height: 2),
               Text(subtitle, style: TextStyle(fontSize: 12.5, color: c.soft, height: 1.5)),

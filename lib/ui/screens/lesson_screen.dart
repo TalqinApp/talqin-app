@@ -41,6 +41,7 @@ import '../mushaf/image_page.dart' show PageTurner, LessonImages, LessonPages;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../mushaf/paper.dart' show PaperLook;
 import '../page_look.dart';
+import '../peek_ask.dart';
 import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
@@ -75,8 +76,15 @@ String partsTitle(BuildContext context, List<Part> pieces) {
   return [for (final p in pieces) whole ? context.surahName(p.sura) : one(p)].join('، ');
 }
 
-/// Reciting from memory: the words a reader may see (each costs a star), no more.
-const maxPeeks = 3;
+/// A lesson recited from memory: the words a reader may see (two cost a star), no more.
+const maxPeeks = 6;
+
+/// A review's stars, from what was shown: all lost at 10 words or 3 ayahs (a word 3 points, an ayah 10, a star 10);
+/// anything shown costs one at least.
+int reviewStars(int words, int ayahs) {
+  final points = words * 3 + ayahs * 10;
+  return points == 0 ? 3 : (3 - points ~/ 10).clamp(0, 2);
+}
 
 class LessonScreen extends StatefulWidget {
   final String planId;
@@ -129,6 +137,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   final Set<int> _stale = {}; // said in a pass before (the recitation keeps them): heard again once reached in this one
   int _reach = -1; // reciting from memory: the furthest word heard
   final Set<int> _peeked = {};
+  int _wordPeeks = 0, _ayahPeeks = 0; // a review: how many times a word, an ayah, was shown
   final Set<int> _heard = {}; // the words heard: in this pass (repeating), or so far (from memory), across pauses
   final Set<int> _skipped = {}; // ...and those heard left out (until said again)
   final Map<int, WordVerdict> _judged = {}; // reciting from memory with mistakes checked: each word's verdict
@@ -211,9 +220,26 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     _redraw();
   }
 
-  int get _stars => max(0, maxPeeks - _peeked.length);
+  int get _stars =>
+      _isReview ? reviewStars(_wordPeeks, _ayahPeeks) : max(0, 3 - (_peeked.length + 1) ~/ 2);
 
-  /// A fourth word to see: not shown, the reader is told to go over the ayahs again.
+  /// A review: a hidden word held, the reader chooses to see it or its whole ayah (no limit; it costs stars).
+  Future<void> _reviewPeek(int w) async {
+    final what = await askPeek(context);
+    if (what == null || !mounted) return;
+    setState(() {
+      if (what == Peek.word) {
+        _wordPeeks++;
+        _peeked.add(w);
+      } else {
+        _ayahPeeks++;
+        _peeked.addAll(ayahWordsOf(_index, w, from: _first, to: _last).where((x) => !_heard.contains(x)));
+      }
+    });
+    if (s.settings.haptics) buzz(Buzz.light);
+  }
+
+  /// A seventh word to see: not shown, the reader is told to go over the ayahs again.
   void _peekLimit() {
     if (s.settings.haptics) buzz(Buzz.medium);
     showAlert(AppLocalizations.of(context).peekLimit(maxPeeks));
@@ -874,6 +900,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
                     : null;
                 final guess = !reciter && _mine && _r.busy && m.next != null;
                 void Function(int)? peek = switch (step) {
+                  StepKind.recite when _isReview => _reviewPeek,
                   StepKind.recite => (w) {
                       if (_peeked.length >= maxPeeks) return _peekLimit();
                       setState(() => _peeked.add(w));
@@ -1017,6 +1044,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
               child: _StepIntro(
                 key: ValueKey('stepIntro$_stage'),
                 step: _cur,
+                review: _isReview,
                 where: stepPlace(t, _steps, _stage),
                 index: index,
                 onGo: _begin,
@@ -1180,7 +1208,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
       return [
         TourStep('lesson.steps', t.tourReviewReciteWhat, t.tourReviewReciteWhatText),
         TourStep('lesson.dock', t.tourLessonMic, t.tourReviewReciteMicText),
-        TourStep('lesson.page', t.tourReviewRecitePeek, t.tourReviewRecitePeekText),
+        TourStep('lesson.page', t.tourReviewRecitePeek, t.reviewPeekCost),
       ];
     }
     return [
@@ -1375,9 +1403,11 @@ class _StepIntro extends StatelessWidget {
   final VoidCallback onGo, onText;
   // ticked: the cards of the steps after this one not shown, until the app is opened again (never on a lesson's first)
   final ValueChanged<bool>? onHide;
+  final bool review; // a review: what showing words costs there
   const _StepIntro(
       {super.key,
       required this.step,
+      this.review = false,
       required this.where,
       required this.index,
       required this.onGo,
@@ -1403,7 +1433,8 @@ class _StepIntro extends StatelessWidget {
           t.introGoRecite,
           t.testHint
         ),
-      StepKind.recite => (Icons.visibility_off_rounded, t.introRecite, t.introGoRecite, '${t.reciteHint}\n${t.peekCost}'),
+      StepKind.recite =>
+        (Icons.visibility_off_rounded, t.introRecite, t.introGoRecite, '${t.reciteHint}\n${review ? t.reviewPeekCost : t.peekCost}'),
     };
     final help = IconButton(
       key: const ValueKey('stepHow'),
@@ -1584,7 +1615,7 @@ class _StepLine extends StatelessWidget {
       StepKind.listen => (Icons.headphones_rounded, t.stepListen, t.listenShort, '${t.listenHint}\n${t.holdAyahTip}'),
       StepKind.repeat => (Icons.record_voice_over_rounded, t.stepRepeat, t.repeatShort, '${t.repeatHint}\n${t.holdAyahTip}'),
       StepKind.test => (Icons.visibility_off_rounded, t.stepRecite, t.testShort, t.testHint),
-      StepKind.recite => (Icons.visibility_off_rounded, t.stepRecite, t.reciteShort, '${t.reciteHint}\n${t.peekCost}'),
+      StepKind.recite => (Icons.visibility_off_rounded, t.stepRecite, t.reciteShort, '${t.reciteHint}\n${t.reviewPeekCost}'),
     };
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       Flexible(
@@ -1760,7 +1791,7 @@ class _Dock extends StatelessWidget {
           FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: PassDots(done: count, times: times)),
         // reciting: the stars left beside the microphone (one row, the page keeps the room)
         _ when compact => starsLeft,
-        _ => Text(t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 10.5, color: c.soft, height: 1.35)),
+        _ => Text(review ? t.reviewPeekCost : t.peekCost, textAlign: TextAlign.end, style: TextStyle(fontSize: 10.5, color: c.soft, height: 1.35)),
       };
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [

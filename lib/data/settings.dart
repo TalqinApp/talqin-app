@@ -11,7 +11,7 @@ import '../platform/desk.dart';
 import 'reciters.dart';
 import 'salah.dart';
 
-const appVersion = '1.6.3'; // as pubspec.yaml
+const appVersion = '1.6.4'; // as pubspec.yaml
 
 /// The API's address: the production server, or `--dart-define=TALQIN_API=http://localhost:8000` when building (a
 /// phone on USB reaches this computer's API after `adb reverse tcp:8000 tcp:8000`). The reader cannot change it.

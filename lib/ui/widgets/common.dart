@@ -629,7 +629,8 @@ class CountBadge extends StatelessWidget {
       // a narrow tile: smaller, never cut
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(label ?? (kind.kufan ? t.countKufi : t.countMadani),
+        // with its number of ayahs, so the count is understood
+        child: Text(label ?? (kind.kufan ? '${t.countKufi} 6236' : '${t.countMadani} 6214'),
             maxLines: 1,
             style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.4)),
       ),

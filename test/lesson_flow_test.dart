@@ -373,7 +373,7 @@ void main() {
     await end(tester);
   }, skip: data == null);
 
-  testWidgets('from memory: three words peeked (no star left), a fourth refused; an ayah skipped: not done until said',
+  testWidgets('from memory: six words peeked (no star left), a seventh refused; an ayah skipped: not done until said',
       (tester) async {
     await start(tester);
     final p = await plan(tester, [const Part(78, 1, 11)]);
@@ -384,15 +384,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('introText')));
     await settle(tester, 4);
     expect(find.text(t.introRecite), findsNothing);
-    // peeks: a word held shows, for a star
-    final words = [w(78, 1), w(78, 3), w(78, 4), w(78, 5)];
-    for (final x in words.take(3)) {
+    // peeks: a word held shows (two for a star), no popup in a lesson
+    final words = [w(78, 1), w(78, 1) + 1, w(78, 3), w(78, 3) + 1, w(78, 4), w(78, 5), w(78, 3) + 2];
+    expect(maxPeeks, 6);
+    for (final x in words.take(6)) {
       await tester.longPress(find.text(index.q.text[x]).first);
       await settle(tester, 2);
     }
-    await tester.longPress(find.text(index.q.text[words[3]]).first);
+    expect(find.byKey(const ValueKey('peek.word')), findsNothing, reason: 'a lesson: the word at once');
+    await tester.longPress(find.text(index.q.text[words[6]]).first);
     await settle(tester, 2);
-    expect(find.text(t.peekLimit(maxPeeks)), findsOneWidget, reason: 'a fourth: refused, said so');
+    expect(find.text(t.peekLimit(maxPeeks)), findsOneWidget, reason: 'a seventh: refused, said so');
     // ayah 1, then ayahs 3 to 5 (2 skipped)
     await micOn(tester);
     await recite(tester, w(78, 1), ayahEnd(78, 1));
@@ -407,7 +409,7 @@ void main() {
     expect(s.recitation.debugStartedAt, w(78, 2), reason: 'on from the ayah skipped');
     await recite(tester, w(78, 2), ayahEnd(78, 2));
     await closeCelebration(tester);
-    expect(stored(p).done[0]?.$2, 0, reason: 'three words seen: no star');
+    expect(stored(p).done[0]?.$2, 0, reason: 'six words seen: no star');
     expect(find.byType(LessonScreen), findsNothing);
     await end(tester);
   }, skip: data == null);

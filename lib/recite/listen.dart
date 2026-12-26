@@ -191,7 +191,9 @@ class ReciterPlayer extends ChangeNotifier {
         if (stopping != null) await stopping;
         if (run != _run) return;
         try {
-          await p.play(f, position: at);
+          // (Linux: a new file starts at 1x; only a seek gives it the speed chosen)
+          final linux = !kIsWeb && defaultTargetPlatform == TargetPlatform.linux;
+          await p.play(f, position: at ?? (linux && speed != 1 ? Duration.zero : null));
         } on Object catch (e) {
           if (run != _run) return;
           error = AudioUnavailable(e); // said, not silence that never ends

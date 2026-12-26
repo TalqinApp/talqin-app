@@ -1259,6 +1259,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get peekWord => 'Show the word';
+
+  @override
+  String get peekAyah => 'Show the ayah';
+
+  @override
+  String get reviewPeekCost =>
+      'Hold a word to show it or its ayah; it lowers your stars.';
+
+  @override
   String get wellDone => 'Well done!';
 
   @override
@@ -2584,7 +2594,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafDownloadHelp =>
-      'Download all its pages (about 150 MB) to read it without internet.';
+      'Download all its pages (about 60 MB) to read it without internet.';
 
   @override
   String mushafDownloading(int done, int total) {
@@ -2690,7 +2700,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingMaghribi => 'The Complex\'s text';
 
   @override
-  String get readingOriginal => 'Text you can resize';
+  String get readingOriginal => 'King Fahd Complex\'s Warsh text, resizable';
 
   @override
   String get dabtMaghribi => 'Maghribi dabt';
@@ -2723,7 +2733,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafDownloadAskBody =>
-      'About 150 MB. Keep the app open until the download finishes. The screen will stay on automatically. If you leave the app, the download will resume when you return.';
+      'About 60 MB. Keep the app open until the download finishes. The screen will stay on automatically. If you leave the app, the download will resume when you return.';
 
   @override
   String get mushafDownloadAskGo => 'Download now';

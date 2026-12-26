@@ -2078,6 +2078,24 @@ abstract class AppLocalizations {
   /// **'لا يمكنك إظهار أكثر من {count} كلمات. أعد حفظ هذه الآيات ثم سمّعها من جديد.'**
   String peekLimit(int count);
 
+  /// No description provided for @peekWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر الكلمة'**
+  String get peekWord;
+
+  /// No description provided for @peekAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر الآية'**
+  String get peekAyah;
+
+  /// No description provided for @reviewPeekCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلًا على كلمة لتُظهرها أو تُظهر آيتها، وتنقص نجومك.'**
+  String get reviewPeekCost;
+
   /// No description provided for @wellDone.
   ///
   /// In ar, this message translates to:
@@ -4307,7 +4325,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafDownloadHelp.
   ///
   /// In ar, this message translates to:
-  /// **'نزّل صفحاته كلها (نحو 150 ميغابايت) لتقرأه بلا إنترنت.'**
+  /// **'نزّل صفحاته كلها (نحو 60 ميغابايت) لتقرأه بلا إنترنت.'**
   String get mushafDownloadHelp;
 
   /// No description provided for @mushafDownloading.
@@ -4505,7 +4523,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingOriginal.
   ///
   /// In ar, this message translates to:
-  /// **'نص قابل لتغيير الحجم'**
+  /// **'نص ورش لمجمع الملك فهد قابل لتغيير الحجم'**
   String get readingOriginal;
 
   /// No description provided for @dabtMaghribi.
@@ -4565,7 +4583,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafDownloadAskBody.
   ///
   /// In ar, this message translates to:
-  /// **'حجم التنزيل نحو 150 ميغابايت. أبقِ التطبيق مفتوحًا حتى يكتمل التنزيل، وستبقى الشاشة مضاءة تلقائيًا. إن خرجت من التطبيق، سيُستأنف التنزيل عند عودتك.'**
+  /// **'حجم التنزيل نحو 60 ميغابايت. أبقِ التطبيق مفتوحًا حتى يكتمل التنزيل، وستبقى الشاشة مضاءة تلقائيًا. إن خرجت من التطبيق، سيُستأنف التنزيل عند عودتك.'**
   String get mushafDownloadAskBody;
 
   /// No description provided for @mushafDownloadAskGo.

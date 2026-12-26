@@ -42,6 +42,7 @@ import '../mushaf/image_page.dart';
 import '../mushaf/mushaf_page.dart';
 import '../mushaf/paper.dart' show PaperLook, pageFramed, pageShown, textLabel, textMargin, textWider;
 import '../page_look.dart';
+import '../peek_ask.dart';
 import '../checking_ui.dart';
 import '../reading_mode.dart';
 import '../rotation.dart';
@@ -90,6 +91,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   int? _inView; // the page in view (the top bar's title, the bookmarks)
   bool _dragging = false; // the reader is moving the list by hand
   bool _swipeHint = false; // swiped sideways (as to turn a page): an arrow says the pages go down
+  bool _overflows = false; // pages swiped: one is taller than the screen (scrolled down inside)
   Timer? _hintTimer;
   double _swiped = 0; // ...how far, in this sideways drag
   // Where the page stays while a recitation looks for the reader (the place in view as it started), and where it
@@ -766,8 +768,11 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     final look = _pageLook;
     final before = look == null ? null : hiddenStart(look, (s.player.active ? _played : r.marker).value);
     if (!number && (look?.hides(w, index.q.ayah[w], before) ?? false) && !_revealed.contains(w)) {
-      setState(() => _revealed.add(w));
       if (s.settings.haptics) buzz(Buzz.tick);
+      askPeek(context).then((what) {
+        if (what == null || !mounted) return;
+        setState(() => what == Peek.word ? _revealed.add(w) : _revealed.addAll(ayahWordsOf(index, w)));
+      });
       return;
     }
     if (r.busy) return;
@@ -1101,6 +1106,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     return suras;
   }
 
+  /// The scroll-down note's place: above the «back to page» pill while it is shown.
+  double get _noteBottom {
+    final shown = _shownPage, backTo = _back == null ? null : index.pageOf(_back!);
+    return backTo != null && shown != null && !r.busy && _slotOf(backTo) != _slotOf(shown) ? 84 : 28;
+  }
+
   /// The page on the screen: its surah (or every surah on it) and its page, juz and hizb.
   (String, String) _pageTitle(AppLocalizations t) {
     final page = _shownPage;
@@ -1258,15 +1269,31 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       // the phone on its side, as wide as the screen, each page scrolled down by itself when longer than the screen
       // nothing under the filling pages (the bars hidden, no reciter playing): they stop above the phone's own bar
       final below = _fills && _full && !s.player.active ? MediaQuery.paddingOf(context).bottom : 0.0;
+      // a page taller than the screen, never scrolled yet (not while reciting): it goes on down
+      final note = !_fills && _overflows && !s.settings.scrolledDown && !r.started;
       return Padding(
         padding: EdgeInsets.only(bottom: below),
-        child: Directionality(
+        child: Stack(children: [
+          Positioned.fill(child: Directionality(
           textDirection: TextDirection.rtl,
-          child: NotificationListener<ScrollNotification>(
+          child: NotificationListener<ScrollMetricsNotification>(
+            // a page taller than the screen, never scrolled yet: a note says it goes on down (after this layout)
+            onNotification: (n) {
+              if (!_overflows && n.metrics.axis == Axis.vertical && n.metrics.maxScrollExtent > 0 && !s.settings.scrolledDown) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) setState(() => _overflows = true);
+                });
+              }
+              return false;
+            },
+            child: NotificationListener<ScrollNotification>(
             onNotification: (n) {
               if (n.depth != 0) {
                 // a page's own scrolling down, by hand: the marker left where the reader put it a moment
                 if (n is ScrollUpdateNotification && n.dragDetails != null) _manualAt = DateTime.now();
+                if (n is ScrollStartNotification && n.dragDetails != null && !s.settings.scrolledDown) {
+                  setState(s.settings.setScrolledDown); // the first time: its note goes
+                }
                 return false;
               }
               if (n is ScrollStartNotification && n.dragDetails != null) _dragging = true;
@@ -1297,8 +1324,17 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
                       ),
                     ),
             ),
+            ),
           ),
-        ),
+          )),
+          if (note)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: _noteBottom,
+              child: IgnorePointer(child: Center(child: _ScrollDownHint(rest: !s.mushafs.current.images))),
+            ),
+        ]),
       );
     }
     final count = _slots;
@@ -1369,7 +1405,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         Positioned(
           left: 0,
           right: 0,
-          bottom: 28,
+          bottom: _noteBottom,
           // swiped sideways, or never scrolled yet (not while reciting): the pages go down
           child: IgnorePointer(
               child: _swipeHint || (!s.settings.scrolledDown && !r.started)

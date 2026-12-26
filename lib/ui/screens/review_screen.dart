@@ -484,14 +484,27 @@ final _divisions = Expando<Map<String, List<((int, int), (int, int), int)>>>();
 /// [parts] as whole juzs or hizbs (from one to another), if they are: the kind and the first and last numbers.
 (String, int, int)? wholeDivisions(QuranIndex index, List<Part> parts) {
   if (parts.isEmpty) return null;
-  final m = _divisions[index] ??= {
-    for (final (kind, n, of) in [('juz', 30, juzParts), ('hizb', 60, hizbParts)])
-      kind: [
-        for (var d = 1; d <= n; d++)
-          if (of(index, d, d) case final ps when ps.isNotEmpty)
-            ((ps.first.sura, ps.first.from), (ps.last.sura, ps.last.to), ps.fold(0, (x, p) => x + p.ayahs)),
-      ],
-  };
+  // found once, in one pass over the ayahs (as juzParts and hizbParts divide them)
+  final m = _divisions[index] ??= () {
+    final out = <String, List<((int, int), (int, int), int)>>{};
+    for (final (kind, n, of) in [
+      ('juz', 30, (int s, int a) => index.pageJuz(s, a).$2),
+      ('hizb', 60, (int s, int a) => index.hizbOf(index.firstWord(s, a) ?? 0)),
+    ]) {
+      final first = List<(int, int)?>.filled(n + 1, null), last = List.filled(n + 1, (0, 0)), count = List.filled(n + 1, 0);
+      for (var s = 1; s <= index.surahCount; s++) {
+        for (var a = 1; a <= index.ayahCount(s); a++) {
+          final d = of(s, a);
+          if (d < 1 || d > n) continue;
+          first[d] ??= (s, a);
+          last[d] = (s, a);
+          count[d]++;
+        }
+      }
+      out[kind] = [for (var d = 1; d <= n; d++) if (first[d] case final f?) (f, last[d], count[d])];
+    }
+    return out;
+  }();
   final first = (parts.first.sura, parts.first.from), last = (parts.last.sura, parts.last.to);
   final ayahs = parts.fold(0, (x, p) => x + p.ayahs);
   for (final kind in ['juz', 'hizb']) {

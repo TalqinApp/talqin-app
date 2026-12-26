@@ -49,7 +49,6 @@ import 'package:talqin/ui/mushaf/words_block.dart';
 import 'package:talqin/ui/screens/review_screen.dart' show ReviewScreen;
 import 'package:talqin/ui/screens/account_screen.dart';
 import 'package:talqin/ui/screens/email_screen.dart';
-import 'package:talqin/ui/screens/lesson_screen.dart' show maxPeeks;
 import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
@@ -65,7 +64,6 @@ import 'package:talqin/ui/widgets/common.dart' show LoadingDot, SoftCard;
 import 'package:talqin/ui/widgets/mic_button.dart';
 import 'package:talqin/ui/word_sheet.dart';
 import 'package:talqin_tracker/talqin_tracker.dart';
-import 'package:talqin/ui/widgets/alert.dart';
 
 final data = Platform.environment['TALQIN_TEST_DATA'];
 final shots = Platform.environment['TALQIN_SHOTS'] ?? 'build/shots';
@@ -777,7 +775,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.longPressAt(wordAt(hiddenW));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(pageWith(hiddenW).look.revealed, {hiddenW}, reason: 'held: just that word shows');
+      await tester.tap(find.byKey(const ValueKey('peek.word')));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(pageWith(hiddenW).look.revealed, {hiddenW}, reason: 'held, the word chosen: just that word shows');
       s.recitation.clear();
       s.settings.hideText = false;
       // the text size, above the phone's own bar
@@ -1577,19 +1577,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(AppBar), findsOneWidget);
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(3), reason: 'no star lost');
+      // held: the word or its whole ayah, asked; a word: a star less
       await tester.longPress(hiddenWord);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byIcon(Icons.star_rounded), findsNWidgets(2), reason: 'held: seen, a star less');
-      await take('13e_review_recite_$tag');
-      // three words seen at most: a fourth is not shown, the reader is told to go over the ayahs again
-      for (var i = 3; i <= 5; i++) {
-        await tester.longPress(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + i]).first);
-        await tester.pump(const Duration(milliseconds: 300));
-      }
-      expect(find.text(tOf(lang).peekLimit(maxPeeks)), findsOneWidget);
-      await take('13e1_peek_limit_$tag');
-      hideAlert();
+      expect(find.byKey(const ValueKey('peek.ayah')), findsOneWidget);
+      await take('13e1_peek_ask_$tag');
+      await tester.tap(find.byKey(const ValueKey('peek.word')));
       await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(2), reason: 'held: seen, a star less');
+      // no limit in a review: an ayah shown, another star (10 words or 3 ayahs: none left)
+      await tester.longPress(find.text(index.q.text[index.firstWord(plan.lessons[1].sura, 1)! + 3]).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('peek.ayah')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(2), reason: 'a word and an ayah: 13 of 30 points');
+      await take('13e_review_recite_$tag');
       // reciting: the marker where the reader is, on the words heard (the others hidden, their places kept)
       await tester.tap(find.byType(MicButton));
       // no microphone here: its failure settled first, however long it takes
