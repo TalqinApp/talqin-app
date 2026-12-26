@@ -8,6 +8,7 @@
 // finger by its box; the marker is kept in view as on the font page.
 import 'dart:async' show Timer;
 import 'dart:io' show File;
+import 'dart:math' show cos, min, pi, sin;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -191,7 +192,8 @@ class ImageMushafPage extends StatefulWidget {
   final VoidCallback? onTap; // a tap beside the words
   final PageImageBuilder? image; // null: the downloaded page
   final bool fill; // the page fills the space it is given, stretched to it (turned sideways), else a card in the list
-  final PaperLook paper; // black ink, the text alone, a warmer paper
+  final PaperLook _paper; // black ink, the text alone, a warmer paper
+  PaperLook get paper => _paper.of(boxes.mushaf); // ...as this Mushaf's pages are drawn
   final String? pageLabel; // the text alone: its page and juz under it (the frame had them)
 
   const ImageMushafPage({
@@ -210,9 +212,9 @@ class ImageMushafPage extends StatefulWidget {
     this.onTap,
     this.image,
     this.fill = false,
-    this.paper = const PaperLook(),
+    PaperLook paper = const PaperLook(),
     this.pageLabel,
-  });
+  }) : _paper = paper; // ignore: prefer_initializing_formals
 
   @override
   State<ImageMushafPage> createState() => _ImageMushafPageState();
@@ -387,7 +389,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
             : fitted(SizedBox.expand(key: _pageKey, child: part)))
         : AspectRatio(key: _pageKey, aspectRatio: aspect, child: part);
     final page = RepaintBoundary(
-      child: inkTheme(context, b.mushaf, DecoratedBox(
+      child: inkTheme(context, b.mushaf, paper, DecoratedBox(
         decoration: BoxDecoration(color: paperColor(paper.warmth)), // the page's paper (white, or warmer), dark theme too
         child: whole
             // a whole page: in its own frame; a cut Mushaf's (pages 1 and 2) its page and juz under it too
@@ -742,16 +744,18 @@ class _Waiting extends StatelessWidget {
   }
 }
 
-/// Two pages side by side, [right] the first. The text alone ([line]): a grey line between them, where an open Mushaf
-/// folds; with their borders, only [gap]. As wide as the room there is, or each page in its own box ([tight]: both as
-/// wide). No [left] (the last of an odd number): no line.
+/// Two pages side by side, [right] the first. The text alone ([line]): where an open Mushaf folds, [fold] between them
+/// (the pages' paper and a small ornament: [pageFold]), else a grey line; with their borders, only [gap]. As wide as
+/// the room there is, or each page in its own box ([tight]: both as wide). No [left] (the last of an odd number):
+/// nothing between.
 class PagePair extends StatelessWidget {
   static const lineGap = 16.0; // between the two pages, the line in it
   final Widget right;
-  final Widget? left;
+  final Widget? left, fold;
   final bool tight, line;
   final double gap;
-  const PagePair({super.key, required this.right, this.left, required this.line, double gap = 3, this.tight = false})
+  const PagePair(
+      {super.key, required this.right, this.left, required this.line, double gap = 3, this.tight = false, this.fold})
       : gap = line ? lineGap : gap;
 
   @override
@@ -763,7 +767,9 @@ class PagePair extends StatelessWidget {
           mainAxisSize: tight ? MainAxisSize.min : MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [side(right), SizedBox(width: gap), side(left ?? const SizedBox.shrink())]),
-      if (line && left != null)
+      if (line && left != null && fold != null)
+        Positioned.fill(child: IgnorePointer(child: Center(child: SizedBox(width: gap, child: fold))))
+      else if (line && left != null)
         Positioned.fill(
           child: IgnorePointer(
             child: Center(
@@ -777,6 +783,71 @@ class PagePair extends StatelessWidget {
         ),
     ]);
   }
+}
+
+/// What goes between two pages of [m] side by side (PagePair.fold): their paper (dark too, as the pages are drawn)
+/// and a small ornament on it.
+Widget pageFold(BuildContext context, ImageMushaf m, PaperLook look) {
+  final shown = look.of(m);
+  return inkTheme(context, m, shown, CustomPaint(painter: _Fold(paperColor(shown.warmth)), size: Size.infinite));
+}
+
+/// The pages' paper, and on it a thin gold line down the middle, fading at its ends, an eight-pointed star in its
+/// middle and a small diamond at each end.
+class _Fold extends CustomPainter {
+  final Color paper;
+  _Fold(this.paper);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = paper);
+    final x = size.width / 2, h = size.height, mid = h / 2;
+    final top = h * 0.06, bottom = h * 0.94;
+    final gold = pageGold;
+    final line = Paint()
+      ..strokeWidth = 1.1
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [gold.withValues(alpha: 0), gold.withValues(alpha: 0.75), gold.withValues(alpha: 0.75), gold.withValues(alpha: 0)],
+        stops: const [0, 0.2, 0.8, 1],
+      ).createShader(Rect.fromLTRB(0, top, size.width, bottom));
+    canvas.drawLine(Offset(x, top), Offset(x, bottom), line);
+    final stroke = Paint()
+      ..color = gold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    final fill = Paint()..color = paper;
+    // the star: two squares, one turned an eighth of a turn
+    final r = min(size.width * 0.42, 7.0);
+    for (final turn in [0.0, pi / 4]) {
+      final path = Path();
+      for (var k = 0; k < 4; k++) {
+        final a = turn + pi / 4 + k * pi / 2;
+        final o = Offset(x + r * cos(a), mid + r * sin(a));
+        k == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
+      }
+      path.close();
+      canvas.drawPath(path, fill);
+      canvas.drawPath(path, stroke);
+    }
+    canvas.drawCircle(Offset(x, mid), r * 0.28, Paint()..color = gold);
+    // the diamonds at the line's ends, where it is still seen
+    final d = r * 0.45;
+    for (final y in [top + (bottom - top) * 0.12, bottom - (bottom - top) * 0.12]) {
+      final path = Path()
+        ..moveTo(x, y - d)
+        ..lineTo(x + d * 0.7, y)
+        ..lineTo(x, y + d)
+        ..lineTo(x - d * 0.7, y)
+        ..close();
+      canvas.drawPath(path, fill);
+      canvas.drawPath(path, Paint()..color = gold.withValues(alpha: 0.8));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Fold old) => old.paper != paper;
 }
 
 /// A lesson's ayahs on the page-image Mushaf (lesson_text.dart's twin, the same inputs): each page they are on, whole
@@ -799,7 +870,8 @@ class LessonImages extends StatelessWidget {
   final VoidCallback? onTapPage;
   final bool two;
   final PageImageBuilder? image; // null: the downloaded page (the tests: their own)
-  final PaperLook paper; // black ink, the text alone, a warmer paper (as on the Quran page)
+  final PaperLook _paper; // black ink, the text alone, a warmer paper (as on the Quran page)
+  PaperLook get paper => _paper.of(boxes.mushaf); // ...as this Mushaf's pages are drawn
   final double? fill; // the height one page alone fills, when shorter
   // a word brought near the top once each time its second number changes (a lesson's step: its first word); none:
   // the lesson's first words at first
@@ -823,12 +895,13 @@ class LessonImages extends StatelessWidget {
       this.onTapPage,
       this.two = false,
       this.image,
-      this.paper = const PaperLook(),
+      PaperLook paper = const PaperLook(),
       this.fill,
       this.focus,
       this.only,
       this.boxed,
-      this.alike});
+      this.alike})
+      : _paper = paper; // ignore: prefer_initializing_formals
 
   /// The pages the lesson's words are on, in order.
   List<int> get pages => <int>{
@@ -881,8 +954,9 @@ class LessonImages extends StatelessWidget {
             if (i > 0) Divider(height: 14, thickness: 1, color: c.line),
             if (i + 1 < pages.length)
               PagePair(
-                line: !paper.frame,
+                line: !paper.frame || boxes.mushaf.ink,
                 gap: 10,
+                fold: pageFold(context, boxes.mushaf, paper),
                 right: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i])), lesson: this, page: pages[i], half: true),
                 left: _LessonStrip(key: ValueKey((boxes.mushaf.kind, pages[i + 1])), lesson: this, page: pages[i + 1], half: true),
               )
@@ -1129,10 +1203,10 @@ class _LessonStripState extends State<_LessonStrip> {
             ? _Waiting(failed: true, onRetry: () => setState(_load))
             : got.data == null
                 ? const SizedBox(height: 160, child: _Waiting())
-                : inkTheme(context, b.mushaf, _paper(_page(l, b, mine, crop), crop)),
+                : inkTheme(context, b.mushaf, l.paper, _paper(_page(l, b, mine, crop), crop)),
       );
     }
-    return inkTheme(context, b.mushaf, _paper(_page(l, b, mine, crop), crop));
+    return inkTheme(context, b.mushaf, l.paper, _paper(_page(l, b, mine, crop), crop));
   }
 
   /// [strip] alone, or (the text alone: [crop] not the whole page) with paper around it and its page and juz under

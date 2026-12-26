@@ -92,6 +92,13 @@ class Settings extends ChangeNotifier {
   double get textWarmth => _p.getDouble('textWarmth') ?? 0.6;
   set textWarmth(double v) => _set('textWarmth', v.clamp(0.2, 1.0));
 
+  /// The pages of a Mushaf drawn as its ink alone (the King Fahd Complex's): as the app ('app'), 'light', 'dark' or
+  /// 'warm' (a warmer paper, [inkWarmth] of it: 0.2 to 1).
+  String get inkLook => _p.getString('inkLook') ?? 'app';
+  set inkLook(String v) => _set('inkLook', v);
+  double get inkWarmth => _p.getDouble('inkWarmth') ?? 0.6;
+  set inkWarmth(double v) => _set('inkWarmth', v.clamp(0.2, 1.0));
+
   /// The page-image Mushaf's pages downloaded quietly once the streaming model is there, whatever Mushaf
   /// is read; off once the reader lets the pages go (the settings), on again when they download them all.
   bool get mushafQuietly => _p.getBool('mushafQuietly') ?? true;

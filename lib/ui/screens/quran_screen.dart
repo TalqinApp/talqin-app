@@ -1123,7 +1123,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           Expanded(
             child: LayoutBuilder(builder: (context, box) {
               final slot = _two ? 2 : 1;
-              final line = !s.settings.pageFrame; // between the two, the text alone
+              final line = !s.settings.pageFrame || boxes.mushaf.ink; // between the two, the text alone
+              final fold = pageFold(context, boxes.mushaf, PaperLook.of(s.settings));
               final room = (box.maxWidth - (line ? PagePair.lineGap : 3) * (slot - 1)) / slot;
               final double w, h;
               if (s.settings.pageFrame) {
@@ -1147,7 +1148,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
               if (!_two) return Center(child: sized(pages.first));
               return Center(
                 child: pages.length > 1
-                    ? PagePair(tight: true, line: line, right: sized(pages[0]), left: sized(pages[1]))
+                    ? PagePair(tight: true, line: line, fold: fold, right: sized(pages[0]), left: sized(pages[1]))
                     : PagePair(tight: true, line: line, right: Padding(padding: EdgeInsets.only(left: w), child: sized(pages[0]))),
               );
             }),
@@ -1235,7 +1236,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     Widget item(int n) => !_two
         ? page(n)
         : PagePair(
-            line: !s.settings.pageFrame, right: page(2 * n - 1), left: 2 * n <= index.pageCount ? page(2 * n) : null);
+            line: !s.settings.pageFrame || (boxes?.mushaf.ink ?? false),
+            fold: boxes == null ? null : pageFold(context, boxes.mushaf, PaperLook.of(s.settings)),
+            right: page(2 * n - 1),
+            left: 2 * n <= index.pageCount ? page(2 * n) : null);
     if (_swipe) {
       // the pages turned by a swipe as a book's (the next one from the left): the page images upright fill the space
       // between the bars (the whole screen without them), stretched to it as a printed page on a phone; the text, and

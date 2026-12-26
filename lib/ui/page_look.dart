@@ -1,6 +1,6 @@
 // The page's look, from the Quran page's top bar: for the page images, the tajweed colours (or every word in black:
 // only for a Mushaf printed in colours), the frame and the colours' key (or the text alone; a Mushaf with no frame: its
-// margins) and a warmer paper; for the King Fahd text, the page's colours
+// margins) and a warmer paper; for the King Fahd text and the Mushaf drawn as its ink alone, the page's colours
 // (as the app, light, dark, or warm and how warm). Each change shows at once on the page, kept in sight behind.
 import 'package:flutter/material.dart';
 
@@ -39,6 +39,32 @@ class _PageLook extends StatelessWidget {
                 child: Slider(value: value, min: min, max: 1, divisions: ((1 - min) * 20).round(), onChanged: set),
               ),
             ]);
+        // the page's colours: as the app, light, dark, or warm and how warm
+        List<Widget> colours(String look, ValueChanged<String> set, double warm, ValueChanged<double> setWarm) => [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                child: Text(t.textLookTitle, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: 'app', label: Text(t.textLookApp)),
+                    ButtonSegment(value: 'light', label: Text(t.themeLight)),
+                    ButtonSegment(value: 'dark', label: Text(t.themeDark)),
+                    ButtonSegment(value: 'warm', label: Text(t.textLookWarm)),
+                  ],
+                  selected: {look},
+                  onSelectionChanged: (v) => set(v.first),
+                ),
+              ),
+              if (look == 'warm') ...[
+                const SizedBox(height: 6),
+                warmth(warm, 0.2, setWarm),
+              ] else
+                const SizedBox(height: 12),
+            ];
         final m = mushaf;
         // the mutashabihat lit (read first, so the pages light them at once)
         final alike = SwitchRow(
@@ -51,7 +77,13 @@ class _PageLook extends StatelessWidget {
             s.pageAlike = v;
           },
         );
-        final rows = m != null
+        final rows = m != null && m.ink
+            // a Mushaf drawn as its ink alone: its page's colours, as the text's
+            ? [
+                ...colours(s.inkLook, (v) => s.inkLook = v, s.inkWarmth, (v) => s.inkWarmth = v),
+                alike,
+              ]
+            : m != null
             ? [
                 // the tajweed colours, or black: a Mushaf printed in colours (the other is black already)
                 if (m.colors)
@@ -62,10 +94,8 @@ class _PageLook extends StatelessWidget {
                     value: s.pageColors,
                     onChanged: (v) => s.pageColors = v,
                   ),
-                // the frame and the colours' key; a Mushaf with neither: the white margin around its text (none round
-                // the ink alone)
-                if (!m.ink)
-                  SwitchRow(
+                // the frame and the colours' key; a Mushaf with neither: the white margin around its text
+                SwitchRow(
                   icon: Icons.crop_free_rounded,
                   title: m.colors ? t.pageFrame : t.pageMargins,
                   subtitle: m.colors ? t.pageFrameHelp : t.pageMarginsHelp,
@@ -76,29 +106,7 @@ class _PageLook extends StatelessWidget {
                 warmth(s.pageWarmth, 0, (v) => s.pageWarmth = v),
               ]
             : [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-                  child: Text(t.textLookTitle, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c.text)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(value: 'app', label: Text(t.textLookApp)),
-                      ButtonSegment(value: 'light', label: Text(t.themeLight)),
-                      ButtonSegment(value: 'dark', label: Text(t.themeDark)),
-                      ButtonSegment(value: 'warm', label: Text(t.textLookWarm)),
-                    ],
-                    selected: {s.textLook},
-                    onSelectionChanged: (v) => s.textLook = v.first,
-                  ),
-                ),
-                if (s.textLook == 'warm') ...[
-                  const SizedBox(height: 6),
-                  warmth(s.textWarmth, 0.2, (v) => s.textWarmth = v),
-                ] else
-                  const SizedBox(height: 12),
+                ...colours(s.textLook, (v) => s.textLook = v, s.textWarmth, (v) => s.textWarmth = v),
                 alike,
               ];
         return SingleChildScrollView(

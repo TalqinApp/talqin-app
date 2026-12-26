@@ -19,21 +19,34 @@ import '../../data/mushafs.dart';
 import '../../data/settings.dart';
 import '../../data/storage.dart';
 
-/// The page images' look the reader chose (settings.dart: pageColors, pageFrame, pageWarmth).
+/// The page images' look the reader chose (settings.dart: pageColors, pageFrame, pageWarmth); for a Mushaf drawn as
+/// its ink alone, its own ([ink]: inkLook, [inkWarmth]).
 @immutable
 class PaperLook {
   final bool colors, frame;
-  final double warmth;
-  const PaperLook({this.colors = true, this.frame = true, this.warmth = 0});
+  final double warmth, inkWarmth;
+  final String ink;
+  const PaperLook({this.colors = true, this.frame = true, this.warmth = 0, this.ink = 'app', this.inkWarmth = 0.6});
 
-  factory PaperLook.of(Settings s) => PaperLook(colors: s.pageColors, frame: s.pageFrame, warmth: s.pageWarmth);
+  factory PaperLook.of(Settings s) => PaperLook(
+      colors: s.pageColors, frame: s.pageFrame, warmth: s.pageWarmth, ink: s.inkLook, inkWarmth: s.inkWarmth);
+
+  /// As [m]'s pages are drawn: a Mushaf drawn as its ink alone, warmer only when its look is warm.
+  PaperLook of(ImageMushaf m) => !m.ink
+      ? this
+      : PaperLook(colors: colors, frame: frame, warmth: ink == 'warm' ? inkWarmth : 0, ink: ink, inkWarmth: inkWarmth);
 
   @override
   bool operator ==(Object other) =>
-      other is PaperLook && other.colors == colors && other.frame == frame && other.warmth == warmth;
+      other is PaperLook &&
+      other.colors == colors &&
+      other.frame == frame &&
+      other.warmth == warmth &&
+      other.ink == ink &&
+      other.inkWarmth == inkWarmth;
 
   @override
-  int get hashCode => Object.hash(colors, frame, warmth);
+  int get hashCode => Object.hash(colors, frame, warmth, ink, inkWarmth);
 }
 
 /// What of the page image is shown: [frame] false, the text alone ([WordBoxes.textOf]); else the whole image, and
@@ -70,11 +83,13 @@ const textLabel = 25.0;
 Color paperColor(double warmth) => Color.fromARGB(255, (255 * (1 - 0.02 * warmth)).round(),
     (255 * (1 - 0.08 * warmth)).round(), (255 * (1 - 0.30 * warmth)).round());
 
-/// A Mushaf whose pictures are the ink alone (ImageMushaf.ink), in the dark theme: the page drawn as in the light one,
-/// then each colour's lightness turned over, its hue kept: the white paper the dark theme's page, the black ink its
-/// text, a light tint (the marker, a mistake) a dark one of the same hue. Else [page] as it is.
-Widget inkTheme(BuildContext context, ImageMushaf m, Widget page) {
-  if (!m.ink || Theme.of(context).brightness != Brightness.dark) return page;
+/// A Mushaf whose pictures are the ink alone (ImageMushaf.ink), dark ([look]'s ink: dark, or as the app in the dark
+/// theme): the page drawn as a light one, then each colour's lightness turned over, its hue kept: the white paper the
+/// dark theme's page, the black ink its text, a light tint (the marker, a mistake) a dark one of the same hue. Else
+/// [page] as it is.
+Widget inkTheme(BuildContext context, ImageMushaf m, PaperLook look, Widget page) {
+  final dark = look.ink == 'dark' || (look.ink == 'app' && Theme.of(context).brightness == Brightness.dark);
+  if (!m.ink || !dark) return page;
   return ColorFiltered(colorFilter: _darkPage, child: page);
 }
 
