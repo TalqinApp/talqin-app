@@ -62,8 +62,10 @@ class _PageLook extends StatelessWidget {
                     value: s.pageColors,
                     onChanged: (v) => s.pageColors = v,
                   ),
-                // the frame and the colours' key; a Mushaf with neither: the white margin around its text
-                SwitchRow(
+                // the frame and the colours' key; a Mushaf with neither: the white margin around its text (none round
+                // the ink alone)
+                if (!m.ink)
+                  SwitchRow(
                   icon: Icons.crop_free_rounded,
                   title: m.colors ? t.pageFrame : t.pageMargins,
                   subtitle: m.colors ? t.pageFrameHelp : t.pageMarginsHelp,

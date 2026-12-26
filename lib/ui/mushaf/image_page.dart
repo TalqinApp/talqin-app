@@ -387,7 +387,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
             : fitted(SizedBox.expand(key: _pageKey, child: part)))
         : AspectRatio(key: _pageKey, aspectRatio: aspect, child: part);
     final page = RepaintBoundary(
-      child: DecoratedBox(
+      child: inkTheme(context, b.mushaf, DecoratedBox(
         decoration: BoxDecoration(color: paperColor(paper.warmth)), // the page's paper (white, or warmer), dark theme too
         child: whole
             // a whole page: in its own frame; a cut Mushaf's (pages 1 and 2) its page and juz under it too
@@ -412,7 +412,7 @@ class _ImageMushafPageState extends State<ImageMushafPage> {
                   ),
                 ),
               ),
-      ),
+      )),
     );
     if (widget.fill) return whole || framed ? fitted(page) : page; // the text alone: in the middle of its paper
     return Padding(padding: _pad, child: page);
@@ -1129,10 +1129,10 @@ class _LessonStripState extends State<_LessonStrip> {
             ? _Waiting(failed: true, onRetry: () => setState(_load))
             : got.data == null
                 ? const SizedBox(height: 160, child: _Waiting())
-                : _paper(_page(l, b, mine, crop), crop),
+                : inkTheme(context, b.mushaf, _paper(_page(l, b, mine, crop), crop)),
       );
     }
-    return _paper(_page(l, b, mine, crop), crop);
+    return inkTheme(context, b.mushaf, _paper(_page(l, b, mine, crop), crop));
   }
 
   /// [strip] alone, or (the text alone: [crop] not the whole page) with paper around it and its page and juz under

@@ -206,6 +206,7 @@ class _QuranLook extends StatelessWidget {
           MushafKind.maarifah => t.mushafMaarifah,
           MushafKind.shathili => t.mushafShathili,
           MushafKind.warsh6236 => t.mushafWarsh6236,
+          MushafKind.kfqc => t.mushafKfqc,
           MushafKind.font => t.mushafMaghribi,
         },
         onTap: () => context.push('/settings/mushaf'),

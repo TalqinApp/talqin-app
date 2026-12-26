@@ -2561,6 +2561,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafWarsh6236Help => 'أرقام آياته على العدّ الكوفي.';
 
   @override
+  String get mushafKfqc => 'مصحف ورش لمجمع الملك فهد';
+
+  @override
+  String get mushafKfqcShort => 'مصحف المجمع';
+
+  @override
+  String get mushafKfqcHelp => 'مصحف مجمع الملك فهد لطباعة المصحف الشريف.';
+
+  @override
   String get mushafShathili => 'مصحف الشاذلي';
 
   @override
@@ -2696,10 +2705,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingImagesHelp => 'صفحات المصحف بألوان التجويد';
 
   @override
-  String get readingMaghribi => 'النص بالضبط المغربي';
+  String get readingMaghribi => 'نص المجمع';
 
   @override
-  String get readingOriginal => 'خط المجمع الأصلي بالضبط المغربي';
+  String get readingOriginal => 'نص قابل لتغيير الحجم';
+
+  @override
+  String get dabtMaghribi => 'بالضبط المغربي';
 
   @override
   String get optionAyahBox => 'إطار الآية';

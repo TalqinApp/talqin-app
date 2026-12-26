@@ -86,6 +86,18 @@ class MushafLook extends StatelessWidget {
             child: _PageSight(imageMushafs[MushafKind.warsh6236]!.sample),
           ),
           const SizedBox(height: 16),
+          // the King Fahd Complex's Warsh Mushaf, its pages downloaded; where they come from
+          _Choice(
+            kind: MushafKind.kfqc,
+            chosen: chosen == MushafKind.kfqc,
+            onTap: () => s.settings.mushaf = MushafKind.kfqc.name,
+            title: t.mushafKfqc,
+            subtitle: t.mushafKfqcHelp,
+            footer: t.mushafPages(604),
+            link: (t.mushafPagesSource, kfqcSource, Icons.open_in_new_rounded),
+            child: _PageSight(imageMushafs[MushafKind.kfqc]!.sample),
+          ),
+          const SizedBox(height: 16),
           if (shathiliOn) ...[
             // the Algerian Warsh scans, black ink, its ayat counted the Kufan way; where its scans come from
             _Choice(

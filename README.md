@@ -49,8 +49,9 @@ The first time, the app downloads its listening model (26 MB). How to install ea
   place.
 - **Helps you memorize.** Plans with a small lesson a day (listen, repeat, recite with the text hidden), a review of all
   you know by heart (the recent past on spaced days, the distant past a share a day), and challenges.
-- **Reads and listens.** A Warsh Mushaf's scanned pages (in the app), or the text in the Maghribi dabt; reciters with each
-  word marked as it is read, look-alike ayahs, bookmarks.
+- **Reads and listens.** A Warsh Mushaf's scanned pages (in the app), the King Fahd Complex's Warsh Mushaf (downloaded,
+  dark in the dark theme), or the text in the Maghribi dabt; reciters with each word marked as it is read, look-alike
+  ayahs, bookmarks.
 - **Explains.** Tafsirs, reasons of revelation, word meanings, tajweed books, poems, hadiths, and the daily adhkar.
 - **Keeps you going.** A daily wird and your statistics.
 - **Detects mistakes** (closed for now, opening soon). Missed words, wrong letters and wrong tashkeel are marked. This
@@ -83,7 +84,7 @@ is kept on your device. With one, it is kept on all your devices. Only mistake d
 
 The app does not depend on them to keep working. Following, finding an ayah, the Mushafs, the learn part, plans, the wird,
 statistics and challenges all run on the device. The scanned Mushaf's pages come inside the app. The files it downloads
-(the model, the reciters' audio, the books and the tafsirs) are also on Hugging Face
+(the model, the reciters' audio, the King Fahd Complex Mushaf's pages, the books and the tafsirs) are also on Hugging Face
 ([talqin-zipformer-warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh),
 [talqin-files](https://huggingface.co/datasets/TalqinApp/talqin-files)), and the app takes them from there when Talqin's
 own storage does not answer. The update check falls back to this repository's releases, and the contact form to its
@@ -234,7 +235,11 @@ Talqin lives on donations: [talqin.app/support](https://talqin.app/support).
 - The scanned Mushaf's pages: [quran-pages-images](https://github.com/QuranHub/quran-pages-images) (`ayat/warsh`, The
   Unlicense; who printed the Mushaf is not stated there). In the app, each page is its text alone, its pixels unchanged,
   and the scans' frame is drawn round it, the hizb, the juz and the page written in it (`tool/make_warsh6236_mushaf.py`).
-  The Shathili Mushaf ([mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)) is ready in the code but not
+- The King Fahd Complex's Warsh Mushaf: drawn from the SVGs of [quran-svg](https://github.com/quran-ws/quran-svg)
+  (`mushafs/warsh/kfqc`), traced there from the Complex's own Warsh files (the Complex's terms and quran-ws's CC BY 4.0:
+  `assets/licenses/kfqc.txt`). Each word's place on the pages was found from those SVGs and quran-ws's
+  [quran-text](https://github.com/quran-ws/quran-text) (each word's page and line) (`tool/make_kfqc_mushaf.py`)
+- The Shathili Mushaf ([mushaf-shathili](https://github.com/neon-x-hub/mushaf-shathili)) is ready in the code but not
   offered until a sound copy of it is found (`TALQIN_SHATHILI=true`)
 - The reciters' audio (Mahmoud Khalil Al-Hussary, Abdulbasit Abdulsamad, Yassin Al-Jazairi, Ibrahim Al-Dossary,
   Laayoun Elkouchi, Omar Qazabri and Mustapha Gharbi, in Warsh): from [midad.com](https://midad.com) and [mp3quran.net](https://mp3quran.net), cut into ayahs by Talqin. It

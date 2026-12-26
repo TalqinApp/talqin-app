@@ -680,6 +680,8 @@ class _MushafTiles extends StatelessWidget {
         if (maarifahOn) ...[tile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages), const SizedBox(width: 8)],
         tile(MushafKind.warsh6236, Icons.chrome_reader_mode_rounded, t.mushafWarsh6236),
         const SizedBox(width: 8),
+        tile(MushafKind.kfqc, Icons.import_contacts_rounded, t.mushafKfqcShort),
+        const SizedBox(width: 8),
         if (shathiliOn) ...[tile(MushafKind.shathili, Icons.auto_stories_rounded, t.mushafShathili), const SizedBox(width: 8)],
         tile(MushafKind.font, Icons.article_rounded, t.readingMaghribi),
       ]),

@@ -90,6 +90,14 @@ class _ReadingMode extends StatelessWidget {
             help: t.mushafPagesShort,
             count: MushafKind.warsh6236,
             onTap: () => then(() => onMushaf(MushafKind.warsh6236))),
+        _Tile(
+            on: chosen == MushafKind.kfqc,
+            icon: Icons.import_contacts_rounded,
+            title: t.mushafKfqcShort,
+            help: t.mushafKfqc,
+            count: MushafKind.kfqc,
+            maghribi: true,
+            onTap: () => then(() => onMushaf(MushafKind.kfqc))),
         if (shathiliOn)
           _Tile(
               on: chosen == MushafKind.shathili,
@@ -105,6 +113,7 @@ class _ReadingMode extends StatelessWidget {
             title: t.readingMaghribi,
             help: t.readingOriginal,
             count: MushafKind.font,
+            maghribi: true,
             onTap: () => then(() {
                   settings.quranScript = 'maghribi';
                   if (images) onMushaf(MushafKind.font);
@@ -230,8 +239,9 @@ class _Tile extends StatelessWidget {
   final String title, help;
   final VoidCallback onTap;
   final MushafKind? count; // a Mushaf: how it counts its ayahs, a badge under its line
+  final bool maghribi; // ...and its dabt, the Maghribi one, a badge beside it
   const _Tile(
-      {required this.on, required this.icon, required this.title, required this.help, required this.onTap, this.count});
+      {required this.on, required this.icon, required this.title, required this.help, required this.onTap, this.count, this.maghribi = false});
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +270,13 @@ class _Tile extends StatelessWidget {
                     style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.text, height: 1.3)),
                 const SizedBox(height: 2),
                 Text(help, style: TextStyle(fontSize: 11.5, color: c.soft, height: 1.35)),
-                if (count != null) ...[const SizedBox(height: 5), CountBadge(count!, on: on)],
+                if (count != null) ...[
+                  const SizedBox(height: 5),
+                  Wrap(spacing: 5, runSpacing: 4, children: [
+                    CountBadge(count!, on: on),
+                    if (maghribi) CountBadge(count!, on: on, label: AppLocalizations.of(context).dabtMaghribi),
+                  ]),
+                ],
               ]),
             ),
           ]),

@@ -440,6 +440,7 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                   for (final (r, row) in _rows([
                     if (maarifahOn) _mushafTile(MushafKind.maarifah, Icons.menu_book_rounded, t.readingImages),
                     _mushafTile(MushafKind.warsh6236, Icons.chrome_reader_mode_rounded, t.mushafWarsh6236),
+                    _mushafTile(MushafKind.kfqc, Icons.import_contacts_rounded, t.mushafKfqcShort),
                     if (shathiliOn) _mushafTile(MushafKind.shathili, Icons.auto_stories_rounded, t.mushafShathili),
                     _mushafTile(MushafKind.font, Icons.article_rounded, t.readingMaghribi, script: 'maghribi'),
                   ]).indexed) ...[

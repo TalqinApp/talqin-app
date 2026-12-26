@@ -22,6 +22,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../platform/online.dart';
 import 'library.dart';
+import 'kfqc_ink.dart';
 import 'warsh6236_ink.dart';
 import 'settings.dart';
 import 'storage.dart';
@@ -36,7 +37,8 @@ enum MushafKind {
   font,
   maarifah,
   shathili,
-  warsh6236;
+  warsh6236,
+  kfqc;
 
   /// Read as its scanned pages (not the font).
   bool get images => this != font;
@@ -62,6 +64,7 @@ enum MushafKind {
 /// round them by the app ([frame], [frameText]: where the text goes in it), but on pages 1 and 2 (whole, their own
 /// ornament): a frame with [cartouches] (the hizb, the juz, the page written in them), in its colours; else its ink
 /// alone, open at the bottom (its page and juz there, on white). [bundled]: every page inside the app ([asset]).
+/// [ink]: its pictures are the ink alone, one colour (the page drawn light on dark in the dark theme: paper.dart).
 class ImageMushaf {
   final MushafKind kind;
   final String folder, dir; // on Talqin's files (under imagesOrigin), on the phone
@@ -69,7 +72,7 @@ class ImageMushaf {
   final String boxes, sample;
   final bool colors;
   final Rect textArea, opening;
-  final bool cut, bundled;
+  final bool cut, bundled, ink;
   final String? frame; // the frame's picture, as big as the page with it (no [cartouches]: its ink in the alpha)
   final Rect frameText; // ...the page's place in it (its pixels)
   final Size frameSize; // ...its size
@@ -88,6 +91,7 @@ class ImageMushaf {
       required this.opening,
       this.cut = false,
       this.bundled = false,
+      this.ink = false,
       this.frame,
       this.frameText = Rect.zero,
       this.frameSize = Size.zero,
@@ -172,6 +176,21 @@ const imageMushafs = {
           hizb: Rect.fromLTRB(416, 5, 558, 33), juz: Rect.fromLTRB(63, 5, 205, 33), page: Rect.fromLTRB(278, 972, 345, 1000)),
       openingSides: [(10, 542), (10, 542)],
       shown: warsh6236Ink),
+  // the King Fahd Complex's Warsh Mushaf, drawn from quran-ws's SVGs of its pages (tool/make_kfqc_mushaf.py): 1000 x
+  // 1594, the ink alone (no frame); pages 1 and 2 their surah's title and text, larger; shown to their ink
+  // (kfqc_ink.dart), the page and juz under it
+  MushafKind.kfqc: ImageMushaf(MushafKind.kfqc,
+      folder: 'kfqc-warsh/v1',
+      dir: 'kfqc',
+      pages: 604,
+      inside: 604,
+      boxes: 'assets/mushafs/kfqc/boxes.bin',
+      sample: 'assets/mushafs/kfqc/page604.webp',
+      colors: false,
+      textArea: Rect.fromLTRB(0, 0, 1000, 1594),
+      opening: Rect.fromLTRB(0, 96, 1000, 1505),
+      ink: true,
+      shown: kfqcInk),
 };
 
 const maarifah = MushafKind.maarifah;

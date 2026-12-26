@@ -19,6 +19,7 @@ void addAppLicenses() => LicenseRegistry.addLicense(() async* {
         (['KFGQPC Uthmanic Script Warsh (the Mushaf fonts, Maghribi and Mashriqi)'], 'kfgqpc_warsh'),
         (['KFGQPC HAFS Uthmanic Script (the Hafs ayahs, and the Quran quoted in the tafsirs)'], 'kfgqpc_hafs'),
         (['The Warsh 6236 Mushaf (scanned pages)'], 'warsh6236'),
+        (['The King Fahd Complex\'s Warsh Mushaf (its pages, from quran-ws/quran-svg)'], 'kfqc'),
         if (shathiliOn) (['The Shathili Mushaf (scanned pages)'], 'shathili'),
         (['Bismillah.svg (drawing)'], 'basmala'),
         (['Tafsir Center for Quranic Studies (tafsirs)'], 'tafsir_center'),

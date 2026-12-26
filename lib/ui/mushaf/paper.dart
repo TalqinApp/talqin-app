@@ -11,7 +11,7 @@ import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../data/library.dart';
@@ -69,6 +69,26 @@ const textLabel = 25.0;
 /// little. The page image is multiplied by it (paperTint): the ink stays as dark.
 Color paperColor(double warmth) => Color.fromARGB(255, (255 * (1 - 0.02 * warmth)).round(),
     (255 * (1 - 0.08 * warmth)).round(), (255 * (1 - 0.30 * warmth)).round());
+
+/// A Mushaf whose pictures are the ink alone (ImageMushaf.ink), in the dark theme: the page drawn as in the light one,
+/// then each colour's lightness turned over, its hue kept: the white paper the dark theme's page, the black ink its
+/// text, a light tint (the marker, a mistake) a dark one of the same hue. Else [page] as it is.
+Widget inkTheme(BuildContext context, ImageMushaf m, Widget page) {
+  if (!m.ink || Theme.of(context).brightness != Brightness.dark) return page;
+  return ColorFiltered(colorFilter: _darkPage, child: page);
+}
+
+final _darkPage = () {
+  const paper = Color(0xFF0E1110), ink = Color(0xFFE2E8E4); // near the dark theme's page and text
+  const wr = 0.2126, wg = 0.7152, wb = 0.0722; // lightness: v - 2 Y + 255 turns it over, the hue kept
+  final rows = <double>[];
+  for (final (i, lo, hi) in [(0, paper.r, ink.r), (1, paper.g, ink.g), (2, paper.b, ink.b)]) {
+    final k = hi - lo; // 0..1 of the colour: from the paper's to the ink's
+    rows.addAll([k * ((i == 0 ? 1 : 0) - 2 * wr), k * ((i == 1 ? 1 : 0) - 2 * wg), k * ((i == 2 ? 1 : 0) - 2 * wb), 0,
+        255 * (lo + k)]);
+  }
+  return ColorFilter.matrix([...rows, 0, 0, 0, 1, 0]);
+}();
 
 /// The page image's tint for [warmth] (multiplied with it), none at 0.
 Color? paperTint(double warmth) => warmth <= 0 ? null : paperColor(warmth);

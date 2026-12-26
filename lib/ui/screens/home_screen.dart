@@ -403,7 +403,11 @@ class _PartsState extends State<_Parts> with SingleTickerProviderStateMixin {
                 opacity: Tween(begin: 0.4, end: 1.0).animate(_ease),
                 child: SlideTransition(
                   position: Tween(begin: Offset(_later == rtl ? -0.03 : 0.03, 0), end: Offset.zero).animate(_ease),
-                  child: IndexedStack(index: _open, children: const [_Today(), _Memorize(), _Learn()]),
+                  // its cards outlined in its colour
+                  child: IndexedStack(index: _open, children: [
+                    for (final (i, part) in const [_Today(), _Memorize(), _Learn()].indexed)
+                      CardOutline(color: hues[i].line, child: part),
+                  ]),
                 ),
               ),
             ),

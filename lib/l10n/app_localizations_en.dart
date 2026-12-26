@@ -2526,6 +2526,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafWarsh6236Help => 'Its ayat numbered the Kufan way.';
 
   @override
+  String get mushafKfqc => 'King Fahd Complex Warsh Mushaf';
+
+  @override
+  String get mushafKfqcShort => 'KFQC Mushaf';
+
+  @override
+  String get mushafKfqcHelp => 'The King Fahd Complex\'s Mushaf.';
+
+  @override
   String get mushafShathili => 'The Shathili Mushaf';
 
   @override
@@ -2662,10 +2671,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Mushaf\'s pages, with the tajweed colours';
 
   @override
-  String get readingMaghribi => 'Text, Maghribi dabt';
+  String get readingMaghribi => 'The Complex\'s text';
 
   @override
-  String get readingOriginal => 'The Complex\'s original font, Maghribi dabt';
+  String get readingOriginal => 'Text you can resize';
+
+  @override
+  String get dabtMaghribi => 'Maghribi dabt';
 
   @override
   String get optionAyahBox => 'Ayah box';

@@ -206,7 +206,8 @@ class SoftCard extends StatelessWidget {
     final c = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final shape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(radius), side: BorderSide(color: borderColor ?? c.line));
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: borderColor ?? CardOutline.of(context) ?? c.line));
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: shape,
@@ -226,6 +227,17 @@ class SoftCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The outline of the [SoftCard]s inside it (the home's parts: each in its colour).
+class CardOutline extends InheritedWidget {
+  final Color color;
+  const CardOutline({super.key, required this.color, required super.child});
+
+  static Color? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<CardOutline>()?.color;
+
+  @override
+  bool updateShouldNotify(CardOutline old) => old.color != color;
 }
 
 /// A small rounded label.
@@ -600,7 +612,8 @@ class DashTile extends StatelessWidget {
 class CountBadge extends StatelessWidget {
   final MushafKind kind;
   final bool on; // the Mushaf chosen: on its tinted tile
-  const CountBadge(this.kind, {super.key, this.on = false});
+  final String? label; // another word about it in the same badge (its dabt), not its count
+  const CountBadge(this.kind, {super.key, this.on = false, this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -616,7 +629,7 @@ class CountBadge extends StatelessWidget {
       // a narrow tile: smaller, never cut
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(kind.kufan ? t.countKufi : t.countMadani,
+        child: Text(label ?? (kind.kufan ? t.countKufi : t.countMadani),
             maxLines: 1,
             style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.primaryText, height: 1.4)),
       ),

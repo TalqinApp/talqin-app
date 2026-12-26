@@ -4196,6 +4196,24 @@ abstract class AppLocalizations {
   /// **'أرقام آياته على العدّ الكوفي.'**
   String get mushafWarsh6236Help;
 
+  /// No description provided for @mushafKfqc.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف ورش لمجمع الملك فهد'**
+  String get mushafKfqc;
+
+  /// No description provided for @mushafKfqcShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف المجمع'**
+  String get mushafKfqcShort;
+
+  /// No description provided for @mushafKfqcHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف مجمع الملك فهد لطباعة المصحف الشريف.'**
+  String get mushafKfqcHelp;
+
   /// No description provided for @mushafShathili.
   ///
   /// In ar, this message translates to:
@@ -4451,14 +4469,20 @@ abstract class AppLocalizations {
   /// No description provided for @readingMaghribi.
   ///
   /// In ar, this message translates to:
-  /// **'النص بالضبط المغربي'**
+  /// **'نص المجمع'**
   String get readingMaghribi;
 
   /// No description provided for @readingOriginal.
   ///
   /// In ar, this message translates to:
-  /// **'خط المجمع الأصلي بالضبط المغربي'**
+  /// **'نص قابل لتغيير الحجم'**
   String get readingOriginal;
+
+  /// No description provided for @dabtMaghribi.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالضبط المغربي'**
+  String get dabtMaghribi;
 
   /// No description provided for @optionAyahBox.
   ///

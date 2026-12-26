@@ -56,6 +56,7 @@ flutter:
     - assets/mushafs/maarifah/ # the page-image Mushaf: every word's box on its page (tool/make_maarifah_boxes.py)
     - assets/mushafs/warsh6236/ # the Warsh 6236 Mushaf: the same, and the frame drawn round its pages (tool/make_warsh6236_mushaf.py)
     - assets/mushafs/warsh6236/pages/ # ...its 604 pages, the text alone (pages 1 and 2 their title and text), 552 px wide
+    - assets/mushafs/kfqc/ # the King Fahd Complex's Warsh Mushaf: its word boxes and last page (tool/make_kfqc_mushaf.py)
     - assets/mushafs/shathili/ # the Shathili Mushaf (not offered): the same (tool/make_kufan_boxes.py), its frame, its last page
     - assets/tafsir/ # al-Muyassar and the Warsh to Hafs ayah map (tool/make_tafsir.py); the other tafsirs from core
     - assets/places/ # the cities for the prayers' times, from GeoNames (tool/make_cities.py)

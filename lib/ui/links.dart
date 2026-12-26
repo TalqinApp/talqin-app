@@ -8,6 +8,7 @@ const supportPlain = 'talqin.app/support'; // ...as it is written for the reader
 const storePage = 'https://play.google.com/store/apps/details?id=app.talqin.mobile'; // the app on Google Play
 const maarifahShop = 'https://tajweedquran-store.com'; // the Dar Al-Maarifah tajweed Mushaf, printed
 const shathiliSource = 'https://github.com/neon-x-hub/mushaf-shathili'; // the Shathili Mushaf's scans, and where from
+const kfqcSource = 'https://github.com/quran-ws/quran-svg'; // the King Fahd Complex's Warsh pages (mushafs/warsh/kfqc)
 const warsh6236Source = 'https://github.com/QuranHub/quran-pages-images'; // the Warsh 6236 Mushaf's pages (ayat/warsh)
 
 /// A build for Google Play: its store allows no link to a page that asks for money (--dart-define=TALQIN_PLAY=true).
