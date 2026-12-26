@@ -496,10 +496,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get findSurahs => 'السور';
 
   @override
-  String get findHizbs => 'الأحزاب';
+  String get findHizbs => 'حزب';
 
   @override
-  String get findJuzs => 'الأجزاء';
+  String get findJuzs => 'جزء';
 
   @override
   String get errorConnect =>
@@ -908,10 +908,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statsByJuz => 'الأجزاء';
+  String get statsByJuz => 'جزء';
 
   @override
-  String get statsByHizb => 'الأحزاب';
+  String get statsByHizb => 'حزب';
 
   @override
   String get statsHizbHelp => 'يتدرّج لون الحزب بحسب مقدار تلاوتك منه';
@@ -3051,6 +3051,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tafsirAction => 'تفسير الآية';
+
+  @override
+  String get dayAyahTitle => 'آية اليوم';
 
   @override
   String get tafsirInApp => 'في التطبيق';

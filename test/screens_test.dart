@@ -54,6 +54,7 @@ import 'package:talqin/ui/screens/licenses_screen.dart' show addAppLicenses;
 import 'package:talqin/ui/ayah_sheet.dart';
 import 'package:talqin/ui/screens/mistakes_screen.dart';
 import 'package:talqin/ui/screens/mutashabihat_screen.dart';
+import 'package:talqin/ui/day_ayah.dart';
 import 'package:talqin/ui/screens/home_screen.dart' show HomeScreen;
 import 'package:talqin/ui/screens/quran_screen.dart';
 import 'package:talqin/ui/screens/way_screen.dart' show WayScreen;
@@ -653,6 +654,17 @@ void main() {
       s.settings.setLastWord(index.firstWord(2, 255)! + 12); // in the middle of a long ayah: its page and surah
       await tester.pump(const Duration(milliseconds: 300));
       await take('01b_home_$tag');
+      // the day's ayah under the wird (the Today tab), and its tafsir at that ayah
+      await tester.tap(find.text(tOf(lang).homeToday).first);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.ensureVisible(find.byType(DayAyah));
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('01b1_day_ayah_$tag');
+      await tester.tap(find.descendant(of: find.byType(DayAyah), matching: find.byType(OutlinedButton)));
+      await tester.pump(const Duration(seconds: 1));
+      await take('01b1b_day_ayah_tafsir_$tag');
+      router.go('/');
+      await tester.pump(const Duration(seconds: 1));
       // the dashboard's walk (shown the first time): its first step, then its last (the bell, at the top)
       PageTour.replay(tester.element(find.byType(HomeScreen)));
       await take('01b2_tour_home_$tag');

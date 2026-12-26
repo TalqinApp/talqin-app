@@ -232,7 +232,13 @@ final router = GoRouter(
           ],
         ),
         GoRoute(path: 'words', pageBuilder: (_, s) => _page(s, const WordsScreen())),
-        GoRoute(path: 'tafsir', pageBuilder: (_, s) => _page(s, const TafsirScreen())),
+        GoRoute(
+            path: 'tafsir', // ?sura=&ayah=: opened at that ayah (the day's ayah)
+            pageBuilder: (_, s) => _page(
+                s,
+                TafsirScreen(
+                    sura: int.tryParse(s.uri.queryParameters['sura'] ?? '') ?? 1,
+                    ayah: int.tryParse(s.uri.queryParameters['ayah'] ?? '') ?? 1))),
         GoRoute(path: 'asbab', pageBuilder: (_, s) => _page(s, const AsbabScreen())),
         GoRoute(
             path: 'surahs',

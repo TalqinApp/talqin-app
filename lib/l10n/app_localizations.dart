@@ -929,13 +929,13 @@ abstract class AppLocalizations {
   /// No description provided for @findHizbs.
   ///
   /// In ar, this message translates to:
-  /// **'الأحزاب'**
+  /// **'حزب'**
   String get findHizbs;
 
   /// No description provided for @findJuzs.
   ///
   /// In ar, this message translates to:
-  /// **'الأجزاء'**
+  /// **'جزء'**
   String get findJuzs;
 
   /// No description provided for @errorConnect.
@@ -1619,13 +1619,13 @@ abstract class AppLocalizations {
   /// No description provided for @statsByJuz.
   ///
   /// In ar, this message translates to:
-  /// **'الأجزاء'**
+  /// **'جزء'**
   String get statsByJuz;
 
   /// No description provided for @statsByHizb.
   ///
   /// In ar, this message translates to:
-  /// **'الأحزاب'**
+  /// **'حزب'**
   String get statsByHizb;
 
   /// No description provided for @statsHizbHelp.
@@ -4993,6 +4993,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفسير الآية'**
   String get tafsirAction;
+
+  /// No description provided for @dayAyahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية اليوم'**
+  String get dayAyahTitle;
 
   /// No description provided for @tafsirInApp.
   ///

@@ -14,20 +14,22 @@ import '../theme.dart';
 import '../widgets/common.dart';
 
 class TafsirScreen extends StatelessWidget {
-  const TafsirScreen({super.key});
+  final int sura, ayah; // where it opens
+  const TafsirScreen({super.key, this.sura = 1, this.ayah = 1});
 
   @override
   Widget build(BuildContext context) => LearnPage<bool>(
         title: (_) => AppLocalizations.of(context).tafsirTitle,
         data: (_) async => true,
-        body: (_, _) => const _Tafsir(),
+        body: (_, _) => _Tafsir(sura: sura, ayah: ayah),
       );
 }
 
 typedef _Group = ({List<int> ayahs, List<TafsirPart> parts});
 
 class _Tafsir extends StatefulWidget {
-  const _Tafsir();
+  final int sura, ayah;
+  const _Tafsir({required this.sura, required this.ayah});
 
   @override
   State<_Tafsir> createState() => _TafsirState();
@@ -36,7 +38,8 @@ class _Tafsir extends StatefulWidget {
 class _TafsirState extends State<_Tafsir> {
   late final s = context.talqin;
   late final index = indexOf(context);
-  int _sura = 1, _from = 1; // the surah, and the ayah the list starts at
+  late int _sura = widget.sura.clamp(1, 114); // the surah, and the ayah the list starts at
+  late int _from = widget.ayah.clamp(1, index.ayahCount(_sura));
   late Future<List<_Group>> _groups = _load();
   final _scroll = ScrollController();
 

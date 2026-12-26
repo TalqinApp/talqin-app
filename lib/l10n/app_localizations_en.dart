@@ -3016,6 +3016,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tafsirAction => 'Tafsir of the ayah';
 
   @override
+  String get dayAyahTitle => 'Ayah of the day';
+
+  @override
   String get tafsirInApp => 'in the app';
 
   @override

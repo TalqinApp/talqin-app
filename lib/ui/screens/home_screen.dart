@@ -16,6 +16,7 @@ import '../../services.dart';
 import '../bookmarks_sheet.dart';
 import '../mushaf/mushaf_page.dart' show juzHizb;
 import '../checking_ui.dart' show MistakesCard;
+import '../day_ayah.dart';
 import '../share_sheet.dart';
 import '../mistakes_soon.dart';
 import '../theme.dart';
@@ -477,13 +478,15 @@ class _TabShape extends CustomPainter {
   bool shouldRepaint(_TabShape old) => old.fill != fill || old.line != line || old.top != top || old.radius != radius;
 }
 
-/// Today: the wird and the days in a row, the adhkar.
+/// Today: the wird and the days in a row, the day's ayah, the adhkar.
 class _Today extends StatelessWidget {
   const _Today();
 
   @override
   Widget build(BuildContext context) => const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _Pair(WirdCard(), StatsSummary()),
+        SizedBox(height: 10),
+        DayAyah(),
         SizedBox(height: 10),
         _AdhkarCard(),
       ]);

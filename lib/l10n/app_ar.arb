@@ -243,8 +243,8 @@
   "findTypeHint": "أو اكتب كلمات من الآية",
   "findTypedNone": "لم نجد آية بهذه الكلمات. تحقّق مما كتبت، أو جرّب كلمات أخرى من الآية.",
   "findSurahs": "السور",
-  "findHizbs": "الأحزاب",
-  "findJuzs": "الأجزاء",
+  "findHizbs": "حزب",
+  "findJuzs": "جزء",
   "errorConnect": "تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت.",
   "errorServer": "خطأ في الخادم: {message}",
   "@errorServer": {
@@ -431,8 +431,8 @@
       }
     }
   },
-  "statsByJuz": "الأجزاء",
-  "statsByHizb": "الأحزاب",
+  "statsByJuz": "جزء",
+  "statsByHizb": "حزب",
   "statsHizbHelp": "يتدرّج لون الحزب بحسب مقدار تلاوتك منه",
   "statsHizbN": "الحزب {hizb}: {percent}%",
   "@statsHizbN": {"placeholders": {"hizb": {"type": "int"}, "percent": {"type": "String"}}},
@@ -1453,6 +1453,7 @@
   "wirdShort": "وردك اليومي",
   "statsShort": "إحصائياتك",
   "tafsirAction": "تفسير الآية",
+  "dayAyahTitle": "آية اليوم",
   "tafsirInApp": "في التطبيق",
   "tafsirOffline": "تعذّر تحميل التفسير من الإنترنت.",
   "tafsirUseMuyassar": "اقرأ التفسير الميسر (دون إنترنت)",
