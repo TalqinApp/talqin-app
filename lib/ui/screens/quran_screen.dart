@@ -11,6 +11,7 @@
 import 'dart:async';
 import 'dart:math' show max, min;
 
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
@@ -179,6 +180,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     _onChange();
     _aiNoteCheck();
     if (autoStart.isNotEmpty && !widget.live) _autoStart();
+    // the King Fahd text chosen elsewhere, read here the first time: its size (after the page's walk, if not yet seen)
+    if (!s.mushafs.current.images && s.settings.tourSeen('quran') && !widget.live && autoStart.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !r.busy) offerTextSize(context);
+      });
+    }
   }
 
   @override
@@ -572,7 +579,10 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (r.busy) return;
     showReadingMode(context,
         chosen: s.mushafs.chosen,
-        onMushaf: (kind) => s.settings.mushaf = kind.name,
+        onMushaf: (kind) {
+          s.settings.mushaf = kind.name;
+          if (kind == MushafKind.font) offerTextSize(context); // the first time: its size, its page going on below
+        },
         onFullscreen: () => _full ? null : _toggleBars()); // a browser: the page alone, full screen
   }
 
@@ -1301,6 +1311,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
           if (n is ScrollStartNotification && n.dragDetails != null) {
             _dragging = true;
             if (_swipeHint) setState(() => _swipeHint = false); // scrolling down: understood
+            if (!s.settings.scrolledDown) setState(s.settings.setScrolledDown); // the first time: its note goes
           }
           if (_dragging) _manualAt = DateTime.now();
           if (n is ScrollUpdateNotification) _findInView();
@@ -1346,12 +1357,24 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
         });
       },
       child: Stack(children: [
-        Positioned.fill(child: list),
+        Positioned.fill(
+          child: Listener(
+            // a mouse's wheel scrolls too (not a drag): the note goes the same
+            onPointerSignal: (e) {
+              if (e is PointerScrollEvent && !s.settings.scrolledDown) setState(s.settings.setScrolledDown);
+            },
+            child: list,
+          ),
+        ),
         Positioned(
           left: 0,
           right: 0,
           bottom: 28,
-          child: IgnorePointer(child: _swipeHint ? const Center(child: _ScrollDownHint()) : const SizedBox.shrink()),
+          // swiped sideways, or never scrolled yet (not while reciting): the pages go down
+          child: IgnorePointer(
+              child: _swipeHint || (!s.settings.scrolledDown && !r.started)
+                  ? Center(child: _ScrollDownHint(rest: !_swipeHint && !s.mushafs.current.images))
+                  : const SizedBox.shrink()),
         ),
       ]),
     );
@@ -1443,9 +1466,11 @@ class _SideArrowState extends State<_SideArrow> {
   }
 }
 
-/// An arrow down, and what it means: the pages go down, not to the side.
+/// An arrow down, and what it means: the pages go down, not to the side ([rest]: the King Fahd text, its page goes on
+/// below the screen).
 class _ScrollDownHint extends StatelessWidget {
-  const _ScrollDownHint();
+  final bool rest;
+  const _ScrollDownHint({this.rest = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1456,11 +1481,11 @@ class _ScrollDownHint extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.card,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.line),
+        border: Border.all(color: c.primary, width: 1.5), // seen over the text
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 4))],
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(t.scrollDownHint, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+        Text(rest ? t.scrollDownRest : t.scrollDownHint, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
         Icon(Icons.keyboard_double_arrow_down_rounded, size: 30, color: c.primary),
       ]),
     );

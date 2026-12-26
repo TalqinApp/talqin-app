@@ -315,6 +315,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         chosen: _kind,
         onFullscreen: () => _full ? null : _toggleBars(), // a browser: the lesson's page alone, full screen
         onMushaf: (kind) async {
+      if (kind == MushafKind.font) offerTextSize(context); // the first time: its size, its page going on below
       if (widget.part != null) {
         // a part of what was memorized: the same ayahs in that Mushaf (as it counts them), the reviews' Mushaf now
         s.settings.reviewMushaf = kind.name;

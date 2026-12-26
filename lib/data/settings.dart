@@ -117,6 +117,18 @@ class Settings extends ChangeNotifier {
   bool get guestOk => _p.getBool('guestOk') ?? false;
   set guestOk(bool v) => _set('guestOk', v);
 
+  /// The King Fahd text's size was offered (its slider seen when it was chosen, or its sheet opened once on the page).
+  bool get textSizeShown => _p.getBool('textSizeShown') ?? false;
+  void setTextSizeShown() {
+    _p.setBool('textSizeShown', true); // quietly: nothing to redraw
+  }
+
+  /// The Quran page scrolled by hand once: the note that it goes on down is no longer shown.
+  bool get scrolledDown => _p.getBool('scrolledDown') ?? false;
+  void setScrolledDown() {
+    _p.setBool('scrolledDown', true); // quietly: the page redraws itself
+  }
+
   /// The short walks through each page, the first time it opens (ui/tour.dart): those already seen (or skipped).
   bool tourSeen(String id) => _p.getBool('tour:$id') ?? false;
   void setTourSeen(String id) => _p.setBool('tour:$id', true); // quietly: nothing to redraw

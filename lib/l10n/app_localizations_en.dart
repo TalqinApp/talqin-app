@@ -540,6 +540,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranTextSize => 'Mushaf text size';
 
   @override
+  String get quranTextSizeHelp =>
+      'A bigger font makes the page longer: scroll down to finish it';
+
+  @override
   String get pageLook => 'Page look';
 
   @override
@@ -1818,6 +1822,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scrollDownHint => 'Scroll down to go from page to page';
+
+  @override
+  String get scrollDownRest => 'Scroll down to see the rest of the page';
 
   @override
   String get contactTitle => 'Contact us';

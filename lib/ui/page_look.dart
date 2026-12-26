@@ -161,6 +161,14 @@ ThemeData? textPageTheme(Settings s) => switch (s.textLook) {
 
 final _themes = <String, ThemeData>{}; // made once each (a slider's few dozen warm ones at most)
 
+/// The King Fahd text's size, offered once: the first time it is read in (its page goes on below the screen).
+void offerTextSize(BuildContext context) {
+  final settings = context.talqin.settings;
+  if (settings.textSizeShown) return;
+  settings.setTextSizeShown();
+  showTextSize(context);
+}
+
 /// The King Fahd text's size (the Quran page's, a lesson's): it grows or shrinks as the slider moves, the page in sight.
 void showTextSize(BuildContext context) {
   final s = context.talqin;

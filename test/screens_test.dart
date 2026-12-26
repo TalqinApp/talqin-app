@@ -292,6 +292,7 @@ void main() {
     s.settings.aiNoteHidden = true; // the AI warning: once, below
     expect(s.settings.mushaf, MushafKind.warsh6236.name); // the one first offered
     s.settings.mushaf = MushafKind.font.name; // the text from here (the page images, offered in this build or not: at the end)
+    s.settings.setTextSizeShown(); // as its card does when tapped: its size seen there
     await tapText(arT.mushafStart);
     await tester.pump(const Duration(seconds: 1));
     expect(s.settings.setupDone, isTrue);

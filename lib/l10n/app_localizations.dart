@@ -1004,6 +1004,12 @@ abstract class AppLocalizations {
   /// **'حجم خط المصحف'**
   String get quranTextSize;
 
+  /// No description provided for @quranTextSizeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلما كبر الخط طالت الصفحة، فمرّر للأسفل لتكملها'**
+  String get quranTextSizeHelp;
+
   /// No description provided for @pageLook.
   ///
   /// In ar, this message translates to:
@@ -3025,6 +3031,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرّر للأسفل لتنتقل بين الصفحات'**
   String get scrollDownHint;
+
+  /// No description provided for @scrollDownRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّر للأسفل لترى بقية الصفحة'**
+  String get scrollDownRest;
 
   /// No description provided for @contactTitle.
   ///

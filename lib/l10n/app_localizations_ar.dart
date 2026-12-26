@@ -539,6 +539,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranTextSize => 'حجم خط المصحف';
 
   @override
+  String get quranTextSizeHelp =>
+      'كلما كبر الخط طالت الصفحة، فمرّر للأسفل لتكملها';
+
+  @override
   String get pageLook => 'مظهر الصفحة';
 
   @override
@@ -1861,6 +1865,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scrollDownHint => 'مرّر للأسفل لتنتقل بين الصفحات';
+
+  @override
+  String get scrollDownRest => 'مرّر للأسفل لترى بقية الصفحة';
 
   @override
   String get contactTitle => 'تواصل معنا';

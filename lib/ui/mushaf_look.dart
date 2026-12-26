@@ -24,13 +24,21 @@ void loadMushafSights(BuildContext context) {
   }
 }
 
-class MushafLook extends StatelessWidget {
+class MushafLook extends StatefulWidget {
   final bool downloads; // the page images: the whole Mushaf to download (the settings)
   final Key? downloadKey; // ...its card's (to scroll to it)
   const MushafLook({super.key, this.downloads = false, this.downloadKey});
 
   @override
+  State<MushafLook> createState() => _MushafLookState();
+}
+
+class _MushafLookState extends State<MushafLook> {
+  final _size = GlobalKey(); // the text's size: scrolled to as the text is chosen (it is under the last card)
+
+  @override
   Widget build(BuildContext context) {
+    final downloads = widget.downloads, downloadKey = widget.downloadKey;
     final t = AppLocalizations.of(context);
     final c = context.colors;
     final s = context.talqin;
@@ -43,9 +51,18 @@ class MushafLook extends StatelessWidget {
         Widget font(String title, String help) => _Choice(
               kind: MushafKind.font,
               chosen: !images,
-              onTap: () => s.settings
-                ..quranScript = 'maghribi'
-                ..mushaf = MushafKind.font.name,
+              onTap: () {
+                s.settings
+                  ..quranScript = 'maghribi'
+                  ..mushaf = MushafKind.font.name
+                  ..setTextSizeShown();
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  final at = _size.currentContext;
+                  if (at != null && at.mounted) {
+                    Scrollable.ensureVisible(at, alignment: 1, duration: const Duration(milliseconds: 300));
+                  }
+                });
+              },
               title: title,
               subtitle: help,
               footer: t.mushafPages(index.fontPages.pageCount),
@@ -115,20 +132,33 @@ class MushafLook extends StatelessWidget {
           font(t.mushafMaghribi, t.mushafMaghribiHelp),
           const SizedBox(height: 18),
           if (!images) ...[
-            Text(t.quranTextSize, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
-            Row(children: [
-              Icon(Icons.text_decrease_rounded, size: 20, color: c.soft),
-              Expanded(
-                child: Slider(
-                  value: s.settings.quranSize,
-                  min: Settings.minQuranSize,
-                  max: Settings.maxQuranSize,
-                  divisions: 13,
-                  onChanged: (v) => s.settings.quranSize = v,
-                ),
-              ),
-              Icon(Icons.text_increase_rounded, size: 26, color: c.soft),
-            ]),
+            // its size, outlined to be seen; its pages go on below the screen
+            SoftCard(
+              key: _size,
+              borderColor: c.primary,
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(t.quranTextSize, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: c.text)),
+                Row(children: [
+                  Icon(Icons.text_decrease_rounded, size: 20, color: c.soft),
+                  Expanded(
+                    child: Slider(
+                      value: s.settings.quranSize,
+                      min: Settings.minQuranSize,
+                      max: Settings.maxQuranSize,
+                      divisions: 13,
+                      onChanged: (v) => s.settings.quranSize = v,
+                    ),
+                  ),
+                  Icon(Icons.text_increase_rounded, size: 26, color: c.soft),
+                ]),
+                Row(children: [
+                  Icon(Icons.keyboard_double_arrow_down_rounded, size: 20, color: c.primary),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(t.quranTextSizeHelp, style: TextStyle(fontSize: 13, color: c.soft))),
+                ]),
+              ]),
+            ),
           ] else if (downloads && !kIsWeb && !chosen.pages!.bundled)
             _WholeMushaf(key: downloadKey, kind: chosen),
         ]);
