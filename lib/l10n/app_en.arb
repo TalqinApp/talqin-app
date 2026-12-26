@@ -1333,7 +1333,7 @@
   "@todayNextReview": {"placeholders": {"day": {"type": "String"}}},
   "todayTomorrow": "tomorrow",
   "revNotYet": "Not reviewed yet",
-  "revStartHelp": "Add what you know by heart and review it the way Quran memorizers do.",
+  "revStartHelp": "Add what you memorized to review it.",
   "revToday": "Today's review",
   "revNear": "Recent memorization",
   "revNearNone": "Nothing to review here today",

@@ -139,6 +139,7 @@ void main() {
     }
 
     bool wanted(String name) => only == null || only == name;
+    final imran = index.firstWord(3, 1)!; // Al-Imran (the films never on pages 1 and 2: their scans are poorer)
 
     for (final (lang, theme) in [
       ('ar', ThemeMode.light), ('en', ThemeMode.light), ('ar', ThemeMode.dark), ('en', ThemeMode.dark)
@@ -150,14 +151,23 @@ void main() {
       s.settings.mushaf = MushafKind.warsh6236.name;
       s.settings.checkMistakes = false;
 
-      // following: Al-Baqara from ayah 4, word by word, the page turning by itself at ayah 6
+      // following: Al-Imran's first page (pages 1 and 2 not shown: their scans are poorer), word by word from its
+      // last ayah with 12 words or more left on the page, the page turning by itself, 6 words into the next
       if (wanted('follow')) {
-        await start('follow_$tag', index.firstWord(2, 4)!);
+        final end = index.pageLast[index.pageOf(imran) - 1];
+        var from = end - 12;
+        while (from > imran && index.q.ayah[from - 1] == index.q.ayah[from]) {
+          from--;
+        }
+        await start('follow_$tag', from);
         await frames(8); // the page, before a word is said
         s.recitation.debugState(Status.mic, Tracking.device);
-        s.recitation.marker.value = Marker(index.firstWord(2, 4)! - 1, null, before: true);
+        s.recitation.marker.value = Marker(from - 1, null, before: true);
         await frames(10); // listening: the marker at the place
-        await recite([...range(2, 4, 5), ...range(2, 6, 6).take(6)]);
+        // for the website's steps: when the words start, and when the page turns (seconds)
+        File('$shots/follow_$tag/times.txt').writeAsStringSync(
+            'from ${index.q.sura[from]}:${index.q.ayah[from]}, words ${18 / 15}, turn ${(18 + (end - from + 1) * 6) / 15}\n');
+        await recite([for (var w = from; w <= end + 6; w++) w]);
         await frames(15);
         s.recitation.debugState(Status.idle);
         await settle(4);
@@ -166,28 +176,28 @@ void main() {
       // the text hidden: each word shows once said
       if (wanted('hide')) {
         s.settings.hideText = true;
-        await start('hide_$tag', index.firstWord(2, 1)!);
+        await start('hide_$tag', imran);
         s.recitation.debugState(Status.mic, Tracking.device);
-        s.recitation.marker.value = Marker(index.firstWord(2, 1)! - 1, null, before: true);
+        s.recitation.marker.value = Marker(imran - 1, null, before: true);
         await frames(10);
-        await recite(range(2, 1, 4));
+        await recite(range(3, 1, 4));
         await frames(15);
         s.recitation.debugState(Status.idle);
         s.settings.hideText = false;
         await settle(4);
       }
 
-      // mistake detection: Al-Fatiha recited and checked, ayah by ayah (made up: a letter heard as another, the ض of
-      // ٱلضَّآلِّينَ as a د; a fatha heard as a damma, أَنْعَمْتَ; a word it is not sure of); the result, then the word's
+      // mistake detection: Al-Ikhlas recited and checked, ayah by ayah (made up: a letter heard as another, the ح of
+      // the first أَحَدٌ as a ه; a fatha heard as a kasra, يُولَدْ; a word it is not sure of); the result, then the word's
       // sheet: what was expected, and what was heard
       if (wanted('check')) {
         s.settings.checkMistakes = true;
-        final f0 = index.startWord(1, 1)!;
+        final f0 = index.firstWord(112, 1)!;
         await start('check_$tag', f0);
         String bare(String w) => w.replaceAll(RegExp('[\u064B-\u065F\u0670\u06D6-\u06ED]'), '').replaceAll('ٱ', 'ا');
-        final fatiha = [for (var w = f0; w < index.length && index.q.sura[w] == 1; w++) w];
+        final fatiha = [for (var w = f0; w < index.length && index.q.sura[w] == 112; w++) w]; // the surah's words
         int word(String b) => fatiha.firstWhere((w) => bare(index.q.text[w]).contains(b));
-        final dal = word('الضالين'), an = word('نعمت'), nasta = word('نستعين');
+        final dal = word('حد'), an = word('يولد'), nasta = word('كف');
         String last(String w, String from, String to) {
           final i = w.lastIndexOf(from);
           return i < 0 ? w : w.replaceRange(i, i + 1, to);
@@ -195,9 +205,9 @@ void main() {
 
         Map<String, dynamic> verdict(int w, double t) => switch (w) {
               _ when w == dal => {'w': w, 'v': 'letter', 'kind': 'letter', 'exp': index.q.text[w],
-                  'got': index.q.text[w].replaceFirst('ض', 'د'), 'conf': 91, 't0': t, 't1': t + 0.7},
+                  'got': index.q.text[w].replaceFirst('ح', 'ه'), 'conf': 91, 't0': t, 't1': t + 0.7},
               _ when w == an => {'w': w, 'v': 'tashkeel', 'kind': 'tashkeel', 'exp': index.q.text[w],
-                  'got': last(index.q.text[w], '\u064E', '\u064F'), 'conf': 84, 't0': t, 't1': t + 0.6},
+                  'got': last(index.q.text[w], '\u064E', '\u0650'), 'conf': 84, 't0': t, 't1': t + 0.6},
               _ when w == nasta => {'w': w, 'v': 'unsure', 'kind': 'tashkeel', 'exp': index.q.text[w],
                   'got': last(index.q.text[w], '\u064F', '\u064E'), 'conf': 55, 't0': t, 't1': t + 0.6},
               _ => {'w': w, 'v': 'ok', 't0': t, 't1': t + 0.5},
@@ -223,7 +233,7 @@ void main() {
         final nav = router.routerDelegate.navigatorKey;
         showWordSheet(nav.currentContext!, s.recitation, WordOf(s.recitation.verdicts[dal]!, index.q.text[dal]));
         await frames(40);
-        nav.currentState!.pop();
+        nav.currentState!.popUntil((r) => r.isFirst); // the word's sheet, and the result under it
         await settle(4);
         s.recitation.clear();
         s.recitation.mode = Mode.follow;
@@ -232,36 +242,33 @@ void main() {
         await settle(4);
       }
 
-      // the pictures: the page Mushaf (the Warsh 6236 one, under the file name the site has used), and the Complex's
-      // font in the Mashriqi dabt (where the site speaks of the Mushafs)
-      if (wanted('shathili')) {
-        router.go(quranAddress(word: index.firstWord(2, 1)!));
-        await settle();
-        await save('$shots/shathili_$tag.png');
+      // the pictures: the word meanings (Hafs's: the page says so)
+      if (wanted('words')) {
+        router.go('/words');
+        await settle(24);
+        await save('$shots/words_$tag.png');
       }
-      if (wanted('kfqc')) {
-        s.settings.mushaf = MushafKind.font.name;
-        s.settings.quranScript = 'mashriqi';
-        router.go(quranAddress(word: index.firstWord(2, 1)!));
+
+      // the Mushaf at Al-Imran's first page
+      if (wanted('quran')) {
+        router.go(quranAddress(word: imran));
         await settle();
-        await save('$shots/kfqc_$tag.png');
-        s.settings.mushaf = MushafKind.warsh6236.name;
-        await settle(4);
+        await save('$shots/quran_$tag.png');
       }
 
       // a computer's window: the two pages side by side, whole; following on them
       size(desk);
       if (wanted('desk')) {
-        router.go(quranAddress(word: index.firstWord(2, 1)!));
+        router.go(quranAddress(word: imran));
         await settle();
         await save('$shots/desk_$tag.png');
       }
       if (wanted('desk_follow')) {
-        await start('desk_follow_$tag', index.firstWord(2, 1)!);
+        await start('desk_follow_$tag', imran);
         s.recitation.debugState(Status.mic, Tracking.device);
-        s.recitation.marker.value = Marker(index.firstWord(2, 1)! - 1, null, before: true);
+        s.recitation.marker.value = Marker(imran - 1, null, before: true);
         await frames(10);
-        await recite(range(2, 1, 7), each: 5);
+        await recite(range(3, 1, 7), each: 5);
         await frames(15);
         s.recitation.debugState(Status.idle);
       }

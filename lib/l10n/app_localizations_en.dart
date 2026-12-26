@@ -4883,8 +4883,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revNotYet => 'Not reviewed yet';
 
   @override
-  String get revStartHelp =>
-      'Add what you know by heart and review it the way Quran memorizers do.';
+  String get revStartHelp => 'Add what you memorized to review it.';
 
   @override
   String get revToday => 'Today\'s review';

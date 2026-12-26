@@ -263,6 +263,10 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
   Future<void> _mic() async {
     final p = _p;
     if (p == null) return;
+    if (_r.status == Status.connecting) {
+      await _r.stop(); // the microphone opening: nothing begun
+      return _redraw();
+    }
     if (_r.status == Status.mic) {
       _paused = true;
       await _r.stop();
@@ -668,7 +672,7 @@ class _Dock extends StatelessWidget {
       pause: true,
       resume: mine && paused && r.status == Status.idle, // paused: a play sign, on from there
       tooltip: listening ? t.chPause : (mine && paused ? t.resume : t.startReciting),
-      onPressed: previewing || (mine && r.status != Status.idle && r.status != Status.mic) ? null : onMic,
+      onPressed: previewing || (mine && r.status == Status.finishing) ? null : onMic,
       progress: r.modelProgress,
     );
     // idle: what a tap does, under it (begin; paused, go on from there)

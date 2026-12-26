@@ -58,10 +58,14 @@ The first time, the app downloads its listening model (26 MB). How to install ea
   one needs the server: your voice is sent to it.
 
 <p align="center">
-  <img src="docs/images/home.webp" width="200" alt="The first page">
-  <img src="docs/images/learn.webp" width="200" alt="Memorizing and learning">
-  <img src="docs/images/tafsir.webp" width="200" alt="Tafsir">
-  <img src="docs/images/adhkar.webp" width="200" alt="The daily adhkar">
+  <img src="docs/images/home.webp" width="260" alt="The home page">
+  <img src="docs/images/today.webp" width="260" alt="The home page: Today">
+  <img src="docs/images/memorize.webp" width="260" alt="The home page: Memorize and review">
+</p>
+<p align="center">
+  <img src="docs/images/learn.webp" width="260" alt="The home page: Learn and understand">
+  <img src="docs/images/tafsir.webp" width="260" alt="Tafsir">
+  <img src="docs/images/stats.webp" width="260" alt="Statistics">
 </p>
 <p align="center">
   <img src="docs/images/computer.webp" width="820" alt="Two pages side by side on a computer">

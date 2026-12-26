@@ -80,7 +80,8 @@ class Ear extends ChangeNotifier {
     try {
       // absolute addresses: the worker resolves its own relative ones against its script, not the page
       final base = Uri.parse(web.document.baseURI);
-      final worker = _worker = web.Worker(base.resolve('ear/worker.js').toString().toJS);
+      // (by the app's version: a browser's copy of an older one is not taken)
+      final worker = _worker = web.Worker(base.resolve('ear/worker.js?v=$appVersion').toString().toJS);
       worker.onmessage = ((web.MessageEvent e) => _take(version, e.data)).toJS;
       worker.onerror = ((web.Event _) => _failed(version, 'the ear could not start')).toJS;
       final q = index.q;

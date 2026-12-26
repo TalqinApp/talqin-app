@@ -64,7 +64,12 @@ abstract class RecordingsServer {
 
 class HttpRecordingsServer implements RecordingsServer {
   final Api Function() api; // the API's address can change in the settings
-  HttpRecordingsServer(this.api);
+  // this install's own key, apart from its id (which the statistics see too): what it shared as a guest is changed
+  // or deleted only with it (core keeps the first one it is sent)
+  final String Function()? deviceKey;
+  HttpRecordingsServer(this.api, {this.deviceKey});
+
+  Map<String, String> get _guest => {if (deviceKey != null) 'X-Talqin-Device-Key': deviceKey!()};
 
   @override
   Future<void> upload(String? token, String device, String id, String meta, Uint8List wav) async {
@@ -75,6 +80,7 @@ class HttpRecordingsServer implements RecordingsServer {
       fileField: 'audio',
       bytes: wav,
       token: token,
+      headers: token == null ? _guest : const {},
     );
     if (status == 200) return;
     // signed out, too busy, the server's own trouble: later; anything else it will never take
@@ -92,13 +98,13 @@ class HttpRecordingsServer implements RecordingsServer {
   @override
   Future<void> setPublish(String? token, String device, bool publish) async {
     final (status, _) = await api().send('PUT', token != null ? '/v1/me/publish' : '/v1/devices/$device/publish',
-        body: {'publish': publish}, token: token);
+        body: {'publish': publish}, token: token, headers: token == null ? _guest : const {});
     if (status != 200) throw ApiError('PUT publish', status);
   }
 
   @override
   Future<int> deleteGuest(String device) async {
-    final (status, body) = await api().send('DELETE', '/v1/devices/$device/recordings');
+    final (status, body) = await api().send('DELETE', '/v1/devices/$device/recordings', headers: _guest);
     if (status != 200) throw ApiError('DELETE guest recordings', status);
     return ((body as Map?)?['deleted'] as num?)?.toInt() ?? 0;
   }
@@ -154,7 +160,8 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   Timer? _soon;
   String? _seen;
   bool _started = false;
-  bool _syncing = false; // telling the server a publishing choice
+  Future<void>? _publishing; // telling the server the publishing choices
+  bool _publishAgain = false; // ...one changed meanwhile: told too, once that is done
 
   Recordings({
     required this.settings,
@@ -278,29 +285,48 @@ class Recordings extends ChangeNotifier implements ReaderChoices {
   }
 
   /// The publishing choices the server does not have yet, told to it (for all that each one shared).
-  Future<void> _syncPublish() async {
-    if (_syncing) return;
-    _syncing = true;
-    try {
-      final uid = account.uid;
-      for (final who in [guest, ?uid]) {
-        final want = settings.publishOf(who) == true;
-        if (settings.publishSentOf(who) == want) continue;
-        if (!settings.sharedAny(who)) {
-          settings.setPublishSentOf(who, want); // nothing there yet: each recording sent says it
-          continue;
-        }
-        final token = who == guest ? null : await account.token();
-        if (who != guest && token == null) continue;
-        try {
-          await server.setPublish(token, settings.deviceId, want);
-          settings.setPublishSentOf(who, want);
-        } on Object catch (e) {
-          debugPrint('recordings: publishing not told now: $e'); // the next send tries again
-        }
+  Future<void> _syncPublish() {
+    final going = _publishing;
+    if (going != null) {
+      _publishAgain = true; // changed while the last one was on its way: the newest is told right after
+      return going;
+    }
+    return _publishing = () async {
+      try {
+        do {
+          _publishAgain = false;
+          await _tellPublish();
+        } while (_publishAgain);
+      } finally {
+        _publishing = null;
       }
-    } finally {
-      _syncing = false;
+    }();
+  }
+
+  /// Each choice the server does not have yet, told to it (for all that each one shared).
+  Future<void> _tellPublish() async {
+    final uid = account.uid;
+    for (final who in [guest, ?uid]) {
+      // not chosen here, or the account's choice not read yet (a new install): nothing to tell (never a no)
+      final want = settings.publishOf(who);
+      if (want == null || settings.publishSentOf(who) == want) continue;
+      // a guest's install with nothing sent: nothing there yet (each recording sent says it). A signed-in reader's
+      // choice is always told: what they shared may have come from another install (a new one knows nothing of it)
+      if (who == guest && !settings.sharedAny(who)) {
+        settings.setPublishSentOf(who, want);
+        continue;
+      }
+      final token = who == guest ? null : await account.token();
+      if (who != guest && token == null) continue;
+      try {
+        await server.setPublish(token, settings.deviceId, want);
+        settings.setPublishSentOf(who, want);
+      } on Object catch (e) {
+        // the answer lost (it may have been taken there all the same): what the server has is not known now, so the
+        // next send tells the choice whatever it is
+        settings.setPublishSentOf(who, null);
+        debugPrint('recordings: publishing not told now: $e');
+      }
     }
   }
 

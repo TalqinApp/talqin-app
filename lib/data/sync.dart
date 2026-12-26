@@ -146,6 +146,7 @@ class Sync {
   static const goneAfter = Duration(days: 30);
 
   String? _uid;
+  int _gen = 0; // changes at each sign-in, sign-out or account switch: a copy begun before stops at its next step
   final _main = _Kept('');
   final _second = _Kept('.spare');
   int? _awaySince; // Talqin's server failing since (ms; kept in away.json)
@@ -176,6 +177,7 @@ class Sync {
     final uid = account.uid;
     if (uid == _uid) return;
     _uid = uid;
+    _gen++;
     _deleting = null;
     _main.clear();
     _second.clear();
@@ -252,15 +254,22 @@ class Sync {
   /// Everything copied with [to]: false when something failed (no server, no internet: next time).
   Future<bool> _copyTo(SyncServer to, _Kept k, String uid, String token) async {
     var ok = true;
+    final gen = _gen;
+    // the account changed meanwhile (signed out, another one in, deleting it): nothing more taken or sent for it
+    void still() {
+      if (gen != _gen || _uid != uid || uid == _deleting) throw const _Left();
+    }
     // first, alone: the reader's choices (a new install asks nothing they answered on another one)
     final choices = reader;
     if (choices != null) {
       try {
-        await _doc(to, k, token, 'reader', choices.toDoc, (server, mine) {
+        await _doc(to, k, token, still, 'reader', choices.toDoc, (server, mine) {
           final s = server == null ? 0 : server['updated'] as int? ?? 0;
           return s > (mine['updated'] as int? ?? 0) ? server! : mine;
         }, choices.applyDoc, empty: (d) => (d['updated'] as int? ?? 0) == 0);
         if (_uid == uid) choices.accountRead(uid);
+      } on _Left {
+        return false;
       } on Object catch (e) {
         ok = false;
         debugPrint('sync: reader: $e'); // asked here meanwhile, after a wait
@@ -272,50 +281,55 @@ class Sync {
       for (var i = 0; i < mine.length; i += 500) {
         final batch = mine.sublist(i, i + 500 > mine.length ? mine.length : i + 500);
         await to.addSessions(token, [for (final s in batch) s.toJson()]);
+        still();
         k.sent.addAll(batch.map((s) => s.id));
         k.reached = true;
       }
       var more = true;
       while (more && _uid == uid) {
         final (list, after, more_) = await to.sessions(token, k.after);
+        still();
         more = more_;
         final got = [for (final j in list) Session.fromJson(j)].whereType<Session>().toList();
         k.sent.addAll(got.map((s) => s.id));
         _applying = true;
         try {
-          await activity.addAll(got);
+          await activity.addAll(got, forUid: uid);
         } finally {
           _applying = false;
         }
+        still();
         k.after = after;
       }
       // the documents: each merged with the server's when it changed there, and written when this phone's differs
-      await _doc(to, k, token, 'plans', () => plans.toDoc(), (server, mine) => mergePlanDocs(mine, server),
+      await _doc(to, k, token, still, 'plans', () => plans.toDoc(), (server, mine) => mergePlanDocs(mine, server),
           (d) => plans.applyDoc(d),
           empty: (d) => (d['plans'] as List).isEmpty && (d['badges'] as Map).isEmpty && (d['deleted'] as Map).isEmpty);
-      await _doc(to, k, token, 'wird', () => wird.toDoc(), (server, mine) {
+      await _doc(to, k, token, still, 'wird', () => wird.toDoc(), (server, mine) {
         final s = server == null ? 0 : server['updated'] as int? ?? 0;
         return s > (mine['updated'] as int? ?? 0) ? server! : mine;
       }, (d) async => wird.applyDoc(d), empty: (d) => (d['updated'] as int? ?? 0) == 0);
       final marks = bookmarks;
       if (marks != null) {
-        await _doc(to, k, token, 'bookmarks', marks.toDoc, (server, mine) => mergeBookmarkDocs(mine, server),
+        await _doc(to, k, token, still, 'bookmarks', marks.toDoc, (server, mine) => mergeBookmarkDocs(mine, server),
             marks.applyDoc, empty: (d) => (d['marks'] as List).isEmpty && (d['deleted'] as Map).isEmpty);
       }
       final games = challenges;
       if (games != null) {
-        await _doc(to, k, token, 'challenges', games.toDoc,
+        await _doc(to, k, token, still, 'challenges', games.toDoc,
             (server, mine) => mergeChallengeDocs(mine, server), (d) async => games.applyDoc(d),
             empty: (d) => (d['updated'] as int? ?? 0) == 0);
       }
       if (ok) k.done = true;
       lastDone = DateTime.now();
       onDone?.call();
+    } on _Left {
+      return false; // what was kept for it stays as it was (its next copy goes on from there)
     } on Object catch (e) {
       ok = false;
       debugPrint('sync: $e'); // no server, no internet: next time
     } finally {
-      if (_uid == uid) await _writeState(k, uid);
+      if (gen == _gen && _uid == uid) await _writeState(k, uid);
     }
     return ok;
   }
@@ -324,6 +338,7 @@ class Sync {
     SyncServer to,
     _Kept k,
     String token,
+    void Function() still,
     String kind,
     Map<String, dynamic> Function() mine,
     Map<String, dynamic> Function(Map<String, dynamic>? server, Map<String, dynamic> mine) merge,
@@ -332,6 +347,7 @@ class Sync {
   }) async {
     var (version, data) = await to.doc(token, kind);
     for (var tries = 0; tries < 4; tries++) {
+      still();
       final merged = merge(data, mine());
       if (data == null && empty(merged)) return; // nothing here, nothing there
       if (!jsonEquals(merged, mine())) {
@@ -348,6 +364,7 @@ class Sync {
         return;
       }
       final (written, newer) = await to.putDoc(token, kind, version, merged);
+      still();
       if (written != null) {
         k.versions[kind] = written;
         k.reached = true;
@@ -355,6 +372,7 @@ class Sync {
       }
       (version, data) = newer!; // another phone wrote meanwhile: merged with it, and again
     }
+    throw StateError('$kind: changed on the server at each try'); // not copied: the next copy tries again
   }
 
   /// Before the account is deleted: what the servers keep for it goes. False when one kept something and cannot be
@@ -478,4 +496,9 @@ bool jsonEquals(Object? a, Object? b) {
   }
   if (a is num && b is num) return a == b;
   return a == b;
+}
+
+/// The account a copy was for is no longer the one here (Sync._copyTo).
+class _Left implements Exception {
+  const _Left();
 }

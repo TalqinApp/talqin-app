@@ -517,7 +517,9 @@ void main() {
       await r.send();
       expect(server.got.last.$2['publish'], isTrue);
       await r.setPublishing(false);
-      expect(server.published, unorderedEquals([('guest ${settings.deviceId}', false), ('reader', false)]));
+      // the reader's yes told once signed in (the server keeps it for what they send later), then their no
+      expect(server.published,
+          unorderedEquals([('reader', true), ('guest ${settings.deviceId}', false), ('reader', false)]));
       account.debugProfile = null;
       expect(r.publishing, isFalse);
     });

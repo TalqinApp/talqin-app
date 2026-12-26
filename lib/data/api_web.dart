@@ -42,11 +42,13 @@ class Api {
   Future<Object?> getJson(String path) async => jsonDecode((await get(path))!.body);
 
   /// A JSON request as the signed-in reader ([token]: their Firebase ID token): the answer's status and its JSON.
-  Future<(int, Object?)> send(String method, String path, {Object? body, String? token}) async {
+  Future<(int, Object?)> send(String method, String path,
+      {Object? body, String? token, Map<String, String> headers = const {}}) async {
     try {
       final req = http.Request(method, uri(path));
       req.headers[appHeader] = appVersion;
       if (token != null) req.headers['Authorization'] = 'Bearer $token';
+      req.headers.addAll(headers);
       if (body != null) {
         req.headers['Content-Type'] = 'application/json';
         req.body = jsonEncode(body);
@@ -66,13 +68,15 @@ class Api {
       required String fileField,
       required Uint8List bytes,
       String filename = 'audio.wav',
-      String? token}) async {
+      String? token,
+      Map<String, String> headers = const {}}) async {
     try {
       final req = http.MultipartRequest(method, uri(path))
         ..fields.addAll(fields)
         ..files.add(http.MultipartFile.fromBytes(fileField, bytes, filename: filename));
       req.headers[appHeader] = appVersion;
       if (token != null) req.headers['Authorization'] = 'Bearer $token';
+      req.headers.addAll(headers);
       final res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(minutes: 5)));
       final text = utf8.decode(res.bodyBytes);
       Object? body = text;

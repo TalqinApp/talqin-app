@@ -513,7 +513,12 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
       setState(() {});
     }
     final w = _where();
-    final page = w == null ? null : index.pageOf(w);
+    // reciting from memory (the text hidden): a guess at the next word, as the voice comes back, does not turn the
+    // page (they may be going back over the last ayah); a word heard there does. Read from the page, it turns at once:
+    // the reader must see the next page's first word to say it
+    final m = r.marker.value, heardLast = m.current;
+    final held = s.settings.hideText && m.next != null && heardLast != null && index.pageOf(m.next!) != index.pageOf(heardLast);
+    final page = w == null ? null : index.pageOf(held ? heardLast : w);
     final moved = w != _lastWhere;
     _lastWhere = w;
     final cur = r.marker.value.current;
@@ -722,7 +727,8 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _toggle() async {
-    if (r.status == Status.mic) return r.stop();
+    // reciting, or the microphone opening: stopped (at once)
+    if (r.status == Status.mic || r.status == Status.connecting) return r.stop();
     if (r.busy) return;
     if (!await _newOk()) return; // the last recitation's result: seen?
     if (s.player.active) await s.player.stop(); // reciting: the reciter is quiet
@@ -1807,7 +1813,7 @@ class _Dock extends StatelessWidget {
                 size: 50,
                 halo: 1.36,
                 tooltip: r.status == Status.mic ? t.stop : t.startReciting,
-                onPressed: r.status == Status.idle || r.status == Status.mic ? onMic : null,
+                onPressed: r.status == Status.finishing ? null : onMic, // stops as it opens too
                 progress: r.modelProgress,
               ),
             ),

@@ -268,9 +268,10 @@ class Activity extends ChangeNotifier {
   }
 
   /// Recitations from the server (made on another phone): kept, those this phone does not have. How many were new.
-  Future<int> addAll(Iterable<Session> more) async {
+  /// [forUid]: the account they are of (another one signed in meanwhile, or none: not kept).
+  Future<int> addAll(Iterable<Session> more, {String? forUid}) async {
     final uid = _uid;
-    if (uid == null) return 0;
+    if (uid == null || (forUid != null && uid != forUid)) return 0;
     await _loading;
     if (_uid != uid) return 0;
     final have = {for (final s in _sessions) s.id};

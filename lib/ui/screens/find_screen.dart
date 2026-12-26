@@ -162,7 +162,9 @@ class _FindScreenState extends State<FindScreen> {
     if (!mounted) return;
     final pieces = r.pieces.length, said = r.said.length;
     // a basmala alone (a surah's start) is not a phrase to stop at: the reader goes on with the surah's first ayah
-    final phrase = pieces > _pieces && !_basmalaOnly(), more = said > _said || !identical(r.candidates, _cands);
+    // other places heard (the same ones sent again in a new list are not more speech: the pause still counts)
+    final newPlaces = !identical(r.candidates, _cands) && !_samePlaces(r.candidates, _cands);
+    final phrase = pieces > _pieces && !_basmalaOnly(), more = said > _said || newPlaces;
     if (r.status == Status.mic && more && !phrase) _spoke = true; // the reader speaks (again)
     if (phrase && (_kept == null || _spoke)) {
       // a phrase they said ended: its places kept (a bit of noise after it is not a phrase they said)
@@ -178,7 +180,7 @@ class _FindScreenState extends State<FindScreen> {
       _pause = Timer(best >= _sure ? _stopAfter : _stopUnsure, () {
         if (mounted && r.status == Status.mic) r.stop();
       });
-    } else if (said > _said || !identical(r.candidates, _cands)) {
+    } else if (more) {
       _pause?.cancel(); // the reader goes on
     }
     _pieces = pieces;
@@ -186,6 +188,9 @@ class _FindScreenState extends State<FindScreen> {
     _cands = r.candidates;
     setState(() {});
   }
+
+  static bool _samePlaces(List<Candidate> a, List<Candidate> b) =>
+      a.length == b.length && [for (var i = 0; i < a.length; i++) a[i].w0 == b[i].w0 && a[i].w1 == b[i].w1].every((x) => x);
 
   /// Candidate [c] is only a basmala: not a place (written the same, it would be shown as An-Naml 30).
   bool _basmala(Candidate c) {
@@ -506,7 +511,7 @@ class _FindScreenState extends State<FindScreen> {
                   tooltip: listening ? t.stop : t.startReciting,
                   onPressed: r.status == Status.idle
                       ? _start
-                      : r.status == Status.mic
+                      : r.status == Status.mic || r.status == Status.connecting // stops as it opens too
                           ? r.stop
                           : null,
                 ),

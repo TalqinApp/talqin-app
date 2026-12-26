@@ -319,12 +319,17 @@ class Settings extends ChangeNotifier {
   void setReaderAtOf(String uid, int? ms) => ms == null ? _p.remove('readerAt:$uid') : _p.setInt('readerAt:$uid', ms);
 
   /// This install's own random id, made the first time (devices.dart): not one of the phone's ids.
-  String get deviceId {
-    final have = _p.getString('deviceId');
+  String get deviceId => _random('deviceId');
+
+  /// This install's own key for what it shared as a guest (sent only with those requests, never in the statistics).
+  String get deviceKey => _random('deviceKey');
+
+  String _random(String name) {
+    final have = _p.getString(name);
     if (have != null) return have;
     final r = Random.secure();
     final id = [for (var i = 0; i < 16; i++) r.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
-    _p.setString('deviceId', id);
+    _p.setString(name, id);
     return id;
   }
 

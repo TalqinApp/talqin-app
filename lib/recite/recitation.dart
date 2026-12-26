@@ -162,6 +162,10 @@ class Recitation extends ChangeNotifier {
 
   bool get busy => status != Status.idle;
 
+  final Set<int> _left = {}; // words the tracker said were left out, until it says them (_take)
+  int _run = 0; // this recitation's number: a start stopped as it opens, or an older one's timer, sees it changed
+  Timer? _giveUp; // the last word waited for after a stop (stop)
+
   /// The tests: how many times a recitation reached for the server.
   @visibleForTesting
   int debugConnects = 0;
@@ -223,15 +227,36 @@ class Recitation extends ChangeNotifier {
   /// Placed at word [w0], the recitation started on the Fatiha's basmala as a guess ([_fatihaGuess]): out of the
   /// Fatiha, its basmala lit as it was said was said before another surah: not said.
   void _placed(int w0) {
-    final b = _fatihaGuess, index = library.index;
-    if (b == null || index == null) return;
     _fatihaGuess = null;
-    final first = index.firstWord(1, 1);
-    if (first == null || index.q.sura[w0] == 1) return;
+    _notTheFatiha(w0);
+  }
+
+  /// Words heard at [w0], out of the Fatiha, and nothing of it heard after its basmala (in a Mushaf counting it as its
+  /// first ayah): its basmala lit (guessed there, or placed there by the tracker, the same words) was another surah's,
+  /// said before it: not said, and its phrase a basmala placed nowhere, as the tracker has one.
+  void _notTheFatiha(int w0) {
+    final index = library.index;
+    if (!_fatihaBasmala || index == null) return;
+    final b = index.firstWord(1, 0), first = index.firstWord(1, 1);
+    if (b == null || first == null || w0 < 0 || w0 >= index.length || index.q.sura[w0] == 1) return;
+    bool basmala(int? w0, int? w1) => w0 != null && w1 != null && w0 >= b && w1 < first;
     final lit = {for (var w = b; w < first; w++) if (said.contains(w)) w};
+    if (lit.isEmpty && !pieces.any((p) => basmala(p.w0, p.w1))) return;
+    // the Fatiha recited: its own (two words of it at least: one may be heard a moment, then taken back)
+    if (said.where((w) => w >= first && index.q.sura[w] == 1).take(2).length == 2) return;
     said.removeAll(lit);
     unsaid.addAll(lit);
     _saidSince.removeAll(lit);
+    // a phrase of it ended already (a pause after the basmala): a basmala said, placed nowhere, as the tracker has it
+    for (final p in pieces) {
+      if (basmala(p.w0, p.w1)) {
+        p
+          ..w0 = null
+          ..w1 = null
+          ..special = 'basmala';
+      }
+    }
+    if (verdicts.keys.any((w) => w >= b && w < first)) verdicts = {...verdicts}..removeWhere((w, _) => w >= b && w < first);
   }
 
   /// What the words look like changed (verdicts, words said): the screen is told at most every 50 ms.
@@ -264,11 +289,18 @@ class Recitation extends ChangeNotifier {
         final (to, heard) =
             elsewhere != null && msg.said == null ? (marker.value, const <(int, int)>[]) : _steady.take(msg, marker.value);
         marker.value = to;
-        final skip = msg.skipped ?? const <int>[]; // words of the phrase left out: not said
+        // words of the phrase left out: not said, nor when an earlier update's words held back (a jump confirmed by
+        // this one) come with this one's (each update's own: left out until one says them)
+        final skip = msg.skipped ?? const <int>[];
+        final range = msg.said;
+        if (range != null) {
+          _left.removeWhere((w) => w >= range.$1 && w <= range.$2 && !skip.contains(w));
+        }
+        _left.addAll(skip);
         var added = false;
         for (final (w0, w1) in heard) {
           for (var w = w0; w <= w1; w++) {
-            if (!skip.contains(w) && said.add(w)) {
+            if (!_left.contains(w) && said.add(w)) {
               added = true;
               _saidSince.add(w);
             }
@@ -277,7 +309,10 @@ class Recitation extends ChangeNotifier {
         if (added) _changed();
         final there = msg.elsewhere;
         if (there != null) _offer(there); // heard in another surah while still speaking
-        if (msg.said != null) _readOnHere();
+        if (msg.said != null) {
+          _readOnHere();
+          _notTheFatiha(msg.said!.$1);
+        }
         if (msg.found == true && msg.said != null) {
           _placed(msg.said!.$1);
           found = msg.said!.$1;
@@ -294,6 +329,7 @@ class Recitation extends ChangeNotifier {
         final judged = _onDevice && fromServer; // mistake detection: verdicts, the phone has the marker
         pieces = [...pieces, msg];
         if (msg.special == 'basmala') _saidFatihaBasmala(placed: msg.w0 != null);
+        if (msg.w0 != null && msg.special == null) _notTheFatiha(msg.w0!);
         final there = msg.elsewhere;
         if (there != null) {
           _offer(there);
@@ -372,6 +408,10 @@ class Recitation extends ChangeNotifier {
         marker.value = _steady.take(msg, marker.value).$1;
         _finished();
       case ErrorMessage(:final message):
+        if (fromServer && _toServer && (message == 'mistakes-unavailable' || message == 'device-only')) {
+          _toFollowing('down', null); // checking refused: following goes on, nothing more sent or waited for
+          return;
+        }
         error = ServerError(message);
         _changed();
       case Started():
@@ -447,6 +487,7 @@ class Recitation extends ChangeNotifier {
   /// why.
   void _toFollowing(String why, String? resets) {
     queue = null;
+    final wasChecking = _toServer;
     checkOff = CheckOff(why, resets == null ? null : DateTime.tryParse(resets)?.toLocal());
     checkOffHidden = false;
     if (why == 'limit') onLimit?.call();
@@ -454,14 +495,28 @@ class Recitation extends ChangeNotifier {
       _finished(); // stopped while waiting in line: nothing more comes
       return;
     }
-    if (status == Status.mic) {
+    if (status == Status.mic || (status == Status.connecting && wasChecking)) {
+      // nothing more sent to be checked, nor waited for: the phone follows on alone, its times from the recitation's
+      // start still (it counts from 0 again)
       final w = marker.value.current;
       _toServer = false;
       _ws?.close();
       ear.end();
-      _beginEar(w != null ? w + 1 : null, false);
+      _beginEar(w != null ? w + 1 : null, false, from: _heardS);
     }
     notifyListeners();
+  }
+
+  /// [p] with its times (and its words') [s] seconds later.
+  static Piece _later(Piece p, double s) {
+    Map<String, dynamic> on(Map<String, dynamic> m) =>
+        {...m, if (m['t0'] is num) 't0': (m['t0'] as num) + s, if (m['t1'] is num) 't1': (m['t1'] as num) + s};
+    final j = p.toJson();
+    return Piece.fromJson({
+      ...on(j),
+      for (final k in ['words', 'extras'])
+        if (j[k] is List) k: [for (final x in j[k] as List) on(x as Map<String, dynamic>)],
+    });
   }
 
   void _send(Map<String, dynamic> msg) {
@@ -484,7 +539,8 @@ class Recitation extends ChangeNotifier {
   }
 
   /// The phone follows from [word]: what it hears comes to [_take]; when it falls behind, the recitation stops.
-  void _beginEar(int? word, bool check) => ear.begin(
+  /// [from]: the seconds of this recitation heard before (the phone's times count from its own start).
+  void _beginEar(int? word, bool check, {double from = 0}) => ear.begin(
         word,
         // memorize: the server judges each phrase (and is told where the phone heard the reciter);
         // following: the phone also places the phrases and jumps to the next word after a pause
@@ -497,7 +553,7 @@ class Recitation extends ChangeNotifier {
               _watch.take(msg, _heardS);
               _send(msg.toJson()); // where the phone heard the reciter
             } else {
-              _take(msg, fromServer: false);
+              _take(msg is Piece && from > 0 ? _later(msg, from) : msg, fromServer: false);
             }
           }
         },
@@ -545,6 +601,7 @@ class Recitation extends ChangeNotifier {
     extras = [];
     said = {};
     unsaid = {};
+    _left.clear();
     _sureAt = null;
     _saidSince.clear();
     candidates = [];
@@ -552,6 +609,9 @@ class Recitation extends ChangeNotifier {
     elsewhere = null;
     _elsewhereSaid = {};
     status = Status.connecting;
+    final run = ++_run;
+    _giveUp?.cancel();
+    bool stopped() => run != _run; // stopped meanwhile (stop): what opened is closed, nothing begun
     loadingModel = wait;
     notifyListeners();
     if (wait) {
@@ -569,7 +629,9 @@ class Recitation extends ChangeNotifier {
     try {
       // following or finding on the phone needs no server at all; mistake detection sends it the audio to judge
       final sock = check ? await _connect() : null;
+      if (stopped()) return;
       await playback.stop();
+      if (stopped()) return;
       _rec = Recording();
       pieces = [];
       startedAt = word;
@@ -589,6 +651,7 @@ class Recitation extends ChangeNotifier {
       final hello = ClientMessage.start(
           word: word ?? _fatihaGuess, check: check, device: true, int16: _int16, range: _within, near: this.near);
       if (check) hello.addAll(await whoAmI?.call() ?? const {}); // who checks: the production server asks
+      if (stopped()) return; // (stop ended what had begun; a newer recitation may be on now: left alone)
       _send(hello);
       _heardS = 0;
       // the start sound (played as the reader tapped) is not taken as recited; else nothing muted (a sheet open now
@@ -596,33 +659,31 @@ class Recitation extends ChangeNotifier {
       _deafUntil = settings.sounds ? 0.45 : 0; // the sound lasts half a second from the tap
       _watch.reset();
       _watchedAt = 0;
-      await mic.start((block) {
-        final (pcm, deaf) = _hear(block);
-        voice.value = _loudness(pcm);
-        if (!deaf && _heardS - _watchedAt >= 0.5) {
-          _watchedAt = _heardS;
-          if (status == Status.mic && _watch.quiet(_heardS)) scheduleMicrotask(_quietStop);
-        }
-        _rec.add(pcm);
-        if (_onDevice) ear.feed(pcm);
-        final s = _ws;
-        if (_toServer && s != null && s.open) {
-          s.add(_int16 ? pcm16(pcm) : pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));
-          if (mode == Mode.memorize && checkOff == null) sentS += pcm.length / sr;
-        }
+      // the microphone opened once the one before is closed (a start stopped as it opened closes its own first)
+      await _onMic(() async {
+        if (stopped()) return;
+        await mic.start((block) {
+          if (stopped()) return; // a recitation stopped as its microphone opened: nothing of it heard
+          _block(block);
+        });
+        if (stopped()) await mic.stop(); // stopped as it opened: closed again, before the next one opens
       });
+      if (stopped()) return; // (stop ended what had begun; a newer recitation may be on now: left alone)
       status = Status.mic;
       _began = DateTime.now();
       _kept = false;
       _haptic(Buzz.medium);
     } on MicDenied {
+      if (stopped()) return;
       error = const MicError(true);
       _abort();
     } on RecitationError catch (e) {
+      if (stopped()) return;
       error = e;
       _abort();
     } on Object catch (e) {
       debugPrint('recitation: $e');
+      if (stopped()) return;
       error = const MicError(false);
       _abort();
     }
@@ -695,8 +756,36 @@ class Recitation extends ChangeNotifier {
   }
 
   void _stopMic() {
-    mic.stop();
+    _onMic(mic.stop);
     voice.value = 0; // (the screen stays on: the whole app keeps it on, services.dart)
+  }
+
+  Future<void> _micTurn = Future.value(); // the microphone's last opening or closing
+  int _micSteps = 0; // ...of them not done yet
+
+  /// [f] (opening or closing the microphone) once the one before it is done (at once when none is): never two at once.
+  Future<T> _onMic<T>(Future<T> Function() f) {
+    final done = _micSteps == 0 ? f() : _micTurn.then((_) => f());
+    _micSteps++;
+    _micTurn = done.then((_) {}, onError: (Object _) {}).whenComplete(() => _micSteps--);
+    return done;
+  }
+
+  /// A block from the microphone, in the recitation going on.
+  void _block(Float32List block) {
+    final (pcm, deaf) = _hear(block);
+    voice.value = _loudness(pcm);
+    if (!deaf && _heardS - _watchedAt >= 0.5) {
+      _watchedAt = _heardS;
+      if (status == Status.mic && _watch.quiet(_heardS)) scheduleMicrotask(_quietStop);
+    }
+    _rec.add(pcm);
+    if (_onDevice) ear.feed(pcm);
+    final s = _ws;
+    if (_toServer && s != null && s.open) {
+      s.add(_int16 ? pcm16(pcm) : pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));
+      if (mode == Mode.memorize && checkOff == null) sentS += pcm.length / sr;
+    }
   }
 
   /// A block's loudness, 0 to 1: -55 dB (a quiet room) to -20 dB (a voice near the phone), in steps of 0.05.
@@ -718,15 +807,19 @@ class Recitation extends ChangeNotifier {
 
   /// The recitation ended (the last phrase is placed or judged).
   void _finished() {
+    _giveUp?.cancel();
     status = Status.idle;
     queue = null;
     if (mode == Mode.memorize && !_checkedTold && (judgedWords > 0 || sentS > 0)) {
       _checkedTold = true;
       onChecked?.call(judgedWords, sentS);
     }
-    // where the reader goes on from: the ayah of the next word to say (stopped inside an ayah: from its start again)
+    // where the reader goes on from: the ayah of the next word to say (stopped inside an ayah: from its start again);
+    // a search's is not, until they open what it found (the Quran page keeps it then)
     final index = library.index, w = marker.value.current;
-    if (index != null && w != null && w + 1 < index.length) settings.setLastWord(index.ayahStart(w + 1));
+    if (mode != Mode.find && index != null && w != null && w + 1 < index.length) {
+      settings.setLastWord(index.ayahStart(w + 1));
+    }
     _keep();
     notifyListeners();
   }
@@ -738,6 +831,17 @@ class Recitation extends ChangeNotifier {
     final began = _began;
     if (_kept || began == null) return;
     _kept = true;
+    final index = library.index;
+    if (index != null) {
+      // as it ended: a basmala placed in the Fatiha before another surah was that surah's (_notTheFatiha)
+      for (final p in pieces) {
+        final w0 = p.w0;
+        if (w0 != null && p.special == null && w0 < index.length && index.q.sura[w0] != 1) {
+          _notTheFatiha(w0);
+          break;
+        }
+      }
+    }
     final placed = [for (final p in pieces) if (p.w0 != null && p.w1 != null) p]..sort((a, b) => a.t0.compareTo(b.t0));
     final words = {
       ...said,
@@ -777,6 +881,14 @@ class Recitation extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    if (status == Status.connecting) {
+      // stopped as the microphone opens (or the server answers): nothing begun; start closes what opens after
+      _run++;
+      _abort();
+      loadingModel = false;
+      notifyListeners();
+      return;
+    }
     if (status != Status.mic) return;
     _stopMic();
     _haptic(Buzz.medium);
@@ -796,15 +908,17 @@ class Recitation extends ChangeNotifier {
     notifyListeners();
     // the last word never comes (the server went quiet): give up after a while (not while waiting in line: the server
     // judges what was recited once there is a place, or says it will not)
+    final run = _run;
     void giveUp() {
-      if (status != Status.finishing) return;
+      if (run != _run || status != Status.finishing) return; // done meanwhile, or another recitation now
       if (queue != null) {
-        Timer(const Duration(seconds: 12), giveUp);
+        _giveUp = Timer(const Duration(seconds: 12), giveUp);
       } else {
         _finished();
       }
     }
-    Timer(const Duration(seconds: 12), giveUp);
+    _giveUp?.cancel();
+    _giveUp = Timer(const Duration(seconds: 12), giveUp);
   }
 
   /// The reciter is at word w now (picked from the candidates, or a word tapped).
@@ -944,6 +1058,7 @@ class Recitation extends ChangeNotifier {
     extras = [];
     said = {};
     unsaid = {};
+    _left.clear();
     _sureAt = null;
     _saidSince.clear();
     candidates = [];
@@ -964,6 +1079,7 @@ class Recitation extends ChangeNotifier {
 
   @override
   void dispose() {
+    _giveUp?.cancel();
     _wsSub?.cancel();
     _ws?.close();
     mic.dispose();

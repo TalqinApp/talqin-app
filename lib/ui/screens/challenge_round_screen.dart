@@ -172,6 +172,10 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
   Future<void> _mic() async {
     final q = _q;
     if (q == null) return;
+    if (_r.status == Status.connecting) {
+      await _r.stop(); // the microphone opening: nothing begun
+      return _redraw();
+    }
     if (_r.status == Status.mic) {
       await _r.stop();
       return _redraw();
@@ -577,7 +581,7 @@ class _RoundDock extends StatelessWidget {
       size: 54,
       halo: 1.12,
       tooltip: listening ? t.stop : t.startReciting,
-      onPressed: mine && r.status != Status.idle && r.status != Status.mic ? null : onMic,
+      onPressed: mine && r.status == Status.finishing ? null : onMic,
       progress: r.modelProgress,
     );
     // compact: each on one line beside the microphone

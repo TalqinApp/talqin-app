@@ -1172,12 +1172,34 @@ void main() {
       await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
       await take('10b2_account_end_$tag');
       expect(moreBelow, findsNothing);
+      // the home as the website and the README show it: without the note that mistake detection is not open yet
+      final soonWas = s.library.mistakesSoon;
+      s.library.mistakesSoon = false;
+      s.library.notifyListeners();
       router.go('/');
       await tester.pump(const Duration(seconds: 9));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump(const Duration(seconds: 1));
       expect((s.recordings.on, s.recordings.asks), (true, false)); // nothing asked again
       await take('10c_home_signed_in_$tag');
+      // the dashboard's three parts, each opened (the page scrolled to it), for the website and the README; then the
+      // one open before
+      final partWas = s.settings.homeTab;
+      Future<void> openPart(int i) async {
+        await tester.ensureVisible(find.byKey(ValueKey('homePart$i')));
+        await tester.tap(find.byKey(ValueKey('homePart$i')));
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      for (final i in [0, 1, 2]) {
+        if (s.settings.homeTab == i) await openPart((i + 1) % 3); // open already: another first (it scrolls up then)
+        await openPart(i);
+        await take('10c_home_part${i}_$tag');
+      }
+      await openPart(partWas);
+      expect(s.settings.homeTab, partWas);
+      s.library.mistakesSoon = soonWas;
+      s.library.notifyListeners();
       router.go('/settings');
       await tester.pump(const Duration(seconds: 1));
       await take('10d_settings_signed_in_$tag');

@@ -2110,7 +2110,7 @@
   "@todayNextReview": {"placeholders": {"day": {"type": "String"}}},
   "todayTomorrow": "غدًا",
   "revNotYet": "لم تراجعه بعد",
-  "revStartHelp": "أضف ما تحفظه وراجعه كما يراجع الحفّاظ.",
+  "revStartHelp": "أضف ما تحفظه وراجعه.",
   "revToday": "مراجعة اليوم",
   "revNear": "الماضي القريب",
   "revNearNone": "لا مراجعة منه اليوم",

@@ -82,12 +82,14 @@ class Api {
   }
 
   /// A JSON request as the signed-in reader ([token]: their Firebase ID token): the answer's status and its JSON.
-  Future<(int, Object?)> send(String method, String path, {Object? body, String? token}) async {
+  Future<(int, Object?)> send(String method, String path,
+      {Object? body, String? token, Map<String, String> headers = const {}}) async {
     try {
       final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
       req.headers.set(HttpHeaders.acceptEncodingHeader, 'gzip');
       req.headers.set(appHeader, appVersion);
       if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      headers.forEach(req.headers.set);
       if (body != null) {
         req.headers.contentType = ContentType.json;
         req.add(utf8.encode(jsonEncode(body)));
@@ -107,12 +109,14 @@ class Api {
       required String fileField,
       required Uint8List bytes,
       String filename = 'audio.wav',
-      String? token}) async {
+      String? token,
+      Map<String, String> headers = const {}}) async {
     final boundary = 'talqin-${DateTime.now().microsecondsSinceEpoch}';
     try {
       final req = await _http.openUrl(method, uri(path)).timeout(const Duration(seconds: 15));
       req.headers.set(appHeader, appVersion);
       if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      headers.forEach(req.headers.set);
       req.headers.contentType = ContentType('multipart', 'form-data', parameters: {'boundary': boundary});
       final head = StringBuffer();
       for (final e in fields.entries) {

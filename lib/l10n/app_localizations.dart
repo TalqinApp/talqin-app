@@ -7865,7 +7865,7 @@ abstract class AppLocalizations {
   /// No description provided for @revStartHelp.
   ///
   /// In ar, this message translates to:
-  /// **'أضف ما تحفظه وراجعه كما يراجع الحفّاظ.'**
+  /// **'أضف ما تحفظه وراجعه.'**
   String get revStartHelp;
 
   /// No description provided for @revToday.

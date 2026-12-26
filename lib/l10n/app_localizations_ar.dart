@@ -4962,7 +4962,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get revNotYet => 'لم تراجعه بعد';
 
   @override
-  String get revStartHelp => 'أضف ما تحفظه وراجعه كما يراجع الحفّاظ.';
+  String get revStartHelp => 'أضف ما تحفظه وراجعه.';
 
   @override
   String get revToday => 'مراجعة اليوم';

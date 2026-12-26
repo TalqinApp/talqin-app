@@ -189,7 +189,7 @@ class Services {
     final recordings = Recordings(
         settings: settings,
         account: a,
-        server: HttpRecordingsServer(() => library.api),
+        server: HttpRecordingsServer(() => library.api, deviceKey: () => settings.deviceKey),
         dir: sub('recordings'),
         fromAccount: sync);
     final copy = Sync(

@@ -623,6 +623,10 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   /// The microphone: listening, a pause (on from there later); paused, on from where the reader stopped; else from
   /// the first word.
   Future<void> _mic() async {
+    if (_r.status == Status.connecting) {
+      await _r.stop(); // the microphone opening: nothing begun
+      return _redraw();
+    }
     if (_r.status == Status.mic) {
       _paused = true;
       await _r.stop();
@@ -1761,7 +1765,7 @@ class _Dock extends StatelessWidget {
         pause: true,
         resume: resumes, // paused: a play sign, «go on», under it
         tooltip: listening ? t.pause : (resumes ? t.resume : t.startReciting),
-        onPressed: r.status == Status.idle || listening ? onMic : null,
+        onPressed: r.status == Status.finishing ? null : onMic, // stops as it opens too
       );
       final mic = r.status == Status.idle
           ? Column(mainAxisSize: MainAxisSize.min, children: [
