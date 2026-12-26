@@ -2096,6 +2096,66 @@ abstract class AppLocalizations {
   /// **'اضغط مطوّلًا على كلمة لتُظهرها أو تُظهر آيتها، وتنقص نجومك.'**
   String get reviewPeekCost;
 
+  /// No description provided for @partsEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل المقاطع'**
+  String get partsEdit;
+
+  /// No description provided for @partsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع الدرس'**
+  String get partsTitle;
+
+  /// No description provided for @partsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على نقطة لتقسم عندها أو لتلغي التقسيم.'**
+  String get partsHelp;
+
+  /// No description provided for @partsCut.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقسم هنا'**
+  String get partsCut;
+
+  /// No description provided for @partsJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغِ التقسيم هنا'**
+  String get partsJoin;
+
+  /// No description provided for @partsLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع أقل'**
+  String get partsLess;
+
+  /// No description provided for @partsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع أكثر'**
+  String get partsMore;
+
+  /// No description provided for @partsRestart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن غيّرت المقاطع، يبدأ الدرس من خطوته الأولى.'**
+  String get partsRestart;
+
+  /// No description provided for @partsAsWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'كما في طريقتك'**
+  String get partsAsWay;
+
+  /// No description provided for @partsSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get partsSave;
+
   /// No description provided for @wellDone.
   ///
   /// In ar, this message translates to:
@@ -8861,25 +8921,25 @@ abstract class AppLocalizations {
   /// No description provided for @memoAlsoReview.
   ///
   /// In ar, this message translates to:
-  /// **'تعديل المراجعة أيضًا؟'**
+  /// **'تعديل حفظك في صفحة المراجعة أيضًا؟'**
   String get memoAlsoReview;
 
   /// No description provided for @memoAlsoReviewText.
   ///
   /// In ar, this message translates to:
-  /// **'هل تريد تعديل محفوظك في المراجعة أيضًا؟'**
+  /// **'هل تريد تعديل محفوظك في صفحة المراجعة أيضًا؟'**
   String get memoAlsoReviewText;
 
   /// No description provided for @memoAlsoChallenges.
   ///
   /// In ar, this message translates to:
-  /// **'تعديل التحدّيات أيضًا؟'**
+  /// **'تعديل حفظك في صفحة التحدّيات أيضًا؟'**
   String get memoAlsoChallenges;
 
   /// No description provided for @memoAlsoChallengesText.
   ///
   /// In ar, this message translates to:
-  /// **'هل تريد تعديل ما تحفظه في التحدّيات أيضًا؟'**
+  /// **'هل تريد تعديل محفوظك في صفحة التحدّيات أيضًا؟'**
   String get memoAlsoChallengesText;
 
   /// No description provided for @memoDontAsk.

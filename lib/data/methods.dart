@@ -290,6 +290,33 @@ List<(int, int)> cutLesson(QuranIndex index, (int, int) words, Method m) {
   return out;
 }
 
+/// Where a part of a lesson ([words]) may end: each ayah's end and each pause sign in it (never its last word; a
+/// surah's basmala goes with its first ayah).
+List<int> cutPoints(QuranIndex index, (int, int) words) {
+  final (first, last) = words;
+  final q = index.q;
+  return [
+    for (var w = first; w < last; w++)
+      if (q.ayah[w] != 0 && ((q.sura[w + 1] != q.sura[w] || q.ayah[w + 1] != q.ayah[w]) || _pause.hasMatch(q.text[w]))) w,
+  ];
+}
+
+/// A lesson ([words]) cut after each of [cuts] (each a part's last word), when they are cut points in order; else null.
+List<(int, int)>? partsAt(QuranIndex index, (int, int) words, List<int> cuts) {
+  final points = cutPoints(index, words).toSet();
+  for (var i = 0; i < cuts.length; i++) {
+    if (!points.contains(cuts[i]) || (i > 0 && cuts[i] <= cuts[i - 1])) return null;
+  }
+  final out = <(int, int)>[];
+  var from = words.$1;
+  for (final c in cuts) {
+    out.add((from, c));
+    from = c + 1;
+  }
+  out.add((from, words.$2));
+  return out;
+}
+
 /// The steps of a lesson ([words]) by [m], in order; reciting the whole lesson from memory always last.
 List<LessonStep> stepsOf(Method m, QuranIndex index, (int, int) words) => stepsFor(m, cutLesson(index, words, m));
 

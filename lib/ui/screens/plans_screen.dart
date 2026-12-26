@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../platform/desk.dart';
-import '../../data/methods.dart' show stepsOf;
 import '../../data/mushafs.dart' show MushafKind;
 import '../../data/plans.dart';
 import '../../data/stats.dart';
@@ -237,7 +236,7 @@ String? _where(BuildContext context, Plan p) {
   final lesson = p.current;
   final index = s.plans.countOf?.call(p.mushaf) ?? s.library.index;
   if (lesson == null || index == null || !p.inProgress) return null;
-  return lessonWhere(AppLocalizations.of(context), stepsOf(p.method, index, lessonWords(index, lesson)), p.stage);
+  return lessonWhere(AppLocalizations.of(context), p.stepsIn(index, lessonWords(index, lesson)), p.stage);
 }
 
 /// Lines under a card's title, one under the other; none: null.

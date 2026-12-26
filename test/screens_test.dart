@@ -1546,6 +1546,23 @@ void main() {
       }
       expect(find.descendant(of: find.byKey(const ValueKey('steps')), matching: find.text(tOf(lang).stepListenPart(1))), findsOneWidget);
       await take('13d5_lesson_part_listen_$tag');
+      // its parts, as the reader wants them: «عدّل المقاطع»
+      await tester.tap(find.byKey(const ValueKey('partsEdit')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byKey(const ValueKey('part.2')), findsOneWidget);
+      await take('13d5a_lesson_parts_edit_$tag');
+      // more parts (cut evenly), then one cut joined again by its dot
+      await tester.tap(find.byKey(const ValueKey('parts.more')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await take('13d5b_lesson_parts_more_$tag');
+      final cut = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('cut.'));
+      final firstCut = cutLesson(index, lessonWords(index, parted.current!), parted.method.copyWith(size: 4)).first.$2;
+      expect(cut, findsWidgets);
+      await tester.tap(find.byKey(ValueKey('cut.$firstCut')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await take('13d5c_lesson_parts_joined_$tag');
+      Navigator.of(tester.element(find.byKey(const ValueKey('parts.save')))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
       final partSteps = stepsOf(parted.method, index, lessonWords(index, parted.current!));
       await tester.runAsync(() => s.plans.goStep(parted, partSteps, 4)); // parts 1-2 together
       await tester.pump(const Duration(milliseconds: 500));

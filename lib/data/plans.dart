@@ -315,6 +315,9 @@ class Plan {
   final Set<int> reviewWeekdays; // the days of the week for reviewing only (DateTime.weekday): no new lesson then
   final ReviewCap reviewCap; // ...and how much at most on such a day
   final Map<int, String> reviewedOn; // lesson -> the day it was last reviewed
+  // lessons cut in parts by the reader (its way cuts them): the lesson's first word -> each part's last word but the
+  // last part's (any not cut so, as the way cuts it)
+  final Map<int, List<int>> cuts;
   int reviewedThatDay = 0;
   final List<Part> kept; // the plan changed: its first lessons as they were (each a part), the rest [perDay] each;
   // a plan by pages: all its lessons, as the pages fell when it was made or changed (an older app shows the same ones)
@@ -368,7 +371,9 @@ class Plan {
     Set<int>? reviewWeekdays,
     this.reviewCap = const ReviewCap(),
     Map<int, String>? reviewedOn,
+    Map<int, List<int>>? cuts,
   })  : method = method ?? Method.classic(listens, ayahRepeats, repeats),
+        cuts = cuts ?? {},
         reviewWeekdays = reviewWeekdays ?? {},
         reviewedOn = reviewedOn ?? {},
         done = done ?? {},
@@ -378,6 +383,15 @@ class Plan {
   int get listens => method.listen;
   int get repeats => method.repeat;
   int get ayahRepeats => method.ayahRepeats;
+
+  /// The parts of a lesson ([words]): as the reader cut it, else as its way cuts it.
+  List<(int, int)> partsOf(QuranIndex index, (int, int) words) {
+    final own = method.cut ? cuts[words.$1] : null;
+    return (own == null ? null : partsAt(index, words, own)) ?? cutLesson(index, words, method);
+  }
+
+  /// A lesson's steps ([words]), in its parts ([partsOf]).
+  List<LessonStep> stepsIn(QuranIndex index, (int, int) words) => stepsFor(method, partsOf(index, words));
 
   /// A lesson's steps as far as its way alone says (a whole lesson's: listen, repeat, recite; cut in parts, the steps
   /// of one part): [stepsOf] with the lesson's words says them all.
@@ -510,6 +524,7 @@ class Plan {
         if (reviewWeekdays.isNotEmpty) 'reviewWeekdays': [...reviewWeekdays]..sort(),
         if (reviewWeekdays.isNotEmpty) 'reviewCap': reviewCap.toJson(),
         if (reviewedOn.isNotEmpty) 'reviewedOn': {for (final e in reviewedOn.entries) '${e.key}': e.value},
+        if (cuts.isNotEmpty) 'cuts': {for (final e in cuts.entries) '${e.key}': e.value},
         if (kept.isNotEmpty) 'kept': [for (final k in kept) k.toJson()],
         if (joins.isNotEmpty) 'joins': [for (final (at, n) in joins) [at, n]],
         if (pages > 0) 'pages': pages,
@@ -573,6 +588,11 @@ class Plan {
         reviewedOn: {
           for (final e in (j['reviewedOn'] as Map? ?? const {}).entries)
             if (int.tryParse('${e.key}') != null && e.value is String) int.parse('${e.key}'): e.value as String,
+        },
+        cuts: {
+          for (final e in (j['cuts'] as Map? ?? const {}).entries)
+            if (int.tryParse('${e.key}') != null && e.value is List && (e.value as List).every((x) => x is int))
+              int.parse('${e.key}'): [...(e.value as List).cast<int>()],
         },
       )
         ..reviewDay = j['reviewDay'] as String?
@@ -960,6 +980,8 @@ class Plans extends ChangeNotifier {
       reviewWeekdays: reviewWeekdays ?? p.reviewWeekdays,
       reviewCap: reviewCap ?? p.reviewCap,
       reviewedOn: p.reviewedOn,
+      // the reader's own parts, while the way cuts as it did
+      cuts: (method ?? p.method).split == p.method.split && (method ?? p.method).size == p.method.size ? p.cuts : null,
     );
     // the lesson being learned is another now, or its steps are others: its steps start again
     final (was, will) = (p.current, q.current);
@@ -994,6 +1016,23 @@ class Plans extends ChangeNotifier {
     p.updated = _now();
     await _save();
     return p;
+  }
+
+  /// Lesson [l] of [p] ([words]) cut by the reader after each of [cuts] (null: as its way cuts it). Its parts others:
+  /// the lesson being learned starts its steps again.
+  Future<void> setCuts(Plan p, Lesson l, QuranIndex index, (int, int) words, List<int>? cuts) async {
+    final before = p.partsOf(index, words);
+    if (cuts == null) {
+      p.cuts.remove(words.$1);
+    } else {
+      p.cuts[words.$1] = [...cuts];
+    }
+    if (p.current?.index == l.index && !listEquals(before, p.partsOf(index, words))) {
+      p.stage = 0;
+      p.count = 0;
+    }
+    p.updated = _now();
+    await _save();
   }
 
   /// Step [stage] of the current lesson ([steps]: stepsOf) done once more (a round listened to, a pass repeated or

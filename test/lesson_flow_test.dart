@@ -649,7 +649,7 @@ void main() {
     await start(tester);
     await go(tester, '/review'); // nothing memorized yet: the setup open
     bool on(String k) => tester
-        .widget<CountBadge>(find.descendant(of: find.byKey(ValueKey('revMushaf-$k')), matching: find.byType(CountBadge)))
+        .widget<CountBadge>(find.descendant(of: find.byKey(ValueKey('revMushaf-$k')), matching: find.byType(CountBadge)).first)
         .on;
     expect((on('warsh6236'), on('font')), (false, false), reason: 'none chosen yet');
     for (final k in ['warsh6236', 'font']) {

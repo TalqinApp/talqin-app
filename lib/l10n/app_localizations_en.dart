@@ -1269,6 +1269,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hold a word to show it or its ayah; it lowers your stars.';
 
   @override
+  String get partsEdit => 'Edit the parts';
+
+  @override
+  String get partsTitle => 'Lesson parts';
+
+  @override
+  String get partsHelp => 'Tap a dot to cut there, or to undo the cut.';
+
+  @override
+  String get partsCut => 'Cut here';
+
+  @override
+  String get partsJoin => 'Undo the cut here';
+
+  @override
+  String get partsLess => 'Fewer parts';
+
+  @override
+  String get partsMore => 'More parts';
+
+  @override
+  String get partsRestart =>
+      'If you change the parts, the lesson starts again from its first step.';
+
+  @override
+  String get partsAsWay => 'As your way cuts it';
+
+  @override
+  String get partsSave => 'Save';
+
+  @override
   String get wellDone => 'Well done!';
 
   @override
@@ -5469,18 +5500,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourNpReadyText => 'Or start a ready-made plan in one tap.';
 
   @override
-  String get memoAlsoReview => 'Update your review too?';
+  String get memoAlsoReview =>
+      'Change what you memorized on the review page too?';
 
   @override
   String get memoAlsoReviewText =>
-      'Would you like to update what you’ve memorized in your review too?';
+      'Do you want to change what you memorized on the review page too?';
 
   @override
-  String get memoAlsoChallenges => 'Update your challenges too?';
+  String get memoAlsoChallenges =>
+      'Change what you memorized on the challenges page too?';
 
   @override
   String get memoAlsoChallengesText =>
-      'Would you like to update what you’re memorizing in your challenges too?';
+      'Do you want to change what you memorized on the challenges page too?';
 
   @override
   String get memoDontAsk => 'Don’t ask me again';

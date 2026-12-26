@@ -1297,6 +1297,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط مطوّلًا على كلمة لتُظهرها أو تُظهر آيتها، وتنقص نجومك.';
 
   @override
+  String get partsEdit => 'عدّل المقاطع';
+
+  @override
+  String get partsTitle => 'مقاطع الدرس';
+
+  @override
+  String get partsHelp => 'اضغط على نقطة لتقسم عندها أو لتلغي التقسيم.';
+
+  @override
+  String get partsCut => 'اقسم هنا';
+
+  @override
+  String get partsJoin => 'ألغِ التقسيم هنا';
+
+  @override
+  String get partsLess => 'مقاطع أقل';
+
+  @override
+  String get partsMore => 'مقاطع أكثر';
+
+  @override
+  String get partsRestart => 'إن غيّرت المقاطع، يبدأ الدرس من خطوته الأولى.';
+
+  @override
+  String get partsAsWay => 'كما في طريقتك';
+
+  @override
+  String get partsSave => 'حفظ';
+
+  @override
   String get wellDone => 'أحسنت!';
 
   @override
@@ -5534,17 +5564,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourNpReadyText => 'أو ابدأ بخطة جاهزة بضغطة واحدة.';
 
   @override
-  String get memoAlsoReview => 'تعديل المراجعة أيضًا؟';
+  String get memoAlsoReview => 'تعديل حفظك في صفحة المراجعة أيضًا؟';
 
   @override
-  String get memoAlsoReviewText => 'هل تريد تعديل محفوظك في المراجعة أيضًا؟';
+  String get memoAlsoReviewText =>
+      'هل تريد تعديل محفوظك في صفحة المراجعة أيضًا؟';
 
   @override
-  String get memoAlsoChallenges => 'تعديل التحدّيات أيضًا؟';
+  String get memoAlsoChallenges => 'تعديل حفظك في صفحة التحدّيات أيضًا؟';
 
   @override
   String get memoAlsoChallengesText =>
-      'هل تريد تعديل ما تحفظه في التحدّيات أيضًا؟';
+      'هل تريد تعديل محفوظك في صفحة التحدّيات أيضًا؟';
 
   @override
   String get memoDontAsk => 'لا تسألني مرة أخرى';

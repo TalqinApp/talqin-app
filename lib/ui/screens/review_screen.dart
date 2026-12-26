@@ -148,7 +148,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 icon: Icons.tune_rounded,
                 title: t.revSetup,
                 subtitle: setup,
-                open: r.empty,
+                open: r.empty || _open,
                 controller: _setup,
                 children: [
                   PlanHeader(icon: Icons.menu_book_rounded, step: 1, title: t.revMushaf),
@@ -174,7 +174,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
             id: tour,
             steps: (context) => _tour(context, r.empty,
                 due: !r.rest && [...r.near.where((i) => !i.done), if (!r.farDone) ...r.far.where((i) => !i.done)].isNotEmpty),
-            child: ListView(
+            child: Column(children: [
+              Expanded(child: ListView(
             controller: _scroll,
             scrollCacheExtent: keepBuilt, // each part there for the walk
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -186,13 +187,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
               // the setup on top while nothing is memorized, or while it is changed (today's review hidden); else
               // under today's review (done once, seldom changed)
               if (r.empty || _open) setupCard,
-              if (!r.empty && !_open) ...[
-                ..._today(context, index, r, today),
-                const SizedBox(height: 20),
-                setupCard,
-              ],
+              if (!r.empty && !_open) ..._today(context, index, r, today),
             ],
-          ),
+          )),
+              // done once, seldom changed: a button under the page, as the plans page's «خطة جديدة»
+              if (!r.empty && !_open)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.paddingOf(context).bottom),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: TourSpot('review.setup', key: const ValueKey('revSetupSpot'), child: FilledButton.icon(
+                      key: const ValueKey('revSetupOpen'),
+                      onPressed: () {
+                        setState(() => _open = true);
+                        if (_scroll.hasClients) _scroll.jumpTo(0);
+                      },
+                      icon: const Icon(Icons.tune_rounded),
+                      label: Text(t.revSetup),
+                    )),
+                  ),
+                ),
+            ]),
           );
         },
       ),
@@ -680,6 +695,10 @@ class _MushafTiles extends StatelessWidget {
                         fontSize: 13.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text, height: 1.35)),
                 const SizedBox(height: 5),
                 CountBadge(kind, on: on),
+                if (kind == MushafKind.kfqc || kind == MushafKind.font) ...[
+                  const SizedBox(height: 4),
+                  CountBadge(kind, on: on, label: AppLocalizations.of(context).dabtMaghribi),
+                ],
               ]),
             ),
           ),

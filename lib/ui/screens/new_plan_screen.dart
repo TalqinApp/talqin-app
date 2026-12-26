@@ -986,6 +986,10 @@ class _NewPlanScreenState extends State<NewPlanScreen> {
                 style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: on ? c.primaryText : c.text, height: 1.35)),
             const SizedBox(height: 5),
             CountBadge(kind, on: on), // how its ayahs are counted (the plan's lessons so)
+            if (kind == MushafKind.kfqc || kind == MushafKind.font) ...[
+              const SizedBox(height: 4),
+              CountBadge(kind, on: on, label: AppLocalizations.of(context).dabtMaghribi),
+            ],
           ]),
         ),
       ),

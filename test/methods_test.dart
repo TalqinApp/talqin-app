@@ -300,4 +300,27 @@ void main() {
     }
     expect(lessons, greaterThan(500));
   });
+
+  test('a lesson cut by the reader: only at ayah ends and pause signs, in order; kept in the plan, for that lesson', () {
+    final words = lessonWords(index, Lesson(0, 2, 282, 283)); // the debt ayah, long, and the next
+    final points = cutPoints(index, words);
+    final q = index.q;
+    final end282 = points.firstWhere((x) => q.ayah[x + 1] == 283);
+    expect(points.where((x) => q.ayah[x] == 282).length, greaterThan(5), reason: 'its pauses');
+    expect(points.contains(words.$2), isFalse, reason: 'never the last word');
+    expect(partsAt(index, words, [end282]), [(words.$1, end282), (end282 + 1, words.$2)]);
+    expect(partsAt(index, words, [words.$1]), isNull, reason: 'no pause there');
+    expect(partsAt(index, words, [end282, points.first]), isNull, reason: 'out of order');
+    final m = const Method(id: 'parts', split: CutBy.parts, size: 3, whole: 10);
+    final plan = Plan(id: 'x', preset: 'own', parts: [const Part(2, 282, 283)], perDay: 2, reciter: 'r', method: m, started: '2026-12-26');
+    expect(plan.partsOf(index, words).length, 3, reason: 'as the way cuts it');
+    plan.cuts[words.$1] = [end282];
+    expect(plan.partsOf(index, words).length, 2);
+    expect(plan.stepsIn(index, words).first.parts, 2);
+    final back = Plan.fromJson(jsonDecode(jsonEncode(plan.toJson())) as Map<String, dynamic>);
+    expect(back.cuts, {words.$1: [end282]});
+    expect(back.partsOf(index, lessonWords(index, Lesson(0, 2, 283, 284))).length, 3, reason: 'another lesson: the way');
+    back.cuts[words.$1] = [words.$1];
+    expect(back.partsOf(index, words).length, 3, reason: 'cuts that are no more right: the way');
+  });
 }

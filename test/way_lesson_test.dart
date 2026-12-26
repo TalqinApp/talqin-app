@@ -1320,4 +1320,37 @@ void main() {
     expect(find.descendant(of: tile, matching: find.text(t.planFinished)), findsNothing);
     await end(tester);
   }, skip: data == null);
+
+  testWidgets('the parts edited: a dot cuts or joins, + and − cut evenly; kept for that lesson, the way the same',
+      (tester) async {
+    await start(tester);
+    const m = Method(id: 'parts', split: CutBy.parts, size: 3, whole: 10);
+    final p = await plan(tester, [const Part(78, 1, 11)], m);
+    final words = lessonWords(index, stored(p).current!);
+    await go(tester, '/plans/${p.id}/lesson');
+    expect(find.text('${t.partsEdit} (3)'), findsOneWidget);
+    await tapReal(tester, find.byKey(const ValueKey('partsEdit')));
+    expect(find.byKey(const ValueKey('part.2')), findsOneWidget);
+    await tapReal(tester, find.byKey(const ValueKey('parts.more')));
+    expect(find.byKey(const ValueKey('part.3')), findsOneWidget, reason: 'four parts');
+    final four = cutLesson(index, words, m.copyWith(size: 4));
+    // the first cut joined again: three parts, cut where the reader left them
+    await tapReal(tester, find.byKey(ValueKey('cut.${four.first.$2}')));
+    expect(find.byKey(const ValueKey('part.3')), findsNothing);
+    await tapReal(tester, find.byKey(const ValueKey('parts.save')));
+    await io(tester);
+    final cuts = [four[1].$2, four[2].$2];
+    expect(stored(p).cuts[words.$1], cuts);
+    expect(stored(p).method.sameSteps(m), isTrue, reason: 'the way the same');
+    expect(stored(p).partsOf(index, words).map((x) => x.$2).take(2), cuts);
+    expect(find.text('${t.partsEdit} (3)'), findsOneWidget);
+    expect(stepsNow(p).length, stepsFor(m, stored(p).partsOf(index, words)).length);
+    // as the way cuts it again: nothing kept
+    await tapReal(tester, find.byKey(const ValueKey('partsEdit')));
+    await tapReal(tester, find.byKey(const ValueKey('parts.way')));
+    await tapReal(tester, find.byKey(const ValueKey('parts.save')));
+    await io(tester);
+    expect(stored(p).cuts, isEmpty);
+    await end(tester);
+  }, skip: data == null);
 }

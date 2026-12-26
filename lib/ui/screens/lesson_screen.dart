@@ -41,6 +41,7 @@ import '../mushaf/image_page.dart' show PageTurner, LessonImages, LessonPages;
 import '../mushaf/mushaf_page.dart' show markerWord;
 import '../mushaf/paper.dart' show PaperLook;
 import '../page_look.dart';
+import '../parts_editor.dart';
 import '../peek_ask.dart';
 import '../checking_ui.dart';
 import '../reading_mode.dart';
@@ -163,12 +164,12 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
 
   /// The lesson's steps by its plan's way (a review: reciting it all from memory alone).
   List<LessonStep> get _steps {
-    final p = _plan!, key = (p.method, _words, _index);
+    final p = _plan!, key = (p.method, _words, _index, p.cuts[_words.$1]);
     if (_stepsKey != key || _stepsMemo == null) {
       _stepsKey = key;
       _stepsMemo = _isReview
           ? [LessonStep(StepKind.recite, _words.$1, _words.$2, 1, 1, 1, 1)]
-          : stepsOf(p.method, _index, _words);
+          : p.stepsIn(_index, _words);
     }
     return _stepsMemo!;
   }
@@ -1095,13 +1096,33 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         ? null
         : TourSpot('lesson.steps', child: _isReview
             ? const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: _StepLine(StepKind.recite))
-            : _Steps(
-                steps: _steps,
-                stage: _stage,
-                count: _count,
-                index: index,
-                onAll: () => showLessonSteps(context,
-                    steps: _steps, index: index, stage: _stage, count: _count, onGo: (i) => _go(to: i))));
+            : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                _Steps(
+                    steps: _steps,
+                    stage: _stage,
+                    count: _count,
+                    index: index,
+                    onAll: () => showLessonSteps(context,
+                        steps: _steps, index: index, stage: _stage, count: _count, onGo: (i) => _go(to: i))),
+                // a way that cuts the lesson: its parts, as the reader wants them (this lesson only)
+                if (_plan!.method.cut)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const ValueKey('partsEdit'),
+                        style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                        onPressed: () async {
+                          await editParts(context, _plan!, l, _index, _words);
+                          _redraw();
+                        },
+                        icon: const Icon(Icons.content_cut_rounded, size: 18),
+                        label: Text('${t.partsEdit} (${_steps.first.parts})'),
+                      ),
+                    ),
+                  ),
+              ]));
     return PageTour(
       // a lesson's own, and a review's (one step)
       id: _isReview ? 'reviewRecite' : 'lesson',
