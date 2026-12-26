@@ -494,6 +494,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'No verse found with these words. Check your spelling or try other words from the verse.';
 
   @override
+  String get findSurahs => 'Surahs';
+
+  @override
+  String get findHizbs => 'Hizbs';
+
+  @override
+  String get findJuzs => 'Juz';
+
+  @override
   String get errorConnect =>
       'Could not reach the server. Check your internet connection.';
 
@@ -2269,11 +2278,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafStart => 'Start now';
 
   @override
-  String get mushafMaghribi => 'Warsh · Maghribi dabt (original)';
+  String get mushafMaghribi => 'King Fahd Complex Warsh text';
 
   @override
   String get mushafMaghribiHelp =>
-      'The King Fahd Complex\'s Warsh Mushaf font as it published it, in the Maghribi dabt.';
+      'The Complex\'s text in the Maghribi dabt, in a size you choose.';
 
   @override
   String mushafPages(int pages) {

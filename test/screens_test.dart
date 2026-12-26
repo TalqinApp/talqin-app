@@ -709,6 +709,20 @@ void main() {
       router.go('/search');
       await tester.pump(const Duration(seconds: 1));
       await take('02b_search_$tag');
+      // its hizbs (each opened at its start); the surahs again
+      await tester.tap(find.text(tOf(lang).findHizbs));
+      await tester.pump(const Duration(milliseconds: 500));
+      await take('02c_search_hizbs_$tag');
+      // a number typed: that page, juz, hizb and surah
+      await tester.enterText(find.byType(TextField), '5');
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(tOf(lang).juzN(5)), findsWidgets);
+      expect(find.text(tOf(lang).hizbN(5)), findsWidgets);
+      await take('02d_search_number_$tag');
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text(tOf(lang).findSurahs));
+      await tester.pump(const Duration(milliseconds: 500));
 
       // before the place is known: the empty page
       s.settings.checkMistakes = false;

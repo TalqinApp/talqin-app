@@ -493,6 +493,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم نجد آية بهذه الكلمات. تحقّق مما كتبت، أو جرّب كلمات أخرى من الآية.';
 
   @override
+  String get findSurahs => 'السور';
+
+  @override
+  String get findHizbs => 'الأحزاب';
+
+  @override
+  String get findJuzs => 'الأجزاء';
+
+  @override
   String get errorConnect =>
       'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت.';
 
@@ -540,7 +549,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranTextSizeHelp =>
-      'كلما كبر الخط طالت الصفحة، فمرّر للأسفل لتكملها';
+      'كلما كبر الخط طالت الصفحة، مرّر للأسفل لتكملها';
 
   @override
   String get pageLook => 'مظهر الصفحة';
@@ -2306,11 +2315,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafStart => 'ابدأ الآن';
 
   @override
-  String get mushafMaghribi => 'ورش · الضبط المغربي (الأصلي)';
+  String get mushafMaghribi => 'نص ورش لمجمع الملك فهد';
 
   @override
   String get mushafMaghribiHelp =>
-      'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشر، بالضبط المغربي.';
+      'نص المجمع بالضبط المغربي، قابل لتغيير الحجم.';
 
   @override
   String mushafPages(int pages) {

@@ -1,5 +1,5 @@
 // Hold a word (not reciting) or an ayah's number: the ayah, to hear from a reciter (it alone, or on to the surah's end,
-// the words lit as they are read), its tafsir, the ayahs like it (mutashabihat_screen.dart), to recite from its first
+// the words lit as they are read), its tafsir, its surah's introduction, the ayahs like it (mutashabihat_screen.dart), to recite from its first
 // word, or to bookmark. For everyone, signed in or not. The ayah is as the Mushaf read counts it ([index]: in the
 // Warsh 6236 one, Kufan); the ayahs like it are the text's (its first word's ayah there).
 import 'package:flutter/material.dart';
@@ -11,6 +11,7 @@ import '../recite/listen.dart';
 import '../services.dart';
 import 'screens/mutashabihat_screen.dart' show showMutashabihat, textAyahsOf;
 import 'mushaf/strip.dart';
+import 'surah_info.dart' show showSurahInfo;
 import 'tafsir_sheet.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -111,6 +112,15 @@ class _AyahSheetState extends State<_AyahSheet> {
             },
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(t.tafsirAction),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              showSurahInfo(context, [sura]);
+            },
+            icon: const Icon(Icons.info_outline_rounded),
+            label: Text(t.surahInfoOpen),
           ),
           const SizedBox(height: 8),
           _AlikeButton(index: widget.index, word: widget.word),
@@ -216,6 +226,12 @@ class _LessonAyahSheetState extends State<_LessonAyahSheet> {
             onPressed: () => showTafsir(context, index: widget.index, sura: sura, ayah: ayah),
             icon: const Icon(Icons.menu_book_rounded),
             label: Text(t.tafsirAction),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => showSurahInfo(context, [sura]), // over this sheet: the lesson stays
+            icon: const Icon(Icons.info_outline_rounded),
+            label: Text(t.surahInfoOpen),
           ),
           const SizedBox(height: 8),
           _AlikeButton(index: widget.index, word: widget.word, lesson: true),

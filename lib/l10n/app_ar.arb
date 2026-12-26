@@ -242,6 +242,9 @@
   "findUnsure": "ليس هذا ما قرأت؟ أعد المحاولة بكلمات أكثر.",
   "findTypeHint": "أو اكتب كلمات من الآية",
   "findTypedNone": "لم نجد آية بهذه الكلمات. تحقّق مما كتبت، أو جرّب كلمات أخرى من الآية.",
+  "findSurahs": "السور",
+  "findHizbs": "الأحزاب",
+  "findJuzs": "الأجزاء",
   "errorConnect": "تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت.",
   "errorServer": "خطأ في الخادم: {message}",
   "@errorServer": {
@@ -263,7 +266,7 @@
   "themeLight": "فاتح",
   "themeDark": "داكن",
   "quranTextSize": "حجم خط المصحف",
-  "quranTextSizeHelp": "كلما كبر الخط طالت الصفحة، فمرّر للأسفل لتكملها",
+  "quranTextSizeHelp": "كلما كبر الخط طالت الصفحة، مرّر للأسفل لتكملها",
   "pageLook": "مظهر الصفحة",
   "pageColors": "ألوان التجويد",
   "pageColorsHelp": "إخفاء وإظهار ألوان التجويد",
@@ -1188,8 +1191,8 @@
   "mushafTitle": "إعدادات المصحف",
   "mushafBody": "اختر المصحف الذي تقرأ منه. يمكنك تغييره لاحقًا من الإعدادات.",
   "mushafStart": "ابدأ الآن",
-  "mushafMaghribi": "ورش · الضبط المغربي (الأصلي)",
-  "mushafMaghribiHelp": "خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشر، بالضبط المغربي.",
+  "mushafMaghribi": "نص ورش لمجمع الملك فهد",
+  "mushafMaghribiHelp": "نص المجمع بالضبط المغربي، قابل لتغيير الحجم.",
   "mushafPages": "{pages} صفحة",
   "@mushafPages": {
     "placeholders": {

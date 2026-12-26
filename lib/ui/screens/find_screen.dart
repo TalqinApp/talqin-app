@@ -55,8 +55,12 @@ class FindScreen extends StatefulWidget {
   State<FindScreen> createState() => _FindScreenState();
 }
 
+/// Nothing typed nor heard: the surahs listed, or the hizbs, or the juz (each opened at its start).
+enum _Parts { surah, hizb, juz }
+
 class _FindScreenState extends State<FindScreen> {
   late final Recitation r = context.talqin.recitation;
+  _Parts _parts = _Parts.surah;
   Timer? _pause; // a phrase ended: the microphone stops when it fires
   int _pieces = 0, _said = 0;
   List<Candidate> _cands = const [];
@@ -262,7 +266,8 @@ class _FindScreenState extends State<FindScreen> {
     context.go(quranAddress(word: w, mark: mark));
   }
 
-  /// What is typed, as a page's number and as surahs' names or numbers (none when an ayah is picked).
+  /// What is typed, as a page's number and as surahs' names or numbers (none when an ayah is picked); a juz's and a
+  /// hizb's: [_juzHizb].
   (int?, List<int>) _surahs(String typed) {
     final index = context.talqin.library.index!;
     if (widget.pick) return (null, const []);
@@ -282,6 +287,19 @@ class _FindScreenState extends State<FindScreen> {
     );
   }
 
+  /// What is typed as a juz's and a hizb's number: a number alone, both; «جزء 5», «حزب 12» (juz, hizb), that one.
+  (int?, int?) _juzHizb(String typed) {
+    if (widget.pick) return (null, null);
+    final q = _plain(typed.replaceAllMapped(RegExp('[٠-٩]'), (m) => '${m[0]!.codeUnitAt(0) - 0x660}'));
+    final m = RegExp(r'^(ال)?(جزء|حزب|juz|hizb)?(\d+)$').firstMatch(q);
+    if (m == null) return (null, null);
+    final n = int.parse(m[3]!), named = m[2];
+    return (
+      named != 'حزب' && named != 'hizb' && n >= 1 && n <= 30 ? n : null,
+      named != 'جزء' && named != 'juz' && n >= 1 && n <= 60 ? n : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -298,6 +316,8 @@ class _FindScreenState extends State<FindScreen> {
     final found = typed.isEmpty ? null : _found ?? const <TypedPlace>[];
     final index = context.talqin.library.index!;
     final (page, surahs) = _surahs(typed);
+    final (juz, hizb) = _juzHizb(typed);
+    final juzAt = juz == null ? -1 : index.juzEnds.$1[juz - 1], hizbAt = hizb == null ? -1 : index.hizbFirsts[hizb - 1];
     // after a pause, the places kept then (until the reader speaks again); while they speak, as heard so far
     final (heard, unsure) = typed.isNotEmpty || !_ours
         ? (const <(int, int)>[], false)
@@ -307,7 +327,7 @@ class _FindScreenState extends State<FindScreen> {
     final busy = _ours && r.status != Status.idle; // (the page under this one does not recite while it is shown)
     // stopped with nothing clear: the reader is told so
     final none = typed.isEmpty && _ours && !busy && heard.isEmpty && r.pieces.isNotEmpty && e == null;
-    final typedNone = typed.isNotEmpty && page == null && surahs.isEmpty && found != null && found.isEmpty &&
+    final typedNone = typed.isNotEmpty && page == null && juzAt < 0 && hizbAt < 0 && surahs.isEmpty && found != null && found.isEmpty &&
         typedLetters(typed).length >= typedLeast;
     Widget placeCard(int w0, int w1) => Padding(
           key: ValueKey(w0),
@@ -331,6 +351,9 @@ class _FindScreenState extends State<FindScreen> {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: _PageRow(page: page, onTap: () => _open(index.pageFirst[page - 1], mark: false)),
                   ),
+            if (juzAt >= 0) () => _PartRow(n: juz!, title: t.juzN(juz), word: juzAt, onTap: () => _open(juzAt, mark: false)),
+            if (hizbAt >= 0)
+              () => _PartRow(n: hizb!, title: t.hizbN(hizb), word: hizbAt, onTap: () => _open(hizbAt, mark: false)),
             for (final sura in surahs) () => surahRow(sura),
             if (found != null && found.isNotEmpty) () => placesHead(found.length),
             for (final p in found ?? const <TypedPlace>[]) () => placeCard(p.w0, p.w1),
@@ -339,8 +362,20 @@ class _FindScreenState extends State<FindScreen> {
             ? [() => placesHead(heard.length), for (final (w0, w1) in heard) () => placeCard(w0, w1)]
             : busy || widget.pick
                 ? null
-                : [for (final sura in surahs) () => surahRow(sura)];
+                : switch (_parts) {
+                    _Parts.surah => [for (final sura in surahs) () => surahRow(sura)],
+                    _Parts.hizb => [
+                        for (final (i, w) in index.hizbFirsts.indexed)
+                          () => _PartRow(n: i + 1, title: t.hizbN(i + 1), word: w, onTap: () => _open(w, mark: false)),
+                      ],
+                    _Parts.juz => [
+                        for (final (i, w) in index.juzEnds.$1.indexed)
+                          if (w >= 0)
+                            () => _PartRow(n: i + 1, title: t.juzN(i + 1), word: w, onTap: () => _open(w, mark: false)),
+                      ],
+                  };
     final prompt = items == null;
+    final lists = !prompt && typed.isEmpty && heard.isEmpty; // the surahs, hizbs or juz: their tabs over them
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && r.busy) r.stop();
@@ -388,6 +423,23 @@ class _FindScreenState extends State<FindScreen> {
                 ),
               )),
             ),
+            if (lists)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<_Parts>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: _Parts.surah, label: Text(t.findSurahs)),
+                      ButtonSegment(value: _Parts.hizb, label: Text(t.findHizbs)),
+                      ButtonSegment(value: _Parts.juz, label: Text(t.findJuzs)),
+                    ],
+                    selected: {_parts},
+                    onSelectionChanged: (v) => setState(() => _parts = v.first),
+                  ),
+                ),
+              ),
             if (e != null && typed.isEmpty && _ours)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -422,7 +474,7 @@ class _FindScreenState extends State<FindScreen> {
                   : typed.isEmpty && heard.isEmpty
                   // the surahs: plainly scrolled (rows all the same)
                   ? ListView.builder(
-                      key: const ValueKey('surahs'),
+                      key: ValueKey(_parts), // each list from its top
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       itemCount: items.length,
@@ -634,6 +686,42 @@ class _PageRow extends StatelessWidget {
         ),
         Icon(Icons.chevron_right_rounded, color: c.faint),
       ]),
+    );
+  }
+}
+
+/// A hizb or a juz: its number, and where it starts (its surah, ayah and page in the Mushaf being read).
+class _PartRow extends StatelessWidget {
+  final int n, word;
+  final String title;
+  final VoidCallback onTap;
+  const _PartRow({required this.n, required this.title, required this.word, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = context.colors;
+    final s = context.talqin;
+    final index = s.library.index!;
+    final q = (s.mushafs.reading ?? index).q; // its ayah as the Mushaf being read counts it
+    final ayah = max(1, q.ayah[word]); // a basmala: its surah's first ayah
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        child: Row(children: [
+          NumberBadge(n, size: 42),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.text, height: 1.35)),
+              Text('${context.surahName(q.sura[word])} · ${t.ayahN(ayah)} · ${t.pageN(index.pageOf(word))}',
+                  style: TextStyle(fontSize: 12.5, color: c.soft)),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }

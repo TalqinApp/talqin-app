@@ -920,6 +920,24 @@ abstract class AppLocalizations {
   /// **'لم نجد آية بهذه الكلمات. تحقّق مما كتبت، أو جرّب كلمات أخرى من الآية.'**
   String get findTypedNone;
 
+  /// No description provided for @findSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'السور'**
+  String get findSurahs;
+
+  /// No description provided for @findHizbs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحزاب'**
+  String get findHizbs;
+
+  /// No description provided for @findJuzs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء'**
+  String get findJuzs;
+
   /// No description provided for @errorConnect.
   ///
   /// In ar, this message translates to:
@@ -1007,7 +1025,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranTextSizeHelp.
   ///
   /// In ar, this message translates to:
-  /// **'كلما كبر الخط طالت الصفحة، فمرّر للأسفل لتكملها'**
+  /// **'كلما كبر الخط طالت الصفحة، مرّر للأسفل لتكملها'**
   String get quranTextSizeHelp;
 
   /// No description provided for @pageLook.
@@ -3749,13 +3767,13 @@ abstract class AppLocalizations {
   /// No description provided for @mushafMaghribi.
   ///
   /// In ar, this message translates to:
-  /// **'ورش · الضبط المغربي (الأصلي)'**
+  /// **'نص ورش لمجمع الملك فهد'**
   String get mushafMaghribi;
 
   /// No description provided for @mushafMaghribiHelp.
   ///
   /// In ar, this message translates to:
-  /// **'خط مصحف ورش لمجمع الملك فهد لطباعة المصحف الشريف كما نشر، بالضبط المغربي.'**
+  /// **'نص المجمع بالضبط المغربي، قابل لتغيير الحجم.'**
   String get mushafMaghribiHelp;
 
   /// No description provided for @mushafPages.
