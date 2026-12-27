@@ -962,6 +962,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تشغيل الميكروفون.'**
   String get errorMicBusy;
 
+  /// No description provided for @errorNoMic.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد ميكروفون.'**
+  String get errorNoMic;
+
   /// No description provided for @errorFirstLoad.
   ///
   /// In ar, this message translates to:
@@ -1147,6 +1153,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تشغيل صوت تنبيهي عند بدء التلاوة وإيقافها'**
   String get soundsHelp;
+
+  /// No description provided for @micAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيّ ميكروفون تستعمل؟'**
+  String get micAskTitle;
+
+  /// No description provided for @micAskText.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كان الهاتف قريبًا منك، استخدم ميكروفون الهاتف للحصول على أفضل جودة صوت.'**
+  String get micAskText;
+
+  /// No description provided for @micDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميكروفون الهاتف'**
+  String get micDevice;
+
+  /// No description provided for @micHeadset.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميكروفون السماعة'**
+  String get micHeadset;
+
+  /// No description provided for @micDontAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تسألني مرة أخرى'**
+  String get micDontAsk;
+
+  /// No description provided for @micDontAskHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك تغيير ذلك من الإعدادات'**
+  String get micDontAskHelp;
+
+  /// No description provided for @micSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون مع سماعة بلوتوث'**
+  String get micSetting;
+
+  /// No description provided for @micAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألني'**
+  String get micAsk;
 
   /// No description provided for @sectionDevice.
   ///

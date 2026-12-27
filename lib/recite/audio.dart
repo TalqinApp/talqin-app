@@ -19,6 +19,9 @@ const fakeMic = String.fromEnvironment('TALQIN_FAKE_MIC');
 
 class MicDenied implements Exception {}
 
+/// A computer with no microphone at all, as its system reports.
+class NoMic implements Exception {}
+
 /// The microphone (or the test file): 0.1 s pieces of 16 kHz audio to [onBlock].
 class Mic {
   AudioRecorder? _recorder; // made on first use (the plugin is not touched before)
@@ -29,12 +32,42 @@ class Mic {
   int _filled = 0;
   int? _oddByte; // half of a 16-bit sample cut between two pieces
 
+  /// With Bluetooth earbuds or a headset connected (Android): heard through their microphone (true), or the device's
+  /// own (false, the default). Theirs comes as in a phone call (often 8 kHz, compressed, their own noise cutting): the
+  /// model follows far fewer words in it (mic_choice.dart asks the reader).
+  bool headset = false;
+
+  /// No microphone at all, as the system reports (Windows, Linux; false when not known, and elsewhere: a browser's list
+  /// is empty after any failure, a refused microphone too).
+  Future<bool> noneFound() async {
+    if (kIsWeb || !(Platform.isWindows || Platform.isLinux)) return false;
+    try {
+      return (await _rec.listInputDevices()).isEmpty;
+    } on Object catch (e) {
+      debugPrint('mic: inputs not read ($e)');
+      return false;
+    }
+  }
+
+  /// Bluetooth earbuds or a headset with a microphone connected (Android only: elsewhere the system chooses).
+  Future<bool> headsetConnected() async {
+    if (kIsWeb || !Platform.isAndroid || fakeMic.isNotEmpty) return false;
+    try {
+      final inputs = await _rec.listInputDevices();
+      return inputs.any((d) => d.type == InputDeviceType.bluetoothSco || d.type == InputDeviceType.bluetoothLe);
+    } on Object catch (e) {
+      debugPrint('mic: inputs not read ($e)');
+      return false;
+    }
+  }
+
   Future<void> start(void Function(Float32List pcm) onBlock) async {
     _filled = 0;
     _oddByte = null;
     if (fakeMic.isNotEmpty) return _startFake(onBlock);
+    if (await noneFound()) throw NoMic();
     if (!await _rec.hasPermission()) throw MicDenied();
-    final stream = await _rec.startStream(const RecordConfig(
+    final stream = await _rec.startStream(RecordConfig(
       encoder: AudioEncoder.pcm16bits,
       sampleRate: sr,
       numChannels: 1,
@@ -42,7 +75,7 @@ class Mic {
       autoGain: true,
       echoCancel: false,
       noiseSuppress: false,
-      androidConfig: AndroidRecordConfig(audioSource: AndroidAudioSource.voiceRecognition),
+      androidConfig: AndroidRecordConfig(audioSource: AndroidAudioSource.voiceRecognition, manageBluetooth: headset),
       audioInterruption: AudioInterruptionMode.none,
     ));
     _sub = stream.listen((bytes) => _take(bytes, onBlock));

@@ -179,6 +179,13 @@ class _Reciting extends StatelessWidget {
           if (v) chime(); // to hear it is on
         },
       ),
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) // elsewhere the system chooses the microphone
+        SettingRow(
+          icon: Icons.headset_mic_rounded,
+          title: t.micSetting,
+          subtitle: switch (s.headsetMic) { null => t.micAsk, false => t.micDevice, true => t.micHeadset },
+          onTap: () => _headsetMic(context),
+        ),
       SettingRow(
         icon: Icons.headphones_rounded,
         title: t.settingListening,
@@ -187,6 +194,35 @@ class _Reciting extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// With Bluetooth earbuds connected: ask at the microphone (once each time the app opens), or always the device's, or
+/// always theirs (mic_choice.dart).
+Future<void> _headsetMic(BuildContext context) async {
+  final s = context.talqin.settings;
+  final t = AppLocalizations.of(context);
+  final c = context.colors;
+  Widget option(bool? v, String label) => SimpleDialogOption(
+        key: ValueKey('headsetMic:$v'),
+        onPressed: () {
+          s.headsetMic = v;
+          Navigator.pop(context);
+        },
+        child: Row(children: [
+          Icon(s.headsetMic == v ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+              color: s.headsetMic == v ? c.primary : c.faint),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label)),
+        ]),
+      );
+  await showDialog<void>(
+    context: context,
+    builder: (context) => SimpleDialog(title: Text(t.micSetting), children: [
+      option(null, t.micAsk),
+      option(false, t.micDevice),
+      option(true, t.micHeadset),
+    ]),
+  );
 }
 
 String _speed(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';

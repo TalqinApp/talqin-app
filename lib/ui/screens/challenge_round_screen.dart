@@ -33,6 +33,7 @@ import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
+import '../mic_choice.dart';
 import 'challenge_passage_screen.dart' show challengeQuietS;
 
 class RoundScreen extends StatefulWidget {
@@ -181,6 +182,7 @@ class _RoundScreenState extends State<RoundScreen> with WidgetsBindingObserver {
       return _redraw();
     }
     if (_r.status != Status.idle || _answered) return;
+    if (!await chooseMic(context) || !mounted) return; // Bluetooth earbuds: which microphone
     final index = s.mushafs.reading!;
     _mine = true;
     _pastAt = null;

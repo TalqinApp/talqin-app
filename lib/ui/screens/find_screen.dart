@@ -24,6 +24,7 @@ import '../widgets/common.dart';
 import '../widgets/mic_button.dart';
 import '../mushaf/strip.dart';
 import '../mushaf/mushaf_page.dart' show juzHizb;
+import '../mic_choice.dart';
 
 /// Arabic as people type it: no harakat, any alif the same, ta marbuta as ha, alif maqsura as ya.
 String _plain(String s) => s
@@ -88,7 +89,8 @@ class _FindScreenState extends State<FindScreen> {
   }
 
   /// A new search: nothing heard, nothing kept, nothing typed.
-  void _start() {
+  Future<void> _start() async {
+    if (!await chooseMic(context) || !mounted) return; // Bluetooth earbuds: which microphone
     if (!_cleared) {
       if (r.mode != Mode.find) _before = (r.mode, r.marker.value);
       r.clear();

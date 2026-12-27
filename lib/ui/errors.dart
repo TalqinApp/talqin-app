@@ -11,7 +11,7 @@ String errorText(BuildContext context, RecitationError e, Mode mode) {
   return switch (e) {
     ConnectError() => mode == Mode.memorize ? t.errorNeedsServer : t.errorConnect,
     ServerError(:final message) => t.errorServer(message),
-    MicError(:final denied) => denied ? t.errorMic : t.errorMicBusy,
+    MicError(:final denied, :final none) => denied ? t.errorMic : (none ? t.errorNoMic : t.errorMicBusy),
     QuietStop() => t.errorQuiet,
     EarNotReady(:final ear) => switch (ear.kind) {
         EarKind.loading => t.errorEarLoading(ear.total > 0 ? (100 * ear.loaded / ear.total).round() : 0),

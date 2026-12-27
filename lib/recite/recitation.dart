@@ -45,7 +45,8 @@ class ServerError extends RecitationError {
 
 class MicError extends RecitationError {
   final bool denied;
-  const MicError(this.denied);
+  final bool none; // a computer with no microphone at all
+  const MicError(this.denied, {this.none = false});
 }
 
 /// The phone's own model cannot follow now (its download failed, or it is too slow here).
@@ -676,6 +677,10 @@ class Recitation extends ChangeNotifier {
     } on MicDenied {
       if (stopped()) return;
       error = const MicError(true);
+      _abort();
+    } on NoMic {
+      if (stopped()) return;
+      error = const MicError(false, none: true);
       _abort();
     } on RecitationError catch (e) {
       if (stopped()) return;

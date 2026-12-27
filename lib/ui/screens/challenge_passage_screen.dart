@@ -32,6 +32,7 @@ import '../tour.dart';
 import '../widgets/common.dart';
 import '../widgets/lesson_text.dart' show WordLook;
 import '../widgets/mic_button.dart';
+import '../mic_choice.dart';
 
 /// Seconds of silence before the microphone pauses (the Quran page's: 25): a reader thinking is part of the game.
 const challengeQuietS = 60.0;
@@ -273,6 +274,7 @@ class _PassageScreenState extends State<PassageScreen> with WidgetsBindingObserv
       return _redraw();
     }
     if (_r.status != Status.idle || _previewing) return;
+    if (!await chooseMic(context) || !mounted) return; // Bluetooth earbuds: which microphone
     final index = s.mushafs.reading!;
     final from = _paused || _started ? p.resumeAt : p.first;
     _paused = false;

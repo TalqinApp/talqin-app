@@ -517,6 +517,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorMicBusy => 'تعذّر تشغيل الميكروفون.';
 
   @override
+  String get errorNoMic => 'لا يوجد ميكروفون.';
+
+  @override
   String get errorFirstLoad =>
       'تعذّر تحميل المصحف. يحتاج التطبيق إلى الإنترنت لتحميل المصحف.';
 
@@ -612,6 +615,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get soundsHelp => 'تشغيل صوت تنبيهي عند بدء التلاوة وإيقافها';
+
+  @override
+  String get micAskTitle => 'أيّ ميكروفون تستعمل؟';
+
+  @override
+  String get micAskText =>
+      'إذا كان الهاتف قريبًا منك، استخدم ميكروفون الهاتف للحصول على أفضل جودة صوت.';
+
+  @override
+  String get micDevice => 'ميكروفون الهاتف';
+
+  @override
+  String get micHeadset => 'ميكروفون السماعة';
+
+  @override
+  String get micDontAsk => 'لا تسألني مرة أخرى';
+
+  @override
+  String get micDontAskHelp => 'يمكنك تغيير ذلك من الإعدادات';
+
+  @override
+  String get micSetting => 'الميكروفون مع سماعة بلوتوث';
+
+  @override
+  String get micAsk => 'اسألني';
 
   @override
   String get sectionDevice => 'التتبّع';

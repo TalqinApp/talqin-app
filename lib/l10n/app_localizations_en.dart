@@ -518,6 +518,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorMicBusy => 'The microphone could not start.';
 
   @override
+  String get errorNoMic => 'No microphone found.';
+
+  @override
   String get errorFirstLoad =>
       'Could not load the Mushaf. An internet connection is required to download it.';
 
@@ -614,6 +617,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get soundsHelp =>
       'Play a notification sound when recitation starts and stops';
+
+  @override
+  String get micAskTitle => 'Which microphone?';
+
+  @override
+  String get micAskText =>
+      'If your phone is nearby, use its microphone for the best audio quality.';
+
+  @override
+  String get micDevice => 'Phone microphone';
+
+  @override
+  String get micHeadset => 'Earbuds microphone';
+
+  @override
+  String get micDontAsk => 'Don’t ask me again';
+
+  @override
+  String get micDontAskHelp => 'You can change this in Settings';
+
+  @override
+  String get micSetting => 'Microphone with Bluetooth earbuds';
+
+  @override
+  String get micAsk => 'Ask me';
 
   @override
   String get sectionDevice => 'Following';

@@ -155,6 +155,17 @@ class Settings extends ChangeNotifier {
 
   void setChallengeSetup(String game, Map<String, Object?> v) => _p.setString('chSetup:$game', jsonEncode(v));
 
+  /// With Bluetooth earbuds or a headset connected: the microphone that hears the reader, theirs (true) or the device's
+  /// (false), for good; null: asked at the microphone (mic_choice.dart), the answer kept until the app closes.
+  bool? get headsetMic => _p.getBool('headsetMic');
+  set headsetMic(bool? v) {
+    headsetMicNow = null;
+    _set('headsetMic', v);
+  }
+
+  /// ...the answer given since the app opened (never saved).
+  bool? headsetMicNow;
+
   bool get haptics => _p.getBool('haptics') ?? true;
   set haptics(bool v) => _set('haptics', v);
 

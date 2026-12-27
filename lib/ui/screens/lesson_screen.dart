@@ -57,6 +57,7 @@ import '../widgets/mic_button.dart';
 import '../widgets/player_bar.dart';
 import '../word_sheet.dart';
 import '../widgets/alert.dart';
+import '../mic_choice.dart';
 
 /// A lesson's name: An-Naba, ayahs 1–5; short surahs on a page: Al-Ikhlas، Al-Falaq، An-Nas (whole), or each one's
 /// ayahs.
@@ -634,6 +635,7 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     }
     if (_r.status != Status.idle) return;
     await _player.stop();
+    if (!mounted || !await chooseMic(context) || !mounted) return; // Bluetooth earbuds: which microphone
     final int from;
     if (_paused) {
       from = _resumeAt;

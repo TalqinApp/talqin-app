@@ -57,6 +57,7 @@ import '../word_sheet.dart';
 import 'home_screen.dart' show SetupFailed;
 import 'summary_sheet.dart';
 import '../widgets/alert.dart';
+import '../mic_choice.dart';
 
 /// For testing on a phone: `--dart-define=TALQIN_AUTOSTART=follow` (or memorize) starts that recitation by itself once
 /// the phone's ear is ready, and TALQIN_AUTOSTOP=(seconds) stops it after that long.
@@ -732,6 +733,7 @@ class _QuranScreenState extends State<QuranScreen> with WidgetsBindingObserver {
     if (r.busy) return;
     if (!await _newOk()) return; // the last recitation's result: seen?
     if (s.player.active) await s.player.stop(); // reciting: the reciter is quiet
+    if (!mounted || !await chooseMic(context) || !mounted) return; // Bluetooth earbuds: which microphone
     // the page stays on the place in view (a page turned to: its first ayah) until the reader is found as they recite,
     // wherever they start on it: nothing is lit nor boxed before. They are looked for on the page in view and the
     // pages around it first (a few words are enough there; elsewhere in the Quran only more, fitting clearly better).
